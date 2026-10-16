@@ -1,0 +1,73 @@
+using KartGame.KartSystems;
+using UnityEngine;
+
+namespace ITMJogo
+{
+    // Caixa "?" : dá um prémio ao calhas (turbo, super turbo ou moedas) e volta a aparecer.
+    public class ITMCaixaSurpresa : MonoBehaviour
+    {
+        public float reaparecer = 5f;
+
+        Renderer[] rends;
+        Collider col;
+        float escondidaT;
+        Vector3 basePos;
+        float fase;
+
+        void Awake()
+        {
+            rends = GetComponentsInChildren<Renderer>();
+            col = GetComponent<Collider>();
+            basePos = transform.position;
+            fase = Random.value * 6f;
+        }
+
+        void Update()
+        {
+            transform.Rotate(20f * Time.deltaTime, 70f * Time.deltaTime, 0f, Space.Self);
+            transform.position = basePos + Vector3.up * Mathf.Sin(Time.time * 2.2f + fase) * 0.25f;
+            if (escondidaT > 0f)
+            {
+                escondidaT -= Time.deltaTime;
+                float s = escondidaT < 0.4f ? 1f - escondidaT / 0.4f : 0f;
+                transform.localScale = Vector3.one * Mathf.Max(0.01f, s);
+                if (escondidaT <= 0f) { Mostrar(true); transform.localScale = Vector3.one; }
+                else if (escondidaT < 0.4f) Mostrar(true, false);
+            }
+        }
+
+        void Mostrar(bool m, bool comColisao = true)
+        {
+            foreach (var r in rends) r.enabled = m;
+            if (col) col.enabled = m && comColisao;
+        }
+
+        void OnTriggerEnter(Collider other)
+        {
+            if (escondidaT > 0f) return;
+            var k = other.GetComponentInParent<ArcadeKart>();
+            if (k == null) return;
+            bool jogador = ITMPista.EJogador(k);
+            float r = Random.value;
+            if (r < 0.55f)
+            {
+                ITMMoeda.Turbo(k, 8f, 2f, "caixa");
+                if (jogador) ITMPista.Mensagem("TURBO!");
+            }
+            else if (r < 0.8f)
+            {
+                ITMMoeda.Turbo(k, 4f, 1.2f, "caixa");
+                ITMPista.ApanhouMoeda(k, 3);
+                if (jogador) ITMPista.Mensagem("+3 MOEDAS!");
+            }
+            else
+            {
+                ITMMoeda.Turbo(k, 14f, 2.8f, "caixa");
+                if (jogador) ITMPista.Mensagem("SUPER TURBO!!");
+            }
+            if (jogador) ITMSons.Caixa();
+            Mostrar(false);
+            escondidaT = reaparecer;
+        }
+    }
+}

@@ -1,0 +1,278 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace ITMJogo
+{
+    // Menu principal do ITM Kart (baseado no desenho do Canva).
+    // Fundo = arte da corrida na favela, logo no canto superior direito,
+    // 4 botões hexagonais à esquerda e 4 botões redondos em baixo.
+    public class ITMMenuPrincipal : MonoBehaviour
+    {
+        public const string Cena = "ITM_Menu";
+        public const string CenaSelecao = "ITM_SelecaoPersonagem";
+
+        RectTransform palco, logo, painelAtual;
+        Text aviso, legenda;
+        float avisoT;
+        Button primeiro;
+        readonly RectTransform[] hex = new RectTransform[4];
+        readonly RectTransform[] pilulas = new RectTransform[4];
+
+        void Start()
+        {
+            Time.timeScale = 1f;
+            Canvas cv;
+            palco = ITMUI.NovoCanvas("UI Menu", 0, out cv);
+            ITMUI.Fundo(cv.transform, "Fundos/fundo_menu", Color.white);
+
+            // xadrez a desvanecer do lado esquerdo (como no desenho)
+            var xad = ITMUI.Img(cv.transform, "Xadrez", "Sprites/xadrez_menu", new Color(1, 1, 1, 0.95f));
+            var xr = xad.rectTransform;
+            xr.anchorMin = new Vector2(0, 0); xr.anchorMax = new Vector2(0, 1);
+            xr.pivot = new Vector2(0, 0.5f);
+            xr.sizeDelta = new Vector2(820, 0);
+            xr.anchoredPosition = Vector2.zero;
+            xr.SetSiblingIndex(1);
+
+            var logoImg = ITMUI.Img(palco, "Logo", "logo_itm_kart", Color.white);
+            logo = ITMUI.PosC(logoImg.rectTransform, 1672, 122, 480, 240);
+            logoImg.preserveAspect = true;
+
+            string[] nomes = { "SINGLE PLAYER", "MULTIPLAYER", "ONLINE GAME", "WIRELESS PLAY" };
+            float[] ys = { 368, 485, 602, 719 };
+            for (int i = 0; i < 4; i++)
+            {
+                int k = i;
+                var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/hexagono", ITMUI.Laranja, nomes[i], 34, ITMUI.Azul, () => CarregouHex(k));
+                ITMUI.PosC((RectTransform)b.transform, 264, ys[i], 424, 96);
+                b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 96f;
+                hex[i] = (RectTransform)b.transform;
+                if (i == 0) primeiro = b;
+            }
+
+            string[] icones = { "icone_opcoes", "icone_controlos", "icone_creditos", "icone_sair" };
+            string[] dicas = { "OPÇÕES", "CONTROLOS", "CRÉDITOS", "SAIR" };
+            float[] xs = { 104, 237, 376, 511 };
+            for (int i = 0; i < 4; i++)
+            {
+                int k = i;
+                var b = ITMUI.Botao(palco, "Pilula_" + dicas[i], "Sprites/pilula", ITMUI.Laranja, null, 0, Color.white, () => CarregouPilula(k));
+                ITMUI.PosC((RectTransform)b.transform, xs[i], 872, 118, 70);
+                b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 70f;
+                var ic = ITMUI.Img(b.transform, "Icone", "Sprites/" + icones[i], ITMUI.Azul);
+                ITMUI.Local(ic.rectTransform, 0, 0, 46, 46);
+                ic.preserveAspect = true;
+                var dica = b.gameObject.AddComponent<ITMDica>();
+                dica.texto = dicas[i];
+                dica.menu = this;
+                pilulas[i] = (RectTransform)b.transform;
+            }
+
+            legenda = ITMUI.Txt(palco, "Legenda", "", 26, Color.white, TextAnchor.MiddleLeft);
+            ITMUI.Pos(legenda.rectTransform, 46, 918, 700, 960);
+            ITMUI.Sombra(legenda, new Color(0, 0, 0.25f, 0.9f), 2);
+
+            aviso = ITMUI.Txt(palco, "Aviso", "", 46, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.PosC(aviso.rectTransform, 960, 980, 1200, 80);
+            ITMUI.Contorno(aviso, ITMUI.AzulEscuro, 3);
+
+            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.2   ·   Augusto · João · Mourão · Paulo", 20, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
+            ITMUI.Pos(versao.rectTransform, 1100, 1030, 1900, 1070);
+            ITMUI.Sombra(versao, new Color(0, 0, 0, 0.8f), 2);
+
+            StartCoroutine(Entrada());
+            EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
+        }
+
+        // os botões entram a deslizar da esquerda
+        IEnumerator Entrada()
+        {
+            var finais = new Vector2[8];
+            for (int i = 0; i < 4; i++) { finais[i] = hex[i].anchoredPosition; finais[4 + i] = pilulas[i].anchoredPosition; }
+            float t = 0;
+            while (t < 1.2f)
+            {
+                t += Time.unscaledDeltaTime;
+                for (int i = 0; i < 8; i++)
+                {
+                    var r = i < 4 ? hex[i] : pilulas[i - 4];
+                    float u = Mathf.Clamp01((t - i * 0.07f) / 0.45f);
+                    float e = 1f - Mathf.Pow(1f - u, 3f);
+                    r.anchoredPosition = finais[i] + (i < 4 ? new Vector2(-560f * (1f - e), 0) : new Vector2(0, -160f * (1f - e)));
+                }
+                yield return null;
+            }
+            for (int i = 0; i < 8; i++) (i < 4 ? hex[i] : pilulas[i - 4]).anchoredPosition = finais[i];
+        }
+
+        void Update()
+        {
+            // logo a "respirar"
+            if (logo != null) logo.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 2.2f) * 0.025f);
+
+            if (avisoT > 0f)
+            {
+                avisoT -= Time.unscaledDeltaTime;
+                var c = aviso.color; c.a = Mathf.Clamp01(avisoT * 2f); aviso.color = c;
+            }
+
+            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null) FecharPainel();
+
+            // se o rato clicar no vazio, devolve a seleção ao teclado
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && painelAtual == null &&
+                (Input.GetAxisRaw("Vertical") != 0 || Input.GetAxisRaw("Horizontal") != 0))
+                EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
+        }
+
+        public void MostrarLegenda(string t) { if (legenda != null) legenda.text = t; }
+
+        void Avisar(string t)
+        {
+            aviso.text = t;
+            avisoT = 2.2f;
+        }
+
+        void CarregouHex(int i)
+        {
+            if (painelAtual != null) return;
+            if (i == 0) { SceneManager.LoadScene(CenaSelecao); return; }
+            string[] modo = { "", "MULTIPLAYER", "ONLINE GAME", "WIRELESS PLAY" };
+            Avisar(modo[i] + " - EM BREVE!");
+        }
+
+        void CarregouPilula(int i)
+        {
+            if (painelAtual != null) return;
+            switch (i)
+            {
+                case 0: AbrirOpcoes(); break;
+                case 1: AbrirTexto("CONTROLOS",
+                    "<color=#FFD23F>W / CIMA</color>   Acelerar\n" +
+                    "<color=#FFD23F>S / BAIXO</color>   Travar / marcha-atrás\n" +
+                    "<color=#FFD23F>A D / SETAS</color>   Virar\n" +
+                    "<color=#FFD23F>R</color>   Voltar à pista\n" +
+                    "<color=#FFD23F>C / V</color>   Trocar de piloto\n" +
+                    "<color=#FFD23F>ESC</color>   Pausa\n\n" +
+                    "Comando: gatilhos aceleram e travam, analógico vira."); break;
+                case 2: AbrirTexto("CRÉDITOS",
+                    "<color=#FFD23F>ITM KART</color>\nUm jogo da turma do ITM\n\n" +
+                    "Augusto · João · Mourão · Paulo\n\n" +
+                    "<size=24>Base: Unity Karting Microgame\nLetra: Archivo Black (SIL OFL)</size>"); break;
+                case 3:
+#if UNITY_EDITOR
+                    UnityEditor.EditorApplication.isPlaying = false;
+#else
+                    Application.Quit();
+#endif
+                    break;
+            }
+        }
+
+        // ------------------------------------------------------------ painéis
+        RectTransform NovoPainel(string titulo, float h)
+        {
+            var escuro = ITMUI.Img(palco.parent, "Escurecer", null, new Color(0.03f, 0.04f, 0.15f, 0.65f));
+            ITMUI.Encher(escuro.rectTransform);
+            escuro.raycastTarget = true;
+            var p = ITMUI.Img(escuro.transform, "Painel", "Sprites/painel", ITMUI.Azul);
+            ITMUI.Local(p.rectTransform, 0, 0, 900, h);
+            var mold = ITMUI.Img(p.transform, "Moldura", "Sprites/moldura", ITMUI.Laranja);
+            ITMUI.Encher(mold.rectTransform);
+            var t = ITMUI.Txt(p.transform, "Titulo", titulo, 56, ITMUI.Laranja, TextAnchor.MiddleCenter);
+            ITMUI.Local(t.rectTransform, 0, h * 0.5f - 70, 800, 80);
+            ITMUI.Sombra(t, ITMUI.AzulEscuro, 4);
+            var voltar = ITMUI.Botao(p.transform, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "VOLTAR", 30, ITMUI.Azul, FecharPainel);
+            ITMUI.Local((RectTransform)voltar.transform, 0, -h * 0.5f + 70, 300, 76);
+            voltar.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 76f;
+            painelAtual = escuro.rectTransform;
+            StartCoroutine(Abrir(p.rectTransform));
+            EventSystem.current.SetSelectedGameObject(voltar.gameObject);
+            return p.rectTransform;
+        }
+
+        IEnumerator Abrir(RectTransform r)
+        {
+            float t = 0;
+            while (t < 0.25f && r != null)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / 0.25f);
+                float e = 1f + 2.2f * Mathf.Pow(u - 1f, 3f) + 1.2f * Mathf.Pow(u - 1f, 2f); // pequeno "salto"
+                r.localScale = Vector3.one * e;
+                yield return null;
+            }
+            if (r != null) r.localScale = Vector3.one;
+        }
+
+        void FecharPainel()
+        {
+            if (painelAtual != null) Destroy(painelAtual.gameObject);
+            painelAtual = null;
+            EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
+        }
+
+        void AbrirTexto(string titulo, string corpo)
+        {
+            var p = NovoPainel(titulo, 640);
+            var t = ITMUI.Txt(p, "Corpo", corpo, 32, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(t.rectTransform, 0, 10, 780, 380);
+            t.lineSpacing = 1.1f;
+        }
+
+        void AbrirOpcoes()
+        {
+            var p = NovoPainel("OPÇÕES", 640);
+            float vol = PlayerPrefs.GetFloat("ITM_Volume", 1f);
+
+            Text tVol = null, tEcra = null, tQual = null;
+            System.Action atualizar = () =>
+            {
+                tVol.text = "VOLUME:  " + Mathf.RoundToInt(AudioListener.volume * 100f) + "%";
+                tEcra.text = "ECRÃ INTEIRO:  " + (Screen.fullScreen ? "SIM" : "NÃO");
+                var q = QualitySettings.names;
+                tQual.text = "GRÁFICOS:  " + (q.Length > 0 ? q[QualitySettings.GetQualityLevel()].ToUpper() : "-");
+            };
+
+            tVol = Linha(p, 120, null);
+            var menos = ITMUI.Botao(p, "Menos", "Sprites/pilula", ITMUI.Laranja, "-", 44, ITMUI.Azul, () => { MudarVolume(-0.1f); atualizar(); });
+            ITMUI.Local((RectTransform)menos.transform, -330, 120, 90, 62);
+            var mais = ITMUI.Botao(p, "Mais", "Sprites/pilula", ITMUI.Laranja, "+", 44, ITMUI.Azul, () => { MudarVolume(0.1f); atualizar(); });
+            ITMUI.Local((RectTransform)mais.transform, 330, 120, 90, 62);
+
+            var ecra = ITMUI.Botao(p, "Ecra", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(DepoisDeUmFrame(atualizar)); });
+            ITMUI.Local((RectTransform)ecra.transform, 0, 20, 760, 70);
+            tEcra = Linha(ecra.transform, 0, null);
+
+            var qual = ITMUI.Botao(p, "Qualidade", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () =>
+            {
+                int n = QualitySettings.names.Length;
+                if (n > 0) QualitySettings.SetQualityLevel((QualitySettings.GetQualityLevel() + 1) % n, true);
+                atualizar();
+            });
+            ITMUI.Local((RectTransform)qual.transform, 0, -80, 760, 70);
+            tQual = Linha(qual.transform, 0, null);
+
+            AudioListener.volume = vol;
+            atualizar();
+        }
+
+        IEnumerator DepoisDeUmFrame(System.Action a) { yield return null; yield return null; a(); }
+
+        Text Linha(Transform pai, float y, string s)
+        {
+            var t = ITMUI.Txt(pai, "Linha", s ?? "", 34, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(t.rectTransform, 0, y, 560, 60);
+            return t;
+        }
+
+        static void MudarVolume(float d)
+        {
+            float v = Mathf.Clamp01(Mathf.Round((AudioListener.volume + d) * 10f) / 10f);
+            AudioListener.volume = v;
+            PlayerPrefs.SetFloat("ITM_Volume", v);
+        }
+    }
+}
