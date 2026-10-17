@@ -1,0 +1,12 @@
+<script type="importmap">{"imports":{"three":"/prev/node_modules/three/build/three.module.js","three/addons/":"/prev/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+const L=new FBXLoader(); const out=[];
+const files=new URLSearchParams(location.search).get('f').split(',');
+try{for(const f of files){
+  const o=await L.loadAsync(f); o.updateMatrixWorld(true);
+  o.traverse(m=>{ if(m.isMesh||m.isSkinnedMesh){ m.geometry.computeBoundingBox(); const b=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); out.push([f.split('/').pop(),m.name,b.min.toArray().map(v=>+v.toFixed(1)),b.max.toArray().map(v=>+v.toFixed(1))]);} else out.push([f.split('/').pop(),'node:'+m.name,m.getWorldPosition(new THREE.Vector3()).toArray().map(v=>+v.toFixed(1)),m.scale.toArray().map(v=>+v.toFixed(3))]);});
+}
+}catch(e){out.push('ERR '+e.stack)} window.out=out; window.done=true;
+</script>

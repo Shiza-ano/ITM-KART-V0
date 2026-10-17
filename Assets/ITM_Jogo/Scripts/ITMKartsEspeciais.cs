@@ -3,89 +3,32 @@ using UnityEngine;
 
 namespace ITMJogo
 {
-    // Karts especiais construídos por cima do kart clássico (a física é a mesma, só muda a "carroçaria"):
-    //   100 = supercarro ITM (estilo superdesportivo italiano descapotável, sem marcas)
-    //   101 = carro-tacho (da Francesinha): um tacho com molho, a tampa como asa e uma colher de pau à frente
-    // As medidas estão em cm no referencial do modelo do kart clássico (as tabelas são geradas por itmgen/carros).
-    public static partial class ITMKartsEspeciais
+    // Carros especiais: carroçarias novas montadas no chassis do kart clássico (rodas, física e piloto continuam os dele).
+    //   0 = Fúria  (superdesportivo genérico, sem marcas)
+    //   1 = Tacho  (panela com caldo verde)
+    // A geometria vem de ITMKartsEspeciaisDados.cs (gerado por Ferramentas/carros_especiais.py), em centímetros
+    // no espaço do modelo do kart clássico, tal como a carenagem de ITMKarts.AplicarSkin.
+    public static class ITMKartsEspeciais
     {
-        public const int Super = 100, Tacho = 101;
+        public const int Base = 100;   // valor de "skin" a partir do qual o kart é especial
 
-        public struct Det
+        public static readonly string[] Nomes = { "Fúria", "Tacho" };
+        public static readonly string[] Chaves = { "esp:furia", "esp:tacho" };
+        public static readonly string[] Descricoes =
         {
-            public string prim, nome, mat;
-            public Vector3 pos, rot, esc;
-            public Det(string p, string n, float x, float y, float z, float rx, float ry, float rz, float sx, float sy, float sz, string m)
-            {
-                prim = p; nome = n; mat = m;
-                pos = new Vector3(x, y, z); rot = new Vector3(rx, ry, rz); esc = new Vector3(sx, sy, sz);
-            }
-        }
+            "Superdesportivo ITM. Motor atrás, aileron e zero juízo.",
+            "O tacho da avó com caldo verde a ferver. Cuidado nas curvas!",
+        };
+        public static int Total { get { return Nomes.Length; } }
 
-        public static string Nome(int id)
-        {
-            return id == Super ? "Supercarro ITM" : id == Tacho ? "Carro-tacho" : "Kart ITM";
-        }
+        public static bool E(int skin) { return skin >= Base && skin < Base + Total; }
 
-        // ------------------------------------------------------------ materiais
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
+        static readonly Dictionary<int, Mesh> malhas = new Dictionary<int, Mesh>();
 
-        static Material Mat(string nome, Color c, float brilho, float metal = 0f, Color? emissao = null, Texture tex = null, bool recorte = false)
+        public static void Aplicar(GameObject kart, int n)
         {
-            Material m;
-            if (mats.TryGetValue(nome, out m) && m != null) return m;
-            var sh = Shader.Find("Universal Render Pipeline/Lit");
-            if (sh == null) sh = Shader.Find("Standard");
-            m = new Material(sh) { name = "ITM_" + nome };
-            m.color = c;
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", brilho);
-            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
-            if (tex != null) { m.mainTexture = tex; if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex); }
-            if (emissao.HasValue)
-            {
-                m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", emissao.Value);
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
-            }
-            if (recorte)
-            {
-                m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.5f);
-                m.EnableKeyword("_ALPHATEST_ON");
-                m.SetOverrideTag("RenderType", "TransparentCutout");
-                m.renderQueue = 2450;
-                if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
-            }
-            mats[nome] = m;
-            return m;
-        }
-
-        static Material MatDet(string n)
-        {
-            switch (n)
-            {
-                case "corpo": return Mat("SuperVerde", new Color(0.52f, 0.84f, 0.08f), 0.85f, 0.35f);
-                case "preto": return Mat("PretoBrilho", new Color(0.04f, 0.04f, 0.05f), 0.75f);
-                case "carbono": return Mat("Carbono", new Color(0.14f, 0.14f, 0.16f), 0.45f, 0.2f);
-                case "vidro": return Mat("Vidro", new Color(0.08f, 0.11f, 0.16f), 0.95f, 0.3f);
-                case "farol": return Mat("Farol", Color.white, 0.9f, 0f, new Color(2.5f, 2.5f, 2.6f));
-                case "traseira": return Mat("Farolim", new Color(1f, 0.1f, 0.1f), 0.9f, 0f, new Color(2.6f, 0.15f, 0.12f));
-                case "cromado": return Mat("Cromado", new Color(0.85f, 0.86f, 0.88f), 0.92f, 1f);
-                case "tacho": return Mat("Inox", new Color(0.78f, 0.8f, 0.83f), 0.82f, 0.9f);
-                case "molho": return Mat("Molho", new Color(0.86f, 0.33f, 0.08f), 0.7f);
-                case "molho2": return Mat("MolhoClaro", new Color(0.95f, 0.5f, 0.15f), 0.75f);
-                case "baquelite": return Mat("Baquelite", new Color(0.08f, 0.08f, 0.08f), 0.5f);
-                case "madeira": return Mat("MadeiraColher", new Color(0.76f, 0.54f, 0.3f), 0.25f);
-                case "ovo": return Mat("OvoClara", new Color(0.98f, 0.98f, 0.96f), 0.6f);
-                case "gema": return Mat("OvoGema", new Color(1f, 0.68f, 0f), 0.8f);
-                case "logo": return Mat("LogoKart", Color.white, 0.4f, 0f, null, Resources.Load<Texture2D>("ITM_UI/logo_itm_kart"), true);
-            }
-            return Mat("PretoBrilho", new Color(0.04f, 0.04f, 0.05f), 0.75f);
-        }
-
-        // ------------------------------------------------------------ aplicar
-        public static void Aplicar(GameObject kart, int id)
-        {
+            if (kart == null || n < 0 || n >= Total) return;
             Renderer corpo = null;
             foreach (var r in kart.GetComponentsInChildren<Renderer>(true))
             {
@@ -93,183 +36,196 @@ namespace ITMJogo
                 if (corpo == null && r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("KartBody")) corpo = r;
             }
             if (corpo == null) { Debug.LogWarning("ITM: não encontrei o corpo do kart em " + kart.name); return; }
-            var velho = ITMKarts.Procurar(kart.transform, "ITM_Carenagem");
+
+            var velho = Procurar(kart.transform, "ITM_Carenagem");
             if (velho != null) Object.Destroy(velho.gameObject);
 
-            Bounds lb = ITMKarts.LimitesLocal(corpo, kart.transform);
+            // medir antes de esconder o corpo original (tem o banco e o volante antigos)
+            Bounds lb = LimitesLocal(corpo, kart.transform);
             float k = lb.size.z / 197f;
-            Vector3 origem = lb.center + new Vector3(0f, -34.4f, 4.6f) * k;   // ponto (0,0,0) do modelo em cm
-            int camada = corpo.gameObject.layer;
-            corpo.enabled = false; // o corpo do kart (com banco e volante) fica escondido; a carroçaria nova tapa tudo
+            corpo.enabled = false;
+
+            var rodas = new List<Transform>();
+            foreach (var r in kart.GetComponentsInChildren<Renderer>(true))
+                if (r.name.StartsWith("Wheel"))
+                {
+                    r.sharedMaterial = Mat("roda", Color.black, 0.3f, 0f, Color.black, 0f, null);
+                    rodas.Add(r.transform);
+                }
 
             var kit = new GameObject("ITM_Carenagem").transform;
             kit.SetParent(kart.transform, false);
-            var cm = new GameObject("cm").transform;
-            cm.SetParent(kit, false);
-            cm.localPosition = origem;
-            cm.localScale = Vector3.one * k;
+            // origem do espaço em cm: P(x, y, z) = centro + (x, y - 34.4, z + 4.6) * k
+            kit.localPosition = lb.center + new Vector3(0f, -34.4f, 4.6f) * k;
+            kit.localRotation = Quaternion.identity;
+            kit.localScale = Vector3.one * k;
+            int camada = corpo.gameObject.layer;
 
-            Color jante;
-            if (id == Tacho)
+            // malhas (corpo, panela...)
+            var nomesM = ITMKartsEspeciaisDados.Malhas(n);
+            for (int i = 0; i < nomesM.Length; i++)
             {
-                Malha(cm, "Tacho", Lathe(TachoPerfil, 48, new Vector3(0, 0, TachoZ)), MatDet("tacho"), camada);
-                var tampa = Malha(cm, "Tampa", Lathe(TampaPerfil, 40, Vector3.zero), MatDet("tacho"), camada);
-                tampa.transform.localPosition = new Vector3(0, 64f, -94f);
-                tampa.transform.localRotation = Quaternion.Euler(-70f, 0, 0);
-                Pecas(cm, TachoDet, camada);
-                jante = new Color(0.86f, 0.33f, 0.08f);
-            }
-            else
-            {
-                Malha(cm, "Carrocaria", Loft(true), MatDet("corpo"), camada);
-                Malha(cm, "Fundo", Loft(false), MatDet("preto"), camada);
-                Pecas(cm, SuperDet, camada);
-                jante = new Color(0.95f, 0.75f, 0.2f);
+                var go = new GameObject("Carro_" + nomesM[i]);
+                go.layer = camada;
+                go.transform.SetParent(kit, false);
+                go.AddComponent<MeshFilter>().sharedMesh = Malha(n, i);
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = MatDados(nomesM[i]);
             }
 
-            // rodas escuras com jantes (as jantes rodam com as rodas)
-            var pneu = Mat("Pneu", new Color(0.07f, 0.07f, 0.07f), 0.2f);
-            var mJ = Mat("Jante_" + ColorUtility.ToHtmlStringRGB(jante), jante, 0.85f, 0.9f);
-            foreach (var r in kart.GetComponentsInChildren<Renderer>(true))
+            // peças simples
+            var p = ITMKartsEspeciaisDados.Pecas(n);
+            var pm = ITMKartsEspeciaisDados.PecasMat(n);
+            var pn = ITMKartsEspeciaisDados.PecasNome(n);
+            var jantes = new List<Transform>();
+            for (int i = 0, j = 0; i + 9 < p.Length; i += 10, j++)
             {
-                if (!r.name.StartsWith("Wheel")) continue;
-                r.sharedMaterial = pneu;
-                var b = ITMKarts.LimitesLocal(r, kart.transform);
-                float s = Mathf.Sign(b.center.x);
-                float diam = b.size.y;
-                var j = ITMKarts.Peca(PrimitiveType.Cylinder, kit, "Jante", b.center + new Vector3(s * (b.extents.x + 0.003f), 0, 0), new Vector3(0, 0, 90), new Vector3(diam * 0.62f, 0.004f, diam * 0.62f), mJ, camada);
-                j.transform.SetParent(r.transform, true);
+                PrimitiveType tipo = PrimitiveType.Cube;
+                switch ((int)p[i])
+                {
+                    case 1: tipo = PrimitiveType.Sphere; break;
+                    case 2: tipo = PrimitiveType.Cylinder; break;
+                    case 3: tipo = PrimitiveType.Capsule; break;
+                    case 4: tipo = PrimitiveType.Quad; break;
+                }
+                var g = GameObject.CreatePrimitive(tipo);
+                var col = g.GetComponent<Collider>();
+                if (col != null) Object.DestroyImmediate(col);
+                g.name = pn[j];
+                g.layer = camada;
+                g.transform.SetParent(kit, false);
+                g.transform.localPosition = new Vector3(p[i + 1], p[i + 2], p[i + 3]);
+                g.transform.localRotation = Quaternion.Euler(p[i + 4], p[i + 5], p[i + 6]);
+                g.transform.localScale = new Vector3(p[i + 7], p[i + 8], p[i + 9]);
+                g.GetComponent<Renderer>().sharedMaterial = MatDados(pm[j]);
+                // as jantes ficam junto às rodas (por fora); penduram-se na roda mais próxima para rodarem com ela
+                if (pn[j].StartsWith("Jante")) jantes.Add(g.transform);
             }
-            var osso = ITMKarts.Procurar(kart.transform, "KartBase");
+            foreach (var j in jantes)
+            {
+                Transform melhor = null; float d = float.MaxValue;
+                foreach (var r in rodas)
+                {
+                    float dd = (r.GetComponent<Renderer>().bounds.center - j.position).sqrMagnitude;
+                    if (dd < d) { d = dd; melhor = r; }
+                }
+                if (melhor != null) j.SetParent(melhor, true);
+            }
+
+            // a carroçaria acompanha o chassis (que salta com a suspensão)
+            var osso = Procurar(kart.transform, "KartBase");
             kit.SetParent(osso != null ? osso : corpo.transform, true);
         }
 
-        static void Pecas(Transform pai, Det[] dets, int camada)
+        static Mesh Malha(int carro, int i)
         {
-            foreach (var d in dets)
+            int chave = carro * 100 + i;
+            Mesh m;
+            if (malhas.TryGetValue(chave, out m) && m != null) return m;
+            var v = ITMKartsEspeciaisDados.V(carro, i);
+            var nn = ITMKartsEspeciaisDados.N(carro, i);
+            var t = ITMKartsEspeciaisDados.T(carro, i);
+            var vs = new Vector3[v.Length / 3];
+            var ns = new Vector3[vs.Length];
+            for (int k = 0; k < vs.Length; k++)
             {
-                PrimitiveType t = d.prim == "Cylinder" ? PrimitiveType.Cylinder : d.prim == "Sphere" ? PrimitiveType.Sphere : d.prim == "Quad" ? PrimitiveType.Quad : d.prim == "Capsule" ? PrimitiveType.Capsule : PrimitiveType.Cube;
-                ITMKarts.Peca(t, pai, d.nome, d.pos, d.rot, d.esc, MatDet(d.mat), camada);
+                vs[k] = new Vector3(v[k * 3], v[k * 3 + 1], v[k * 3 + 2]);
+                ns[k] = new Vector3(nn[k * 3], nn[k * 3 + 1], nn[k * 3 + 2]);
             }
-        }
-
-        static GameObject Malha(Transform pai, string nome, Mesh m, Material mat, int camada)
-        {
-            var g = new GameObject(nome);
-            g.layer = camada;
-            g.transform.SetParent(pai, false);
-            g.AddComponent<MeshFilter>().sharedMesh = m;
-            var r = g.AddComponent<MeshRenderer>();
-            r.sharedMaterial = mat;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-            return g;
-        }
-
-        // ------------------------------------------------------------ geometria
-        static float Interp(float[] t, float z)
-        {
-            int n = t.Length / 2;
-            if (z <= t[0]) return t[1];
-            for (int i = 1; i < n; i++)
-            {
-                float z0 = t[(i - 1) * 2], z1 = t[i * 2];
-                if (z <= z1) return Mathf.Lerp(t[(i - 1) * 2 + 1], t[i * 2 + 1], (z - z0) / Mathf.Max(1e-4f, z1 - z0));
-            }
-            return t[n * 2 - 1];
-        }
-
-        static float YBaixo(float z)
-        {
-            float y = Interp(SuperYB, z);
-            for (int i = 0; i < SuperRodas.Length; i += 3)
-            {
-                float wz = SuperRodas[i], wy = SuperRodas[i + 1], R = SuperRodas[i + 2];
-                if (Mathf.Abs(z - wz) < R) y = Mathf.Max(y, wy + Mathf.Sqrt(R * R - (z - wz) * (z - wz)));
-            }
-            return y;
-        }
-
-        const int NQ = 7;
-
-        // Secção em z: carroçaria (lado direito → tejadilho → lado esquerdo) ou fundo (cavas das rodas).
-        static List<Vector2> Anel(float z, bool corpo)
-        {
-            float hw = Interp(SuperHW, z), ys = Interp(SuperYS, z), yt = Interp(SuperYT, z), yl = YBaixo(z);
-            var r = new List<Vector2>();
-            if (!corpo)
-            {
-                r.Add(new Vector2(hw, yl)); r.Add(new Vector2(hw - 24f, yl)); r.Add(new Vector2(-hw + 24f, yl)); r.Add(new Vector2(-hw, yl));
-                return r;
-            }
-            var lado = new List<Vector2> { new Vector2(hw, yl) };
-            for (int i = 0; i <= NQ; i++)
-            {
-                float a = i / (float)NQ * Mathf.PI * 0.5f;
-                lado.Add(new Vector2(hw * Mathf.Sqrt(Mathf.Abs(Mathf.Cos(a))), ys + (yt - ys) * Mathf.Sqrt(Mathf.Abs(Mathf.Sin(a)))));
-            }
-            r.AddRange(lado);
-            for (int i = lado.Count - 2; i >= 0; i--) r.Add(new Vector2(-lado[i].x, lado[i].y));
-            return r;
-        }
-
-        static Mesh Loft(bool corpo)
-        {
-            var v = new List<Vector3>(); var tri = new List<int>();
-            var zs = new List<float>();
-            for (float z = -110f; z <= 108.01f; z += 2f) zs.Add(z);
-            int n = 0;
-            for (int k = 0; k < zs.Count; k++)
-            {
-                var a = Anel(zs[k], corpo); n = a.Count;
-                foreach (var p in a) v.Add(new Vector3(p.x, p.y, zs[k]));
-                if (k == 0) continue;
-                int b0 = (k - 1) * n, b1 = k * n;
-                for (int i = 0; i < n - 1; i++)
-                {
-                    tri.Add(b0 + i); tri.Add(b0 + i + 1); tri.Add(b1 + i);
-                    tri.Add(b0 + i + 1); tri.Add(b1 + i + 1); tri.Add(b1 + i);
-                }
-            }
-            // tampas (frente e trás) em leque
-            foreach (int k in new[] { 0, zs.Count - 1 })
-            {
-                int b = k * n;
-                float cy = 0f; for (int i = 0; i < n; i++) cy += v[b + i].y; cy /= n;
-                int c = v.Count; v.Add(new Vector3(0, cy, zs[k]));
-                for (int i = 0; i < n - 1; i++)
-                {
-                    if (k == 0) { tri.Add(b + i + 1); tri.Add(b + i); tri.Add(c); }
-                    else { tri.Add(b + i); tri.Add(b + i + 1); tri.Add(c); }
-                }
-            }
-            var m = new Mesh { name = corpo ? "SuperCarrocaria" : "SuperFundo" };
-            m.SetVertices(v); m.SetTriangles(tri, 0);
-            m.RecalculateNormals(); m.RecalculateBounds();
+            m = new Mesh { name = "ITM_Especial_" + carro + "_" + i };
+            if (vs.Length > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            m.vertices = vs;
+            m.normals = ns;
+            m.triangles = t;
+            m.RecalculateBounds();
+            malhas[chave] = m;
             return m;
         }
 
-        // Sólido de revolução: perfil (raio, y) a rodar à volta do eixo y.
-        static Mesh Lathe(float[] perfil, int seg, Vector3 centro)
+        static Material MatDados(string chave)
         {
-            int n = perfil.Length / 2;
-            var v = new List<Vector3>(); var tri = new List<int>();
-            for (int s = 0; s <= seg; s++)
+            Material m;
+            if (mats.TryGetValue(chave, out m) && m != null) return m;
+            var d = ITMKartsEspeciaisDados.Materiais;
+            for (int i = 0; i + 6 < d.Length; i += 7)
             {
-                float a = s / (float)seg * Mathf.PI * 2f;
-                for (int i = 0; i < n; i++)
-                    v.Add(centro + new Vector3(perfil[i * 2] * Mathf.Sin(a), perfil[i * 2 + 1], perfil[i * 2] * Mathf.Cos(a)));
+                if (d[i] != chave) continue;
+                float liso = Num(d[i + 2]), metal = Num(d[i + 3]), ei = Num(d[i + 5]);
+                Color em = string.IsNullOrEmpty(d[i + 4]) ? Color.black : ITMUI.Hex(d[i + 4].TrimStart('#'));
+                return Mat(chave, ITMUI.Hex(d[i + 1].TrimStart('#')), liso, metal, em, ei, d[i + 6]);
             }
-            for (int s = 0; s < seg; s++)
-                for (int i = 0; i < n - 1; i++)
+            return Mat(chave, Color.magenta, 0.3f, 0f, Color.black, 0f, null);
+        }
+
+        static float Num(string s)
+        {
+            float f;
+            return float.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out f) ? f : 0f;
+        }
+
+        static Material Mat(string chave, Color c, float liso, float metal, Color emissao, float intensidade, string tex)
+        {
+            Material m;
+            if (mats.TryGetValue(chave, out m) && m != null) return m;
+            var sh = Shader.Find("Universal Render Pipeline/Lit");
+            if (sh == null) sh = Shader.Find("Standard");
+            m = new Material(sh) { name = "ITM_" + chave };
+            m.color = c;
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", liso * 0.85f);
+            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", liso * 0.85f);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
+            if (intensidade > 0f)
+            {
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", emissao * intensidade);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            }
+            if (!string.IsNullOrEmpty(tex))
+            {
+                var t = tex == "logo" ? Resources.Load<Texture2D>("ITM_UI/logo_itm_kart") : Resources.Load<Texture2D>("ITM_KartTex/" + tex);
+                if (t != null)
                 {
-                    int a = s * n + i, b = (s + 1) * n + i;
-                    tri.Add(a); tri.Add(b); tri.Add(a + 1);
-                    tri.Add(a + 1); tri.Add(b); tri.Add(b + 1);
+                    m.mainTexture = t;
+                    if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", t);
+                    m.SetFloat("_AlphaClip", 1f);
+                    m.SetFloat("_Cutoff", 0.5f);
+                    m.EnableKeyword("_ALPHATEST_ON");
+                    m.SetOverrideTag("RenderType", "TransparentCutout");
+                    m.renderQueue = 2450;
                 }
-            var m = new Mesh { name = "Lathe" };
-            m.SetVertices(v); m.SetTriangles(tri, 0);
-            m.RecalculateNormals(); m.RecalculateBounds();
+            }
+            mats[chave] = m;
             return m;
+        }
+
+        static Transform Procurar(Transform t, string nome)
+        {
+            if (t.name == nome) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                var r = Procurar(t.GetChild(i), nome);
+                if (r != null) return r;
+            }
+            return null;
+        }
+
+        // Limites da malha do renderer no espaço do kart (igual ao ITMKarts).
+        static Bounds LimitesLocal(Renderer r, Transform kart)
+        {
+            Mesh m = null;
+            var smr = r as SkinnedMeshRenderer;
+            if (smr != null) m = smr.sharedMesh;
+            else { var mf = r.GetComponent<MeshFilter>(); if (mf != null) m = mf.sharedMesh; }
+            Bounds mb = m != null ? m.bounds : new Bounds(r.transform.InverseTransformPoint(r.bounds.center), Vector3.one);
+            Bounds b = new Bounds(); bool tem = false;
+            for (int i = 0; i < 8; i++)
+            {
+                var q = new Vector3((i & 1) == 0 ? mb.min.x : mb.max.x, (i & 2) == 0 ? mb.min.y : mb.max.y, (i & 4) == 0 ? mb.min.z : mb.max.z);
+                var l = kart.InverseTransformPoint(r.transform.TransformPoint(q));
+                if (!tem) { b = new Bounds(l, Vector3.zero); tem = true; } else b.Encapsulate(l);
+            }
+            return b;
         }
     }
 }

@@ -6,6 +6,7 @@ namespace ITMJogo
 {
     // Lista dos karts que se podem escolher.
     //  - Karts ITM: o kart clássico do Karting com carenagem nova (cores dos karts da arte do menu).
+//  - Carros especiais (ITMKartsEspeciais): Fúria e Tacho, carroçarias novas no mesmo chassis.
     //  - Karts do Karting: os prefabs "_Player" que vieram com o asset (4x4, Roadster, Muscle, HotRod...).
     // A lista de prefabs (ITM_Karts.asset em Resources) é criada automaticamente pelo editor.
     public static class ITMKarts
@@ -67,9 +68,8 @@ namespace ITMJogo
                 if (l == null || l.karts == null || l.karts.Length == 0) return opcoes;
                 for (int s = 0; s < Skins.Length; s++)
                     opcoes.Add(new Opcao { prefab = l.karts[0], skin = s, chave = "itm:" + s });
-                // especiais (carroçaria própria por cima do kart clássico)
-                opcoes.Add(new Opcao { prefab = l.karts[0], skin = ITMKartsEspeciais.Super, chave = "esp:super" });
-                opcoes.Add(new Opcao { prefab = l.karts[0], skin = ITMKartsEspeciais.Tacho, chave = "esp:tacho" });
+                for (int e = 0; e < ITMKartsEspeciais.Total; e++)
+                    opcoes.Add(new Opcao { prefab = l.karts[0], skin = ITMKartsEspeciais.Base + e, chave = ITMKartsEspeciais.Chaves[e] });
                 foreach (var k in l.karts)
                     if (k != null) opcoes.Add(new Opcao { prefab = k, skin = -1, chave = "asset:" + k.name });
                 return opcoes;
@@ -191,7 +191,7 @@ namespace ITMJogo
             return Resources.Load<Texture2D>("ITM_KartTex/" + nome);
         }
 
-        internal static Transform Procurar(Transform t, string nome)
+        static Transform Procurar(Transform t, string nome)
         {
             if (t.name == nome) return t;
             for (int i = 0; i < t.childCount; i++)
@@ -203,7 +203,7 @@ namespace ITMJogo
         }
 
         // Limites da malha do renderer no espaço do kart.
-        internal static Bounds LimitesLocal(Renderer r, Transform kart)
+        static Bounds LimitesLocal(Renderer r, Transform kart)
         {
             Mesh m = null;
             var smr = r as SkinnedMeshRenderer;
@@ -223,9 +223,8 @@ namespace ITMJogo
         // Pinta o kart clássico e põe-lhe a carenagem ITM.
         public static void AplicarSkin(GameObject kart, int s)
         {
-            if (kart == null || s < 0) return;
-            if (s >= 100) { ITMKartsEspeciais.Aplicar(kart, s); return; }
-            if (s >= Skins.Length) return;
+            if (ITMKartsEspeciais.E(s)) { ITMKartsEspeciais.Aplicar(kart, s - ITMKartsEspeciais.Base); return; }
+            if (kart == null || s < 0 || s >= Skins.Length) return;
             var sk = Skins[s];
             Renderer corpo = null;
             foreach (var r in kart.GetComponentsInChildren<Renderer>(true))
@@ -293,7 +292,7 @@ namespace ITMJogo
             kit.SetParent(osso != null ? osso : corpo.transform, true);
         }
 
-        internal static GameObject Peca(PrimitiveType t, Transform pai, string nome, Vector3 pos, Vector3 rot, Vector3 esc, Material m, int camada)
+        static GameObject Peca(PrimitiveType t, Transform pai, string nome, Vector3 pos, Vector3 rot, Vector3 esc, Material m, int camada)
         {
             var g = GameObject.CreatePrimitive(t);
             g.name = nome;

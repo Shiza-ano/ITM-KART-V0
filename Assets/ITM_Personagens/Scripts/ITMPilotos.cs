@@ -9,7 +9,7 @@ namespace ITMPersonagens
     // ela inclina-se sozinha nas curvas (ITMInclinar).
     public class ITMPilotos : MonoBehaviour
     {
-        [Tooltip("Personagem do jogador: 0 Paulo, 1 Judo, 2 Mecha Paulo, 3 Animatronic, 4 Golden, 5 Dino, 6 Mecha Dino, 7 Indian Pride, 8 Team Dino, 9 Team Magma, 10 Mourão, 11 Jhonny B., 12 Santos, 13 Magma, 14 PNG Guy")]
+        [Tooltip("Personagem do jogador: 0 Paulo, 1 Judo, 2 Mecha Paulo, 3 Animatronic, 4 Golden, 5 Dino, 6 Mecha Dino, 7 Indian Pride, 8 Team Dino, 9 Team Magma, 10 Mourão, 11 Jhonny B., 12 Santos, 13 Magma, 14 PNG Guy, 15 MJC, 16 Francesinha")]
         public int pilotoJogador = 0;
         [Tooltip("Lembra a última personagem escolhida com C/V")]
         public bool usarEscolhaGuardada = true;
