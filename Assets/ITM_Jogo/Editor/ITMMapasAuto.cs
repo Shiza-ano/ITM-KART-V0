@@ -1,0 +1,83 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace ITMJogo.Editor
+{
+    // Quando o Unity abre (ou depois de um pull), verifica se há mapas por criar ou desatualizados
+    // (a cena não existe ou o JSON do mapa mudou desde a última vez) e oferece-se para os criar.
+    // Também garante que todas as cenas ITM que existem estão nas Build Settings.
+    [InitializeOnLoad]
+    static class ITMMapasAuto
+    {
+        const string Chave = "ITM_MapasAuto_Perguntado";
+
+        static ITMMapasAuto()
+        {
+            EditorApplication.delayCall += Verificar;
+        }
+
+        static string Versao(string nome)
+        {
+            var f = ITMConstrutorMapa.PastaDados + "/" + nome + ".json";
+            return File.Exists(f) ? Hash128.Compute(File.ReadAllText(f)).ToString() : "";
+        }
+
+        static string FicheiroVersao(string nome) { return "Assets/ITM_Jogo/Mapas/Gerado/" + nome + "/versao.txt"; }
+
+        public static void MarcarFeito(string nome)
+        {
+            var f = FicheiroVersao(nome);
+            Directory.CreateDirectory(Path.GetDirectoryName(f));
+            File.WriteAllText(f, Versao(nome));
+        }
+
+        public static List<string> PorFazer()
+        {
+            var l = new List<string>();
+            foreach (var m in ITMConstrutorMapa.MapasDisponiveis())
+            {
+                bool cena = File.Exists(ITMJogoMenu.PastaCenas + "/" + m + ".unity");
+                var fv = FicheiroVersao(m);
+                bool atual = File.Exists(fv) && File.ReadAllText(fv).Trim() == Versao(m);
+                if (!cena || !atual) l.Add(m);
+            }
+            return l;
+        }
+
+        static void Verificar()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || Application.isBatchMode) return;
+            AtualizarBuild();
+            if (SessionState.GetBool(Chave, false)) return;
+            SessionState.SetBool(Chave, true);
+            var falta = PorFazer();
+            if (falta.Count == 0) return;
+            int r = EditorUtility.DisplayDialogComplex("ITM Kart",
+                "Há mapas novos ou atualizados que ainda não foram criados:\n\n" + string.Join("\n", falta) +
+                "\n\nCriar agora? (pode demorar uns minutos)\nTambém podes fazer depois em ITM > Jogo > 2. Criar mapas.",
+                "Criar agora", "Agora não", "");
+            if (r != 0) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            foreach (var m in falta) ITMConstrutorMapa.Construir(m);
+            AtualizarBuild();
+            var menu = ITMJogoMenu.PastaCenas + "/" + ITMMenuPrincipal.Cena + ".unity";
+            if (File.Exists(menu)) EditorSceneManager.OpenScene(menu);
+            EditorUtility.DisplayDialog("ITM Kart", "Mapas criados e postos nas Build Settings:\n\n" + string.Join("\n", falta), "Bora!");
+        }
+
+        // Põe nas Build Settings todas as cenas ITM que existem (só mexe se faltar alguma).
+        static void AtualizarBuild()
+        {
+            var atuais = new HashSet<string>(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path));
+            bool falta = false;
+            if (Directory.Exists(ITMJogoMenu.PastaCenas))
+                foreach (var f in Directory.GetFiles(ITMJogoMenu.PastaCenas, "*.unity"))
+                    if (!atuais.Contains(f.Replace('\\', '/'))) { falta = true; break; }
+            if (falta) ITMJogoMenu.ConfigurarBuild(false);
+        }
+    }
+}
