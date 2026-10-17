@@ -6,15 +6,27 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Karting/Scenes/IntroMenu.unity
-    guid: d29260d8d84c94bd7ac95807b3da99d4
+    path: Assets/ITM_Jogo/Cenas/ITM_Menu.unity
+    guid: 1311030027d49824fa6fc52932abb769
+  - enabled: 1
+    path: Assets/ITM_Jogo/Cenas/ITM_SelecaoPersonagem.unity
+    guid: c160468707364c949bed28e4df0e5be2
+  - enabled: 1
+    path: Assets/ITM_Jogo/Cenas/ITM_Carregamento.unity
+    guid: 5b7197f34a57df4498f39ef44f1e6459
+  - enabled: 1
+    path: Assets/ITM_Jogo/Cenas/ITM_Favela.unity
+    guid: ef7d95dd2385bbd4ab61c20877563ded
   - enabled: 1
     path: Assets/Karting/Scenes/MainScene.unity
     guid: 92786e23da2af4a4f8803aaf44c47121
   - enabled: 1
+    path: Assets/Karting/Scenes/WinScene.unity
+    guid: d6801f2e59f75ee4b919cf5da4e48e3b
+  - enabled: 1
     path: Assets/Karting/Scenes/LoseScene.unity
     guid: 9c449e01147824b419cda406398fb2e7
   - enabled: 1
-    path: Assets/Karting/Scenes/WinScene.unity
-    guid: d6801f2e59f75ee4b919cf5da4e48e3b
+    path: Assets/Karting/Scenes/IntroMenu.unity
+    guid: d29260d8d84c94bd7ac95807b3da99d4
   m_configObjects: {}
