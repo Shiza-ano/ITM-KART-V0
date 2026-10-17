@@ -1,13 +1,13 @@
-// GERADO AUTOMATICAMENTE a partir das definições das personagens. Não edites à mão:
-// para mudar uma personagem, edita o prefab dela depois de usar o menu ITM > Personagens.
+// Gerado a partir das definições das personagens (as 15 primeiras). As novas estão em ITMElencoExtra.cs
+// (Ferramentas/personagens_extra.py).
 using UnityEngine;
 
 namespace ITMPersonagens
 {
-    public static class ITMElenco
+    public static partial class ITMElenco
     {
-        public static readonly string[] Nomes = { "Paulo", "Paulo Judo", "Mecha Paulo", "Paulo Animatronic", "Paulo Golden Animatronic", "Dino", "Mecha Dino", "Paulo Indian Pride", "Team Dino Guy", "Team Magma Guy", "Mourão", "Jhonny B.", "Santos", "Magma", ".PNG Guy" };
-        public static readonly string[] Ficheiros = { "Paulo", "PauloJudo", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride", "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy" };
+        public static readonly string[] Nomes = { "Paulo", "Paulo Judo", "Mecha Paulo", "Paulo Animatronic", "Paulo Golden Animatronic", "Dino", "Mecha Dino", "Paulo Indian Pride", "Team Dino Guy", "Team Magma Guy", "Mourão", "Jhonny B.", "Santos", "Magma", ".PNG Guy", "DT", "Francesinha" };
+        public static readonly string[] Ficheiros = { "Paulo", "PauloJudo", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride", "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy", "DT", "Francesinha" };
         public static int Total { get { return Nomes.Length; } }
 
         public static GameObject Criar(int id)
@@ -29,6 +29,8 @@ namespace ITMPersonagens
                 case 12: return C12_Santos();
                 case 13: return C13_Magma();
                 case 14: return C14_PngGuy();
+                case 15: return C15_DT();
+                case 16: return C16_Francesinha();
                 default: return C0_Paulo();
             }
         }

@@ -20,8 +20,15 @@ namespace ITMJogo
         public string pista = "ITM_Favela";
 
         // grelha das personagens (cartões ao alto)
-        const int ColsP = 5;
-        const float CartaX0 = 669, CartaY0 = 38, CartaW = 209, CartaH = 255, CartaGapX = 24, CartaGapY = 15.5f;
+        // 15 personagens = 5x3 cartas; mais do que isso = 6 por linha (cartas um pouco mais pequenas)
+        static int ColsP { get { return ITMElenco.Total > 15 ? 6 : 5; } }
+        const float GrelhaX0 = 669, GrelhaY0 = 38, GrelhaW = 1141, GrelhaH = 796;
+        static float CartaGapX { get { return ColsP == 6 ? 18f : 24f; } }
+        static float CartaW { get { return (GrelhaW - (ColsP - 1) * CartaGapX) / ColsP; } }
+        static float CartaH { get { return CartaW * 512f / 420f; } }
+        static float CartaGapY { get { int linhas = (ITMElenco.Total + ColsP - 1) / ColsP; return linhas > 1 ? Mathf.Min(24f, (GrelhaH - linhas * CartaH) / (linhas - 1)) : 0f; } }
+        static float CartaX0 { get { return GrelhaX0; } }
+        static float CartaY0 { get { int linhas = (ITMElenco.Total + ColsP - 1) / ColsP; return GrelhaY0 + (GrelhaH - linhas * CartaH - (linhas - 1) * CartaGapY) * 0.5f; } }
         // grelha dos karts e dos mapas (retângulos do desenho original)
         const int PorPagina = 12, Cols = 3;
         static readonly float[] ColX = { 669, 1068, 1467 };
@@ -45,6 +52,8 @@ namespace ITMJogo
             "Casaco de cabedal e zero medo das curvas.",
             "Um kaiju de lava. Ninguém o ultrapassa.",
             "Literalmente um PNG. Ainda tem o fundo transparente.",
+            "A diretora de turma do ITM. Ninguém lhe escapa nas curvas.",
+            "Especialidade do Porto: molho picante e travagem a fundo.",
         };
 
         public static bool Bloqueado(int id) { return !ITMLoja.PilotoDesbloqueado(id); }
@@ -465,7 +474,8 @@ namespace ITMJogo
             for (int i = 0; i < PorPagina; i++) moldurasK[i].enabled = paginaK * PorPagina + i == kart;
             bool bloq = !ITMLoja.KartDesbloqueado(karts[kart].chave);
             nome.text = "‹ KART " + (kart + 1) + " / " + karts.Count + " ›";
-            descricao.text = (karts[kart].skin >= 0 ? "Kart ITM" : "Kart clássico do Karting") +
+            int sk = karts[kart].skin;
+            descricao.text = (ITMKartsEspeciais.E(sk) ? ITMKartsEspeciais.Nomes[sk - ITMKartsEspeciais.Base].ToUpper() + "\n<size=24>" + ITMKartsEspeciais.Descricoes[sk - ITMKartsEspeciais.Base] + "</size>" : sk >= 0 ? "Kart ITM" : "Kart clássico do Karting") +
                              (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoKart + " moeda</size></color>"
                                    : "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>");
             TextoPrincipal(bloq ? "COMPRAR\n" + ITMLoja.PrecoKart + " MOEDA" : "ESCOLHER\nMAPA", true);

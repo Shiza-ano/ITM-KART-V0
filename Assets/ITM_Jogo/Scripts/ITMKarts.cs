@@ -6,6 +6,7 @@ namespace ITMJogo
 {
     // Lista dos karts que se podem escolher.
     //  - Karts ITM: o kart clássico do Karting com carenagem nova (cores dos karts da arte do menu).
+//  - Carros especiais (ITMKartsEspeciais): Fúria e Tacho, carroçarias novas no mesmo chassis.
     //  - Karts do Karting: os prefabs "_Player" que vieram com o asset (4x4, Roadster, Muscle, HotRod...).
     // A lista de prefabs (ITM_Karts.asset em Resources) é criada automaticamente pelo editor.
     public static class ITMKarts
@@ -67,6 +68,8 @@ namespace ITMJogo
                 if (l == null || l.karts == null || l.karts.Length == 0) return opcoes;
                 for (int s = 0; s < Skins.Length; s++)
                     opcoes.Add(new Opcao { prefab = l.karts[0], skin = s, chave = "itm:" + s });
+                for (int e = 0; e < ITMKartsEspeciais.Total; e++)
+                    opcoes.Add(new Opcao { prefab = l.karts[0], skin = ITMKartsEspeciais.Base + e, chave = ITMKartsEspeciais.Chaves[e] });
                 foreach (var k in l.karts)
                     if (k != null) opcoes.Add(new Opcao { prefab = k, skin = -1, chave = "asset:" + k.name });
                 return opcoes;
@@ -220,6 +223,7 @@ namespace ITMJogo
         // Pinta o kart clássico e põe-lhe a carenagem ITM.
         public static void AplicarSkin(GameObject kart, int s)
         {
+            if (ITMKartsEspeciais.E(s)) { ITMKartsEspeciais.Aplicar(kart, s - ITMKartsEspeciais.Base); return; }
             if (kart == null || s < 0 || s >= Skins.Length) return;
             var sk = Skins[s];
             Renderer corpo = null;
