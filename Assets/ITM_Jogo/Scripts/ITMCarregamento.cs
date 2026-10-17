@@ -24,6 +24,7 @@ namespace ITMJogo
             "BORA PRA VITÓRIA!",
             "Diz-se que há um Paulo dourado escondido no modo pesadelo...",
             "Em corrida, carrega em C ou V para trocar de piloto.",
+            "Há 8 karts ITM e mais de 15 karts clássicos para escolher!",
         };
 
         // Centro do anel no desenho (1920x1080) e raio
@@ -70,11 +71,11 @@ namespace ITMJogo
                 ITMUI.Local(rasto.rectTransform, -Mathf.Sin(a) * RAIO, Mathf.Cos(a) * RAIO, 22 - i * 3, 22 - i * 3);
             }
 
-            texto = ITMUI.Txt(palco, "ACarregar", "A CARREGAR 0%", 40, Color.white, TextAnchor.MiddleCenter);
+            texto = ITMUI.Txt(palco, "ACarregar", "A CARREGAR 0%", 48, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(texto.rectTransform, CX, CY + 250, 900, 60);
             ITMUI.Sombra(texto, new Color(0, 0, 0.2f, 0.8f), 3);
 
-            var dica = ITMUI.Txt(palco, "Dica", Dicas[Random.Range(0, Dicas.Length)], 30, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            var dica = ITMUI.Txt(palco, "Dica", Dicas[Random.Range(0, Dicas.Length)], 36, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(dica.rectTransform, CX, 990, 1400, 60);
             ITMUI.Sombra(dica, new Color(0, 0, 0.2f, 0.9f), 3);
 

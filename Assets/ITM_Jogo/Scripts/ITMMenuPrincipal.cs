@@ -46,7 +46,7 @@ namespace ITMJogo
             for (int i = 0; i < 4; i++)
             {
                 int k = i;
-                var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/hexagono", ITMUI.Laranja, nomes[i], 34, ITMUI.Azul, () => CarregouHex(k));
+                var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/hexagono", ITMUI.Laranja, nomes[i], 44, ITMUI.AzulEscuro, () => CarregouHex(k));
                 ITMUI.PosC((RectTransform)b.transform, 264, ys[i], 424, 96);
                 b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 96f;
                 hex[i] = (RectTransform)b.transform;
@@ -62,7 +62,7 @@ namespace ITMJogo
                 var b = ITMUI.Botao(palco, "Pilula_" + dicas[i], "Sprites/pilula", ITMUI.Laranja, null, 0, Color.white, () => CarregouPilula(k));
                 ITMUI.PosC((RectTransform)b.transform, xs[i], 872, 118, 70);
                 b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 70f;
-                var ic = ITMUI.Img(b.transform, "Icone", "Sprites/" + icones[i], ITMUI.Azul);
+                var ic = ITMUI.Img(b.transform, "Icone", "Sprites/" + icones[i], ITMUI.AzulEscuro);
                 ITMUI.Local(ic.rectTransform, 0, 0, 46, 46);
                 ic.preserveAspect = true;
                 var dica = b.gameObject.AddComponent<ITMDica>();
@@ -71,15 +71,15 @@ namespace ITMJogo
                 pilulas[i] = (RectTransform)b.transform;
             }
 
-            legenda = ITMUI.Txt(palco, "Legenda", "", 26, Color.white, TextAnchor.MiddleLeft);
+            legenda = ITMUI.Txt(palco, "Legenda", "", 32, Color.white, TextAnchor.MiddleLeft);
             ITMUI.Pos(legenda.rectTransform, 46, 918, 700, 960);
             ITMUI.Sombra(legenda, new Color(0, 0, 0.25f, 0.9f), 2);
 
-            aviso = ITMUI.Txt(palco, "Aviso", "", 46, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            aviso = ITMUI.Txt(palco, "Aviso", "", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(aviso.rectTransform, 960, 980, 1200, 80);
             ITMUI.Contorno(aviso, ITMUI.AzulEscuro, 3);
 
-            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.2   ·   Augusto · João · Mourão · Paulo", 20, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
+            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.3   ·   Augusto · João · Mourão · Paulo", 24, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
             ITMUI.Pos(versao.rectTransform, 1100, 1030, 1900, 1070);
             ITMUI.Sombra(versao, new Color(0, 0, 0, 0.8f), 2);
 
@@ -181,10 +181,10 @@ namespace ITMJogo
             ITMUI.Local(p.rectTransform, 0, 0, 900, h);
             var mold = ITMUI.Img(p.transform, "Moldura", "Sprites/moldura", ITMUI.Laranja);
             ITMUI.Encher(mold.rectTransform);
-            var t = ITMUI.Txt(p.transform, "Titulo", titulo, 56, ITMUI.Laranja, TextAnchor.MiddleCenter);
+            var t = ITMUI.Txt(p.transform, "Titulo", titulo, 64, ITMUI.Laranja, TextAnchor.MiddleCenter);
             ITMUI.Local(t.rectTransform, 0, h * 0.5f - 70, 800, 80);
             ITMUI.Sombra(t, ITMUI.AzulEscuro, 4);
-            var voltar = ITMUI.Botao(p.transform, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "VOLTAR", 30, ITMUI.Azul, FecharPainel);
+            var voltar = ITMUI.Botao(p.transform, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "VOLTAR", 38, ITMUI.AzulEscuro, FecharPainel);
             ITMUI.Local((RectTransform)voltar.transform, 0, -h * 0.5f + 70, 300, 76);
             voltar.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 76f;
             painelAtual = escuro.rectTransform;
@@ -217,7 +217,7 @@ namespace ITMJogo
         void AbrirTexto(string titulo, string corpo)
         {
             var p = NovoPainel(titulo, 640);
-            var t = ITMUI.Txt(p, "Corpo", corpo, 32, Color.white, TextAnchor.MiddleCenter);
+            var t = ITMUI.Txt(p, "Corpo", corpo, 36, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Local(t.rectTransform, 0, 10, 780, 380);
             t.lineSpacing = 1.1f;
         }
@@ -237,9 +237,9 @@ namespace ITMJogo
             };
 
             tVol = Linha(p, 120, null);
-            var menos = ITMUI.Botao(p, "Menos", "Sprites/pilula", ITMUI.Laranja, "-", 44, ITMUI.Azul, () => { MudarVolume(-0.1f); atualizar(); });
+            var menos = ITMUI.Botao(p, "Menos", "Sprites/pilula", ITMUI.Laranja, "-", 50, ITMUI.AzulEscuro, () => { MudarVolume(-0.1f); atualizar(); });
             ITMUI.Local((RectTransform)menos.transform, -330, 120, 90, 62);
-            var mais = ITMUI.Botao(p, "Mais", "Sprites/pilula", ITMUI.Laranja, "+", 44, ITMUI.Azul, () => { MudarVolume(0.1f); atualizar(); });
+            var mais = ITMUI.Botao(p, "Mais", "Sprites/pilula", ITMUI.Laranja, "+", 50, ITMUI.AzulEscuro, () => { MudarVolume(0.1f); atualizar(); });
             ITMUI.Local((RectTransform)mais.transform, 330, 120, 90, 62);
 
             var ecra = ITMUI.Botao(p, "Ecra", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(DepoisDeUmFrame(atualizar)); });
@@ -263,7 +263,7 @@ namespace ITMJogo
 
         Text Linha(Transform pai, float y, string s)
         {
-            var t = ITMUI.Txt(pai, "Linha", s ?? "", 34, Color.white, TextAnchor.MiddleCenter);
+            var t = ITMUI.Txt(pai, "Linha", s ?? "", 40, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Local(t.rectTransform, 0, y, 560, 60);
             return t;
         }

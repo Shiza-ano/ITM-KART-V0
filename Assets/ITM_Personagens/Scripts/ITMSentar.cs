@@ -1,0 +1,119 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ITMPersonagens
+{
+    // Senta uma personagem ITM num kart do Karting, no lugar do piloto original.
+    // O piloto original (PlayerIdle) é desligado por completo; a nossa personagem fica presa
+    // ao kart e inclina-se nas curvas (ITMInclinar).
+    public static class ITMSentar
+    {
+        public class Lugar
+        {
+            public Transform kart, pai;
+            public Bounds caixa; // no espaço do kart
+            public int layer;
+            public GameObject atual;
+            public int id = -1;
+        }
+
+        // Mede onde estava o piloto original e desliga-o. Chamar depois de o Animator já o ter posto sentado.
+        public static Lugar Medir(Transform kart)
+        {
+            var l = new Lugar { kart = kart, layer = kart.gameObject.layer, pai = kart };
+            Transform orig = Procurar(kart, "PlayerIdle");
+            var rends = new List<Renderer>();
+            if (orig != null) rends.AddRange(orig.GetComponentsInChildren<SkinnedMeshRenderer>(true));
+            if (rends.Count == 0)
+            {
+                // kart sem "PlayerIdle": procura o boneco pelo osso "Hips"
+                var hips = Procurar(kart, "Hips");
+                if (hips != null && hips.parent != null)
+                {
+                    orig = hips.parent;
+                    rends.AddRange(orig.GetComponentsInChildren<SkinnedMeshRenderer>(true));
+                }
+            }
+            bool tem = false;
+            foreach (var r in rends)
+            {
+                if (!r.gameObject.activeInHierarchy) continue;
+                Juntar(ref l.caixa, ref tem, r.bounds, kart);
+            }
+            if (!tem)
+            {
+                foreach (var r in kart.GetComponentsInChildren<Renderer>()) Juntar(ref l.caixa, ref tem, r.bounds, kart);
+                Vector3 c = l.caixa.center;
+                l.caixa = new Bounds(new Vector3(c.x, l.caixa.max.y, c.z - l.caixa.extents.z * 0.15f), new Vector3(0.5f, l.caixa.size.y * 1.2f, 0.6f));
+            }
+            if (orig != null)
+            {
+                l.layer = orig.gameObject.layer;
+                l.pai = orig.parent != null ? orig.parent : kart;
+                // desliga o piloto original e o script que o animava
+                orig.gameObject.SetActive(false);
+            }
+            foreach (var mb in kart.GetComponentsInChildren<MonoBehaviour>(true))
+                if (mb != null && mb.GetType().Name == "KartPlayerAnimator") mb.enabled = false;
+            return l;
+        }
+
+        // Cria e senta a personagem "id" no lugar medido.
+        public static GameObject Sentar(Lugar l, int id, float ajuste = 1f)
+        {
+            if (l.atual != null) Object.Destroy(l.atual);
+            l.id = id;
+            GameObject go = ITMElenco.Criar(id);
+            go.name = "Piloto ITM: " + ITMElenco.Nomes[id];
+            var rig = go.GetComponent<ITMRig>();
+            if (rig != null) rig.Sentar(true);
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = l.layer;
+
+            var tr = go.transform;
+            tr.SetParent(null, false);
+            tr.rotation = l.kart.rotation;
+            tr.position = l.kart.TransformPoint(l.caixa.center);
+            tr.localScale = Vector3.one;
+            Bounds cb = LimitesLocal(go, l.kart);
+            float s = l.caixa.size.y / Mathf.Max(0.01f, cb.size.y) * ajuste;
+            tr.localScale = Vector3.one * s;
+            cb = LimitesLocal(go, l.kart);
+            Vector3 off = new Vector3(l.caixa.center.x - cb.center.x, l.caixa.min.y - cb.min.y, l.caixa.center.z - cb.center.z);
+            tr.position += l.kart.TransformVector(off);
+            tr.SetParent(l.pai, true);
+            var inc = go.AddComponent<ITMInclinar>();
+            inc.kart = l.kart.GetComponent<KartGame.KartSystems.ArcadeKart>();
+            l.atual = go;
+            return go;
+        }
+
+        public static Transform Procurar(Transform t, string nome)
+        {
+            if (t.name == nome) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                var r = Procurar(t.GetChild(i), nome);
+                if (r != null) return r;
+            }
+            return null;
+        }
+
+        static void Juntar(ref Bounds b, ref bool tem, Bounds mundo, Transform refT)
+        {
+            Vector3 mn = mundo.min, mx = mundo.max;
+            for (int i = 0; i < 8; i++)
+            {
+                var c = new Vector3((i & 1) == 0 ? mn.x : mx.x, (i & 2) == 0 ? mn.y : mx.y, (i & 4) == 0 ? mn.z : mx.z);
+                var p = refT.InverseTransformPoint(c);
+                if (!tem) { b = new Bounds(p, Vector3.zero); tem = true; } else b.Encapsulate(p);
+            }
+        }
+
+        static Bounds LimitesLocal(GameObject go, Transform refT)
+        {
+            Bounds b = new Bounds(); bool tem = false;
+            foreach (var r in go.GetComponentsInChildren<Renderer>()) Juntar(ref b, ref tem, r.bounds, refT);
+            return b;
+        }
+    }
+}

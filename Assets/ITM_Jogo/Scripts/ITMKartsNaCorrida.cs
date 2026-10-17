@@ -1,0 +1,140 @@
+using System.Collections.Generic;
+using System.Reflection;
+using KartGame.KartSystems;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace ITMJogo
+{
+    // Quando uma corrida abre, troca o kart do jogador pelo que foi escolhido no menu
+    // e pinta os karts dos bots com cores ITM ao calhas.
+    public static class ITMKartsNaCorrida
+    {
+        public static void AoCarregar(Scene cena)
+        {
+            if (!PlayerPrefs.HasKey(ITMKarts.Chave)) return;
+            var opcoes = ITMKarts.Opcoes;
+            if (opcoes.Count == 0) return;
+
+            ArcadeKart jogador = null;
+            var bots = new List<ArcadeKart>();
+            foreach (var raiz in cena.GetRootGameObjects())
+                foreach (var k in raiz.GetComponentsInChildren<ArcadeKart>(true))
+                {
+                    if (!k.gameObject.activeInHierarchy) continue;
+                    if (TemComponente(k.gameObject, "KartAgent")) bots.Add(k);
+                    else if (jogador == null) jogador = k;
+                }
+            if (jogador == null) return;
+
+            // bots: cores ITM diferentes da do jogador
+            var op = opcoes[ITMKarts.IndiceEscolhido()];
+            var livres = new List<int>();
+            for (int i = 0; i < ITMKarts.Skins.Length; i++) if (i != op.skin) livres.Add(i);
+            foreach (var b in bots)
+            {
+                if (livres.Count == 0) break;
+                int j = Random.Range(0, livres.Count);
+                ITMKarts.AplicarSkin(b.gameObject, livres[j]);
+                livres.RemoveAt(j);
+            }
+
+            // jogador
+            if (op.prefab == null) return;
+            GameObject kart = jogador.gameObject;
+            bool mesmoModelo = jogador.name.Replace("(Clone)", "").Trim() == op.prefab.name;
+            if (!mesmoModelo) kart = Trocar(cena, jogador.gameObject, op.prefab);
+            if (op.skin >= 0) ITMKarts.AplicarSkin(kart, op.skin);
+        }
+
+        static bool TemComponente(GameObject g, string tipo)
+        {
+            foreach (var c in g.GetComponents<MonoBehaviour>()) if (c != null && c.GetType().Name == tipo) return true;
+            return false;
+        }
+
+        // Cria o kart novo no lugar do antigo e passa-lhe todas as referências (câmara, gestor do jogo...).
+        static GameObject Trocar(Scene cena, GameObject velho, GameObject prefab)
+        {
+            var t = velho.transform;
+            var novo = Object.Instantiate(prefab, t.position, t.rotation, t.parent);
+            novo.name = velho.name;
+            novo.tag = velho.tag;
+            if (novo.scene != cena && novo.transform.parent == null) SceneManager.MoveGameObjectToScene(novo, cena);
+
+            var mapa = new Dictionary<Object, Object>();
+            Mapear(velho.transform, novo.transform, mapa);
+
+            foreach (var raiz in cena.GetRootGameObjects())
+                foreach (var mb in raiz.GetComponentsInChildren<MonoBehaviour>(true))
+                {
+                    if (mb == null || mb.transform.IsChildOf(t) || mb.transform.IsChildOf(novo.transform)) continue;
+                    Religar(mb, mapa, velho.transform, novo);
+                }
+
+            velho.SetActive(false);
+            Object.Destroy(velho);
+            return novo;
+        }
+
+        // Faz corresponder objetos e componentes do kart velho aos do novo (pelo caminho na hierarquia).
+        static void Mapear(Transform a, Transform b, Dictionary<Object, Object> mapa)
+        {
+            mapa[a] = b;
+            mapa[a.gameObject] = b.gameObject;
+            foreach (var c in a.GetComponents<Component>())
+            {
+                if (c == null || c is Transform) continue;
+                var cb = b.GetComponent(c.GetType());
+                if (cb != null) mapa[c] = cb;
+            }
+            for (int i = 0; i < a.childCount; i++)
+            {
+                var filho = a.GetChild(i);
+                var outro = b.Find(filho.name);
+                if (outro != null) Mapear(filho, outro, mapa);
+            }
+        }
+
+        static Object Novo(Object v, Dictionary<Object, Object> mapa, Transform velho, GameObject novo)
+        {
+            if (v == null) return null;
+            Object r;
+            if (mapa.TryGetValue(v, out r)) return r;
+            // não tem par: usa a raiz do kart novo (ou o mesmo componente na raiz)
+            var go = v as GameObject;
+            if (go != null && go.transform.IsChildOf(velho)) return novo;
+            var tr = v as Transform;
+            if (tr != null && tr.IsChildOf(velho)) return novo.transform;
+            var comp = v as Component;
+            if (comp != null && comp.transform.IsChildOf(velho)) return novo.GetComponentInChildren(comp.GetType(), true);
+            return v;
+        }
+
+        static void Religar(MonoBehaviour mb, Dictionary<Object, Object> mapa, Transform velho, GameObject novo)
+        {
+            const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+            for (var tipo = mb.GetType(); tipo != null && tipo != typeof(MonoBehaviour); tipo = tipo.BaseType)
+            {
+                foreach (var f in tipo.GetFields(F))
+                {
+                    if (!typeof(Object).IsAssignableFrom(f.FieldType)) continue;
+                    var v = f.GetValue(mb) as Object;
+                    if (v == null) continue;
+                    var n = Novo(v, mapa, velho, novo);
+                    if (n != v && n != null && f.FieldType.IsInstanceOfType(n)) f.SetValue(mb, n);
+                }
+                // câmaras do Cinemachine: usar as propriedades Follow / LookAt
+                foreach (var nome in new[] { "Follow", "LookAt" })
+                {
+                    var p = tipo.GetProperty(nome, BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
+                    if (p == null || !p.CanWrite || p.PropertyType != typeof(Transform)) continue;
+                    var v = p.GetValue(mb) as Transform;
+                    if (v == null) continue;
+                    var n = Novo(v, mapa, velho, novo) as Transform;
+                    if (n != null && n != v) p.SetValue(mb, n);
+                }
+            }
+        }
+    }
+}

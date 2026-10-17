@@ -84,6 +84,7 @@ namespace ITMPersonagens
             { "hoodie_cinza2", new DefMaterial("#adadb3", 0.2f, 0f, null, 0f, null, false) },
             { "calca_preta", new DefMaterial("#1c1c1f", 0.2f, 0f, null, 0f, null, false) },
             { "estampa_b", new DefMaterial("#ffffff", 0.3f, 0f, null, 0f, "letra_b", true) },
+            { "jhonny_barba", new DefMaterial("#5a3a22", 0.25f, 0f, null, 0f, null, false) },
             { "santos_pele", new DefMaterial("#c9946a", 0.45f, 0f, null, 0f, null, false) },
             { "santos_cabelo", new DefMaterial("#1a1411", 0.35f, 0f, null, 0f, null, false) },
             { "couro", new DefMaterial("#0c0c0e", 0.82f, 0.1f, null, 0f, null, false) },

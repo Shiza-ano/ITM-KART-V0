@@ -23,7 +23,7 @@ namespace ITMJogo.Editor
                 ti.npotScale = TextureImporterNPOTScale.None;
                 ti.wrapMode = TextureWrapMode.Clamp;
                 ti.maxTextureSize = 2048;
-                bool fundo = p.Contains("/Fundos/");
+                bool fundo = p.Contains("/Fundos/") || p.Contains("/Cartas/");
                 ti.textureCompression = fundo ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
                 Vector4 b = ITMUI.Borda(Path.GetFileNameWithoutExtension(p));
                 if (b != Vector4.zero)

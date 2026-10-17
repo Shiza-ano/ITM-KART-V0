@@ -10,12 +10,16 @@ namespace ITMJogo
     // As coordenadas usam o "palco" de 1920x1080 dos desenhos do Canva (x, y a partir do canto superior esquerdo).
     public static class ITMUI
     {
-        public static readonly Color Laranja = Hex("D39545");
-        public static readonly Color LaranjaClaro = Hex("F2B25C");
-        public static readonly Color Azul = Hex("2B2F8F");
-        public static readonly Color AzulEscuro = Hex("171A57");
+        // Paleta do ITM Kart
+        public static readonly Color Laranja = Hex("FF9F1C");       // Laranja Turbo: botões e painéis
+        public static readonly Color LaranjaClaro = Hex("FFB84D");
+        public static readonly Color LaranjaSombra = Hex("D4610F"); // borda de baixo dos botões (efeito 3D)
+        public static readonly Color Azul = Hex("2B2F8F");          // Azul ITM
+        public static readonly Color AzulEscuro = Hex("12164A");    // Azul Noite: texto dos botões, contornos
+        public static readonly Color AzulTurbo = Hex("2F6BEA");     // destaques
         public static readonly Color AzulCeu = Hex("BFE6FF");
-        public static readonly Color Amarelo = Hex("FFD23F");
+        public static readonly Color Amarelo = Hex("FFD23F");       // Amarelo Coroa: seleção e avisos
+        public static readonly Color Vermelho = Hex("E63946");      // bloqueado / alertas
         public static readonly Color Branco = Color.white;
 
         public static Color Hex(string h)
@@ -30,7 +34,7 @@ namespace ITMJogo
         {
             get
             {
-                if (fonte == null) fonte = Resources.Load<Font>("ITM_Fonte/ArchivoBlack-Regular");
+                if (fonte == null) fonte = Resources.Load<Font>("ITM_Fonte/LilitaOne-Regular");
                 if (fonte == null) fonte = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 return fonte;
             }
@@ -224,6 +228,13 @@ namespace ITMJogo
                 var t = Txt(im.transform, "Texto", texto, tamanho, corTexto, TextAnchor.MiddleCenter);
                 Encher(t.rectTransform);
                 t.lineSpacing = 0.85f;
+            }
+            // borda de baixo mais escura: botão "3D" ao estilo dos jogos de karts
+            if (cor.a > 0.5f)
+            {
+                var sombra = im.gameObject.AddComponent<Shadow>();
+                sombra.effectColor = cor == Laranja ? LaranjaSombra : new Color(cor.r * 0.62f, cor.g * 0.62f, cor.b * 0.62f, 1f);
+                sombra.effectDistance = new Vector2(0, -7);
             }
             im.gameObject.AddComponent<ITMBotaoAnimado>();
             return b;

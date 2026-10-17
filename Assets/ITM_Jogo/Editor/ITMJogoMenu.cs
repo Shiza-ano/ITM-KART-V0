@@ -18,6 +18,7 @@ namespace ITMJogo.Editor
         static void FazerTudo()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            ITMKartsRegisto.Atualizar(false);
             CriarCenasMenu(false);
             ITMFavelaConstrutor.Construir(false);
             ConfigurarBuild(false);
