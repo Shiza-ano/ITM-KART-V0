@@ -83,8 +83,8 @@ namespace ITMJogo
             var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.AzulEscuro);
             ITMUI.PosC(cart.rectTransform, 1672, 282, 210, 70);
             cart.pixelsPerUnitMultiplier = 128f / 70f;
-            var ic = ITMUI.Img(cart.transform, "Moeda", "Sprites/moeda", Color.white);
-            ITMUI.Local(ic.rectTransform, -62, 0, 54, 54); ic.preserveAspect = true;
+            var icMoeda = ITMUI.Img(cart.transform, "Moeda", "Sprites/moeda", Color.white);
+            ITMUI.Local(icMoeda.rectTransform, -62, 0, 54, 54); icMoeda.preserveAspect = true;
             tCarteira = ITMUI.Txt(cart.transform, "Valor", "x " + ITMLoja.Moedas, 36, ITMUI.Amarelo, TextAnchor.MiddleLeft);
             ITMUI.Local(tCarteira.rectTransform, 30, 0, 130, 60);
 
