@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64069f146d5a46d5a56e68c1dd68a94c, type: 3}
+  m_Name: ITM_Karts
+  m_EditorClassIdentifier: 
+  karts:
+  - {fileID: 4810912518991602691, guid: 19954de30401f73428254541a9ad156e, type: 3}
+  - {fileID: 8333135732598682469, guid: 43b91ff9132cac94593f9550c86757d1, type: 3}
+  - {fileID: 348035462686496176, guid: e75a24d982436a3479e7e07a8f5e79b8, type: 3}
+  - {fileID: 5649905185883170776, guid: 29aea8fb45b22a742ab8299b979fc39d, type: 3}
+  - {fileID: 6600494728682974793, guid: cfe505663f81f9c479b4e0ad5ad7c395, type: 3}
+  - {fileID: 4903091115317808502, guid: 0f52e5ac5a086d14694be9cc36a2d992, type: 3}
+  - {fileID: 992565739013817701, guid: 41a12c479944c4f4897f12626e75d978, type: 3}
+  - {fileID: 2816823851780301767, guid: 1bf55ff0228061a45a1b99f9c7955b8c, type: 3}
+  - {fileID: 3106625196032095189, guid: 43a6f29f44ea01c49aadb57ede7f970f, type: 3}
+  - {fileID: 1795037287884332628, guid: 5bd4fad8e002db04e949fae76f4869f1, type: 3}
+  - {fileID: 4953962871898162351, guid: 11d9df082d762234f80db4750df7558c, type: 3}
+  - {fileID: 957483946949167212, guid: 0efd9c78cd0a03147af3974a7200cda1, type: 3}
+  - {fileID: 1748223389309301376, guid: ac4ac5dce31145240b93fce4edb79324, type: 3}
+  - {fileID: 7694986081768220667, guid: d41d1c668e37ce94692769ce6d3a66d1, type: 3}
+  - {fileID: 2886394174292428523, guid: 4accdc71ebed454439628da5aadc5f5b, type: 3}
+  - {fileID: 7253373105495702519, guid: b2e75715f66c9084594b2cef84705e05, type: 3}
+  - {fileID: 5561456453267068350, guid: a3e9e0d1d3c83ef4882ea41b59490533, type: 3}
+  - {fileID: 188030281043199902, guid: 66030baed8e969a45a0d327d35c432c3, type: 3}
+  - {fileID: 1754761898528039608, guid: 175a13670d7f5c6418140202f914e59a, type: 3}
