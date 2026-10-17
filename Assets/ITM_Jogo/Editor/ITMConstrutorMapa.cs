@@ -38,7 +38,7 @@ namespace ITMJogo.Editor
         const string PrefabBot = "Assets/Karting/Prefabs/KartClassic/KartClassic_MLAgent.prefab";
         const string Tex = "Assets/ITM_Jogo/Favela/Texturas/";
         const int LayerChao = 9, LayerAmbiente = 10, LayerPista = 11, LayerIgnorar = 2, LayerCheckpointsIA = 14;
-        public const int LANCIL = 1, PONTE = 2, SEM_MURO_E = 4, SEM_MURO_D = 8, TUNEL = 16;
+        public const int LANCIL = 1, PONTE = 2, SEM_MURO_E = 4, SEM_MURO_D = 8, TUNEL = 16, SEM_PILAR = 32;
 
         public static List<string> MapasDisponiveis()
         {
@@ -239,7 +239,7 @@ namespace ITMJogo.Editor
             // pilares debaixo das pontes
             for (int i = 0; i < N; i += 8)
             {
-                if ((d.flags[i] & PONTE) == 0 || P[i].y < 3f) continue;
+                if ((d.flags[i] & PONTE) == 0 || (d.flags[i] & SEM_PILAR) != 0 || P[i].y < 3f) continue;
                 foreach (int lado in new[] { -1, 1 })
                 {
                     Vector3 q = P[i] + Dir[i] * lado * (W[i] - 0.5f);
