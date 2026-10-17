@@ -1,267 +1,49 @@
 using System.Collections.Generic;
 using System.IO;
-using KartGame.KartSystems;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.SceneManagement;
-using O = ITMJogo.Editor.ITMFavelaDados.Obj;
 
 namespace ITMJogo.Editor
 {
-    // Constrói a pista "Favela do Rio" no estilo das pistas do Karting Microgame:
-    // copia a MainScene, troca a pista oval pelas peças modulares do kit (com o traçado gerado),
-    // põe 3 bots, voltas, checkpoints e todo o cenário (favela nos morros, Cristo, cascata,
-    // dirigível, arco "KART", muro do grafite, chevrons, pneus, candeeiros, palmeiras, moedas e caixas "?").
-    static class ITMFavelaConstrutor
+    // Peças de cenário dos mapas ITM (casas, Cristo, cascata, arco, palmeiras, moedas, caixas...).
+    // Cada objeto vem do ficheiro do mapa (gerado em Python) com tipo, posição, rotação, escala e cor.
+    static partial class ITMDecor
     {
-        const string Origem = "Assets/Karting/Scenes/MainScene.unity";
-        const string Destino = ITMJogoMenu.PastaCenas + "/ITM_Favela.unity";
-        const string PastaGerado = "Assets/ITM_Jogo/Favela/Gerado";
+        public struct O
+        {
+            public string t; public float x, y, z, yaw, sx, sy, sz; public int cor;
+            public O(ObjMapa m)
+            {
+                t = m.t; x = m.p[0]; y = m.p[1]; z = m.p[2]; yaw = m.r;
+                sx = m.s[0]; sy = m.s[1]; sz = m.s[2]; cor = m.c;
+            }
+        }
+
+        public static string PastaGerado = "Assets/ITM_Jogo/Mapas/Gerado/Comum";
         const string PastaTex = "Assets/ITM_Jogo/Favela/Texturas/";
-        const string PrefabReta = "Assets/Karting/ModularTrackKit/Prefabs/ModularTrackStraight.prefab";
-        const string PrefabCurva = "Assets/Karting/ModularTrackKit/Prefabs/ModularTrackCurveLarge.prefab";
-        const string PrefabVoltas = "Assets/Karting/Prefabs/GameModes/ObjectiveLaps.prefab";
-        const string PrefabCheckpointVolta = "Assets/Karting/Prefabs/Props/LapCheckpoint.prefab";
-        const string PrefabBot = "Assets/Karting/Prefabs/KartClassic/KartClassic_MLAgent.prefab";
+        public const int LayerIgnorar = 2, LayerAmbiente = 10, LayerPista = 11;
 
-        const int LayerIgnorar = 2, LayerAmbiente = 10, LayerCheckpointsIA = 14;
-        const float AlturaKart = 0.25f;
-
-        static readonly Color[] CoresCasas =
+        public static readonly Color[] CoresCasas =
         {
             new Color(0.93f, 0.36f, 0.58f), new Color(0.99f, 0.82f, 0.25f), new Color(0.25f, 0.80f, 0.80f), new Color(0.98f, 0.56f, 0.20f),
             new Color(0.60f, 0.86f, 0.25f), new Color(0.60f, 0.38f, 0.82f), new Color(0.88f, 0.26f, 0.24f), new Color(0.30f, 0.50f, 0.92f),
         };
 
         static Mesh malhaCubo, malhaCilindro, malhaEsfera, malhaQuad;
-        static System.Random rnd;
+        public static System.Random rnd = new System.Random(2026);
 
-        public static void Construir(bool avisar)
+        public static void Preparar(string pastaMapa)
         {
-            ITMJogoMenu.CriarPasta(ITMJogoMenu.PastaCenas);
-            ITMJogoMenu.CriarPasta(PastaGerado + "/Materiais");
+            PastaGerado = pastaMapa;
             ITMJogoMenu.CriarPasta(PastaGerado + "/Malhas");
-            if (!File.Exists(Origem)) { EditorUtility.DisplayDialog("ITM Kart", "Não encontrei " + Origem, "OK"); return; }
-
-            AssetDatabase.ImportAsset("Assets/ITM_Jogo/Favela/Texturas", ImportAssetOptions.ImportRecursive);
-            if (File.Exists(Destino)) AssetDatabase.DeleteAsset(Destino);
-            AssetDatabase.CopyAsset(Origem, Destino);
-            AssetDatabase.Refresh();
-            var cena = EditorSceneManager.OpenScene(Destino, OpenSceneMode.Single);
+            ITMJogoMenu.CriarPasta("Assets/ITM_Jogo/Mapas/Gerado/Materiais");
             rnd = new System.Random(2026);
+            mats.Clear();
             ObterMalhasPrimitivas();
-
-            try
-            {
-                EditorUtility.DisplayProgressBar("ITM Kart", "A limpar a cena...", 0.05f);
-                Limpar(cena);
-                EditorUtility.DisplayProgressBar("ITM Kart", "A montar a pista...", 0.15f);
-                var pontos = MontarPista();
-                EditorUtility.DisplayProgressBar("ITM Kart", "Karts, bots e voltas...", 0.3f);
-                MontarCorrida(cena, pontos);
-                EditorUtility.DisplayProgressBar("ITM Kart", "A construir a favela...", 0.45f);
-                MontarCenario();
-                EditorUtility.DisplayProgressBar("ITM Kart", "A guardar...", 0.95f);
-            }
-            finally { EditorUtility.ClearProgressBar(); }
-
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.72f, 0.84f, 0.95f);
-            RenderSettings.fogStartDistance = 220f;
-            RenderSettings.fogEndDistance = 750f;
-
-            EditorSceneManager.MarkSceneDirty(cena);
-            EditorSceneManager.SaveScene(cena);
-            AssetDatabase.SaveAssets();
-            if (avisar) EditorUtility.DisplayDialog("ITM Kart", "Pista da Favela criada em " + Destino + ".\nCarrega no Play para testar (ou usa ITM > Jogo > 3. Configurar Build Settings para a ligar ao menu).", "Bora!");
         }
-
-        // ------------------------------------------------------------ limpeza
-        static void Limpar(Scene cena)
-        {
-            foreach (var go in cena.GetRootGameObjects())
-            {
-                string n = go.name;
-                if (n == "OvalTrack" || n == "AdditionalTrack" || n.StartsWith("Checkpoint") || n == "ObjectiveTimeLimit")
-                    Object.DestroyImmediate(go);
-            }
-            var amb = Raiz(cena, "Environment");
-            if (amb != null)
-            {
-                foreach (var nome in new[] { "Trees", "Stones", "Hills" })
-                {
-                    var t = amb.transform.Find(nome);
-                    if (t != null) Object.DestroyImmediate(t.gameObject);
-                }
-                var mc = amb.GetComponent<MeshCombiner>();
-                if (mc != null) { mc.combineParents.RemoveAll(g => g == null); EditorUtility.SetDirty(mc); }
-            }
-        }
-
-        static GameObject Raiz(Scene cena, string nome)
-        {
-            foreach (var go in cena.GetRootGameObjects()) if (go.name == nome) return go;
-            return null;
-        }
-
-        // ------------------------------------------------------------ pista
-        static Vector3[] MontarPista()
-        {
-            var raiz = new GameObject("ITM_Pista_Favela").transform;
-            var reta = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabReta);
-            var curva = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabCurva);
-            var d = ITMFavelaDados.Pecas;
-            for (int i = 0; i < d.Length; i += 4)
-            {
-                var pf = d[i] < 0.5f ? reta : curva;
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(pf);
-                go.transform.SetParent(raiz, false);
-                go.transform.localPosition = new Vector3(d[i + 1], 0f, d[i + 2]);
-                go.transform.localRotation = Quaternion.Euler(0f, d[i + 3], 0f);
-                go.name = (d[i] < 0.5f ? "Reta " : "Curva ") + (i / 4);
-            }
-            var c = ITMFavelaDados.Centro;
-            var pts = new Vector3[c.Length / 3];
-            for (int i = 0; i < pts.Length; i++) pts[i] = new Vector3(c[i * 3], 0f, c[i * 3 + 1]);
-            return pts;
-        }
-
-        static void Camada(GameObject g, int layer)
-        {
-            foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
-        }
-
-        static Quaternion Yaw(float y) { return Quaternion.Euler(0f, y, 0f); }
-
-        // ------------------------------------------------------------ karts, bots, voltas
-        static void MontarCorrida(Scene cena, Vector3[] pontos)
-        {
-            var g = ITMFavelaDados.Grelha;
-            var p = ITMFavelaDados.Partida;
-            Vector3 posPartida = new Vector3(p[0], 0f, p[1]);
-            float yawPartida = p[2];
-
-            // linha de partida/meta (prefab que já estava na MainScene)
-            var meta = Raiz(cena, "StartFinishLine");
-            if (meta != null)
-            {
-                meta.transform.SetPositionAndRotation(posPartida + Vector3.up * 0.16f, Yaw(yawPartida));
-                Camada(meta, LayerIgnorar);
-            }
-
-            // objetivo: 3 voltas
-            var objVoltas = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabVoltas));
-            objVoltas.transform.position = Vector3.zero;
-            var ocl = objVoltas.GetComponent<ObjectiveCompleteLaps>();
-            if (ocl != null)
-            {
-                ocl.lapsToComplete = 3;
-                ocl.title = "Completa as 3 voltas!";
-                EditorUtility.SetDirty(ocl);
-            }
-
-            // checkpoints de volta (os triggers que contam a volta)
-            var raizVoltas = new GameObject("ITM_CheckpointsVolta").transform;
-            var cv = ITMFavelaDados.CheckpointsVolta;
-            var pfCv = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabCheckpointVolta);
-            for (int i = 0; i < cv.Length; i += 3)
-            {
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(pfCv);
-                go.name = "LapCheckpoint " + (i / 3 + 1);
-                go.transform.SetParent(raizVoltas, false);
-                go.transform.SetPositionAndRotation(new Vector3(cv[i], 0f, cv[i + 1]), Yaw(cv[i + 2]));
-                go.transform.localScale = new Vector3(1.8f, 1f, 1f);
-                Camada(go, LayerIgnorar);
-            }
-
-            // checkpoints da IA (os bots seguem-nos por ordem)
-            var raizIA = new GameObject("ITM_CheckpointsIA").transform;
-            var ia = ITMFavelaDados.CheckpointsIA;
-            var cols = new List<Collider>();
-            for (int i = 0; i < ia.Length; i += 3)
-            {
-                var go = new GameObject("CheckpointIA " + (i / 3));
-                go.layer = LayerCheckpointsIA;
-                go.transform.SetParent(raizIA, false);
-                go.transform.SetPositionAndRotation(new Vector3(ia[i], 1.7f, ia[i + 1]), Yaw(ia[i + 2]));
-                go.transform.localScale = new Vector3(14f, 3f, 0.5f);
-                var bc = go.AddComponent<BoxCollider>();
-                bc.isTrigger = true;
-                cols.Add(bc);
-            }
-
-            // jogador
-            var jogador = Raiz(cena, "KartClassic_Player");
-            ArcadeKart kartJogador = null;
-            if (jogador != null)
-            {
-                jogador.transform.SetPositionAndRotation(new Vector3(g[0], AlturaKart, g[1]), Yaw(g[2]));
-                kartJogador = jogador.GetComponent<ArcadeKart>();
-            }
-
-            // bots
-            var raizBots = new GameObject("ITM_Bots").transform;
-            var pfBot = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabBot);
-            for (int i = 1; i < g.Length / 3; i++)
-            {
-                var bot = (GameObject)PrefabUtility.InstantiatePrefab(pfBot);
-                bot.name = "Bot " + i;
-                bot.transform.SetParent(raizBots, false);
-                bot.transform.SetPositionAndRotation(new Vector3(g[i * 3], AlturaKart, g[i * 3 + 1]), Yaw(g[i * 3 + 2]));
-                // os bots não podem ter a tag Player (senão contavam as voltas do jogador)
-                foreach (var t in bot.GetComponentsInChildren<Transform>(true))
-                    if (t.CompareTag("Player")) t.gameObject.tag = "Untagged";
-                ConfigurarAgente(bot, cols);
-            }
-
-            // câmara atrás do jogador
-            Vector3 fwd = Yaw(g[2]) * Vector3.forward;
-            Vector3 camPos = new Vector3(g[0], 0f, g[1]) - fwd * 6f + Vector3.up * 3f;
-            foreach (var n in new[] { "CinemachineVirtualCamera", "Main Camera" })
-            {
-                var cam = Raiz(cena, n);
-                if (cam != null) cam.transform.SetPositionAndRotation(camPos, Quaternion.LookRotation(fwd + Vector3.down * 0.25f));
-            }
-
-            // o GameFlowManager tem de saber qual é o kart do jogador
-            if (kartJogador != null)
-            {
-                foreach (var gfm in Object.FindObjectsOfType<GameFlowManager>())
-                {
-                    gfm.playerKart = kartJogador;
-                    EditorUtility.SetDirty(gfm);
-                }
-            }
-
-            // gestor da pista (posição, moedas, voltar à pista)
-            var gp = new GameObject("ITM_GestorPista");
-            var pista = gp.AddComponent<ITMPista>();
-            pista.pontos = pontos;
-            pista.voltas = 3;
-        }
-
-        static void ConfigurarAgente(GameObject bot, List<Collider> cols)
-        {
-            MonoBehaviour agente = null;
-            foreach (var mb in bot.GetComponentsInChildren<MonoBehaviour>(true))
-                if (mb != null && mb.GetType().Name == "KartAgent") { agente = mb; break; }
-            if (agente == null) { Debug.LogWarning("ITM: o bot não tem KartAgent."); return; }
-            var so = new SerializedObject(agente);
-            var arr = so.FindProperty("Colliders");
-            arr.arraySize = cols.Count;
-            for (int i = 0; i < cols.Count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = cols[i];
-            var ini = so.FindProperty("InitCheckpointIndex");
-            if (ini != null) ini.intValue = cols.Count - 1;
-            var modo = so.FindProperty("Mode");
-            if (modo != null) modo.enumValueIndex = 1; // Inferencing
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
         // ------------------------------------------------------------ materiais e malhas
-        static void ObterMalhasPrimitivas()
+        public static void ObterMalhasPrimitivas()
         {
             foreach (var t in new[] { PrimitiveType.Cube, PrimitiveType.Cylinder, PrimitiveType.Sphere, PrimitiveType.Quad })
             {
@@ -277,9 +59,9 @@ namespace ITMJogo.Editor
 
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
 
-        static Material Mat(string nome, Color cor, string tex = null, float brilho = 0.15f, Color? emissao = null, Vector2? tiling = null, bool recorte = false, float metal = 0f)
+        public static Material Mat(string nome, Color cor, string tex = null, float brilho = 0.15f, Color? emissao = null, Vector2? tiling = null, bool recorte = false, float metal = 0f)
         {
-            string caminho = PastaGerado + "/Materiais/" + nome + ".mat";
+            string caminho = "Assets/ITM_Jogo/Mapas/Gerado/Materiais/" + nome + ".mat";
             Material m;
             if (mats.TryGetValue(nome, out m) && m != null) return m;
             m = AssetDatabase.LoadAssetAtPath<Material>(caminho);
@@ -325,7 +107,7 @@ namespace ITMJogo.Editor
         }
 
         // Cria uma primitiva já com material; sem colisor, a não ser que se peça.
-        static GameObject Prim(PrimitiveType tipo, Transform pai, string nome, Vector3 pos, Vector3 rot, Vector3 esc, Material m, bool colisor = false)
+        public static GameObject Prim(PrimitiveType tipo, Transform pai, string nome, Vector3 pos, Vector3 rot, Vector3 esc, Material m, bool colisor = false)
         {
             var g = GameObject.CreatePrimitive(tipo);
             g.name = nome;
@@ -340,7 +122,7 @@ namespace ITMJogo.Editor
             return g;
         }
 
-        static Transform Grupo(Transform pai, string nome, float x, float y, float z, float yaw)
+        public static Transform Grupo(Transform pai, string nome, float x, float y, float z, float yaw)
         {
             var g = new GameObject(nome).transform;
             g.SetParent(pai, false);
@@ -349,10 +131,12 @@ namespace ITMJogo.Editor
             return g;
         }
 
-        static float R(float a, float b) { return a + (float)rnd.NextDouble() * (b - a); }
+        public static Quaternion Yaw(float y) { return Quaternion.Euler(0f, y, 0f); }
+
+        public static float R(float a, float b) { return a + (float)rnd.NextDouble() * (b - a); }
 
         // Junta muitas peças numa malha por material (muito mais leve para o jogo).
-        class Juntador
+        public class Juntador
         {
             readonly Dictionary<Material, List<CombineInstance>> grupos = new Dictionary<Material, List<CombineInstance>>();
             public void Add(Mesh m, Matrix4x4 mtx, Material mat)
@@ -380,42 +164,6 @@ namespace ITMJogo.Editor
                     k++;
                 }
             }
-        }
-
-        // ------------------------------------------------------------ cenário
-        static void MontarCenario()
-        {
-            var raiz = new GameObject("ITM_Favela_Cenario").transform;
-            var itens = new GameObject("ITM_Itens").transform;
-            var casas = new Juntador();
-
-            var objs = ITMFavelaDados.Objetos;
-            for (int i = 0; i < objs.Length; i++)
-            {
-                if (i % 50 == 0) EditorUtility.DisplayProgressBar("ITM Kart", "A construir a favela... (" + i + "/" + objs.Length + ")", 0.45f + 0.5f * i / objs.Length);
-                var o = objs[i];
-                switch (o.t)
-                {
-                    case "casa": Casa(casas, o); break;
-                    case "monte": Monte(raiz, o); break;
-                    case "montanha": Montanha(raiz, o); break;
-                    case "cristo": Cristo(raiz, o); break;
-                    case "rocha": Rocha(raiz, o); break;
-                    case "cascata": Cascata(raiz, o); break;
-                    case "grafite": Grafite(raiz, o); break;
-                    case "arco": Arco(raiz, o); break;
-                    case "dirigivel": Dirigivel(raiz, o); break;
-                    case "chevron": Chevron(raiz, o); break;
-                    case "pneus": Pneus(raiz, o); break;
-                    case "candeeiro": Candeeiro(raiz, o); break;
-                    case "palmeira": Palmeira(raiz, o); break;
-                    case "moeda": Moeda(itens, o); break;
-                    case "caixa": Caixa(itens, o); break;
-                }
-            }
-            var raizCasas = new GameObject("Casas (juntas)").transform;
-            raizCasas.SetParent(raiz, false);
-            casas.Criar(raizCasas, "Favela_Casas");
         }
 
         static void Casa(Juntador j, O o)
@@ -535,7 +283,7 @@ namespace ITMJogo.Editor
         // Arco de partida azul com o logo "ITM KART" e a coroa por cima.
         static void Arco(Transform pai, O o)
         {
-            var g = Grupo(pai, "Arco_Partida", o.x, 0f, o.z, o.yaw);
+            var g = Grupo(pai, "Arco_Partida", o.x, o.y, o.z, o.yaw);
             var xadrez = Mat("Xadrez", Color.white, "xadrez", 0.2f, null, new Vector2(1f, 4f));
             var azul = Mat("AzulITM", new Color(0.17f, 0.18f, 0.56f), null, 0.35f);
             var ouro = Mat("Ouro", new Color(1f, 0.78f, 0.15f), null, 0.75f, new Color(0.35f, 0.25f, 0.02f), null, false, 0.8f);
@@ -593,7 +341,7 @@ namespace ITMJogo.Editor
         // Placa amarela e preta com setas, por fora das curvas.
         static void Chevron(Transform pai, O o)
         {
-            var g = Grupo(pai, "Chevron", o.x, 0f, o.z, o.yaw);
+            var g = Grupo(pai, "Chevron", o.x, o.y, o.z, o.yaw);
             var escuro = Mat("Escuro", new Color(0.12f, 0.12f, 0.14f), null, 0.2f);
             var chev = Mat("Chevron", Color.white, "chevron", 0.3f, new Color(0.15f, 0.12f, 0f));
             Prim(PrimitiveType.Cube, g, "Placa", new Vector3(0, 1.25f, 0), Vector3.zero, new Vector3(3.4f, 1.5f, 0.3f), escuro, true);
@@ -604,7 +352,7 @@ namespace ITMJogo.Editor
 
         static void Pneus(Transform pai, O o)
         {
-            var g = Grupo(pai, "Pneus", o.x, 0f, o.z, o.yaw);
+            var g = Grupo(pai, "Pneus", o.x, o.y, o.z, o.yaw);
             var preto = Mat("Pneu", new Color(0.08f, 0.08f, 0.09f), null, 0.25f);
             var branco = Mat("PneuBranco", new Color(0.92f, 0.92f, 0.92f), null, 0.25f);
             var vermelho = Mat("PneuVermelho", new Color(0.85f, 0.15f, 0.12f), null, 0.25f);
@@ -620,7 +368,7 @@ namespace ITMJogo.Editor
 
         static void Candeeiro(Transform pai, O o)
         {
-            var g = Grupo(pai, "Candeeiro", o.x, 0f, o.z, o.yaw);
+            var g = Grupo(pai, "Candeeiro", o.x, o.y, o.z, o.yaw);
             var metal = Mat("Metal", new Color(0.22f, 0.24f, 0.27f), null, 0.6f, null, null, false, 0.6f);
             var luz = Mat("LuzCandeeiro", new Color(1f, 0.93f, 0.7f), null, 0.5f, new Color(2.2f, 1.9f, 1.2f));
             Prim(PrimitiveType.Cylinder, g, "Poste", new Vector3(0, 3.3f, 0), Vector3.zero, new Vector3(0.28f, 3.3f, 0.28f), metal, true);
@@ -631,7 +379,7 @@ namespace ITMJogo.Editor
 
         static void Palmeira(Transform pai, O o)
         {
-            var g = Grupo(pai, "Palmeira", o.x, 0f, o.z, o.yaw);
+            var g = Grupo(pai, "Palmeira", o.x, o.y, o.z, o.yaw);
             g.localScale = Vector3.one * o.sy;
             var tronco = Mat("Tronco", new Color(0.55f, 0.42f, 0.27f), null, 0.1f);
             var folha = Mat("Folha", new Color(0.18f, 0.55f, 0.22f), null, 0.15f);

@@ -20,11 +20,11 @@ namespace ITMJogo.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             ITMKartsRegisto.Atualizar(false);
             CriarCenasMenu(false);
-            ITMFavelaConstrutor.Construir(false);
+            ITMConstrutorMapa.ConstruirTodos(false);
             ConfigurarBuild(false);
             EditorSceneManager.OpenScene(PastaCenas + "/" + ITMMenuPrincipal.Cena + ".unity");
             EditorUtility.DisplayDialog("ITM Kart",
-                "Pronto!\n\n- Menu, escolha de piloto e carregamento criados\n- Pista da Favela criada\n- Build Settings atualizadas\n\nA cena ITM_Menu está aberta: carrega no Play.", "Bora!");
+                "Pronto!\n\n- Menu, escolha de piloto e carregamento criados\n- Mapas criados (Favela, Colgaia, Porto, Pizzaria)\n- Build Settings atualizadas\n\nA cena ITM_Menu está aberta: carrega no Play.", "Bora!");
         }
 
         [MenuItem("ITM/Jogo/1. Criar cenas dos menus", false, 20)]
@@ -34,11 +34,11 @@ namespace ITMJogo.Editor
             CriarCenasMenu(true);
         }
 
-        [MenuItem("ITM/Jogo/2. Criar pista da Favela", false, 21)]
-        static void MenuFavela()
+        [MenuItem("ITM/Jogo/2. Criar mapas (todas as pistas)", false, 21)]
+        static void MenuMapas()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            ITMFavelaConstrutor.Construir(true);
+            ITMConstrutorMapa.ConstruirTodos(true);
         }
 
         [MenuItem("ITM/Jogo/3. Configurar Build Settings", false, 22)]
@@ -105,6 +105,9 @@ namespace ITMJogo.Editor
                 PastaCenas + "/" + ITMSelecaoPersonagem.Cena + ".unity",
                 PastaCenas + "/" + ITMCarregamento.Cena + ".unity",
                 PastaCenas + "/ITM_Favela.unity",
+                PastaCenas + "/ITM_Colgaia.unity",
+                PastaCenas + "/ITM_Porto.unity",
+                PastaCenas + "/ITM_Pizzaria.unity",
                 "Assets/Karting/Scenes/MainScene.unity",
                 "Assets/Karting/Scenes/WinScene.unity",
                 "Assets/Karting/Scenes/LoseScene.unity",

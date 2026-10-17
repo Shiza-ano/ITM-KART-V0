@@ -224,11 +224,12 @@ namespace ITMJogo
             int n = pontos.Length;
             int i = ((c.idx - 2) % n + n) % n;
             Vector3 p = pontos[i];
-            Vector3 dir = pontos[(i + 3) % n] - p; dir.y = 0;
-            if (dir.sqrMagnitude < 0.001f) dir = Vector3.forward;
+            Vector3 dir3 = pontos[(i + 3) % n] - p;
+            Vector3 dir = dir3; dir.y = 0;
+            if (dir.sqrMagnitude < 0.001f) { dir = Vector3.forward; dir3 = dir; }
             var rb = c.kart.Rigidbody;
             if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
-            c.kart.transform.SetPositionAndRotation(p + Vector3.up * 0.6f, Quaternion.LookRotation(dir.normalized, Vector3.up));
+            c.kart.transform.SetPositionAndRotation(p + Vector3.up * 0.8f, Quaternion.LookRotation(dir3.normalized, Vector3.up));
             if (rb != null) { rb.position = c.kart.transform.position; rb.rotation = c.kart.transform.rotation; }
             c.presoT = c.foraT = 0f;
             if (c.bot) AcertarAgente(c.kart, p, dir);

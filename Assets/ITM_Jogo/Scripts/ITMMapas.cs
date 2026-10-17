@@ -15,11 +15,13 @@ namespace ITMJogo
         public static readonly Mapa[] Lista =
         {
             new Mapa { cena = "ITM_Favela", nome = "FAVELA DO RIO", foto = "Mapas/favela",
-                       descricao = "Morros coloridos, cascata e o Cristo a ver tudo.\n<size=22>3 voltas contra 3 bots</size>" },
-            new Mapa { cena = "MainScene", nome = "OVAL CLÁSSICO", foto = "Mapas/oval",
-                       descricao = "A pista original do Karting.\n<size=22>Contra-relógio pelos checkpoints</size>" },
-            new Mapa { nome = "COLÉGIO COLGAIA", emBreve = true, descricao = "A escola ao longo das épocas.\n<size=22>Em breve</size>" },
-            new Mapa { nome = "MODO PESADELO", emBreve = true, descricao = "Cinco noites com o Paulo...\n<size=22>Em breve</size>" },
+                       descricao = "Sobe o morro, passa nos becos e desce a abrir.\n<size=22>3 voltas · 4 bots · saltos</size>" },
+            new Mapa { cena = "ITM_Colgaia", nome = "COLÉGIO DE GAIA", foto = "Mapas/colgaia",
+                       descricao = "O pátio, o campo e a pista de atletismo.\n<size=22>3 voltas · 4 bots</size>" },
+            new Mapa { cena = "ITM_Porto", nome = "PORTO", foto = "Mapas/porto",
+                       descricao = "Jardim do Morro, ponte e Ribeira.\n<size=22>3 voltas · 4 bots · subidas</size>" },
+            new Mapa { cena = "ITM_Pizzaria", nome = "PIZZARIA ABANDONADA", foto = "Mapas/pizzaria",
+                       descricao = "Ninguém volta depois do fecho...\n<size=22>3 voltas · 4 bots</size>" },
         };
 
         public static int Indice(string cena)

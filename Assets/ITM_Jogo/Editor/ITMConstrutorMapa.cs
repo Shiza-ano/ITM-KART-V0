@@ -1,0 +1,486 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using KartGame.KartSystems;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace ITMJogo.Editor
+{
+    // ---------------------------------------------------------------- dados do mapa (JSON gerado em Python)
+    [Serializable] public class ObjMapa { public string t; public float[] p; public float r; public float[] s; public int c; }
+    [Serializable] public class TerrenoMapa { public float x0, z0, tam, hmin, hmax; public int res; }
+    [Serializable] public class ExtraMapa { public float agua = -99f; public string ceu = "dia"; public float nevoeiro = 0f; }
+    [Serializable]
+    public class DadosMapa
+    {
+        public string nome, tema, extra;
+        public float[] amostras;   // x, y, z, meia-largura
+        public int[] flags;
+        public int[] ia, voltas;
+        public float[] grelha;     // 5 x (x, y, z, yaw)
+        public ObjMapa[] objs;
+        public TerrenoMapa terreno;
+    }
+
+    // Constrói uma cena de corrida ITM a partir de um mapa:
+    //  pista com relevo (malha própria), lancis, muros, terreno, partida, checkpoints,
+    //  o jogador + 4 bots, moedas, caixas "?", rampas e o cenário do tema.
+    static class ITMConstrutorMapa
+    {
+        public const string PastaDados = "Assets/ITM_Jogo/Editor/Mapas";
+        const string Origem = "Assets/Karting/Scenes/MainScene.unity";
+        const string PrefabVoltas = "Assets/Karting/Prefabs/GameModes/ObjectiveLaps.prefab";
+        const string PrefabCheckpointVolta = "Assets/Karting/Prefabs/Props/LapCheckpoint.prefab";
+        const string PrefabBot = "Assets/Karting/Prefabs/KartClassic/KartClassic_MLAgent.prefab";
+        const string Tex = "Assets/ITM_Jogo/Favela/Texturas/";
+        const int LayerChao = 9, LayerAmbiente = 10, LayerPista = 11, LayerIgnorar = 2, LayerCheckpointsIA = 14;
+        public const int LANCIL = 1, PONTE = 2, SEM_MURO_E = 4, SEM_MURO_D = 8, TUNEL = 16;
+
+        public static List<string> MapasDisponiveis()
+        {
+            var l = new List<string>();
+            if (!Directory.Exists(PastaDados)) return l;
+            foreach (var f in Directory.GetFiles(PastaDados, "*.json")) l.Add(Path.GetFileNameWithoutExtension(f));
+            l.Sort();
+            return l;
+        }
+
+        public static void ConstruirTodos(bool avisar)
+        {
+            var feitos = new List<string>();
+            foreach (var m in MapasDisponiveis()) { Construir(m); feitos.Add(m); }
+            ITMJogoMenu.ConfigurarBuild(false);
+            if (avisar) EditorUtility.DisplayDialog("ITM Kart", "Mapas criados:\n" + string.Join("\n", feitos), "Bora!");
+        }
+
+        static DadosMapa d;
+        static ExtraMapa ex;
+        static Vector3[] P;
+        static float[] W;
+        static Vector3[] Dir, Frente;
+        static int N;
+
+        public static void Construir(string nome)
+        {
+            var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(PastaDados + "/" + nome + ".json");
+            if (ta == null) { Debug.LogError("ITM: falta o mapa " + nome); return; }
+            d = JsonUtility.FromJson<DadosMapa>(ta.text);
+            ex = string.IsNullOrEmpty(d.extra) ? new ExtraMapa() : JsonUtility.FromJson<ExtraMapa>(d.extra);
+            N = d.amostras.Length / 4;
+            P = new Vector3[N]; W = new float[N]; Dir = new Vector3[N]; Frente = new Vector3[N];
+            for (int i = 0; i < N; i++) { P[i] = new Vector3(d.amostras[i * 4], d.amostras[i * 4 + 1], d.amostras[i * 4 + 2]); W[i] = d.amostras[i * 4 + 3]; }
+            for (int i = 0; i < N; i++)
+            {
+                Vector3 t = P[(i + 2) % N] - P[(i - 2 + N) % N];
+                Frente[i] = t.normalized;
+                var th = new Vector3(t.x, 0, t.z).normalized;
+                Dir[i] = new Vector3(th.z, 0, -th.x); // direita
+            }
+
+            string pastaMapa = "Assets/ITM_Jogo/Mapas/Gerado/" + nome;
+            ITMJogoMenu.CriarPasta(ITMJogoMenu.PastaCenas);
+            ITMJogoMenu.CriarPasta(pastaMapa);
+            ITMDecor.Preparar(pastaMapa);
+            AssetDatabase.ImportAsset("Assets/ITM_Jogo/Favela/Texturas", ImportAssetOptions.ImportRecursive);
+
+            string destino = ITMJogoMenu.PastaCenas + "/" + nome + ".unity";
+            if (File.Exists(destino)) AssetDatabase.DeleteAsset(destino);
+            AssetDatabase.CopyAsset(Origem, destino);
+            AssetDatabase.Refresh();
+            var cena = EditorSceneManager.OpenScene(destino, OpenSceneMode.Single);
+
+            try
+            {
+                Passo("A limpar a cena...", 0.05f);
+                Limpar(cena, d.terreno != null && d.terreno.res > 0, d.tema == "pizzaria");
+                if (d.terreno != null && d.terreno.res > 0) { Passo("Terreno...", 0.1f); Terreno(nome, pastaMapa); }
+                Passo("Pista...", 0.2f);
+                Pista(nome, pastaMapa);
+                Passo("Karts, bots e voltas...", 0.35f);
+                Corrida(cena);
+                Passo("Cenário...", 0.45f);
+                ITMDecor.ConstruirMapa(d.objs, d.tema, nome, ex);
+                ITMDecor.Ambiente(d.tema, ex);
+            }
+            finally { EditorUtility.ClearProgressBar(); }
+
+            EditorSceneManager.MarkSceneDirty(cena);
+            EditorSceneManager.SaveScene(cena);
+            AssetDatabase.SaveAssets();
+        }
+
+        static void Passo(string t, float f) { EditorUtility.DisplayProgressBar("ITM Kart: " + d.nome, t, f); }
+
+        // ------------------------------------------------------------ limpeza
+        static void Limpar(Scene cena, bool temTerreno, bool interior)
+        {
+            foreach (var go in cena.GetRootGameObjects())
+            {
+                string n = go.name;
+                if (n == "OvalTrack" || n == "AdditionalTrack" || n.StartsWith("Checkpoint") || n == "ObjectiveTimeLimit")
+                    UnityEngine.Object.DestroyImmediate(go);
+            }
+            var amb = Raiz(cena, "Environment");
+            if (amb != null)
+            {
+                var tirar = new List<string> { "Trees", "Stones", "Hills" };
+                if (temTerreno || interior) tirar.Add("GroundPlane");
+                if (interior) { tirar.Add("Clouds"); tirar.Add("Horizon"); }
+                foreach (var nome in tirar)
+                {
+                    var t = amb.transform.Find(nome);
+                    if (t != null) UnityEngine.Object.DestroyImmediate(t.gameObject);
+                }
+                var mc = amb.GetComponent<MeshCombiner>();
+                if (mc != null) { mc.combineParents.RemoveAll(g => g == null); EditorUtility.SetDirty(mc); }
+            }
+        }
+
+        public static GameObject Raiz(Scene cena, string nome)
+        {
+            foreach (var go in cena.GetRootGameObjects()) if (go.name == nome) return go;
+            return null;
+        }
+
+        static void Camada(GameObject g, int layer)
+        {
+            foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
+        }
+
+        // ------------------------------------------------------------ terreno
+        static void Terreno(string nome, string pasta)
+        {
+            var T = d.terreno;
+            int res = T.res;
+            var bytesH = AssetDatabase.LoadAssetAtPath<TextAsset>(PastaDados + "/" + nome + "_altura.bytes");
+            var bytesC = AssetDatabase.LoadAssetAtPath<TextAsset>(PastaDados + "/" + nome + "_camadas.bytes");
+            var td = new TerrainData();
+            td.heightmapResolution = res;
+            td.size = new Vector3(T.tam, T.hmax - T.hmin, T.tam);
+            var h = new float[res, res];
+            var b = bytesH.bytes;
+            for (int z = 0; z < res; z++)
+                for (int x = 0; x < res; x++)
+                {
+                    int k = (z * res + x) * 2;
+                    h[z, x] = (b[k] | (b[k + 1] << 8)) / 65535f;
+                }
+            td.SetHeights(0, 0, h);
+
+            string[] texs = { "relva", "terra", d.tema == "favela" ? "calcada_ondas" : "betao", "areia" };
+            var camadas = new TerrainLayer[4];
+            for (int i = 0; i < 4; i++)
+            {
+                string cam = pasta + "/Camada_" + texs[i] + ".terrainlayer";
+                var tl = AssetDatabase.LoadAssetAtPath<TerrainLayer>(cam);
+                if (tl == null) { tl = new TerrainLayer(); AssetDatabase.CreateAsset(tl, cam); }
+                tl.diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + texs[i] + ".png");
+                tl.tileSize = texs[i] == "calcada_ondas" ? new Vector2(10, 10) : new Vector2(12, 12);
+                EditorUtility.SetDirty(tl);
+                camadas[i] = tl;
+            }
+            td.terrainLayers = camadas;
+            td.alphamapResolution = 256;
+            if (bytesC != null)
+            {
+                var a = new float[256, 256, 4];
+                var c = bytesC.bytes;
+                for (int z = 0; z < 256; z++)
+                    for (int x = 0; x < 256; x++)
+                    {
+                        int sz = Mathf.Min(res - 1, Mathf.RoundToInt(z * (res - 1) / 255f));
+                        int sx = Mathf.Min(res - 1, Mathf.RoundToInt(x * (res - 1) / 255f));
+                        int k = (sz * res + sx) * 4;
+                        float s = 0;
+                        for (int l = 0; l < 4; l++) { a[z, x, l] = c[k + l] / 255f; s += a[z, x, l]; }
+                        if (s <= 0.001f) a[z, x, 0] = 1f; else for (int l = 0; l < 4; l++) a[z, x, l] /= s;
+                    }
+                td.SetAlphamaps(0, 0, a);
+            }
+            string cam0 = pasta + "/Terreno.asset";
+            AssetDatabase.DeleteAsset(cam0);
+            AssetDatabase.CreateAsset(td, cam0);
+            var go = Terrain.CreateTerrainGameObject(td);
+            go.name = "ITM_Terreno";
+            go.transform.position = new Vector3(T.x0, T.hmin, T.z0);
+            go.layer = LayerChao;
+            var terr = go.GetComponent<Terrain>();
+            terr.heightmapPixelError = 4;
+            terr.basemapDistance = 400;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+        }
+
+        // ------------------------------------------------------------ pista (malha própria)
+        static void Pista(string nome, string pasta)
+        {
+            var raiz = new GameObject("ITM_Pista").transform;
+            var asf = ITMDecor.Mat("Asfalto", Color.white, "asfalto", 0.25f, null, new Vector2(1, 1));
+            var lan = ITMDecor.Mat("Lancil", Color.white, "lancil", 0.3f);
+            var muroTex = d.tema == "pizzaria" ? "xadrez" : "barreira";
+            var mur = ITMDecor.Mat("Muro_" + muroTex, Color.white, muroTex, 0.2f);
+            var betao = ITMDecor.Mat("Betao", Color.white, "betao", 0.1f);
+
+            const int Pedaco = 80; // amostras por pedaço de malha (melhor para a câmara)
+            int k = 0;
+            for (int a = 0; a < N; a += Pedaco, k++)
+            {
+                int b = Mathf.Min(N, a + Pedaco);
+                var estrada = Estrada(a, b, pasta + "/Malhas/Estrada_" + k + ".asset");
+                Objeto(raiz, "Estrada " + k, estrada, asf, LayerPista, true);
+                var lancis = Lancis(a, b, pasta + "/Malhas/Lancis_" + k + ".asset");
+                if (lancis != null) Objeto(raiz, "Lancis " + k, lancis, lan, LayerPista, true);
+                var muros = Muros(a, b, pasta + "/Malhas/Muros_" + k + ".asset");
+                if (muros != null) Objeto(raiz, "Muros " + k, muros, mur, LayerAmbiente, true);
+            }
+            // pilares debaixo das pontes
+            for (int i = 0; i < N; i += 8)
+            {
+                if ((d.flags[i] & PONTE) == 0 || P[i].y < 3f) continue;
+                foreach (int lado in new[] { -1, 1 })
+                {
+                    Vector3 q = P[i] + Dir[i] * lado * (W[i] - 0.5f);
+                    float chao = ChaoEm(q);
+                    float alt = q.y - 0.6f - chao;
+                    if (alt < 1f) continue;
+                    var pil = ITMDecor.Prim(PrimitiveType.Cube, raiz, "Pilar", new Vector3(q.x, chao + alt * 0.5f, q.z), new Vector3(0, Yaw(i), 0), new Vector3(1.2f, alt, 1.6f), betao, true);
+                }
+            }
+        }
+
+        static float Yaw(int i) { return Mathf.Atan2(Frente[i].x, Frente[i].z) * Mathf.Rad2Deg; }
+
+        public static float ChaoEm(Vector3 q)
+        {
+            RaycastHit hit;
+            var t = Terrain.activeTerrain;
+            if (t != null) return t.SampleHeight(q) + t.transform.position.y;
+            if (Physics.Raycast(q + Vector3.up * 0.5f, Vector3.down, out hit, 200f, 1 << LayerChao)) return hit.point.y;
+            return 0f;
+        }
+
+        static void Objeto(Transform pai, string n, Mesh m, Material mat, int layer, bool colisor)
+        {
+            var go = new GameObject(n);
+            go.transform.SetParent(pai, false);
+            go.layer = layer;
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            if (colisor) go.AddComponent<MeshCollider>().sharedMesh = m;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+        }
+
+        static Mesh Guardar(Mesh m, string caminho)
+        {
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            AssetDatabase.DeleteAsset(caminho);
+            AssetDatabase.CreateAsset(m, caminho);
+            return m;
+        }
+
+        // faixa da estrada com "saia" dos lados (para não se ver o vão até ao terreno)
+        static Mesh Estrada(int a, int b, string caminho)
+        {
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            float dist = 0f;
+            for (int i = a; i <= b; i++)
+            {
+                int j = i % N;
+                if (i > a) dist += Vector3.Distance(P[j], P[(j - 1 + N) % N]);
+                Vector3 l = P[j] - Dir[j] * W[j], r = P[j] + Dir[j] * W[j];
+                v.Add(l); v.Add(r); v.Add(l + Vector3.down * 0.8f); v.Add(r + Vector3.down * 0.8f);
+                float vv = dist / 10f;
+                uv.Add(new Vector2(0, vv)); uv.Add(new Vector2(1, vv)); uv.Add(new Vector2(0, vv)); uv.Add(new Vector2(1, vv));
+                if (i > a)
+                {
+                    int o = (i - a) * 4, p = o - 4;
+                    // superfície
+                    tri.AddRange(new[] { p, o, p + 1, p + 1, o, o + 1 });
+                    // saia esquerda e direita
+                    tri.AddRange(new[] { p + 2, o + 2, p, p, o + 2, o });
+                    tri.AddRange(new[] { p + 1, o + 1, p + 3, p + 3, o + 1, o + 3 });
+                }
+            }
+            var m = new Mesh { name = "Estrada", indexFormat = IndexFormat.UInt32 };
+            m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
+            return Guardar(m, caminho);
+        }
+
+        static Mesh Lancis(int a, int b, string caminho)
+        {
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            const float larg = 1.0f, alt = 0.08f;
+            for (int lado = -1; lado <= 1; lado += 2)
+            {
+                bool aberto = false;
+                float dist = 0;
+                for (int i = a; i <= b; i++)
+                {
+                    int j = i % N;
+                    bool tem = (d.flags[j] & LANCIL) != 0;
+                    if (!tem) { aberto = false; continue; }
+                    dist += 1f;
+                    Vector3 dentro = P[j] + Dir[j] * lado * W[j] + Vector3.up * alt;
+                    Vector3 fora = P[j] + Dir[j] * lado * (W[j] + larg) + Vector3.up * alt;
+                    int o = v.Count;
+                    v.Add(dentro); v.Add(fora); v.Add(fora + Vector3.down * 0.7f);
+                    uv.Add(new Vector2(0, dist * 0.5f)); uv.Add(new Vector2(1, dist * 0.5f)); uv.Add(new Vector2(1, dist * 0.5f));
+                    if (aberto)
+                    {
+                        int p = o - 3;
+                        if (lado > 0) tri.AddRange(new[] { p, o, p + 1, p + 1, o, o + 1, p + 1, o + 1, p + 2, p + 2, o + 1, o + 2 });
+                        else tri.AddRange(new[] { p, p + 1, o, p + 1, o + 1, o, p + 1, p + 2, o + 1, p + 2, o + 2, o + 1 });
+                    }
+                    aberto = true;
+                }
+            }
+            if (tri.Count == 0) return null;
+            var m = new Mesh { name = "Lancis", indexFormat = IndexFormat.UInt32 };
+            m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
+            return Guardar(m, caminho);
+        }
+
+        static Mesh Muros(int a, int b, string caminho)
+        {
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            const float alt = 1.0f, esp = 0.45f, afast = 1.15f;
+            for (int lado = -1; lado <= 1; lado += 2)
+            {
+                int semMuro = lado < 0 ? SEM_MURO_E : SEM_MURO_D;
+                bool aberto = false;
+                float dist = 0;
+                for (int i = a; i <= b; i++)
+                {
+                    int j = i % N;
+                    if ((d.flags[j] & semMuro) != 0) { aberto = false; continue; }
+                    if (i > a) dist += Vector3.Distance(P[j], P[(j - 1 + N) % N]);
+                    Vector3 b0 = P[j] + Dir[j] * lado * (W[j] + afast);
+                    Vector3 b1 = P[j] + Dir[j] * lado * (W[j] + afast + esp);
+                    float chao = Mathf.Min(b0.y, b1.y) - 0.6f;
+                    int o = v.Count;
+                    // 0 base dentro, 1 topo dentro, 2 topo fora, 3 base fora
+                    v.Add(new Vector3(b0.x, chao, b0.z)); v.Add(b0 + Vector3.up * alt); v.Add(b1 + Vector3.up * alt); v.Add(new Vector3(b1.x, chao, b1.z));
+                    float u = dist / 4f;
+                    uv.Add(new Vector2(u, 0)); uv.Add(new Vector2(u, 1)); uv.Add(new Vector2(u, 1)); uv.Add(new Vector2(u, 0));
+                    if (aberto)
+                    {
+                        int p = o - 4;
+                        for (int f = 0; f < 3; f++)
+                        {
+                            int c0 = p + f, c1 = p + f + 1, n0 = o + f, n1 = o + f + 1;
+                            if (lado > 0) tri.AddRange(new[] { c0, n0, c1, c1, n0, n1 });
+                            else tri.AddRange(new[] { c0, c1, n0, c1, n1, n0 });
+                        }
+                    }
+                    aberto = true;
+                }
+            }
+            if (tri.Count == 0) return null;
+            var m = new Mesh { name = "Muros", indexFormat = IndexFormat.UInt32 };
+            m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
+            return Guardar(m, caminho);
+        }
+
+        // ------------------------------------------------------------ partida, voltas, karts
+        static void Corrida(Scene cena)
+        {
+            Quaternion Rot(int i) { return Quaternion.LookRotation(Frente[i], Vector3.up); }
+
+            var meta = Raiz(cena, "StartFinishLine");
+            if (meta != null)
+            {
+                meta.transform.SetPositionAndRotation(P[0] + Vector3.up * 0.16f, Rot(0));
+                meta.transform.localScale = new Vector3((2 * W[0] + 2) / 13.6f, 1, 1);
+                Camada(meta, LayerIgnorar);
+            }
+
+            var objVoltas = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabVoltas));
+            objVoltas.transform.position = Vector3.zero;
+            var ocl = objVoltas.GetComponent<ObjectiveCompleteLaps>();
+            if (ocl != null) { ocl.lapsToComplete = 3; ocl.title = "Completa as 3 voltas!"; EditorUtility.SetDirty(ocl); }
+
+            var raizVoltas = new GameObject("ITM_CheckpointsVolta").transform;
+            var pfCv = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabCheckpointVolta);
+            foreach (int i in d.voltas)
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(pfCv);
+                go.transform.SetParent(raizVoltas, false);
+                go.transform.SetPositionAndRotation(P[i], Rot(i));
+                go.transform.localScale = new Vector3((2 * W[i] + 6) / 10.14f, 1.4f, 1);
+                Camada(go, LayerIgnorar);
+            }
+
+            var raizIA = new GameObject("ITM_CheckpointsIA").transform;
+            var cols = new List<Collider>();
+            foreach (int i in d.ia)
+            {
+                var go = new GameObject("CheckpointIA " + cols.Count);
+                go.layer = LayerCheckpointsIA;
+                go.transform.SetParent(raizIA, false);
+                go.transform.SetPositionAndRotation(P[i] + Vector3.up * 1.7f, Rot(i));
+                go.transform.localScale = new Vector3(2 * W[i] + 3, 4f, 0.5f);
+                var bc = go.AddComponent<BoxCollider>();
+                bc.isTrigger = true;
+                cols.Add(bc);
+            }
+
+            var g = d.grelha;
+            var jogador = Raiz(cena, "KartClassic_Player");
+            ArcadeKart kartJogador = null;
+            if (jogador != null)
+            {
+                jogador.transform.SetPositionAndRotation(new Vector3(g[0], g[1] + 0.3f, g[2]), Quaternion.Euler(0, g[3], 0));
+                kartJogador = jogador.GetComponent<ArcadeKart>();
+            }
+            var raizBots = new GameObject("ITM_Bots").transform;
+            var pfBot = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabBot);
+            for (int i = 1; i < g.Length / 4; i++)
+            {
+                var bot = (GameObject)PrefabUtility.InstantiatePrefab(pfBot);
+                bot.name = "Bot " + i;
+                bot.transform.SetParent(raizBots, false);
+                bot.transform.SetPositionAndRotation(new Vector3(g[i * 4], g[i * 4 + 1] + 0.3f, g[i * 4 + 2]), Quaternion.Euler(0, g[i * 4 + 3], 0));
+                foreach (var t in bot.GetComponentsInChildren<Transform>(true))
+                    if (t.CompareTag("Player")) t.gameObject.tag = "Untagged";
+                ConfigurarAgente(bot, cols);
+            }
+
+            Vector3 fwd = Quaternion.Euler(0, g[3], 0) * Vector3.forward;
+            Vector3 camPos = new Vector3(g[0], g[1], g[2]) - fwd * 8.8f + Vector3.up * 3.8f;
+            foreach (var n in new[] { "CinemachineVirtualCamera", "Main Camera" })
+            {
+                var cam = Raiz(cena, n);
+                if (cam != null) cam.transform.SetPositionAndRotation(camPos, Quaternion.LookRotation(fwd + Vector3.down * 0.25f));
+            }
+            if (kartJogador != null)
+                foreach (var gfm in UnityEngine.Object.FindObjectsOfType<GameFlowManager>()) { gfm.playerKart = kartJogador; EditorUtility.SetDirty(gfm); }
+
+            var gp = new GameObject("ITM_GestorPista");
+            var pista = gp.AddComponent<ITMPista>();
+            pista.pontos = (Vector3[])P.Clone();
+            pista.voltas = 3;
+            pista.foraDaPista = 16f;
+        }
+
+        static void ConfigurarAgente(GameObject bot, List<Collider> cols)
+        {
+            MonoBehaviour agente = null;
+            foreach (var mb in bot.GetComponentsInChildren<MonoBehaviour>(true))
+                if (mb != null && mb.GetType().Name == "KartAgent") { agente = mb; break; }
+            if (agente == null) return;
+            var so = new SerializedObject(agente);
+            var arr = so.FindProperty("Colliders");
+            arr.arraySize = cols.Count;
+            for (int i = 0; i < cols.Count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = cols[i];
+            var ini = so.FindProperty("InitCheckpointIndex");
+            if (ini != null) ini.intValue = cols.Count - 1;
+            var modo = so.FindProperty("Mode");
+            if (modo != null) modo.enumValueIndex = 1;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}
