@@ -120,7 +120,7 @@ namespace ITMJogo
             }
 
             // ------------------------------------------------ pódio
-            var emote = medalha == 3 ? ITMEmote.Tipo.Triste : ITMEmote.Aleatorio();
+            int emote = medalha == 3 ? ITMEmote.Triste : ITMLoja.EmoteEquipado;
             MontarPodio(classif, kartJ, pos, emote);
 
             // a medalha encolhe para o canto e aparecem os botões
@@ -197,7 +197,7 @@ namespace ITMJogo
             return m;
         }
 
-        void MontarPodio(List<ArcadeKart> classif, ArcadeKart kartJ, int pos, ITMEmote.Tipo emote)
+        void MontarPodio(List<ArcadeKart> classif, ArcadeKart kartJ, int pos, int emote)
         {
             // ao lado da linha de partida, virado para a pista
             Vector3 p0 = pista.PontoDaPista(0);
@@ -251,7 +251,7 @@ namespace ITMJogo
                 bool eJogador = k == kartJ;
                 int id = eJogador ? PlayerPrefs.GetInt("ITM_Piloto", 0) : IdDoPiloto(k);
                 if (id < 0) continue;
-                var tipo = eJogador ? emote : (r == 0 ? ITMEmote.Tipo.Saltitar : ITMEmote.Tipo.PunhoNoAr);
+                int tipo = eJogador ? emote : Random.Range(0, ITMEmote.Total);
                 Personagem(id, degraus[r], tipo, eJogador);
             }
             // em 4.º (ou pior): fica no chão ao lado do pódio, triste
@@ -284,7 +284,7 @@ namespace ITMJogo
             return Random.Range(5, ITMElenco.Total);
         }
 
-        void Personagem(int id, Vector3 local, ITMEmote.Tipo tipo, bool jogador)
+        void Personagem(int id, Vector3 local, int tipo, bool jogador)
         {
             var go = ITMElenco.Criar(id);
             if (go == null) return;
@@ -302,7 +302,7 @@ namespace ITMJogo
             float base_ = podio.InverseTransformPoint(b.min).y;
             Vector3 c = podio.InverseTransformPoint(b.center);
             t.localPosition = local - new Vector3(c.x, base_, c.z) + new Vector3(0, 0, 0);
-            go.AddComponent<ITMEmote>().tipo = tipo;
+            go.AddComponent<ITMEmote>().emote = tipo;
         }
 
         static Bounds Limites(GameObject go)

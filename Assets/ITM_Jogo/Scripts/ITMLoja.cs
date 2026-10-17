@@ -59,12 +59,42 @@ namespace ITMJogo
             return true;
         }
 
+        // ---------------------------------------------------------- emotes
+        public const int PrecoEmote = 1;
+        public const int EmoteGratis = 0; // ACENAR
+
+        public static bool EmoteDesbloqueado(int i)
+        {
+            return i == EmoteGratis || PlayerPrefs.GetInt("ITM_Comprado_E_" + i, 0) == 1;
+        }
+
+        public static bool ComprarEmote(int i)
+        {
+            if (EmoteDesbloqueado(i)) return true;
+            if (!Gastar(PrecoEmote)) return false;
+            PlayerPrefs.SetInt("ITM_Comprado_E_" + i, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        // emote que o teu piloto faz no pódio
+        public static int EmoteEquipado
+        {
+            get
+            {
+                int e = PlayerPrefs.GetInt("ITM_Emote", EmoteGratis);
+                return EmoteDesbloqueado(e) ? e : EmoteGratis;
+            }
+            set { PlayerPrefs.SetInt("ITM_Emote", value); PlayerPrefs.Save(); }
+        }
+
         // ---------------------------------------------------------- teste
         // Volta ao início: 0 moedas, só o Paulo e o kart grátis.
         public static void ReporProgresso()
         {
             PlayerPrefs.DeleteKey(ChaveMoedas);
-            for (int i = 0; i < 64; i++) PlayerPrefs.DeleteKey("ITM_Comprado_P_" + i);
+            for (int i = 0; i < 64; i++) { PlayerPrefs.DeleteKey("ITM_Comprado_P_" + i); PlayerPrefs.DeleteKey("ITM_Comprado_E_" + i); }
+            PlayerPrefs.DeleteKey("ITM_Emote");
             foreach (var o in ITMKarts.Opcoes) PlayerPrefs.DeleteKey("ITM_Comprado_K_" + o.chave);
             PlayerPrefs.SetInt("ITM_Piloto", PilotoGratis);
             PlayerPrefs.SetString(ITMKarts.Chave, KartGratis);

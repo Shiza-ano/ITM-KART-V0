@@ -64,6 +64,16 @@ namespace ITMPersonagens
             return r;
         }
 
+        // Articulações extra (cotovelos, joelhos e tronco) usadas pelos emotes.
+        public static void Articulacoes(Transform raiz, Transform antebracoE, Transform antebracoD, Transform canelaE, Transform canelaD, Transform tronco)
+        {
+            var r = raiz.GetComponent<ITMRig>();
+            if (r == null) return;
+            r.antebracoE = antebracoE; r.antebracoD = antebracoD;
+            r.canelaE = canelaE; r.canelaD = canelaD;
+            r.tronco = tronco;
+        }
+
         // ---------------------------------------------------------------- meshes
         public static Mesh ObterMesh(Forma f, float param)
         {

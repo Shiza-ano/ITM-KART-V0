@@ -18,7 +18,8 @@ namespace ITMJogo
         Text aviso, legenda, tCarteira;
         float avisoT;
         Button primeiro;
-        readonly RectTransform[] hex = new RectTransform[4];
+        readonly RectTransform[] hex = new RectTransform[NHex];
+        const int NHex = 5;
         readonly RectTransform[] pilulas = new RectTransform[4];
 
         void Start()
@@ -41,14 +42,14 @@ namespace ITMJogo
             logo = ITMUI.PosC(logoImg.rectTransform, 1672, 122, 480, 240);
             logoImg.preserveAspect = true;
 
-            string[] nomes = { "SINGLE PLAYER", "MULTIPLAYER", "ONLINE GAME", "WIRELESS PLAY" };
-            float[] ys = { 368, 485, 602, 719 };
-            for (int i = 0; i < 4; i++)
+            string[] nomes = { "SINGLE PLAYER", "EMOTES", "MULTIPLAYER", "ONLINE GAME", "WIRELESS PLAY" };
+            float[] ys = { 340, 447, 554, 661, 768 };
+            for (int i = 0; i < NHex; i++)
             {
                 int k = i;
                 var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/hexagono", ITMUI.Laranja, nomes[i], 44, ITMUI.AzulEscuro, () => CarregouHex(k));
-                ITMUI.PosC((RectTransform)b.transform, 264, ys[i], 424, 96);
-                b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 96f;
+                ITMUI.PosC((RectTransform)b.transform, 264, ys[i], 424, 90);
+                b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 90f;
                 hex[i] = (RectTransform)b.transform;
                 if (i == 0) primeiro = b;
             }
@@ -99,22 +100,23 @@ namespace ITMJogo
         // os botões entram a deslizar da esquerda
         IEnumerator Entrada()
         {
-            var finais = new Vector2[8];
-            for (int i = 0; i < 4; i++) { finais[i] = hex[i].anchoredPosition; finais[4 + i] = pilulas[i].anchoredPosition; }
+            var finais = new Vector2[NHex + 4];
+            for (int i = 0; i < NHex; i++) finais[i] = hex[i].anchoredPosition;
+            for (int i = 0; i < 4; i++) finais[NHex + i] = pilulas[i].anchoredPosition;
             float t = 0;
             while (t < 1.2f)
             {
                 t += Time.unscaledDeltaTime;
-                for (int i = 0; i < 8; i++)
+                for (int i = 0; i < NHex + 4; i++)
                 {
-                    var r = i < 4 ? hex[i] : pilulas[i - 4];
+                    var r = i < NHex ? hex[i] : pilulas[i - NHex];
                     float u = Mathf.Clamp01((t - i * 0.07f) / 0.45f);
                     float e = 1f - Mathf.Pow(1f - u, 3f);
-                    r.anchoredPosition = finais[i] + (i < 4 ? new Vector2(-560f * (1f - e), 0) : new Vector2(0, -160f * (1f - e)));
+                    r.anchoredPosition = finais[i] + (i < NHex ? new Vector2(-560f * (1f - e), 0) : new Vector2(0, -160f * (1f - e)));
                 }
                 yield return null;
             }
-            for (int i = 0; i < 8; i++) (i < 4 ? hex[i] : pilulas[i - 4]).anchoredPosition = finais[i];
+            for (int i = 0; i < NHex + 4; i++) (i < NHex ? hex[i] : pilulas[i - NHex]).anchoredPosition = finais[i];
         }
 
         void Update()
@@ -128,7 +130,7 @@ namespace ITMJogo
                 var c = aviso.color; c.a = Mathf.Clamp01(avisoT * 2f); aviso.color = c;
             }
 
-            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null) FecharPainel();
+            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null) FecharPainel();
 
             // se o rato clicar no vazio, devolve a seleção ao teclado
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && painelAtual == null &&
@@ -148,7 +150,19 @@ namespace ITMJogo
         {
             if (painelAtual != null) return;
             if (i == 0) { SceneManager.LoadScene(CenaSelecao); return; }
-            string[] modo = { "", "MULTIPLAYER", "ONLINE GAME", "WIRELESS PLAY" };
+            if (i == 1)
+            {
+                var loja = ITMLojaEmotes.Abrir();
+                painelAtual = (RectTransform)loja.transform;
+                loja.aoFechar = () =>
+                {
+                    painelAtual = null;
+                    if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas;
+                    EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
+                };
+                return;
+            }
+            string[] modo = { "", "", "MULTIPLAYER", "ONLINE GAME", "WIRELESS PLAY" };
             Avisar(modo[i] + " - EM BREVE!");
         }
 

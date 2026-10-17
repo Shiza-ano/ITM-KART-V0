@@ -6,6 +6,8 @@ namespace ITMPersonagens
     public class ITMRig : MonoBehaviour
     {
         public Transform pernaE, pernaD, bracoE, bracoD, cabeca, cauda;
+        [Tooltip("Articulações extra para os emotes")]
+        public Transform antebracoE, antebracoD, canelaE, canelaD, tronco;
         public float anguloPerna = -82f;
         public float anguloBraco = -58f;
         [Tooltip("Personagens planas (o PNG Guy) não dobram")]
