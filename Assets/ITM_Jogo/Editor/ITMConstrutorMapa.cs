@@ -171,7 +171,7 @@ namespace ITMJogo.Editor
                 }
             td.SetHeights(0, 0, h);
 
-            string[] texs = { "relva", "terra", d.tema == "favela" ? "calcada_ondas" : "betao", "areia" };
+            string[] texs = { "relva", "terra", d.tema == "favela" ? "calcada_ondas" : (d.tema == "colgaia" ? "calcada_cinza" : "betao"), "areia" };
             var camadas = new TerrainLayer[4];
             for (int i = 0; i < 4; i++)
             {
