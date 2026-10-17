@@ -20,8 +20,8 @@ namespace ITMJogo
         public string pista = "ITM_Favela";
 
         // grelha das personagens (cartões ao alto)
-        const int ColsP = 5;
-        const float CartaX0 = 669, CartaY0 = 38, CartaW = 209, CartaH = 255, CartaGapX = 24, CartaGapY = 15.5f;
+        const int ColsP = 6;
+        const float CartaX0 = 669, CartaY0 = 38, CartaW = 184, CartaH = 224, CartaGapX = 16, CartaGapY = 16f;
         // grelha dos karts e dos mapas (retângulos do desenho original)
         const int PorPagina = 12, Cols = 3;
         static readonly float[] ColX = { 669, 1068, 1467 };
@@ -465,7 +465,7 @@ namespace ITMJogo
             for (int i = 0; i < PorPagina; i++) moldurasK[i].enabled = paginaK * PorPagina + i == kart;
             bool bloq = !ITMLoja.KartDesbloqueado(karts[kart].chave);
             nome.text = "‹ KART " + (kart + 1) + " / " + karts.Count + " ›";
-            descricao.text = (karts[kart].skin >= 0 ? "Kart ITM" : "Kart clássico do Karting") +
+            descricao.text = (karts[kart].skin >= 100 ? ITMKartsEspeciais.Nome(karts[kart].skin) : karts[kart].skin >= 0 ? "Kart ITM" : "Kart clássico do Karting") +
                              (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoKart + " moeda</size></color>"
                                    : "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>");
             TextoPrincipal(bloq ? "COMPRAR\n" + ITMLoja.PrecoKart + " MOEDA" : "ESCOLHER\nMAPA", true);
