@@ -111,6 +111,7 @@ namespace ITMJogo.Editor
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
             AssetDatabase.SaveAssets();
+            ITMMapasAuto.MarcarFeito(nome);
         }
 
         static void Passo(string t, float f) { EditorUtility.DisplayProgressBar("ITM Kart: " + d.nome, t, f); }
