@@ -163,7 +163,6 @@ namespace ITMJogo
                     "<color=#FFD23F>S / BAIXO</color>   Travar / marcha-atrás\n" +
                     "<color=#FFD23F>A D / SETAS</color>   Virar\n" +
                     "<color=#FFD23F>R</color>   Voltar à pista\n" +
-                    "<color=#FFD23F>C / V</color>   Trocar de piloto\n" +
                     "<color=#FFD23F>ESC</color>   Pausa\n\n" +
                     "Comando: gatilhos aceleram e travam, analógico vira."); break;
                 case 2: AbrirTexto("CRÉDITOS",

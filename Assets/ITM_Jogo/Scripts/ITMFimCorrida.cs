@@ -292,7 +292,7 @@ namespace ITMJogo
             if (rig != null && rig.sentado) rig.Sentar(false);
             var t = go.transform;
             t.SetParent(podio, false);
-            t.localRotation = Quaternion.Euler(0, 180, 0); // a cara olha para a frente do pódio
+            t.localRotation = Quaternion.identity; // a cara olha para a frente do pódio (para a câmara)
             t.localPosition = Vector3.zero;
             t.localScale = Vector3.one;
             Bounds b = Limites(go);

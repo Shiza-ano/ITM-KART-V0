@@ -23,7 +23,7 @@ namespace ITMJogo
             "Trava antes da curva e acelera à saída.",
             "BORA PRA VITÓRIA!",
             "Diz-se que há um Paulo dourado escondido no modo pesadelo...",
-            "Em corrida, carrega em C ou V para trocar de piloto.",
+            "Se o kart virar ou fores em contramão, voltas à pista sozinho.",
             "Há 8 karts ITM e mais de 15 karts clássicos para escolher!",
         };
 

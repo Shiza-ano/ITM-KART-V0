@@ -27,13 +27,14 @@ namespace ITMJogo
             public ArcadeKart kart;
             public bool bot;
             public int idx, voltas;
-            public float presoT, foraT;
+            public float presoT, foraT, contramaoT, viradoT;
             public float Progresso(int n) { return voltas * n + idx; }
         }
 
         readonly List<Corredor> corredores = new List<Corredor>();
         Corredor jogador;
-        Text tPosicao, tMoedas, tMensagem, tAjuda;
+        Text tPosicao, tMoedas, tMensagem, tAjuda, tAvisoPista;
+        const float TempoAviso = 3f;
         float mensagemT, ajudaT = 7f;
 
         void Awake()
@@ -54,11 +55,39 @@ namespace ITMJogo
                 if (!c.bot && jogador == null) jogador = c;
             }
             CriarHud();
+            AfastarCamara();
             gameObject.AddComponent<ITMFimCorrida>().pista = this;
             // o fim da corrida passa a ser nosso (pódio + medalha): desliga o fim do Karting
             // depois de ele ter feito a contagem decrescente
             yield return null;
             foreach (var g in FindObjectsOfType<GameFlowManager>()) g.enabled = false;
+        }
+
+        // Câmara mais afastada e mais alta (as pistas ITM são maiores), como no SuperTuxKart.
+        public static Vector3 OffsetCamara = new Vector3(0f, 3.8f, -8.8f);
+
+        static void AfastarCamara()
+        {
+            const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            foreach (var mb in FindObjectsOfType<MonoBehaviour>())
+            {
+                if (mb == null || mb.GetType().Name != "CinemachineVirtualCamera") continue;
+                // lente um pouco mais aberta
+                var fl = mb.GetType().GetField("m_Lens", F);
+                if (fl != null)
+                {
+                    object lente = fl.GetValue(mb);
+                    var fov = lente.GetType().GetField("FieldOfView");
+                    if (fov != null) { fov.SetValue(lente, 64f); fl.SetValue(mb, lente); }
+                }
+                // distância da câmara ao kart (componente Transposer, escondido dentro da câmara)
+                foreach (var c in mb.GetComponentsInChildren<MonoBehaviour>(true))
+                {
+                    if (c == null || c.GetType().Name != "CinemachineTransposer") continue;
+                    var fo = c.GetType().GetField("m_FollowOffset", F);
+                    if (fo != null) fo.SetValue(c, OffsetCamara);
+                }
+            }
         }
 
         // ------------------------------------------------------------ posição / fim
@@ -131,6 +160,20 @@ namespace ITMJogo
                 else if (c.idx < n / 4 && novo > n * 3 / 4) c.voltas--;
                 c.idx = novo;
 
+                // contramão ou kart virado: conta uns segundos e volta a pôr o kart na pista
+                if (t > 6f)
+                {
+                    Vector3 dirPista = pontos[(novo + 4) % n] - pontos[novo]; dirPista.y = 0f;
+                    Vector3 frente = c.kart.transform.forward; frente.y = 0f;
+                    float velF = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity.magnitude : 0f;
+                    bool contramao = velF > 3f && Vector3.Dot(frente.normalized, dirPista.normalized) < -0.35f;
+                    bool virado = c.kart.transform.up.y < 0.35f;
+                    c.contramaoT = contramao ? c.contramaoT + Time.deltaTime : 0f;
+                    c.viradoT = virado ? c.viradoT + Time.deltaTime : 0f;
+                    float limite = c.bot ? 2.5f : TempoAviso;
+                    if (c.contramaoT > limite || c.viradoT > limite) { Resgatar(c); c.contramaoT = c.viradoT = 0f; }
+                }
+
                 if (c.bot && t > 7f)
                 {
                     float vel = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity.magnitude : 1f;
@@ -142,6 +185,19 @@ namespace ITMJogo
             }
 
             if (jogador != null && Input.GetKeyDown(KeyCode.R)) Resgatar(jogador);
+
+            // aviso no ecrã para o jogador
+            if (tAvisoPista != null && jogador != null)
+            {
+                float tv = Mathf.Max(jogador.contramaoT, jogador.viradoT);
+                if (tv > 0.4f)
+                {
+                    string o = jogador.viradoT >= jogador.contramaoT ? "KART VIRADO!" : "CONTRAMÃO!";
+                    tAvisoPista.text = o + "\n<size=40>A voltar à pista em " + Mathf.CeilToInt(TempoAviso - tv) + "...</size>";
+                    tAvisoPista.color = new Color(1f, 1f, 1f, 0.75f + Mathf.Sin(Time.time * 12f) * 0.25f);
+                }
+                else tAvisoPista.text = "";
+            }
 
             AtualizarHud();
         }
@@ -159,6 +215,34 @@ namespace ITMJogo
             c.kart.transform.SetPositionAndRotation(p + Vector3.up * 0.6f, Quaternion.LookRotation(dir.normalized, Vector3.up));
             if (rb != null) { rb.position = c.kart.transform.position; rb.rotation = c.kart.transform.rotation; }
             c.presoT = c.foraT = 0f;
+            if (c.bot) AcertarAgente(c.kart, p, dir);
+        }
+
+        // O bot (ML-Agents) guarda qual é o próximo checkpoint; depois de o pormos na pista
+        // acertamos esse número para ele não dar meia-volta à procura de um checkpoint que ficou para trás.
+        static void AcertarAgente(ArcadeKart k, Vector3 pos, Vector3 dir)
+        {
+            foreach (var mb in k.GetComponents<MonoBehaviour>())
+            {
+                if (mb == null || mb.GetType().Name != "KartAgent") continue;
+                var t = mb.GetType();
+                var fCols = t.GetField("Colliders");
+                var fIdx = t.GetField("m_CheckpointIndex", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var cols = fCols != null ? fCols.GetValue(mb) as Collider[] : null;
+                if (cols == null || cols.Length == 0 || fIdx == null) return;
+                int melhor = 0; float md = float.MaxValue;
+                for (int i = 0; i < cols.Length; i++)
+                {
+                    if (cols[i] == null) continue;
+                    float d = (cols[i].transform.position - pos).sqrMagnitude;
+                    if (d < md) { md = d; melhor = i; }
+                }
+                bool aFrente = Vector3.Dot(cols[melhor].transform.position - pos, dir) > 0f;
+                int idx = aFrente ? melhor - 1 : melhor;
+                if (idx < 0) idx += cols.Length;
+                fIdx.SetValue(mb, idx);
+                return;
+            }
         }
 
         // ------------------------------------------------------------ moedas e mensagens
@@ -211,6 +295,10 @@ namespace ITMJogo
             tMensagem = ITMUI.Txt(palco, "Mensagem", "", 84, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tMensagem.rectTransform, 960, 300, 1400, 120);
             ITMUI.Contorno(tMensagem, ITMUI.AzulEscuro, 5);
+
+            tAvisoPista = ITMUI.Txt(palco, "AvisoPista", "", 80, ITMUI.Vermelho, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tAvisoPista.rectTransform, 960, 460, 1400, 220);
+            ITMUI.Contorno(tAvisoPista, Color.white, 4);
 
             tAjuda = ITMUI.Txt(raiz, "Ajuda", "R = voltar à pista", 26, Color.white, TextAnchor.LowerLeft);
             var ar = tAjuda.rectTransform;
