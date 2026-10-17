@@ -38,6 +38,7 @@ namespace ITMPersonagens
             int total = ITMElenco.Total;
             if (usarEscolhaGuardada && PlayerPrefs.HasKey("ITM_Piloto")) pilotoJogador = PlayerPrefs.GetInt("ITM_Piloto");
             pilotoJogador = Mathf.Clamp(pilotoJogador, 0, total - 1);
+            if (!ITMJogo.ITMLoja.PilotoDesbloqueado(pilotoJogador)) pilotoJogador = ITMJogo.ITMLoja.PilotoGratis;
 
             var karts = new List<MonoBehaviour>();
             foreach (var mb in Todos()) if (mb != null && mb.GetType().Name == "ArcadeKart" && mb.gameObject.activeInHierarchy) karts.Add(mb);
@@ -74,8 +75,16 @@ namespace ITMPersonagens
             if (jogador == null) return;
             int total = ITMElenco.Total;
             int novo = pilotoJogador;
-            if (ITMTeclas.Seguinte()) novo = (pilotoJogador + 1) % total;
-            if (ITMTeclas.Anterior()) novo = (pilotoJogador - 1 + total) % total;
+            int passo = ITMTeclas.Seguinte() ? 1 : ITMTeclas.Anterior() ? -1 : 0;
+            if (passo != 0)
+            {
+                // só passa pelos pilotos já comprados
+                for (int i = 1; i <= total; i++)
+                {
+                    int c = ((pilotoJogador + passo * i) % total + total) % total;
+                    if (ITMJogo.ITMLoja.PilotoDesbloqueado(c)) { novo = c; break; }
+                }
+            }
             novo = Mathf.Clamp(novo, 0, total - 1);
             if (novo != jogador.id)
             {

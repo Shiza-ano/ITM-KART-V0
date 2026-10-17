@@ -6,7 +6,7 @@ namespace ITMJogo
     public static class ITMSons
     {
         static AudioSource fonte;
-        static AudioClip clique, passar, moeda, caixa;
+        static AudioClip clique, passar, moeda, caixa, fanfarra, triste, compra, erro;
         static float ultimoPassar;
 
         static AudioSource Fonte()
@@ -82,6 +82,59 @@ namespace ITMJogo
         {
             if (caixa == null) caixa = Bip("caixa", 0.35f, 300f, 1200f, 0.3f, true);
             Fonte().PlayOneShot(caixa);
+        }
+
+        // sequência de notas (frequências em Hz, cada uma com a sua duração)
+        static AudioClip Melodia(string nome, float[] notas, float[] dur, float vol, bool quadrada)
+        {
+            int sr = 44100; float totalT = 0; foreach (var x in dur) totalT += x;
+            int n = Mathf.CeilToInt(sr * (totalT + 0.3f));
+            var d = new float[n];
+            int pos = 0;
+            for (int k = 0; k < notas.Length; k++)
+            {
+                int len = Mathf.CeilToInt(sr * dur[k]);
+                int cauda = Mathf.Min(n - pos, len + sr / 4);
+                for (int i = 0; i < cauda; i++)
+                {
+                    float t = (float)i / sr;
+                    float s = Mathf.Sin(2 * Mathf.PI * notas[k] * t);
+                    if (quadrada) s = Mathf.Sign(s) * 0.5f + Mathf.Sin(4 * Mathf.PI * notas[k] * t) * 0.2f;
+                    float env = Mathf.Min(1f, t * 60f) * Mathf.Exp(-t * (i < len ? 2.5f : 9f));
+                    d[pos + i] += s * env * vol;
+                }
+                pos += len;
+                if (pos >= n) break;
+            }
+            var c = AudioClip.Create(nome, n, 1, sr, false);
+            c.SetData(d, 0);
+            return c;
+        }
+
+        // vitória: arpejo a subir
+        public static void Fanfarra()
+        {
+            if (fanfarra == null) fanfarra = Melodia("fanfarra", new[] { 523f, 659f, 784f, 1047f, 784f, 1047f }, new[] { 0.12f, 0.12f, 0.12f, 0.3f, 0.12f, 0.6f }, 0.16f, true);
+            Fonte().PlayOneShot(fanfarra);
+        }
+
+        // 4.º lugar: "trombone triste"
+        public static void Triste()
+        {
+            if (triste == null) triste = Melodia("triste", new[] { 392f, 370f, 349f, 330f }, new[] { 0.35f, 0.35f, 0.35f, 0.9f }, 0.16f, true);
+            Fonte().PlayOneShot(triste);
+        }
+
+        public static void Compra()
+        {
+            if (compra == null) compra = Melodia("compra", new[] { 880f, 1175f, 1568f }, new[] { 0.08f, 0.08f, 0.25f }, 0.18f, false);
+            Fonte().PlayOneShot(compra);
+        }
+
+        public static void Erro()
+        {
+            if (erro == null) erro = Melodia("erro", new[] { 220f, 175f }, new[] { 0.12f, 0.25f }, 0.15f, true);
+            Fonte().PlayOneShot(erro);
         }
     }
 }

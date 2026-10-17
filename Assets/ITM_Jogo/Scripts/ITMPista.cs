@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using KartGame.KartSystems;
 using UnityEngine;
@@ -41,7 +42,7 @@ namespace ITMJogo
             Moedas = 0;
         }
 
-        void Start()
+        IEnumerator Start()
         {
             foreach (var k in FindObjectsOfType<ArcadeKart>())
             {
@@ -53,7 +54,41 @@ namespace ITMJogo
                 if (!c.bot && jogador == null) jogador = c;
             }
             CriarHud();
+            gameObject.AddComponent<ITMFimCorrida>().pista = this;
+            // o fim da corrida passa a ser nosso (pódio + medalha): desliga o fim do Karting
+            // depois de ele ter feito a contagem decrescente
+            yield return null;
+            foreach (var g in FindObjectsOfType<GameFlowManager>()) g.enabled = false;
         }
+
+        // ------------------------------------------------------------ posição / fim
+        public int TotalCorredores { get { return corredores.Count; } }
+        public bool JogadorTerminou { get { return jogador != null && jogador.voltas >= voltas; } }
+        public ArcadeKart KartJogador { get { return jogador != null ? jogador.kart : null; } }
+        public Canvas Hud { get; private set; }
+
+        public int PosicaoJogador()
+        {
+            if (jogador == null) return 1;
+            int n = pontos.Length, pos = 1;
+            float pj = jogador.Progresso(n);
+            foreach (var c in corredores) if (c != jogador && c.kart != null && c.Progresso(n) > pj) pos++;
+            return pos;
+        }
+
+        // Karts ordenados do 1.º ao último
+        public List<ArcadeKart> Classificacao()
+        {
+            int n = pontos.Length;
+            var l = new List<Corredor>();
+            foreach (var c in corredores) if (c.kart != null) l.Add(c);
+            l.Sort((a, b) => b.Progresso(n).CompareTo(a.Progresso(n)));
+            var r = new List<ArcadeKart>();
+            foreach (var c in l) r.Add(c.kart);
+            return r;
+        }
+
+        public Vector3 PontoDaPista(int i) { return pontos[((i % pontos.Length) + pontos.Length) % pontos.Length]; }
 
         static bool TemComponente(GameObject g, string tipo)
         {
@@ -131,6 +166,7 @@ namespace ITMJogo
         {
             if (Atual == null || Atual.jogador == null || Atual.jogador.kart != k) return;
             Moedas += quantas;
+            ITMLoja.Ganhar(quantas); // fica guardada na carteira para comprar pilotos e karts
             ITMSons.Moeda();
         }
 
@@ -151,6 +187,7 @@ namespace ITMJogo
         {
             Canvas cv;
             var palco = ITMUI.NovoCanvas("HUD ITM", 5, out cv);
+            Hud = cv;
             // HUD agarrado aos cantos do ecrã (não ao palco)
             var raiz = (RectTransform)cv.transform;
 
@@ -188,9 +225,7 @@ namespace ITMJogo
             int n = pontos.Length;
             if (jogador != null && jogador.kart != null)
             {
-                int pos = 1;
-                float pj = jogador.Progresso(n);
-                foreach (var c in corredores) if (c != jogador && c.kart != null && c.Progresso(n) > pj) pos++;
+                int pos = PosicaoJogador();
                 tPosicao.text = pos + ".º<size=40> / " + corredores.Count + "</size>";
             }
             tMoedas.text = "x " + Moedas;

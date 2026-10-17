@@ -15,7 +15,7 @@ namespace ITMJogo
         public const string CenaSelecao = "ITM_SelecaoPersonagem";
 
         RectTransform palco, logo, painelAtual;
-        Text aviso, legenda;
+        Text aviso, legenda, tCarteira;
         float avisoT;
         Button primeiro;
         readonly RectTransform[] hex = new RectTransform[4];
@@ -78,6 +78,15 @@ namespace ITMJogo
             aviso = ITMUI.Txt(palco, "Aviso", "", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(aviso.rectTransform, 960, 980, 1200, 80);
             ITMUI.Contorno(aviso, ITMUI.AzulEscuro, 3);
+
+            // carteira de moedas (debaixo do logo)
+            var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.AzulEscuro);
+            ITMUI.PosC(cart.rectTransform, 1672, 282, 210, 70);
+            cart.pixelsPerUnitMultiplier = 128f / 70f;
+            var ic = ITMUI.Img(cart.transform, "Moeda", "Sprites/moeda", Color.white);
+            ITMUI.Local(ic.rectTransform, -62, 0, 54, 54); ic.preserveAspect = true;
+            tCarteira = ITMUI.Txt(cart.transform, "Valor", "x " + ITMLoja.Moedas, 36, ITMUI.Amarelo, TextAnchor.MiddleLeft);
+            ITMUI.Local(tCarteira.rectTransform, 30, 0, 130, 60);
 
             var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.3   ·   Augusto · João · Mourão · Paulo", 24, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
             ITMUI.Pos(versao.rectTransform, 1100, 1030, 1900, 1070);
@@ -254,6 +263,15 @@ namespace ITMJogo
             });
             ITMUI.Local((RectTransform)qual.transform, 0, -80, 760, 70);
             tQual = Linha(qual.transform, 0, null);
+
+            // só para testes: volta a 0 moedas e bloqueia tudo outra vez
+            var repor = ITMUI.Botao(p, "Repor", "Sprites/painel", new Color(0.9f, 0.22f, 0.27f, 0.9f), "REPOR PROGRESSO (TESTE)", 28, Color.white, () =>
+            {
+                ITMLoja.ReporProgresso();
+                tCarteira.text = "x " + ITMLoja.Moedas;
+                Avisar("PROGRESSO REPOSTO: 0 MOEDAS");
+            });
+            ITMUI.Local((RectTransform)repor.transform, 0, -170, 560, 58);
 
             AudioListener.volume = vol;
             atualizar();

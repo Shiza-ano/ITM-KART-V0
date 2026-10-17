@@ -29,6 +29,8 @@ namespace ITMJogo
 
             // bots: cores ITM diferentes da do jogador
             var op = opcoes[ITMKarts.IndiceEscolhido()];
+            if (!ITMLoja.KartDesbloqueado(op.chave))
+                foreach (var o in opcoes) if (o.chave == ITMLoja.KartGratis) { op = o; break; }
             var livres = new List<int>();
             for (int i = 0; i < ITMKarts.Skins.Length; i++) if (i != op.skin) livres.Add(i);
             foreach (var b in bots)

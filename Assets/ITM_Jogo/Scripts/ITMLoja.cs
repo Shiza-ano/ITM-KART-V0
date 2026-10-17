@@ -1,0 +1,74 @@
+using UnityEngine;
+
+namespace ITMJogo
+{
+    // Carteira de moedas e compras (versão de teste):
+    //  - as moedas apanhadas na pista ficam guardadas na carteira;
+    //  - só o Paulo e um kart (o kart ITM azul) começam desbloqueados;
+    //  - tudo o resto custa 1 moeda; os mapas estão todos livres.
+    public static class ITMLoja
+    {
+        const string ChaveMoedas = "ITM_Moedas";
+        public const int PrecoPiloto = 1;
+        public const int PrecoKart = 1;
+        public const int PilotoGratis = 0;          // Paulo
+        public const string KartGratis = "itm:5";   // kart ITM azul e dourado
+
+        public static int Moedas
+        {
+            get { return PlayerPrefs.GetInt(ChaveMoedas, 0); }
+            private set { PlayerPrefs.SetInt(ChaveMoedas, Mathf.Max(0, value)); PlayerPrefs.Save(); }
+        }
+
+        public static void Ganhar(int n) { if (n > 0) Moedas = Moedas + n; }
+
+        public static bool Gastar(int n)
+        {
+            if (Moedas < n) return false;
+            Moedas = Moedas - n;
+            return true;
+        }
+
+        // ---------------------------------------------------------- pilotos
+        public static bool PilotoDesbloqueado(int id)
+        {
+            return id == PilotoGratis || PlayerPrefs.GetInt("ITM_Comprado_P_" + id, 0) == 1;
+        }
+
+        public static bool ComprarPiloto(int id)
+        {
+            if (PilotoDesbloqueado(id)) return true;
+            if (!Gastar(PrecoPiloto)) return false;
+            PlayerPrefs.SetInt("ITM_Comprado_P_" + id, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        // ---------------------------------------------------------- karts
+        public static bool KartDesbloqueado(string chave)
+        {
+            return chave == KartGratis || PlayerPrefs.GetInt("ITM_Comprado_K_" + chave, 0) == 1;
+        }
+
+        public static bool ComprarKart(string chave)
+        {
+            if (KartDesbloqueado(chave)) return true;
+            if (!Gastar(PrecoKart)) return false;
+            PlayerPrefs.SetInt("ITM_Comprado_K_" + chave, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        // ---------------------------------------------------------- teste
+        // Volta ao início: 0 moedas, só o Paulo e o kart grátis.
+        public static void ReporProgresso()
+        {
+            PlayerPrefs.DeleteKey(ChaveMoedas);
+            for (int i = 0; i < 64; i++) PlayerPrefs.DeleteKey("ITM_Comprado_P_" + i);
+            foreach (var o in ITMKarts.Opcoes) PlayerPrefs.DeleteKey("ITM_Comprado_K_" + o.chave);
+            PlayerPrefs.SetInt("ITM_Piloto", PilotoGratis);
+            PlayerPrefs.SetString(ITMKarts.Chave, KartGratis);
+            PlayerPrefs.Save();
+        }
+    }
+}

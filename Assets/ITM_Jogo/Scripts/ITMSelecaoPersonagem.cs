@@ -8,20 +8,22 @@ using UnityEngine.UI;
 
 namespace ITMJogo
 {
-    // Ecrã de escolha (desenho do Canva), em dois passos:
+    // Ecrã de escolha (desenho do Canva), em três passos:
     //  1. PILOTO: cartões das 15 personagens (5x3) e, à esquerda, a personagem em 3D de pé a rodar.
     //  2. KART:   grelha com os karts (ITM + os do Karting) e, à esquerda, o kart a rodar já com o piloto.
+    //  3. MAPA:   fotos dos mapas; à esquerda, a foto grande e a descrição.
+    // Pilotos e karts bloqueados compram-se com as moedas apanhadas na pista (ITMLoja).
     public class ITMSelecaoPersonagem : MonoBehaviour
     {
         public const string Cena = "ITM_SelecaoPersonagem";
-        [Tooltip("Pista que começa depois de escolher")]
+        [Tooltip("Mapa escolhido por defeito")]
         public string pista = "ITM_Favela";
 
         // grelha das personagens (cartões ao alto)
         const int ColsP = 5;
         const float CartaX0 = 669, CartaY0 = 38, CartaW = 209, CartaH = 255, CartaGapX = 24, CartaGapY = 15.5f;
-        // grelha dos karts (retângulos do desenho original)
-        const int PorPaginaK = 12, ColsK = 3;
+        // grelha dos karts e dos mapas (retângulos do desenho original)
+        const int PorPagina = 12, Cols = 3;
         static readonly float[] ColX = { 669, 1068, 1467 };
         static readonly float[] RowY = { 38, 246, 455, 663 };
         const float TileW = 343, TileH = 171;
@@ -45,36 +47,34 @@ namespace ITMJogo
             "Literalmente um PNG. Ainda tem o fundo transparente.",
         };
 
-        public static bool Bloqueado(int id)
-        {
-            if (id == 3) return PlayerPrefs.GetInt("ITM_PauloAnimatronic", 0) == 0;
-            if (id == 4) return PlayerPrefs.GetInt("ITM_GoldenPaulo", 0) == 0;
-            return false;
-        }
+        public static bool Bloqueado(int id) { return !ITMLoja.PilotoDesbloqueado(id); }
 
-        enum Passo { Piloto, Kart }
+        enum Passo { Piloto, Kart, Mapa }
         Passo passo = Passo.Piloto;
 
-        int total, piloto, kart, paginaK;
+        int total, piloto, kart, mapa, paginaK;
         List<ITMKarts.Opcao> karts;
 
-        RectTransform palco, grelhaP, grelhaK;
-        Text nome, descricao, textoPagina, aviso, passos;
+        RectTransform palco, grelhaP, grelhaK, grelhaM, vista;
+        Text nome, descricao, textoPagina, aviso, passos, tCarteira;
+        Image fotoMapa, molduraFoto;
         float avisoT;
         Button principal, setaEsq, setaDir;
-        readonly List<Button> cartas = new List<Button>();
+
         readonly List<Image> moldurasP = new List<Image>();
+        readonly List<GameObject> bloqP = new List<GameObject>();
         readonly List<Button> tilesK = new List<Button>();
         readonly List<RawImage> fotosK = new List<RawImage>();
         readonly List<Image> moldurasK = new List<Image>();
         readonly List<Image> marcasITM = new List<Image>();
+        readonly List<GameObject> bloqK = new List<GameObject>();
+        readonly List<Image> moldurasM = new List<Image>();
 
         // estúdio 3D
         Transform estudio, suporte, estudioMini;
         Camera camEstudio, camMini;
         RenderTexture rt;
         readonly List<RenderTexture> miniaturas = new List<RenderTexture>();
-        Material silhueta;
         float rodar, arrasto;
         int geracao;
         bool miniaturasFeitas;
@@ -85,13 +85,21 @@ namespace ITMJogo
             total = ITMElenco.Total;
             karts = ITMKarts.Opcoes;
             piloto = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, total - 1);
-            if (Bloqueado(piloto)) piloto = 0;
+            if (Bloqueado(piloto)) piloto = ITMLoja.PilotoGratis;
             kart = karts.Count > 0 ? ITMKarts.IndiceEscolhido() : 0;
-            paginaK = kart / PorPaginaK;
+            if (karts.Count > 0 && !ITMLoja.KartDesbloqueado(karts[kart].chave)) kart = IndiceKart(ITMLoja.KartGratis);
+            paginaK = kart / PorPagina;
+            mapa = ITMMapas.Indice(PlayerPrefs.GetString("ITM_Mapa", pista));
 
             CriarEstudio();
             CriarUI();
             MudarPasso(Passo.Piloto);
+        }
+
+        int IndiceKart(string chave)
+        {
+            for (int i = 0; i < karts.Count; i++) if (karts[i].chave == chave) return i;
+            return 0;
         }
 
         // ------------------------------------------------------------ interface
@@ -114,13 +122,21 @@ namespace ITMJogo
             ITMUI.Pos(pg.rectTransform, 75, 180, 578, 835);
             pg.pixelsPerUnitMultiplier = 1.2f;
             SombraPainel(pg);
-            // a personagem 3D aparece diretamente sobre o painel (sem fundo)
-            var vista = ITMUI.Novo(palco, "Vista3D");
+            // a personagem / o kart em 3D aparece diretamente sobre o painel (sem fundo)
+            vista = ITMUI.Novo(palco, "Vista3D");
             ITMUI.Pos(vista, 85, 188, 568, 698);
             var raw = vista.gameObject.AddComponent<RawImage>();
             raw.texture = rt;
             raw.raycastTarget = true;
             vista.gameObject.AddComponent<ITMArrastar>().aoArrastar = d => { arrasto += d; };
+
+            // foto grande do mapa (só no passo 3)
+            molduraFoto = ITMUI.Img(palco, "MolduraFoto", "Sprites/painel", ITMUI.AzulEscuro);
+            ITMUI.Pos(molduraFoto.rectTransform, 95, 240, 558, 480);
+            molduraFoto.pixelsPerUnitMultiplier = 2.5f;
+            fotoMapa = ITMUI.Img(molduraFoto.transform, "Foto", null, Color.white);
+            ITMUI.Encher(fotoMapa.rectTransform);
+            fotoMapa.rectTransform.offsetMin = new Vector2(6, 6); fotoMapa.rectTransform.offsetMax = new Vector2(-6, -6);
 
             descricao = ITMUI.Txt(palco, "Descricao", "", 30, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Pos(descricao.rectTransform, 100, 700, 553, 822);
@@ -137,33 +153,19 @@ namespace ITMJogo
                 ITMUI.Pos((RectTransform)b.transform, x, y, x + CartaW, y + CartaH);
                 var im = b.GetComponent<Image>();
                 im.sprite = ITMUI.Spr("Cartas/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id]);
-                im.preserveAspect = false;
                 var sombra = b.GetComponent<Shadow>();
                 if (sombra != null) { sombra.effectColor = new Color(0, 0, 0.15f, 0.55f); sombra.effectDistance = new Vector2(5, -7); }
-                if (Bloqueado(id))
-                {
-                    im.color = new Color(0.12f, 0.12f, 0.22f, 1f);
-                    var cad = ITMUI.Img(b.transform, "Cadeado", "Sprites/icone_cadeado", ITMUI.Branco);
-                    ITMUI.Local(cad.rectTransform, 0, 20, 84, 84);
-                    cad.preserveAspect = true;
-                    var t = ITMUI.Txt(b.transform, "Bloq", "BLOQUEADO", 26, ITMUI.Vermelho, TextAnchor.MiddleCenter);
-                    ITMUI.Local(t.rectTransform, 0, -50, 200, 40);
-                    ITMUI.Contorno(t, ITMUI.AzulEscuro, 2);
-                }
-                var mold = Moldura(b.transform);
-                cartas.Add(b); moldurasP.Add(mold);
+                bloqP.Add(Bloqueio(b.transform, ITMLoja.PrecoPiloto, 84));
+                moldurasP.Add(Moldura(b.transform));
             }
 
             // --- grelha dos karts
             grelhaK = ITMUI.Novo(palco, "GrelhaKarts");
             ITMUI.Encher(grelhaK);
-            for (int i = 0; i < PorPaginaK; i++)
+            for (int i = 0; i < PorPagina; i++)
             {
                 int k = i;
-                float x = ColX[i % ColsK], y = RowY[i / ColsK];
-                var b = ITMUI.Botao(grelhaK, "Kart" + i, "Sprites/painel", ITMUI.AzulCeu, null, 0, Color.white, () => CarregouKart(k));
-                ITMUI.Pos((RectTransform)b.transform, x, y, x + TileW, y + TileH);
-                b.GetComponent<Image>().pixelsPerUnitMultiplier = 2.5f;
+                var b = Tile(grelhaK, "Kart" + i, i, () => CarregouKart(k));
                 var foto = ITMUI.Novo(b.transform, "Foto");
                 ITMUI.Encher(foto);
                 foto.offsetMin = new Vector2(6, 6); foto.offsetMax = new Vector2(-6, -6);
@@ -176,8 +178,36 @@ namespace ITMJogo
                 marca.pixelsPerUnitMultiplier = 128f / 34f;
                 var mt = ITMUI.Txt(marca.transform, "T", "ITM", 22, ITMUI.Amarelo, TextAnchor.MiddleCenter);
                 ITMUI.Encher(mt.rectTransform);
-                var mold = Moldura(b.transform);
-                tilesK.Add(b); fotosK.Add(raw2); moldurasK.Add(mold); marcasITM.Add(marca);
+                bloqK.Add(Bloqueio(b.transform, ITMLoja.PrecoKart, 64));
+                tilesK.Add(b); fotosK.Add(raw2); marcasITM.Add(marca); moldurasK.Add(Moldura(b.transform));
+            }
+
+            // --- grelha dos mapas
+            grelhaM = ITMUI.Novo(palco, "GrelhaMapas");
+            ITMUI.Encher(grelhaM);
+            for (int i = 0; i < ITMMapas.Lista.Length && i < PorPagina; i++)
+            {
+                int k = i;
+                var m = ITMMapas.Lista[i];
+                var b = Tile(grelhaM, "Mapa" + i, i, () => CarregouMapa(k));
+                var foto = ITMUI.Img(b.transform, "Foto", string.IsNullOrEmpty(m.foto) ? null : m.foto, string.IsNullOrEmpty(m.foto) ? ITMUI.Azul : Color.white);
+                ITMUI.Encher(foto.rectTransform);
+                foto.rectTransform.offsetMin = new Vector2(6, 6); foto.rectTransform.offsetMax = new Vector2(-6, -6);
+                var barra = ITMUI.Img(b.transform, "Barra", null, new Color(0.07f, 0.09f, 0.29f, 0.85f));
+                var br = barra.rectTransform;
+                br.anchorMin = new Vector2(0, 0); br.anchorMax = new Vector2(1, 0); br.pivot = new Vector2(0.5f, 0);
+                br.sizeDelta = new Vector2(-12, 42); br.anchoredPosition = new Vector2(0, 6);
+                var tn = ITMUI.Txt(barra.transform, "Nome", m.nome, 28, Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Encher(tn.rectTransform);
+                if (m.emBreve)
+                {
+                    var cad = ITMUI.Img(b.transform, "Cadeado", "Sprites/icone_cadeado", ITMUI.Branco);
+                    ITMUI.Local(cad.rectTransform, 0, 26, 56, 56); cad.preserveAspect = true;
+                    var eb = ITMUI.Txt(b.transform, "EmBreve", "EM BREVE", 30, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+                    ITMUI.Local(eb.rectTransform, 0, -18, 300, 40);
+                    ITMUI.Contorno(eb, ITMUI.AzulEscuro, 2);
+                }
+                moldurasM.Add(Moldura(b.transform));
             }
 
             setaEsq = Seta("SetaEsq", "Sprites/seta_esq", 1153, () => MudarPagina(-1));
@@ -186,9 +216,18 @@ namespace ITMJogo
             ITMUI.PosC(textoPagina.rectTransform, 1239.5f, 993, 80, 40);
             ITMUI.Contorno(textoPagina, ITMUI.AzulEscuro, 2);
 
-            passos = ITMUI.Txt(palco, "Passos", "", 32, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(passos.rectTransform, 900, 972, 340, 50);
+            passos = ITMUI.Txt(palco, "Passos", "", 27, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(passos.rectTransform, 912, 972, 380, 50);
             ITMUI.Contorno(passos, ITMUI.AzulEscuro, 2);
+
+            // carteira
+            var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.AzulEscuro);
+            ITMUI.PosC(cart.rectTransform, 1540, 993, 190, 70);
+            cart.pixelsPerUnitMultiplier = 128f / 70f;
+            var ic = ITMUI.Img(cart.transform, "Moeda", "Sprites/moeda", Color.white);
+            ITMUI.Local(ic.rectTransform, -55, 0, 54, 54); ic.preserveAspect = true;
+            tCarteira = ITMUI.Txt(cart.transform, "Valor", "", 36, ITMUI.Amarelo, TextAnchor.MiddleLeft);
+            ITMUI.Local(tCarteira.rectTransform, 30, 0, 110, 60);
 
             principal = ITMUI.Botao(palco, "Principal", "Sprites/hexagono", ITMUI.Laranja, "ESCOLHER\nKART", 42, ITMUI.AzulEscuro, Avancar);
             ITMUI.Pos((RectTransform)principal.transform, 75, 920, 568, 1025);
@@ -202,12 +241,41 @@ namespace ITMJogo
             ITMUI.Local(iv.rectTransform, 0, 0, 44, 44); iv.preserveAspect = true;
 
             var logo = ITMUI.Img(palco, "Logo", "logo_itm_kart", Color.white);
-            ITMUI.Pos(logo.rectTransform, 1680, 940, 1900, 1050);
+            ITMUI.Pos(logo.rectTransform, 1690, 945, 1900, 1050);
             logo.preserveAspect = true;
 
             aviso = ITMUI.Txt(palco, "Aviso", "", 38, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(aviso.rectTransform, 1239, 892, 1100, 60);
             ITMUI.Contorno(aviso, ITMUI.AzulEscuro, 3);
+
+            AtualizarCarteira();
+        }
+
+        Button Tile(Transform pai, string n, int i, System.Action a)
+        {
+            float x = ColX[i % Cols], y = RowY[i / Cols];
+            var b = ITMUI.Botao(pai, n, "Sprites/painel", ITMUI.AzulCeu, null, 0, Color.white, a);
+            ITMUI.Pos((RectTransform)b.transform, x, y, x + TileW, y + TileH);
+            b.GetComponent<Image>().pixelsPerUnitMultiplier = 2.5f;
+            return b;
+        }
+
+        // Camada escura com cadeado e preço (aparece enquanto não está comprado).
+        static GameObject Bloqueio(Transform pai, int preco, float tamCadeado)
+        {
+            var esc = ITMUI.Img(pai, "Bloqueado", null, new Color(0.07f, 0.08f, 0.24f, 0.72f));
+            ITMUI.Encher(esc.rectTransform);
+            var cad = ITMUI.Img(esc.transform, "Cadeado", "Sprites/icone_cadeado", ITMUI.Branco);
+            ITMUI.Local(cad.rectTransform, 0, tamCadeado * 0.3f, tamCadeado, tamCadeado);
+            cad.preserveAspect = true;
+            var etiqueta = ITMUI.Img(esc.transform, "Preco", "Sprites/pilula", ITMUI.Laranja);
+            ITMUI.Local(etiqueta.rectTransform, 0, -tamCadeado * 0.45f, 120, 48);
+            etiqueta.pixelsPerUnitMultiplier = 128f / 48f;
+            var m = ITMUI.Img(etiqueta.transform, "Moeda", "Sprites/moeda", Color.white);
+            ITMUI.Local(m.rectTransform, -30, 0, 36, 36); m.preserveAspect = true;
+            var t = ITMUI.Txt(etiqueta.transform, "Valor", preco.ToString(), 32, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Local(t.rectTransform, 18, 0, 60, 48);
+            return esc.gameObject;
         }
 
         static void SombraPainel(Image im)
@@ -238,61 +306,102 @@ namespace ITMJogo
             return b;
         }
 
+        void AtualizarCarteira()
+        {
+            tCarteira.text = "x " + ITMLoja.Moedas;
+            for (int i = 0; i < bloqP.Count; i++) bloqP[i].SetActive(Bloqueado(i));
+            AtualizarPaginaK();
+        }
+
         // ------------------------------------------------------------ passos
         void MudarPasso(Passo p)
         {
             passo = p;
-            bool ehPiloto = p == Passo.Piloto;
-            grelhaP.gameObject.SetActive(ehPiloto);
-            grelhaK.gameObject.SetActive(!ehPiloto);
-            var tp = ITMUI.TextoDe(principal);
-            tp.text = ehPiloto ? "ESCOLHER\nKART" : "INICIAR\nPARTIDA";
-            passos.text = ehPiloto ? "<color=#FFD23F>1. PILOTO</color>  ›  2. KART" : "1. PILOTO  ›  <color=#FFD23F>2. KART</color>";
-            if (ehPiloto)
-            {
-                setaEsq.gameObject.SetActive(false); setaDir.gameObject.SetActive(false); textoPagina.text = "";
-                EscolherPiloto(piloto, false);
-            }
-            else
+            grelhaP.gameObject.SetActive(p == Passo.Piloto);
+            grelhaK.gameObject.SetActive(p == Passo.Kart);
+            grelhaM.gameObject.SetActive(p == Passo.Mapa);
+            vista.gameObject.SetActive(p != Passo.Mapa);
+            molduraFoto.gameObject.SetActive(p == Passo.Mapa);
+            camEstudio.enabled = p != Passo.Mapa;
+            const string A = "<color=#FFD23F>", F = "</color>";
+            passos.text = (p == Passo.Piloto ? A + "1. PILOTO" + F : "1. PILOTO") + " › " +
+                          (p == Passo.Kart ? A + "2. KART" + F : "2. KART") + " › " +
+                          (p == Passo.Mapa ? A + "3. MAPA" + F : "3. MAPA");
+            bool paginas = p == Passo.Kart && PaginasK > 1;
+            setaEsq.gameObject.SetActive(paginas); setaDir.gameObject.SetActive(paginas);
+            if (!paginas) textoPagina.text = "";
+            if (p == Passo.Piloto) EscolherPiloto(piloto, false);
+            else if (p == Passo.Kart)
             {
                 if (!miniaturasFeitas) StartCoroutine(FazerMiniaturas());
                 AtualizarPaginaK();
                 EscolherKart(kart, false);
             }
+            else EscolherMapa(mapa, false);
+        }
+
+        void TextoPrincipal(string t, bool ativo)
+        {
+            ITMUI.TextoDe(principal).text = t;
+            principal.interactable = ativo;
         }
 
         void Avancar()
         {
-            if (passo == Passo.Piloto)
+            switch (passo)
             {
-                if (Bloqueado(piloto)) { Avisar("ESTE PILOTO ESTÁ BLOQUEADO!"); return; }
-                PlayerPrefs.SetInt("ITM_Piloto", piloto);
-                if (karts.Count == 0) { Iniciar(); return; }
-                MudarPasso(Passo.Kart);
+                case Passo.Piloto:
+                    if (Bloqueado(piloto)) { Comprar(ITMLoja.ComprarPiloto(piloto)); EscolherPiloto(piloto, false); return; }
+                    PlayerPrefs.SetInt("ITM_Piloto", piloto);
+                    MudarPasso(karts.Count > 0 ? Passo.Kart : Passo.Mapa);
+                    break;
+                case Passo.Kart:
+                    if (!ITMLoja.KartDesbloqueado(karts[kart].chave)) { Comprar(ITMLoja.ComprarKart(karts[kart].chave)); EscolherKart(kart, false); return; }
+                    ITMKarts.Guardar(kart);
+                    MudarPasso(Passo.Mapa);
+                    break;
+                case Passo.Mapa:
+                    Iniciar();
+                    break;
             }
-            else Iniciar();
+        }
+
+        void Comprar(bool ok)
+        {
+            if (ok) { ITMSons.Compra(); Avisar("DESBLOQUEADO!"); }
+            else { ITMSons.Erro(); Avisar("FALTAM MOEDAS! APANHA-AS NA PISTA."); }
+            AtualizarCarteira();
         }
 
         void Iniciar()
         {
+            var m = ITMMapas.Lista[mapa];
+            if (!m.Disponivel)
+            {
+                ITMSons.Erro();
+                Avisar(m.emBreve ? "ESTE MAPA AINDA NÃO ESTÁ PRONTO!" : "ESTE MAPA NÃO ESTÁ NAS BUILD SETTINGS");
+                return;
+            }
             PlayerPrefs.SetInt("ITM_Piloto", piloto);
             if (karts.Count > 0) ITMKarts.Guardar(kart);
+            PlayerPrefs.SetString("ITM_Mapa", m.cena);
             PlayerPrefs.Save();
-            ITMCarregamento.Ir(pista);
+            ITMCarregamento.Ir(m.cena);
         }
 
         void Voltar()
         {
+            if (passo == Passo.Mapa) { MudarPasso(karts.Count > 0 ? Passo.Kart : Passo.Piloto); return; }
             if (passo == Passo.Kart) { MudarPasso(Passo.Piloto); return; }
             SceneManager.LoadScene(ITMMenuPrincipal.Cena);
         }
 
-        void Avisar(string t) { aviso.text = t; avisoT = 2f; }
+        void Avisar(string t) { aviso.text = t; avisoT = 2.2f; }
 
         // ------------------------------------------------------------ pilotos
         void CarregouPiloto(int id)
         {
-            if (id == piloto && !Bloqueado(id)) { Avancar(); return; }
+            if (id == piloto) { Avancar(); return; }
             EscolherPiloto(id, true);
         }
 
@@ -300,17 +409,18 @@ namespace ITMJogo
         {
             piloto = Mathf.Clamp(id, 0, total - 1);
             bool bloq = Bloqueado(piloto);
-            nome.text = bloq ? "‹ ??? ›" : "‹ " + ITMElenco.Nomes[piloto].ToUpper() + " ›";
-            descricao.text = bloq ? "BLOQUEADO\n<size=24>Sobrevive ao modo pesadelo para desbloquear.</size>" : Descricoes[Mathf.Min(piloto, Descricoes.Length - 1)];
+            nome.text = "‹ " + ITMElenco.Nomes[piloto].ToUpper() + " ›";
+            descricao.text = Descricoes[Mathf.Min(piloto, Descricoes.Length - 1)] +
+                             (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoPiloto + " moeda</size></color>" : "");
             for (int i = 0; i < moldurasP.Count; i++) moldurasP[i].enabled = i == piloto;
-            principal.interactable = !bloq;
+            TextoPrincipal(bloq ? "COMPRAR\n" + ITMLoja.PrecoPiloto + " MOEDA" : "ESCOLHER\nKART", true);
             geracao++;
-            MostrarPiloto(piloto, bloq);
+            MostrarPiloto(piloto);
             if (som) ITMSons.Passar();
         }
 
         // ------------------------------------------------------------ karts
-        int PaginasK { get { return Mathf.Max(1, (karts.Count + PorPaginaK - 1) / PorPaginaK); } }
+        int PaginasK { get { return Mathf.Max(1, (karts.Count + PorPagina - 1) / PorPagina); } }
 
         void MudarPagina(int d)
         {
@@ -318,15 +428,16 @@ namespace ITMJogo
             int n = PaginasK;
             paginaK = (paginaK + d + n) % n;
             AtualizarPaginaK();
-            int pos = kart % PorPaginaK;
-            EscolherKart(Mathf.Min(paginaK * PorPaginaK + pos, karts.Count - 1), true);
+            int pos = kart % PorPagina;
+            EscolherKart(Mathf.Min(paginaK * PorPagina + pos, karts.Count - 1), true);
         }
 
         void AtualizarPaginaK()
         {
-            for (int i = 0; i < PorPaginaK; i++)
+            if (karts == null) return;
+            for (int i = 0; i < PorPagina && i < tilesK.Count; i++)
             {
-                int idx = paginaK * PorPaginaK + i;
+                int idx = paginaK * PorPagina + i;
                 bool existe = idx < karts.Count;
                 tilesK[i].gameObject.SetActive(existe);
                 if (!existe) continue;
@@ -334,17 +445,15 @@ namespace ITMJogo
                 fotosK[i].color = fotosK[i].texture != null ? Color.white : new Color(1, 1, 1, 0);
                 marcasITM[i].gameObject.SetActive(karts[idx].skin >= 0);
                 moldurasK[i].enabled = idx == kart;
+                bloqK[i].SetActive(!ITMLoja.KartDesbloqueado(karts[idx].chave));
             }
-            textoPagina.text = (paginaK + 1) + "/" + PaginasK;
-            bool varias = PaginasK > 1;
-            setaEsq.gameObject.SetActive(varias);
-            setaDir.gameObject.SetActive(varias);
+            if (passo == Passo.Kart) textoPagina.text = (paginaK + 1) + "/" + PaginasK;
         }
 
         void CarregouKart(int i)
         {
-            int idx = paginaK * PorPaginaK + i;
-            if (idx == kart) { Iniciar(); return; }
+            int idx = paginaK * PorPagina + i;
+            if (idx == kart) { Avancar(); return; }
             EscolherKart(idx, true);
         }
 
@@ -352,13 +461,36 @@ namespace ITMJogo
         {
             if (karts.Count == 0) return;
             kart = Mathf.Clamp(idx, 0, karts.Count - 1);
-            if (kart / PorPaginaK != paginaK) { paginaK = kart / PorPaginaK; AtualizarPaginaK(); }
-            for (int i = 0; i < PorPaginaK; i++) moldurasK[i].enabled = paginaK * PorPaginaK + i == kart;
+            if (kart / PorPagina != paginaK) { paginaK = kart / PorPagina; AtualizarPaginaK(); }
+            for (int i = 0; i < PorPagina; i++) moldurasK[i].enabled = paginaK * PorPagina + i == kart;
+            bool bloq = !ITMLoja.KartDesbloqueado(karts[kart].chave);
             nome.text = "‹ KART " + (kart + 1) + " / " + karts.Count + " ›";
-            descricao.text = (karts[kart].skin >= 0 ? "Kart ITM" : "Kart clássico do Karting") + "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>";
-            principal.interactable = true;
+            descricao.text = (karts[kart].skin >= 0 ? "Kart ITM" : "Kart clássico do Karting") +
+                             (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoKart + " moeda</size></color>"
+                                   : "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>");
+            TextoPrincipal(bloq ? "COMPRAR\n" + ITMLoja.PrecoKart + " MOEDA" : "ESCOLHER\nMAPA", true);
             geracao++;
             StartCoroutine(MostrarKart(kart, piloto, geracao));
+            if (som) ITMSons.Passar();
+        }
+
+        // ------------------------------------------------------------ mapas
+        void CarregouMapa(int i)
+        {
+            if (i == mapa) { Avancar(); return; }
+            EscolherMapa(i, true);
+        }
+
+        void EscolherMapa(int i, bool som)
+        {
+            mapa = Mathf.Clamp(i, 0, ITMMapas.Lista.Length - 1);
+            var m = ITMMapas.Lista[mapa];
+            for (int k = 0; k < moldurasM.Count; k++) moldurasM[k].enabled = k == mapa;
+            nome.text = "‹ " + m.nome + " ›";
+            descricao.text = m.descricao;
+            fotoMapa.sprite = string.IsNullOrEmpty(m.foto) ? null : ITMUI.Spr(m.foto);
+            fotoMapa.color = fotoMapa.sprite != null ? Color.white : ITMUI.Azul;
+            TextoPrincipal(m.emBreve ? "EM\nBREVE" : "INICIAR\nPARTIDA", !m.emBreve);
             if (som) ITMSons.Passar();
         }
 
@@ -371,9 +503,9 @@ namespace ITMJogo
                 var c = aviso.color; c.a = Mathf.Clamp01(avisoT * 2f); aviso.color = c;
             }
 
-            int cols = passo == Passo.Piloto ? ColsP : ColsK;
-            int atual = passo == Passo.Piloto ? piloto : kart;
-            int max = passo == Passo.Piloto ? total : karts.Count;
+            int cols = passo == Passo.Piloto ? ColsP : Cols;
+            int atual = passo == Passo.Piloto ? piloto : passo == Passo.Kart ? kart : mapa;
+            int max = passo == Passo.Piloto ? total : passo == Passo.Kart ? karts.Count : ITMMapas.Lista.Length;
             int novo = atual;
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) novo = atual + 1;
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) novo = atual - 1;
@@ -381,7 +513,9 @@ namespace ITMJogo
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) novo = atual - cols;
             if (novo != atual && novo >= 0 && novo < max)
             {
-                if (passo == Passo.Piloto) EscolherPiloto(novo, true); else EscolherKart(novo, true);
+                if (passo == Passo.Piloto) EscolherPiloto(novo, true);
+                else if (passo == Passo.Kart) EscolherKart(novo, true);
+                else EscolherMapa(novo, true);
             }
             if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.PageUp)) MudarPagina(-1);
             if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.PageDown)) MudarPagina(1);
@@ -428,7 +562,6 @@ namespace ITMJogo
             suporte = new GameObject("Suporte").transform;
             suporte.SetParent(estudio, false);
 
-            // estúdio das miniaturas dos karts (longe do outro)
             estudioMini = new GameObject("EstudioMiniaturas").transform;
             estudioMini.position = new Vector3(0, -1000, 0);
             var mgo = new GameObject("CameraMiniaturas");
@@ -446,8 +579,7 @@ namespace ITMJogo
             for (int i = suporte.childCount - 1; i >= 0; i--) Destroy(suporte.GetChild(i).gameObject);
         }
 
-        // Põe a câmara a ver todo o objeto (a rodar) com uma margem.
-        void Enquadrar(Camera cam, Transform centro, Bounds b, float alturaVista, float margem)
+        void Enquadrar(Camera cam, Bounds b, float alturaVista, float margem)
         {
             float raio = Mathf.Max(new Vector2(b.extents.x, b.extents.z).magnitude, b.extents.y);
             float dist = raio / Mathf.Sin(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * margem;
@@ -457,7 +589,7 @@ namespace ITMJogo
             cam.transform.LookAt(alvo);
         }
 
-        void MostrarPiloto(int id, bool bloq)
+        void MostrarPiloto(int id)
         {
             LimparSuporte();
             var modelo = ITMElenco.Criar(id);
@@ -473,8 +605,6 @@ namespace ITMJogo
             Vector3 c = suporte.InverseTransformPoint(b.center);
             float baseY = suporte.InverseTransformPoint(b.min).y;
             t.localPosition -= new Vector3(c.x, baseY, c.z);
-            if (bloq) Silhueta(modelo);
-            // enquadramento fixo para uma pessoa de pé (2.1 de altura)
             var alvo = estudio.position + new Vector3(0, 1.05f, 0);
             camEstudio.transform.position = alvo + Quaternion.Euler(6, 0, 0) * Vector3.back * 5.4f;
             camEstudio.transform.LookAt(alvo);
@@ -494,13 +624,11 @@ namespace ITMJogo
             if (g != geracao || k == null) yield break;
             var lugar = ITMSentar.Medir(k.transform);
             ITMSentar.Sentar(lugar, idPiloto);
-            if (Bloqueado(idPiloto)) Silhueta(lugar.atual);
-            // centra o kart no suporte e enquadra
             var b = Limites(k);
             Vector3 c = suporte.InverseTransformPoint(b.center);
             k.transform.localPosition -= new Vector3(c.x, 0, c.z);
             b = new Bounds(suporte.position + new Vector3(0, b.extents.y, 0), b.size);
-            Enquadrar(camEstudio, suporte, b, 16f, 1.12f);
+            Enquadrar(camEstudio, b, 16f, 1.12f);
         }
 
         // Tira uma "fotografia" de cada kart para os retângulos da grelha.
@@ -508,10 +636,7 @@ namespace ITMJogo
         {
             miniaturasFeitas = true;
             for (int i = 0; i < karts.Count; i++)
-            {
-                var r = new RenderTexture(344, 172, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2, name = "ITM_Kart" + i };
-                miniaturas.Add(r);
-            }
+                miniaturas.Add(new RenderTexture(344, 172, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2, name = "ITM_Kart" + i });
             for (int i = 0; i < karts.Count; i++)
             {
                 var op = karts[i];
@@ -524,8 +649,7 @@ namespace ITMJogo
                 if (piloto0 != null) piloto0.gameObject.SetActive(false);
                 var b = Limites(k);
                 camMini.aspect = 2f;
-                float raio = b.extents.magnitude;
-                float dist = raio / Mathf.Sin(camMini.fieldOfView * 0.5f * Mathf.Deg2Rad) * 0.82f;
+                float dist = b.extents.magnitude / Mathf.Sin(camMini.fieldOfView * 0.5f * Mathf.Deg2Rad) * 0.82f;
                 camMini.transform.position = b.center + Quaternion.Euler(14, 0, 0) * Vector3.back * dist;
                 camMini.transform.LookAt(b.center);
                 camMini.targetTexture = miniaturas[i];
@@ -534,26 +658,6 @@ namespace ITMJogo
                 camMini.enabled = false;
                 DestroyImmediate(k);
                 if (passo == Passo.Kart) AtualizarPaginaK();
-            }
-        }
-
-        void Silhueta(GameObject go)
-        {
-            if (go == null) return;
-            if (silhueta == null)
-            {
-                var sh = Shader.Find("Universal Render Pipeline/Unlit");
-                if (sh == null) sh = Shader.Find("Unlit/Color");
-                silhueta = new Material(sh);
-                var c = new Color(0.04f, 0.04f, 0.1f);
-                silhueta.color = c;
-                if (silhueta.HasProperty("_BaseColor")) silhueta.SetColor("_BaseColor", c);
-            }
-            foreach (var r in go.GetComponentsInChildren<Renderer>())
-            {
-                var ms = new Material[r.sharedMaterials.Length];
-                for (int i = 0; i < ms.Length; i++) ms[i] = silhueta;
-                r.sharedMaterials = ms;
             }
         }
 
