@@ -53,6 +53,9 @@ namespace ITMJogo
                 if (c.idx > pontos.Length / 2) c.voltas = -1;
                 corredores.Add(c);
                 if (!c.bot && jogador == null) jogador = c;
+                var it = k.gameObject.GetComponent<ITMItens>();
+                if (it == null) it = k.gameObject.AddComponent<ITMItens>();
+                it.kart = k; it.bot = c.bot;
             }
             CriarHud();
             AfastarCamara();
@@ -115,6 +118,19 @@ namespace ITMJogo
             var r = new List<ArcadeKart>();
             foreach (var c in l) r.Add(c.kart);
             return r;
+        }
+
+        // Que personagem ITM conduz este kart (pelo nome "Piloto ITM: ..."); -1 se ainda não há.
+        public static int PilotoDe(ArcadeKart k)
+        {
+            if (k == null) return -1;
+            foreach (var t in k.GetComponentsInChildren<Transform>(true))
+            {
+                if (!t.name.StartsWith("Piloto ITM: ")) continue;
+                string n = t.name.Substring("Piloto ITM: ".Length);
+                for (int i = 0; i < ITMPersonagens.ITMElenco.Nomes.Length; i++) if (ITMPersonagens.ITMElenco.Nomes[i] == n) return i;
+            }
+            return -1;
         }
 
         public Vector3 PontoDaPista(int i) { return pontos[((i % pontos.Length) + pontos.Length) % pontos.Length]; }
@@ -278,7 +294,7 @@ namespace ITMJogo
             var caixa = ITMUI.Img(raiz, "CaixaPosicao", "Sprites/painel", new Color(0.09f, 0.1f, 0.34f, 0.8f));
             var cr = caixa.rectTransform;
             cr.anchorMin = cr.anchorMax = new Vector2(1, 0); cr.pivot = new Vector2(1, 0);
-            cr.sizeDelta = new Vector2(300, 190); cr.anchoredPosition = new Vector2(-30, 30);
+            cr.sizeDelta = new Vector2(260, 170); cr.anchoredPosition = new Vector2(-30, 270);
             var mold = ITMUI.Img(caixa.transform, "Moldura", "Sprites/moldura", ITMUI.Laranja);
             ITMUI.Encher(mold.rectTransform);
 
@@ -303,8 +319,13 @@ namespace ITMJogo
             tAjuda = ITMUI.Txt(raiz, "Ajuda", "R = voltar à pista", 26, Color.white, TextAnchor.LowerLeft);
             var ar = tAjuda.rectTransform;
             ar.anchorMin = ar.anchorMax = new Vector2(0, 0); ar.pivot = new Vector2(0, 0);
-            ar.sizeDelta = new Vector2(600, 40); ar.anchoredPosition = new Vector2(30, 24);
+            ar.sizeDelta = new Vector2(600, 40); ar.anchoredPosition = new Vector2(30, 330);
             ITMUI.Sombra(tAjuda, Color.black, 2);
+            tAjuda.text = "R = voltar à pista   ·   ESPAÇO = usar item";
+
+            var hud = gameObject.AddComponent<ITMHud>();
+            hud.pista = this;
+            hud.Montar(cv);
         }
 
         void AtualizarHud()

@@ -48,6 +48,27 @@ namespace ITMJogo
             var k = other.GetComponentInParent<ArcadeKart>();
             if (k == null) return;
             bool jogador = ITMPista.EJogador(k);
+            var itens = k.GetComponent<ITMItens>();
+            if (itens != null)
+            {
+                // dá um power-up (se ainda não tiver um)
+                if (!itens.Ocupado)
+                {
+                    int pos = 1, total = 1;
+                    if (ITMPista.Atual != null)
+                    {
+                        var cl = ITMPista.Atual.Classificacao();
+                        pos = cl.IndexOf(k) + 1; total = cl.Count;
+                    }
+                    var item = ITMItens.Sortear(pos, total);
+                    itens.Receber(item);
+                    if (jogador) ITMPista.Mensagem(ITMItens.Nome(item) + "!");
+                }
+                else ITMMoeda.Turbo(k, 3f, 0.8f, "caixa");
+                Mostrar(false);
+                escondidaT = reaparecer;
+                return;
+            }
             float r = Random.value;
             if (r < 0.55f)
             {

@@ -1,0 +1,294 @@
+using System.Collections.Generic;
+using ITMPersonagens;
+using KartGame.KartSystems;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ITMJogo
+{
+    // HUD de corrida ao estilo SuperTuxKart:
+    //  - retratos dos pilotos pela ordem da corrida (à esquerda);
+    //  - minimapa com os karts (canto inferior esquerdo);
+    //  - velocímetro (canto inferior direito);
+    //  - caixa do power-up (em cima, ao centro);
+    //  - aviso da música que está a tocar (em baixo, ao centro).
+    public class ITMHud : MonoBehaviour
+    {
+        public ITMPista pista;
+
+        RectTransform raiz;
+        // retratos
+        class Linha { public RectTransform rt; public Image foto, fundo; public Text num; public ArcadeKart kart; public int id = -2; }
+        readonly List<Linha> linhas = new List<Linha>();
+        float proxRetratos;
+        // minimapa
+        RectTransform mapa;
+        readonly Dictionary<ArcadeKart, RectTransform> pontosMapa = new Dictionary<ArcadeKart, RectTransform>();
+        Vector2 mapaMin, mapaMax;
+        const float TamMapa = 290f;
+        // velocímetro
+        Image arco; Text tVel;
+        // item
+        Image icoItem, caixaItem; Text tItem;
+        ITMItens.Item itemMostrado = (ITMItens.Item)(-1);
+        // música
+        RectTransform toast; float toastT;
+
+        public void Montar(Canvas cv)
+        {
+            raiz = (RectTransform)cv.transform;
+            MontarMinimapa();
+            MontarVelocimetro();
+            MontarItem();
+            MontarMusica();
+        }
+
+        static RectTransform Canto(RectTransform r, Vector2 ancora, Vector2 pos, Vector2 tam)
+        {
+            r.anchorMin = r.anchorMax = ancora; r.pivot = ancora;
+            r.sizeDelta = tam; r.anchoredPosition = pos;
+            return r;
+        }
+
+        // ------------------------------------------------------------ retratos
+        void AtualizarRetratos()
+        {
+            var cl = pista.Classificacao();
+            while (linhas.Count < cl.Count)
+            {
+                var l = new Linha();
+                var fundo = ITMUI.Img(raiz, "Retrato", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.75f));
+                l.fundo = fundo; l.rt = fundo.rectTransform;
+                Canto(l.rt, new Vector2(0, 1), new Vector2(24, -120 - linhas.Count * 74), new Vector2(190, 66));
+                fundo.pixelsPerUnitMultiplier = 128f / 66f;
+                l.num = ITMUI.Txt(l.rt, "Num", "", 34, Color.white, TextAnchor.MiddleLeft);
+                ITMUI.Local(l.num.rectTransform, 50, 0, 90, 60);
+                ITMUI.Contorno(l.num, ITMUI.AzulEscuro, 2);
+                var circ = ITMUI.Img(l.rt, "Circulo", "Sprites/circulo", Color.white);
+                ITMUI.Local(circ.rectTransform, -60, 0, 58, 58);
+                circ.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+                l.foto = ITMUI.Img(circ.transform, "Foto", null, Color.white);
+                ITMUI.Local(l.foto.rectTransform, 0, -6, 120, 60);
+                linhas.Add(l);
+            }
+            for (int i = 0; i < linhas.Count; i++)
+            {
+                var l = linhas[i];
+                bool existe = i < cl.Count;
+                l.rt.gameObject.SetActive(existe);
+                if (!existe) continue;
+                var k = cl[i];
+                bool eu = k == pista.KartJogador;
+                int id = eu ? PlayerPrefs.GetInt("ITM_Piloto", 0) : ITMPista.PilotoDe(k);
+                if (id != l.id)
+                {
+                    l.id = id;
+                    l.foto.sprite = id >= 0 ? ITMUI.Spr("Retratos/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id]) : null;
+                    l.foto.color = id >= 0 ? Color.white : ITMUI.Azul;
+                }
+                l.num.text = (i + 1) + ".º";
+                l.fundo.color = eu ? new Color(1f, 0.62f, 0.11f, 0.9f) : new Color(0.07f, 0.09f, 0.29f, 0.75f);
+                l.num.color = eu ? ITMUI.AzulEscuro : Color.white;
+                l.rt.localScale = Vector3.one * (eu ? 1.08f : 1f);
+            }
+        }
+
+        // ------------------------------------------------------------ minimapa
+        void MontarMinimapa()
+        {
+            var pts = pista.pontos;
+            mapaMin = new Vector2(float.MaxValue, float.MaxValue); mapaMax = new Vector2(float.MinValue, float.MinValue);
+            foreach (var p in pts) { mapaMin = Vector2.Min(mapaMin, new Vector2(p.x, p.z)); mapaMax = Vector2.Max(mapaMax, new Vector2(p.x, p.z)); }
+            float lado = Mathf.Max(mapaMax.x - mapaMin.x, mapaMax.y - mapaMin.y) * 1.12f;
+            Vector2 c = (mapaMin + mapaMax) * 0.5f;
+            mapaMin = c - Vector2.one * lado * 0.5f; mapaMax = c + Vector2.one * lado * 0.5f;
+
+            const int N = 256;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var cor = new Color32[N * N];
+            Pintar(cor, N, pts, 7.5f, new Color32(18, 22, 74, 230));
+            Pintar(cor, N, pts, 4.5f, new Color32(255, 255, 255, 255));
+            tex.SetPixels32(cor); tex.Apply();
+
+            var fundo = ITMUI.Img(raiz, "Minimapa", "Sprites/painel", new Color(0.07f, 0.09f, 0.29f, 0.45f));
+            mapa = Canto(fundo.rectTransform, new Vector2(0, 0), new Vector2(24, 24), new Vector2(TamMapa, TamMapa));
+            var img = ITMUI.Novo(mapa, "Pista");
+            ITMUI.Encher(img);
+            img.gameObject.AddComponent<RawImage>().texture = tex;
+        }
+
+        void Pintar(Color32[] cor, int N, Vector3[] pts, float raio, Color32 c)
+        {
+            int r = Mathf.CeilToInt(raio);
+            for (int i = 0; i < pts.Length; i++)
+            {
+                var a = ParaMapa(pts[i]) * N; var b = ParaMapa(pts[(i + 1) % pts.Length]) * N;
+                int passos = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b)));
+                for (int s = 0; s <= passos; s++)
+                {
+                    var q = Vector2.Lerp(a, b, s / (float)passos);
+                    for (int y = -r; y <= r; y++)
+                        for (int x = -r; x <= r; x++)
+                        {
+                            if (x * x + y * y > raio * raio) continue;
+                            int px = (int)q.x + x, py = (int)q.y + y;
+                            if (px < 0 || py < 0 || px >= N || py >= N) continue;
+                            cor[py * N + px] = c;
+                        }
+                }
+            }
+        }
+
+        Vector2 ParaMapa(Vector3 p)
+        {
+            return new Vector2(Mathf.InverseLerp(mapaMin.x, mapaMax.x, p.x), Mathf.InverseLerp(mapaMin.y, mapaMax.y, p.z));
+        }
+
+        void AtualizarMinimapa()
+        {
+            foreach (var k in pista.Classificacao())
+            {
+                RectTransform d;
+                if (!pontosMapa.TryGetValue(k, out d) || d == null)
+                {
+                    bool eu = k == pista.KartJogador;
+                    var im = ITMUI.Img(mapa, "Kart", "Sprites/circulo", eu ? ITMUI.Amarelo : ITMUI.Vermelho);
+                    ITMUI.Contorno(im, ITMUI.AzulEscuro, 2);
+                    d = im.rectTransform;
+                    d.anchorMin = d.anchorMax = Vector2.zero;
+                    d.sizeDelta = Vector2.one * (eu ? 22 : 16);
+                    if (eu) d.SetAsLastSibling();
+                    pontosMapa[k] = d;
+                }
+                d.anchoredPosition = ParaMapa(k.transform.position) * TamMapa;
+            }
+        }
+
+        // ------------------------------------------------------------ velocímetro
+        void MontarVelocimetro()
+        {
+            var fundo = ITMUI.Img(raiz, "Velocimetro", "Sprites/circulo", new Color(0.07f, 0.09f, 0.29f, 0.55f));
+            var r = Canto(fundo.rectTransform, new Vector2(1, 0), new Vector2(-30, 24), new Vector2(230, 230));
+            var trilho = ITMUI.Img(r, "Trilho", "Sprites/anel", new Color(1, 1, 1, 0.25f));
+            ITMUI.Encher(trilho.rectTransform);
+            Arco(trilho, 0.75f);
+            arco = ITMUI.Img(r, "Arco", "Sprites/anel", ITMUI.Laranja);
+            ITMUI.Encher(arco.rectTransform);
+            Arco(arco, 0f);
+            tVel = ITMUI.Txt(r, "Vel", "0", 72, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(tVel.rectTransform, 0, 8, 200, 90);
+            ITMUI.Contorno(tVel, ITMUI.AzulEscuro, 3);
+            var un = ITMUI.Txt(r, "Un", "km/h", 26, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.Local(un.rectTransform, 0, -48, 200, 40);
+        }
+
+        static void Arco(Image im, float f)
+        {
+            im.type = Image.Type.Filled;
+            im.fillMethod = Image.FillMethod.Radial360;
+            im.fillOrigin = (int)Image.Origin360.Bottom;
+            im.fillClockwise = true;
+            im.fillAmount = f;
+            im.rectTransform.localRotation = Quaternion.Euler(0, 0, -45f);
+        }
+
+        void AtualizarVelocimetro()
+        {
+            var k = pista.KartJogador;
+            float v = k != null && k.Rigidbody != null ? k.Rigidbody.velocity.magnitude * 3.6f : 0f;
+            tVel.text = Mathf.RoundToInt(v).ToString();
+            float f = Mathf.Clamp01(v / 90f);
+            arco.fillAmount = Mathf.Lerp(arco.fillAmount, f * 0.75f, Time.deltaTime * 8f);
+            arco.color = Color.Lerp(ITMUI.Amarelo, ITMUI.Vermelho, Mathf.InverseLerp(0.55f, 1f, f));
+        }
+
+        // ------------------------------------------------------------ power-up
+        void MontarItem()
+        {
+            caixaItem = ITMUI.Img(raiz, "Item", "Sprites/painel", new Color(0.07f, 0.09f, 0.29f, 0.7f));
+            var r = Canto(caixaItem.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(130, 130));
+            var mold = ITMUI.Img(r, "Moldura", "Sprites/moldura", ITMUI.Laranja);
+            ITMUI.Encher(mold.rectTransform);
+            icoItem = ITMUI.Img(r, "Icone", null, Color.white);
+            ITMUI.Local(icoItem.rectTransform, 0, 0, 96, 96);
+            icoItem.preserveAspect = true;
+            tItem = ITMUI.Txt(r, "Tecla", "", 22, Color.white, TextAnchor.UpperCenter);
+            ITMUI.Local(tItem.rectTransform, 0, -88, 300, 40);
+            ITMUI.Contorno(tItem, ITMUI.AzulEscuro, 2);
+        }
+
+        void AtualizarItem()
+        {
+            var k = pista.KartJogador;
+            var it = k != null ? k.GetComponent<ITMItens>() : null;
+            var atual = it != null ? it.item : ITMItens.Item.Nada;
+            if (atual != itemMostrado)
+            {
+                itemMostrado = atual;
+                string ic = ITMItens.Icone(atual);
+                icoItem.sprite = ic != null ? ITMUI.Spr(ic) : null;
+                icoItem.enabled = ic != null;
+                tItem.text = ic != null ? ITMItens.Nome(atual) + "  ·  ESPAÇO" : "";
+                caixaItem.rectTransform.localScale = Vector3.one * 1.25f;
+            }
+            caixaItem.rectTransform.localScale = Vector3.Lerp(caixaItem.rectTransform.localScale, Vector3.one, Time.deltaTime * 8f);
+            if (atual != ITMItens.Item.Nada) icoItem.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 6f) * 8f);
+        }
+
+        // ------------------------------------------------------------ música
+        void MontarMusica()
+        {
+            string titulo = "Karting Theme", autor = "Unity Karting Microgame";
+            foreach (var a in FindObjectsOfType<AudioSource>())
+                if (a.clip != null && a.loop && a.gameObject.name.Contains("Music"))
+                {
+                    var info = ITMMusicas.Info(a.clip.name);
+                    titulo = info[0]; autor = info[1];
+                    break;
+                }
+            var f = ITMUI.Img(raiz, "Musica", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.8f));
+            toast = Canto(f.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -120), new Vector2(560, 92));
+            f.pixelsPerUnitMultiplier = 128f / 92f;
+            var nota = ITMUI.Img(toast, "Nota", "Itens/musica", ITMUI.Laranja);
+            ITMUI.Local(nota.rectTransform, -220, 0, 60, 60); nota.preserveAspect = true;
+            var t = ITMUI.Txt(toast, "Titulo", "\"" + titulo + "\"\n<size=24>por " + autor + "</size>", 32, Color.white, TextAnchor.MiddleLeft);
+            ITMUI.Local(t.rectTransform, 40, 0, 440, 86);
+            t.lineSpacing = 0.9f;
+            toastT = 0f;
+        }
+
+        void AtualizarMusica()
+        {
+            if (toast == null) return;
+            toastT += Time.deltaTime;
+            // entra aos 1.5 s, fica 6 s, sai
+            float y = toastT < 1.5f ? -120f : toastT < 2f ? Mathf.Lerp(-120f, 24f, (toastT - 1.5f) / 0.5f)
+                    : toastT < 8f ? 24f : Mathf.Lerp(24f, -120f, (toastT - 8f) / 0.5f);
+            toast.anchoredPosition = new Vector2(0, y);
+            if (toastT > 9f) { Destroy(toast.gameObject); toast = null; }
+        }
+
+        void Update()
+        {
+            if (pista == null) return;
+            if (Time.time > proxRetratos) { proxRetratos = Time.time + 0.25f; AtualizarRetratos(); }
+            AtualizarMinimapa();
+            AtualizarVelocimetro();
+            AtualizarItem();
+            AtualizarMusica();
+        }
+    }
+
+    // Nomes das músicas (o título aparece no HUD quando a corrida começa).
+    public static class ITMMusicas
+    {
+        public static string[] Info(string clip)
+        {
+            switch (clip)
+            {
+                case "Music": return new[] { "Karting Theme", "Unity Karting Microgame" };
+            }
+            return new[] { clip, "ITM Kart" };
+        }
+    }
+}

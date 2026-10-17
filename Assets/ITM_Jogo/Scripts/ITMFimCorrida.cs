@@ -272,16 +272,10 @@ namespace ITMJogo
             else camPodio.clearFlags = CameraClearFlags.Skybox;
         }
 
-        // Descobre que personagem ITM está a conduzir um kart (pelo nome "Piloto ITM: ...").
         static int IdDoPiloto(ArcadeKart k)
         {
-            foreach (var t in k.GetComponentsInChildren<Transform>(true))
-            {
-                if (!t.name.StartsWith("Piloto ITM: ")) continue;
-                string n = t.name.Substring("Piloto ITM: ".Length);
-                for (int i = 0; i < ITMElenco.Nomes.Length; i++) if (ITMElenco.Nomes[i] == n) return i;
-            }
-            return Random.Range(5, ITMElenco.Total);
+            int id = ITMPista.PilotoDe(k);
+            return id >= 0 ? id : Random.Range(5, ITMElenco.Total);
         }
 
         void Personagem(int id, Vector3 local, int tipo, bool jogador)
