@@ -42,6 +42,8 @@ class Ch:
         V = s.vars
         s.lines.append('            ITMKit.Rig(raiz, %s, %s, %s, %s, %s, null, -82f, -58f, false);' % (V['pernaE'], V['pernaD'], V['bracoE'], V['bracoD'], V['cabeca']))
         s.lines.append('            ITMKit.Articulacoes(raiz, %s, %s, %s, %s, %s);' % (V['antebracoE'], V['antebracoD'], V['canelaE'], V['canelaD'], V['tronco']))
+        if getattr(s, 'efeito', None):
+            s.lines.append('            raiz.gameObject.AddComponent<ITMEfeitos>().tipo = ITMEfeitos.Tipo.%s;' % s.efeito)
         s.lines.append('            return raiz.gameObject;')
         return '        // %d. %s\n        static GameObject %s()\n        {\n%s\n        }\n' % (s.idx + 1, s.nome, s.fn, '\n'.join(s.lines))
 
@@ -189,7 +191,10 @@ def francesinha():
 if __name__ == '__main__':
     cs = ['// Personagens acrescentadas depois (feitas com Ferramentas/personagens_extra.py).',
           'using UnityEngine;', '', 'namespace ITMPersonagens', '{', '    public static partial class ITMElenco', '    {']
-    for c in (dt(), francesinha()):
+    import personagens_novas, personagens_extra as _pe
+    novas = personagens_novas.novas
+    MATS.update(_pe.MATS)
+    for c in [dt(), francesinha()] + novas():
         cs.append(c.fim())
     cs += ['    }', '}', '']
     open(SC + '/ITMElencoExtra.cs', 'w').write('\n'.join(cs))
@@ -198,7 +203,8 @@ if __name__ == '__main__':
           '        public static readonly Dictionary<string, DefMaterial> Defs = new Dictionary<string, DefMaterial>', '        {']
     for k, v in MATS.items():
         cor, liso, metal = v[:3]; tex = v[3] if len(v) > 3 else None
-        mm.append('            { "%s", new DefMaterial("%s", %sf, %sf, null, 0f, %s, %s) },' % (k, cor, liso, metal, '"%s"' % tex if tex else 'null', 'true' if tex else 'false'))
+        em = v[4] if len(v) > 4 else None; ei = v[5] if len(v) > 5 else 0
+        mm.append('            { "%s", new DefMaterial("%s", %sf, %sf, %s, %sf, %s, %s) },' % (k, cor, liso, metal, '"%s"' % em if em else 'null', ei, '"%s"' % tex if tex else 'null', 'true' if tex else 'false'))
     mm += ['        };', '    }', '}', '']
     open(SC + '/ITMMateriaisExtra.cs', 'w').write('\n'.join(mm))
     print('ok')

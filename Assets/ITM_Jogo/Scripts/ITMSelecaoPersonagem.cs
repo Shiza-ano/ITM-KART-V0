@@ -21,9 +21,9 @@ namespace ITMJogo
 
         // grelha das personagens (cartões ao alto)
         // 15 personagens = 5x3 cartas; mais do que isso = 6 por linha (cartas um pouco mais pequenas)
-        static int ColsP { get { return ITMElenco.Total > 15 ? 6 : 5; } }
+        static int ColsP { get { return ITMElenco.Total <= 15 ? 5 : ITMElenco.Total <= 18 ? 6 : 7; } }
         const float GrelhaX0 = 669, GrelhaY0 = 38, GrelhaW = 1141, GrelhaH = 796;
-        static float CartaGapX { get { return ColsP == 6 ? 18f : 24f; } }
+        static float CartaGapX { get { return ColsP == 5 ? 24f : ColsP == 6 ? 18f : 14f; } }
         static float CartaW { get { return (GrelhaW - (ColsP - 1) * CartaGapX) / ColsP; } }
         static float CartaH { get { return CartaW * 512f / 420f; } }
         static float CartaGapY { get { int linhas = (ITMElenco.Total + ColsP - 1) / ColsP; return linhas > 1 ? Mathf.Min(24f, (GrelhaH - linhas * CartaH) / (linhas - 1)) : 0f; } }
@@ -54,6 +54,13 @@ namespace ITMJogo
             "Literalmente um PNG. Ainda tem o fundo transparente.",
             "A diretora de turma do ITM. Ninguém lhe escapa nas curvas.",
             "Especialidade do Porto: molho picante e travagem a fundo.",
+            "Veste um saco do lixo. As moscas seguem-no para todo o lado.",
+            "Buzzcut loiro e pé pesado no acelerador.",
+            "O Santos depois de um ano de ginásio. Só pensa em proteína.",
+            "Calmo, simpático e sempre um passo à frente nas curvas.",
+            "Ninguém sabe de onde veio. Só se vê a aura roxa a passar.",
+            "Direto do Rio, de chinelo e fio de ouro.",
+            "Boné em cima da cabeça, fato de treino e muita lábia.",
         };
 
         public static bool Bloqueado(int id) { return !ITMLoja.PilotoDesbloqueado(id); }

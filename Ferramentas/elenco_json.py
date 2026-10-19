@@ -31,6 +31,8 @@ for f in sorted(glob.glob(SC + '/ITMElenco*.cs')):
             r = re.match(r'ITMKit\.Rig\(raiz, (\w+), (\w+), (\w+), (\w+), (\w+), (\w+), (-?[\d.]+)f, (-?[\d.]+)f, (\w+)\);', line)
             if r:
                 k = r.groups(); rig.update(pernaE=k[0], pernaD=k[1], bracoE=k[2], bracoD=k[3], cabeca=k[4], cauda=k[5], angP=float(k[6]), angB=float(k[7]), plano=k[8] == 'true')
+            ef = re.search(r'ITMEfeitos\.Tipo\.(\w+)', line)
+            if ef: rig['efeito'] = ef.group(1)
             a = re.match(r'ITMKit\.Articulacoes\(raiz, (\w+), (\w+), (\w+), (\w+), (\w+)\);', line)
             if a:
                 k = a.groups(); rig.update(antebracoE=k[0], antebracoD=k[1], canelaE=k[2], canelaD=k[3], tronco=k[4])

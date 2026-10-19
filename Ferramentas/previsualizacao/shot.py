@@ -1,5 +1,16 @@
 import sys, json, asyncio, subprocess, time, os
 from playwright.sync_api import sync_playwright
+import threading, functools, http.server, socket
+def _servidor():
+    s = socket.socket()
+    try:
+        s.connect(('localhost', 8765)); s.close(); return
+    except OSError: pass
+    H = functools.partial(http.server.SimpleHTTPRequestHandler, directory='/home/claude')
+    H.log_message = lambda *a: None
+    srv = http.server.ThreadingHTTPServer(('localhost', 8765), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+_servidor()
 def run(url, out=None, w=1200, h=900, evalout=False, transparente=False):
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])

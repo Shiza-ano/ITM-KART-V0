@@ -1,0 +1,275 @@
+# Personagens 18-24 (folha de ideias do grupo): João o Sujo, Vicente, Santos Gym, Hélder, Espectro, Cria do Rio, Guna do Porto.
+# Todas usam o esqueleto do Paulo (tronco, braços+antebraços, pernas+canelas, cabeça) para os emotes funcionarem.
+import json, os
+from personagens_extra import Ch, MATS, esqueleto, olhos
+
+MATS.update({
+    # João o Sujo
+    'js_pele': ('#e6b996', 0.4, 0), 'js_saco': ('#16171b', 0.85, 0.15), 'js_saco_vinco': ('#2a2c33', 0.85, 0.15),
+    'js_atilho': ('#f2c230', 0.5, 0), 'js_cabelo': ('#5a3d22', 0.3, 0), 'js_calca': ('#5b5a4b', 0.15, 0),
+    'js_nodoa': ('#6b4a24', 0.2, 0), 'js_sapato': ('#3d3127', 0.25, 0), 'js_banana': ('#f4d03f', 0.5, 0), 'js_banana_escura': ('#8a6a1c', 0.4, 0),
+    'js_remendo': ('#7b8a3a', 0.2, 0),
+    # Vicente
+    'vi_pele': ('#f0c9a8', 0.45, 0), 'vi_cabelo': ('#e8c86a', 0.25, 0), 'vi_tshirt': ('#f4f4f2', 0.3, 0), 'vi_calca': ('#3c5a8f', 0.25, 0),
+    'vi_cinto': ('#5a3a22', 0.4, 0),
+    # Santos Gym
+    'sg_regata': ('#1f2128', 0.35, 0), 'sg_fato': ('#4a4d57', 0.2, 0), 'sg_faixa': ('#e63946', 0.3, 0), 'sg_tenis': ('#ffd23f', 0.4, 0),
+    # Hélder
+    'he_pele': ('#5c3a24', 0.5, 0), 'he_cabelo': ('#120d0a', 0.3, 0), 'he_polo': ('#2f6bea', 0.3, 0), 'he_polo_gola': ('#1f4bb0', 0.3, 0),
+    'he_calca': ('#2a2c33', 0.25, 0), 'he_emblema': ('#ffd23f', 0.6, 0.3),
+    # Espectro
+    'es_preto': ('#08060c', 0.7, 0.1), 'es_capa': ('#120a1c', 0.5, 0.1), 'es_olho': ('#d9a6ff', 0.9, 0, None, '#b14dff', 4.0),
+    'es_runa': ('#7b2cff', 0.9, 0, None, '#8a2be2', 2.5),
+    # Cria do Rio
+    'cr_pele': ('#8a5534', 0.5, 0), 'cr_vermelho': ('#d7192a', 0.35, 0), 'cr_preto': ('#141416', 0.35, 0), 'cr_ouro': ('#f2c230', 0.85, 0.9),
+    'cr_meia': ('#f4f4f2', 0.3, 0), 'cr_nevado': ('#f5ecd2', 0.3, 0),
+    # Guna do Porto
+    'gu_pele': ('#efc4a0', 0.45, 0), 'gu_fato': ('#1b2340', 0.55, 0.1), 'gu_risca': ('#f4f4f2', 0.5, 0), 'gu_bone': ('#141416', 0.4, 0),
+    'gu_ouro': ('#f2c230', 0.85, 0.9), 'gu_cabelo': ('#2a1c14', 0.3, 0), 'gu_tenis': ('#f7f7f7', 0.5, 0),
+})
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+
+def corpo_base(c, pele, top, calca, sapato, sola='sola_escura', braco=None, larg=0.47, alt=0.45, prof=0.3, manga_curta=True):
+    """Pernas, anca, tronco e braços ao estilo do Paulo."""
+    for lado in 'ED':
+        c.p('perna' + lado, 'Perna' + lado, 'Capsula', (0, -0.1269, 0), (0, 0, 0), (0.17, 0.1519, 0.17), calca)
+        c.p('canela' + lado, 'Canela' + lado, 'Capsula', (0, -0.1081, 0), (0, 0, 0), (0.17, 0.1181, 0.17), calca)
+        if sapato:
+            c.p('canela' + lado, 'Sapato' + lado, 'CaixaRedonda', (0, -0.2012, 0.045), (0, 0, 0), (0.2, 0.13, 0.31), sapato, 0.35)
+            c.p('canela' + lado, 'Sola' + lado, 'CaixaRedonda', (0, -0.2463, 0.045), (0, 0, 0), (0.206, 0.045, 0.316), sola, 0.3)
+    c.p('raiz', 'Anca', 'CaixaRedonda', (0, 0.56, 0), (0, 0, 0), (0.42, 0.22, 0.29), calca, 0.4)
+    if top:
+        c.p('tronco', 'TroncoRoupa', 'CaixaRedonda', (0, 0.17, 0), (0, 0, 0), (larg, alt, prof), top, 0.4)
+    braco = braco or top
+    for lado in 'ED':
+        if manga_curta:
+            c.p('braco' + lado, 'Braco' + lado, 'Capsula', (0, -0.1013, 0), (0, 0, 0), (0.13, 0.1313, 0.13), pele)
+            c.p('braco' + lado, 'Manga' + lado, 'CaixaRedonda', (0, -0.045, 0), (0, 0, 0), (0.18, 0.17, 0.18), braco, 0.5)
+            c.p('antebraco' + lado, 'Antebraco' + lado, 'Capsula', (0, -0.0587, 0), (0, 0, 0), (0.13, 0.0687, 0.13), pele)
+        else:
+            c.p('braco' + lado, 'Braco' + lado, 'Capsula', (0, -0.1013, 0), (0, 0, 0), (0.15, 0.1313, 0.15), braco)
+            c.p('antebraco' + lado, 'Antebraco' + lado, 'Capsula', (0, -0.0587, 0), (0, 0, 0), (0.15, 0.0687, 0.15), braco)
+        c.p('antebraco' + lado, 'Mao' + lado, 'Esfera', (0, -0.1475, 0.01), (0, 0, 0), (0.15, 0.15, 0.15), pele)
+    c.p('tronco', 'Pescoco', 'Cilindro', (0, 0.38, 0), (0, 0, 0), (0.13, 0.05, 0.13), pele)
+
+def cabeca_base(c, pele, sob, boca='sorriso', olhos_y=0.36):
+    c.p('cabeca', 'Cabeca', 'Esfera', (0, 0.33, 0), (0, 0, 0), (0.74, 0.68, 0.68), pele)
+    c.sim('cabeca', 'cabeca', 'Orelha', 'Esfera', (-0.355, 0.31, -0.01), (0, 0, 0), (0.08, 0.12, 0.09), pele)
+    olhos(c, olhos_y, 0.3046, mat_sob=sob)
+    if boca == 'sorriso':
+        c.p('cabeca', 'Sorriso', 'MeioDisco', (0, 0.235, 0.3025), (14, 0, 0), (0.2, 0.13, 0.07), 'boca')
+        c.p('cabeca', 'Dentes', 'CaixaRedonda', (0, 0.223, 0.3167), (14, 0, 0), (0.172, 0.032, 0.04), 'dente', 0.5)
+    elif boca == 'pequena':
+        c.p('cabeca', 'Sorriso', 'MeioDisco', (0, 0.235, 0.3115), (14, 0, 0), (0.08, 0.05, 0.04), 'boca')
+    elif boca == 'malandro':
+        c.p('cabeca', 'Sorriso', 'MeioDisco', (0.04, 0.235, 0.309), (14, 0, -12), (0.14, 0.07, 0.05), 'boca')
+
+def cabeca_de(c, cid):
+    """Copia as peças da cabeça de uma personagem que já existe (ITMElenco.cs)."""
+    d = json.load(open('/home/claude/prev/elenco.json'))['chars'][str(cid)]
+    gk = [k for k, n in d['nodes'].items() if n['nome'] == 'Cabeca'][0]
+    for p in d['parts']:
+        if p['pai'] == gk:
+            c.p('cabeca', p['nome'], p['forma'], p['pos'], p['rot'], p['esc'], p['mat'], p['param'])
+
+# ------------------------------------------------------------------ 18. João "O Sujo"
+def joao():
+    c = Ch(17, 'C17_JoaoSujo', 'João o Sujo'); esqueleto(c)
+    corpo_base(c, 'js_pele', None, 'js_calca', 'js_sapato', braco='js_saco')
+    # saco do lixo: corpo inteiro amarrotado até às coxas
+    c.p('tronco', 'Saco', 'CaixaRedonda', (0, 0.12, 0), (0, 0, 0), (0.54, 0.6, 0.38), 'js_saco', 0.55)
+    c.p('raiz', 'SacoBaixo', 'CaixaRedonda', (0, 0.5, 0), (0, 0, 0), (0.56, 0.3, 0.38), 'js_saco', 0.6)
+    for i, (x, y, z, rz) in enumerate(((-0.15, 0.2, 0.18, 20), (0.12, 0.05, 0.19, -15), (0.02, 0.3, 0.185, 5), (-0.2, -0.05, 0.17, -30), (0.2, 0.25, 0.16, 35))):
+        c.p('tronco', 'Vinco%d' % i, 'CaixaRedonda', (x, y, z), (0, 0, rz), (0.16, 0.025, 0.03), 'js_saco_vinco', 0.5)
+    for i, x in enumerate((-0.22, -0.11, 0.0, 0.11, 0.22)):
+        c.p('raiz', 'Franja%d' % i, 'Cone', (x, 0.37, 0.12), (180, 0, (i - 2) * 8), (0.12, 0.08, 0.06), 'js_saco')
+        c.p('raiz', 'FranjaT%d' % i, 'Cone', (x, 0.37, -0.12), (180, 0, (i - 2) * 8), (0.12, 0.08, 0.06), 'js_saco')
+    c.p('tronco', 'Gola', 'CaixaRedonda', (0, 0.4, 0), (0, 0, 0), (0.3, 0.06, 0.24), 'js_saco', 0.6)
+    c.p('tronco', 'No', 'Esfera', (-0.2, 0.42, 0.06), (0, 0, 30), (0.1, 0.08, 0.08), 'js_saco')
+    c.p('tronco', 'Atilho', 'CaixaRedonda', (-0.22, 0.45, 0.1), (0, 0, 50), (0.12, 0.02, 0.02), 'js_atilho', 0.4)
+    c.p('tronco', 'Atilho2', 'CaixaRedonda', (-0.17, 0.46, 0.11), (0, 0, -40), (0.1, 0.02, 0.02), 'js_atilho', 0.4)
+    c.p('tronco', 'Remendo', 'CaixaRedonda', (0.12, -0.05, 0.19), (0, 0, 12), (0.1, 0.09, 0.02), 'js_remendo', 0.3)
+    for lado in 'ED':
+        c.p('perna' + lado, 'Rasgao' + lado, 'Esfera', (0, -0.2, 0.08), (0, 0, 0), (0.08, 0.05, 0.02), 'js_pele')
+        c.p('antebraco' + lado, 'Sujo' + lado, 'Esfera', (0.03, -0.06, 0.06), (0, 0, 0), (0.05, 0.04, 0.02), 'js_nodoa')
+    # cabeça: olhos com sono, nódoas, cabelo despenteado e uma casca de banana
+    cabeca_base(c, 'js_pele', 'js_cabelo', boca='malandro')
+    c.sim('cabeca', 'cabeca', 'Palpebra', 'Esfera', (-0.125, 0.395, 0.302), (-4, -19.28, 0), (0.115, 0.085, 0.07), 'js_pele')
+    for i, (x, y) in enumerate(((-0.22, 0.24), (0.18, 0.17), (0.06, 0.13), (0.25, 0.42))):
+        z = (0.34 ** 2 - x * x - (y - 0.33) ** 2) ** 0.5 if (0.34 ** 2 - x * x - (y - 0.33) ** 2) > 0 else 0.1
+        c.p('cabeca', 'Nodoa%d' % i, 'Esfera', (x, y, z - 0.005), (0, 0, 0), (0.05, 0.035, 0.02), 'js_nodoa')
+    c.p('cabeca', 'Cabelo', 'Esfera', (0, 0.45, -0.06), (0, 0, 0), (0.79, 0.64, 0.72), 'js_cabelo')
+    for i, (x, y, z, rx, rz) in enumerate(((-0.22, 0.62, 0.1, -20, 40), (0.0, 0.7, 0.12, -30, 0), (0.2, 0.64, 0.08, -20, -45), (-0.3, 0.5, -0.1, 0, 70),
+                                           (0.28, 0.55, -0.12, 0, -60), (0.1, 0.72, -0.15, 30, -20), (-0.1, 0.7, -0.2, 40, 25))):
+        c.p('cabeca', 'Tufo%d' % i, 'Cone', (x, y, z), (rx, 0, rz), (0.1, 0.18, 0.1), 'js_cabelo')
+    c.p('cabeca', 'Banana', 'Esfera', (0.1, 0.77, 0.0), (0, 0, 0), (0.12, 0.08, 0.12), 'js_banana')
+    for i, a in enumerate((0, 120, 240)):
+        c.p('cabeca', 'Casca%d' % i, 'CaixaRedonda', (0.1, 0.75, 0.0), (0, a, 0), (0.05, 0.03, 0.26), 'js_banana', 0.5)
+    c.p('cabeca', 'BananaPonta', 'Cilindro', (0.1, 0.83, 0.0), (0, 0, 0), (0.025, 0.02, 0.025), 'js_banana_escura')
+    c.efeito = 'Sujo'
+    return c
+
+# ------------------------------------------------------------------ 19. Vicente
+def vicente():
+    c = Ch(18, 'C18_Vicente', 'Vicente'); esqueleto(c)
+    corpo_base(c, 'vi_pele', 'vi_tshirt', 'vi_calca', 'branco')
+    c.p('raiz', 'Cinto', 'CaixaRedonda', (0, 0.64, 0), (0, 0, 0), (0.44, 0.05, 0.3), 'vi_cinto', 0.4)
+    c.p('raiz', 'Fivela', 'CaixaRedonda', (0, 0.64, 0.155), (0, 0, 0), (0.07, 0.05, 0.02), 'metal', 0.5)
+    c.p('tronco', 'Gola', 'Cilindro', (0, 0.385, 0), (0, 0, 0), (0.21, 0.025, 0.19), 'vi_tshirt')
+    cabeca_base(c, 'vi_pele', 'vi_cabelo', boca='sorriso')
+    # buzzcut loiro: rente à cabeça
+    c.p('cabeca', 'Buzz', 'Esfera', (0, 0.4, -0.035), (0, 0, 0), (0.765, 0.66, 0.705), 'vi_cabelo')
+    c.p('cabeca', 'BuzzFrente', 'CaixaRedonda', (0, 0.56, 0.2), (-35, 0, 0), (0.42, 0.05, 0.16), 'vi_cabelo', 0.5)
+    c.sim('cabeca', 'cabeca', 'BuzzLado', 'Esfera', (-0.31, 0.42, 0.02), (0, 0, 0), (0.12, 0.18, 0.22), 'vi_cabelo')
+    return c
+
+# ------------------------------------------------------------------ 20. Santos Gym
+def santos_gym():
+    c = Ch(19, 'C19_SantosGym', 'Santos Gym')
+    esqueleto(c, ombro=(0.36, 0.34), abrir=18)
+    P = 'santos_pele'
+    for lado in 'ED':
+        c.p('perna' + lado, 'Perna' + lado, 'Capsula', (0, -0.1269, 0), (0, 0, 0), (0.21, 0.1519, 0.21), 'sg_fato')
+        c.p('canela' + lado, 'Canela' + lado, 'Capsula', (0, -0.1081, 0), (0, 0, 0), (0.19, 0.1181, 0.19), 'sg_fato')
+        c.p('canela' + lado, 'Punho' + lado, 'Cilindro', (0, -0.17, 0), (0, 0, 0), (0.17, 0.02, 0.17), 'sg_faixa')
+        c.p('canela' + lado, 'Sapato' + lado, 'CaixaRedonda', (0, -0.2012, 0.045), (0, 0, 0), (0.21, 0.13, 0.32), 'sg_tenis', 0.35)
+        c.p('canela' + lado, 'Sola' + lado, 'CaixaRedonda', (0, -0.2463, 0.045), (0, 0, 0), (0.216, 0.045, 0.326), 'branco', 0.3)
+    c.p('raiz', 'Anca', 'CaixaRedonda', (0, 0.56, 0), (0, 0, 0), (0.46, 0.22, 0.3), 'sg_fato', 0.4)
+    # tronco em V, peitorais e abdominais por baixo da regata
+    c.p('tronco', 'Tronco', 'CaixaRedonda', (0, 0.2, 0), (0, 0, 0), (0.66, 0.46, 0.38), P, 0.4)
+    c.p('tronco', 'Cintura', 'CaixaRedonda', (0, 0.0, 0), (0, 0, 0), (0.46, 0.2, 0.32), P, 0.4)
+    c.p('tronco', 'Regata', 'CaixaRedonda', (0, 0.16, 0.004), (0, 0, 0), (0.58, 0.5, 0.41), 'sg_regata', 0.35)
+    c.p('tronco', 'RegataRisca', 'CaixaRedonda', (0, -0.05, 0.004), (0, 0, 0), (0.585, 0.04, 0.415), 'sg_faixa', 0.35)
+    c.sim('tronco', 'tronco', 'Alca', 'CaixaRedonda', (-0.12, 0.38, 0.0), (0, 0, 0), (0.08, 0.08, 0.34), 'sg_regata', 0.4)
+    c.p('tronco', 'Decote', 'CaixaRedonda', (0, 0.36, 0.17), (0, 0, 0), (0.14, 0.05, 0.04), P, 0.5)
+    c.sim('tronco', 'tronco', 'Trapezio', 'Esfera', (-0.17, 0.38, -0.02), (0, 0, -25), (0.22, 0.12, 0.22), P)
+    c.p('tronco', 'Pescoco', 'Cilindro', (0, 0.4, 0), (0, 0, 0), (0.18, 0.06, 0.18), P)
+    for lado in 'ED':
+        c.p('braco' + lado, 'Deltoide' + lado, 'Esfera', (0, -0.02, 0), (0, 0, 0), (0.22, 0.2, 0.22), P)
+        c.p('braco' + lado, 'Braco' + lado, 'Capsula', (0, -0.11, 0), (0, 0, 0), (0.17, 0.12, 0.17), P)
+        c.p('braco' + lado, 'Biceps' + lado, 'Esfera', (0, -0.12, 0.05), (0, 0, 0), (0.17, 0.16, 0.14), P)
+        c.p('antebraco' + lado, 'Antebraco' + lado, 'Capsula', (0, -0.06, 0), (0, 0, 0), (0.16, 0.08, 0.16), P)
+        c.p('antebraco' + lado, 'Pulseira' + lado, 'Cilindro', (0, -0.1, 0), (0, 0, 0), (0.15, 0.025, 0.15), 'sg_faixa')
+        c.p('antebraco' + lado, 'Mao' + lado, 'Esfera', (0, -0.155, 0.01), (0, 0, 0), (0.16, 0.16, 0.16), P)
+    cabeca_de(c, 12)
+    return c
+
+# ------------------------------------------------------------------ 21. Hélder
+def helder():
+    c = Ch(20, 'C20_Helder', 'Hélder'); esqueleto(c)
+    corpo_base(c, 'he_pele', 'he_polo', 'he_calca', 'branco')
+    c.p('tronco', 'Gola', 'CaixaRedonda', (0, 0.37, 0.05), (0, 0, 0), (0.3, 0.06, 0.24), 'he_polo_gola', 0.5)
+    c.sim('tronco', 'tronco', 'GolaPonta', 'CaixaRedonda', (-0.06, 0.34, 0.15), (-20, 0, 25), (0.1, 0.06, 0.02), 'he_polo_gola', 0.5)
+    c.p('tronco', 'Botoes', 'CaixaRedonda', (0, 0.3, 0.155), (0, 0, 0), (0.04, 0.1, 0.01), 'he_polo_gola', 0.5)
+    c.p('tronco', 'Emblema', 'CaixaRedonda', (0.12, 0.24, 0.155), (0, 0, 0), (0.06, 0.06, 0.015), 'he_emblema', 0.3)
+    cabeca_base(c, 'he_pele', 'he_cabelo', boca='sorriso')
+    c.p('cabeca', 'Cabelo', 'Esfera', (0, 0.43, -0.05), (0, 0, 0), (0.765, 0.6, 0.71), 'he_cabelo')
+    for i in range(9):
+        x = -0.24 + i * 0.06
+        c.p('cabeca', 'Caracol%d' % i, 'Esfera', (x, 0.6 - abs(x) * 0.25, 0.2 - abs(x) * 0.15), (0, 0, 0), (0.08, 0.06, 0.08), 'he_cabelo')
+    return c
+
+# ------------------------------------------------------------------ 22. Espectro
+def espectro():
+    c = Ch(21, 'C21_Espectro', 'Espectro'); esqueleto(c)
+    B, K = 'es_preto', 'es_capa'
+    corpo_base(c, B, B, B, B, sola=K, manga_curta=False)
+    # capa rasgada à volta da anca e mangas largas
+    for i in range(8):
+        import math
+        a = i * 45
+        x, z = math.sin(math.radians(a)) * 0.22, math.cos(math.radians(a)) * 0.16
+        c.p('raiz', 'Farrapo%d' % i, 'Cone', (x, 0.5, z), (180, a, 0), (0.17, 0.26 + 0.06 * (i % 2), 0.1), K)
+    c.p('raiz', 'Capa', 'CaixaRedonda', (0, 0.58, 0), (0, 0, 0), (0.48, 0.2, 0.33), K, 0.5)
+    for lado in 'ED':
+        c.p('antebraco' + lado, 'MangaLarga' + lado, 'Cone', (0, -0.11, 0), (180, 0, 0), (0.22, 0.12, 0.22), K)
+        c.p('antebraco' + lado, 'Garra' + lado, 'Cone', (0, -0.21, 0.03), (180, 0, 0), (0.06, 0.09, 0.06), B)
+    c.p('tronco', 'Peito', 'CaixaRedonda', (0, 0.17, 0), (0, 0, 0), (0.5, 0.48, 0.32), K, 0.45)
+    c.p('tronco', 'Runa', 'CaixaRedonda', (0, 0.2, 0.16), (0, 0, 45), (0.08, 0.08, 0.02), 'es_runa', 0.4)
+    c.p('tronco', 'RunaAnel', 'Cilindro', (0, 0.2, 0.162), (90, 0, 0), (0.16, 0.004, 0.16), 'es_runa')
+    # cabeça escura com capuz pontiagudo e olhos roxos a brilhar
+    c.p('cabeca', 'Cabeca', 'Esfera', (0, 0.33, 0), (0, 0, 0), (0.72, 0.68, 0.66), B)
+    c.p('cabeca', 'Capuz', 'Esfera', (0, 0.36, -0.04), (0, 0, 0), (0.82, 0.76, 0.76), K)
+    c.p('cabeca', 'CapuzPonta', 'Cone', (0, 0.66, -0.12), (-30, 0, 0), (0.4, 0.42, 0.4), K)
+    c.p('cabeca', 'Rosto', 'Esfera', (0, 0.32, 0.12), (0, 0, 0), (0.6, 0.56, 0.5), B)
+    for s, lado in ((-1, 'E'), (1, 'D')):
+        c.p('cabeca', 'Olho' + lado, 'Esfera', (0.12 * s, 0.35, 0.36), (0, 0, -18 * s), (0.13, 0.06, 0.04), 'es_olho')
+    c.p('cabeca', 'Boca', 'MeioDisco', (0, 0.2, 0.355), (10, 0, 0), (0.18, 0.06, 0.03), 'es_olho')
+    c.efeito = 'Aura'
+    return c
+
+# ------------------------------------------------------------------ 23. Cria do Rio
+def cria():
+    c = Ch(22, 'C22_CriaRio', 'Cria do Rio'); esqueleto(c)
+    P = 'cr_pele'
+    # calções pretos até ao joelho, meias brancas e chinelos
+    for lado in 'ED':
+        c.p('perna' + lado, 'Calcao' + lado, 'Capsula', (0, -0.11, 0), (0, 0, 0), (0.22, 0.16, 0.22), 'cr_preto')
+        c.p('canela' + lado, 'Canela' + lado, 'Capsula', (0, -0.1, 0), (0, 0, 0), (0.15, 0.12, 0.15), P)
+        c.p('canela' + lado, 'Meia' + lado, 'Cilindro', (0, -0.17, 0), (0, 0, 0), (0.16, 0.06, 0.16), 'cr_meia')
+        c.p('canela' + lado, 'Chinelo' + lado, 'CaixaRedonda', (0, -0.255, 0.05), (0, 0, 0), (0.2, 0.04, 0.32), 'cr_preto', 0.3)
+        c.p('canela' + lado, 'Tira' + lado, 'CaixaRedonda', (0, -0.215, 0.09), (0, 0, 0), (0.19, 0.04, 0.08), 'cr_vermelho', 0.4)
+        c.p('canela' + lado, 'Pe' + lado, 'CaixaRedonda', (0, -0.21, 0.05), (0, 0, 0), (0.15, 0.07, 0.25), 'cr_meia', 0.5)
+    c.p('raiz', 'Anca', 'CaixaRedonda', (0, 0.56, 0), (0, 0, 0), (0.44, 0.22, 0.3), 'cr_preto', 0.4)
+    # camisola às riscas vermelhas e pretas
+    c.p('tronco', 'Camisola', 'CaixaRedonda', (0, 0.17, 0), (0, 0, 0), (0.47, 0.45, 0.3), 'cr_vermelho', 0.4)
+    for i, y in enumerate((-0.01, 0.1, 0.21, 0.32)):
+        c.p('tronco', 'Risca%d' % i, 'CaixaRedonda', (0, y, 0), (0, 0, 0), (0.48, 0.05, 0.31), 'cr_preto', 0.4)
+    c.p('tronco', 'Gola', 'Cilindro', (0, 0.385, 0), (0, 0, 0), (0.21, 0.025, 0.19), 'cr_preto')
+    for lado in 'ED':
+        c.p('braco' + lado, 'Braco' + lado, 'Capsula', (0, -0.1013, 0), (0, 0, 0), (0.13, 0.1313, 0.13), P)
+        c.p('braco' + lado, 'Manga' + lado, 'CaixaRedonda', (0, -0.045, 0), (0, 0, 0), (0.18, 0.17, 0.18), 'cr_vermelho', 0.5)
+        c.p('braco' + lado, 'MangaRisca' + lado, 'Cilindro', (0, -0.09, 0), (0, 0, 0), (0.185, 0.02, 0.185), 'cr_preto')
+        c.p('antebraco' + lado, 'Antebraco' + lado, 'Capsula', (0, -0.0587, 0), (0, 0, 0), (0.13, 0.0687, 0.13), P)
+        c.p('antebraco' + lado, 'Mao' + lado, 'Esfera', (0, -0.1475, 0.01), (0, 0, 0), (0.15, 0.15, 0.15), P)
+    c.p('antebraco' + 'E', 'Relogio', 'Cilindro', (0, -0.09, 0), (0, 0, 0), (0.15, 0.025, 0.15), 'cr_ouro')
+    c.p('tronco', 'Pescoco', 'Cilindro', (0, 0.38, 0), (0, 0, 0), (0.13, 0.05, 0.13), P)
+    # fio de ouro
+    import math
+    for i in range(9):
+        a = math.radians(-80 + i * 20)
+        c.p('tronco', 'Fio%d' % i, 'Esfera', (math.sin(a) * 0.12, 0.35 - math.cos(a) * 0.1 + 0.1, 0.13 + math.cos(a) * 0.035), (0, 0, 0), (0.035, 0.035, 0.035), 'cr_ouro')
+    c.p('tronco', 'Medalha', 'Cilindro', (0, 0.24, 0.165), (90, 0, 0), (0.06, 0.008, 0.06), 'cr_ouro')
+    # cabeça: cabelo "nevado" e boné preto e vermelho
+    cabeca_base(c, P, 'cr_preto', boca='malandro')
+    c.p('cabeca', 'Nevado', 'Esfera', (0, 0.42, -0.05), (0, 0, 0), (0.765, 0.62, 0.71), 'cr_nevado')
+    c.p('cabeca', 'Bone', 'Esfera', (0, 0.52, -0.02), (-8, 0, 0), (0.78, 0.46, 0.76), 'cr_preto')
+    c.p('cabeca', 'BoneFrente', 'CaixaRedonda', (0, 0.6, 0.2), (-14, 0, 0), (0.42, 0.18, 0.12), 'cr_vermelho', 0.5)
+    c.p('cabeca', 'Pala', 'CaixaRedonda', (0, 0.55, 0.42), (-12, 0, 0), (0.46, 0.035, 0.28), 'cr_preto', 0.3)
+    c.p('cabeca', 'BoneBotao', 'Esfera', (0, 0.76, -0.02), (0, 0, 0), (0.06, 0.03, 0.06), 'cr_vermelho')
+    return c
+
+# ------------------------------------------------------------------ 24. Guna do Porto
+def guna():
+    c = Ch(23, 'C23_GunaPorto', 'Guna do Porto'); esqueleto(c)
+    P, F, R = 'gu_pele', 'gu_fato', 'gu_risca'
+    corpo_base(c, P, F, F, 'gu_tenis', sola='branco', manga_curta=False)
+    for lado, s in (('E', -1), ('D', 1)):
+        c.p('perna' + lado, 'RiscaPerna' + lado, 'CaixaRedonda', (s * 0.085, -0.13, 0), (0, 0, 0), (0.012, 0.3, 0.03), R, 0.5)
+        c.p('canela' + lado, 'RiscaCanela' + lado, 'CaixaRedonda', (s * 0.085, -0.1, 0), (0, 0, 0), (0.012, 0.22, 0.03), R, 0.5)
+        c.p('braco' + lado, 'RiscaBraco' + lado, 'CaixaRedonda', (s * 0.075, -0.1, 0), (0, 0, 0), (0.012, 0.24, 0.03), R, 0.5)
+        c.p('antebraco' + lado, 'RiscaAnte' + lado, 'CaixaRedonda', (s * 0.075, -0.05, 0), (0, 0, 0), (0.012, 0.12, 0.03), R, 0.5)
+        c.p('canela' + lado, 'Meia' + lado, 'Cilindro', (0, -0.165, 0), (0, 0, 0), (0.175, 0.04, 0.175), 'branco')
+    c.p('tronco', 'Fecho', 'CaixaRedonda', (0, 0.2, 0.152), (0, 0, 0), (0.02, 0.42, 0.015), 'metal', 0.5)
+    c.p('tronco', 'Gola', 'Cilindro', (0, 0.39, 0), (0, 0, 0), (0.24, 0.05, 0.22), F)
+    c.sim('tronco', 'tronco', 'RiscaOmbro', 'CaixaRedonda', (-0.2, 0.3, 0), (0, 0, -40), (0.012, 0.16, 0.3), R, 0.5)
+    import math
+    for i in range(11):
+        a = math.radians(-75 + i * 15)
+        c.p('tronco', 'Fio%d' % i, 'Esfera', (math.sin(a) * 0.12, 0.42 - math.cos(a) * 0.13 + 0.03, 0.14 + math.cos(a) * 0.03), (0, 0, 0), (0.04, 0.04, 0.04), 'gu_ouro')
+    c.p('tronco', 'Cruz', 'CaixaRedonda', (0, 0.28, 0.17), (0, 0, 0), (0.035, 0.08, 0.015), 'gu_ouro', 0.4)
+    c.p('tronco', 'CruzB', 'CaixaRedonda', (0, 0.295, 0.17), (0, 0, 0), (0.07, 0.025, 0.015), 'gu_ouro', 0.4)
+    c.p('antebraco' + 'D', 'Pulseira', 'Cilindro', (0, -0.1, 0), (0, 0, 0), (0.16, 0.025, 0.16), 'gu_ouro')
+    # cabeça: degradê, bigodinho, brinco e boné em cima da cabeça com a pala para cima
+    cabeca_base(c, P, 'gu_cabelo', boca='malandro')
+    c.p('cabeca', 'Cabelo', 'Esfera', (0, 0.45, -0.05), (0, 0, 0), (0.77, 0.62, 0.71), 'gu_cabelo')
+    c.p('cabeca', 'Bigode', 'CaixaRedonda', (0, 0.272, 0.315), (8, 0, 0), (0.16, 0.022, 0.03), 'gu_cabelo', 0.5)
+    c.p('cabeca', 'Brinco', 'Esfera', (0.365, 0.23, 0.0), (0, 0, 0), (0.035, 0.035, 0.035), 'gu_ouro')
+    c.p('cabeca', 'Bone', 'Esfera', (0, 0.66, -0.02), (-14, 0, 6), (0.66, 0.34, 0.64), 'gu_bone')
+    c.p('cabeca', 'Pala', 'CaixaRedonda', (0.0, 0.76, 0.3), (-48, 0, 6), (0.4, 0.03, 0.26), 'gu_bone', 0.3)
+    c.p('cabeca', 'PalaRisca', 'CaixaRedonda', (0.0, 0.772, 0.31), (-48, 0, 6), (0.3, 0.012, 0.1), R, 0.3)
+    return c
+
+def novas():
+    return [joao(), vicente(), santos_gym(), helder(), espectro(), cria(), guna()]

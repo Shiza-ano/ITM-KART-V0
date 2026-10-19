@@ -6,8 +6,8 @@ namespace ITMPersonagens
 {
     public static partial class ITMElenco
     {
-        public static readonly string[] Nomes = { "Paulo", "Paulo Judo", "Mecha Paulo", "Paulo Animatronic", "Paulo Golden Animatronic", "Dino", "Mecha Dino", "Paulo Indian Pride", "Team Dino Guy", "Team Magma Guy", "Mourão", "Jhonny B.", "Santos", "Magma", ".PNG Guy", "MJC", "Francesinha" };
-        public static readonly string[] Ficheiros = { "Paulo", "PauloJudo", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride", "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy", "MJC", "Francesinha" };
+        public static readonly string[] Nomes = { "Paulo", "Paulo Judo", "Mecha Paulo", "Paulo Animatronic", "Paulo Golden Animatronic", "Dino", "Mecha Dino", "Paulo Indian Pride", "Team Dino Guy", "Team Magma Guy", "Mourão", "Jhonny B.", "Santos", "Magma", ".PNG Guy", "MJC", "Francesinha", "João o Sujo", "Vicente", "Santos Gym", "Hélder", "Espectro", "Cria do Rio", "Guna do Porto" };
+        public static readonly string[] Ficheiros = { "Paulo", "PauloJudo", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride", "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy", "MJC", "Francesinha", "JoaoSujo", "Vicente", "SantosGym", "Helder", "Espectro", "CriaRio", "GunaPorto" };
         public static int Total { get { return Nomes.Length; } }
 
         public static GameObject Criar(int id)
@@ -31,6 +31,13 @@ namespace ITMPersonagens
                 case 14: return C14_PngGuy();
                 case 15: return C15_MJC();
                 case 16: return C16_Francesinha();
+                case 17: return C17_JoaoSujo();
+                case 18: return C18_Vicente();
+                case 19: return C19_SantosGym();
+                case 20: return C20_Helder();
+                case 21: return C21_Espectro();
+                case 22: return C22_CriaRio();
+                case 23: return C23_GunaPorto();
                 default: return C0_Paulo();
             }
         }
