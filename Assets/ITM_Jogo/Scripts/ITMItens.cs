@@ -5,11 +5,14 @@ namespace ITMJogo
 {
     // Power-ups (como no Mario Kart / SuperTuxKart): a caixa "?" dá um item, que fica guardado
     // até ser usado (ESPAÇO para o jogador; os bots usam sozinhos).
-    //  TURBO · ESCUDO (protege de um ataque) · ÓLEO (mancha que faz piões) · NATA (pastel de nata
-    //  teleguiado que persegue o kart da frente) · MOEDAS (+3)
+    //  TURBO · TRIPLO TURBO (3 cargas) · ESCUDO · ÓLEO (mancha que faz piões) · NATA (pastel de nata
+    //  teleguiado ao kart da frente) · BOLA (remate a direito que ressalta nas paredes) · MURO (tijolos
+    //  largados atrás) · FUMO (nuvem que tapa a vista e trava) · PICOS (bola de picos voadora que vai
+    //  atrás do 1.º lugar) · TROVOADA (atinge todos os outros) · MODO LENDA (invencível e rápido)
+    //  · SUPER SACO (+5 moedas)
     public class ITMItens : MonoBehaviour
     {
-        public enum Item { Nada, Turbo, Escudo, Oleo, Nata, Moedas }
+        public enum Item { Nada, Turbo, Escudo, Oleo, Nata, Moedas, TriploTurbo, Bola, Muro, Lenda, Trovoada, Fumo, Picos, SuperSaco }
 
         public static string Nome(Item i)
         {
@@ -20,6 +23,14 @@ namespace ITMJogo
                 case Item.Oleo: return "ÓLEO";
                 case Item.Nata: return "PASTEL DE NATA";
                 case Item.Moedas: return "MOEDAS";
+                case Item.TriploTurbo: return "TRIPLO TURBO";
+                case Item.Bola: return "BOLA";
+                case Item.Muro: return "MURO";
+                case Item.Lenda: return "MODO LENDA";
+                case Item.Trovoada: return "TROVOADA";
+                case Item.Fumo: return "FUMO";
+                case Item.Picos: return "BOLA DE PICOS";
+                case Item.SuperSaco: return "SUPER SACO";
             }
             return "";
         }
@@ -33,6 +44,14 @@ namespace ITMJogo
                 case Item.Oleo: return "Itens/oleo";
                 case Item.Nata: return "Itens/nata";
                 case Item.Moedas: return "Itens/moedas";
+                case Item.TriploTurbo: return "Itens/triplo";
+                case Item.Bola: return "Itens/bola";
+                case Item.Muro: return "Itens/muro";
+                case Item.Lenda: return "Itens/lenda";
+                case Item.Trovoada: return "Itens/trovoada";
+                case Item.Fumo: return "Itens/fumo";
+                case Item.Picos: return "Itens/picos";
+                case Item.SuperSaco: return "Itens/supersaco";
             }
             return null;
         }
@@ -40,7 +59,8 @@ namespace ITMJogo
         public ArcadeKart kart;
         public bool bot;
         public Item item;
-        public float escudoT, giroT;
+        public float escudoT, giroT, lendaT;
+        public int cargas;
         float usarEm;
         GameObject bolha;
 
@@ -48,21 +68,37 @@ namespace ITMJogo
 
         void Awake() { if (kart == null) kart = GetComponent<ArcadeKart>(); }
 
-        // Item ao calhas, melhor para quem vai atrás.
+        // Item ao calhas, melhor para quem vai atrás (como no Mario Kart).
+        static readonly Item[] Frente = { Item.Oleo, Item.Bola, Item.Muro, Item.Escudo, Item.Fumo, Item.SuperSaco, Item.Turbo };
+        static readonly float[] PFrente = { 20, 20, 15, 15, 15, 10, 5 };
+        static readonly Item[] Meio = { Item.Bola, Item.Nata, Item.Turbo, Item.TriploTurbo, Item.Oleo, Item.Fumo, Item.Muro, Item.Escudo, Item.Picos, Item.SuperSaco };
+        static readonly float[] PMeio = { 18, 15, 12, 10, 10, 10, 8, 7, 5, 5 };
+        static readonly Item[] Tras = { Item.TriploTurbo, Item.Lenda, Item.Picos, Item.Nata, Item.Turbo, Item.Bola, Item.Trovoada, Item.Escudo, Item.SuperSaco };
+        static readonly float[] PTras = { 20, 14, 12, 14, 12, 10, 8, 5, 5 };
+
+        static Item Pesar(Item[] itens, float[] pesos)
+        {
+            float soma = 0f; foreach (var p in pesos) soma += p;
+            float r = Random.value * soma;
+            for (int i = 0; i < itens.Length; i++) { r -= pesos[i]; if (r <= 0f) return itens[i]; }
+            return itens[itens.Length - 1];
+        }
+
         public static Item Sortear(int posicao, int total)
         {
             float atras = total > 1 ? (posicao - 1f) / (total - 1f) : 0f; // 0 = 1.º, 1 = último
-            float r = Random.value;
-            if (atras > 0.6f)
-                return r < 0.4f ? Item.Nata : r < 0.75f ? Item.Turbo : r < 0.9f ? Item.Escudo : Item.Moedas;
-            if (atras > 0.25f)
-                return r < 0.3f ? Item.Turbo : r < 0.55f ? Item.Nata : r < 0.75f ? Item.Oleo : r < 0.9f ? Item.Escudo : Item.Moedas;
-            return r < 0.35f ? Item.Oleo : r < 0.6f ? Item.Escudo : r < 0.8f ? Item.Moedas : Item.Turbo;
+            if (atras > 0.6f) return Pesar(Tras, PTras);
+            if (atras > 0.25f) return Pesar(Meio, PMeio);
+            return Pesar(Frente, PFrente);
         }
+
+        // Protegido de ataques (escudo ou modo lenda)?
+        public bool Protegido { get { return escudoT > 0f || lendaT > 0f; } }
 
         public void Receber(Item i)
         {
             item = i;
+            cargas = i == Item.TriploTurbo ? 3 : 1;
             usarEm = Time.time + Random.Range(1.2f, 4f);
             if (!bot) ITMSons.Caixa();
         }
@@ -74,6 +110,12 @@ namespace ITMJogo
                 escudoT -= Time.deltaTime;
                 if (bolha != null) bolha.transform.Rotate(0, 90 * Time.deltaTime, 0);
                 if (escudoT <= 0f && bolha != null) Destroy(bolha);
+            }
+            if (lendaT > 0f)
+            {
+                lendaT -= Time.deltaTime;
+                ITMPowerups.AtualizarLenda(this);
+                if (lendaT <= 0f) ITMPowerups.FimLenda(this);
             }
             if (giroT > 0f)
             {
@@ -97,7 +139,9 @@ namespace ITMJogo
         public void Usar()
         {
             var i = item;
-            item = Item.Nada;
+            cargas--;
+            if (cargas <= 0) item = Item.Nada;
+            else usarEm = Time.time + Random.Range(0.6f, 1.5f);
             switch (i)
             {
                 case Item.Turbo:
@@ -118,8 +162,39 @@ namespace ITMJogo
                     break;
                 case Item.Moedas:
                     ITMPista.ApanhouMoeda(kart, 3);
-                    ITMMoeda.Turbo(kart, 4f, 1f, "item");
                     if (!bot) ITMPista.Mensagem("+3 MOEDAS!");
+                    break;
+                case Item.SuperSaco:
+                    ITMPista.ApanhouMoeda(kart, 5);
+                    if (!bot) ITMPista.Mensagem("SUPER SACO! +5 MOEDAS");
+                    break;
+                case Item.TriploTurbo:
+                    ITMMoeda.Turbo(kart, 10f, 1.6f, "item");
+                    if (!bot) ITMPista.Mensagem(cargas > 0 ? "TURBO! (" + cargas + ")" : "TURBO!");
+                    break;
+                case Item.Bola:
+                    ITMPowerups.Bola(kart);
+                    if (!bot) ITMPista.Mensagem("REMATE!");
+                    break;
+                case Item.Muro:
+                    ITMPowerups.Muro(kart);
+                    if (!bot) ITMPista.Mensagem("MURO!");
+                    break;
+                case Item.Fumo:
+                    ITMPowerups.Fumo(kart);
+                    if (!bot) ITMPista.Mensagem("FUMO!");
+                    break;
+                case Item.Picos:
+                    ITMPowerups.Picos(kart);
+                    if (!bot) ITMPista.Mensagem("BOLA DE PICOS LANÇADA!");
+                    break;
+                case Item.Trovoada:
+                    ITMPowerups.Trovoada(kart);
+                    break;
+                case Item.Lenda:
+                    lendaT = 7f;
+                    ITMPowerups.InicioLenda(this);
+                    if (!bot) ITMPista.Mensagem("MODO LENDA!");
                     break;
             }
         }
@@ -127,6 +202,7 @@ namespace ITMJogo
         // Foi atingido (nata ou óleo): o escudo protege, senão faz um pião.
         public void Atingido()
         {
+            if (lendaT > 0f) return;
             if (escudoT > 0f)
             {
                 escudoT = 0f;

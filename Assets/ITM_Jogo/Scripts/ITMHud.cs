@@ -31,6 +31,7 @@ namespace ITMJogo
         // item
         Image icoItem, caixaItem; Text tItem;
         ITMItens.Item itemMostrado = (ITMItens.Item)(-1);
+        int cargasMostradas = -1;
         // música
         RectTransform toast; float toastT;
 
@@ -222,13 +223,15 @@ namespace ITMJogo
             var k = pista.KartJogador;
             var it = k != null ? k.GetComponent<ITMItens>() : null;
             var atual = it != null ? it.item : ITMItens.Item.Nada;
-            if (atual != itemMostrado)
+            int cargas = it != null ? it.cargas : 0;
+            if (atual != itemMostrado || cargas != cargasMostradas)
             {
                 itemMostrado = atual;
+                cargasMostradas = cargas;
                 string ic = ITMItens.Icone(atual);
                 icoItem.sprite = ic != null ? ITMUI.Spr(ic) : null;
                 icoItem.enabled = ic != null;
-                tItem.text = ic != null ? ITMItens.Nome(atual) + "  ·  ESPAÇO" : "";
+                tItem.text = ic != null ? ITMItens.Nome(atual) + (cargas > 1 ? " x" + cargas : "") + "  ·  ESPAÇO" : "";
                 caixaItem.rectTransform.localScale = Vector3.one * 1.25f;
             }
             caixaItem.rectTransform.localScale = Vector3.Lerp(caixaItem.rectTransform.localScale, Vector3.one, Time.deltaTime * 8f);

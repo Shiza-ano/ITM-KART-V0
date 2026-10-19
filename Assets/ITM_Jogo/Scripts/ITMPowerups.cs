@@ -1,0 +1,479 @@
+using System.Collections.Generic;
+using KartGame.KartSystems;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ITMJogo
+{
+    // Power-ups novos (feitos com peças simples, sem modelos):
+    //  BOLA · MURO · FUMO · BOLA DE PICOS · TROVOADA · MODO LENDA
+    // O TRIPLO TURBO e o SUPER SACO estão no ITMItens.
+    public static class ITMPowerups
+    {
+        static Material matTransp;
+
+        public static Material Transp()
+        {
+            if (matTransp != null) return matTransp;
+            var sh = Shader.Find("Sprites/Default");
+            matTransp = new Material(sh) { name = "ITM_Transparente", renderQueue = 3100 };
+            return matTransp;
+        }
+
+        public static GameObject Peca(PrimitiveType t, Transform pai, Vector3 pos, Vector3 esc, Color cor, bool transp = false)
+        {
+            var g = GameObject.CreatePrimitive(t);
+            Object.Destroy(g.GetComponent<Collider>());
+            g.layer = 2;
+            if (pai != null) g.transform.SetParent(pai, false);
+            g.transform.localPosition = pos;
+            g.transform.localScale = esc;
+            var r = g.GetComponent<Renderer>();
+            if (transp)
+            {
+                r.sharedMaterial = Transp();
+                var mpb = new MaterialPropertyBlock();
+                mpb.SetColor("_Color", cor);
+                r.SetPropertyBlock(mpb);
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            else r.sharedMaterial = ITMKarts.Mat(cor, 0.5f);
+            return g;
+        }
+
+        public static void CorTransp(Renderer r, Color c)
+        {
+            var mpb = new MaterialPropertyBlock();
+            mpb.SetColor("_Color", c);
+            r.SetPropertyBlock(mpb);
+        }
+
+        public static List<ArcadeKart> Karts()
+        {
+            if (ITMPista.Atual != null) return ITMPista.Atual.Classificacao();
+            return new List<ArcadeKart>(Object.FindObjectsOfType<ArcadeKart>());
+        }
+
+        public static void Atingir(ArcadeKart k)
+        {
+            if (k == null) return;
+            var it = k.GetComponent<ITMItens>();
+            if (it != null) it.Atingido();
+        }
+
+        public static bool NoChao(Vector3 p, out Vector3 chao)
+        {
+            RaycastHit hit;
+            if (Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 12f, ~(1 << 2), QueryTriggerInteraction.Ignore)
+                && hit.collider.GetComponentInParent<ArcadeKart>() == null)
+            { chao = hit.point; return true; }
+            chao = p; return false;
+        }
+
+        // Ecrã do jogador: um flash branco (trovoada) ou fumo cinzento que desaparece.
+        public static void Ecra(Color cor, float dur)
+        {
+            if (ITMPista.Atual == null || ITMPista.Atual.Hud == null) return;
+            var img = ITMUI.Img((RectTransform)ITMPista.Atual.Hud.transform, "Ecra", null, cor);
+            var rt = img.rectTransform;
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            img.raycastTarget = false;
+            img.transform.SetAsFirstSibling();
+            var e = img.gameObject.AddComponent<ITMEcra>();
+            e.cor = cor; e.dur = dur;
+        }
+
+        // ------------------------------------------------------------ BOLA
+        public static void Bola(ArcadeKart k)
+        {
+            var go = new GameObject("Bola");
+            go.layer = 2;
+            go.transform.position = k.transform.position + k.transform.forward * 2.6f + Vector3.up * 0.6f;
+            Peca(PrimitiveType.Sphere, go.transform, Vector3.zero, Vector3.one * 1.0f, Color.white);
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 d = Random.onUnitSphere * 0.47f;
+                var m = Peca(PrimitiveType.Sphere, go.transform, d, new Vector3(0.28f, 0.28f, 0.28f), new Color(0.07f, 0.09f, 0.29f));
+                m.transform.localRotation = Quaternion.LookRotation(d);
+                m.transform.localScale = new Vector3(0.3f, 0.3f, 0.1f);
+            }
+            var b = go.AddComponent<ITMBola>();
+            b.dono = k;
+            var f = k.transform.forward; f.y = 0f;
+            b.dir = f.normalized;
+        }
+
+        // ------------------------------------------------------------ MURO
+        public static void Muro(ArcadeKart k)
+        {
+            Vector3 f = k.transform.forward; f.y = 0f; f.Normalize();
+            Vector3 p = k.transform.position - f * 4f;
+            Vector3 chao;
+            NoChao(p, out chao);
+            var go = new GameObject("Muro");
+            go.layer = 2;
+            go.transform.position = chao;
+            go.transform.rotation = Quaternion.LookRotation(f, Vector3.up);
+            var tijolos = new List<Transform>();
+            for (int linha = 0; linha < 3; linha++)
+                for (int i = 0; i < 5; i++)
+                {
+                    float x = -2f + i * 1.0f + (linha % 2 == 1 ? 0.5f : 0f);
+                    if (linha % 2 == 1 && i == 4) continue;
+                    var t = Peca(PrimitiveType.Cube, go.transform, new Vector3(x, 0.25f + linha * 0.48f, 0f), new Vector3(0.95f, 0.44f, 0.55f),
+                        Color.Lerp(new Color(0.83f, 0.38f, 0.06f), new Color(0.7f, 0.25f, 0.05f), Random.value));
+                    tijolos.Add(t.transform);
+                }
+            var col = go.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            col.center = new Vector3(0f, 0.75f, 0f);
+            col.size = new Vector3(5.2f, 1.6f, 1f);
+            var m = go.AddComponent<ITMMuro>();
+            m.dono = k; m.tijolos = tijolos;
+        }
+
+        // ------------------------------------------------------------ FUMO
+        public static void Fumo(ArcadeKart k)
+        {
+            Vector3 f = k.transform.forward; f.y = 0f; f.Normalize();
+            Vector3 chao;
+            NoChao(k.transform.position - f * 5f, out chao);
+            var go = new GameObject("Fumo");
+            go.layer = 2;
+            go.transform.position = chao + Vector3.up * 1.0f;
+            var bolas = new List<Renderer>();
+            for (int i = 0; i < 10; i++)
+            {
+                Vector3 d = new Vector3(Random.Range(-2.4f, 2.4f), Random.Range(-0.6f, 1.2f), Random.Range(-1.8f, 1.8f));
+                var s = Peca(PrimitiveType.Sphere, go.transform, d, Vector3.one * Random.Range(1.8f, 3f), new Color(0.55f, 0.57f, 0.62f, 0.55f), true);
+                bolas.Add(s.GetComponent<Renderer>());
+            }
+            var col = go.AddComponent<SphereCollider>();
+            col.isTrigger = true;
+            col.radius = 3f;
+            var fu = go.AddComponent<ITMFumo>();
+            fu.dono = k; fu.bolas = bolas;
+        }
+
+        // ------------------------------------------------------------ BOLA DE PICOS
+        public static void Picos(ArcadeKart k)
+        {
+            var cl = Karts();
+            ArcadeKart alvo = null;
+            if (cl.Count > 0) alvo = cl[0] != k ? cl[0] : (cl.Count > 1 ? cl[1] : null);
+            var go = new GameObject("Picos");
+            go.layer = 2;
+            go.transform.position = k.transform.position + Vector3.up * 3f;
+            Peca(PrimitiveType.Sphere, go.transform, Vector3.zero, Vector3.one * 1.1f, new Color(0.48f, 0.12f, 0.82f));
+            for (int i = 0; i < 14; i++)
+            {
+                Vector3 d = Random.onUnitSphere;
+                var c = Peca(PrimitiveType.Capsule, go.transform, d * 0.6f, new Vector3(0.14f, 0.32f, 0.14f), new Color(0.65f, 0.3f, 1f));
+                c.transform.localRotation = Quaternion.FromToRotation(Vector3.up, d);
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var asa = Peca(PrimitiveType.Sphere, go.transform, new Vector3(s * 0.9f, 0.2f, 0f), new Vector3(1.1f, 0.12f, 0.5f), Color.white);
+                asa.name = s < 0 ? "AsaE" : "AsaD";
+            }
+            var p = go.AddComponent<ITMPicos>();
+            p.dono = k; p.alvo = alvo;
+        }
+
+        public static void Explosao(Vector3 p, float raio, ArcadeKart poupar)
+        {
+            var go = Peca(PrimitiveType.Sphere, null, p, Vector3.one, new Color(1f, 0.6f, 0.1f, 0.8f), true);
+            go.name = "Explosao";
+            go.AddComponent<ITMExplosao>().raio = raio;
+            foreach (var k in Karts())
+                if (k != null && k != poupar && (k.transform.position - p).sqrMagnitude < raio * raio) Atingir(k);
+            if (ITMPista.Atual != null && ITMPista.Atual.KartJogador != null &&
+                (ITMPista.Atual.KartJogador.transform.position - p).sqrMagnitude < 900f) ITMSons.Erro();
+        }
+
+        // ------------------------------------------------------------ TROVOADA
+        public static void Trovoada(ArcadeKart k)
+        {
+            bool jogador = ITMPista.EJogador(k);
+            foreach (var o in Karts())
+            {
+                if (o == null || o == k) continue;
+                Raio(o.transform.position);
+                Atingir(o);
+            }
+            if (jogador) ITMPista.Mensagem("TROVOADA!");
+            else if (ITMPista.Atual != null && ITMPista.Atual.KartJogador != null) ITMPista.Mensagem("TROVOADA! (de outro kart)");
+            Ecra(new Color(1f, 1f, 0.85f, 0.75f), 0.45f);
+        }
+
+        static void Raio(Vector3 alvo)
+        {
+            var go = new GameObject("Raio");
+            go.layer = 2;
+            Vector3 a = alvo + Vector3.up * 14f;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 b = Vector3.Lerp(alvo + Vector3.up * 14f, alvo + Vector3.up * 0.5f, (i + 1) / 4f)
+                            + (i < 3 ? new Vector3(Random.Range(-1.2f, 1.2f), 0f, Random.Range(-1.2f, 1.2f)) : Vector3.zero);
+                var seg = Peca(PrimitiveType.Cube, go.transform, (a + b) * 0.5f, new Vector3(0.22f, (b - a).magnitude, 0.22f), new Color(1f, 0.93f, 0.4f, 1f), true);
+                seg.transform.rotation = Quaternion.FromToRotation(Vector3.up, b - a);
+                var halo = Peca(PrimitiveType.Cube, go.transform, (a + b) * 0.5f, new Vector3(0.7f, (b - a).magnitude, 0.7f), new Color(1f, 0.85f, 0.3f, 0.3f), true);
+                halo.transform.rotation = seg.transform.rotation;
+                a = b;
+            }
+            Object.Destroy(go, 0.35f);
+        }
+
+        // ------------------------------------------------------------ MODO LENDA
+        public static void InicioLenda(ITMItens it)
+        {
+            ITMMoeda.Turbo(it.kart, 9f, 7f, "lenda");
+            FimLenda(it);
+            var go = new GameObject("Lenda");
+            go.layer = 2;
+            go.transform.SetParent(it.transform, false);
+            go.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            Peca(PrimitiveType.Sphere, go.transform, Vector3.zero, new Vector3(3.0f, 2.4f, 3.6f), new Color(1f, 0.85f, 0.2f, 0.25f), true).name = "Brilho";
+            for (int i = 0; i < 6; i++)
+                Peca(PrimitiveType.Sphere, go.transform, Vector3.zero, Vector3.one * 0.3f, new Color(1f, 1f, 0.8f, 0.95f), true).name = "Estrela";
+        }
+
+        public static void AtualizarLenda(ITMItens it)
+        {
+            var g = it.transform.Find("Lenda");
+            if (g == null) return;
+            float t = Time.time;
+            int n = 0;
+            foreach (Transform c in g)
+            {
+                var r = c.GetComponent<Renderer>();
+                if (c.name == "Brilho")
+                {
+                    var cor = Color.HSVToRGB(Mathf.Repeat(t * 0.6f, 1f), 0.6f, 1f); cor.a = 0.22f + 0.08f * Mathf.Sin(t * 12f);
+                    CorTransp(r, cor);
+                }
+                else
+                {
+                    float a = t * 5f + n * Mathf.PI / 3f;
+                    c.localPosition = new Vector3(Mathf.Cos(a) * 1.7f, 0.4f + Mathf.Sin(t * 4f + n) * 0.4f, Mathf.Sin(a) * 2.0f);
+                    n++;
+                }
+            }
+            // quem toca num kart em modo lenda faz pião
+            foreach (var o in Karts())
+                if (o != null && o != it.kart && (o.transform.position - it.transform.position).sqrMagnitude < 2.6f * 2.6f) Atingir(o);
+        }
+
+        public static void FimLenda(ITMItens it)
+        {
+            var g = it.transform.Find("Lenda");
+            if (g != null) Object.Destroy(g.gameObject);
+        }
+    }
+
+    // Bola de futebol: vai a direito, ressalta nas paredes (até 6 vezes) e faz pião a quem atingir.
+    public class ITMBola : MonoBehaviour
+    {
+        public ArcadeKart dono;
+        public Vector3 dir;
+        float vida = 9f, criada;
+        int ressaltos;
+
+        void Start() { criada = Time.time; }
+
+        void Update()
+        {
+            vida -= Time.deltaTime;
+            if (vida <= 0f || ressaltos > 6) { Destroy(gameObject); return; }
+            float passo = 38f * Time.deltaTime;
+            Vector3 p = transform.position;
+            RaycastHit hit;
+            if (Physics.SphereCast(p, 0.45f, dir, out hit, passo + 0.2f, ~(1 << 2), QueryTriggerInteraction.Ignore)
+                && hit.collider.GetComponentInParent<ArcadeKart>() == null && Mathf.Abs(hit.normal.y) < 0.6f)
+            {
+                var n = hit.normal; n.y = 0f; n.Normalize();
+                dir = Vector3.Reflect(dir, n); dir.y = 0f; dir.Normalize();
+                ressaltos++;
+            }
+            p += dir * passo;
+            Vector3 chao;
+            if (ITMPowerups.NoChao(p, out chao)) p.y = Mathf.Lerp(p.y, chao.y + 0.55f, Time.deltaTime * 12f);
+            transform.position = p;
+            transform.Rotate(Vector3.Cross(Vector3.up, dir), 720f * Time.deltaTime, Space.World);
+            foreach (var k in ITMPowerups.Karts())
+            {
+                if (k == null || (k == dono && Time.time - criada < 0.8f)) continue;
+                if ((k.transform.position + Vector3.up * 0.5f - p).sqrMagnitude < 1.8f * 1.8f)
+                {
+                    ITMPowerups.Atingir(k);
+                    Destroy(gameObject);
+                    return;
+                }
+            }
+        }
+    }
+
+    // Muro de tijolos largado atrás do kart. Quem bater faz pião e os tijolos voam.
+    public class ITMMuro : MonoBehaviour
+    {
+        public ArcadeKart dono;
+        public List<Transform> tijolos;
+        float vida = 25f, criado, partido = -1f;
+        readonly List<Vector3> vel = new List<Vector3>();
+
+        void Start() { criado = Time.time; }
+
+        void Update()
+        {
+            if (partido >= 0f)
+            {
+                partido += Time.deltaTime;
+                for (int i = 0; i < tijolos.Count; i++)
+                {
+                    vel[i] += Vector3.down * 18f * Time.deltaTime;
+                    tijolos[i].position += vel[i] * Time.deltaTime;
+                    tijolos[i].Rotate(vel[i].z * 4f, 300f * Time.deltaTime, vel[i].x * 4f);
+                }
+                if (partido > 1.2f) Destroy(gameObject);
+                return;
+            }
+            vida -= Time.deltaTime;
+            if (vida <= 0f) Destroy(gameObject);
+        }
+
+        void OnTriggerEnter(Collider c)
+        {
+            if (partido >= 0f) return;
+            var k = c.GetComponentInParent<ArcadeKart>();
+            if (k == null || (k == dono && Time.time - criado < 1.5f)) return;
+            ITMPowerups.Atingir(k);
+            partido = 0f;
+            GetComponent<Collider>().enabled = false;
+            foreach (var t in tijolos)
+                vel.Add(new Vector3(Random.Range(-4f, 4f), Random.Range(4f, 8f), Random.Range(-4f, 4f)) + k.transform.forward * 6f);
+        }
+    }
+
+    // Nuvem de fumo: quem passa abranda; o jogador fica com o ecrã cinzento.
+    public class ITMFumo : MonoBehaviour
+    {
+        public ArcadeKart dono;
+        public List<Renderer> bolas;
+        float vida = 12f, criado;
+        readonly HashSet<ArcadeKart> apanhados = new HashSet<ArcadeKart>();
+
+        void Start() { criado = Time.time; }
+
+        void Update()
+        {
+            vida -= Time.deltaTime;
+            if (vida <= 0f) { Destroy(gameObject); return; }
+            float a = Mathf.Clamp01(vida / 2f) * 0.55f;
+            for (int i = 0; i < bolas.Count; i++)
+            {
+                var t = bolas[i].transform;
+                t.localPosition += new Vector3(Mathf.Sin(Time.time + i), 0.2f, Mathf.Cos(Time.time * 0.7f + i)) * 0.15f * Time.deltaTime;
+                ITMPowerups.CorTransp(bolas[i], new Color(0.55f, 0.57f, 0.62f, a));
+            }
+        }
+
+        void OnTriggerEnter(Collider c)
+        {
+            var k = c.GetComponentInParent<ArcadeKart>();
+            if (k == null || (k == dono && Time.time - criado < 1.5f) || apanhados.Contains(k)) return;
+            var it = k.GetComponent<ITMItens>();
+            if (it != null && it.Protegido) return;
+            apanhados.Add(k);
+            if (k.Rigidbody != null) k.Rigidbody.velocity *= 0.55f;
+            k.AddPowerup(new ArcadeKart.StatPowerup
+            {
+                PowerUpID = "fumo", MaxTime = 2f,
+                modifiers = new ArcadeKart.Stats { TopSpeed = -6f, Acceleration = -4f }
+            });
+            if (ITMPista.EJogador(k))
+            {
+                ITMPowerups.Ecra(new Color(0.45f, 0.47f, 0.52f, 0.85f), 2.5f);
+                ITMPista.Mensagem("NÃO SE VÊ NADA!");
+            }
+        }
+    }
+
+    // Bola de picos com asas: voa por cima da pista até ao 1.º lugar e rebenta.
+    public class ITMPicos : MonoBehaviour
+    {
+        public ArcadeKart dono, alvo;
+        float vida = 16f;
+        bool aDescer;
+
+        void Update()
+        {
+            vida -= Time.deltaTime;
+            if (vida <= 0f) { ITMPowerups.Explosao(transform.position, 4f, dono); Destroy(gameObject); return; }
+            foreach (Transform c in transform)
+                if (c.name.StartsWith("Asa")) c.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 30f) * 30f * (c.name == "AsaE" ? 1f : -1f));
+            transform.Rotate(0f, 200f * Time.deltaTime, 0f, Space.Self);
+            if (alvo == null)
+            {
+                transform.position += (dono != null ? dono.transform.forward : Vector3.forward) * 40f * Time.deltaTime + Vector3.up * 2f * Time.deltaTime;
+                if (vida < 12f) Destroy(gameObject);
+                return;
+            }
+            Vector3 p = transform.position, a = alvo.transform.position + Vector3.up * 0.6f;
+            Vector3 plano = a - p; plano.y = 0f;
+            if (!aDescer)
+            {
+                Vector3 ir = new Vector3(a.x, a.y + 7f, a.z);
+                transform.position = Vector3.MoveTowards(p, ir, 48f * Time.deltaTime);
+                if (plano.magnitude < 3f) aDescer = true;
+            }
+            else
+            {
+                transform.position = Vector3.MoveTowards(p, a, 32f * Time.deltaTime);
+                if ((transform.position - a).magnitude < 1.2f)
+                {
+                    ITMPowerups.Explosao(a, 5f, dono);
+                    if (ITMPista.EJogador(alvo)) ITMPista.Mensagem("BOLA DE PICOS!");
+                    Destroy(gameObject);
+                }
+            }
+        }
+    }
+
+    public class ITMExplosao : MonoBehaviour
+    {
+        public float raio = 4f;
+        float t;
+        Renderer r;
+
+        void Start() { r = GetComponent<Renderer>(); }
+
+        void Update()
+        {
+            t += Time.deltaTime;
+            float k = t / 0.5f;
+            if (k >= 1f) { Destroy(gameObject); return; }
+            transform.localScale = Vector3.one * raio * 2f * Mathf.Sqrt(k);
+            ITMPowerups.CorTransp(r, Color.Lerp(new Color(1f, 0.9f, 0.4f, 0.9f), new Color(0.9f, 0.3f, 0.05f, 0f), k));
+        }
+    }
+
+    // Camada de cor por cima do ecrã que desaparece (flash da trovoada, fumo).
+    public class ITMEcra : MonoBehaviour
+    {
+        public Color cor;
+        public float dur = 1f;
+        float t;
+        Image img;
+
+        void Start() { img = GetComponent<Image>(); }
+
+        void Update()
+        {
+            t += Time.unscaledDeltaTime;
+            float k = t / dur;
+            if (k >= 1f) { Destroy(gameObject); return; }
+            var c = cor; c.a = cor.a * (1f - k * k);
+            img.color = c;
+        }
+    }
+}

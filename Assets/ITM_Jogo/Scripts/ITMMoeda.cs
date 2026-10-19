@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ITMJogo
 {
-    // Moeda dourada a rodar. Quem lhe toca ganha um pequeno turbo; o jogador soma-a ao contador.
+    // Moeda dourada a rodar. O jogador soma-a ao contador (já não dá turbo).
     // Volta a aparecer passados alguns segundos.
     public class ITMMoeda : MonoBehaviour
     {
@@ -48,7 +48,6 @@ namespace ITMJogo
             if (escondidaT > 0f) return;
             var k = other.GetComponentInParent<ArcadeKart>();
             if (k == null) return;
-            Turbo(k, turboVelocidade, turboTempo, "moeda");
             ITMPista.ApanhouMoeda(k, 1);
             Mostrar(false);
             escondidaT = reaparecer;
