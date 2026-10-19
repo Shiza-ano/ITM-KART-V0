@@ -31,6 +31,10 @@ namespace ITMPersonagens
         MaterialPropertyBlock mpb;
         Transform raiz;
         Light luz;
+        Transform circulo;
+        readonly List<Peca> runas = new List<Peca>();
+        readonly List<Transform> pontasChifre = new List<Transform>();
+        float proxPonta;
         float proxFumo, proxChama, proxSombra, proxFaisca;
         int camada = -1;
 
@@ -194,7 +198,7 @@ namespace ITMPersonagens
                 cb.t.localPosition = new Vector3(0f, 0.38f, 0f); cb.t.localScale = new Vector3(1.0f, 1.05f, 1.0f);
                 cascas.Add(cb);
             }
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < 44; i++)
             {
                 var c = Nova(PrimitiveType.Sphere, Color.clear);
                 c.t.gameObject.SetActive(false);
@@ -223,6 +227,35 @@ namespace ITMPersonagens
                 f.t.gameObject.SetActive(false);
                 faiscas.Add(f);
             }
+            // círculo de runas no chão, a rodar
+            circulo = new GameObject("CirculoRunas").transform;
+            circulo.SetParent(raiz, false);
+            circulo.localPosition = new Vector3(0f, 0.025f, 0f);
+            for (int i = 0; i < 2; i++)
+            {
+                var anel = Nova(PrimitiveType.Cylinder, new Color(0.7f, 0.3f, 1f, 0.5f), true, circulo);
+                float d = i == 0 ? 1.25f : 0.95f;
+                anel.t.localScale = new Vector3(d, 0.004f, d);
+                anel.t.localPosition = new Vector3(0f, i * 0.003f, 0f);
+                var furo = Nova(PrimitiveType.Cylinder, new Color(0.08f, 0.0f, 0.15f, 0.55f), true, circulo);
+                furo.t.localScale = new Vector3(d - 0.06f, 0.005f, d - 0.06f);
+                furo.t.localPosition = new Vector3(0f, i * 0.003f + 0.001f, 0f);
+                runas.Add(anel); runas.Add(furo);
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI / 4f;
+                var rn = Nova(PrimitiveType.Cube, new Color(0.9f, 0.6f, 1f, 0.8f), true, circulo);
+                rn.t.localPosition = new Vector3(Mathf.Cos(a) * 0.55f, 0.01f, Mathf.Sin(a) * 0.55f);
+                rn.t.localRotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg + (i % 2) * 45f, 0f);
+                rn.t.localScale = new Vector3(0.09f, 0.006f, i % 2 == 0 ? 0.03f : 0.09f);
+                rn.fase = i;
+                runas.Add(rn);
+            }
+            // pontas dos chifres (deitam chamas)
+            foreach (var tr in GetComponentsInChildren<Transform>(true))
+                if (tr.name.StartsWith("ChifrePonta")) pontasChifre.Add(tr);
+
             var lg = new GameObject("LuzAura");
             lg.transform.SetParent(raiz, false);
             lg.transform.localPosition = new Vector3(0f, 1.0f, 0.3f);
@@ -282,6 +315,37 @@ namespace ITMPersonagens
                 c.t.localScale = new Vector3(w, c.tam0 * (1.6f + k * 1.8f), w);
                 var cor = c.cor; cor.a = 0.55f * (1f - k) * Mathf.Clamp01(k * 8f);
                 Cor(c, cor);
+            }
+
+            // círculo de runas: roda devagar e pulsa
+            if (circulo != null)
+            {
+                circulo.localRotation = Quaternion.Euler(0f, t * 25f, 0f);
+                foreach (var rn in runas)
+                {
+                    var k = rn.cor; k.a = rn.cor.a * (0.55f + 0.45f * Mathf.Sin(t * 4f + rn.fase));
+                    Cor(rn, k);
+                }
+            }
+
+            // chamas pequenas nas pontas dos chifres
+            if (pontasChifre.Count > 0 && t > proxPonta)
+            {
+                proxPonta = t + 0.07f;
+                var c = Livre(chamas);
+                if (c != null)
+                {
+                    var tip = pontasChifre[Random.Range(0, pontasChifre.Count)];
+                    if (tip != null)
+                    {
+                        c.pos = raiz.InverseTransformPoint(tip.position);
+                        c.vel = new Vector3(0f, Random.Range(0.5f, 0.8f), 0f);
+                        c.dur = Random.Range(0.4f, 0.7f); c.vida = 0f; c.fase = Random.value * 6f;
+                        c.tam0 = Random.Range(0.05f, 0.08f);
+                        c.cor = new Color(0.9f, 0.6f, 1f);
+                        c.t.gameObject.SetActive(true);
+                    }
+                }
             }
 
             // dois anéis de orbes em órbita

@@ -19,7 +19,7 @@ MATS.update({
     'he_calca': ('#2a2c33', 0.25, 0), 'he_emblema': ('#ffd23f', 0.6, 0.3),
     # Espectro
     'es_preto': ('#08060c', 0.7, 0.1), 'es_capa': ('#120a1c', 0.5, 0.1), 'es_olho': ('#d9a6ff', 0.9, 0, None, '#b14dff', 4.0),
-    'es_runa': ('#7b2cff', 0.9, 0, None, '#8a2be2', 2.5),
+    'es_runa': ('#9b4dff', 0.9, 0, None, '#9a3cff', 3.0), 'es_armadura': ('#1c1626', 0.85, 0.6),
     # Cria do Rio
     'cr_pele': ('#8a5534', 0.5, 0), 'cr_vermelho': ('#d7192a', 0.35, 0), 'cr_preto': ('#141416', 0.35, 0), 'cr_ouro': ('#f2c230', 0.85, 0.9),
     'cr_meia': ('#f4f4f2', 0.3, 0), 'cr_nevado': ('#f5ecd2', 0.3, 0),
@@ -170,32 +170,106 @@ def helder():
         c.p('cabeca', 'Caracol%d' % i, 'Esfera', (x, 0.6 - abs(x) * 0.25, 0.2 - abs(x) * 0.15), (0, 0, 0), (0.08, 0.06, 0.08), 'he_cabelo')
     return c
 
-# ------------------------------------------------------------------ 22. Espectro
+# ------------------------------------------------------------------ 22. Espectro (a personagem lendária)
 def espectro():
+    import math
     c = Ch(21, 'C21_Espectro', 'Espectro'); esqueleto(c)
-    B, K = 'es_preto', 'es_capa'
-    corpo_base(c, B, B, B, B, sola=K, manga_curta=False)
-    # capa rasgada à volta da anca e mangas largas
-    for i in range(8):
-        import math
-        a = i * 45
-        x, z = math.sin(math.radians(a)) * 0.22, math.cos(math.radians(a)) * 0.16
-        c.p('raiz', 'Farrapo%d' % i, 'Cone', (x, 0.5, z), (180, a, 0), (0.17, 0.26 + 0.06 * (i % 2), 0.1), K)
-    c.p('raiz', 'Capa', 'CaixaRedonda', (0, 0.58, 0), (0, 0, 0), (0.48, 0.2, 0.33), K, 0.5)
-    for lado in 'ED':
-        c.p('antebraco' + lado, 'MangaLarga' + lado, 'Cone', (0, -0.11, 0), (180, 0, 0), (0.22, 0.12, 0.22), K)
-        c.p('antebraco' + lado, 'Garra' + lado, 'Cone', (0, -0.21, 0.03), (180, 0, 0), (0.06, 0.09, 0.06), B)
-    c.p('tronco', 'Peito', 'CaixaRedonda', (0, 0.17, 0), (0, 0, 0), (0.5, 0.48, 0.32), K, 0.45)
-    c.p('tronco', 'Runa', 'CaixaRedonda', (0, 0.2, 0.16), (0, 0, 45), (0.08, 0.08, 0.02), 'es_runa', 0.4)
-    c.p('tronco', 'RunaAnel', 'Cilindro', (0, 0.2, 0.162), (90, 0, 0), (0.16, 0.004, 0.16), 'es_runa')
-    # cabeça escura com capuz pontiagudo e olhos roxos a brilhar
-    c.p('cabeca', 'Cabeca', 'Esfera', (0, 0.33, 0), (0, 0, 0), (0.72, 0.68, 0.66), B)
-    c.p('cabeca', 'Capuz', 'Esfera', (0, 0.36, -0.04), (0, 0, 0), (0.82, 0.76, 0.76), K)
-    c.p('cabeca', 'CapuzPonta', 'Cone', (0, 0.66, -0.12), (-30, 0, 0), (0.4, 0.42, 0.4), K)
-    c.p('cabeca', 'Rosto', 'Esfera', (0, 0.32, 0.12), (0, 0, 0), (0.6, 0.56, 0.5), B)
-    for s, lado in ((-1, 'E'), (1, 'D')):
-        c.p('cabeca', 'Olho' + lado, 'Esfera', (0.12 * s, 0.35, 0.36), (0, 0, -18 * s), (0.13, 0.06, 0.04), 'es_olho')
-    c.p('cabeca', 'Boca', 'MeioDisco', (0, 0.2, 0.355), (10, 0, 0), (0.18, 0.06, 0.03), 'es_olho')
+    B, K, A, R, O = 'es_preto', 'es_capa', 'es_armadura', 'es_runa', 'es_olho'
+    # pernas com grevas e botas de espigões
+    for lado, s_ in (('E', -1), ('D', 1)):
+        c.p('perna' + lado, 'Perna' + lado, 'Capsula', (0, -0.1269, 0), (0, 0, 0), (0.17, 0.1519, 0.17), B)
+        c.p('perna' + lado, 'Coxote' + lado, 'CaixaRedonda', (0, -0.08, 0.04), (8, 0, 0), (0.19, 0.2, 0.12), A, 0.45)
+        c.p('perna' + lado, 'VeiaCoxa' + lado, 'Capsula', (s_ * 0.07, -0.13, 0.05), (0, 0, s_ * 6), (0.012, 0.09, 0.012), R)
+        c.p('canela' + lado, 'Canela' + lado, 'Capsula', (0, -0.1081, 0), (0, 0, 0), (0.17, 0.1181, 0.17), B)
+        c.p('canela' + lado, 'Greva' + lado, 'CaixaRedonda', (0, -0.08, 0.055), (-6, 0, 0), (0.15, 0.2, 0.08), A, 0.4)
+        c.p('canela' + lado, 'Joelheira' + lado, 'Cone', (0, 0.0, 0.08), (70, 0, 0), (0.08, 0.12, 0.08), A)
+        c.p('canela' + lado, 'Bota' + lado, 'CaixaRedonda', (0, -0.21, 0.05), (0, 0, 0), (0.21, 0.13, 0.33), A, 0.35)
+        c.p('canela' + lado, 'Sola' + lado, 'CaixaRedonda', (0, -0.255, 0.05), (0, 0, 0), (0.215, 0.04, 0.335), R, 0.3)
+        c.p('canela' + lado, 'Espigao' + lado, 'Cone', (s_ * 0.1, -0.17, -0.06), (0, 0, -s_ * 80), (0.05, 0.1, 0.05), A)
+    c.p('raiz', 'Anca', 'CaixaRedonda', (0, 0.56, 0), (0, 0, 0), (0.44, 0.22, 0.3), B, 0.4)
+    c.p('raiz', 'Cinto', 'CaixaRedonda', (0, 0.62, 0), (0, 0, 0), (0.46, 0.06, 0.32), A, 0.4)
+    c.p('raiz', 'Fivela', 'Esfera', (0, 0.62, 0.16), (0, 0, 0), (0.09, 0.09, 0.04), R)
+    # saiote de farrapos à volta da anca
+    for k in range(10):
+        a = k * 36
+        x, z = math.sin(math.radians(a)) * 0.21, math.cos(math.radians(a)) * 0.15
+        c.p('raiz', 'Farrapo%d' % k, 'Cone', (x, 0.56, z), (180, a, 0), (0.15, 0.24 + 0.08 * (k % 3 == 0), 0.07), K)
+    # tronco com peitoral de armadura e runas a brilhar
+    c.p('tronco', 'Peito', 'CaixaRedonda', (0, 0.17, 0), (0, 0, 0), (0.5, 0.48, 0.32), B, 0.45)
+    c.p('tronco', 'Peitoral', 'CaixaRedonda', (0, 0.22, 0.05), (0, 0, 0), (0.44, 0.32, 0.26), A, 0.4)
+    c.p('tronco', 'Abdomen', 'CaixaRedonda', (0, 0.0, 0.07), (0, 0, 0), (0.3, 0.14, 0.2), A, 0.4)
+    c.p('tronco', 'Runa', 'CaixaRedonda', (0, 0.23, 0.182), (0, 0, 45), (0.07, 0.07, 0.02), R, 0.4)
+    c.p('tronco', 'RunaAnel', 'Cilindro', (0, 0.23, 0.18), (90, 0, 0), (0.15, 0.004, 0.15), R)
+    for k in range(4):
+        a = math.radians(45 + k * 90)
+        c.p('tronco', 'RunaRaio%d' % k, 'CaixaRedonda', (math.cos(a) * 0.1, 0.23 + math.sin(a) * 0.1, 0.18), (0, 0, math.degrees(a)), (0.08, 0.012, 0.01), R, 0.5)
+    for lado, s_ in (('E', -1), ('D', 1)):
+        c.p('tronco', 'Veia' + lado, 'Capsula', (s_ * 0.13, 0.07, 0.16), (0, 0, s_ * 25), (0.012, 0.09, 0.012), R)
+        c.p('tronco', 'Costela' + lado, 'CaixaRedonda', (s_ * 0.12, 0.12, 0.165), (0, 0, s_ * 20), (0.1, 0.02, 0.02), A, 0.5)
+    # capa comprida e rasgada nas costas
+    c.p('tronco', 'Gola', 'CaixaRedonda', (0, 0.38, -0.08), (20, 0, 0), (0.5, 0.12, 0.2), K, 0.5)
+    c.p('tronco', 'Capa', 'CaixaRedonda', (0, 0.0, -0.2), (8, 0, 0), (0.56, 0.78, 0.05), K, 0.3)
+    c.p('tronco', 'CapaForro', 'CaixaRedonda', (0, 0.02, -0.18), (8, 0, 0), (0.5, 0.72, 0.02), R, 0.3)
+    c.p('tronco', 'SigiloCapa', 'Cilindro', (0, 0.08, -0.232), (90 + 8, 0, 0), (0.3, 0.005, 0.3), R)
+    c.p('tronco', 'SigiloCapaMeio', 'Cilindro', (0, 0.08, -0.237), (90 + 8, 0, 0), (0.26, 0.006, 0.26), K)
+    for k in range(3):
+        a = k * 120
+        c.p('tronco', 'SigiloTraco%d' % k, 'CaixaRedonda', (0, 0.08, -0.242), (8, 0, a), (0.24, 0.015, 0.01), R, 0.5)
+    c.p('tronco', 'SigiloOlho', 'Esfera', (0, 0.08, -0.246), (0, 0, 0), (0.07, 0.04, 0.02), O)
+    for k in range(5):
+        c.p('tronco', 'CapaPonta%d' % k, 'Cone', (-0.22 + k * 0.11, -0.4, -0.25), (180, 0, 0), (0.12, 0.16 + 0.06 * (k % 2), 0.04), K)
+    # braços com ombreiras de espigões, braceletes, veias e garras
+    for lado, s_ in (('E', -1), ('D', 1)):
+        c.p('braco' + lado, 'Braco' + lado, 'Capsula', (0, -0.1013, 0), (0, 0, 0), (0.15, 0.1313, 0.15), B)
+        c.p('braco' + lado, 'Ombreira' + lado, 'Esfera', (s_ * 0.02, 0.0, 0), (0, 0, 0), (0.26, 0.2, 0.26), A)
+        for k in range(3):
+            c.p('braco' + lado, 'OmbroEspigao%d' % k + lado, 'Cone', (s_ * 0.06, 0.06, -0.07 + k * 0.07), (0, 0, -s_ * (30 + k * 10)), (0.06, 0.17 - k * 0.03, 0.06), A)
+        c.p('braco' + lado, 'VeiaBraco' + lado, 'Capsula', (s_ * 0.05, -0.1, 0.05), (0, 0, 0), (0.012, 0.08, 0.012), R)
+        c.p('antebraco' + lado, 'Antebraco' + lado, 'Capsula', (0, -0.0587, 0), (0, 0, 0), (0.15, 0.0687, 0.15), B)
+        c.p('antebraco' + lado, 'Bracelete' + lado, 'Cilindro', (0, -0.06, 0), (0, 0, 0), (0.18, 0.05, 0.18), A)
+        c.p('antebraco' + lado, 'BraceleteRuna' + lado, 'Cilindro', (0, -0.06, 0), (0, 0, 0), (0.185, 0.01, 0.185), R)
+        c.p('antebraco' + lado, 'Mao' + lado, 'Esfera', (0, -0.1475, 0.01), (0, 0, 0), (0.14, 0.14, 0.14), B)
+        for k in range(3):
+            c.p('antebraco' + lado, 'Garra%d' % k + lado, 'Cone', ((k - 1) * 0.035, -0.2, 0.05), (180 - 20, 0, (k - 1) * 12), (0.03, 0.08, 0.03), R)
+    c.p('tronco', 'Pescoco', 'Cilindro', (0, 0.38, 0), (0, 0, 0), (0.13, 0.05, 0.13), B)
+    # cabeça: rosto de sombra, olhos e boca a brilhar, dois chifres curvos e uma coroa flutuante
+    K2 = 'cabeca'
+    c.p(K2, 'Cabeca', 'Esfera', (0, 0.33, 0), (0, 0, 0), (0.72, 0.68, 0.66), B)
+    c.p(K2, 'Elmo', 'Esfera', (0, 0.4, -0.03), (0, 0, 0), (0.76, 0.6, 0.7), A)
+    c.p(K2, 'ElmoCrista', 'CaixaRedonda', (0, 0.62, 0.02), (0, 0, 0), (0.06, 0.18, 0.5), A, 0.5)
+    c.p(K2, 'Maxilar', 'CaixaRedonda', (0, 0.16, 0.12), (0, 0, 0), (0.42, 0.14, 0.34), B, 0.5)
+    for lado, s_ in (('E', -1), ('D', 1)):
+        c.p(K2, 'Olho' + lado, 'Esfera', (s_ * 0.13, 0.36, 0.3), (0, s_ * 18, -s_ * 18), (0.15, 0.06, 0.05), O)
+        c.p(K2, 'OlhoCentro' + lado, 'Esfera', (s_ * 0.13, 0.36, 0.322), (0, 0, -s_ * 18), (0.06, 0.03, 0.02), 'brilho')
+        c.p(K2, 'Sobrolho' + lado, 'CaixaRedonda', (s_ * 0.13, 0.43, 0.31), (-10, s_ * 18, s_ * 25), (0.17, 0.035, 0.05), A, 0.5)
+        c.p(K2, 'Bochecha' + lado, 'Capsula', (s_ * 0.22, 0.26, 0.26), (0, 0, s_ * 30), (0.015, 0.06, 0.015), R)
+        # chifre: 20 segmentos sobrepostos a afinar; sai do elmo para o lado, sobe e curva para dentro na ponta
+        def ch(t):
+            return (s_ * (0.24 + 0.24 * math.sin(t * math.pi * 0.55) - 0.1 * t ** 3),
+                    0.5 + 0.62 * t ** 1.25, -0.04 - 0.14 * t)
+        N = 20
+        for k in range(N):
+            t = k / (N - 1.0)
+            x, y, z = ch(t)
+            r = 0.17 * (1 - t * 0.8)
+            c.p(K2, 'Chifre%d' % k + lado, 'Esfera', (x, y, z), (0, 0, 0), (r, r * 1.15, r), A)
+        x0, y0, z0 = ch(0.97); x1, y1, z1 = ch(1.0)
+        ang = math.degrees(math.atan2(x1 - x0, y1 - y0))
+        c.p(K2, 'ChifrePonta' + lado, 'Cone', (x1, y1 + 0.03, z1), (0, 0, -ang), (0.045, 0.13, 0.045), R)
+        for k, t in enumerate((0.3, 0.55, 0.78)):
+            x, y, z = ch(t); x2, y2, _ = ch(t + 0.03)
+            ang = math.degrees(math.atan2(x2 - x, y2 - y))
+            r = 0.17 * (1 - t * 0.8) * 1.04
+            c.p(K2, 'ChifreAnel%d' % k + lado, 'Cilindro', (x, y, z), (0, 0, -ang), (r, 0.008, r), R)
+    # boca de dentes a brilhar
+    for k in range(7):
+        x = -0.09 + k * 0.03
+        c.p(K2, 'Dente%d' % k, 'Cone', (x, 0.22 + (0.012 if k % 2 else 0), 0.315), (180 if k % 2 == 0 else 0, 0, 0), (0.025, 0.035, 0.02), O)
+    c.p(K2, 'Boca', 'CaixaRedonda', (0, 0.22, 0.3), (0, 0, 0), (0.22, 0.03, 0.03), 'boca', 0.5)
+    # coroa de espinhos entre os chifres
+    for k in range(7):
+        a = math.radians(-60 + k * 20)
+        c.p(K2, 'Coroa%d' % k, 'Cone', (math.sin(a) * 0.2, 0.68, math.cos(a) * 0.2 - 0.05), (-math.cos(a) * 15, 0, -math.sin(a) * 15), (0.04, 0.12 + 0.05 * (k == 3), 0.04), R)
     c.efeito = 'Aura'
     return c
 

@@ -10,20 +10,21 @@ CH={17:dict(fich='JoaoSujo',nome='JOÃO O SUJO',cab=1.36,corpo=0.95,bg=('#6b7a2a
     18:dict(fich='Vicente',nome='VICENTE',cab=1.36,corpo=0.95,bg=('#2f6bea','#12164a'),ry=-15,e=5,t=0.7),
     19:dict(fich='SantosGym',nome='SANTOS GYM',cab=1.4,corpo=0.95,bg=('#e63946','#5a0f16'),ry=15,e=7,t=0.5),
     20:dict(fich='Helder',nome='HÉLDER',cab=1.36,corpo=0.95,bg=('#ff9f1c','#b0470b'),ry=-15,e=12,t=0.6),
-    21:dict(fich='Espectro',nome='ESPECTRO',cab=1.4,corpo=0.95,bg=('#3b1260','#0b0414'),ry=12,e=None,t=0),
+    21:dict(fich='Espectro',nome='ESPECTRO',cab=1.55,corpo=1.22,dist=3.6,rdist=2.5,bg=('#3b1260','#0b0414'),ry=12,e=None,t=0),
     22:dict(fich='CriaRio',nome='CRIA DO RIO',cab=1.38,corpo=0.95,bg=('#d7192a','#1a0507'),ry=-15,e=5,t=0.6),
     23:dict(fich='GunaPorto',nome='GUNA DO PORTO',cab=1.42,corpo=0.97,bg=('#1b6fd8','#0b1d4a'),ry=15,e=12,t=0.4)}
+if os.environ.get('SO'): CH={k:v for k,v in CH.items() if str(k) in os.environ['SO'].split(',')}
 def meta_de(ref, novo):
     m=open(ref+'.meta').read(); import re
     m=re.sub(r'guid: \w+','guid: '+uuid.uuid4().hex,m,count=1); open(novo+'.meta','w').write(m)
 for cid,c in CH.items():
     # retrato 686x343 (cabeça e ombros, fundo azul como os outros)
-    ver(dict(items=[dict(id=cid,ry=c['ry']*0.4)],cam=[0,c['cab']+0.05,1.9],alvo=[0,c['cab']-0.08,0],fov=34,bg1='#bfe6ff',bg2='#2f6bea'),S+'ret.png',686,343)
+    ver(dict(items=[dict(id=cid,ry=c['ry']*0.4)],cam=[0,c['cab']+0.05,c.get('rdist',1.9)],alvo=[0,c['cab']-0.08,0],fov=34,bg1='#bfe6ff',bg2='#2f6bea'),S+'ret.png',686,343)
     r=Image.open(S+'ret.png').convert('RGB')
     out=UI+'Retratos/%02d_%s.png'%(cid,c['fich']); r.save(out)
     os.path.exists(out+'.meta') or meta_de(UI+'Retratos/00_Paulo.png', out)
     # carta 420x512: personagem (fundo transparente) por cima de um fundo desenhado + placa com o nome
-    ver(dict(items=[dict(id=cid,ry=c['ry'],e=c['e'],t=c['t']) if c['e'] is not None else dict(id=cid,ry=c['ry'])],cam=[0.35,c['corpo']+0.25,2.75],alvo=[0,c['corpo'],0],fov=36,alpha=True),S+'carta.png',420,512)
+    ver(dict(items=[dict(id=cid,ry=c['ry'],e=c['e'],t=c['t']) if c['e'] is not None else dict(id=cid,ry=c['ry'])],cam=[0.35,c['corpo']+0.25,c.get('dist',2.75)],alvo=[0,c['corpo'],0],fov=36,alpha=True),S+'carta.png',420,512)
     fig=Image.open(S+'carta.png').convert('RGBA')
     bg=Image.new('RGBA',(420,512)); d=ImageDraw.Draw(bg)
     c1=tuple(int(c['bg'][0][i:i+2],16) for i in (1,3,5)); c2=tuple(int(c['bg'][1][i:i+2],16) for i in (1,3,5))
