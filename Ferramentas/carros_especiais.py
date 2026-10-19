@@ -339,14 +339,17 @@ def fl(v):
 
 TIPOS = {'Cube': 0, 'Sphere': 1, 'Cylinder': 2, 'Capsule': 3, 'Quad': 4}
 if __name__ == '__main__':
-    carros = [furia(), tacho()]
+    import carros_novos
+    MATS.update(carros_novos.MATS_NOVOS)
+    carros = [furia(), tacho()] + carros_novos.todos()
     js = dict(mats=MATS, carros=[])
     cs = ['// GERADO por Ferramentas/carros_especiais.py - não editar à mão.', 'namespace ITMJogo', '{',
           '    public static class ITMKartsEspeciaisDados', '    {',
-          '        // material: cor, liso, metal, emissão, intensidade, textura (Resources/ITM_KartTex ou "logo")',
+          '        // material: cor, liso, metal, emissão, intensidade, textura (Resources/ITM_KartTex ou "logo"), opacidade',
           '        public static readonly string[] Materiais = {']
-    for k, (cor, liso, met, em, ei, tex) in MATS.items():
-        cs.append('            "%s", "%s", "%s", "%s", "%s", "%s", "%s",' % (k, cor, liso, met, em or '', ei, tex or ''))
+    for k, v in MATS.items():
+        cor, liso, met, em, ei, tex = v[:6]; alfa = v[6] if len(v) > 6 else 1
+        cs.append('            "%s", "%s", "%s", "%s", "%s", "%s", "%s", "%s",' % (k, cor, liso, met, em or '', ei, tex or '', alfa))
     cs.append('        };')
     for n, c in enumerate(carros):
         jm = []
@@ -379,10 +382,11 @@ if __name__ == '__main__':
         cs.append('            }')
         cs.append('            return null;')
         cs.append('        }')
-    cs.append('        public static string[] Malhas(int carro) { return carro == 0 ? Malhas0 : Malhas1; }')
-    cs.append('        public static float[] Pecas(int carro) { return carro == 0 ? P0 : P1; }')
-    cs.append('        public static string[] PecasMat(int carro) { return carro == 0 ? PM0 : PM1; }')
-    cs.append('        public static string[] PecasNome(int carro) { return carro == 0 ? PN0 : PN1; }')
+    n = len(carros)
+    cs.append('        public const int Total = %d;' % n)
+    for nome, tipo, pref in (('Malhas', 'string[]', 'Malhas'), ('Pecas', 'float[]', 'P'), ('PecasMat', 'string[]', 'PM'), ('PecasNome', 'string[]', 'PN')):
+        cs.append('        static readonly %s[] _%s = { %s };' % (tipo, nome, ', '.join('%s%d' % (pref, i) for i in range(n))))
+        cs.append('        public static %s %s(int carro) { return _%s[carro]; }' % (tipo, nome, nome))
     cs += ['    }', '}', '']
     open(os.path.join(RAIZ, 'Assets/ITM_Jogo/Scripts/ITMKartsEspeciaisDados.cs'), 'w').write('\n'.join(cs))
     json.dump(js, open(sys.argv[1] if len(sys.argv) > 1 else '/home/claude/prev/carros.json', 'w'))

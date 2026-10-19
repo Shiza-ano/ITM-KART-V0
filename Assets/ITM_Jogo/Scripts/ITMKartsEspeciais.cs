@@ -12,14 +12,21 @@ namespace ITMJogo
     {
         public const int Base = 100;   // valor de "skin" a partir do qual o kart é especial
 
-        public static readonly string[] Nomes = { "Fúria", "Tacho" };
-        public static readonly string[] Chaves = { "esp:furia", "esp:tacho" };
+        public static readonly string[] Nomes = { "Fúria", "Tacho", "Foguete", "JDM 09", "Cachorro-Quente", "Fusca Azul", "Bolha", "Chuveiro", "Tanque" };
+        public static readonly string[] Chaves = { "esp:furia", "esp:tacho", "esp:foguete", "esp:jdm09", "esp:hotdog", "esp:fusca", "esp:bolha", "esp:chuveiro", "esp:tanque" };
         public static readonly string[] Descricoes =
         {
             "Superdesportivo ITM. Motor atrás, aileron e zero juízo.",
             "O tacho da avó com caldo verde a ferver. Cuidado nas curvas!",
+            "Carro-foguete com propulsor atrás. Ideal para saltos.",
+            "Sedan de 2009 rebaixado, com aileron e escape a cuspir.",
+            "Salsicha, mostarda e ketchup a 120 à hora.",
+            "O clássico redondinho, em azul. Nunca avaria.",
+            "Uma bolha com rodas. Vê-se tudo lá de dentro.",
+            "Banheira com chuveiro. Chega à meta lavadinho.",
+            "Tanque de lagartas com canhão. Ninguém lhe passa à frente.",
         };
-        public static int Total { get { return Nomes.Length; } }
+        public static int Total { get { return Mathf.Min(Nomes.Length, ITMKartsEspeciaisDados.Total); } }
 
         public static bool E(int skin) { return skin >= Base && skin < Base + Total; }
 
@@ -147,12 +154,14 @@ namespace ITMJogo
             Material m;
             if (mats.TryGetValue(chave, out m) && m != null) return m;
             var d = ITMKartsEspeciaisDados.Materiais;
-            for (int i = 0; i + 6 < d.Length; i += 7)
+            for (int i = 0; i + 7 < d.Length; i += 8)
             {
                 if (d[i] != chave) continue;
-                float liso = Num(d[i + 2]), metal = Num(d[i + 3]), ei = Num(d[i + 5]);
+                float liso = Num(d[i + 2]), metal = Num(d[i + 3]), ei = Num(d[i + 5]), alfa = Num(d[i + 7]);
                 Color em = string.IsNullOrEmpty(d[i + 4]) ? Color.black : ITMUI.Hex(d[i + 4].TrimStart('#'));
-                return Mat(chave, ITMUI.Hex(d[i + 1].TrimStart('#')), liso, metal, em, ei, d[i + 6]);
+                var cor = ITMUI.Hex(d[i + 1].TrimStart('#'));
+                cor.a = alfa;
+                return Mat(chave, cor, liso, metal, em, ei, d[i + 6]);
             }
             return Mat(chave, Color.magenta, 0.3f, 0f, Color.black, 0f, null);
         }
@@ -175,6 +184,7 @@ namespace ITMJogo
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", liso * 0.85f);
             if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", liso * 0.85f);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
+            if (c.a < 0.99f) Transparente(m);
             if (intensidade > 0f)
             {
                 m.EnableKeyword("_EMISSION");
@@ -197,6 +207,22 @@ namespace ITMJogo
             }
             mats[chave] = m;
             return m;
+        }
+
+        // Vidro: material Lit do URP em modo transparente.
+        static void Transparente(Material m)
+        {
+            if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
+            if (m.HasProperty("_Blend")) m.SetFloat("_Blend", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetInt("_ZWrite", 0);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.DisableKeyword("_ALPHATEST_ON");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            // Built-in (Standard)
+            if (m.HasProperty("_Mode")) { m.SetFloat("_Mode", 3f); m.EnableKeyword("_ALPHAPREMULTIPLY_ON"); }
         }
 
         static Transform Procurar(Transform t, string nome)
