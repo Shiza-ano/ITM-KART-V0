@@ -78,6 +78,17 @@ namespace ITMPersonagens
             { "gu_ouro", new DefMaterial("#f2c230", 0.85f, 0.9f, null, 0f, null, false) },
             { "gu_cabelo", new DefMaterial("#2a1c14", 0.3f, 0f, null, 0f, null, false) },
             { "gu_tenis", new DefMaterial("#f7f7f7", 0.5f, 0f, null, 0f, null, false) },
+            { "jl_pele", new DefMaterial("#f2cfb0", 0.55f, 0f, null, 0f, null, false) },
+            { "jl_tunica", new DefMaterial("#fbfaf5", 0.55f, 0f, "#fff4d6", 0.25f, null, false) },
+            { "jl_dobra", new DefMaterial("#e8e4d8", 0.5f, 0f, null, 0f, null, false) },
+            { "jl_ouro", new DefMaterial("#f6c945", 0.9f, 0.95f, "#ffcf40", 0.6f, null, false) },
+            { "jl_cabelo", new DefMaterial("#8a6238", 0.65f, 0f, null, 0f, null, false) },
+            { "jl_asa", new DefMaterial("#ffffff", 0.6f, 0f, "#fff3d0", 0.5f, null, false) },
+            { "jl_asa_sombra", new DefMaterial("#eef0fa", 0.5f, 0f, null, 0f, null, false) },
+            { "jl_aureola", new DefMaterial("#ffe27a", 0.9f, 0.6f, "#ffd84a", 3.5f, null, false) },
+            { "jl_brilho", new DefMaterial("#ffffff", 1.0f, 0f, "#ffffff", 2.5f, null, false) },
+            { "jl_sandalia", new DefMaterial("#c8964a", 0.5f, 0f, null, 0f, null, false) },
+            { "jl_bochecha", new DefMaterial("#f5a3a3", 0.4f, 0f, null, 0f, null, false) },
         };
     }
 }

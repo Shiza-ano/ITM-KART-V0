@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 
 namespace ITMJogo.Editor
@@ -49,6 +50,17 @@ namespace ITMJogo.Editor
         }
 
         // ------------------------------------------------------------ PONTE (dois tabuleiros + arco de ferro)
+        static void ChaoSolido(Transform pai, string nome, Vector3 centro, Quaternion rot, Vector3 tam)
+        {
+            var g = new GameObject(nome);
+            g.transform.SetParent(pai, false);
+            g.transform.localPosition = centro;
+            g.transform.localRotation = rot;
+            g.layer = LayerPista;
+            g.AddComponent<BoxCollider>().size = tam;
+            GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic);
+        }
+
         static void Ponte(Transform raiz, Juntador j, O o)
         {
             var p = new Vector3(o.x, o.y, o.z); var r = Yaw(o.yaw);
@@ -93,6 +105,9 @@ namespace ITMJogo.Editor
                 Viga(j, W(-12.3f, top - 2.0f, z), W(7.7f, top - 2.0f, z + 3f), 0.25f, 0.25f, ferro);
             // tabuleiro de baixo
             j.Add(CaixaUV(new Vector3(16f, 1.3f, meio * 2f - 2f), 4, 4, true, true), TRS(W(0, bai - 1.55f, 0), r, Vector3.one), ferro);
+            // os dois tabuleiros são chão a sério (antes só a estrada tinha colisão e as bordas deixavam cair)
+            ChaoSolido(raiz, "ChaoTabuleiroCima", W(-2.3f, top - 0.15f - 0.4f, 0), r, new Vector3(20.6f, 0.8f, fim * 2f));
+            ChaoSolido(raiz, "ChaoTabuleiroBaixo", W(0, bai - 0.25f - 0.4f, 0), r, new Vector3(16f, 0.8f, meio * 2f - 2f));
             // pilares de granito: as torres a seguir ao arco e os pilares do viaduto (o tabuleiro de baixo passa ao lado)
             foreach (float s in new[] { -1f, 1f })
             {

@@ -176,9 +176,11 @@ namespace ITMJogo
                     "<color=#FFD23F>W / CIMA</color>   Acelerar\n" +
                     "<color=#FFD23F>S / BAIXO</color>   Travar / marcha-atrás\n" +
                     "<color=#FFD23F>A D / SETAS</color>   Virar\n" +
+                    "<color=#FFD23F>SHIFT</color>   Drift (larga para mini-turbo)\n" +
+                    "<color=#FFD23F>ESPAÇO / E</color>   Usar item\n" +
                     "<color=#FFD23F>R</color>   Voltar à pista\n" +
                     "<color=#FFD23F>ESC</color>   Pausa\n\n" +
-                    "Comando: gatilhos aceleram e travam, analógico vira."); break;
+                    "Comando: gatilhos aceleram e travam, analógico vira, LB/RB drift, B item."); break;
                 case 2: AbrirTexto("CRÉDITOS",
                     "<color=#FFD23F>ITM KART</color>\nUm jogo da turma do ITM\n\n" +
                     "Augusto · João · Mourão · Paulo\n\n" +

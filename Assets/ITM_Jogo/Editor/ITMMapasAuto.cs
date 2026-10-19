@@ -20,10 +20,14 @@ namespace ITMJogo.Editor
             EditorApplication.delayCall += Verificar;
         }
 
+        // sobe este número quando o construtor muda de forma que obriga a recriar os mapas
+        // (2: bermas até ao muro, placas de turbo no lugar das rampas, chão da ponte do Porto)
+        const string VersaoConstrutor = "2";
+
         static string Versao(string nome)
         {
             var f = ITMConstrutorMapa.PastaDados + "/" + nome + ".json";
-            return File.Exists(f) ? Hash128.Compute(File.ReadAllText(f)).ToString() : "";
+            return File.Exists(f) ? Hash128.Compute(VersaoConstrutor + File.ReadAllText(f)).ToString() : "";
         }
 
         static string FicheiroVersao(string nome) { return "Assets/ITM_Jogo/Mapas/Gerado/" + nome + "/versao.txt"; }

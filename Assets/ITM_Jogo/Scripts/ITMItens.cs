@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using KartGame.KartSystems;
 using UnityEngine;
 
@@ -120,18 +121,24 @@ namespace ITMJogo
             if (giroT > 0f)
             {
                 giroT -= Time.deltaTime;
-                if (kart != null && kart.Rigidbody != null) kart.Rigidbody.angularVelocity = new Vector3(0, 9f, 0);
-                if (giroT <= 0f && kart != null)
+                // o pião é só visual: o kart (e a câmara) continuam virados para onde estavam
+                float k = 1f - Mathf.Clamp01(giroT / GiroDur);
+                float ang = (1f - (1f - k) * (1f - k)) * 720f;
+                var q = Quaternion.Euler(0f, ang, 0f);
+                foreach (var g in giro) if (g.t != null) { g.t.localRotation = q * g.rot; g.t.localPosition = q * g.pos; }
+                if (kart != null && kart.Rigidbody != null) kart.Rigidbody.angularVelocity = Vector3.zero;
+                if (giroT <= 0f)
                 {
+                    FimGiro();
                     bool acabou = !bot && ITMPista.Atual != null && ITMPista.Atual.JogadorTerminou;
-                    if (!acabou) kart.SetCanMove(true);
+                    if (kart != null && !acabou) kart.SetCanMove(true);
                 }
             }
 
             if (item == Item.Nada || giroT > 0f) return;
             if (!bot)
             {
-                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.JoystickButton1)) Usar();
+                if (!ITMPausa.Pausado && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton1))) Usar();
             }
             else if (Time.time > usarEm) Usar();
         }
@@ -211,15 +218,40 @@ namespace ITMJogo
                 return;
             }
             if (giroT > 0f) return;
-            giroT = 1.3f;
+            giroT = GiroDur;
             if (kart != null)
             {
                 kart.SetCanMove(false);
                 var rb = kart.Rigidbody;
-                if (rb != null) rb.velocity *= 0.25f;
+                if (rb != null) { rb.velocity *= 0.3f; rb.angularVelocity = Vector3.zero; }
+                IniciarGiro();
             }
             if (!bot) { ITMPista.Mensagem("UPS!"); ITMSons.Erro(); }
         }
+
+        // ---- pião visual: roda só as peças visíveis (não os colisores nem as rodas da física)
+        const float GiroDur = 1.1f;
+        struct PecaGiro { public Transform t; public Vector3 pos; public Quaternion rot; }
+        readonly List<PecaGiro> giro = new List<PecaGiro>();
+
+        void IniciarGiro()
+        {
+            FimGiro();
+            foreach (Transform f in kart.transform)
+            {
+                if (f.GetComponentInChildren<Collider>(true) != null) continue;
+                if (f.GetComponentInChildren<Camera>(true) != null) continue;
+                giro.Add(new PecaGiro { t = f, pos = f.localPosition, rot = f.localRotation });
+            }
+        }
+
+        void FimGiro()
+        {
+            foreach (var g in giro) if (g.t != null) { g.t.localPosition = g.pos; g.t.localRotation = g.rot; }
+            giro.Clear();
+        }
+
+        void OnDisable() { FimGiro(); }
 
         GameObject CriarBolha()
         {

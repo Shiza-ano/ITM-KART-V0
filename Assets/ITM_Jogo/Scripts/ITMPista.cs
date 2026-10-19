@@ -15,6 +15,7 @@ namespace ITMJogo
     {
         [Tooltip("Linha central da pista, a começar na linha de partida")]
         public Vector3[] pontos;
+        public float[] larguras;   // meia-largura da estrada em cada ponto (para saber quando se saiu da pista)
         [Tooltip("Distância ao centro a partir da qual um bot é considerado fora da pista")]
         public float foraDaPista = 15f;
         public int voltas = 3;
@@ -56,6 +57,7 @@ namespace ITMJogo
                 var it = k.gameObject.GetComponent<ITMItens>();
                 if (it == null) it = k.gameObject.AddComponent<ITMItens>();
                 it.kart = k; it.bot = c.bot;
+                ITMConducao.Aplicar(k, c.bot);
             }
             CriarHud();
             AfastarCamara();
@@ -152,8 +154,8 @@ namespace ITMJogo
             for (int j = a; j < b; j++)
             {
                 int i = ((j % n) + n) % n;
-                float dx = pontos[i].x - p.x, dz = pontos[i].z - p.z;
-                float d = dx * dx + dz * dz;
+                float dx = pontos[i].x - p.x, dz = pontos[i].z - p.z, dy = pontos[i].y - p.y;
+                float d = dx * dx + dz * dz + (Mathf.Abs(dy) > 3f ? dy * dy * 4f : 0f);
                 if (d < md) { md = d; melhor = i; }
             }
             dist = Mathf.Sqrt(md);
@@ -199,7 +201,17 @@ namespace ITMJogo
                     // caiu? compara com a altura da pista ali (os mapas novos têm partes abaixo de 0)
                     if (pos.y < pontos[novo].y - 6f || c.presoT > 3.5f || c.foraT > 2.5f) Resgatar(c);
                 }
-                else if (!c.bot && pos.y < pontos[novo].y - 9f) Resgatar(c);
+                else if (!c.bot && t > 4f)
+                {
+                    // jogador: caiu, ou saiu da pista (passou o muro) há uns segundos -> volta ao último sítio da pista
+                    float limite = larguras != null && larguras.Length == pontos.Length ? larguras[novo] + 4.5f : foraDaPista + 4f;
+                    c.foraT = dist > limite ? c.foraT + Time.deltaTime : 0f;
+                    if (pos.y < pontos[novo].y - 9f || c.foraT > 1.5f)
+                    {
+                        Resgatar(c);
+                        Mensagem("FORA DA PISTA!");
+                    }
+                }
             }
 
             if (jogador != null && Input.GetKeyDown(KeyCode.R)) Resgatar(jogador);
@@ -324,7 +336,7 @@ namespace ITMJogo
             ar.anchorMin = ar.anchorMax = new Vector2(0, 0); ar.pivot = new Vector2(0, 0);
             ar.sizeDelta = new Vector2(600, 40); ar.anchoredPosition = new Vector2(30, 330);
             ITMUI.Sombra(tAjuda, Color.black, 2);
-            tAjuda.text = "R = voltar à pista   ·   ESPAÇO = usar item";
+            tAjuda.text = "R = voltar à pista   ·   ESPAÇO = usar item   ·   SHIFT = drift";
 
             var hud = gameObject.AddComponent<ITMHud>();
             hud.pista = this;

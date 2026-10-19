@@ -8,11 +8,13 @@ namespace ITMPersonagens
     //  Sujo  - moscas a voar à volta da cabeça, nuvens de cheiro verde e "ondas" de fedor a subir
     //  Aura  - aura roxa: chamas a subir, orbes em órbita, brilho pulsante, fumo escuro nos pés,
     //          faíscas e uma luz roxa
+    //  Anjo  - João o Limpo: brilho dourado, raios de luz nas costas, bolhas de sabão,
+    //          estrelinhas a subir, penas a cair e uma luz quente
     // Os efeitos só aparecem no Start (depois de a personagem ser medida e sentada no kart),
     // por isso não mudam o tamanho com que a personagem é encaixada.
     public class ITMEfeitos : MonoBehaviour
     {
-        public enum Tipo { Nenhum, Sujo, Aura }
+        public enum Tipo { Nenhum, Sujo, Aura, Anjo }
         public Tipo tipo;
 
         class Peca
@@ -55,6 +57,7 @@ namespace ITMPersonagens
             raiz.SetParent(transform, false);
             if (tipo == Tipo.Sujo) CriarSujo();
             else if (tipo == Tipo.Aura) CriarAura();
+            else if (tipo == Tipo.Anjo) CriarAnjo();
             Camada();
         }
 
@@ -421,6 +424,188 @@ namespace ITMPersonagens
             float t = Time.time, dt = Time.deltaTime;
             if (tipo == Tipo.Sujo) AtualizarSujo(t, dt);
             else if (tipo == Tipo.Aura) AtualizarAura(t, dt);
+            else if (tipo == Tipo.Anjo) AtualizarAnjo(t, dt);
+        }
+
+        // ================================================================ João o Limpo (anjo)
+        readonly List<Peca> raios = new List<Peca>(), bolhas = new List<Peca>(), estrelas = new List<Peca>(), penas = new List<Peca>();
+        Transform leque;
+        float proxBolha, proxEstrela, proxPena;
+
+        void CriarAnjo()
+        {
+            var rig = GetComponent<ITMRig>();
+            var corpo = Nova(PrimitiveType.Capsule, new Color(1f, 0.93f, 0.6f, 0.1f));
+            corpo.t.localPosition = new Vector3(0f, 0.9f, 0f); corpo.t.localScale = new Vector3(1.0f, 1.0f, 0.75f);
+            cascas.Add(corpo);
+            if (rig != null && rig.cabeca != null)
+            {
+                // brilho da auréola
+                var h = Nova(PrimitiveType.Cylinder, new Color(1f, 0.88f, 0.4f, 0.35f), true, rig.cabeca);
+                h.t.localPosition = new Vector3(0f, 0.92f, -0.02f); h.t.localScale = new Vector3(0.7f, 0.005f, 0.7f);
+                cascas.Add(h);
+                var cb = Nova(PrimitiveType.Sphere, new Color(1f, 0.97f, 0.8f, 0.14f), true, rig.cabeca);
+                cb.t.localPosition = new Vector3(0f, 0.38f, 0f); cb.t.localScale = new Vector3(0.95f, 0.95f, 0.95f);
+                cascas.Add(cb);
+            }
+            // leque de raios de luz atrás das costas
+            leque = new GameObject("RaiosLuz").transform;
+            leque.SetParent(rig != null && rig.tronco != null ? rig.tronco : raiz, false);
+            leque.localPosition = new Vector3(0f, 0.25f, -0.32f);
+            for (int i = 0; i < 10; i++)
+            {
+                var r = Nova(PrimitiveType.Cube, new Color(1f, 0.92f, 0.6f, 0.12f), true, leque);
+                r.t.localRotation = Quaternion.Euler(0f, 0f, i * 36f);
+                r.t.localPosition = r.t.localRotation * new Vector3(0f, 0.55f, 0f);
+                r.t.localScale = new Vector3(0.07f + (i % 2) * 0.05f, 1.1f - (i % 2) * 0.3f, 0.005f);
+                r.fase = i;
+                raios.Add(r);
+            }
+            for (int i = 0; i < 10; i++)
+            {
+                var b = Nova(PrimitiveType.Sphere, Color.clear);
+                var reflexo = Nova(PrimitiveType.Sphere, new Color(1f, 1f, 1f, 0.8f), true, b.t);
+                reflexo.t.localPosition = new Vector3(0.22f, 0.22f, -0.3f); reflexo.t.localScale = Vector3.one * 0.25f;
+                b.t.gameObject.SetActive(false);
+                bolhas.Add(b);
+            }
+            for (int i = 0; i < 24; i++)
+            {
+                var e = Nova(PrimitiveType.Cube, Color.clear);
+                var cruz = Nova(PrimitiveType.Cube, Color.clear, true, e.t);
+                cruz.t.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                e.raio = 0f; e.asaE = cruz.t; // a segunda haste da estrela
+                e.t.gameObject.SetActive(false);
+                estrelas.Add(e);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                var pn = Nova(PrimitiveType.Sphere, Color.clear);
+                pn.t.gameObject.SetActive(false);
+                penas.Add(pn);
+            }
+            var lg = new GameObject("LuzAnjo");
+            lg.transform.SetParent(raiz, false);
+            lg.transform.localPosition = new Vector3(0f, 1.1f, 0.3f);
+            luz = lg.AddComponent<Light>();
+            luz.type = LightType.Point;
+            luz.color = new Color(1f, 0.9f, 0.65f);
+            luz.shadows = LightShadows.None;
+        }
+
+        void AtualizarAnjo(float t, float dt)
+        {
+            float pulso = 0.5f + 0.5f * Mathf.Sin(t * 2.4f);
+            foreach (var c in cascas)
+            {
+                var k = c.cor; k.a = c.cor.a * (0.6f + 0.8f * pulso);
+                Cor(c, k);
+            }
+            if (luz != null)
+            {
+                luz.intensity = 1.1f + pulso * 0.8f;
+                luz.range = 2.4f * Mathf.Abs(transform.lossyScale.y);
+            }
+            if (leque != null) leque.localRotation = Quaternion.Euler(0f, 0f, t * 12f);
+            foreach (var r in raios)
+            {
+                var k = r.cor; k.a = r.cor.a * (0.5f + 0.5f * Mathf.Sin(t * 3f + r.fase * 1.3f));
+                Cor(r, k);
+            }
+
+            // bolhas de sabão (está mesmo limpo)
+            if (t > proxBolha)
+            {
+                proxBolha = t + Random.Range(0.25f, 0.5f);
+                var b = Livre(bolhas);
+                if (b != null)
+                {
+                    float a = Random.value * Mathf.PI * 2f;
+                    b.pos = new Vector3(Mathf.Cos(a) * 0.35f, Random.Range(0.3f, 1.1f), Mathf.Sin(a) * 0.3f);
+                    b.vel = new Vector3(Mathf.Cos(a) * 0.08f, Random.Range(0.25f, 0.45f), Mathf.Sin(a) * 0.08f);
+                    b.dur = Random.Range(1.8f, 2.8f); b.vida = 0f; b.fase = Random.value * 6f;
+                    b.tam0 = Random.Range(0.07f, 0.14f);
+                    b.t.gameObject.SetActive(true);
+                }
+            }
+            foreach (var b in bolhas)
+            {
+                if (!b.t.gameObject.activeSelf) continue;
+                b.vida += dt;
+                float k = b.vida / b.dur;
+                if (k >= 1f) { b.t.gameObject.SetActive(false); continue; }
+                b.pos += b.vel * dt;
+                b.t.localPosition = b.pos + new Vector3(Mathf.Sin(t * 2.5f + b.fase) * 0.05f, 0f, Mathf.Cos(t * 2f + b.fase) * 0.04f);
+                float w = b.tam0 * (k > 0.92f ? Mathf.Lerp(1f, 1.5f, (k - 0.92f) / 0.08f) : Mathf.Min(1f, k * 6f));
+                b.t.localScale = new Vector3(w, w * (1f + Mathf.Sin(t * 9f + b.fase) * 0.06f), w);
+                var cor = Color.HSVToRGB(Mathf.Repeat(0.5f + Mathf.Sin(t + b.fase) * 0.15f, 1f), 0.25f, 1f);
+                cor.a = k > 0.92f ? 0.3f * (1f - (k - 0.92f) / 0.08f) : 0.3f;
+                Cor(b, cor);
+            }
+
+            // estrelinhas douradas a subir e a piscar
+            if (t > proxEstrela)
+            {
+                proxEstrela = t + 0.06f;
+                var e = Livre(estrelas);
+                if (e != null)
+                {
+                    float a = Random.value * Mathf.PI * 2f;
+                    float r = Random.Range(0.25f, 0.45f);
+                    e.pos = new Vector3(Mathf.Cos(a) * r, Random.Range(0.1f, 1.4f), Mathf.Sin(a) * r * 0.8f);
+                    e.vel = new Vector3(0f, Random.Range(0.3f, 0.6f), 0f);
+                    e.dur = Random.Range(0.7f, 1.2f); e.vida = 0f; e.fase = Random.value * 6f;
+                    e.tam0 = Random.Range(0.06f, 0.11f);
+                    e.cor = Random.value < 0.5f ? new Color(1f, 0.85f, 0.35f) : Color.white;
+                    e.t.gameObject.SetActive(true);
+                }
+            }
+            foreach (var e in estrelas)
+            {
+                if (!e.t.gameObject.activeSelf) continue;
+                e.vida += dt;
+                float k = e.vida / e.dur;
+                if (k >= 1f) { e.t.gameObject.SetActive(false); continue; }
+                e.pos += e.vel * dt;
+                e.t.localPosition = e.pos;
+                e.t.localRotation = Quaternion.Euler(0f, 0f, 45f + t * 90f + e.fase * 30f);
+                float w = e.tam0 * Mathf.Sin(k * Mathf.PI) * (0.7f + 0.3f * Mathf.Sin(t * 20f + e.fase));
+                e.t.localScale = new Vector3(w * 0.22f, w, 0.005f);
+                var cor = e.cor; cor.a = 0.95f;
+                Cor(e, cor);
+                if (e.asaE != null)
+                {
+                    var r2 = e.asaE.GetComponent<Renderer>();
+                    mpb.SetColor("_Color", cor); mpb.SetColor("_BaseColor", cor);
+                    r2.SetPropertyBlock(mpb);
+                }
+            }
+
+            // penas a cair devagar, a balançar
+            if (t > proxPena)
+            {
+                proxPena = t + Random.Range(0.6f, 1.2f);
+                var pn = Livre(penas);
+                if (pn != null)
+                {
+                    float lado = Random.value < 0.5f ? -1f : 1f;
+                    pn.pos = new Vector3(lado * Random.Range(0.3f, 0.55f), Random.Range(1.0f, 1.3f), -0.25f);
+                    pn.dur = Random.Range(2f, 3f); pn.vida = 0f; pn.fase = Random.value * 6f;
+                    pn.t.gameObject.SetActive(true);
+                }
+            }
+            foreach (var pn in penas)
+            {
+                if (!pn.t.gameObject.activeSelf) continue;
+                pn.vida += dt;
+                float k = pn.vida / pn.dur;
+                if (k >= 1f) { pn.t.gameObject.SetActive(false); continue; }
+                pn.pos += new Vector3(0f, -0.35f * dt, 0f);
+                pn.t.localPosition = pn.pos + new Vector3(Mathf.Sin(t * 2.2f + pn.fase) * 0.12f, 0f, 0f);
+                pn.t.localRotation = Quaternion.Euler(0f, t * 40f, Mathf.Sin(t * 2.2f + pn.fase) * 35f);
+                pn.t.localScale = new Vector3(0.05f, 0.11f, 0.012f);
+                Cor(pn, new Color(1f, 1f, 1f, 0.9f * Mathf.Clamp01((1f - k) * 4f)));
+            }
         }
     }
 }

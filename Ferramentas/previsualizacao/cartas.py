@@ -12,6 +12,7 @@ CH={17:dict(fich='JoaoSujo',nome='JOÃO O SUJO',cab=1.36,corpo=0.95,bg=('#6b7a2a
     20:dict(fich='Helder',nome='HÉLDER',cab=1.36,corpo=0.95,bg=('#ff9f1c','#b0470b'),ry=-15,e=12,t=0.6),
     21:dict(fich='Espectro',nome='ESPECTRO',cab=1.55,corpo=1.22,dist=3.6,rdist=2.5,bg=('#3b1260','#0b0414'),ry=12,e=None,t=0),
     22:dict(fich='CriaRio',nome='CRIA DO RIO',cab=1.38,corpo=0.95,bg=('#d7192a','#1a0507'),ry=-15,e=5,t=0.6),
+    24:dict(fich='JoaoLimpo',nome='JOÃO O LIMPO',cab=1.6,rdist=2.4,corpo=1.15,dist=3.5,bg=('#ffe27a','#d08a10'),ry=14,e=None,t=0),
     23:dict(fich='GunaPorto',nome='GUNA DO PORTO',cab=1.42,corpo=0.97,bg=('#1b6fd8','#0b1d4a'),ry=15,e=12,t=0.4)}
 if os.environ.get('SO'): CH={k:v for k,v in CH.items() if str(k) in os.environ['SO'].split(',')}
 def meta_de(ref, novo):
@@ -50,7 +51,7 @@ for cid,c in CH.items():
     pd.text((40,455),txt,font=f,fill='white',anchor='lm',stroke_width=2,stroke_fill=(10,12,40))
     # ícone
     cx,cy=360,453
-    if cid in (15,17,18,19,20,21,22,23):
+    if cid in (15,17,18,19,20,21,22,23,24):
         pd.ellipse([cx-20,cy-20,cx+20,cy+20],outline=(200,210,240),width=5); pd.ellipse([cx-7,cy-7,cx+7,cy+7],fill=(200,210,240))
     elif cid==99:
         for dx in (-17,17): pd.rounded_rectangle([cx+dx-14,cy-10,cx+dx+14,cy+10],radius=4,outline=(200,210,240),width=5)

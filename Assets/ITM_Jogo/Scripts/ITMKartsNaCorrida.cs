@@ -12,6 +12,7 @@ namespace ITMJogo
     {
         public static void AoCarregar(Scene cena)
         {
+            ITMConducao.PerfilJogador = "";
             if (!PlayerPrefs.HasKey(ITMKarts.Chave)) return;
             var opcoes = ITMKarts.Opcoes;
             if (opcoes.Count == 0) return;
@@ -43,6 +44,7 @@ namespace ITMJogo
 
             // jogador
             if (op.prefab == null) return;
+            ITMConducao.PerfilJogador = op.prefab.name;
             GameObject kart = jogador.gameObject;
             bool mesmoModelo = jogador.name.Replace("(Clone)", "").Trim() == op.prefab.name;
             if (!mesmoModelo) kart = Trocar(cena, jogador.gameObject, op.prefab);

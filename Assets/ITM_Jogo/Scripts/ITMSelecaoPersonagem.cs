@@ -19,16 +19,15 @@ namespace ITMJogo
         [Tooltip("Mapa escolhido por defeito")]
         public string pista = "ITM_Favela";
 
-        // grelha das personagens (cartões ao alto)
-        // 15 personagens = 5x3 cartas; mais do que isso = 6 por linha (cartas um pouco mais pequenas)
-        static int ColsP { get { return ITMElenco.Total <= 15 ? 5 : ITMElenco.Total <= 18 ? 6 : 7; } }
+        // grelha das personagens (cartões ao alto): 15 por página (5 x 3), com setas para mudar de página
+        const int ColsP = 5, PorPaginaP = 15, LinhasP = 3;
         const float GrelhaX0 = 669, GrelhaY0 = 38, GrelhaW = 1141, GrelhaH = 796;
-        static float CartaGapX { get { return ColsP == 5 ? 24f : ColsP == 6 ? 18f : 14f; } }
+        const float CartaGapX = 24f;
         static float CartaW { get { return (GrelhaW - (ColsP - 1) * CartaGapX) / ColsP; } }
         static float CartaH { get { return CartaW * 512f / 420f; } }
-        static float CartaGapY { get { int linhas = (ITMElenco.Total + ColsP - 1) / ColsP; return linhas > 1 ? Mathf.Min(24f, (GrelhaH - linhas * CartaH) / (linhas - 1)) : 0f; } }
+        static float CartaGapY { get { return Mathf.Min(24f, (GrelhaH - LinhasP * CartaH) / (LinhasP - 1)); } }
         static float CartaX0 { get { return GrelhaX0; } }
-        static float CartaY0 { get { int linhas = (ITMElenco.Total + ColsP - 1) / ColsP; return GrelhaY0 + (GrelhaH - linhas * CartaH - (linhas - 1) * CartaGapY) * 0.5f; } }
+        static float CartaY0 { get { return GrelhaY0 + (GrelhaH - LinhasP * CartaH - (LinhasP - 1) * CartaGapY) * 0.5f; } }
         // grelha dos karts e dos mapas (retângulos do desenho original)
         const int PorPagina = 12, Cols = 3;
         static readonly float[] ColX = { 669, 1068, 1467 };
@@ -61,6 +60,7 @@ namespace ITMJogo
             "Ninguém sabe de onde veio. Só se vê a aura roxa a passar.",
             "Direto do Rio, de chinelo e fio de ouro.",
             "Boné em cima da cabeça, fato de treino e muita lábia.",
+            "O João depois de um banho a sério. Tão limpo que ganhou asas e auréola.",
         };
 
         public static bool Bloqueado(int id) { return !ITMLoja.PilotoDesbloqueado(id); }
@@ -68,7 +68,9 @@ namespace ITMJogo
         enum Passo { Piloto, Kart, Mapa }
         Passo passo = Passo.Piloto;
 
-        int total, piloto, kart, mapa, paginaK, paginaM;
+        int total, piloto, kart, mapa, paginaK, paginaM, paginaP;
+        readonly List<RectTransform> paginasP = new List<RectTransform>();
+        int PaginasP { get { return Mathf.Max(1, (total + PorPaginaP - 1) / PorPaginaP); } }
         readonly List<RectTransform> paginasM = new List<RectTransform>();
         List<ITMKarts.Opcao> karts;
 
@@ -162,18 +164,25 @@ namespace ITMJogo
             // --- grelha das personagens
             grelhaP = ITMUI.Novo(palco, "GrelhaPilotos");
             ITMUI.Encher(grelhaP);
+            for (int npp = 0; npp < PaginasP; npp++)
+            {
+                var paginaPilotos = ITMUI.Novo(grelhaP, "Pagina" + npp);
+                ITMUI.Encher(paginaPilotos);
+                paginasP.Add(paginaPilotos);
+            }
             for (int id = 0; id < total; id++)
             {
-                int k = id;
-                float x = CartaX0 + (id % ColsP) * (CartaW + CartaGapX), y = CartaY0 + (id / ColsP) * (CartaH + CartaGapY);
-                var b = ITMUI.Botao(grelhaP, "Carta" + id, null, Color.white, null, 0, Color.white, () => CarregouPiloto(k));
+                int k = id, slot = id % PorPaginaP;
+                float x = CartaX0 + (slot % ColsP) * (CartaW + CartaGapX), y = CartaY0 + (slot / ColsP) * (CartaH + CartaGapY);
+                var b = ITMUI.Botao(paginasP[id / PorPaginaP], "Carta" + id, null, Color.white, null, 0, Color.white, () => CarregouPiloto(k));
                 ITMUI.Pos((RectTransform)b.transform, x, y, x + CartaW, y + CartaH);
                 var im = b.GetComponent<Image>();
                 im.sprite = ITMUI.Spr("Cartas/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id]);
                 var sombra = b.GetComponent<Shadow>();
                 if (sombra != null) { sombra.effectColor = new Color(0, 0, 0.15f, 0.55f); sombra.effectDistance = new Vector2(5, -7); }
-                bloqP.Add(Bloqueio(b.transform, ITMLoja.PrecoPiloto, 84));
+                bloqP.Add(Bloqueio(b.transform, ITMLoja.PrecoDoPiloto(id), 84));
                 moldurasP.Add(Moldura(b.transform));
+                if (ITMLoja.Raro(id)) Raro(b.transform);
             }
 
             // --- grelha dos karts
@@ -350,7 +359,7 @@ namespace ITMJogo
             passos.text = (p == Passo.Piloto ? A + "1. PILOTO" + F : "1. PILOTO") + " › " +
                           (p == Passo.Kart ? A + "2. KART" + F : "2. KART") + " › " +
                           (p == Passo.Mapa ? A + "3. MAPA" + F : "3. MAPA");
-            bool paginas = (p == Passo.Kart && PaginasK > 1) || (p == Passo.Mapa && PaginasM > 1);
+            bool paginas = (p == Passo.Piloto && PaginasP > 1) || (p == Passo.Kart && PaginasK > 1) || (p == Passo.Mapa && PaginasM > 1);
             setaEsq.gameObject.SetActive(paginas); setaDir.gameObject.SetActive(paginas);
             if (!paginas) textoPagina.text = "";
             if (p == Passo.Piloto) EscolherPiloto(piloto, false);
@@ -431,15 +440,37 @@ namespace ITMJogo
         void EscolherPiloto(int id, bool som)
         {
             piloto = Mathf.Clamp(id, 0, total - 1);
+            MostrarPaginaP(piloto / PorPaginaP);
             bool bloq = Bloqueado(piloto);
+            int preco = ITMLoja.PrecoDoPiloto(piloto);
             nome.text = "‹ " + ITMElenco.Nomes[piloto].ToUpper() + " ›";
             descricao.text = Descricoes[Mathf.Min(piloto, Descricoes.Length - 1)] +
-                             (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoPiloto + " moeda</size></color>" : "");
+                             (ITMLoja.Raro(piloto) ? "\n<color=#C9A227><size=24>★ SKIN MUITO RARA ★</size></color>" : "") +
+                             (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + preco + (preco == 1 ? " moeda" : " moedas") + "</size></color>" : "");
             for (int i = 0; i < moldurasP.Count; i++) moldurasP[i].enabled = i == piloto;
-            TextoPrincipal(bloq ? "COMPRAR\n" + ITMLoja.PrecoPiloto + " MOEDA" : "ESCOLHER\nKART", true);
+            TextoPrincipal(bloq ? "COMPRAR\n" + preco + (preco == 1 ? " MOEDA" : " MOEDAS") : "ESCOLHER\nKART", true);
             geracao++;
             MostrarPiloto(piloto);
             if (som) ITMSons.Passar();
+        }
+
+        void MostrarPaginaP(int p)
+        {
+            paginaP = Mathf.Clamp(p, 0, PaginasP - 1);
+            for (int i = 0; i < paginasP.Count; i++) paginasP[i].gameObject.SetActive(i == paginaP);
+            if (passo == Passo.Piloto) textoPagina.text = PaginasP > 1 ? (paginaP + 1) + "/" + PaginasP : "";
+        }
+
+        // selo dourado das skins raras
+        static void Raro(Transform carta)
+        {
+            var selo = ITMUI.Img(carta, "Raro", "Sprites/pilula", ITMUI.Hex("FFD23F"));
+            var r = selo.rectTransform;
+            r.anchorMin = r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(1, 1);
+            r.sizeDelta = new Vector2(104, 36); r.anchoredPosition = new Vector2(-8, -8);
+            selo.pixelsPerUnitMultiplier = 128f / 36f;
+            var t = ITMUI.Txt(selo.transform, "T", "★ RARO", 22, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Encher(t.rectTransform);
         }
 
         // ------------------------------------------------------------ karts
@@ -455,6 +486,14 @@ namespace ITMJogo
 
         void MudarPagina(int d)
         {
+            if (passo == Passo.Piloto)
+            {
+                int np = PaginasP;
+                if (np <= 1) return;
+                int novaP = (paginaP + d + np) % np;
+                EscolherPiloto(Mathf.Min(novaP * PorPaginaP + piloto % PorPaginaP, total - 1), true);
+                return;
+            }
             if (passo == Passo.Mapa)
             {
                 int nm = PaginasM;

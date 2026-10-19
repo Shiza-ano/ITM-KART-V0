@@ -35,10 +35,16 @@ namespace ITMJogo
             return id == PilotoGratis || PlayerPrefs.GetInt("ITM_Comprado_P_" + id, 0) == 1;
         }
 
+        // skins raras custam muito mais
+        public const int PilotoRaro = 24;            // João o Limpo
+        public const int PrecoRaro = 50;
+        public static bool Raro(int id) { return id == PilotoRaro; }
+        public static int PrecoDoPiloto(int id) { return Raro(id) ? PrecoRaro : PrecoPiloto; }
+
         public static bool ComprarPiloto(int id)
         {
             if (PilotoDesbloqueado(id)) return true;
-            if (!Gastar(PrecoPiloto)) return false;
+            if (!Gastar(PrecoDoPiloto(id))) return false;
             PlayerPrefs.SetInt("ITM_Comprado_P_" + id, 1);
             PlayerPrefs.Save();
             return true;

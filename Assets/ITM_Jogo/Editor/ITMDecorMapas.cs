@@ -59,40 +59,38 @@ namespace ITMJogo.Editor
         }
 
         // Rampa de salto (cunha) em cima da pista.
+        // As "rampas" agora são PLACAS DE TURBO no chão (os testes mostraram que as rampas só davam bugs).
         static void Rampa(Transform pai, O o)
         {
-            var g = Grupo(pai, "Rampa", o.x, o.y, o.z, o.yaw);
-            float w = o.sx * 0.5f, h = o.sy, l = o.sz * 0.5f;
-            var v = new[]
+            var g = Grupo(pai, "PlacaTurbo", o.x, o.y + 0.02f, o.z, o.yaw);
+            float larg = Mathf.Min(o.sx, 5f), comp = 6f;
+            var fundo = Mat("PlacaTurboFundo", new Color(0.12f, 0.12f, 0.16f), null, 0.6f, null, null, false, 0.4f);
+            var seta = Mat("PlacaTurboSeta", new Color(1f, 0.62f, 0.1f), null, 0.5f, new Color(1.6f, 0.9f, 0.15f));
+            var borda = Mat("PlacaTurboBorda", new Color(1f, 0.82f, 0.25f), null, 0.5f, new Color(0.8f, 0.6f, 0.1f));
+            Prim(PrimitiveType.Cube, g, "Placa", new Vector3(0, 0.02f, 0), Vector3.zero, new Vector3(larg, 0.04f, comp), fundo);
+            foreach (float lado in new[] { -1f, 1f })
+                Prim(PrimitiveType.Cube, g, "Borda", new Vector3(lado * larg * 0.5f, 0.03f, 0), Vector3.zero, new Vector3(0.18f, 0.06f, comp), borda);
+            var setas = new List<Renderer>();
+            for (int k = 0; k < 3; k++)
             {
-                new Vector3(-w, 0, -l), new Vector3(w, 0, -l), new Vector3(-w, h, l), new Vector3(w, h, l), // rampa
-                new Vector3(-w, 0, l), new Vector3(w, 0, l),                                                   // base de trás
-            };
-            var m = new Mesh { name = "Rampa" };
-            m.vertices = new[]
-            {
-                v[0], v[2], v[1], v[3],          // 0-3 topo inclinado
-                v[2], v[4], v[3], v[5],          // 4-7 traseira
-                v[0], v[4], v[2],                // 8-10 lado esquerdo
-                v[1], v[3], v[5],                // 11-13 lado direito
-            };
-            m.uv = new[]
-            {
-                new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 0), new Vector2(1, 1),
-                new Vector2(0, 1), new Vector2(0, 0), new Vector2(1, 1), new Vector2(1, 0),
-                new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1),
-                new Vector2(0, 0), new Vector2(1, 1), new Vector2(1, 0),
-            };
-            m.triangles = new[] { 0, 1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 7, 8, 9, 10, 11, 12, 13 };
-            m.RecalculateNormals(); m.RecalculateBounds();
-            string caminho = PastaGerado + "/Malhas/Rampa_" + Mathf.Abs(o.GetHashCode()) + "_" + rnd.Next(100000) + ".asset";
-            AssetDatabase.CreateAsset(m, caminho);
-            var go = new GameObject("Cunha");
-            go.transform.SetParent(g, false);
-            go.layer = LayerPista;
-            go.AddComponent<MeshFilter>().sharedMesh = m;
-            go.AddComponent<MeshRenderer>().sharedMaterial = Mat("Chevron", Color.white, "chevron", 0.3f, new Color(0.15f, 0.12f, 0f));
-            var mc = go.AddComponent<MeshCollider>(); mc.sharedMesh = m; mc.convex = true;
+                float z = -1.8f + k * 1.8f;
+                var s = new GameObject("Seta" + k).transform;
+                s.SetParent(g, false);
+                s.localPosition = new Vector3(0, 0.05f, z);
+                foreach (float lado in new[] { -1f, 1f })
+                {
+                    float braco = larg * 0.42f;
+                    var b = Prim(PrimitiveType.Cube, s, "Braco", new Vector3(lado * braco * 0.42f, 0, -braco * 0.28f), new Vector3(0, -lado * 35f, 0), new Vector3(braco, 0.04f, 0.45f), seta);
+                    setas.Add(b.GetComponent<Renderer>());
+                }
+            }
+            var trig = g.gameObject.AddComponent<BoxCollider>();
+            trig.isTrigger = true;
+            trig.center = new Vector3(0, 1f, 0);
+            trig.size = new Vector3(larg + 0.6f, 2f, comp);
+            g.gameObject.layer = LayerIgnorar;
+            var pt = g.gameObject.AddComponent<ITMPlacaTurbo>();
+            pt.setas = setas.ToArray();
         }
 
         static void Mar(Transform pai, O o)

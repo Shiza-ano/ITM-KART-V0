@@ -220,7 +220,7 @@ namespace ITMJogo.Editor
             go.transform.position = new Vector3(T.x0, T.hmin, T.z0);
             go.layer = LayerChao;
             var terr = go.GetComponent<Terrain>();
-            terr.heightmapPixelError = 4;
+            terr.heightmapPixelError = 1;
             terr.basemapDistance = 400;
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
         }
@@ -242,6 +242,7 @@ namespace ITMJogo.Editor
             Color muroCor = string.IsNullOrEmpty(ex.muroCor) ? Color.white : ITMUI.Hex(ex.muroCor);
             var mur = ITMDecor.Mat("Muro_" + muroTex + "_" + ex.muroCor, muroCor, muroTex, 0.2f);
             var betao = ITMDecor.Mat("Betao", Color.white, "betao", 0.1f);
+            var berma = ITMDecor.Mat("Berma", new Color(0.62f, 0.62f, 0.64f), "betao", 0.15f);
 
             const int Pedaco = 80; // amostras por pedaço de malha (melhor para a câmara)
             int k = 0;
@@ -252,6 +253,8 @@ namespace ITMJogo.Editor
                 Objeto(raiz, "Estrada " + k, estrada, asf, LayerPista, true);
                 var lancis = Lancis(a, b, pasta + "/Malhas/Lancis_" + k + ".asset");
                 if (lancis != null) Objeto(raiz, "Lancis " + k, lancis, lan, LayerPista, true);
+                var bermas = Bermas(a, b, pasta + "/Malhas/Bermas_" + k + ".asset");
+                if (bermas != null) Objeto(raiz, "Bermas " + k, bermas, berma, LayerPista, true);
                 var muros = Muros(a, b, pasta + "/Malhas/Muros_" + k + ".asset");
                 if (muros != null) Objeto(raiz, "Muros " + k, muros, mur, LayerAmbiente, true);
             }
@@ -311,7 +314,8 @@ namespace ITMJogo.Editor
                 int j = i % N;
                 if (i > a) dist += Vector3.Distance(P[j], P[(j - 1 + N) % N]);
                 Vector3 l = P[j] - Dir[j] * W[j], r = P[j] + Dir[j] * W[j];
-                v.Add(l); v.Add(r); v.Add(l + Vector3.down * 0.8f); v.Add(r + Vector3.down * 0.8f);
+                // saia inclinada (rampa suave) em vez de uma parede: quem sai da estrada consegue voltar a subir
+                v.Add(l); v.Add(r); v.Add(l - Dir[j] * 2.4f + Vector3.down * 0.8f); v.Add(r + Dir[j] * 2.4f + Vector3.down * 0.8f);
                 float vv = dist / 10f;
                 uv.Add(new Vector2(0, vv)); uv.Add(new Vector2(1, vv)); uv.Add(new Vector2(0, vv)); uv.Add(new Vector2(1, vv));
                 if (i > a)
@@ -363,10 +367,46 @@ namespace ITMJogo.Editor
             return Guardar(m, caminho);
         }
 
+        // berma: chão da estrada até ao muro, para nenhum kart ficar preso no vão entre a pista e o muro
+        const float MuroAfast = 1.15f;
+        static Mesh Bermas(int a, int b, string caminho)
+        {
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            for (int lado = -1; lado <= 1; lado += 2)
+            {
+                int semMuro = lado < 0 ? SEM_MURO_E : SEM_MURO_D;
+                bool aberto = false;
+                float dist = 0;
+                for (int i = a; i <= b; i++)
+                {
+                    int j = i % N;
+                    if ((d.flags[j] & semMuro) != 0) { aberto = false; continue; }
+                    if (i > a) dist += Vector3.Distance(P[j], P[(j - 1 + N) % N]);
+                    Vector3 dentro = P[j] + Dir[j] * lado * (W[j] - 0.05f) + Vector3.up * 0.01f;
+                    Vector3 fora = P[j] + Dir[j] * lado * (W[j] + MuroAfast + 0.15f) + Vector3.up * 0.01f;
+                    int o = v.Count;
+                    v.Add(dentro); v.Add(fora); v.Add(fora + Vector3.down * 0.9f);
+                    float u = dist / 4f;
+                    uv.Add(new Vector2(0, u)); uv.Add(new Vector2(0.3f, u)); uv.Add(new Vector2(0.5f, u));
+                    if (aberto)
+                    {
+                        int p = o - 3;
+                        if (lado > 0) tri.AddRange(new[] { p, o, p + 1, p + 1, o, o + 1, p + 1, o + 1, p + 2, p + 2, o + 1, o + 2 });
+                        else tri.AddRange(new[] { p, p + 1, o, p + 1, o + 1, o, p + 1, p + 2, o + 1, p + 2, o + 2, o + 1 });
+                    }
+                    aberto = true;
+                }
+            }
+            if (tri.Count == 0) return null;
+            var m = new Mesh { name = "Bermas", indexFormat = IndexFormat.UInt32 };
+            m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
+            return Guardar(m, caminho);
+        }
+
         static Mesh Muros(int a, int b, string caminho)
         {
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
-            const float alt = 1.0f, esp = 0.45f, afast = 1.15f;
+            const float alt = 1.0f, esp = 0.45f, afast = MuroAfast;
             for (int lado = -1; lado <= 1; lado += 2)
             {
                 int semMuro = lado < 0 ? SEM_MURO_E : SEM_MURO_D;
@@ -481,6 +521,7 @@ namespace ITMJogo.Editor
             var gp = new GameObject("ITM_GestorPista");
             var pista = gp.AddComponent<ITMPista>();
             pista.pontos = (Vector3[])P.Clone();
+            pista.larguras = (float[])W.Clone();
             pista.voltas = 3;
             pista.foraDaPista = 16f;
         }

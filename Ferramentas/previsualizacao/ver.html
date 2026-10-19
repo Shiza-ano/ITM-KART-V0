@@ -61,7 +61,12 @@ for(const it of Q.items){
       for(let i=0;i<30;i++){ const a=R()*6.28, y=Math.pow(R(),1.6)*1.5, r=0.38-y*0.07; S(tm(R()<0.3?0xd9a0ff:0x8c26f2,0.45*(1-y/1.8)),Math.cos(a)*r,y,Math.sin(a)*r*0.8,0.09,0.24,0.09);}
       for(let an=0;an<2;an++) for(let i=0;i<5;i++){ const a=i*1.2566+an, rr=an?0.48:0.6, tilt=(an?-28:20)*Math.PI/180; const x=Math.cos(a)*rr, z0=Math.sin(a)*rr*0.85; const y=(an?1.25:0.55)+z0*Math.sin(tilt), z=z0*Math.cos(tilt); S(new THREE.MeshBasicMaterial({color:0xe8c8ff}),x,y,z,0.06); S(tm(0xa050ff,0.3),x,y,z,0.16);}
       for(let i=0;i<8;i++){ const a=R()*6.28, r=0.2+R()*0.35; S(tm(0x1e0533,0.5),Math.cos(a)*r,0.04,Math.sin(a)*r,0.3,0.1,0.3);}
-      const L=new THREE.PointLight(0xa040ff,3,3,1); L.position.set(0,1,0.4); raiz.add(L); } }
+      const L=new THREE.PointLight(0xa040ff,3,3,1); L.position.set(0,1,0.4); raiz.add(L); }
+    if(rg.efeito=='Anjo'){ S(tm(0xffe89a,0.12),0,0.9,0,1.0,2.0,0.75);
+      for(let i=0;i<10;i++){ const g=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),tm(0xffeaa0,0.13+0.05*(i%2))); const a=i*0.628; g.position.set(Math.sin(a)*0.55,1.0+Math.cos(a)*0.55,-0.42); g.rotation.z=-a; g.scale.set(0.07+(i%2)*0.05,1.1-(i%2)*0.3,0.005); raiz.add(g);}
+      for(let i=0;i<8;i++){ const a=R()*6.28; const b=S(tm(0xcff4ff,0.3),Math.cos(a)*0.38,0.3+R()*1.0,Math.sin(a)*0.32,0.08+R()*0.07); S(new THREE.MeshBasicMaterial({color:0xffffff}),b.position.x+0.02,b.position.y+0.02,b.position.z+0.03,0.02);}
+      for(let i=0;i<18;i++){ const a=R()*6.28, r=0.25+R()*0.2; const w=0.06+R()*0.05; const m=new THREE.MeshBasicMaterial({color:R()<0.5?0xffd860:0xffffff}); for(const rz of [0.785,2.356]){ const g=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),m); g.position.set(Math.cos(a)*r,0.1+R()*1.4,Math.sin(a)*r*0.8); g.rotation.z=rz; g.scale.set(w*0.22,w,0.005); raiz.add(g);} }
+      const L=new THREE.PointLight(0xffe6a0,3,3,1); L.position.set(0,1.1,0.4); raiz.add(L); } }
   if(it.sentado && !rg.plano){ for(const k of ['pernaE','pernaD']) { const o=objs[rg[k]]; const e=new THREE.Euler().setFromQuaternion(o.quaternion,'YXZ'); o.quaternion.setFromEuler(new THREE.Euler(rg.angP*Math.PI/180,e.y,e.z,'YXZ')); }
     for(const k of ['bracoE','bracoD']) { const o=objs[rg[k]]; const e=new THREE.Euler().setFromQuaternion(o.quaternion,'YXZ'); o.quaternion.setFromEuler(new THREE.Euler(rg.angB*Math.PI/180,e.y,e.z,'YXZ')); } }
 }

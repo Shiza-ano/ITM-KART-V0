@@ -163,6 +163,11 @@ namespace KartGame.KartSystems
 
         // Drift params
         public bool WantsToDrift { get; private set; } = false;
+        // ITM Kart: drift só com um botão próprio (DriftButton), e viragem suavizada no teclado
+        [System.NonSerialized] public bool DriftSoBotao = false;
+        [System.NonSerialized] public bool DriftButton = false;
+        [System.NonSerialized] public bool SuavizarViragem = false;
+        float m_ViragemSuave = 0f;
         public bool IsDrifting { get; private set; } = false;
         float m_CurrentGrip = 1.0f;
         float m_DriftTurningPower = 0.0f;
@@ -331,7 +336,19 @@ namespace KartGame.KartSystems
             for (int i = 0; i < m_Inputs.Length; i++)
             {
                 Input = m_Inputs[i].GenerateInput();
-                WantsToDrift = Input.Brake && Vector3.Dot(Rigidbody.velocity, transform.forward) > 0.0f;
+                bool paraFrente = Vector3.Dot(Rigidbody.velocity, transform.forward) > 0.0f;
+                WantsToDrift = DriftSoBotao ? (DriftButton && paraFrente && Mathf.Abs(Input.TurnInput) > 0.2f) : (Input.Brake && paraFrente);
+            }
+
+            // viragem progressiva: um toque vira pouco, segurar vira mais (volta depressa ao centro)
+            if (SuavizarViragem)
+            {
+                var inp = Input;
+                float alvo = inp.TurnInput;
+                bool aVoltar = Mathf.Abs(alvo) < Mathf.Abs(m_ViragemSuave) || Mathf.Sign(alvo) != Mathf.Sign(m_ViragemSuave);
+                m_ViragemSuave = Mathf.MoveTowards(m_ViragemSuave, alvo, Time.fixedDeltaTime * (aVoltar ? 7f : 2.6f));
+                inp.TurnInput = m_ViragemSuave;
+                Input = inp;
             }
         }
 
@@ -516,7 +533,7 @@ namespace KartGame.KartSystems
                 // Drift Management
                 if (!IsDrifting)
                 {
-                    if ((WantsToDrift || isBraking) && currentSpeed > maxSpeed * MinSpeedPercentToFinishDrift)
+                    if ((WantsToDrift || (!DriftSoBotao && isBraking)) && currentSpeed > maxSpeed * MinSpeedPercentToFinishDrift)
                     {
                         IsDrifting = true;
                         m_DriftTurningPower = turningPower + (Mathf.Sign(turningPower) * DriftAdditionalSteer);
@@ -539,7 +556,9 @@ namespace KartGame.KartSystems
                     bool facingVelocity = Vector3.Dot(Rigidbody.velocity.normalized, transform.forward * Mathf.Sign(accelInput)) > Mathf.Cos(MinAngleToFinishDrift * Mathf.Deg2Rad);
 
                     bool canEndDrift = true;
-                    if (isBraking)
+                    if (DriftSoBotao)
+                        canEndDrift = !DriftButton;   // larga o botão = acaba o drift
+                    else if (isBraking)
                         canEndDrift = false;
                     else if (!facingVelocity)
                         canEndDrift = false;

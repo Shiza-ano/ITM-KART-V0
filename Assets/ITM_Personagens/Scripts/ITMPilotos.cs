@@ -43,7 +43,7 @@ namespace ITMPersonagens
             if (karts.Count == 0) { Debug.LogWarning("ITM: não encontrei karts (ArcadeKart) nesta cena."); return; }
 
             var livres = new List<int>();
-            for (int i = 0; i < total; i++) if (i != pilotoJogador && i != 3 && i != 4) livres.Add(i);
+            for (int i = 0; i < total; i++) if (i != pilotoJogador && i != 3 && i != 4 && !ITMJogo.ITMLoja.Raro(i)) livres.Add(i);
 
             foreach (var k in karts)
             {

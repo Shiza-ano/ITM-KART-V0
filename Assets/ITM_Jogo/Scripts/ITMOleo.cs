@@ -8,6 +8,19 @@ namespace ITMJogo
     {
         public ArcadeKart dono;
         float vida = 30f, criado;
+        Renderer borda;
+        readonly Renderer[] reflexos = new Renderer[3];
+        static Material matBrilho;
+        MaterialPropertyBlock mpb;
+
+        static Material MatBrilho()
+        {
+            if (matBrilho != null) return matBrilho;
+            var sh = Shader.Find("Sprites/Default");
+            if (sh == null) sh = Shader.Find("Universal Render Pipeline/Unlit");
+            matBrilho = new Material(sh) { name = "ITM_OleoBrilho" };
+            return matBrilho;
+        }
 
         public static void Largar(ArcadeKart k)
         {
@@ -26,7 +39,30 @@ namespace ITMJogo
             sc.isTrigger = true;
             sc.radius = 0.5f;
             sc.center = Vector3.zero;
+            // borda e reflexos coloridos sem sombra (unlit), para se ver bem mesmo em mapas escuros
+            var mat = MatBrilho();
+            var borda = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            borda.name = "BordaOleo";
+            Destroy(borda.GetComponent<Collider>());
+            borda.transform.SetParent(go.transform, false);
+            borda.transform.localPosition = new Vector3(0f, -0.4f, 0f);
+            borda.transform.localScale = new Vector3(1.14f, 1f, 1.14f);
+            borda.GetComponent<Renderer>().sharedMaterial = mat;
             var o = go.AddComponent<ITMOleo>();
+            o.borda = borda.GetComponent<Renderer>();
+            for (int i = 0; i < 3; i++)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                b.name = "Reflexo";
+                Destroy(b.GetComponent<Collider>());
+                b.transform.SetParent(go.transform, false);
+                float a = i * 2.1f;
+                b.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.2f, 0.6f, Mathf.Sin(a) * 0.2f);
+                b.transform.localScale = new Vector3(0.22f - i * 0.04f, 0.5f, 0.12f);
+                b.transform.localRotation = Quaternion.Euler(0f, a * 57f, 0f);
+                b.GetComponent<Renderer>().sharedMaterial = mat;
+                o.reflexos[i] = b.GetComponent<Renderer>();
+            }
             o.dono = k;
             o.criado = Time.time;
         }
@@ -34,7 +70,25 @@ namespace ITMJogo
         void Update()
         {
             vida -= Time.deltaTime;
-            if (vida <= 0f) Destroy(gameObject);
+            if (vida <= 0f) { Destroy(gameObject); return; }
+            if (mpb == null) mpb = new MaterialPropertyBlock();
+            float t = Time.time;
+            if (borda != null)
+            {
+                // borda a mudar de cor como o arco-íris do óleo, a pulsar
+                var c = Color.HSVToRGB(Mathf.Repeat(t * 0.25f, 1f), 0.75f, 1f);
+                c.a = 0.75f + 0.25f * Mathf.Sin(t * 6f);
+                mpb.SetColor("_Color", c); mpb.SetColor("_BaseColor", c);
+                borda.SetPropertyBlock(mpb);
+            }
+            for (int i = 0; i < reflexos.Length; i++)
+            {
+                if (reflexos[i] == null) continue;
+                var c = Color.HSVToRGB(Mathf.Repeat(t * 0.25f + 0.3f + i * 0.2f, 1f), 0.5f, 1f);
+                c.a = 0.55f;
+                mpb.SetColor("_Color", c); mpb.SetColor("_BaseColor", c);
+                reflexos[i].SetPropertyBlock(mpb);
+            }
         }
 
         void OnTriggerEnter(Collider c)

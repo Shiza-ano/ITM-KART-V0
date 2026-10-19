@@ -26,6 +26,11 @@ MATS.update({
     # Guna do Porto
     'gu_pele': ('#efc4a0', 0.45, 0), 'gu_fato': ('#1b2340', 0.55, 0.1), 'gu_risca': ('#f4f4f2', 0.5, 0), 'gu_bone': ('#141416', 0.4, 0),
     'gu_ouro': ('#f2c230', 0.85, 0.9), 'gu_cabelo': ('#2a1c14', 0.3, 0), 'gu_tenis': ('#f7f7f7', 0.5, 0),
+    # João o Limpo (skin rara)
+    'jl_pele': ('#f2cfb0', 0.55, 0), 'jl_tunica': ('#fbfaf5', 0.55, 0, None, '#fff4d6', 0.25), 'jl_dobra': ('#e8e4d8', 0.5, 0),
+    'jl_ouro': ('#f6c945', 0.9, 0.95, None, '#ffcf40', 0.6), 'jl_cabelo': ('#8a6238', 0.65, 0), 'jl_asa': ('#ffffff', 0.6, 0, None, '#fff3d0', 0.5),
+    'jl_asa_sombra': ('#eef0fa', 0.5, 0), 'jl_aureola': ('#ffe27a', 0.9, 0.6, None, '#ffd84a', 3.5), 'jl_brilho': ('#ffffff', 1.0, 0, None, '#ffffff', 2.5),
+    'jl_sandalia': ('#c8964a', 0.5, 0), 'jl_bochecha': ('#f5a3a3', 0.4, 0),
 })
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -345,5 +350,54 @@ def guna():
     c.p('cabeca', 'PalaRisca', 'CaixaRedonda', (0.0, 0.772, 0.31), (-48, 0, 6), (0.3, 0.012, 0.1), R, 0.3)
     return c
 
+# ------------------------------------------------------------------ 25. João o Limpo (skin muito rara)
+def joao_limpo():
+    import math
+    c = Ch(24, 'C24_JoaoLimpo', 'João o Limpo'); esqueleto(c)
+    corpo_base(c, 'jl_pele', None, 'jl_tunica', 'jl_sandalia', sola='jl_ouro', braco='jl_tunica')
+    # túnica branca impecável até aos joelhos, cinto dourado, dobras
+    c.p('tronco', 'Tunica', 'CaixaRedonda', (0, 0.15, 0), (0, 0, 0), (0.5, 0.5, 0.33), 'jl_tunica', 0.5)
+    c.p('raiz', 'Saia', 'Cone', (0, 0.36, 0), (0, 0, 0), (0.62, 0.42, 0.46), 'jl_tunica')
+    for i in range(6):
+        a = math.radians(i * 60 + 30)
+        c.p('raiz', 'Prega%d' % i, 'CaixaRedonda', (math.sin(a) * 0.24, 0.42, math.cos(a) * 0.18), (0, i * 60 + 30, -8), (0.02, 0.2, 0.03), 'jl_dobra', 0.5)
+    c.p('raiz', 'Cinto', 'CaixaRedonda', (0, 0.6, 0), (0, 0, 0), (0.46, 0.06, 0.33), 'jl_ouro', 0.5)
+    c.p('raiz', 'Fivela', 'Esfera', (0, 0.6, 0.165), (0, 0, 0), (0.08, 0.08, 0.03), 'jl_ouro')
+    c.p('tronco', 'Gola', 'CaixaRedonda', (0, 0.38, 0.02), (0, 0, 0), (0.32, 0.05, 0.25), 'jl_ouro', 0.5)
+    c.p('tronco', 'Faixa', 'CaixaRedonda', (0.04, 0.17, 0.16), (0, 0, 40), (0.07, 0.56, 0.03), 'jl_ouro', 0.5)
+    c.p('tronco', 'Medalha', 'Cilindro', (-0.1, 0.27, 0.17), (90, 0, 0), (0.09, 0.01, 0.09), 'jl_ouro')
+    c.p('tronco', 'MedalhaBrilho', 'Esfera', (-0.1, 0.27, 0.18), (0, 0, 0), (0.035, 0.035, 0.01), 'jl_brilho')
+    for lado in 'ED':
+        c.p('antebraco' + lado, 'Punho' + lado, 'Cilindro', (0, -0.1, 0), (0, 0, 0), (0.16, 0.02, 0.16), 'jl_ouro')
+    # asas de anjo nas costas (três camadas de penas cada)
+    for lado, s_ in (('E', -1), ('D', 1)):
+        c.p('tronco', 'AsaRaiz' + lado, 'Esfera', (s_ * 0.12, 0.25, -0.2), (0, 0, s_ * 20), (0.14, 0.14, 0.08), 'jl_asa')
+        c.p('tronco', 'Asa' + lado, 'Esfera', (s_ * 0.36, 0.36, -0.25), (0, s_ * 15, s_ * -28), (0.52, 0.3, 0.05), 'jl_asa')
+        c.p('tronco', 'AsaPonta' + lado, 'Esfera', (s_ * 0.58, 0.52, -0.27), (0, s_ * 15, s_ * -50), (0.26, 0.14, 0.045), 'jl_asa')
+        for k in range(5):
+            ang = 25 + k * 16
+            r = 0.2 + k * 0.08
+            x = s_ * (0.16 + math.cos(math.radians(ang)) * r)
+            y = 0.2 + math.sin(math.radians(ang)) * r * 0.7
+            c.p('tronco', 'Pena%d' % k + lado, 'Esfera', (x, y, -0.24 - k * 0.012), (0, s_ * 15, s_ * (ang - 90)), (0.13, 0.32 - k * 0.02, 0.04), 'jl_asa' if k % 2 == 0 else 'jl_asa_sombra')
+        for k in range(4):
+            x = s_ * (0.2 + k * 0.08)
+            c.p('tronco', 'PenaBaixa%d' % k + lado, 'Esfera', (x, 0.12 - k * 0.02, -0.25), (0, s_ * 15, s_ * (-20 - k * 10)), (0.08, 0.22, 0.035), 'jl_asa_sombra')
+    # cabeça: limpinho, cabelo penteado com risca e brilho, bochechas coradas, sorriso
+    cabeca_base(c, 'jl_pele', 'jl_cabelo', boca='sorriso')
+    c.p('cabeca', 'Cabelo', 'Esfera', (0, 0.47, -0.04), (0, 0, 0), (0.77, 0.6, 0.71), 'jl_cabelo')
+    c.p('cabeca', 'Franja', 'CaixaRedonda', (0.08, 0.6, 0.2), (-25, 0, -18), (0.4, 0.09, 0.2), 'jl_cabelo', 0.6)
+    c.p('cabeca', 'Risca', 'CaixaRedonda', (-0.12, 0.66, 0.08), (-20, 0, 8), (0.02, 0.02, 0.36), 'jl_pele', 0.4)
+    c.p('cabeca', 'BrilhoCabelo', 'Esfera', (0.12, 0.72, 0.05), (0, 0, -20), (0.14, 0.04, 0.1), 'jl_brilho')
+    for lado, s_ in (('E', -1), ('D', 1)):
+        c.p('cabeca', 'Bochecha' + lado, 'Esfera', (s_ * 0.2, 0.27, 0.27), (0, 0, 0), (0.08, 0.045, 0.03), 'jl_bochecha')
+        c.p('cabeca', 'Brilhinho' + lado, 'Esfera', (s_ * 0.33, 0.48, 0.18), (0, 0, 45), (0.035, 0.035, 0.035), 'jl_brilho')
+    # auréola dourada a flutuar por cima da cabeça
+    for k in range(28):
+        a = math.radians(k * 360 / 28)
+        c.p('cabeca', 'Aureola%d' % k, 'Esfera', (math.cos(a) * 0.25, 0.92, math.sin(a) * 0.25 - 0.02), (0, -k * 360 / 28, 0), (0.075, 0.055, 0.075), 'jl_aureola')
+    c.efeito = 'Anjo'
+    return c
+
 def novas():
-    return [joao(), vicente(), santos_gym(), helder(), espectro(), cria(), guna()]
+    return [joao(), vicente(), santos_gym(), helder(), espectro(), cria(), guna(), joao_limpo()]
