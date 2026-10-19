@@ -60,6 +60,7 @@ namespace ITMJogo
             CriarHud();
             AfastarCamara();
             gameObject.AddComponent<ITMFimCorrida>().pista = this;
+            gameObject.AddComponent<ITMPausa>().pista = this;
             // o fim da corrida passa a ser nosso (pódio + medalha): desliga o fim do Karting
             // depois de ele ter feito a contagem decrescente
             yield return null;
@@ -195,9 +196,10 @@ namespace ITMJogo
                     float vel = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity.magnitude : 1f;
                     c.presoT = vel < 1.5f ? c.presoT + Time.deltaTime : 0f;
                     c.foraT = dist > foraDaPista ? c.foraT + Time.deltaTime : 0f;
-                    if (pos.y < -5f || c.presoT > 3.5f || c.foraT > 2.5f) Resgatar(c);
+                    // caiu? compara com a altura da pista ali (os mapas novos têm partes abaixo de 0)
+                    if (pos.y < pontos[novo].y - 6f || c.presoT > 3.5f || c.foraT > 2.5f) Resgatar(c);
                 }
-                else if (!c.bot && pos.y < -8f) Resgatar(c);
+                else if (!c.bot && pos.y < pontos[novo].y - 9f) Resgatar(c);
             }
 
             if (jogador != null && Input.GetKeyDown(KeyCode.R)) Resgatar(jogador);
