@@ -202,11 +202,11 @@ namespace ITMJogo
             // --- grelha dos mapas
             grelhaM = ITMUI.Novo(palco, "GrelhaMapas");
             ITMUI.Encher(grelhaM);
-            for (int p = 0; p < PaginasM; p++)
+            for (int np = 0; np < PaginasM; np++)
             {
-                var pg = ITMUI.Novo(grelhaM, "Pagina" + p);
-                ITMUI.Encher(pg);
-                paginasM.Add(pg);
+                var paginaMapas = ITMUI.Novo(grelhaM, "Pagina" + np);
+                ITMUI.Encher(paginaMapas);
+                paginasM.Add(paginaMapas);
             }
             for (int i = 0; i < ITMMapas.Lista.Length; i++)
             {
