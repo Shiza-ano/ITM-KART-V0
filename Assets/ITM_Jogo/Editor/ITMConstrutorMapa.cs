@@ -13,7 +13,16 @@ namespace ITMJogo.Editor
     // ---------------------------------------------------------------- dados do mapa (JSON gerado em Python)
     [Serializable] public class ObjMapa { public string t; public float[] p; public float r; public float[] s; public int c; }
     [Serializable] public class TerrenoMapa { public float x0, z0, tam, hmin, hmax; public int res; }
-    [Serializable] public class ExtraMapa { public float agua = -99f; public string ceu = "dia"; public float nevoeiro = 0f; }
+    [Serializable]
+    public class ExtraMapa
+    {
+        public float agua = -99f; public string ceu = "dia"; public float nevoeiro = 0f;
+        // mapas novos: texturas do terreno (4), da estrada e do muro; luz, nevoeiro e céu (cores em hex "RRGGBB")
+        public string[] camadas;
+        public string estrada, estradaCor, muro, muroCor;
+        public string sol, ambiente, nevoeiroCor, ceuTopo, ceuChao;
+        public float solInt = -1f, solAlt = 50f, solRumo = -30f, nevIni = -1f, nevFim = -1f, ceuExposicao = 1.3f;
+    }
     [Serializable]
     public class DadosMapa
     {
@@ -173,6 +182,7 @@ namespace ITMJogo.Editor
             td.SetHeights(0, 0, h);
 
             string[] texs = { "relva", "terra", d.tema == "favela" ? "calcada_ondas" : (d.tema == "colgaia" ? "calcada_cinza" : "betao"), "areia" };
+            if (ex.camadas != null && ex.camadas.Length == 4) texs = ex.camadas;
             var camadas = new TerrainLayer[4];
             for (int i = 0; i < 4; i++)
             {
@@ -220,9 +230,17 @@ namespace ITMJogo.Editor
         {
             var raiz = new GameObject("ITM_Pista").transform;
             var asf = ITMDecor.Mat("Asfalto", Color.white, "asfalto", 0.25f, null, new Vector2(1, 1));
+            if (!string.IsNullOrEmpty(ex.estrada) || !string.IsNullOrEmpty(ex.estradaCor))
+            {
+                string et = string.IsNullOrEmpty(ex.estrada) ? "asfalto" : ex.estrada;
+                Color ec = string.IsNullOrEmpty(ex.estradaCor) ? Color.white : ITMUI.Hex(ex.estradaCor);
+                asf = ITMDecor.Mat("Estrada_" + et + "_" + ex.estradaCor, ec, et, 0.25f, null, new Vector2(1, 1));
+            }
             var lan = ITMDecor.Mat("Lancil", Color.white, "lancil", 0.3f);
             var muroTex = d.tema == "pizzaria" ? "xadrez" : "barreira";
-            var mur = ITMDecor.Mat("Muro_" + muroTex, Color.white, muroTex, 0.2f);
+            if (!string.IsNullOrEmpty(ex.muro)) muroTex = ex.muro;
+            Color muroCor = string.IsNullOrEmpty(ex.muroCor) ? Color.white : ITMUI.Hex(ex.muroCor);
+            var mur = ITMDecor.Mat("Muro_" + muroTex + "_" + ex.muroCor, muroCor, muroTex, 0.2f);
             var betao = ITMDecor.Mat("Betao", Color.white, "betao", 0.1f);
 
             const int Pedaco = 80; // amostras por pedaço de malha (melhor para a câmara)

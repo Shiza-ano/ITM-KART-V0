@@ -68,7 +68,8 @@ namespace ITMJogo
         enum Passo { Piloto, Kart, Mapa }
         Passo passo = Passo.Piloto;
 
-        int total, piloto, kart, mapa, paginaK;
+        int total, piloto, kart, mapa, paginaK, paginaM;
+        readonly List<RectTransform> paginasM = new List<RectTransform>();
         List<ITMKarts.Opcao> karts;
 
         RectTransform palco, grelhaP, grelhaK, grelhaM, vista;
@@ -201,11 +202,17 @@ namespace ITMJogo
             // --- grelha dos mapas
             grelhaM = ITMUI.Novo(palco, "GrelhaMapas");
             ITMUI.Encher(grelhaM);
-            for (int i = 0; i < ITMMapas.Lista.Length && i < PorPagina; i++)
+            for (int p = 0; p < PaginasM; p++)
+            {
+                var pg = ITMUI.Novo(grelhaM, "Pagina" + p);
+                ITMUI.Encher(pg);
+                paginasM.Add(pg);
+            }
+            for (int i = 0; i < ITMMapas.Lista.Length; i++)
             {
                 int k = i;
                 var m = ITMMapas.Lista[i];
-                var b = Tile(grelhaM, "Mapa" + i, i, () => CarregouMapa(k));
+                var b = Tile(paginasM[i / PorPagina], "Mapa" + i, i % PorPagina, () => CarregouMapa(k));
                 var foto = ITMUI.Img(b.transform, "Foto", string.IsNullOrEmpty(m.foto) ? null : m.foto, string.IsNullOrEmpty(m.foto) ? ITMUI.Azul : Color.white);
                 ITMUI.Encher(foto.rectTransform);
                 foto.rectTransform.offsetMin = new Vector2(6, 6); foto.rectTransform.offsetMax = new Vector2(-6, -6);
@@ -343,7 +350,7 @@ namespace ITMJogo
             passos.text = (p == Passo.Piloto ? A + "1. PILOTO" + F : "1. PILOTO") + " › " +
                           (p == Passo.Kart ? A + "2. KART" + F : "2. KART") + " › " +
                           (p == Passo.Mapa ? A + "3. MAPA" + F : "3. MAPA");
-            bool paginas = p == Passo.Kart && PaginasK > 1;
+            bool paginas = (p == Passo.Kart && PaginasK > 1) || (p == Passo.Mapa && PaginasM > 1);
             setaEsq.gameObject.SetActive(paginas); setaDir.gameObject.SetActive(paginas);
             if (!paginas) textoPagina.text = "";
             if (p == Passo.Piloto) EscolherPiloto(piloto, false);
@@ -437,9 +444,25 @@ namespace ITMJogo
 
         // ------------------------------------------------------------ karts
         int PaginasK { get { return Mathf.Max(1, (karts.Count + PorPagina - 1) / PorPagina); } }
+        static int PaginasM { get { return Mathf.Max(1, (ITMMapas.Lista.Length + PorPagina - 1) / PorPagina); } }
+
+        void MostrarPaginaM(int p)
+        {
+            paginaM = Mathf.Clamp(p, 0, PaginasM - 1);
+            for (int i = 0; i < paginasM.Count; i++) paginasM[i].gameObject.SetActive(i == paginaM);
+            if (passo == Passo.Mapa) textoPagina.text = PaginasM > 1 ? (paginaM + 1) + "/" + PaginasM : "";
+        }
 
         void MudarPagina(int d)
         {
+            if (passo == Passo.Mapa)
+            {
+                int nm = PaginasM;
+                if (nm <= 1) return;
+                MostrarPaginaM((paginaM + d + nm) % nm);
+                EscolherMapa(Mathf.Min(paginaM * PorPagina + mapa % PorPagina, ITMMapas.Lista.Length - 1), true);
+                return;
+            }
             if (passo != Passo.Kart) return;
             int n = PaginasK;
             paginaK = (paginaK + d + n) % n;
@@ -501,6 +524,8 @@ namespace ITMJogo
         void EscolherMapa(int i, bool som)
         {
             mapa = Mathf.Clamp(i, 0, ITMMapas.Lista.Length - 1);
+            if (mapa / PorPagina != paginaM || (passo == Passo.Mapa && !paginasM[paginaM].gameObject.activeSelf)) MostrarPaginaM(mapa / PorPagina);
+            else if (passo == Passo.Mapa) MostrarPaginaM(paginaM);
             var m = ITMMapas.Lista[mapa];
             for (int k = 0; k < moldurasM.Count; k++) moldurasM[k].enabled = k == mapa;
             nome.text = "‹ " + m.nome + " ›";

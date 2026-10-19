@@ -7,7 +7,7 @@ namespace ITMJogo.Editor
     {
         static partial void ObjetoTemaParcial(Transform raiz, Juntador j, O o, string tema, ref bool feito)
         {
-            feito = ObjetoComum(raiz, j, o) || ObjetoColgaia(raiz, j, o) || ObjetoPorto(raiz, j, o) || ObjetoPizzaria(raiz, j, o);
+            feito = ObjetoComum(raiz, j, o) || ObjetoGenerico(raiz, j, o) || ObjetoColgaia(raiz, j, o) || ObjetoPorto(raiz, j, o) || ObjetoPizzaria(raiz, j, o);
         }
 
         static bool ObjetoComum(Transform raiz, Juntador j, O o)

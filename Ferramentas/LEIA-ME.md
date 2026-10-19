@@ -6,3 +6,6 @@ Scripts Python que geram código C# do jogo. O Unity ignora esta pasta.
 - `carros_especiais.py` → `ITMKartsEspeciaisDados.cs` (carros Fúria e Tacho)
 - `verificar.py` → verifica a sintaxe de todos os scripts C# (`pip install tree-sitter tree-sitter-c-sharp`)
 - `elenco_json.py`, `emotes_js.py` e `previsualizacao/` → pré-visualização em three.js (servidor http na pasta acima do projeto, `npm i three@0.160.0` em `prev/`)
+- `mapas_base.py` + `mapas_novos.py` → os 16 mapas novos (`Assets/ITM_Jogo/Editor/Mapas/*.json` e `.bytes`); `python3 mapas_novos.py natal` refaz só um
+- `texturas.py` → texturas novas dos mapas (neve, lava, metal, pedra...)
+- `previsualizacao/mapa.html`, `todos.py`, `fotos.py` → vistas dos mapas e fotos do menu

@@ -1,0 +1,139 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace ITMJogo.Editor
+{
+    // Peças genéricas para os mapas novos (feitas em Python com formas simples):
+    //   g_caixa[:textura]  caixa com a base em y (s = largura, altura, fundo)
+    //   g_cil              cilindro com a base em y (s = diâmetro x, altura, diâmetro z)
+    //   g_cilh             cilindro deitado ao longo de z (s = diâmetro x, diâmetro y, comprimento)
+    //   g_esf              esfera/elipsoide com a base em y
+    //   g_cone             cone com a base em y
+    //   g_pir              pirâmide de 4 lados com a base em y
+    //   g_luz              luz pontual (s.x = alcance, s.y = intensidade)
+    // A cor vem em "c" como 0xRRGGBB; bits extra: 1<<24 brilha (emissão), 1<<25 tem colisor,
+    // 1<<26 metálico/brilhante, 1<<27 roda devagar sobre si mesmo (y), 1<<28 roda no eixo z (rodas gigantes).
+    static partial class ITMDecor
+    {
+        const int Brilha = 1 << 24, Colide = 1 << 25, Metal = 1 << 26, RodaY = 1 << 27, RodaZ = 1 << 28;
+        static Mesh malhaCone, malhaPiramide;
+        static string pastaMalhas;
+
+        static void ConferirPasta()
+        {
+            if (pastaMalhas == PastaGerado) return;
+            pastaMalhas = PastaGerado; malhaCone = null; malhaPiramide = null;
+        }
+
+        static Color CorDe(int c)
+        {
+            return new Color(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
+        }
+
+        static Material MatGenerico(int c, string tex)
+        {
+            var cor = CorDe(c);
+            bool brilha = (c & Brilha) != 0, metal = (c & Metal) != 0;
+            string nome = "G_" + (c & 0xFFFFFF).ToString("X6") + (brilha ? "_luz" : "") + (metal ? "_metal" : "") + (tex != null ? "_" + tex : "");
+            return Mat(nome, tex != null ? Color.Lerp(Color.white, cor, 0.35f) : cor, tex, metal ? 0.75f : 0.2f,
+                brilha ? (Color?)(cor * 2.2f) : null, null, false, metal ? 0.7f : 0f);
+        }
+
+        static Mesh Cone()
+        {
+            ConferirPasta();
+            if (malhaCone != null) return malhaCone;
+            malhaCone = Object.Instantiate(ITMPersonagens.ITMKit.ObterMesh(ITMPersonagens.Forma.Cone, 0f));
+            malhaCone.name = "Cone";
+            string caminho = PastaGerado + "/Malhas/Cone.asset";
+            AssetDatabase.DeleteAsset(caminho);
+            AssetDatabase.CreateAsset(malhaCone, caminho);
+            return malhaCone;
+        }
+
+        static Mesh Piramide()
+        {
+            ConferirPasta();
+            if (malhaPiramide != null) return malhaPiramide;
+            var t = new Vector3(0, 1, 0);
+            var b = new[] { new Vector3(-0.5f, 0, -0.5f), new Vector3(0.5f, 0, -0.5f), new Vector3(0.5f, 0, 0.5f), new Vector3(-0.5f, 0, 0.5f) };
+            var v = new System.Collections.Generic.List<Vector3>();
+            var uv = new System.Collections.Generic.List<Vector2>();
+            var tri = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < 4; i++)
+            {
+                int k = v.Count;
+                v.Add(b[i]); v.Add(t); v.Add(b[(i + 1) % 4]);
+                uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(0.5f, 1)); uv.Add(new Vector2(1, 0));
+                tri.Add(k); tri.Add(k + 1); tri.Add(k + 2);
+            }
+            int f = v.Count;
+            foreach (var p in b) { v.Add(p); uv.Add(new Vector2(p.x + 0.5f, p.z + 0.5f)); }
+            tri.AddRange(new[] { f, f + 2, f + 1, f, f + 3, f + 2 });
+            malhaPiramide = new Mesh { name = "Piramide" };
+            malhaPiramide.SetVertices(v); malhaPiramide.SetUVs(0, uv); malhaPiramide.SetTriangles(tri, 0);
+            malhaPiramide.RecalculateNormals(); malhaPiramide.RecalculateBounds();
+            string caminho = PastaGerado + "/Malhas/Piramide.asset";
+            AssetDatabase.DeleteAsset(caminho);
+            AssetDatabase.CreateAsset(malhaPiramide, caminho);
+            return malhaPiramide;
+        }
+
+        static bool ObjetoGenerico(Transform raiz, Juntador j, O o)
+        {
+            if (!o.t.StartsWith("g_")) return false;
+            string tipo = o.t, tex = null;
+            int dp = tipo.IndexOf(':');
+            if (dp > 0) { tex = tipo.Substring(dp + 1); tipo = tipo.Substring(0, dp); }
+            var p = new Vector3(o.x, o.y, o.z);
+            var r = Yaw(o.yaw);
+            var s = new Vector3(o.sx, o.sy, o.sz);
+
+            if (tipo == "g_luz")
+            {
+                var g = Grupo(raiz, "Luz", o.x, o.y, o.z, 0);
+                var l = g.gameObject.AddComponent<Light>();
+                l.type = LightType.Point; l.range = o.sx; l.intensity = o.sy; l.color = CorDe(o.cor);
+                l.shadows = LightShadows.None;
+                return true;
+            }
+
+            var mat = MatGenerico(o.cor, tex);
+            Mesh m; Matrix4x4 mtx;
+            switch (tipo)
+            {
+                case "g_caixa":
+                    if (tex != null) { m = CaixaUV(s, 4f, 4f, true); mtx = TRS(p, r, Vector3.one); }
+                    else { m = malhaCubo; mtx = TRS(p + Vector3.up * s.y * 0.5f, r, s); }
+                    break;
+                case "g_cilh": m = malhaCilindro; mtx = TRS(p + Vector3.up * s.y * 0.5f, r * Quaternion.Euler(90, 0, 0), new Vector3(s.x, s.z * 0.5f, s.y)); break;
+                case "g_cil": m = malhaCilindro; mtx = TRS(p + Vector3.up * s.y * 0.5f, r, new Vector3(s.x, s.y * 0.5f, s.z)); break;
+                case "g_esf": m = malhaEsfera; mtx = TRS(p + Vector3.up * s.y * 0.5f, r, s); break;
+                case "g_cone": m = Cone(); mtx = TRS(p, r, s); break;
+                case "g_pir": m = Piramide(); mtx = TRS(p, r, s); break;
+                default: return false;
+            }
+
+            if ((o.cor & (RodaY | RodaZ)) != 0)
+            {
+                // peça solta (não junta) para poder rodar
+                var g = new GameObject(tipo + "_roda");
+                g.transform.SetParent(raiz, false);
+                g.transform.position = mtx.GetColumn(3);
+                g.transform.rotation = r;
+                var filho = new GameObject("Malha");
+                filho.transform.SetParent(g.transform, false);
+                filho.transform.localScale = mtx.lossyScale;
+                filho.AddComponent<MeshFilter>().sharedMesh = m;
+                filho.AddComponent<MeshRenderer>().sharedMaterial = mat;
+                var rod = g.AddComponent<ITMRodar>();
+                rod.grausPorSegundo = (o.cor & RodaZ) != 0 ? new Vector3(0, 0, 12f) : new Vector3(0, 20f, 0);
+            }
+            else j.Add(m, mtx, mat);
+
+            if ((o.cor & Colide) != 0)
+                Bloqueio(raiz, "Colisor_" + tipo, p + Vector3.up * s.y * 0.5f, r, new Vector3(Mathf.Max(0.3f, s.x * (tipo == "g_caixa" ? 1f : 0.75f)), s.y, Mathf.Max(0.3f, s.z * (tipo == "g_caixa" ? 1f : 0.75f))));
+            return true;
+        }
+    }
+}

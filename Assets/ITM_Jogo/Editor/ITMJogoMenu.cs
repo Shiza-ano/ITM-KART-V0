@@ -121,6 +121,19 @@ namespace ITMJogo.Editor
                 lista.Add(new EditorBuildSettingsScene(p, true));
                 vistos.Add(p);
             }
+            // todos os outros mapas ITM que já existem
+            if (Directory.Exists(PastaCenas))
+            {
+                var extra = new List<string>(Directory.GetFiles(PastaCenas, "*.unity"));
+                extra.Sort();
+                foreach (var f in extra)
+                {
+                    var p = f.Replace('\\', '/');
+                    if (vistos.Contains(p)) continue;
+                    lista.Add(new EditorBuildSettingsScene(p, true));
+                    vistos.Add(p);
+                }
+            }
             foreach (var s in EditorBuildSettings.scenes)
                 if (!vistos.Contains(s.path) && File.Exists(s.path)) { lista.Add(s); vistos.Add(s.path); }
             EditorBuildSettings.scenes = lista.ToArray();

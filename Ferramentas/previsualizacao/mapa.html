@@ -1,0 +1,114 @@
+<body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"/prev/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const Q = JSON.parse(decodeURIComponent(new URLSearchParams(location.search).get('q')));
+const base = '/itm-kart-v0/Assets/ITM_Jogo/Editor/Mapas/' + Q.nome;
+const D = await (await fetch(base + '.json')).json();
+const EX = JSON.parse(D.extra || '{}');
+const W = innerWidth, H = innerHeight;
+const R = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(R.domElement);
+const scene = new THREE.Scene();
+const hx = h => new THREE.Color('#' + (h || 'ffffff'));
+const topo = EX.ceuTopo ? hx(EX.ceuTopo) : new THREE.Color(0x8ec5ff), chaoC = EX.ceuChao ? hx(EX.ceuChao) : new THREE.Color(0xdfeefa);
+{ const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0, '#' + topo.getHexString()); gr.addColorStop(1, '#' + (EX.nevoeiroCor || chaoC.getHexString())); g.fillStyle = gr; g.fillRect(0,0,2,256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; }
+scene.fog = new THREE.Fog(hx(EX.nevoeiroCor || 'b8d6f2'), EX.nevIni >= 0 ? EX.nevIni : 260, EX.nevFim >= 0 ? EX.nevFim : 950);
+scene.add(new THREE.HemisphereLight(EX.ambiente ? hx(EX.ambiente).multiplyScalar(2.2) : 0xffffff, 0x445566, EX.ambiente ? 1.2 : 1.4));
+const sol = new THREE.DirectionalLight(EX.sol ? hx(EX.sol) : 0xffffff, (EX.solInt >= 0 ? EX.solInt : 2.4) * 1.1);
+const sa = (EX.solAlt ?? 50) * Math.PI / 180, sr = (EX.solRumo ?? -30) * Math.PI / 180;
+sol.position.set(-Math.sin(sr) * Math.cos(sa) * 500, Math.sin(sa) * 500, -Math.cos(sr) * Math.cos(sa) * 500); scene.add(sol);
+// ---------------- terreno
+const T = D.terreno; const mundo = new THREE.Group(); mundo.scale.set(-1, 1, 1); scene.add(mundo);
+const CORES = { relva:'5d9a3a', terra:'8a6a44', betao:'a6a6a2', areia:'d8c48e', calcada_cinza:'a0a0a0', calcada_ondas:'d9d0c0', neve:'eef3fa', gelo:'b8dcf0',
+  rocha_vermelha:'b8603a', lama:'5a4a30', relva_escura:'3a6a2a', rocha_vulcanica:'3a363c', lava:'e0581a', areia_fundo:'b8b896', areia_deserto:'e2b878',
+  relva_campo:'4d9a3c', metal_chao:'5d6474', pedra_areia:'d2b07a', pedra_castelo:'8c8c88', madeira:'94603a', xadrez:'cccccc', campo:'3f8f3a' };
+if (T.res > 0) {
+  const n = T.res;
+  const hb = new Uint16Array(await (await fetch(base + '_altura.bytes')).arrayBuffer());
+  const cb = new Uint8Array(await (await fetch(base + '_camadas.bytes')).arrayBuffer());
+  const cam = (EX.camadas || ['relva','terra','betao','areia']).map(k => hx(CORES[k] || 'ff00ff'));
+  const g = new THREE.PlaneGeometry(T.tam, T.tam, n - 1, n - 1); g.rotateX(-Math.PI / 2);
+  const pos = g.attributes.position, cols = new Float32Array(pos.count * 3);
+  for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) {
+    const k = z * n + x; const vi = z * n + x;
+    pos.setXYZ(vi, T.x0 + x * T.tam / (n - 1), T.hmin + hb[k] / 65535 * (T.hmax - T.hmin), T.z0 + z * T.tam / (n - 1));
+    let c = new THREE.Color(0,0,0), s = 0; for (let l = 0; l < 4; l++) { const w = cb[k*4+l]/255; s += w; c.add(cam[l].clone().multiplyScalar(w)); }
+    if (s < 0.01) c = cam[0].clone(); else c.multiplyScalar(1/s);
+    const r = 0.92 + 0.08 * Math.sin(x * 12.9898 + z * 78.233) ; cols[vi*3] = c.r*r; cols[vi*3+1] = c.g*r; cols[vi*3+2] = c.b*r;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.computeVertexNormals();
+  mundo.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors:true, roughness:0.95, side:THREE.DoubleSide})));
+} else { const p = new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), new THREE.MeshStandardMaterial({color:0x6a9a50})); p.rotation.x=-Math.PI/2; mundo.add(p); }
+// ---------------- pista
+const A = D.amostras, N = A.length / 4; const P = [], Wd = [];
+for (let i = 0; i < N; i++) { P.push(new THREE.Vector3(A[i*4], A[i*4+1], A[i*4+2])); Wd.push(A[i*4+3]); }
+const dir = i => { const a = P[(i+2)%N].clone().sub(P[(i-2+N)%N]); a.y = 0; a.normalize(); return new THREE.Vector3(a.z, 0, -a.x); };
+function fita(off0, off1, y0, y1, cor, cond) {
+  const v = [], idx = []; let k = 0;
+  for (let i = 0; i <= N; i++) { const j = i % N; const d = dir(j);
+    const a = P[j].clone().add(d.clone().multiplyScalar(off0(j))).add(new THREE.Vector3(0, y0, 0));
+    const b = P[j].clone().add(d.clone().multiplyScalar(off1(j))).add(new THREE.Vector3(0, y1, 0));
+    v.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    if (i > 0 && (!cond || (cond(j) && cond((j-1+N)%N)))) idx.push(k-2, k, k-1, k-1, k, k+1); k += 2; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals();
+  mundo.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({color:cor, roughness:0.8, side:THREE.DoubleSide})));
+}
+const corEstr = EX.estradaCor ? hx(EX.estradaCor) : new THREE.Color(0x55575c);
+const texCor = {madeira:0x94603a, terra:0x8a6a44, pedra_areia:0xc8a26e, pedra_castelo:0x8c8c88, metal_chao:0x5d6474};
+fita(j => -Wd[j], j => Wd[j], 0.02, 0.02, EX.estrada && texCor[EX.estrada] ? new THREE.Color(texCor[EX.estrada]).multiply(corEstr) : corEstr);
+fita(j => -Wd[j] * 0.04, j => Wd[j] * 0.04, 0.03, 0.03, 0xf2f2f2);
+const muroCor = {barreira:0xd8d8d8, muro_doce:0xe63946, muro_neon:0x8a3cff, muro_pb:0xdddddd, madeira:0x94603a, pedra_areia:0xc8a26e, pedra_castelo:0x8c8c88}[EX.muro || 'barreira'] ?? 0xcccccc;
+for (const s of [-1, 1]) {
+  const flag = s < 0 ? 4 : 8;
+  fita(j => s * Wd[j], j => s * (Wd[j] + 1), 0.08, 0.08, 0xd03030, j => (D.flags[j] & 1));
+  fita(j => s * (Wd[j] + 1.15), j => s * (Wd[j] + 1.15), -0.6, 1.0, muroCor, j => !(D.flags[j] & flag));
+}
+// pilares
+for (let i = 0; i < N; i += 8) if ((D.flags[i] & 2) && !(D.flags[i] & 32)) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 30, 1.6), new THREE.MeshStandardMaterial({color:0x999999})); m.position.set(P[i].x, P[i].y - 15.6, P[i].z); mundo.add(m); }
+// ---------------- objetos
+const geo = { caixa: new THREE.BoxGeometry(1,1,1), cil: new THREE.CylinderGeometry(0.5,0.5,1,20), esf: new THREE.SphereGeometry(0.5,20,14), cone: new THREE.ConeGeometry(0.5,1,18), pir: new THREE.ConeGeometry(0.7071,1,4) };
+geo.pir.rotateY(Math.PI/4);
+const mats = {};
+function mat(c) { const k = c; if (mats[k]) return mats[k]; const col = new THREE.Color(((c>>16)&255)/255, ((c>>8)&255)/255, (c&255)/255).convertSRGBToLinear();
+  const m = new THREE.MeshStandardMaterial({color:col, roughness:(c & (1<<26)) ? 0.3 : 0.85, metalness:(c & (1<<26)) ? 0.5 : 0});
+  if (c & (1<<24)) { m.emissive = col; m.emissiveIntensity = 1.6; } return mats[k] = m; }
+const sm = (c) => new THREE.MeshStandardMaterial({color:c, roughness:0.8});
+function caixa(x,y,z,sx,sy,sz,cor,yaw=0){ const m=new THREE.Mesh(geo.caixa, typeof cor==='number'?sm(cor):cor); m.position.set(x,y+sy/2,z); m.scale.set(sx,sy,sz); m.rotation.y=yaw*Math.PI/180; mundo.add(m); return m; }
+for (const o of D.objs) {
+  const [x,y,z] = o.p, [sx,sy,sz] = o.s, yaw = o.r * Math.PI / 180;
+  let t = o.t, tex = null; if (t.includes(':')) { [t, tex] = t.split(':'); }
+  if (t.startsWith('g_')) {
+    const f = t.slice(2); if (f === 'luz') continue;
+    let g = geo[f === 'cilh' ? 'cil' : f]; if (!g) continue;
+    let c = o.c; if (tex && texCor[tex]) c = (c & ~0xFFFFFF) | texCor[tex];
+    const m = new THREE.Mesh(g, mat(c)); m.rotation.y = yaw;
+    if (f === 'cilh') { const h = new THREE.Group(); h.position.set(x, y + sy/2, z); h.rotation.y = yaw; m.rotation.set(Math.PI/2,0,0); m.scale.set(sx, sz, sy); h.add(m); mundo.add(h); continue; }
+    m.scale.set(sx, sy, sz); m.position.set(x, f === 'cone' || f === 'pir' ? y + sy/2 : y + sy/2, z); mundo.add(m); continue; }
+  if (t === 'moeda') { const m = new THREE.Mesh(geo.cil, sm(0xffc81f)); m.position.set(x,y,z); m.scale.set(1.2,0.1,1.2); m.rotation.set(Math.PI/2,0,yaw); mundo.add(m); }
+  else if (t === 'caixa') { const m = caixa(x,y-0.6,z,1.2,1.2,1.2,0x40a0ff,o.r); }
+  else if (t === 'mar') { const m = new THREE.Mesh(new THREE.BoxGeometry(sx,0.2,sz), new THREE.MeshStandardMaterial({color:0x3a8fe0, roughness:0.2, transparent:true, opacity:0.85})); m.position.set(x,y,z); m.rotation.y=yaw; mundo.add(m); }
+  else if (t === 'rampa') { const m = caixa(x,y,z,sx,sy,sz,0xffd23f,o.r); m.rotation.x = -0.15; }
+  else if (t === 'arco') { caixa(x,y+6,z,18,1.6,1.2,0x2b2f8f,o.r); }
+  else if (t === 'chevron') { caixa(x,y+0.5,z,3.4,1.5,0.3,0xffd23f,o.r); }
+  else if (t === 'candeeiro') { caixa(x,y,z,0.3,6.6,0.3,0x333333,o.r); }
+  else if (t === 'arvore') { caixa(x,y,z,0.5,3*sy,0.5,0x6a4a2a); const m=new THREE.Mesh(geo.esf, sm(0x3a7a2a)); m.position.set(x,y+4.5*sy,z); m.scale.setScalar(5*sy); mundo.add(m); }
+  else if (t === 'palmeira') { caixa(x,y,z,0.5,7*sy,0.5,0x8a6a3a); const m=new THREE.Mesh(geo.esf, sm(0x3a9a3a)); m.position.set(x,y+7*sy,z); m.scale.set(5,1.4,5); mundo.add(m); }
+  else if (t === 'carro') { caixa(x,y,z,2,1.5,4.2,0xc04040,o.r); }
+  else if (t === 'casa') { caixa(x,y,z,sx,sy,sz,0xe08a60,o.r); }
+  else if (t === 'campo') { const m = new THREE.Mesh(new THREE.BoxGeometry(sx,0.05,sz), sm(0x3f8f3a)); m.position.set(x,y+0.03,z); m.rotation.y=yaw; mundo.add(m); }
+  else if (t === 'rocha') { const m=new THREE.Mesh(geo.esf, sm(0x777777)); m.position.set(x,y,z); m.scale.set(sx,sy,sz); mundo.add(m); }
+}
+// ---------------- câmara
+const cam = new THREE.PerspectiveCamera(Q.fov || 50, W / H, 0.5, 6000);
+const vm = v => new THREE.Vector3(-v[0], v[1], v[2]);
+if (Q.vista === 'cima') { const c = new THREE.Vector3(); P.forEach(p => c.add(p)); c.divideScalar(N); let r = 0; P.forEach(p => r = Math.max(r, Math.hypot(p.x-c.x, p.z-c.z)));
+  cam.position.set(-c.x, r * 2.3 + 60, c.z + r * 0.5); cam.lookAt(-c.x, 0, c.z); scene.fog = null; }
+else { const i = ((Q.i || 0) % N + N) % N; const p = P[i], f = P[(i + 6) % N].clone().sub(P[(i - 6 + N) % N]).normalize();
+  const atras = Q.atras ?? 26, alto = Q.alto ?? 12;
+  const e = p.clone().sub(f.clone().multiplyScalar(atras)).add(new THREE.Vector3(0, alto, 0)); const a = p.clone().add(f.clone().multiplyScalar(Q.frente ?? 40));
+  cam.position.copy(vm([e.x, e.y, e.z])); cam.lookAt(vm([a.x, a.y + (Q.olhar ?? 0), a.z])); }
+await new Promise(r => setTimeout(r, 300)); R.render(scene, cam); window.done = true;
+</script>

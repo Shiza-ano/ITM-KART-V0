@@ -129,6 +129,40 @@ namespace ITMJogo.Editor
                     RenderSettings.fogStartDistance = 260; RenderSettings.fogEndDistance = 950;
                     break;
             }
+            // mapas novos: valores do ficheiro do mapa
+            if (ex == null) return;
+            if (sol && !string.IsNullOrEmpty(ex.sol))
+            {
+                sol.color = ITMUI.Hex(ex.sol);
+                sol.transform.rotation = Quaternion.Euler(ex.solAlt, ex.solRumo, 0);
+            }
+            if (sol && ex.solInt >= 0f) sol.intensity = ex.solInt;
+            if (!string.IsNullOrEmpty(ex.ambiente))
+            {
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = ITMUI.Hex(ex.ambiente);
+            }
+            if (!string.IsNullOrEmpty(ex.nevoeiroCor)) RenderSettings.fogColor = ITMUI.Hex(ex.nevoeiroCor);
+            if (ex.nevIni >= 0f) RenderSettings.fogStartDistance = ex.nevIni;
+            if (ex.nevFim >= 0f) RenderSettings.fogEndDistance = ex.nevFim;
+            if (!string.IsNullOrEmpty(ex.ceuTopo))
+            {
+                var sh = Shader.Find("Skybox/Procedural");
+                if (sh != null)
+                {
+                    string caminho = "Assets/ITM_Jogo/Mapas/Gerado/Materiais/Ceu_" + ex.ceuTopo + "_" + ex.ceuChao + ".mat";
+                    var m = AssetDatabase.LoadAssetAtPath<Material>(caminho);
+                    if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, caminho); }
+                    m.SetColor("_SkyTint", ITMUI.Hex(ex.ceuTopo));
+                    m.SetColor("_GroundColor", ITMUI.Hex(string.IsNullOrEmpty(ex.ceuChao) ? ex.ceuTopo : ex.ceuChao));
+                    m.SetFloat("_Exposure", ex.ceuExposicao);
+                    m.SetFloat("_AtmosphereThickness", 1.0f);
+                    m.SetFloat("_SunSize", 0.04f);
+                    EditorUtility.SetDirty(m);
+                    RenderSettings.skybox = m;
+                    DynamicGI.UpdateEnvironment();
+                }
+            }
         }
     }
 }
