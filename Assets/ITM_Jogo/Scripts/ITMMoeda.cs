@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ITMJogo
 {
-    // Moeda dourada a rodar. O jogador soma-a ao contador (já não dá turbo).
+    // Moeda dourada a rodar. O jogador soma-a à carteira e cada moeda dá +0,5 km/h nesta corrida (máx. 10).
     // Volta a aparecer passados alguns segundos.
     public class ITMMoeda : MonoBehaviour
     {
@@ -64,6 +64,9 @@ namespace ITMJogo
             });
             var rb = k.Rigidbody;
             if (rb != null) rb.AddForce(k.transform.forward * velocidade * 0.6f, ForceMode.VelocityChange);
+            // chama com a cor do kart e lente mais aberta
+            var c = k.GetComponent<ITMConducao>();
+            if (c != null) c.TurboVisual(velocidade, tempo);
         }
     }
 }

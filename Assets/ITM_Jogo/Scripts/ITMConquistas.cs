@@ -1,0 +1,412 @@
+using System;
+using System.Collections.Generic;
+using ITMPersonagens;
+using UnityEngine;
+
+namespace ITMJogo
+{
+    // Resultado de uma corrida para um jogador (é o que alimenta conquistas, desafios e maestria).
+    public class ITMResultado
+    {
+        public int jogador, lugar, total, piloto, dificuldade;
+        public string mapa, kart;
+        public ITMModo.Modo modo;
+        public ITMStatsCorrida stats;
+        public bool recordeBatido;
+        public bool Venceu { get { return lugar == 1 && modo != ITMModo.Modo.ContraRelogio; } }
+        public bool Ultimo { get { return total > 1 && lugar == total && modo != ITMModo.Modo.ContraRelogio; } }
+    }
+
+    // 25 conquistas, cada uma dá moedas e um título com o nome dela.
+    public static class ITMConquistas
+    {
+        public struct Def
+        {
+            public string nome, descricao;
+            public int moedas;
+            public Def(string n, string d, int m) { nome = n; descricao = d; moedas = m; }
+        }
+
+        public static readonly Def[] Lista =
+        {
+            new Def("HIGIENE EM DIA", "Ganha uma corrida com o João o Sujo e outra com o João o Limpo.", 300),
+            new Def("O PAULO MULTIVERSO", "Ganha corridas com 5 versões diferentes do Paulo (a Paula conta).", 400),
+            new Def("SEM TRAVÕES, SEM LIMITES", "Acaba no pódio sem tocar uma única vez no travão.", 200),
+            new Def("PAPEL CARTÃO DE OURO", "Fica em último lugar 3 corridas seguidas. Alguém tinha de ser.", 150),
+            new Def("PIÃO DO CAMPEÃO", "Ganha uma corrida depois de seres atingido 5 vezes nela.", 300),
+            new Def("ULTRA INSTINTO", "Faz 3 ULTRA mini-turbos (roxos) na mesma corrida.", 250),
+            new Def("O ESCUDO É DE CHUMBO", "Bloqueia 2 ataques com o escudo na mesma corrida.", 200),
+            new Def("FRANCESINHA COM MOLHO", "Ganha no PORTO com a Francesinha ao volante.", 250),
+            new Def("CHUTEIRA DE OURO", "Acerta 3 karts com a BOLA na mesma corrida.", 300),
+            new Def("RAIO QUE O PARTA", "Usa a TROVOADA em último lugar e acaba no pódio.", 300),
+            new Def("DINOS NÃO SE EXTINGUEM", "Ganha no JURÁSSICO com o Dino ou o Mecha Dino.", 250),
+            new Def("CRIA DA FAVELA", "Ganha na FAVELA DO RIO com o Cria do Rio.", 250),
+            new Def("MUSCULADO DEMAIS PARA TRAVAR", "Ganha no INSANO com o Santos Gym.", 400),
+            new Def("SEIS SETE", "Acaba uma corrida com a carteira a terminar em 67 moedas.", 167),
+            new Def("ARRANQUE DE FÓRMULA 1", "Faz 5 arranques perfeitos seguidos (acelera quando aparece o 2).", 300),
+            new Def("MOTOR AFOGADO, CORAÇÃO QUENTE", "Afoga o motor no arranque e mesmo assim ganha.", 250),
+            new Def("PÉ NO VÁCUO", "Apanha 4 vácuos (cola-te atrás de um kart) na mesma corrida.", 200),
+            new Def("TURISTA ACIDENTAL", "Sai da pista 5 vezes na mesma corrida. A paisagem é bonita.", 100),
+            new Def("FOTO-FINISH", "Ganha uma corrida estando em 2.º ou pior a 10% da meta.", 300),
+            new Def("COLECIONADOR DE PNGs", "Desbloqueia 10 personagens.", 400),
+            new Def("VOLTA AO MUNDO", "Corre em todos os mapas do jogo.", 500),
+            new Def("TAÇA NA ESTANTE", "Ganha o teu primeiro troféu de OURO numa taça.", 300),
+            new Def("FANTASMA DE TI MESMO", "Bate o teu próprio recorde no contra-relógio 3 vezes.", 300),
+            new Def("RIVAL DE ESTIMAÇÃO", "Ganha uma série de 2 jogadores sem perder uma única corrida.", 300),
+            new Def("MIDAS DO ITM", "Desbloqueia a versão DOURADA de qualquer personagem.", 500),
+        };
+
+        public static int Total { get { return Lista.Length; } }
+        public static string Nome(int i) { return i >= 0 && i < Lista.Length ? Lista[i].nome : ""; }
+        public static bool Feita(int i) { return PlayerPrefs.GetInt("ITM_Conq_" + i, 0) == 1; }
+
+        public static int Feitas()
+        {
+            int n = 0;
+            for (int i = 0; i < Total; i++) if (Feita(i)) n++;
+            return n;
+        }
+
+        // contadores usados aqui (para o "repor progresso")
+        public static readonly string[] ChavesContadores = { "ultimos_seguidos", "arranques_seguidos", "recordes_batidos", "dourados", "pratas", "corridas", "vitorias", "miniturbos" };
+
+        public static void Dar(int i)
+        {
+            if (i < 0 || i >= Total || Feita(i)) return;
+            PlayerPrefs.SetInt("ITM_Conq_" + i, 1);
+            ITMLoja.Ganhar(Lista[i].moedas);
+            ITMProgresso.DesbloquearTitulo("c:" + i);
+            PlayerPrefs.Save();
+            ITMAvisos.Mostrar("CONQUISTA: " + Lista[i].nome, "+" + Lista[i].moedas + " moedas · novo título desbloqueado", ITMUI.Amarelo);
+        }
+
+        // progresso das conquistas que se vão juntando ("3/5"); "" nas outras
+        public static string Progresso(int i)
+        {
+            switch (i)
+            {
+                case 0: return (ITMProgresso.Flag("ganhou_17") ? 1 : 0) + (ITMProgresso.Flag("ganhou_24") ? 1 : 0) + "/2";
+                case 1: return Mathf.Min(5, VersoesPaulo()) + "/5";
+                case 3: return Mathf.Min(3, ITMProgresso.Contador("ultimos_seguidos")) + "/3";
+                case 14: return Mathf.Min(5, ITMProgresso.Contador("arranques_seguidos")) + "/5";
+                case 19: return Mathf.Min(10, Desbloqueadas()) + "/10";
+                case 20: return MapasCorridos() + "/" + ITMMapas.Lista.Length;
+                case 22: return Mathf.Min(3, ITMProgresso.Contador("recordes_batidos")) + "/3";
+            }
+            return "";
+        }
+
+        static readonly int[] versoesPaulo = { 0, 1, 2, 3, 4, 29 };
+        static int VersoesPaulo()
+        {
+            int n = 0;
+            foreach (var id in versoesPaulo) if (ITMProgresso.Flag("ganhou_" + id)) n++;
+            return n;
+        }
+
+        static int Desbloqueadas()
+        {
+            int n = 0;
+            for (int i = 0; i < ITMElenco.Total; i++) if (ITMLoja.PilotoDesbloqueado(i)) n++;
+            return n;
+        }
+
+        static int MapasCorridos()
+        {
+            int n = 0;
+            foreach (var m in ITMMapas.Lista) if (ITMProgresso.Flag("corrido_" + m.cena)) n++;
+            return n;
+        }
+
+        // ------------------------------------------------------------ verificações
+        public static void FimCorrida(ITMResultado r)
+        {
+            var s = r.stats ?? new ITMStatsCorrida();
+            bool corrida = r.modo != ITMModo.Modo.ContraRelogio;
+            ITMProgresso.Marcar("corrido_" + r.mapa);
+            if (corrida)
+            {
+                if (r.Venceu) ITMProgresso.Marcar("ganhou_" + r.piloto);
+                if (r.Ultimo) ITMProgresso.Somar("ultimos_seguidos"); else ITMProgresso.Definir("ultimos_seguidos", 0);
+                if (s.arranque == 1) ITMProgresso.Somar("arranques_seguidos"); else ITMProgresso.Definir("arranques_seguidos", 0);
+
+                if (ITMProgresso.Flag("ganhou_17") && ITMProgresso.Flag("ganhou_24")) Dar(0);
+                if (VersoesPaulo() >= 5) Dar(1);
+                if (r.lugar <= 3 && !s.travou) Dar(2);
+                if (ITMProgresso.Contador("ultimos_seguidos") >= 3) Dar(3);
+                if (r.Venceu && s.atingido >= 5) Dar(4);
+                if (s.ultraTurbos >= 3) Dar(5);
+                if (s.escudoSalvou >= 2) Dar(6);
+                if (r.Venceu && r.piloto == 16 && r.mapa == "ITM_Porto") Dar(7);
+                if (s.acertosBola >= 3) Dar(8);
+                if (s.trovoadaEmUltimo && r.lugar <= 3) Dar(9);
+                if (r.Venceu && (r.piloto == 5 || r.piloto == 6) && r.mapa == "ITM_Jurassico") Dar(10);
+                if (r.Venceu && r.piloto == 22 && r.mapa == "ITM_Favela") Dar(11);
+                if (r.Venceu && r.piloto == 19 && r.dificuldade >= 3) Dar(12);
+                if (ITMProgresso.Contador("arranques_seguidos") >= 5) Dar(14);
+                if (r.Venceu && s.arranque == -1) Dar(15);
+                if (s.vacuos >= 4) Dar(16);
+                if (s.foraPista >= 5) Dar(17);
+                if (r.Venceu && s.posicaoAntesDoFim >= 2 && s.posicaoAntesDoFim < 99) Dar(18);
+            }
+            if (ITMLoja.Moedas % 100 == 67) Dar(13);
+            if (r.recordeBatido && ITMProgresso.Somar("recordes_batidos", 0) >= 3) Dar(22);
+            Verificar();
+        }
+
+        // conquistas que não dependem de uma corrida (coleção, troféus, dourados)
+        public static void Verificar()
+        {
+            if (Desbloqueadas() >= 10) Dar(19);
+            if (MapasCorridos() >= ITMMapas.Lista.Length) Dar(20);
+            if (ITMTacas.TacasComOuro() >= 1) Dar(21);
+            if (ITMProgresso.Contador("dourados") >= 1) Dar(24);
+        }
+
+        public static void SerieGanha(int perdidas)
+        {
+            if (perdidas == 0) Dar(23);
+        }
+    }
+
+    // ---------------------------------------------------------------- desafios diários e semanal
+    // 3 desafios novos por dia (iguais em todos os PCs no mesmo dia) e 1 desafio semanal maior.
+    // Não há castigos: um dia sem jogar só quer dizer que esses desafios passam.
+    public static class ITMDesafios
+    {
+        public enum Tipo { Corridas, Top3, Vitorias, VitoriaDificil, MiniTurbos, SuperTurbos, MoedasPista, Acertos, Arranques, Vacuos, MapaDoDia, PersonagemDoDia, Itens, Taca }
+
+        public class Desafio
+        {
+            public Tipo tipo;
+            public int meta, progresso, param, premio;
+            public bool feito;
+        }
+
+        public const int PremioBonus = 150, PremioSemanal = 1000;
+
+        static string Hoje { get { return DateTime.Now.ToString("yyyyMMdd"); } }
+        static int Semana
+        {
+            get
+            {
+                var d = DateTime.Now;
+                var cal = System.Globalization.CultureInfo.InvariantCulture.Calendar;
+                return d.Year * 100 + cal.GetWeekOfYear(d, System.Globalization.CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
+            }
+        }
+
+        public static string TempoAteAmanha()
+        {
+            var falta = DateTime.Today.AddDays(1) - DateTime.Now;
+            return falta.Hours + "h " + falta.Minutes.ToString("00") + "min";
+        }
+
+        // ------------------------------------------------------------ gerar
+        static void Garantir()
+        {
+            if (PlayerPrefs.GetString("ITM_Des_Dia", "") != Hoje) GerarDia();
+            if (PlayerPrefs.GetInt("ITM_DesS_Sem", 0) != Semana) GerarSemana();
+        }
+
+        static void GerarDia()
+        {
+            var rng = new System.Random(int.Parse(Hoje));
+            var tipos = new List<Tipo> { Tipo.Corridas, Tipo.Top3, Tipo.Vitorias, Tipo.VitoriaDificil, Tipo.MiniTurbos, Tipo.SuperTurbos,
+                                         Tipo.MoedasPista, Tipo.Acertos, Tipo.Arranques, Tipo.Vacuos, Tipo.MapaDoDia, Tipo.PersonagemDoDia, Tipo.Itens };
+            for (int i = 0; i < 3; i++)
+            {
+                int k = rng.Next(tipos.Count);
+                var t = tipos[k];
+                tipos.RemoveAt(k);
+                int meta = 1, param = 0, premio = 100;
+                switch (t)
+                {
+                    case Tipo.Corridas: meta = 3 + rng.Next(3); premio = 80; break;
+                    case Tipo.Top3: meta = 2 + rng.Next(2); premio = 100; break;
+                    case Tipo.Vitorias: meta = 1 + rng.Next(2); premio = 120; break;
+                    case Tipo.VitoriaDificil: meta = 1; premio = 150; break;
+                    case Tipo.MiniTurbos: meta = 10 + 5 * rng.Next(4); premio = 90; break;
+                    case Tipo.SuperTurbos: meta = 3 + rng.Next(4); premio = 110; break;
+                    case Tipo.MoedasPista: meta = 30 + 10 * rng.Next(4); premio = 90; break;
+                    case Tipo.Acertos: meta = 3 + rng.Next(4); premio = 110; break;
+                    case Tipo.Arranques: meta = 1 + rng.Next(2); premio = 100; break;
+                    case Tipo.Vacuos: meta = 2 + rng.Next(3); premio = 100; break;
+                    case Tipo.MapaDoDia:
+                    {
+                        var disp = new List<int>();
+                        for (int m = 0; m < ITMMapas.Lista.Length; m++) if (ITMMapas.Lista[m].Disponivel) disp.Add(m);
+                        param = disp.Count > 0 ? disp[rng.Next(disp.Count)] : 0;
+                        meta = 1; premio = 120; break;
+                    }
+                    case Tipo.PersonagemDoDia:
+                    {
+                        var donos = new List<int>();
+                        for (int id = 0; id < ITMElenco.Total; id++) if (ITMLoja.PilotoDesbloqueado(id)) donos.Add(id);
+                        param = donos.Count > 0 ? donos[rng.Next(donos.Count)] : 0;
+                        meta = 2; premio = 100; break;
+                    }
+                    case Tipo.Itens: meta = 8 + 2 * rng.Next(4); premio = 80; break;
+                }
+                PlayerPrefs.SetInt("ITM_Des_T" + i, (int)t);
+                PlayerPrefs.SetInt("ITM_Des_N" + i, meta);
+                PlayerPrefs.SetInt("ITM_Des_X" + i, param);
+                PlayerPrefs.SetInt("ITM_Des_R" + i, premio);
+                PlayerPrefs.SetInt("ITM_Des_P" + i, 0);
+                PlayerPrefs.SetInt("ITM_Des_OK" + i, 0);
+            }
+            PlayerPrefs.SetInt("ITM_Des_Bonus", 0);
+            PlayerPrefs.SetString("ITM_Des_Dia", Hoje);
+            PlayerPrefs.Save();
+        }
+
+        static void GerarSemana()
+        {
+            var rng = new System.Random(Semana);
+            Tipo[] tipos = { Tipo.Vitorias, Tipo.MiniTurbos, Tipo.Corridas, Tipo.Top3, Tipo.Taca, Tipo.Acertos };
+            int[] metas = { 10, 120, 25, 15, 2, 30 };
+            int k = rng.Next(tipos.Length);
+            PlayerPrefs.SetInt("ITM_DesS_T", (int)tipos[k]);
+            PlayerPrefs.SetInt("ITM_DesS_N", metas[k]);
+            PlayerPrefs.SetInt("ITM_DesS_P", 0);
+            PlayerPrefs.SetInt("ITM_DesS_OK", 0);
+            PlayerPrefs.SetInt("ITM_DesS_Sem", Semana);
+            PlayerPrefs.Save();
+        }
+
+        public static List<Desafio> DoDia()
+        {
+            Garantir();
+            var l = new List<Desafio>();
+            for (int i = 0; i < 3; i++)
+                l.Add(new Desafio
+                {
+                    tipo = (Tipo)PlayerPrefs.GetInt("ITM_Des_T" + i, 0),
+                    meta = PlayerPrefs.GetInt("ITM_Des_N" + i, 1),
+                    param = PlayerPrefs.GetInt("ITM_Des_X" + i, 0),
+                    premio = PlayerPrefs.GetInt("ITM_Des_R" + i, 100),
+                    progresso = PlayerPrefs.GetInt("ITM_Des_P" + i, 0),
+                    feito = PlayerPrefs.GetInt("ITM_Des_OK" + i, 0) == 1,
+                });
+            return l;
+        }
+
+        public static Desafio DaSemana()
+        {
+            Garantir();
+            return new Desafio
+            {
+                tipo = (Tipo)PlayerPrefs.GetInt("ITM_DesS_T", 0),
+                meta = PlayerPrefs.GetInt("ITM_DesS_N", 10),
+                progresso = PlayerPrefs.GetInt("ITM_DesS_P", 0),
+                premio = PremioSemanal,
+                feito = PlayerPrefs.GetInt("ITM_DesS_OK", 0) == 1,
+            };
+        }
+
+        public static bool BonusRecebido { get { Garantir(); return PlayerPrefs.GetInt("ITM_Des_Bonus", 0) == 1; } }
+
+        public static string Texto(Desafio d)
+        {
+            switch (d.tipo)
+            {
+                case Tipo.Corridas: return "Acaba " + d.meta + " corridas";
+                case Tipo.Top3: return "Fica no pódio " + d.meta + " vezes";
+                case Tipo.Vitorias: return d.meta == 1 ? "Ganha uma corrida" : "Ganha " + d.meta + " corridas";
+                case Tipo.VitoriaDificil: return "Ganha uma corrida no DIFÍCIL ou no INSANO";
+                case Tipo.MiniTurbos: return "Faz " + d.meta + " mini-turbos";
+                case Tipo.SuperTurbos: return "Faz " + d.meta + " mini-turbos laranja ou roxos";
+                case Tipo.MoedasPista: return "Apanha " + d.meta + " moedas na pista";
+                case Tipo.Acertos: return "Acerta " + d.meta + " vezes noutros karts com itens";
+                case Tipo.Arranques: return d.meta == 1 ? "Faz um arranque perfeito" : "Faz " + d.meta + " arranques perfeitos";
+                case Tipo.Vacuos: return "Apanha " + d.meta + " vácuos atrás de outros karts";
+                case Tipo.MapaDoDia: return "Mapa do dia: fica no pódio em " + ITMMapas.Lista[Mathf.Clamp(d.param, 0, ITMMapas.Lista.Length - 1)].nome;
+                case Tipo.PersonagemDoDia: return "Piloto do dia: acaba " + d.meta + " corridas com " + ITMElenco.Nomes[Mathf.Clamp(d.param, 0, ITMElenco.Total - 1)];
+                case Tipo.Itens: return "Usa " + d.meta + " itens";
+                case Tipo.Taca: return d.meta == 1 ? "Ganha um troféu numa taça" : "Ganha " + d.meta + " troféus em taças";
+            }
+            return "?";
+        }
+
+        // quanto uma corrida conta para um tipo de desafio
+        static int Conta(Tipo t, int param, ITMResultado r)
+        {
+            var s = r.stats ?? new ITMStatsCorrida();
+            bool corrida = r.modo != ITMModo.Modo.ContraRelogio;
+            switch (t)
+            {
+                case Tipo.Corridas: return 1;
+                case Tipo.Top3: return corrida && r.lugar <= 3 ? 1 : 0;
+                case Tipo.Vitorias: return r.Venceu ? 1 : 0;
+                case Tipo.VitoriaDificil: return r.Venceu && r.dificuldade >= 2 ? 1 : 0;
+                case Tipo.MiniTurbos: return s.miniTurbos + s.superTurbos + s.ultraTurbos;
+                case Tipo.SuperTurbos: return s.superTurbos + s.ultraTurbos;
+                case Tipo.MoedasPista: return s.moedas;
+                case Tipo.Acertos: return s.acertos;
+                case Tipo.Arranques: return s.arranque == 1 ? 1 : 0;
+                case Tipo.Vacuos: return s.vacuos;
+                case Tipo.MapaDoDia: return corrida && r.lugar <= 3 && param >= 0 && param < ITMMapas.Lista.Length && ITMMapas.Lista[param].cena == r.mapa ? 1 : 0;
+                case Tipo.PersonagemDoDia: return r.piloto == param ? 1 : 0;
+                case Tipo.Itens: return s.itensUsados;
+            }
+            return 0;
+        }
+
+        public static void FimCorrida(ITMResultado r)
+        {
+            Garantir();
+            for (int i = 0; i < 3; i++)
+            {
+                if (PlayerPrefs.GetInt("ITM_Des_OK" + i, 0) == 1) continue;
+                var t = (Tipo)PlayerPrefs.GetInt("ITM_Des_T" + i, 0);
+                int n = Conta(t, PlayerPrefs.GetInt("ITM_Des_X" + i, 0), r);
+                if (n > 0) Avancar("ITM_Des_", i.ToString(), n, PlayerPrefs.GetInt("ITM_Des_R" + i, 100), t, PlayerPrefs.GetInt("ITM_Des_X" + i, 0));
+            }
+            if (PlayerPrefs.GetInt("ITM_DesS_OK", 0) == 0)
+            {
+                var t = (Tipo)PlayerPrefs.GetInt("ITM_DesS_T", 0);
+                int n = t == Tipo.Taca ? 0 : Conta(t, 0, r);
+                if (n > 0) Avancar("ITM_DesS_", "", n, PremioSemanal, t, 0);
+            }
+            VerificarBonus();
+            PlayerPrefs.Save();
+        }
+
+        public static void TrofeuGanho()
+        {
+            Garantir();
+            if (PlayerPrefs.GetInt("ITM_DesS_OK", 0) == 0 && (Tipo)PlayerPrefs.GetInt("ITM_DesS_T", 0) == Tipo.Taca)
+                Avancar("ITM_DesS_", "", 1, PremioSemanal, Tipo.Taca, 0);
+            PlayerPrefs.Save();
+        }
+
+        static void Avancar(string pre, string i, int n, int premio, Tipo t, int param)
+        {
+            int meta = PlayerPrefs.GetInt(pre + "N" + i, 1);
+            int p = Mathf.Min(meta, PlayerPrefs.GetInt(pre + "P" + i, 0) + n);
+            PlayerPrefs.SetInt(pre + "P" + i, p);
+            if (p >= meta)
+            {
+                PlayerPrefs.SetInt(pre + "OK" + i, 1);
+                ITMLoja.Ganhar(premio);
+                var d = new Desafio { tipo = t, meta = meta, param = param };
+                ITMAvisos.Mostrar(pre == "ITM_DesS_" ? "DESAFIO SEMANAL FEITO!" : "DESAFIO DO DIA FEITO!", Texto(d) + "  ·  +" + premio + " moedas", ITMUI.Hex("3CB44B"));
+            }
+        }
+
+        static void VerificarBonus()
+        {
+            if (PlayerPrefs.GetInt("ITM_Des_Bonus", 0) == 1) return;
+            for (int i = 0; i < 3; i++) if (PlayerPrefs.GetInt("ITM_Des_OK" + i, 0) == 0) return;
+            PlayerPrefs.SetInt("ITM_Des_Bonus", 1);
+            ITMLoja.Ganhar(PremioBonus);
+            ITMAvisos.Mostrar("OS 3 DESAFIOS DE HOJE!", "Bónus: +" + PremioBonus + " moedas. Volta amanhã para mais.", ITMUI.Amarelo);
+        }
+
+        public static void Repor()
+        {
+            PlayerPrefs.DeleteKey("ITM_Des_Dia");
+            PlayerPrefs.DeleteKey("ITM_DesS_Sem");
+        }
+    }
+}

@@ -1,0 +1,323 @@
+using System.Collections.Generic;
+using ITMPersonagens;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace ITMJogo
+{
+    // Secção PERFIL do menu: nome e título dos jogadores, conquistas, maestria das personagens,
+    // troféus das taças e recordes do contra-relógio. Páginas com as setas (ou Q / E).
+    public class ITMPerfil : MonoBehaviour
+    {
+        public System.Action aoFechar;
+
+        static readonly string[] Abas = { "PERFIL", "CONQUISTAS", "MAESTRIA", "TROFÉUS", "RECORDES" };
+        int aba, pagina, paginas = 1;
+        RectTransform palco, conteudo;
+        readonly List<Image> fundosAbas = new List<Image>();
+        Text tPagina;
+        Button setaE, setaD;
+
+        public static ITMPerfil Abrir()
+        {
+            Canvas cv;
+            ITMUI.NovoCanvas("UI Perfil", 20, out cv);
+            var p = cv.gameObject.AddComponent<ITMPerfil>();
+            p.Montar(cv);
+            return p;
+        }
+
+        void Montar(Canvas cv)
+        {
+            palco = (RectTransform)cv.transform.Find("Palco");
+            ITMUI.Fundo(cv.transform, "Fundos/fundo_selecao", Color.white);
+            var bloq = ITMUI.Img(cv.transform, "Bloquear", null, new Color(0.03f, 0.04f, 0.15f, 0.55f));
+            ITMUI.Encher(bloq.rectTransform); bloq.raycastTarget = true; bloq.rectTransform.SetSiblingIndex(1);
+
+            for (int i = 0; i < Abas.Length; i++)
+            {
+                int k = i;
+                var b = ITMUI.Botao(palco, "Aba" + i, "Sprites/pilula", ITMUI.Azul, Abas[i], 34, Color.white, () => MudarAba(k));
+                ITMUI.PosC((RectTransform)b.transform, 280 + i * 340, 70, 320, 76);
+                b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 76f;
+                fundosAbas.Add(b.GetComponent<Image>());
+            }
+
+            var painel = ITMUI.Img(palco, "Painel", "Sprites/painel", new Color(0.07f, 0.09f, 0.29f, 0.88f));
+            ITMUI.Pos(painel.rectTransform, 60, 130, 1860, 930);
+            painel.pixelsPerUnitMultiplier = 1.2f;
+            var mold = ITMUI.Img(painel.transform, "Moldura", "Sprites/moldura", ITMUI.Laranja);
+            ITMUI.Encher(mold.rectTransform);
+            conteudo = ITMUI.Novo(palco, "Conteudo");
+            ITMUI.Pos(conteudo, 80, 150, 1840, 910);
+
+            var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "VOLTAR", 40, ITMUI.AzulEscuro, Fechar);
+            ITMUI.PosC((RectTransform)voltar.transform, 260, 1000, 380, 90);
+            voltar.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 90f;
+            setaE = Seta("SetaE", "Sprites/seta_esq", 1500, () => MudarPagina(-1));
+            setaD = Seta("SetaD", "Sprites/seta_dir", 1760, () => MudarPagina(1));
+            tPagina = ITMUI.Txt(palco, "Pagina", "", 32, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tPagina.rectTransform, 1630, 1000, 140, 50);
+            ITMUI.Contorno(tPagina, ITMUI.AzulEscuro, 2);
+            var cart = ITMUI.Txt(palco, "Carteira", "MOEDAS: " + ITMLoja.Moedas, 34, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.PosC(cart.rectTransform, 880, 1000, 600, 60);
+            ITMUI.Contorno(cart, ITMUI.AzulEscuro, 3);
+
+            MudarAba(0);
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(voltar.gameObject);
+        }
+
+        Button Seta(string n, string spr, float cx, System.Action a)
+        {
+            var b = ITMUI.Botao(palco, n, "Sprites/circulo", ITMUI.Azul, null, 0, Color.white, a);
+            ITMUI.PosC((RectTransform)b.transform, cx, 1000, 96, 96);
+            var ic = ITMUI.Img(b.transform, "Seta", spr, ITMUI.Laranja);
+            ITMUI.Local(ic.rectTransform, 0, 0, 56, 56); ic.preserveAspect = true;
+            return b;
+        }
+
+        void MudarAba(int a)
+        {
+            aba = Mathf.Clamp(a, 0, Abas.Length - 1);
+            pagina = 0;
+            for (int i = 0; i < fundosAbas.Count; i++)
+            {
+                fundosAbas[i].color = i == aba ? ITMUI.Laranja : ITMUI.Azul;
+                var t = fundosAbas[i].GetComponentInChildren<Text>();
+                if (t != null) t.color = i == aba ? ITMUI.AzulEscuro : Color.white;
+            }
+            Desenhar();
+        }
+
+        void MudarPagina(int d)
+        {
+            if (paginas <= 1) return;
+            pagina = (pagina + d + paginas) % paginas;
+            ITMSons.Passar();
+            Desenhar();
+        }
+
+        void Limpar()
+        {
+            for (int i = conteudo.childCount - 1; i >= 0; i--) Destroy(conteudo.GetChild(i).gameObject);
+        }
+
+        void Desenhar()
+        {
+            Limpar();
+            paginas = 1;
+            switch (aba)
+            {
+                case 0: DesenharPerfil(); break;
+                case 1: DesenharConquistas(); break;
+                case 2: DesenharMaestria(); break;
+                case 3: DesenharTrofeus(); break;
+                case 4: DesenharRecordes(); break;
+            }
+            bool p = paginas > 1;
+            setaE.gameObject.SetActive(p); setaD.gameObject.SetActive(p);
+            tPagina.text = p ? (pagina + 1) + "/" + paginas : "";
+        }
+
+        // ------------------------------------------------------------ peças
+        RectTransform Caixa(float x0, float y0, float x1, float y1, Color cor)
+        {
+            var im = ITMUI.Img(conteudo, "Caixa", "Sprites/painel", cor);
+            var r = im.rectTransform;
+            r.anchorMin = r.anchorMax = new Vector2(0, 1); r.pivot = new Vector2(0.5f, 0.5f);
+            r.sizeDelta = new Vector2(x1 - x0, y1 - y0);
+            r.anchoredPosition = new Vector2((x0 + x1) * 0.5f, -(y0 + y1) * 0.5f);
+            im.pixelsPerUnitMultiplier = 2.5f;
+            return r;
+        }
+
+        Text Texto(Transform pai, string s, int tam, Color cor, TextAnchor al, float x, float y, float w, float h)
+        {
+            var t = ITMUI.Txt(pai, "T", s, tam, cor, al);
+            ITMUI.Local(t.rectTransform, x, y, w, h);
+            return t;
+        }
+
+        void Barra(Transform pai, float x, float y, float w, float f, Color cor)
+        {
+            var fundo = ITMUI.Img(pai, "Barra", "Sprites/pilula", new Color(0, 0, 0, 0.45f));
+            ITMUI.Local(fundo.rectTransform, x, y, w, 16);
+            fundo.pixelsPerUnitMultiplier = 8f;
+            var ench = ITMUI.Img(fundo.transform, "Enche", null, cor);
+            var r = ench.rectTransform;
+            r.anchorMin = new Vector2(0, 0); r.anchorMax = new Vector2(Mathf.Clamp01(f), 1);
+            r.offsetMin = new Vector2(3, 3); r.offsetMax = new Vector2(-3, -3);
+        }
+
+        // ------------------------------------------------------------ PERFIL (nome, título, números)
+        void DesenharPerfil()
+        {
+            for (int j = 1; j <= 2; j++)
+            {
+                int jj = j;
+                float x0 = j == 1 ? 20 : 900;
+                var c = Caixa(x0, 10, x0 + 860, 400, j == 1 ? new Color(1f, 0.62f, 0.11f, 0.9f) : new Color(0.18f, 0.42f, 0.92f, 0.9f));
+                Texto(c, "JOGADOR " + j, 40, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter, 0, 150, 800, 60);
+                Texto(c, "NOME", 26, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleLeft, -300, 80, 200, 40);
+                Campo(c, ITMProgresso.Nome(j), 0, 30, nomeNovo => { ITMProgresso.MudarNome(jj, nomeNovo); });
+                Texto(c, "TÍTULO", 26, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleLeft, -300, -50, 200, 40);
+                string tit = ITMProgresso.TextoTitulo(ITMProgresso.Titulo(j));
+                var bt = ITMUI.Botao(c, "Titulo", "Sprites/pilula", ITMUI.AzulEscuro, tit.Length > 0 ? "« " + tit + " »" : "(sem título)", 28, ITMUI.Amarelo, () => { TrocarTitulo(jj); Desenhar(); });
+                ITMUI.Local((RectTransform)bt.transform, 0, -100, 760, 64);
+                bt.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
+                Texto(c, "carrega para trocar · " + ITMProgresso.TitulosDesbloqueados().Count + " títulos desbloqueados", 20, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter, 0, -160, 760, 30);
+            }
+            var e = Caixa(20, 420, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));
+            string resumo = "CORRIDAS: <color=#FFD23F>" + ITMProgresso.Contador("corridas") + "</color>     VITÓRIAS: <color=#FFD23F>" + ITMProgresso.Contador("vitorias") + "</color>" +
+                       "     CONQUISTAS: <color=#FFD23F>" + ITMConquistas.Feitas() + "/" + ITMConquistas.Total + "</color>" +
+                       "     TAÇAS COM OURO: <color=#FFD23F>" + ITMTacas.TacasComOuro() + "/" + ITMTacas.Lista.Length + "</color>\n\n" +
+                       "<size=28>" + ITMRivalidade.Texto() + "</size>\n\n" +
+                       "<size=24>Os títulos ganham-se nas CONQUISTAS e na MAESTRIA das personagens (nível 2 e nível 5).\nO teu nome e título aparecem nos cartões do início de cada corrida.</size>";
+            var t = Texto(e, resumo, 34, Color.white, TextAnchor.MiddleCenter, 0, 0, 1680, 300);
+            t.lineSpacing = 1.1f;
+        }
+
+        void TrocarTitulo(int j)
+        {
+            var l = ITMProgresso.TitulosDesbloqueados();
+            if (l.Count == 0) { ITMSons.Erro(); return; }
+            string atual = ITMProgresso.Titulo(j);
+            int i = l.IndexOf(atual);
+            string novo = i + 1 < l.Count ? l[i + 1] : "";
+            ITMProgresso.EquiparTitulo(j, novo);
+        }
+
+        void Campo(Transform pai, string valor, float x, float y, System.Action<string> aoMudar)
+        {
+            var fundo = ITMUI.Img(pai, "Campo", "Sprites/pilula", Color.white);
+            ITMUI.Local(fundo.rectTransform, x + 60, y, 640, 64);
+            fundo.pixelsPerUnitMultiplier = 2f;
+            fundo.raycastTarget = true;
+            var t = ITMUI.Txt(fundo.transform, "Texto", "", 34, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Encher(t.rectTransform);
+            t.supportRichText = false;
+            var ph = ITMUI.Txt(fundo.transform, "Dica", "escreve o teu nome", 28, new Color(0.07f, 0.09f, 0.29f, 0.45f), TextAnchor.MiddleCenter);
+            ITMUI.Encher(ph.rectTransform);
+            var campo = fundo.gameObject.AddComponent<InputField>();
+            campo.textComponent = t;
+            campo.placeholder = ph;
+            campo.characterLimit = 14;
+            campo.targetGraphic = fundo;
+            campo.text = valor;
+            campo.onEndEdit.AddListener(s => { aoMudar(s); });
+        }
+
+        // ------------------------------------------------------------ CONQUISTAS
+        void DesenharConquistas()
+        {
+            const int porPag = 10;
+            paginas = Mathf.CeilToInt(ITMConquistas.Total / (float)porPag);
+            for (int k = 0; k < porPag; k++)
+            {
+                int i = pagina * porPag + k;
+                if (i >= ITMConquistas.Total) break;
+                var d = ITMConquistas.Lista[i];
+                bool feita = ITMConquistas.Feita(i);
+                float x0 = k % 2 == 0 ? 20 : 900, y0 = 10 + (k / 2) * 150;
+                var c = Caixa(x0, y0, x0 + 860, y0 + 140, feita ? new Color(0.24f, 0.7f, 0.29f, 0.9f) : new Color(0.03f, 0.04f, 0.15f, 0.6f));
+                Texto(c, d.nome, 32, feita ? Color.white : ITMUI.Amarelo, TextAnchor.MiddleLeft, -60, 38, 700, 44);
+                Texto(c, d.descricao, 22, Color.white, TextAnchor.UpperLeft, -60, -22, 700, 70);
+                string prog = ITMConquistas.Progresso(i);
+                Texto(c, feita ? "FEITA!" : ("+" + d.moedas + (prog.Length > 0 ? "\n" + prog : "")), 26, feita ? Color.white : ITMUI.Amarelo, TextAnchor.MiddleRight, 330, 0, 160, 100);
+            }
+        }
+
+        // ------------------------------------------------------------ MAESTRIA
+        void DesenharMaestria()
+        {
+            const int cols = 6, porPag = 18;
+            paginas = Mathf.CeilToInt(ITMElenco.Total / (float)porPag);
+            var ordem = ITMClasses.Ordem;
+            for (int k = 0; k < porPag; k++)
+            {
+                int o = pagina * porPag + k;
+                if (o >= ordem.Length) break;
+                int id = ordem[o];
+                int n = ITMMaestria.Nivel(id);
+                float x0 = 20 + (k % cols) * 293, y0 = 10 + (k / cols) * 250;
+                var c = Caixa(x0, y0, x0 + 280, y0 + 238, n >= 5 ? new Color(1f, 0.78f, 0.2f, 0.9f) : new Color(0.03f, 0.04f, 0.15f, 0.6f));
+                var carta = ITMUI.Img(c, "Carta", ITMVariantes.Carta(id, n >= 5 ? ITMVariantes.Ouro : ITMVariantes.Normal), Color.white);
+                if (carta.sprite == null) carta.sprite = ITMUI.Spr(ITMVariantes.Carta(id, 0));
+                ITMUI.Local(carta.rectTransform, -78, 8, 110, 134);
+                Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 22, Color.white, TextAnchor.UpperLeft, 50, 70, 160, 60).resizeTextForBestFit = true;
+                Texto(c, "NÍVEL " + n, 34, ITMUI.Amarelo, TextAnchor.MiddleLeft, 60, 10, 160, 44);
+                Texto(c, n < ITMMaestria.NivelMax ? ITMMaestria.XP(id) + "/" + ITMMaestria.XPNivel[n + 1] + " XP" : "MÁXIMO", 20, Color.white, TextAnchor.MiddleLeft, 60, -26, 160, 30);
+                Barra(c, 0, -80, 250, ITMMaestria.Progresso(id), n >= 5 ? ITMUI.Laranja : ITMUI.Hex("7FE7FF"));
+                Texto(c, n < ITMMaestria.NivelMax ? "próx.: " + ITMMaestria.Recompensas[n + 1] : "« " + ITMMaestria.TituloDourado(id) + " »", 17, Color.white, TextAnchor.MiddleCenter, 0, -104, 270, 26);
+            }
+        }
+
+        // ------------------------------------------------------------ TROFÉUS
+        void DesenharTrofeus()
+        {
+            for (int i = 0; i < ITMTacas.Lista.Length; i++)
+            {
+                var tc = ITMTacas.Lista[i];
+                float x0 = i % 2 == 0 ? 20 : 900, y0 = 10 + (i / 2) * 220;
+                var cor = ITMUI.Hex(tc.cor); cor.a = 0.85f;
+                var c = Caixa(x0, y0, x0 + 860, y0 + 205, ITMTacas.Aberta(i) ? cor : new Color(0.2f, 0.2f, 0.25f, 0.8f));
+                var tn = Texto(c, tc.nome + (ITMTacas.Aberta(i) ? "" : "  (FECHADA)"), 36, Color.white, TextAnchor.MiddleLeft, -40, 62, 760, 50);
+                ITMUI.Contorno(tn, ITMUI.AzulEscuro, 2);
+                for (int d = 0; d < 4; d++)
+                {
+                    int t = ITMTacas.Trofeu(i, d);
+                    var bola = ITMUI.Img(c, "T", "Sprites/medalha", ITMUI.Hex(ITMTacas.CoresTrofeu[t]));
+                    ITMUI.Local(bola.rectTransform, -300 + d * 200, -30, 90, 90);
+                    Texto(bola.transform, t > 0 ? ITMTacas.NomesTrofeu[t].Substring(0, 1) : "-", 40, ITMUI.AzulEscuro, TextAnchor.MiddleCenter, 0, 0, 90, 90);
+                    Texto(c, ITMDificuldade.Nomes[d], 20, Color.white, TextAnchor.MiddleCenter, -300 + d * 200, -86, 180, 28);
+                }
+            }
+            var info = Caixa(20, 670, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));
+            Texto(info, "PINTURA DOURADA DOS KARTS: ouro em 3 taças (" + ITMTacas.TacasComOuro() + "/3)" + (ITMVariantes.KartDouradoAberto ? "  ·  DESBLOQUEADA!" : ""), 30, ITMUI.Amarelo, TextAnchor.MiddleCenter, 0, 0, 1700, 60);
+        }
+
+        // ------------------------------------------------------------ RECORDES
+        void DesenharRecordes()
+        {
+            const int porPag = 12;
+            int n = ITMMapas.Lista.Length;
+            paginas = Mathf.CeilToInt(n / (float)porPag);
+            for (int k = 0; k < porPag; k++)
+            {
+                int i = pagina * porPag + k;
+                if (i >= n) break;
+                var m = ITMMapas.Lista[i];
+                var recs = ITMContraRelogio.Recordes(m.cena);
+                int med = ITMContraRelogio.MedalhaGuardada(m.cena);
+                float x0 = k % 2 == 0 ? 20 : 900, y0 = 10 + (k / 2) * 123;
+                var c = Caixa(x0, y0, x0 + 860, y0 + 113, new Color(0.03f, 0.04f, 0.15f, 0.6f));
+                var foto = ITMUI.Img(c, "Foto", string.IsNullOrEmpty(m.foto) ? null : m.foto, Color.white);
+                ITMUI.Local(foto.rectTransform, -350, 0, 180, 90);
+                Texto(c, m.nome, 28, Color.white, TextAnchor.MiddleLeft, -20, 22, 440, 40);
+                Texto(c, recs.Count > 0 ? "RECORDE " + ITMProgresso.Tempo(recs[0].tempo) + " · " + recs[0].nome : "sem recorde", 22, ITMUI.Amarelo, TextAnchor.MiddleLeft, -20, -20, 440, 34);
+                var bola = ITMUI.Img(c, "Medalha", "Sprites/medalha", ITMUI.Hex(ITMContraRelogio.CoresMedalha[med]));
+                ITMUI.Local(bola.rectTransform, 340, 0, 84, 84);
+                Texto(bola.transform, med > 0 ? ITMContraRelogio.NomesMedalha[med].Substring(0, Mathf.Min(3, ITMContraRelogio.NomesMedalha[med].Length)) : "-", 24, ITMUI.AzulEscuro, TextAnchor.MiddleCenter, 0, 0, 84, 84);
+            }
+        }
+
+        // ------------------------------------------------------------ teclado
+        void Update()
+        {
+            var sel = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            bool aEscrever = sel != null && sel.GetComponent<InputField>() != null && sel.GetComponent<InputField>().isFocused;
+            if (aEscrever) return;
+            if (Input.GetKeyDown(KeyCode.Escape)) { Fechar(); return; }
+            if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.LeftArrow)) MudarPagina(-1);
+            if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.RightArrow)) MudarPagina(1);
+            if (Input.GetKeyDown(KeyCode.Tab)) { MudarAba((aba + 1) % Abas.Length); ITMSons.Passar(); }
+        }
+
+        public void Fechar()
+        {
+            if (aoFechar != null) aoFechar();
+            Destroy(gameObject);
+        }
+    }
+}

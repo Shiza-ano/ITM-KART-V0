@@ -139,10 +139,8 @@ namespace ITMJogo
             if (item == Item.Nada || giroT > 0f) return;
             if (!bot)
             {
-                bool tecla = jogadorN == 2
-                    ? Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.RightControl)
-                    : Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton1);
-                if (!ITMPausa.Pausado && tecla) Usar();
+                // ESPAÇO passou a ser salto/drift: o item usa-se no E (jogador 2: ENTER)
+                if (!ITMPausa.Pausado && ITMPista.TempoCorrida > 0f && ITMConducao.BotaoItem(jogadorN)) Usar();
             }
             else if (Time.time > usarEm) Usar();
         }
@@ -158,6 +156,13 @@ namespace ITMJogo
         public void Usar()
         {
             var i = item;
+            if (!bot)
+            {
+                var st = ITMEventos.De(jogadorN);
+                st.itensUsados++;
+                var pista = ITMPista.Atual;
+                if (i == Item.Trovoada && pista != null && kart != null && pista.Posicao(kart) >= pista.TotalCorredores) st.trovoadaEmUltimo = true;
+            }
             cargas--;
             if (cargas <= 0) item = Item.Nada;
             else usarEm = Time.time + Random.Range(0.6f, 1.5f);
@@ -218,8 +223,9 @@ namespace ITMJogo
             }
         }
 
-        // Foi atingido (nata ou óleo): o escudo protege, senão faz um pião.
-        public void Atingido()
+        // Foi atingido (nata, óleo, bola...): o escudo protege, senão faz um pião.
+        // "atacante" e "arma" servem para as estatísticas (desafios e conquistas).
+        public void Atingido(ArcadeKart atacante = null, string arma = null)
         {
             if (lendaT > 0f) return;
             if (escudoT > 0f)
@@ -227,9 +233,20 @@ namespace ITMJogo
                 escudoT = 0f;
                 if (bolha != null) Destroy(bolha);
                 Msg("O ESCUDO SALVOU-TE!");
+                if (!bot) ITMEventos.De(jogadorN).escudoSalvou++;
                 return;
             }
             if (giroT > 0f) return;
+            if (!bot) ITMEventos.De(jogadorN).atingido++;
+            int quem = ITMEventos.Jogador(atacante);
+            if (quem > 0 && atacante != kart)
+            {
+                var sa = ITMEventos.De(quem);
+                sa.acertos++;
+                if (arma == "bola") sa.acertosBola++;
+            }
+            var cond = kart != null ? kart.GetComponent<ITMConducao>() : null;
+            if (cond != null) cond.PerderMoedas(2);
             giroT = GiroDur;
             if (kart != null)
             {

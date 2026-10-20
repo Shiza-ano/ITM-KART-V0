@@ -168,9 +168,12 @@ namespace ITMJogo
             tCarteira.text = "x " + ITMLoja.Moedas;
             bool livre = ITMLoja.EmoteDesbloqueado(sel);
             nome.text = "‹ " + ITMEmote.Nome(sel) + " ›";
-            descricao.text = !livre ? "<color=#E63946>BLOQUEADO</color>\n<size=24>custa " + ITMLoja.PrecoEmote + " moeda</size>"
+            int piloto = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+            string excl = "\n<size=20>Exclusivo de " + ITMElenco.Nomes[piloto] + ": " + ITMEmote.Nome(ITMEmote.Exclusivo(piloto)) +
+                          (ITMMaestria.EmoteExclusivo(piloto) ? " (usa-se sozinho no pódio)" : " (maestria nível 4)") + "</size>";
+            descricao.text = (!livre ? "<color=#E63946>BLOQUEADO</color>\n<size=24>custa " + ITMLoja.PrecoEmote + " moeda</size>"
                            : sel == eq ? "EQUIPADO\n<size=24>É este que fazes no pódio</size>"
-                           : "Desbloqueado\n<size=24>Equipa-o para o usares no pódio</size>";
+                           : "Desbloqueado\n<size=24>Equipa-o para o usares no pódio</size>") + excl;
             ITMUI.TextoDe(principal).text = !livre ? "COMPRAR\n" + ITMLoja.PrecoEmote + " MOEDA" : sel == eq ? "EQUIPADO" : "EQUIPAR";
         }
 
@@ -261,6 +264,7 @@ namespace ITMJogo
             if (rig != null && rig.sentado) rig.Sentar(false);
             var t = go.transform;
             t.SetParent(suporte, false);
+            ITMVariantes.Aplicar(go, ITMVariantes.Escolhida(id));
             Bounds b = Limites(go);
             t.localScale = Vector3.one * (2.1f / Mathf.Max(0.01f, b.size.y));
             b = Limites(go);

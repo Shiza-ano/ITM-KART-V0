@@ -5,7 +5,8 @@ namespace ITMJogo
     // Carteira de moedas e compras (versão de teste):
     //  - as moedas apanhadas na pista ficam guardadas na carteira;
     //  - só o Paulo e um kart (o kart ITM azul) começam desbloqueados;
-    //  - pilotos e karts custam conforme a raridade (ITMClasses); os emotes custam 1 moeda; os mapas estão livres.
+    //  - pilotos e karts custam conforme a raridade (ITMClasses); os emotes custam 1 moeda; os mapas estão livres;
+    //  - as versões PRATEADAS compram-se com moedas; as DOURADAS só pela maestria (ITMMaestria).
     public static class ITMLoja
     {
         const string ChaveMoedas = "ITM_Moedas";
@@ -94,6 +95,12 @@ namespace ITMJogo
             set { PlayerPrefs.SetInt("ITM_Emote", value); PlayerPrefs.Save(); }
         }
 
+        // emote do pódio: o exclusivo da personagem (maestria nível 4) ou o equipado
+        public static int EmotePodio(int piloto)
+        {
+            return ITMMaestria.EmoteExclusivo(piloto) ? ITMEmote.Exclusivo(piloto) : EmoteEquipado;
+        }
+
         // ---------------------------------------------------------- teste
         // Volta ao início: 0 moedas, só o Paulo e o kart grátis.
         public static void ReporProgresso()
@@ -104,6 +111,7 @@ namespace ITMJogo
             foreach (var o in ITMKarts.Opcoes) PlayerPrefs.DeleteKey("ITM_Comprado_K_" + o.chave);
             PlayerPrefs.SetInt("ITM_Piloto", PilotoGratis);
             PlayerPrefs.SetString(ITMKarts.Chave, KartGratis);
+            ITMProgresso.Repor();
             PlayerPrefs.Save();
         }
     }

@@ -42,7 +42,7 @@ namespace ITMJogo
             logo = ITMUI.PosC(logoImg.rectTransform, 1672, 122, 480, 240);
             logoImg.preserveAspect = true;
 
-            string[] nomes = { "SINGLE PLAYER", "EMOTES", "MULTIPLAYER", "ONLINE GAME", "WIRELESS PLAY" };
+            string[] nomes = { "SINGLE PLAYER", "MULTIPLAYER", "DESAFIOS", "PERFIL", "EMOTES" };
             float[] ys = { 340, 447, 554, 661, 768 };
             for (int i = 0; i < NHex; i++)
             {
@@ -89,10 +89,22 @@ namespace ITMJogo
             tCarteira = ITMUI.Txt(cart.transform, "Valor", "x " + ITMLoja.Moedas, 36, ITMUI.Amarelo, TextAnchor.MiddleLeft);
             ITMUI.Local(tCarteira.rectTransform, 30, 0, 130, 60);
 
-            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.3   ·   Augusto · João · Mourão · Paulo", 24, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
+            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.4   ·   Augusto · João · Mourão · Paulo", 24, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
             ITMUI.Pos(versao.rectTransform, 1100, 1030, 1900, 1070);
             ITMUI.Sombra(versao, new Color(0, 0, 0, 0.8f), 2);
 
+            // aviso de desafios novos (um ponto em cima do botão DESAFIOS)
+            int porFazer = 0;
+            foreach (var d in ITMDesafios.DoDia()) if (!d.feito) porFazer++;
+            if (porFazer > 0)
+            {
+                var ponto = ITMUI.Img(hex[2], "Novos", "Sprites/circulo", ITMUI.Vermelho);
+                ITMUI.Local(ponto.rectTransform, 190, 30, 46, 46);
+                var pt = ITMUI.Txt(ponto.transform, "N", porFazer.ToString(), 28, Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Encher(pt.rectTransform);
+            }
+
+            ITMModo.Terminar();
             StartCoroutine(Entrada());
             EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
         }
@@ -130,7 +142,7 @@ namespace ITMJogo
                 var c = aviso.color; c.a = Mathf.Clamp01(avisoT * 2f); aviso.color = c;
             }
 
-            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null) FecharPainel();
+            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null && painelAtual.GetComponent<ITMPerfil>() == null) FecharPainel();
 
             // se o rato clicar no vazio, devolve a seleção ao teclado
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && painelAtual == null &&
@@ -149,21 +161,72 @@ namespace ITMJogo
         void CarregouHex(int i)
         {
             if (painelAtual != null) return;
-            if (i == 0) { SceneManager.LoadScene(CenaSelecao); return; }
-            if (i == 1)
+            switch (i)
             {
-                var loja = ITMLojaEmotes.Abrir();
-                painelAtual = (RectTransform)loja.transform;
-                loja.aoFechar = () =>
+                case 0: // sozinho (contra os bots)
+                case 1: // 2 jogadores no mesmo PC (ecrã dividido)
+                    PlayerPrefs.SetInt(ITMMultijogador.ChaveJogadores, i == 0 ? 1 : 2);
+                    PlayerPrefs.Save();
+                    SceneManager.LoadScene(CenaSelecao);
+                    return;
+                case 2: AbrirDesafios(); return;
+                case 3:
                 {
-                    painelAtual = null;
-                    if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas;
-                    EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
-                };
-                return;
+                    var perfil = ITMPerfil.Abrir();
+                    painelAtual = (RectTransform)perfil.transform;
+                    perfil.aoFechar = AoFecharEcra;
+                    return;
+                }
+                case 4:
+                {
+                    var loja = ITMLojaEmotes.Abrir();
+                    painelAtual = (RectTransform)loja.transform;
+                    loja.aoFechar = AoFecharEcra;
+                    return;
+                }
             }
-            string[] modo = { "", "", "MULTIPLAYER", "ONLINE GAME", "WIRELESS PLAY" };
-            Avisar(modo[i] + " - EM BREVE!");
+        }
+
+        void AoFecharEcra()
+        {
+            painelAtual = null;
+            if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas;
+            EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
+        }
+
+        // ------------------------------------------------------------ desafios do dia e da semana
+        void AbrirDesafios()
+        {
+            var p = NovoPainel("DESAFIOS", 860);
+            ((RectTransform)p).sizeDelta = new Vector2(1300, 860);
+            var dia = ITMDesafios.DoDia();
+            for (int i = 0; i < dia.Count; i++) LinhaDesafio(p, dia[i], 250 - i * 130, false);
+            var b = ITMUI.Txt(p, "Bonus", ITMDesafios.BonusRecebido ? "BÓNUS DOS 3 DESAFIOS: RECEBIDO!" : "faz os 3 de hoje: bónus de +" + ITMDesafios.PremioBonus + " moedas",
+                              28, ITMDesafios.BonusRecebido ? ITMUI.Hex("3CB44B") : ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.Local(b.rectTransform, 0, -120, 1100, 40);
+            ITMUI.Contorno(b, ITMUI.AzulEscuro, 2);
+            LinhaDesafio(p, ITMDesafios.DaSemana(), -210, true);
+            var r = ITMUI.Txt(p, "Renova", "novos desafios daqui a " + ITMDesafios.TempoAteAmanha() + " · sem castigos se faltares um dia", 24, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(r.rectTransform, 0, -300, 1100, 36);
+        }
+
+        void LinhaDesafio(Transform p, ITMDesafios.Desafio d, float y, bool semanal)
+        {
+            var c = ITMUI.Img(p, "Desafio", "Sprites/painel", d.feito ? new Color(0.24f, 0.7f, 0.29f, 0.95f) : (semanal ? new Color(0.61f, 0.3f, 1f, 0.9f) : new Color(0.07f, 0.09f, 0.29f, 0.9f)));
+            ITMUI.Local(c.rectTransform, 0, y, 1150, 112);
+            c.pixelsPerUnitMultiplier = 2.5f;
+            var t = ITMUI.Txt(c.transform, "Texto", (semanal ? "<color=#FFD23F>SEMANAL:</color> " : "") + ITMDesafios.Texto(d), 30, Color.white, TextAnchor.MiddleLeft);
+            ITMUI.Local(t.rectTransform, -120, 18, 860, 50);
+            var fundo = ITMUI.Img(c.transform, "Barra", "Sprites/pilula", new Color(0, 0, 0, 0.45f));
+            ITMUI.Local(fundo.rectTransform, -120, -26, 860, 20);
+            fundo.pixelsPerUnitMultiplier = 8f;
+            var ench = ITMUI.Img(fundo.transform, "Enche", null, d.feito ? Color.white : ITMUI.Amarelo);
+            var er = ench.rectTransform;
+            er.anchorMin = Vector2.zero; er.anchorMax = new Vector2(Mathf.Clamp01(d.progresso / (float)Mathf.Max(1, d.meta)), 1);
+            er.offsetMin = new Vector2(3, 3); er.offsetMax = new Vector2(-3, -3);
+            var pr = ITMUI.Txt(c.transform, "Premio", d.feito ? "FEITO!" : d.progresso + "/" + d.meta + "\n<size=24>+" + d.premio + " moedas</size>", 30, d.feito ? Color.white : ITMUI.Amarelo, TextAnchor.MiddleRight);
+            ITMUI.Local(pr.rectTransform, 440, 0, 230, 96);
+            ITMUI.Contorno(pr, ITMUI.AzulEscuro, 2);
         }
 
         void CarregouPilula(int i)
@@ -173,15 +236,13 @@ namespace ITMJogo
             {
                 case 0: AbrirOpcoes(); break;
                 case 1: AbrirTexto("CONTROLOS",
-                    "<color=#FFD23F>W / CIMA</color>   Acelerar\n" +
-                    "<color=#FFD23F>S / BAIXO</color>   Travar / marcha-atrás\n" +
+                    "<color=#FFD23F>W / CIMA</color>   Acelerar  ·  <color=#FFD23F>S / BAIXO</color>   Travar\n" +
                     "<color=#FFD23F>A D / SETAS</color>   Virar\n" +
-                    "<color=#FFD23F>SHIFT</color>   Drift (larga para mini-turbo)\n" +
-                    "<color=#FFD23F>ESPAÇO / E</color>   Usar item\n" +
-                    "<color=#FFD23F>R</color>   Voltar à pista\n" +
-                    "<color=#FFD23F>ESC</color>   Pausa\n\n" +
-                    "Comando: gatilhos aceleram e travam, analógico vira, LB/RB drift, B item.\n" +
-                    "<size=24><color=#7FE7FF>2 JOGADORES</color> (ecrã dividido): J1 = WASD, SHIFT esq., ESPAÇO, R · J2 = SETAS, SHIFT dir., ENTER, BACKSPACE</size>"); break;
+                    "<color=#FFD23F>ESPAÇO</color>   toque = saltinho · segurar a virar = DRIFT\n<size=26>(larga para o MINI-TURBO: claro > forte > ULTRA)</size>\n" +
+                    "<color=#FFD23F>ESPAÇO no ar</color>   truque (turbo ao aterrar)\n" +
+                    "<color=#FFD23F>E</color>   Usar item  ·  <color=#FFD23F>R</color>   Voltar à pista  ·  <color=#FFD23F>ESC</color>   Pausa\n" +
+                    "<size=26>Arranque perfeito: acelera quando aparece o 2 · Vácuo: cola-te atrás de um kart</size>\n" +
+                    "<size=24><color=#7FE7FF>2 JOGADORES</color>: J1 = WASD, ESPAÇO, E, R · J2 = SETAS, SHIFT dir., ENTER, BACKSPACE</size>"); break;
                 case 2: AbrirTexto("CRÉDITOS",
                     "<color=#FFD23F>ITM KART</color>\nUm jogo da turma do ITM\n\n" +
                     "Augusto · João · Mourão · Paulo\n\n" +

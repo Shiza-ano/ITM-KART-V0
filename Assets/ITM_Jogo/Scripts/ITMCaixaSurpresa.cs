@@ -51,8 +51,9 @@ namespace ITMJogo
             var itens = k.GetComponent<ITMItens>();
             if (itens != null)
             {
-                // dá um power-up (se ainda não tiver um)
-                if (!itens.Ocupado)
+                // dá um power-up (se ainda não tiver um); no contra-relógio só dá um pequeno turbo
+                if (ITMModo.ContraRelogio) ITMMoeda.Turbo(k, 3f, 0.8f, "caixa");
+                else if (!itens.Ocupado)
                 {
                     int pos = 1, total = 1;
                     if (ITMPista.Atual != null)

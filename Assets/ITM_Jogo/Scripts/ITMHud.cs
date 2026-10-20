@@ -34,6 +34,9 @@ namespace ITMJogo
         int cargasMostradas = -1;
         // música
         RectTransform toast; float toastT;
+        // tempo de corrida (e recorde no contra-relógio)
+        Text tTempo;
+        float recorde;
 
         public void Montar(Canvas cv)
         {
@@ -42,6 +45,26 @@ namespace ITMJogo
             MontarVelocimetro();
             MontarItem();
             MontarMusica();
+            MontarTempo();
+        }
+
+        void MontarTempo()
+        {
+            var f = ITMUI.Img(raiz, "Tempo", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.75f));
+            Canto(f.rectTransform, new Vector2(1, 1), new Vector2(-24, -180), new Vector2(330, ITMModo.ContraRelogio ? 110 : 66)); // por baixo dos tempos de volta do Karting
+            f.pixelsPerUnitMultiplier = 128f / 66f;
+            tTempo = ITMUI.Txt(f.rectTransform, "T", "", 34, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Encher(tTempo.rectTransform);
+            tTempo.lineSpacing = 0.9f;
+            if (ITMModo.ContraRelogio) recorde = ITMContraRelogio.Recorde(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        }
+
+        void AtualizarTempo()
+        {
+            if (tTempo == null) return;
+            string s = "<color=#FFD23F>TEMPO</color> " + ITMProgresso.Tempo(ITMPista.TempoCorrida);
+            if (ITMModo.ContraRelogio) s += "\n<size=24>RECORDE " + ITMProgresso.Tempo(recorde) + "</size>";
+            tTempo.text = s;
         }
 
         static RectTransform Canto(RectTransform r, Vector2 ancora, Vector2 pos, Vector2 tam)
@@ -231,7 +254,7 @@ namespace ITMJogo
                 string ic = ITMItens.Icone(atual);
                 icoItem.sprite = ic != null ? ITMUI.Spr(ic) : null;
                 icoItem.enabled = ic != null;
-                tItem.text = ic != null ? ITMItens.Nome(atual) + (cargas > 1 ? " x" + cargas : "") + "  ·  ESPAÇO" : "";
+                tItem.text = ic != null ? ITMItens.Nome(atual) + (cargas > 1 ? " x" + cargas : "") + "  ·  " + ITMConducao.TeclaItem(1) : "";
                 caixaItem.rectTransform.localScale = Vector3.one * 1.25f;
             }
             caixaItem.rectTransform.localScale = Vector3.Lerp(caixaItem.rectTransform.localScale, Vector3.one, Time.deltaTime * 8f);
@@ -279,6 +302,7 @@ namespace ITMJogo
             AtualizarVelocimetro();
             AtualizarItem();
             AtualizarMusica();
+            AtualizarTempo();
         }
     }
 

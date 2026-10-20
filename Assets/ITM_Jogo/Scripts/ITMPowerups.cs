@@ -54,11 +54,11 @@ namespace ITMJogo
             return new List<ArcadeKart>(Object.FindObjectsOfType<ArcadeKart>());
         }
 
-        public static void Atingir(ArcadeKart k)
+        public static void Atingir(ArcadeKart k, ArcadeKart atacante = null, string arma = null)
         {
             if (k == null) return;
             var it = k.GetComponent<ITMItens>();
-            if (it != null) it.Atingido();
+            if (it != null) it.Atingido(atacante, arma);
         }
 
         public static bool NoChao(Vector3 p, out Vector3 chao)
@@ -88,7 +88,14 @@ namespace ITMJogo
         {
             var go = new GameObject("Bola");
             go.layer = 2;
-            go.transform.position = k.transform.position + k.transform.forward * 2.6f + Vector3.up * 0.6f;
+            Vector3 frente = k.transform.forward; frente.y = 0f; frente.Normalize();
+            Vector3 origem = k.transform.position + Vector3.up * 0.6f;
+            float dist = 2.6f;
+            RaycastHit hit;
+            // se o kart estiver encostado a uma parede, a bola nasce mais perto (antes nascia dentro da parede)
+            if (Physics.Raycast(origem, frente, out hit, 3.2f, ~(1 << 2), QueryTriggerInteraction.Ignore) && hit.collider.GetComponentInParent<ArcadeKart>() == null)
+                dist = Mathf.Max(0.8f, hit.distance - 0.6f);
+            go.transform.position = origem + frente * dist;
             Peca(PrimitiveType.Sphere, go.transform, Vector3.zero, Vector3.one * 1.0f, Color.white);
             for (int i = 0; i < 8; i++)
             {
@@ -186,7 +193,7 @@ namespace ITMJogo
             go.name = "Explosao";
             go.AddComponent<ITMExplosao>().raio = raio;
             foreach (var k in Karts())
-                if (k != null && k != poupar && (k.transform.position - p).sqrMagnitude < raio * raio) Atingir(k);
+                if (k != null && k != poupar && (k.transform.position - p).sqrMagnitude < raio * raio) Atingir(k, poupar, "picos");
             if (ITMPista.Atual != null && ITMPista.Atual.KartJogador != null &&
                 (ITMPista.Atual.KartJogador.transform.position - p).sqrMagnitude < 900f) ITMSons.Erro();
         }
@@ -199,7 +206,7 @@ namespace ITMJogo
             {
                 if (o == null || o == k) continue;
                 Raio(o.transform.position);
-                Atingir(o);
+                Atingir(o, k, "trovoada");
             }
             if (jogador) ITMPista.Mensagem("TROVOADA!");
             else if (ITMPista.Atual != null && ITMPista.Atual.KartJogador != null) ITMPista.Mensagem("TROVOADA! (de outro kart)");
@@ -261,7 +268,7 @@ namespace ITMJogo
             }
             // quem toca num kart em modo lenda faz pião
             foreach (var o in Karts())
-                if (o != null && o != it.kart && (o.transform.position - it.transform.position).sqrMagnitude < 2.6f * 2.6f) Atingir(o);
+                if (o != null && o != it.kart && (o.transform.position - it.transform.position).sqrMagnitude < 2.6f * 2.6f) Atingir(o, it.kart, "lenda");
         }
 
         public static void FimLenda(ITMItens it)
@@ -271,25 +278,70 @@ namespace ITMJogo
         }
     }
 
-    // Bola de futebol: vai a direito, ressalta nas paredes (até 6 vezes) e faz pião a quem atingir.
+    // Bola de futebol (corrigida): segue a pista para a frente (já não se perde nas curvas nem
+    // volta para trás ao bater em lancis), persegue o kart mais próximo à frente e nunca acerta em quem a rematou.
+    // Só ressalta em paredes a sério.
     public class ITMBola : MonoBehaviour
     {
         public ArcadeKart dono;
         public Vector3 dir;
-        float vida = 9f, criada;
-        int ressaltos;
+        float vida = 7f;
+        int ressaltos, idx = -1;
 
-        void Start() { criada = Time.time; }
+        void Start()
+        {
+            var pista = ITMPista.Atual;
+            if (pista != null && pista.pontos != null && pista.pontos.Length > 1)
+            {
+                float d;
+                idx = pista.MaisProximo(transform.position, -1, out d);
+            }
+        }
 
         void Update()
         {
             vida -= Time.deltaTime;
-            if (vida <= 0f || ressaltos > 6) { Destroy(gameObject); return; }
-            float passo = 38f * Time.deltaTime;
+            if (vida <= 0f || ressaltos > 4) { Destroy(gameObject); return; }
+            const float vel = 42f;
             Vector3 p = transform.position;
+            Vector3 desejo = dir;
+
+            // 1) seguir a linha da pista uns metros à frente
+            var pista = ITMPista.Atual;
+            if (pista != null && idx >= 0)
+            {
+                float dd;
+                idx = pista.MaisProximo(p, idx, out dd);
+                Vector3 alvoP = pista.PontoDaPista(idx + 4) - p;
+                alvoP.y = 0f;
+                if (alvoP.sqrMagnitude > 0.5f) desejo = alvoP.normalized;
+            }
+
+            // 2) se houver um kart à frente e perto, vai atrás dele
+            ArcadeKart alvo = null;
+            float melhor = 24f * 24f;
+            foreach (var k in ITMPowerups.Karts())
+            {
+                if (k == null || k == dono) continue;
+                Vector3 v = k.transform.position - p; v.y = 0f;
+                float d2 = v.sqrMagnitude;
+                if (d2 < melhor && d2 > 0.01f && Vector3.Dot(desejo, v.normalized) > 0.55f) { melhor = d2; alvo = k; }
+            }
+            if (alvo != null)
+            {
+                Vector3 v = alvo.transform.position - p; v.y = 0f;
+                desejo = v.normalized;
+            }
+            dir = Vector3.RotateTowards(dir, desejo, 4f * Time.deltaTime, 0f);
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.001f) dir = desejo;
+            dir.Normalize();
+
+            // 3) paredes a sério: ressalta (lancis e rampas já não contam)
+            float passo = vel * Time.deltaTime;
             RaycastHit hit;
-            if (Physics.SphereCast(p, 0.45f, dir, out hit, passo + 0.2f, ~(1 << 2), QueryTriggerInteraction.Ignore)
-                && hit.collider.GetComponentInParent<ArcadeKart>() == null && Mathf.Abs(hit.normal.y) < 0.6f)
+            if (Physics.SphereCast(p + Vector3.up * 0.2f, 0.4f, dir, out hit, passo + 0.2f, ~(1 << 2), QueryTriggerInteraction.Ignore)
+                && hit.collider.GetComponentInParent<ArcadeKart>() == null && Mathf.Abs(hit.normal.y) < 0.35f)
             {
                 var n = hit.normal; n.y = 0f; n.Normalize();
                 dir = Vector3.Reflect(dir, n); dir.y = 0f; dir.Normalize();
@@ -297,15 +349,19 @@ namespace ITMJogo
             }
             p += dir * passo;
             Vector3 chao;
-            if (ITMPowerups.NoChao(p, out chao)) p.y = Mathf.Lerp(p.y, chao.y + 0.55f, Time.deltaTime * 12f);
+            if (ITMPowerups.NoChao(p, out chao)) p.y = Mathf.Lerp(p.y, chao.y + 0.55f, Time.deltaTime * 14f);
+            else p.y -= 8f * Time.deltaTime;
             transform.position = p;
             transform.Rotate(Vector3.Cross(Vector3.up, dir), 720f * Time.deltaTime, Space.World);
+
+            // 4) acertou num kart?
             foreach (var k in ITMPowerups.Karts())
             {
-                if (k == null || (k == dono && Time.time - criada < 0.8f)) continue;
-                if ((k.transform.position + Vector3.up * 0.5f - p).sqrMagnitude < 1.8f * 1.8f)
+                if (k == null || k == dono) continue;
+                Vector3 d = k.transform.position + Vector3.up * 0.5f - p;
+                if (Mathf.Abs(d.y) < 2.2f && new Vector2(d.x, d.z).sqrMagnitude < 2.0f * 2.0f)
                 {
-                    ITMPowerups.Atingir(k);
+                    ITMPowerups.Atingir(k, dono, "bola");
                     Destroy(gameObject);
                     return;
                 }
@@ -346,7 +402,7 @@ namespace ITMJogo
             if (partido >= 0f) return;
             var k = c.GetComponentInParent<ArcadeKart>();
             if (k == null || (k == dono && Time.time - criado < 1.5f)) return;
-            ITMPowerups.Atingir(k);
+            ITMPowerups.Atingir(k, dono, "muro");
             partido = 0f;
             GetComponent<Collider>().enabled = false;
             foreach (var t in tijolos)

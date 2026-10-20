@@ -1,30 +1,32 @@
 using System.Collections.Generic;
+using System.Reflection;
 using KartGame.KartSystems;
 using UnityEngine;
 
 namespace ITMJogo
 {
-    // Condução ITM (feedback dos testes):
-    //  - todos os carros têm a MESMA velocidade máxima (100 km/h); mudam só o estilo
-    //    (aceleração, viragem, aderência), para não haver carros "piores";
-    //  - viragem progressiva no teclado e DRIFT num botão próprio (SHIFT / RB),
-    //    com MINI-TURBO ao largar se o drift durou o suficiente;
+    // Condução ITM (feedback dos testes + versão "mais viva"):
+    //  - todos os carros andam no mínimo 100 km/h; mudam o estilo (aceleração, viragem, aderência);
+    //  - ESPAÇO: toque = SALTINHO; segurar a virar = DRIFT, que carrega um MINI-TURBO em 3 níveis
+    //    (as faíscas têm a cor do teu carro: clara > forte > ULTRA com brilho). Virar para dentro carrega mais depressa;
+    //  - TRUQUE: carregar no ESPAÇO no ar (depois de um salto da pista) dá um turbo ao aterrar;
+    //  - VÁCUO: colado atrás de outro kart uns segundos = turbo;
+    //  - MOEDAS: cada moeda apanhada nesta corrida dá +0,5 km/h (máx. 10); ser atingido faz perder 2;
+    //  - ARRANQUE: acelerar quando aparece o 2 = arranque perfeito; cedo demais = motor afogado;
     //  - choques entre karts: os dois são empurrados para os lados, mesmo em andamento.
     public class ITMConducao : MonoBehaviour
     {
-
         public static string PerfilJogador = "";      // chave|prefab do kart escolhido no menu
         public static string PerfilJogador2 = "";     // o mesmo para o jogador 2 (ecrã dividido)
-        public int jogadorN = 1;
+        public int jogadorN = 1;                      // 0 = bot
 
         public ArcadeKart kart;
         public bool bot;
-        float driftT, choqueT;
-        int nivelMostrado;
+        float choqueT;
 
         static readonly List<ITMConducao> todos = new List<ITMConducao>();
 
-        // cada carro: velocidade máxima (km/h, mínimo 100), aceleração, viragem, aderência
+        // ------------------------------------------------------------ perfis dos carros
         public struct Perfil
         {
             public float kmh, acel, viragem, aderencia;
@@ -60,8 +62,10 @@ namespace ITMJogo
             if (k == null) return;
             bool j2 = k.GetComponent<ITMJogador2>() != null;
             var p = bot ? new Perfil(ITMDificuldade.KmhBots, ITMDificuldade.AcelBots, ITMDificuldade.ViragemBots, 0.96f) : PerfilDe(j2 ? PerfilJogador2 : PerfilJogador);
+            int jog = bot ? 0 : (j2 ? 2 : 1);
+            float kmh = p.kmh - (bot ? 0f : ITMModo.PenalizacaoHandicap(jog));
             var s = k.baseStats;
-            s.TopSpeed = p.kmh / 3.6f;
+            s.TopSpeed = kmh / 3.6f;
             s.Acceleration = p.acel;
             s.AccelerationCurve = 0.8f;
             s.Steer = p.viragem;
@@ -76,36 +80,366 @@ namespace ITMJogo
             k.DriftAdditionalSteer = 4.5f;
             var c = k.GetComponent<ITMConducao>();
             if (c == null) c = k.gameObject.AddComponent<ITMConducao>();
-            c.kart = k; c.bot = bot; c.jogadorN = j2 ? 2 : 1;
+            c.kart = k; c.bot = bot; c.jogadorN = jog;
+            c.baseTop = s.TopSpeed;
         }
 
         void OnEnable() { if (!todos.Contains(this)) todos.Add(this); }
         void OnDisable() { todos.Remove(this); }
 
+        // ------------------------------------------------------------ teclas
+        static bool DoisJog { get { return ITMMultijogador.Ativo; } }
+
         public static bool BotaoDrift(int jogador = 1)
         {
-            if (jogador == 2) return Input.GetKey(KeyCode.RightShift);
-            if (ITMMultijogador.Ativo) return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.JoystickButton5) || Input.GetKey(KeyCode.JoystickButton4);
-            return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || Input.GetKey(KeyCode.JoystickButton5) || Input.GetKey(KeyCode.JoystickButton4);
+            if (jogador == 2) return Input.GetKey(KeyCode.RightShift) || Input.GetKey(KeyCode.RightControl) || Input.GetKey(KeyCode.Keypad0);
+            bool b = Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.JoystickButton5) || Input.GetKey(KeyCode.JoystickButton4);
+            if (!DoisJog) b = b || Input.GetKey(KeyCode.RightShift);
+            return b;
         }
 
+        public static bool BotaoDriftCarregou(int jogador = 1)
+        {
+            if (jogador == 2) return Input.GetKeyDown(KeyCode.RightShift) || Input.GetKeyDown(KeyCode.RightControl) || Input.GetKeyDown(KeyCode.Keypad0);
+            bool b = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.JoystickButton5) || Input.GetKeyDown(KeyCode.JoystickButton4);
+            if (!DoisJog) b = b || Input.GetKeyDown(KeyCode.RightShift);
+            return b;
+        }
+
+        public static bool BotaoItem(int jogador = 1)
+        {
+            if (jogador == 2) return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
+            bool b = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton1);
+            if (!DoisJog) b = b || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
+            return b;
+        }
+
+        public static bool BotaoAcelerar(int jogador)
+        {
+            if (jogador == 2) return Input.GetKey(KeyCode.UpArrow);
+            if (DoisJog) return Input.GetKey(KeyCode.W);
+            return Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || Input.GetAxisRaw("Vertical") > 0.5f;
+        }
+
+        public static string TeclaItem(int jogador) { return jogador == 2 ? "ENTER" : "E"; }
+        public static string TeclaDrift(int jogador) { return jogador == 2 ? "SHIFT DIR." : "ESPAÇO"; }
+
+        // ------------------------------------------------------------ estado
+        public float baseTop;
+        public int moedasCorrida;          // 0..10 (velocidade extra)
+        float carga;                        // carga do mini-turbo
+        int nivelMostrado, direcaoDrift;
+        bool estavaADerrapar;
+        float saltoT = -10f, arT, vacuoT, vacuoEspera, boostT, boostDur = 1f, semMoverAte = -1f, fovExtra;
+        bool saltoProprio, truque, noAr;
+        Color cor = new Color(1f, 0.62f, 0.11f);
+        bool corFeita;
+        ParticleSystem faiscasE, faiscasD, chama;
+        ParticleSystem.MainModule mainE, mainD, mainC;
+        ParticleSystem.EmissionModule emE, emD, emC;
+        readonly List<Transform> visuais = new List<Transform>();
+        readonly List<Quaternion> rotVisuais = new List<Quaternion>();
+        float truqueAnim = -1f;
+
+        public Color Cor { get { return cor; } }
+        public static float[] FovExtra = new float[3];
+
+        ITMStatsCorrida Stats { get { return jogadorN > 0 ? ITMEventos.De(jogadorN) : null; } }
+
+        void Msg(string t)
+        {
+            if (bot || jogadorN == 0) return;
+            if (jogadorN == 2) ITMMultijogador.Mensagem2(t);
+            else ITMPista.Mensagem(t);
+        }
+
+        void CriarEfeitos()
+        {
+            if (!corFeita) { cor = ITMCorKart.Dominante(kart.gameObject); corFeita = true; }
+            Vector3 e = new Vector3(-0.55f, 0.15f, -0.85f), d = new Vector3(0.55f, 0.15f, -0.85f);
+            if (kart.RearLeftWheel != null) e = transform.InverseTransformPoint(kart.RearLeftWheel.transform.position) + Vector3.down * 0.15f;
+            if (kart.RearRightWheel != null) d = transform.InverseTransformPoint(kart.RearRightWheel.transform.position) + Vector3.down * 0.15f;
+            faiscasE = Particulas("FaiscasDrift", e, 0.35f, out mainE, out emE);
+            faiscasD = Particulas("FaiscasDrift", d, 0.35f, out mainD, out emD);
+            chama = Particulas("ChamaTurbo", new Vector3(0f, 0.35f, Mathf.Min(e.z, d.z) - 0.25f), 0.5f, out mainC, out emC);
+            mainC.startSpeed = new ParticleSystem.MinMaxCurve(2f, 4f);
+            var sh = chama.shape; sh.angle = 8f;
+            chama.transform.localRotation = Quaternion.LookRotation(Vector3.back);
+        }
+
+        ParticleSystem Particulas(string nome, Vector3 local, float tam, out ParticleSystem.MainModule main, out ParticleSystem.EmissionModule em)
+        {
+            var go = new GameObject(nome);
+            go.layer = 2;
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = local;
+            go.transform.localRotation = Quaternion.LookRotation(Vector3.back + Vector3.up * 0.6f);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            main = ps.main;
+            main.loop = true;
+            main.duration = 1f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.35f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(3f, 7f);
+            main.startSize = new ParticleSystem.MinMaxCurve(tam * 0.4f, tam);
+            main.gravityModifier = 0.6f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 200;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 30f;
+            shape.radius = 0.08f;
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+            col.color = new ParticleSystem.MinMaxGradient(g);
+            var sz = ps.sizeOverLifetime;
+            sz.enabled = true;
+            sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.1f));
+            em = ps.emission;
+            em.rateOverTime = 0f;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            var shd = Shader.Find("Sprites/Default");
+            if (shd != null) r.sharedMaterial = new Material(shd);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ps.Play();
+            return ps;
+        }
+
+        // cores das faíscas por nível (0 = a carregar)
+        Color CorNivel(int n)
+        {
+            if (n <= 0) return new Color(1f, 1f, 1f, 0.7f);
+            if (n == 1) return Color.Lerp(cor, Color.white, 0.5f);
+            if (n == 2) return cor;
+            float h, s, v;
+            Color.RGBToHSV(cor, out h, out s, out v);
+            return Color.HSVToRGB(Mathf.Repeat(h + 0.5f * Mathf.PingPong(Time.time * 3f, 0.2f), 1f), 1f, 1f);
+        }
+
+        int Nivel(float c) { return c >= 3f ? 3 : c >= 1.9f ? 2 : c >= 0.9f ? 1 : 0; }
+
+        // ------------------------------------------------------------ turbos (chamado pelo ITMMoeda.Turbo)
+        public void TurboVisual(float forca, float tempo)
+        {
+            boostT = Mathf.Max(boostT, tempo);
+            boostDur = Mathf.Max(0.2f, boostT);
+            if (jogadorN > 0) FovExtra[jogadorN] = Mathf.Max(FovExtra[jogadorN], Mathf.Clamp(forca, 4f, 12f));
+        }
+
+        // arranque (chamado pela contagem no início)
+        public void Arranque(int resultado)
+        {
+            var st = Stats;
+            if (st != null) st.arranque = resultado;
+            if (resultado == 1)
+            {
+                ITMMoeda.Turbo(kart, 9f, 1.4f, "arranque");
+                Msg("ARRANQUE PERFEITO!");
+            }
+            else if (resultado == -1)
+            {
+                semMoverAte = Time.time + 1.1f;
+                kart.SetCanMove(false);
+                Msg("MOTOR AFOGADO!");
+                ITMSons.Erro();
+            }
+            else if (resultado == 2) ITMMoeda.Turbo(kart, 5f, 0.8f, "arranque"); // bots: arranque bom
+        }
+
+        // moedas desta corrida = velocidade extra
+        public void ApanhouMoeda()
+        {
+            if (moedasCorrida < 10) { moedasCorrida++; AtualizarVelocidade(); }
+        }
+
+        public void PerderMoedas(int n)
+        {
+            moedasCorrida = Mathf.Max(0, moedasCorrida - n);
+            AtualizarVelocidade();
+        }
+
+        void AtualizarVelocidade()
+        {
+            if (kart == null || baseTop <= 0f) return;
+            var s = kart.baseStats;
+            s.TopSpeed = baseTop + moedasCorrida * 0.14f;
+            kart.baseStats = s;
+        }
+
+        // ------------------------------------------------------------ ciclo
         void Update()
         {
             if (kart == null) return;
-            if (!bot) kart.DriftButton = BotaoDrift(jogadorN) && !ITMPausa.Pausado;
+            if (faiscasE == null && Time.timeSinceLevelLoad > 0.6f) CriarEfeitos();
+            bool corre = ITMPista.TempoCorrida > 0f && !ITMPausa.Pausado;
 
-            // mini-turbo: quanto mais tempo a derrapar, maior (azul > laranja)
-            if (kart.IsDrifting) driftT += Time.deltaTime;
-            else if (driftT > 0f)
+            if (semMoverAte > 0f && Time.time > semMoverAte)
             {
-                int nivel = driftT > 1.8f ? 2 : (driftT > 0.8f ? 1 : 0);
+                semMoverAte = -1f;
+                var it = kart.GetComponent<ITMItens>();
+                if (it == null || it.giroT <= 0f) kart.SetCanMove(true);
+            }
+
+            bool chao = kart.GroundPercent > 0.4f;
+            if (!bot)
+            {
+                kart.DriftButton = BotaoDrift(jogadorN) && !ITMPausa.Pausado;
+                if (corre)
+                {
+                    if (kart.Input.Brake && Stats != null) Stats.travou = true;
+                    if (BotaoDriftCarregou(jogadorN))
+                    {
+                        if (chao && Time.time - saltoT > 0.3f) Saltar();
+                        else if (!chao && !saltoProprio && arT > 0.1f && !truque) Truque();
+                    }
+                }
+            }
+            else if (!chao && !saltoProprio && arT > 0.35f && !truque && Random.value < Time.deltaTime * 2f) Truque();
+
+            // no ar / aterrar
+            if (!chao) { arT += Time.deltaTime; noAr = true; }
+            else if (noAr)
+            {
+                noAr = false;
+                if (truque)
+                {
+                    ITMMoeda.Turbo(kart, 6f, 0.9f, "truque");
+                    Msg("TRUQUE!");
+                    if (Stats != null) Stats.truques++;
+                }
+                truque = false; saltoProprio = false; arT = 0f;
+            }
+
+            // mini-turbo: carrega enquanto derrapa
+            if (kart.IsDrifting)
+            {
+                if (!estavaADerrapar) { direcaoDrift = kart.Input.TurnInput >= 0f ? 1 : -1; carga = 0f; nivelMostrado = 0; }
+                float vir = kart.Input.TurnInput * direcaoDrift;
+                float rapidez = 1f + (vir > 0.3f ? 0.6f : 0f) - (vir < -0.3f ? 0.35f : 0f);
+                carga += Time.deltaTime * rapidez;
+                int n = Nivel(carga);
+                if (n > nivelMostrado && n > 0 && !bot) { nivelMostrado = n; ITMSons.Passar(); }
+            }
+            else if (estavaADerrapar)
+            {
+                int nivel = Nivel(carga);
                 if (nivel > 0)
                 {
-                    ITMMoeda.Turbo(kart, nivel == 2 ? 7f : 4.5f, nivel == 2 ? 1.1f : 0.7f, "drift");
-                    string t = nivel == 2 ? "SUPER MINI-TURBO!" : "MINI-TURBO!";
-                    if (!bot) { if (jogadorN == 2) ITMMultijogador.Mensagem2(t); else ITMPista.Mensagem(t); }
+                    float[] forca = { 0f, 4.5f, 7f, 9.5f };
+                    float[] tempo = { 0f, 0.7f, 1.1f, 1.6f };
+                    ITMMoeda.Turbo(kart, forca[nivel], tempo[nivel], "drift");
+                    Msg(nivel == 3 ? "ULTRA MINI-TURBO!" : nivel == 2 ? "SUPER MINI-TURBO!" : "MINI-TURBO!");
+                    var st = Stats;
+                    if (st != null) { if (nivel == 3) st.ultraTurbos++; else if (nivel == 2) st.superTurbos++; else st.miniTurbos++; }
                 }
-                driftT = 0f;
+                carga = 0f;
+            }
+            estavaADerrapar = kart.IsDrifting;
+
+            if (corre) Vacuo();
+            Efeitos();
+            AnimarTruque();
+            if (boostT > 0f) boostT -= Time.deltaTime;
+            if (jogadorN > 0)
+            {
+                FovExtra[jogadorN] = Mathf.MoveTowards(FovExtra[jogadorN], boostT > 0f ? FovExtra[jogadorN] : 0f, Time.deltaTime * 14f);
+                if (jogadorN == 1 && !DoisJog) ITMCamaraFX.Aplicar(FovExtra[1]);
+            }
+        }
+
+        void Saltar()
+        {
+            saltoT = Time.time;
+            saltoProprio = true;
+            var rb = kart.Rigidbody;
+            if (rb != null && rb.velocity.magnitude > 2f) rb.velocity += transform.up * 3.4f;
+            if (Stats != null) Stats.saltos++;
+        }
+
+        void Truque()
+        {
+            truque = true;
+            truqueAnim = 0f;
+            visuais.Clear(); rotVisuais.Clear();
+            foreach (Transform f in kart.transform)
+            {
+                if (f.GetComponentInChildren<Collider>(true) != null || f.GetComponentInChildren<Camera>(true) != null) continue;
+                if (f.GetComponent<ParticleSystem>() != null) continue;
+                visuais.Add(f); rotVisuais.Add(f.localRotation);
+            }
+            if (!bot) ITMSons.Passar();
+        }
+
+        void AnimarTruque()
+        {
+            if (truqueAnim < 0f) return;
+            truqueAnim += Time.deltaTime / 0.45f;
+            float k = Mathf.Clamp01(truqueAnim);
+            var q = Quaternion.Euler(0f, 0f, Mathf.SmoothStep(0f, 360f, k) * (direcaoDrift >= 0 ? 1f : -1f));
+            for (int i = 0; i < visuais.Count; i++) if (visuais[i] != null) visuais[i].localRotation = q * rotVisuais[i];
+            if (k >= 1f)
+            {
+                for (int i = 0; i < visuais.Count; i++) if (visuais[i] != null) visuais[i].localRotation = rotVisuais[i];
+                truqueAnim = -1f;
+            }
+        }
+
+        void Vacuo()
+        {
+            if (vacuoEspera > 0f) { vacuoEspera -= Time.deltaTime; return; }
+            var rb = kart.Rigidbody;
+            if (rb == null || rb.velocity.magnitude < 14f) { vacuoT = 0f; return; }
+            Vector3 f = transform.forward; f.y = 0f; f.Normalize();
+            bool atras = false;
+            foreach (var o in todos)
+            {
+                if (o == this || o == null || o.kart == null) continue;
+                Vector3 d = o.kart.transform.position - transform.position;
+                if (Mathf.Abs(d.y) > 2f) continue;
+                d.y = 0f;
+                float dist = d.magnitude;
+                if (dist < 2.5f || dist > 16f) continue;
+                Vector3 fo = o.kart.transform.forward; fo.y = 0f;
+                if (Vector3.Dot(f, d / dist) > 0.95f && Vector3.Dot(f, fo.normalized) > 0.8f) { atras = true; break; }
+            }
+            vacuoT = atras ? vacuoT + Time.deltaTime : Mathf.Max(0f, vacuoT - Time.deltaTime * 2f);
+            if (vacuoT > 1.3f)
+            {
+                vacuoT = 0f;
+                vacuoEspera = 2f;
+                ITMMoeda.Turbo(kart, 6f, 1.1f, "vacuo");
+                Msg("VÁCUO!");
+                if (Stats != null) Stats.vacuos++;
+            }
+        }
+
+        void Efeitos()
+        {
+            if (faiscasE == null) return;
+            bool derrapa = kart.IsDrifting && kart.GroundPercent > 0f;
+            int n = Nivel(carga);
+            float taxa = derrapa ? (n == 0 ? 25f : n == 1 ? 45f : n == 2 ? 70f : 110f) : 0f;
+            emE.rateOverTime = taxa; emD.rateOverTime = taxa;
+            if (derrapa)
+            {
+                var c = CorNivel(n);
+                var c2 = n == 3 ? Color.white : Color.Lerp(c, Color.white, 0.3f);
+                mainE.startColor = new ParticleSystem.MinMaxGradient(c, c2);
+                mainD.startColor = new ParticleSystem.MinMaxGradient(c, c2);
+                float t = n == 3 ? 0.55f : n == 2 ? 0.42f : 0.32f;
+                mainE.startSize = new ParticleSystem.MinMaxCurve(t * 0.4f, t);
+                mainD.startSize = new ParticleSystem.MinMaxCurve(t * 0.4f, t);
+            }
+            bool turbo = boostT > 0f;
+            emC.rateOverTime = turbo ? 90f : 0f;
+            if (turbo)
+            {
+                float k = Mathf.Clamp01(boostT / boostDur);
+                mainC.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(cor, Color.white, 0.55f), cor);
+                mainC.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.45f + 0.35f * k);
             }
         }
 
@@ -143,9 +477,77 @@ namespace ITMJogo
                     }
                 }
                 // nunca empurra para cima (era isto que os fazia passar por cima)
-                if (ra.velocity.y > 2f) ra.velocity = new Vector3(ra.velocity.x, 2f, ra.velocity.z);
-                if (rb.velocity.y > 2f) rb.velocity = new Vector3(rb.velocity.x, 2f, rb.velocity.z);
+                if (ra.velocity.y > 2f && Time.time - saltoT > 0.5f) ra.velocity = new Vector3(ra.velocity.x, 2f, ra.velocity.z);
+                if (rb.velocity.y > 2f && Time.time - o.saltoT > 0.5f) rb.velocity = new Vector3(rb.velocity.x, 2f, rb.velocity.z);
             }
+        }
+
+        void OnDestroy() { if (jogadorN > 0 && jogadorN < FovExtra.Length) FovExtra[jogadorN] = 0f; }
+    }
+
+    // Cor mais forte do kart (para as faíscas do drift e a chama do turbo).
+    public static class ITMCorKart
+    {
+        public static Color Dominante(GameObject kart)
+        {
+            var peso = new float[12];
+            var soma = new Color[12];
+            foreach (var r in kart.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r == null || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+                bool piloto = false;
+                for (var p = r.transform; p != null; p = p.parent) if (p.name.StartsWith("Piloto ITM: ")) { piloto = true; break; }
+                if (piloto) continue;
+                float tam = r.bounds.size.sqrMagnitude;
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null) continue;
+                    Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
+                    float h, s, v;
+                    Color.RGBToHSV(c, out h, out s, out v);
+                    if (s < 0.28f || v < 0.22f) continue;
+                    int b = Mathf.Clamp(Mathf.FloorToInt(h * 12f), 0, 11);
+                    float w = tam * (0.4f + s);
+                    peso[b] += w;
+                    soma[b] += c * w;
+                }
+            }
+            int melhor = -1; float mp = 0f;
+            for (int i = 0; i < 12; i++) if (peso[i] > mp) { mp = peso[i]; melhor = i; }
+            if (melhor < 0) return new Color(0.75f, 0.9f, 1f); // kart sem cor (branco/preto): faíscas cor de gelo
+            Color m2 = soma[melhor] / peso[melhor];
+            float hh, ss, vv;
+            Color.RGBToHSV(m2, out hh, out ss, out vv);
+            return Color.HSVToRGB(hh, Mathf.Max(ss, 0.75f), 1f);
+        }
+    }
+
+    // Lente da câmara do Cinemachine um pouco mais aberta durante os turbos (só com 1 jogador).
+    public static class ITMCamaraFX
+    {
+        const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        static MonoBehaviour vcam;
+        static FieldInfo campoLente, campoFov;
+        static float procurado = -1f;
+        public const float FovBase = 64f;
+
+        public static void Aplicar(float extra)
+        {
+            if (vcam == null)
+            {
+                if (Time.time - procurado < 2f && procurado >= 0f) return;
+                procurado = Time.time;
+                foreach (var mb in Object.FindObjectsOfType<MonoBehaviour>())
+                    if (mb != null && mb.GetType().Name == "CinemachineVirtualCamera") { vcam = mb; break; }
+                if (vcam == null) return;
+                campoLente = vcam.GetType().GetField("m_Lens", F);
+                if (campoLente == null) return;
+                campoFov = campoLente.FieldType.GetField("FieldOfView");
+            }
+            if (campoLente == null || campoFov == null) return;
+            object lente = campoLente.GetValue(vcam);
+            campoFov.SetValue(lente, FovBase + extra);
+            campoLente.SetValue(vcam, lente);
         }
     }
 }

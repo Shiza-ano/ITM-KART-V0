@@ -134,7 +134,7 @@ namespace ITMJogo
             ITMUI.Contorno(tMsg, ITMUI.AzulEscuro, 4);
 
             tAjuda = Canto(raiz, "Ajuda", 26, new Vector2(30, 30), TextAnchor.LowerLeft, new Vector2(0, 0));
-            tAjuda.text = "SETAS · SHIFT dir. = drift · ENTER = item · BACKSPACE = voltar";
+            tAjuda.text = "SETAS · SHIFT/CTRL dir. = saltar e derrapar · ENTER = item · BACKSPACE = voltar";
         }
 
         static Text Canto(RectTransform raiz, string nome, int tam, Vector2 pos, TextAnchor al, Vector2 ancora)
@@ -152,6 +152,9 @@ namespace ITMJogo
             if (cam1 == null || cam2 == null) return;
             Seguir(cam1, k1, ref vel1);
             Seguir(cam2, k2, ref vel2);
+            // lente mais aberta durante os turbos (ITMConducao)
+            cam1.fieldOfView = 64f + ITMConducao.FovExtra[1];
+            cam2.fieldOfView = 64f + ITMConducao.FovExtra[2];
 
             if (!fim && pista != null && pista.JogadorTerminou)
             {

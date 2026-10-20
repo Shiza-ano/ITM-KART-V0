@@ -96,7 +96,7 @@ namespace ITMJogo
             var k = c.GetComponentInParent<ArcadeKart>();
             if (k == null || (k == dono && Time.time - criado < 1.5f)) return;
             var it = k.GetComponent<ITMItens>();
-            if (it != null) it.Atingido();
+            if (it != null) it.Atingido(dono, "oleo");
             Destroy(gameObject);
         }
     }

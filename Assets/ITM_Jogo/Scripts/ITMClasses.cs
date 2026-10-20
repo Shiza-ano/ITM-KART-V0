@@ -37,8 +37,9 @@ namespace ITMJogo
         };
 
         // preços (moedas) por raridade
-        public static readonly int[] PrecoPiloto = { 200, 500, 1000, 1800, 3000, 4500, 7000 };
-        public static readonly int[] PrecoKart = { 150, 400, 800, 1400, 2400, 3800, 6000 };
+        // (mais baratos na v0.4: agora também se ganham moedas com desafios, taças, medalhas, conquistas e maestria)
+        public static readonly int[] PrecoPiloto = { 200, 450, 800, 1400, 2200, 3200, 5000 };
+        public static readonly int[] PrecoKart = { 150, 350, 650, 1100, 1800, 2600, 4000 };
 
         // raridade dos carros (pela chave guardada: "itm:N", "esp:nome" ou "asset:NomeDoPrefab")
         public static Raridade RaridadeKart(string chave)

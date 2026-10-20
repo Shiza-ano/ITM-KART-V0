@@ -57,7 +57,7 @@ namespace ITMJogo
                 if (d.magnitude < 1.6f)
                 {
                     var it = alvo.GetComponent<ITMItens>();
-                    if (it != null) it.Atingido();
+                    if (it != null) it.Atingido(dono, "nata");
                     Destroy(gameObject);
                     return;
                 }

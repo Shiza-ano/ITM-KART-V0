@@ -1,0 +1,218 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ITMJogo
+{
+    // Progresso guardado no PC (PlayerPrefs): nomes dos jogadores, títulos, estatísticas, flags.
+    // Tudo o resto (maestria, conquistas, desafios, troféus, recordes) usa estas funções.
+    public static class ITMProgresso
+    {
+        // ------------------------------------------------------------ nomes e títulos
+        public static string Nome(int jogador)
+        {
+            string n = PlayerPrefs.GetString("ITM_Nome" + jogador, "");
+            return string.IsNullOrEmpty(n) ? "JOGADOR " + jogador : n;
+        }
+
+        public static void MudarNome(int jogador, string n)
+        {
+            n = (n ?? "").Trim();
+            if (n.Length > 14) n = n.Substring(0, 14);
+            PlayerPrefs.SetString("ITM_Nome" + jogador, n.ToUpperInvariant());
+            PlayerPrefs.Save();
+        }
+
+        // título equipado (id do título; "" = sem título)
+        public static string Titulo(int jogador)
+        {
+            string t = PlayerPrefs.GetString("ITM_Titulo" + jogador, "");
+            return TituloDesbloqueado(t) ? t : "";
+        }
+
+        public static void EquiparTitulo(int jogador, string id)
+        {
+            PlayerPrefs.SetString("ITM_Titulo" + jogador, id ?? "");
+            PlayerPrefs.Save();
+        }
+
+        public static bool TituloDesbloqueado(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            return PlayerPrefs.GetInt("ITM_TitOK_" + id, 0) == 1;
+        }
+
+        public static void DesbloquearTitulo(string id)
+        {
+            if (string.IsNullOrEmpty(id) || TituloDesbloqueado(id)) return;
+            PlayerPrefs.SetInt("ITM_TitOK_" + id, 1);
+            string lista = PlayerPrefs.GetString("ITM_Titulos", "");
+            PlayerPrefs.SetString("ITM_Titulos", lista.Length == 0 ? id : lista + ";" + id);
+            PlayerPrefs.Save();
+        }
+
+        public static List<string> TitulosDesbloqueados()
+        {
+            var r = new List<string>();
+            foreach (var t in PlayerPrefs.GetString("ITM_Titulos", "").Split(';'))
+                if (!string.IsNullOrEmpty(t) && TituloDesbloqueado(t) && !r.Contains(t)) r.Add(t);
+            return r;
+        }
+
+        // texto de um título: "c:N" = conquista N, "m:ID" = maestria nível 2, "d:ID" = maestria nível 5, "x:nome" = especial
+        public static string TextoTitulo(string id)
+        {
+            if (string.IsNullOrEmpty(id) || id.Length < 3) return "";
+            string v = id.Substring(2);
+            int n;
+            switch (id[0])
+            {
+                case 'c': return int.TryParse(v, out n) ? ITMConquistas.Nome(n) : "";
+                case 'm': return int.TryParse(v, out n) ? ITMMaestria.Titulo(n) : "";
+                case 'd': return int.TryParse(v, out n) ? ITMMaestria.TituloDourado(n) : "";
+                case 'x': return v.ToUpperInvariant();
+            }
+            return "";
+        }
+
+        // ------------------------------------------------------------ contadores e flags
+        public static int Contador(string chave) { return PlayerPrefs.GetInt("ITM_St_" + chave, 0); }
+        public static int Somar(string chave, int n = 1)
+        {
+            int v = Contador(chave) + n;
+            PlayerPrefs.SetInt("ITM_St_" + chave, v);
+            return v;
+        }
+        public static void Definir(string chave, int v) { PlayerPrefs.SetInt("ITM_St_" + chave, v); }
+
+        public static bool Flag(string chave) { return PlayerPrefs.GetInt("ITM_Fl_" + chave, 0) == 1; }
+        public static void Marcar(string chave) { PlayerPrefs.SetInt("ITM_Fl_" + chave, 1); }
+
+        public static void Guardar() { PlayerPrefs.Save(); }
+
+        // tempo em texto: 1:23.45
+        public static string Tempo(float s)
+        {
+            if (s <= 0f || float.IsInfinity(s)) return "--:--.--";
+            int m = Mathf.FloorToInt(s / 60f);
+            float r = s - m * 60f;
+            return m + ":" + r.ToString("00.00", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        // apaga também o progresso novo (botão de teste nas Opções)
+        public static void Repor()
+        {
+            var chaves = new List<string>();
+            for (int i = 0; i < 64; i++)
+            {
+                chaves.Add("ITM_XP_" + i); chaves.Add("ITM_MaeN_" + i); chaves.Add("ITM_VarP_" + i);
+                chaves.Add("ITM_Prata_" + i);
+            }
+            foreach (var t in TitulosDesbloqueados()) chaves.Add("ITM_TitOK_" + t);
+            chaves.Add("ITM_Titulos"); chaves.Add("ITM_Titulo1"); chaves.Add("ITM_Titulo2");
+            for (int i = 0; i < ITMConquistas.Total; i++) chaves.Add("ITM_Conq_" + i);
+            for (int t = 0; t < ITMTacas.Lista.Length; t++) for (int d = 0; d < 4; d++) chaves.Add("ITM_Trofeu_" + t + "_" + d);
+            foreach (var m in ITMMapas.Lista) { chaves.Add("ITM_Rec_" + m.cena); chaves.Add("ITM_Med_" + m.cena); chaves.Add("ITM_Fl_corrido_" + m.cena); }
+            for (int i = 0; i < 64; i++) chaves.Add("ITM_Fl_ganhou_" + i);
+            foreach (var k in chaves) PlayerPrefs.DeleteKey(k);
+            foreach (var c in ITMConquistas.ChavesContadores) PlayerPrefs.DeleteKey("ITM_St_" + c);
+            ITMDesafios.Repor();
+            ITMContraRelogio.ApagarFantasmas();
+            PlayerPrefs.Save();
+        }
+    }
+
+    // ---------------------------------------------------------------- estatísticas da corrida
+    // O que cada jogador fez na corrida atual (para desafios, conquistas e maestria).
+    public class ITMStatsCorrida
+    {
+        public int miniTurbos, superTurbos, ultraTurbos, truques, vacuos, acertos, acertosBola, atingido, escudoSalvou;
+        public int itensUsados, moedas, foraPista, saltos;
+        public bool travou, trovoadaEmUltimo, usouItemDeAtaque;
+        public int arranque;          // 1 perfeito, -1 motor afogado, 0 normal
+        public float tempoEmUltimo;
+        public int posicaoAntesDoFim = 99;  // posição a 10% do fim (para o "foto-finish")
+        public bool foiUltimo;
+    }
+
+    public static class ITMEventos
+    {
+        static readonly ITMStatsCorrida[] stats = { new ITMStatsCorrida(), new ITMStatsCorrida(), new ITMStatsCorrida() };
+
+        public static void Reset() { for (int i = 0; i < stats.Length; i++) stats[i] = new ITMStatsCorrida(); }
+
+        // 1 ou 2 se o kart é de um jogador, 0 se é bot
+        public static int Jogador(KartGame.KartSystems.ArcadeKart k)
+        {
+            var p = ITMPista.Atual;
+            if (p == null || k == null) return 0;
+            if (k == p.KartJogador) return 1;
+            if (k == p.KartJogador2) return 2;
+            return 0;
+        }
+
+        public static ITMStatsCorrida De(int jogador) { return stats[Mathf.Clamp(jogador, 0, 2)]; }
+        public static ITMStatsCorrida De(KartGame.KartSystems.ArcadeKart k) { return stats[Jogador(k)]; }
+    }
+
+    // ---------------------------------------------------------------- avisos no ecrã (conquistas, desafios, níveis)
+    // Aparecem em cima, um de cada vez, em qualquer cena (o canvas não é destruído ao mudar de cena).
+    public class ITMAvisos : MonoBehaviour
+    {
+        struct Aviso { public string titulo, texto; public Color cor; }
+        static ITMAvisos inst;
+        readonly Queue<Aviso> fila = new Queue<Aviso>();
+        RectTransform caixa;
+        Text tTitulo, tTexto;
+        Image fundo;
+        float t = -1f;
+
+        public static void Mostrar(string titulo, string texto, Color cor)
+        {
+            if (inst == null)
+            {
+                Canvas cv;
+                ITMUI.NovoCanvas("ITM Avisos", 200, out cv);
+                DontDestroyOnLoad(cv.gameObject);
+                inst = cv.gameObject.AddComponent<ITMAvisos>();
+                inst.Montar(cv);
+            }
+            inst.fila.Enqueue(new Aviso { titulo = titulo, texto = texto, cor = cor });
+        }
+
+        void Montar(Canvas cv)
+        {
+            var raiz = (RectTransform)cv.transform;
+            fundo = ITMUI.Img(raiz, "Aviso", "Sprites/painel", ITMUI.AzulEscuro);
+            caixa = fundo.rectTransform;
+            caixa.anchorMin = caixa.anchorMax = new Vector2(0.5f, 1f);
+            caixa.pivot = new Vector2(0.5f, 1f);
+            caixa.sizeDelta = new Vector2(760, 120);
+            caixa.anchoredPosition = new Vector2(0, 200);
+            fundo.pixelsPerUnitMultiplier = 2f;
+            tTitulo = ITMUI.Txt(caixa, "Titulo", "", 30, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.Local(tTitulo.rectTransform, 0, 26, 720, 44);
+            ITMUI.Contorno(tTitulo, Color.black, 2);
+            tTexto = ITMUI.Txt(caixa, "Texto", "", 24, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(tTexto.rectTransform, 0, -22, 720, 56);
+        }
+
+        void Update()
+        {
+            if (t < 0f)
+            {
+                if (fila.Count == 0) return;
+                var a = fila.Dequeue();
+                tTitulo.text = a.titulo; tTexto.text = a.texto;
+                fundo.color = new Color(a.cor.r * 0.35f, a.cor.g * 0.35f, a.cor.b * 0.35f, 0.95f);
+                tTitulo.color = a.cor;
+                t = 0f;
+                ITMSons.Caixa();
+            }
+            t += Time.unscaledDeltaTime;
+            float y = t < 0.35f ? Mathf.Lerp(200f, -20f, t / 0.35f) : t < 3.2f ? -20f : Mathf.Lerp(-20f, 200f, (t - 3.2f) / 0.35f);
+            caixa.anchoredPosition = new Vector2(0, y);
+            if (t > 3.6f) t = -1f;
+        }
+    }
+}

@@ -44,6 +44,10 @@ namespace ITMPersonagens
 
             var livres = new List<int>();
             for (int i = 0; i < total; i++) if (i != pilotoJogador && i != 3 && i != 4 && !ITMJogo.ITMLoja.Raro(i)) livres.Add(i);
+            // taça: os bots são os mesmos nas 4 corridas (para os pontos fazerem sentido)
+            var fixos = ITMJogo.ITMModo.EmTaca ? ITMJogo.ITMModo.BotsFixos : null;
+            bool guardar = fixos != null && fixos.Count == 0;
+            int nBot = 0;
 
             foreach (var k in karts)
             {
@@ -54,23 +58,33 @@ namespace ITMPersonagens
                     var p2 = ITMSentar.Medir(k.transform);
                     pilotos.Add(p2);
                     int id2 = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto2", 0), 0, total - 1);
-                    ITMSentar.Sentar(p2, id2, ajusteTamanho);
+                    var g2 = ITMSentar.Sentar(p2, id2, ajusteTamanho);
+                    ITMJogo.ITMVariantes.Aplicar(g2, ITMJogo.ITMVariantes.Escolhida(id2));
                     livres.Remove(id2);
                 }
                 else if (!bot && jogador == null)
                 {
                     jogador = ITMSentar.Medir(k.transform);
                     pilotos.Add(jogador);
-                    ITMSentar.Sentar(jogador, pilotoJogador, ajusteTamanho);
+                    var g1 = ITMSentar.Sentar(jogador, pilotoJogador, ajusteTamanho);
+                    ITMJogo.ITMVariantes.Aplicar(g1, ITMJogo.ITMVariantes.Escolhida(pilotoJogador));
                 }
                 else if (personagensNosBots)
                 {
                     var p = ITMSentar.Medir(k.transform);
                     pilotos.Add(p);
                     if (livres.Count == 0) for (int i = 0; i < total; i++) if (i != pilotoJogador) livres.Add(i);
-                    int idx = Random.Range(0, livres.Count);
-                    ITMSentar.Sentar(p, livres[idx], ajusteTamanho);
-                    livres.RemoveAt(idx);
+                    int escolhido;
+                    if (fixos != null && !guardar && nBot < fixos.Count) escolhido = fixos[nBot];
+                    else
+                    {
+                        int idx = Random.Range(0, livres.Count);
+                        escolhido = livres[idx];
+                        if (guardar) fixos.Add(escolhido);
+                    }
+                    nBot++;
+                    ITMSentar.Sentar(p, escolhido, ajusteTamanho);
+                    livres.Remove(escolhido);
                 }
             }
             Debug.Log("ITM: " + pilotos.Count + " piloto(s) ITM nos karts.");

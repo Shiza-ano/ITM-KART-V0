@@ -29,6 +29,8 @@ namespace ITMJogo
             public bool bot;
             public int idx, voltas;
             public float presoT, foraT, contramaoT, viradoT;
+            public float tempoFim = -1f, inicioVolta;
+            public readonly List<float> temposVolta = new List<float>();
             public float Progresso(int n) { return voltas * n + idx; }
         }
 
@@ -39,10 +41,24 @@ namespace ITMJogo
         const float TempoAviso = 3f;
         float mensagemT, ajudaT = 7f;
 
+        float inicio = -1f;
+        // segundos desde o "PARTIR!" (0 antes de a corrida começar)
+        public static float TempoCorrida { get { return Atual != null && Atual.inicio >= 0f ? Time.time - Atual.inicio : 0f; } }
+        public bool Comecou { get { return inicio >= 0f; } }
+
         void Awake()
         {
             Atual = this;
             Moedas = 0;
+            ITMEventos.Reset();
+        }
+
+        // chamado pela contagem (ITMIntroCorrida) no "PARTIR!"
+        public void Comecar()
+        {
+            inicio = Time.time;
+            foreach (var c in corredores) { c.inicioVolta = 0f; if (c.kart != null) c.kart.SetCanMove(true); }
+            foreach (var tm in FindObjectsOfType<TimeManager>()) tm.StartRace();
         }
 
         IEnumerator Start()
@@ -68,10 +84,21 @@ namespace ITMJogo
             gameObject.AddComponent<ITMPausa>().pista = this;
             if (jogador2 != null) gameObject.AddComponent<ITMMultijogador>().pista = this;
             else if (ITMMultijogador.Ativo) Debug.LogWarning("ITM: modo 2 jogadores ligado, mas o kart do jogador 2 não apareceu");
-            // o fim da corrida passa a ser nosso (pódio + medalha): desliga o fim do Karting
-            // depois de ele ter feito a contagem decrescente
+            // a contagem e o fim da corrida passam a ser nossos (cartões + 3-2-1 + pódio):
+            // desliga o fim e a contagem do Karting (já correu o Start dele)
             yield return null;
-            foreach (var g in FindObjectsOfType<GameFlowManager>()) g.enabled = false;
+            foreach (var g in FindObjectsOfType<GameFlowManager>())
+            {
+                g.StopAllCoroutines();
+                if (g.raceCountdownTrigger != null)
+                {
+                    g.raceCountdownTrigger.Stop();
+                    if (g.raceCountdownTrigger.gameObject.name.Contains("Countdown")) g.raceCountdownTrigger.gameObject.SetActive(false);
+                }
+                g.enabled = false;
+            }
+            foreach (var c in corredores) if (c.kart != null) c.kart.SetCanMove(false);
+            gameObject.AddComponent<ITMIntroCorrida>().pista = this;
         }
 
         // Câmara mais afastada e mais alta (as pistas ITM são maiores), como no SuperTuxKart.
@@ -203,7 +230,8 @@ namespace ITMJogo
         {
             if (pontos == null || pontos.Length < 2) return;
             int n = pontos.Length;
-            float t = Time.timeSinceLevelLoad;
+            // as verificações (preso, contramão, fora da pista) só contam depois do PARTIR!
+            float t = Comecou ? Time.time - inicio + 4f : 0f;
 
             foreach (var c in corredores)
             {
@@ -212,7 +240,16 @@ namespace ITMJogo
                 float dist;
                 int novo = MaisProximo(pos, c.idx, out dist);
                 if (dist > 30f) novo = MaisProximo(pos, -1, out dist);
-                if (c.idx > n * 3 / 4 && novo < n / 4) c.voltas++;
+                if (c.idx > n * 3 / 4 && novo < n / 4)
+                {
+                    c.voltas++;
+                    if (c.voltas >= 1 && Comecou && c.temposVolta.Count < c.voltas)
+                    {
+                        c.temposVolta.Add(TempoCorrida - c.inicioVolta);
+                        c.inicioVolta = TempoCorrida;
+                    }
+                    if (c.voltas >= voltas && c.tempoFim < 0f && Comecou) c.tempoFim = TempoCorrida;
+                }
                 else if (c.idx < n / 4 && novo > n * 3 / 4) c.voltas--;
                 c.idx = novo;
 
@@ -246,11 +283,15 @@ namespace ITMJogo
                     if (pos.y < pontos[novo].y - 9f || c.foraT > 1.5f)
                     {
                         Resgatar(c);
+                        ITMEventos.De(c == jogador2 ? 2 : 1).foraPista++;
                         if (c == jogador2) ITMMultijogador.Mensagem2("FORA DA PISTA!");
                         else Mensagem("FORA DA PISTA!");
                     }
                 }
             }
+
+            if (Comecou) EstatisticasPosicao(jogador, 1);
+            if (Comecou) EstatisticasPosicao(jogador2, 2);
 
             if (jogador != null && Input.GetKeyDown(KeyCode.R)) Resgatar(jogador);
             if (jogador2 != null && Input.GetKeyDown(KeyCode.Backspace)) Resgatar(jogador2);
@@ -269,6 +310,29 @@ namespace ITMJogo
             }
 
             AtualizarHud();
+        }
+
+        void EstatisticasPosicao(Corredor c, int j)
+        {
+            if (c == null || c.kart == null || c.voltas >= voltas || corredores.Count < 2) return;
+            var st = ITMEventos.De(j);
+            int p = Posicao(c.kart);
+            if (p >= corredores.Count) { st.tempoEmUltimo += Time.deltaTime; st.foiUltimo = true; }
+            // a 10% da meta guarda a posição (para a conquista FOTO-FINISH)
+            float prog = (c.voltas * (float)pontos.Length + c.idx) / (voltas * (float)pontos.Length);
+            if (prog > 0.9f && st.posicaoAntesDoFim == 99) st.posicaoAntesDoFim = p;
+        }
+
+        public float TempoFinal(ArcadeKart k)
+        {
+            foreach (var c in corredores) if (c.kart == k) return c.tempoFim;
+            return -1f;
+        }
+
+        public List<float> TemposVolta(ArcadeKart k)
+        {
+            foreach (var c in corredores) if (c.kart == k) return c.temposVolta;
+            return new List<float>();
         }
 
         // Põe o kart de volta no centro da pista, virado para a frente.
@@ -318,8 +382,14 @@ namespace ITMJogo
         // ------------------------------------------------------------ moedas e mensagens
         public static void ApanhouMoeda(ArcadeKart k, int quantas)
         {
-            if (Atual == null || Atual.jogador == null || Atual.jogador.kart != k) return;
-            Moedas += quantas;
+            if (Atual == null || k == null) return;
+            // cada moeda desta corrida dá um pouco de velocidade (a todos, bots incluídos)
+            var cond = k.GetComponent<ITMConducao>();
+            if (cond != null) for (int i = 0; i < quantas; i++) cond.ApanhouMoeda();
+            int j = ITMEventos.Jogador(k);
+            if (j == 0) return;
+            if (j == 1) Moedas += quantas;
+            ITMEventos.De(j).moedas += quantas;
             ITMLoja.Ganhar(quantas); // fica guardada na carteira para comprar pilotos e karts
             ITMSons.Moeda();
         }
@@ -375,7 +445,9 @@ namespace ITMJogo
             ar.anchorMin = ar.anchorMax = new Vector2(0, 0); ar.pivot = new Vector2(0, 0);
             ar.sizeDelta = new Vector2(600, 40); ar.anchoredPosition = new Vector2(30, 330);
             ITMUI.Sombra(tAjuda, Color.black, 2);
-            tAjuda.text = jogador2 != null ? "WASD · SHIFT esq. = drift · ESPAÇO = item · R = voltar" : "R = voltar à pista   ·   ESPAÇO = usar item   ·   SHIFT = drift";
+            tAjuda.text = jogador2 != null ? "WASD · ESPAÇO = saltar/derrapar · E = item · R = voltar"
+                                           : "ESPAÇO = saltar e derrapar (mini-turbo)   ·   E = usar item   ·   R = voltar à pista";
+            ajudaT = 10f;
 
             var hud = gameObject.AddComponent<ITMHud>();
             hud.pista = this;
@@ -391,7 +463,8 @@ namespace ITMJogo
                 int pos = PosicaoJogador();
                 tPosicao.text = pos + ".º<size=40> / " + corredores.Count + "</size>";
             }
-            tMoedas.text = "x " + Moedas;
+            var cj = jogador != null && jogador.kart != null ? jogador.kart.GetComponent<ITMConducao>() : null;
+            tMoedas.text = "x " + Moedas + (cj != null && cj.moedasCorrida > 0 ? "<size=24><color=#7FE7FF>  +" + Mathf.RoundToInt(cj.moedasCorrida * 0.5f) + " km/h</color></size>" : "");
 
             if (mensagemT > 0f)
             {

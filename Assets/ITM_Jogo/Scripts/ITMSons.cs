@@ -50,6 +50,15 @@ namespace ITMJogo
             Fonte().PlayOneShot(clique);
         }
 
+        static AudioClip bipContagem, bipPartir;
+        // bips da contagem 3-2-1 e do PARTIR!
+        public static void Contagem(bool partir)
+        {
+            if (bipContagem == null) bipContagem = Bip("contagem", 0.22f, 660f, 660f, 0.3f, true);
+            if (bipPartir == null) bipPartir = Bip("partir", 0.45f, 990f, 990f, 0.32f, true);
+            Fonte().PlayOneShot(partir ? bipPartir : bipContagem);
+        }
+
         public static void Passar()
         {
             if (Time.unscaledTime - ultimoPassar < 0.05f) return;

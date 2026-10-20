@@ -9,3 +9,9 @@ Scripts Python que geram código C# do jogo. O Unity ignora esta pasta.
 - `mapas_base.py` + `mapas_novos.py` → os 16 mapas novos (`Assets/ITM_Jogo/Editor/Mapas/*.json` e `.bytes`); `python3 mapas_novos.py natal` refaz só um
 - `texturas.py` → texturas novas dos mapas (neve, lava, metal, pedra...)
 - `previsualizacao/mapa.html`, `todos.py`, `fotos.py` → vistas dos mapas e fotos do menu
+
+## Verificar a compilação sem abrir o Unity (evitar o safe mode)
+
+`bash Ferramentas/compilacao/compilar.sh` compila todos os scripts de jogo (ITM_Jogo e ITM_Personagens, sem os de Editor)
+contra uma versão mínima da API do Unity (`UnityStub.cs`) com o `mcs`. Se não aparecer nenhuma linha `error`, compila.
+Se um script novo usar uma parte do Unity que ainda não está no stub, acrescenta-se lá (só a assinatura).

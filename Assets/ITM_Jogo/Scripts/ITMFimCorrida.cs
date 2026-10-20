@@ -10,8 +10,11 @@ using UnityEngine.UI;
 namespace ITMJogo
 {
     // Fim da corrida ITM:
-    //  1. pop-up com a medalha (ouro, prata, bronze ou papel cartão) conforme a posição;
-    //  2. pódio no mapa com os 3 primeiros e o teu piloto a fazer um emote (ao calhas).
+    //  1. pop-up com a medalha (ouro, prata, bronze ou papel cartão) conforme a posição,
+    //     o prémio em moedas e a XP da maestria;
+    //  2. pódio no mapa com os 3 primeiros e o teu piloto a fazer um emote;
+    //  3. conforme o modo: classificação da TAÇA (e troféu no fim), resultado da SÉRIE, ou
+    //     (no CONTRA-RELÓGIO) o tempo, a medalha e os recordes.
     public class ITMFimCorrida : MonoBehaviour
     {
         public ITMPista pista;
@@ -40,6 +43,11 @@ namespace ITMJogo
             }
         }
 
+        static int Piloto(int jogador)
+        {
+            return Mathf.Clamp(PlayerPrefs.GetInt(jogador == 2 ? ITMMultijogador.ChavePiloto2 : "ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+        }
+
         IEnumerator Fim()
         {
             acabou = true;
@@ -51,22 +59,36 @@ namespace ITMJogo
 
             var classif = pista.Classificacao();
             var kartJ = pista.KartJogador;
+            var kartJ2 = pista.KartJogador2;
             int pos = Mathf.Clamp(classif.IndexOf(kartJ) + 1, 1, 99);
-            int medalha = Mathf.Min(pos, 4) - 1;
+            int pos2 = kartJ2 != null ? Mathf.Clamp(classif.IndexOf(kartJ2) + 1, 1, 99) : 99;
+            int melhor = Mathf.Min(pos, pos2);
+            int medalha = Mathf.Min(melhor, 4) - 1;
 
             yield return new WaitForSeconds(0.6f);
             if (kartJ != null) kartJ.SetCanMove(false);
+            if (kartJ2 != null) kartJ2.SetCanMove(false);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
             // esconde os HUDs da corrida
-            foreach (var c in FindObjectsOfType<Canvas>()) if (c.isRootCanvas) c.enabled = false;
+            foreach (var c in FindObjectsOfType<Canvas>()) if (c.isRootCanvas && c.gameObject.name != "ITM Avisos") c.enabled = false;
 
             Canvas cv;
             palco = ITMUI.NovoCanvas("UI FimCorrida", 50, out cv);
             var escuro = ITMUI.Img(cv.transform, "Escurecer", null, new Color(0.03f, 0.04f, 0.15f, 0f));
             ITMUI.Encher(escuro.rectTransform);
             escuro.rectTransform.SetAsFirstSibling();
+
+            if (ITMModo.ContraRelogio)
+            {
+                escuro.color = new Color(0.03f, 0.04f, 0.15f, 0.6f);
+                yield return StartCoroutine(FimContraRelogio(kartJ));
+                yield break;
+            }
+
+            // prémios, XP, conquistas e desafios
+            string resumo = Recompensas(kartJ, pos, kartJ2, pos2);
 
             // ------------------------------------------------ medalha
             var grupo = ITMUI.PosC(ITMUI.Novo(palco, "Medalha"), 960, 470, 10, 10);
@@ -80,18 +102,18 @@ namespace ITMJogo
             var brilho = ITMUI.Img(disco.transform, "Brilho", "Sprites/brilho", new Color(1, 1, 1, medalha == 3 ? 0.15f : 0.7f));
             ITMUI.Local(brilho.rectTransform, -400, 0, 110, 520);
             brilho.rectTransform.localRotation = Quaternion.Euler(0, 0, -25);
-            var num = ITMUI.Txt(disco.transform, "Numero", pos + ".º", 130, corE, TextAnchor.MiddleCenter);
+            var num = ITMUI.Txt(disco.transform, "Numero", melhor + ".º", 130, corE, TextAnchor.MiddleCenter);
             ITMUI.Local(num.rectTransform, 0, -6, 300, 180);
             ITMUI.Sombra(num, new Color(1, 1, 1, 0.5f), 3);
 
-            var titulo = ITMUI.Txt(palco, "Titulo", Titulos[medalha], 110, medalha == 3 ? ITMUI.Hex("E8D2B0") : ITMUI.Amarelo, TextAnchor.MiddleCenter);
-            ITMUI.PosC(titulo.rectTransform, 960, 790, 1400, 140);
+            string titTexto = Titulos[medalha];
+            if (kartJ2 != null) titTexto = (pos < pos2 ? ITMProgresso.Nome(1) : ITMProgresso.Nome(2)) + " À FRENTE!";
+            var titulo = ITMUI.Txt(palco, "Titulo", titTexto, 110, medalha == 3 ? ITMUI.Hex("E8D2B0") : ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.PosC(titulo.rectTransform, 960, 790, 1600, 140);
             ITMUI.Contorno(titulo, ITMUI.AzulEscuro, 6);
-            // prémio pelo lugar, multiplicado pela dificuldade dos bots
-            int premio = ITMDificuldade.Premio(pos);
-            ITMLoja.Ganhar(premio);
-            var sub = ITMUI.Txt(palco, "Sub", pos + ".º LUGAR (" + ITMDificuldade.Nomes[ITMDificuldade.Atual] + ")   ·   PRÉMIO +" + premio + "   ·   PISTA +" + ITMPista.Moedas + "   ·   CARTEIRA: " + ITMLoja.Moedas, 34, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(sub.rectTransform, 960, 880, 1600, 60);
+            titulo.resizeTextForBestFit = true; titulo.resizeTextMinSize = 50; titulo.resizeTextMaxSize = 110;
+            var sub = ITMUI.Txt(palco, "Sub", resumo, 34, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(sub.rectTransform, 960, 900, 1700, 100);
             ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3);
 
             if (medalha < 3) { ITMSons.Fanfarra(); StartCoroutine(Confetis(medalha == 0 ? 120 : 70)); }
@@ -123,7 +145,8 @@ namespace ITMJogo
             }
 
             // ------------------------------------------------ pódio
-            int emote = medalha == 3 ? ITMEmote.Triste : ITMLoja.EmoteEquipado;
+            int idJ = Piloto(1);
+            int emote = pos > 3 ? ITMEmote.Triste : ITMLoja.EmotePodio(idJ);
             MontarPodio(classif, kartJ, pos, emote);
 
             // a medalha encolhe para o canto e aparecem os botões
@@ -138,23 +161,282 @@ namespace ITMJogo
                 grupo.localScale = Vector3.one * Mathf.Lerp(1f, 0.55f, u);
                 titulo.rectTransform.anchoredPosition = Vector2.Lerp(t0, t1, u);
                 titulo.rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, 0.7f, u);
-                sub.rectTransform.anchoredPosition = Vector2.Lerp(new Vector2(960, -880), new Vector2(960, -160), u);
+                sub.rectTransform.anchoredPosition = Vector2.Lerp(new Vector2(960, -900), new Vector2(960, -175), u);
                 escuro.color = new Color(0.03f, 0.04f, 0.15f, Mathf.Lerp(0.55f, 0f, u));
                 yield return null;
             }
 
-            var tEmote = ITMUI.Txt(palco, "Emote", "EMOTE: " + ITMEmote.Nome(emote), 34, ITMUI.Amarelo, TextAnchor.MiddleCenter);
-            ITMUI.PosC(tEmote.rectTransform, 960, 900, 1000, 50);
+            var tEmote = ITMUI.Txt(palco, "Emote", "EMOTE: " + ITMEmote.Nome(emote), 30, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tEmote.rectTransform, 960, 905, 1000, 44);
             ITMUI.Contorno(tEmote, ITMUI.AzulEscuro, 3);
 
+            // ------------------------------------------------ conforme o modo
+            if (ITMModo.EmTaca) FimTaca(classif, kartJ, kartJ2);
+            else if (ITMModo.Atual == ITMModo.Modo.Serie && ITMModo.SerieAtiva && kartJ2 != null) FimSerie(pos, pos2);
+            else
+            {
+                string cena = SceneManager.GetActiveScene().name;
+                var b = Botao("REPETIR", 560, () => ITMCarregamento.Ir(cena));
+                Botao("OUTRO MAPA", 960, () => { ITMSelecaoPersonagem.ComecarNaPartida = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
+                Botao("MENU", 1360, IrMenu);
+                Selecionar(b);
+            }
+        }
+
+        static void IrMenu()
+        {
+            ITMModo.Terminar();
+            SceneManager.LoadScene(ITMMenuPrincipal.Cena);
+        }
+
+        Button Botao(string texto, float cx, System.Action acao)
+        {
+            var b = ITMUI.Botao(palco, texto, "Sprites/hexagono", ITMUI.Laranja, texto, 40, ITMUI.AzulEscuro, acao);
+            ITMUI.PosC((RectTransform)b.transform, cx, 1000, 380, 90);
+            b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 90f;
+            return b;
+        }
+
+        static void Selecionar(Button b) { if (EventSystem.current != null && b != null) EventSystem.current.SetSelectedGameObject(b.gameObject); }
+
+        // ------------------------------------------------------------ prémios, XP, desafios e conquistas
+        string Recompensas(ArcadeKart kartJ, int pos, ArcadeKart kartJ2, int pos2)
+        {
+            int dif = ITMDificuldade.Atual;
             string cena = SceneManager.GetActiveScene().name;
-            var repetir = ITMUI.Botao(palco, "Repetir", "Sprites/hexagono", ITMUI.Laranja, "REPETIR", 44, ITMUI.AzulEscuro, () => ITMCarregamento.Ir(cena));
-            ITMUI.PosC((RectTransform)repetir.transform, 720, 990, 400, 96);
-            repetir.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 96f;
-            var menu = ITMUI.Botao(palco, "Menu", "Sprites/hexagono", ITMUI.Laranja, "MENU", 44, ITMUI.AzulEscuro, () => SceneManager.LoadScene(ITMMenuPrincipal.Cena));
-            ITMUI.PosC((RectTransform)menu.transform, 1200, 990, 400, 96);
-            menu.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 96f;
-            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(menu.gameObject);
+            int total = pista.TotalCorredores;
+            int premio = ITMDificuldade.Premio(pos);
+            ITMLoja.Ganhar(premio);
+            string l1 = pos + ".º LUGAR (" + ITMDificuldade.Nomes[dif] + ")   ·   PRÉMIO +" + premio + "   ·   PISTA +" + ITMPista.Moedas;
+            int premio2 = 0;
+            if (kartJ2 != null)
+            {
+                premio2 = ITMDificuldade.Premio(pos2);
+                ITMLoja.Ganhar(premio2);
+                l1 = ITMProgresso.Nome(1) + " " + pos + ".º (+" + premio + ")   ·   " + ITMProgresso.Nome(2) + " " + pos2 + ".º (+" + premio2 + ")";
+            }
+            string l2 = "";
+            for (int j = 1; j <= (kartJ2 != null ? 2 : 1); j++)
+            {
+                int p = j == 1 ? pos : pos2;
+                int id = Piloto(j);
+                int xp = ITMMaestria.XPCorrida(p, dif);
+                ITMMaestria.Ganhar(id, xp);
+                l2 += (l2.Length > 0 ? "   ·   " : "") + ITMElenco.Nomes[id] + " +" + xp + " XP (maestria " + ITMMaestria.Nivel(id) + ")";
+                var r = new ITMResultado
+                {
+                    jogador = j, lugar = p, total = total, piloto = id, dificuldade = dif, mapa = cena,
+                    kart = j == 1 ? PlayerPrefs.GetString(ITMKarts.Chave, "") : PlayerPrefs.GetString(ITMMultijogador.ChaveKart2, ""),
+                    modo = ITMModo.Atual, stats = ITMEventos.De(j),
+                };
+                ITMConquistas.FimCorrida(r);
+                ITMDesafios.FimCorrida(r);
+                ITMProgresso.Somar("corridas");
+                if (p == 1) ITMProgresso.Somar("vitorias");
+            }
+            PlayerPrefs.Save();
+            return l1 + "\n<size=26>" + l2 + "   ·   CARTEIRA: " + ITMLoja.Moedas + "</size>";
+        }
+
+        // ------------------------------------------------------------ taça
+        RectTransform Painel(string titulo, float cx, float cy, float w, float h, Color cor)
+        {
+            var p = ITMUI.Img(palco, "Painel", "Sprites/painel", new Color(0.07f, 0.09f, 0.29f, 0.92f));
+            ITMUI.PosC(p.rectTransform, cx, cy, w, h);
+            p.pixelsPerUnitMultiplier = 1.5f;
+            var mold = ITMUI.Img(p.transform, "Moldura", "Sprites/moldura", cor);
+            ITMUI.Encher(mold.rectTransform);
+            var t = ITMUI.Txt(p.transform, "Titulo", titulo, 40, cor, TextAnchor.MiddleCenter);
+            ITMUI.Local(t.rectTransform, 0, h * 0.5f - 40, w - 40, 54);
+            ITMUI.Contorno(t, ITMUI.AzulEscuro, 3);
+            return p.rectTransform;
+        }
+
+        void FimTaca(List<ArcadeKart> classif, ArcadeKart kartJ, ArcadeKart kartJ2)
+        {
+            for (int i = 0; i < classif.Count; i++)
+            {
+                var k = classif[i];
+                int chave = k == kartJ ? -1 : k == kartJ2 ? -2 : ITMPista.PilotoDe(k);
+                if (chave == -1 && k != kartJ) chave = 100 + i;
+                ITMModo.SomarPontos(chave, i + 1);
+            }
+            var taca = ITMTacas.Lista[ITMModo.Taca];
+            var cor = ITMUI.Hex(taca.cor);
+            var p = Painel(taca.nome + " · " + (ITMModo.CorridaTaca + 1) + "/4", 1560, 470, 620, 560, cor);
+            var l = ITMModo.ClassificacaoTaca();
+            string s = "";
+            for (int i = 0; i < l.Count && i < 8; i++)
+            {
+                bool eu = l[i] < 0;
+                string n = (i + 1) + ".º  " + ITMModo.NomeChave(l[i]);
+                s += (eu ? "<color=#FFD23F>" : "") + n + "  ·  " + ITMModo.PontosDe(l[i]) + " pts" + (eu ? "</color>" : "") + "\n";
+            }
+            var corpo = ITMUI.Txt(p, "Tabela", s, 32, Color.white, TextAnchor.UpperLeft);
+            ITMUI.Local(corpo.rectTransform, 0, -40, 540, 440);
+            corpo.lineSpacing = 1.1f;
+
+            Button b;
+            if (!ITMModo.UltimaDaTaca)
+            {
+                b = Botao("PRÓXIMA CORRIDA", 760, () => { ITMModo.CorridaTaca++; ITMCarregamento.Ir(ITMModo.MapaTaca); });
+                b.GetComponentInChildren<Text>().fontSize = 34;
+            }
+            else b = Botao("VER TROFÉU", 760, () => StartCoroutine(Trofeu(p.gameObject)));
+            Botao("SAIR DA TAÇA", 1160, IrMenu);
+            Selecionar(b);
+        }
+
+        IEnumerator Trofeu(GameObject tabela)
+        {
+            foreach (var bt in palco.GetComponentsInChildren<Button>()) Destroy(bt.gameObject);
+            if (tabela != null) Destroy(tabela);
+            var l = ITMModo.ClassificacaoTaca();
+            int r1 = l.IndexOf(-1) + 1, r2 = l.IndexOf(-2) + 1;
+            int melhor = r1 > 0 ? r1 : 99;
+            if (r2 > 0) melhor = Mathf.Min(melhor, r2);
+            int dif = ITMModo.DificuldadeTaca;
+            bool douradoAntes = ITMVariantes.KartDouradoAberto;
+            int moedas = ITMTacas.Entregar(ITMModo.Taca, dif, melhor);
+            ITMLoja.Ganhar(moedas);
+            int trofeu = melhor == 1 ? 3 : melhor == 2 ? 2 : melhor == 3 ? 1 : 0;
+            if (trofeu > 0) ITMDesafios.TrofeuGanho();
+            ITMConquistas.Verificar();
+            if (!douradoAntes && ITMVariantes.KartDouradoAberto)
+                ITMAvisos.Mostrar("PINTURA DOURADA DESBLOQUEADA!", "Ouro em 3 taças: escolhe a seta no teu kart.", ITMUI.Amarelo);
+
+            var taca = ITMTacas.Lista[ITMModo.Taca];
+            var corT = ITMUI.Hex(ITMTacas.CoresTrofeu[trofeu]);
+            var escuro = ITMUI.Img(palco, "Escuro", null, new Color(0.03f, 0.04f, 0.15f, 0.75f));
+            ITMUI.Encher(escuro.rectTransform);
+            var g = ITMUI.PosC(ITMUI.Novo(palco, "Trofeu"), 960, 430, 10, 10);
+            // taça feita com peças: copo, asas, pé e base
+            var asaE = ITMUI.Img(g, "AsaE", "Sprites/anel", corT); ITMUI.Local(asaE.rectTransform, -150, 60, 150, 150);
+            var asaD = ITMUI.Img(g, "AsaD", "Sprites/anel", corT); ITMUI.Local(asaD.rectTransform, 150, 60, 150, 150);
+            var copo = ITMUI.Img(g, "Copo", "Sprites/medalha", corT); ITMUI.Local(copo.rectTransform, 0, 60, 300, 300);
+            var pe = ITMUI.Img(g, "Pe", null, corT); ITMUI.Local(pe.rectTransform, 0, -120, 60, 110);
+            var base_ = ITMUI.Img(g, "Base", "Sprites/painel", ITMUI.AzulEscuro); ITMUI.Local(base_.rectTransform, 0, -195, 260, 70);
+            var tb = ITMUI.Txt(base_.transform, "T", taca.nome, 26, corT, TextAnchor.MiddleCenter); ITMUI.Encher(tb.rectTransform);
+            var tn = ITMUI.Txt(copo.transform, "N", trofeu > 0 ? melhor + ".º" : ":(", 100, ITMUI.AzulEscuro, TextAnchor.MiddleCenter); ITMUI.Encher(tn.rectTransform);
+            string tt = trofeu > 0 ? "TROFÉU DE " + ITMTacas.NomesTrofeu[trofeu] + "!" : "SEM TROFÉU... (" + melhor + ".º)";
+            var titulo = ITMUI.Txt(palco, "TituloTrofeu", tt, 96, trofeu > 0 ? corT : ITMUI.Hex("E8D2B0"), TextAnchor.MiddleCenter);
+            ITMUI.PosC(titulo.rectTransform, 960, 760, 1700, 120);
+            ITMUI.Contorno(titulo, ITMUI.AzulEscuro, 6);
+            var sub = ITMUI.Txt(palco, "SubTrofeu", ITMDificuldade.Nomes[dif] + "   ·   +" + moedas + " MOEDAS   ·   CARTEIRA: " + ITMLoja.Moedas, 36, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(sub.rectTransform, 960, 850, 1600, 60);
+            ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3);
+            if (trofeu > 0) { ITMSons.Fanfarra(); StartCoroutine(Confetis(trofeu == 3 ? 150 : 80)); } else ITMSons.Triste();
+            float t = 0f;
+            while (t < 0.8f)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / 0.5f);
+                float e = 1f + 2.2f * Mathf.Pow(u - 1f, 3f) + 1.2f * Mathf.Pow(u - 1f, 2f);
+                g.localScale = Vector3.one * e;
+                yield return null;
+            }
+            int tacaAtual = ITMModo.Taca;
+            var b = Botao("REPETIR TAÇA", 760, () => { ITMModo.ComecarTaca(tacaAtual); ITMDificuldade.Atual = dif; ITMCarregamento.Ir(ITMModo.MapaTaca); });
+            Botao("MENU", 1160, IrMenu);
+            Selecionar(b);
+        }
+
+        // ------------------------------------------------------------ série (2 jogadores)
+        void FimSerie(int pos, int pos2)
+        {
+            int venc = pos < pos2 ? 1 : 2;
+            ITMModo.SerieVitorias[venc]++;
+            ITMModo.SerieCorrida++;
+            ITMRivalidade.Corrida(venc);
+            var cor = ITMUI.Hex("7FE7FF");
+            bool acabou = ITMModo.SerieAcabou;
+            var p = Painel(acabou ? "FIM DA SÉRIE" : "SÉRIE · MELHOR DE " + ITMModo.SerieMelhorDe, 1560, 470, 620, 520, cor);
+            string s = "<size=64>" + ITMModo.SerieVitorias[1] + "  -  " + ITMModo.SerieVitorias[2] + "</size>\n" +
+                       ITMProgresso.Nome(1) + "  vs  " + ITMProgresso.Nome(2) + "\n\n";
+            if (acabou)
+            {
+                int vs = ITMModo.SerieVitorias[1] > ITMModo.SerieVitorias[2] ? 1 : 2;
+                ITMRivalidade.Serie(vs);
+                ITMConquistas.SerieGanha(ITMModo.SerieVitorias[vs == 1 ? 2 : 1]);
+                s += "<color=#FFD23F>" + ITMProgresso.Nome(vs) + " GANHA A SÉRIE!</color>\n\n";
+            }
+            else s += "Primeiro a " + ITMModo.VitoriasParaGanhar + " vitórias ganha.\n\n";
+            s += "<size=26>" + ITMRivalidade.Texto() + "</size>";
+            var corpo = ITMUI.Txt(p, "Placar", s, 34, Color.white, TextAnchor.UpperCenter);
+            ITMUI.Local(corpo.rectTransform, 0, -40, 560, 420);
+            Button b;
+            if (!acabou) b = Botao("PRÓXIMA CORRIDA", 760, () => ITMCarregamento.Ir(ITMModo.ProximoMapaSerie()));
+            else b = Botao("NOVA SÉRIE", 760, () => { ITMModo.ComecarSerie(ITMModo.SerieMelhorDe, SceneManager.GetActiveScene().name); ITMCarregamento.Ir(ITMModo.ProximoMapaSerie()); });
+            b.GetComponentInChildren<Text>().fontSize = 34;
+            Botao("MENU", 1160, IrMenu);
+            Selecionar(b);
+        }
+
+        // ------------------------------------------------------------ contra-relógio
+        IEnumerator FimContraRelogio(ArcadeKart kartJ)
+        {
+            string cena = SceneManager.GetActiveScene().name;
+            float tempo = kartJ != null ? pista.TempoFinal(kartJ) : -1f;
+            if (tempo <= 0f) tempo = ITMPista.TempoCorrida;
+            var grav = kartJ != null ? kartJ.GetComponent<ITMGravador>() : null;
+            if (grav != null) grav.Parar();
+            float antes = ITMContraRelogio.Recorde(cena);
+            bool novo = antes <= 0f || tempo < antes;
+            if (novo && grav != null) { grav.gravacao.tempo = tempo; ITMContraRelogio.GuardarFantasma(cena, grav.gravacao); }
+            if (novo && antes > 0f) ITMProgresso.Somar("recordes_batidos");
+            int id = Piloto(1);
+            int lugar = ITMContraRelogio.Registar(cena, ITMProgresso.Nome(1), tempo, id);
+            int medalha = ITMContraRelogio.MedalhaPara(pista, tempo);
+            int moedas = ITMContraRelogio.EntregarMedalha(cena, medalha);
+            ITMLoja.Ganhar(moedas);
+            int xp = 30 + medalha * 10;
+            ITMMaestria.Ganhar(id, xp);
+            var r = new ITMResultado
+            {
+                jogador = 1, lugar = 1, total = 1, piloto = id, dificuldade = ITMDificuldade.Atual, mapa = cena,
+                kart = PlayerPrefs.GetString(ITMKarts.Chave, ""), modo = ITMModo.Modo.ContraRelogio,
+                stats = ITMEventos.De(1), recordeBatido = novo && antes > 0f,
+            };
+            ITMConquistas.FimCorrida(r);
+            ITMDesafios.FimCorrida(r);
+            PlayerPrefs.Save();
+
+            var corM = ITMUI.Hex(ITMContraRelogio.CoresMedalha[medalha]);
+            var titulo = ITMUI.Txt(palco, "Titulo", novo ? "NOVO RECORDE!" : "TEMPO FINAL", 100, novo ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(titulo.rectTransform, 960, 110, 1600, 130);
+            ITMUI.Contorno(titulo, ITMUI.AzulEscuro, 6);
+            var tTempo = ITMUI.Txt(palco, "Tempo", ITMProgresso.Tempo(tempo), 150, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tTempo.rectTransform, 700, 300, 900, 180);
+            ITMUI.Contorno(tTempo, ITMUI.AzulEscuro, 6);
+            var disco = ITMUI.Img(palco, "Medalha", "Sprites/medalha", medalha > 0 ? corM : ITMUI.Hex("6B7486"));
+            ITMUI.PosC(disco.rectTransform, 700, 560, 260, 260);
+            var tm = ITMUI.Txt(disco.transform, "T", medalha > 0 ? ITMContraRelogio.NomesMedalha[medalha] : "SEM\nMEDALHA", medalha == 4 ? 70 : 46, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Encher(tm.rectTransform);
+            string voltas = "";
+            var tv = kartJ != null ? pista.TemposVolta(kartJ) : new List<float>();
+            for (int i = 0; i < tv.Count; i++) voltas += "VOLTA " + (i + 1) + ": " + ITMProgresso.Tempo(tv[i]) + "    ";
+            var info = ITMUI.Txt(palco, "Info", voltas + "\n+" + moedas + " moedas · " + ITMElenco.Nomes[id] + " +" + xp + " XP" + (novo ? " · fantasma guardado!" : ""), 30, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(info.rectTransform, 700, 780, 1200, 90);
+            ITMUI.Contorno(info, ITMUI.AzulEscuro, 3);
+
+            var p = Painel("RECORDES · " + ITMMapas.Lista[ITMMapas.Indice(cena)].nome, 1500, 430, 680, 560, ITMUI.Hex("7FE7FF"));
+            var recs = ITMContraRelogio.Recordes(cena);
+            string s = "";
+            for (int i = 0; i < recs.Count; i++)
+                s += (i == lugar ? "<color=#FFD23F>" : "") + (i + 1) + ".º  " + recs[i].nome + "  ·  " + ITMProgresso.Tempo(recs[i].tempo) + (i == lugar ? "</color>" : "") + "\n";
+            s += "\n<size=24>";
+            for (int m = 4; m >= 1; m--) s += "<color=#" + ITMContraRelogio.CoresMedalha[m] + ">" + ITMContraRelogio.NomesMedalha[m] + "</color> " + ITMProgresso.Tempo(ITMContraRelogio.TempoMedalha(pista, m)) + "   ";
+            s += "</size>";
+            var corpo = ITMUI.Txt(p, "Tabela", s, 34, Color.white, TextAnchor.UpperLeft);
+            ITMUI.Local(corpo.rectTransform, 0, -40, 600, 440);
+            corpo.lineSpacing = 1.15f;
+
+            if (novo || medalha >= 3) { ITMSons.Fanfarra(); StartCoroutine(Confetis(novo ? 120 : 60)); } else ITMSons.Clique();
+            var b = Botao("REPETIR", 560, () => ITMCarregamento.Ir(cena));
+            Botao("OUTRO MAPA", 960, () => { ITMSelecaoPersonagem.ComecarNaPartida = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
+            Botao("MENU", 1360, IrMenu);
+            Selecionar(b);
+            yield break;
         }
 
         // ------------------------------------------------------------ confetis no ecrã
@@ -248,17 +530,19 @@ namespace ITMJogo
             }
 
             // os 3 primeiros sobem ao pódio
+            var kartJ2 = pista.KartJogador2;
             for (int r = 0; r < 3 && r < classif.Count; r++)
             {
                 var k = classif[r];
-                bool eJogador = k == kartJ;
-                int id = eJogador ? PlayerPrefs.GetInt("ITM_Piloto", 0) : IdDoPiloto(k);
+                bool eJogador = k == kartJ, eJ2 = kartJ2 != null && k == kartJ2;
+                int id = eJogador ? Piloto(1) : eJ2 ? Piloto(2) : IdDoPiloto(k);
                 if (id < 0) continue;
-                int tipo = eJogador ? emote : Random.Range(0, ITMEmote.Total);
-                Personagem(id, degraus[r], tipo, eJogador);
+                int tipo = eJogador ? emote : eJ2 ? ITMLoja.EmotePodio(id) : Random.Range(0, ITMEmote.Total);
+                int variante = eJogador || eJ2 ? ITMVariantes.Escolhida(id) : ITMVariantes.Normal;
+                Personagem(id, degraus[r], tipo, eJogador, variante);
             }
             // em 4.º (ou pior): fica no chão ao lado do pódio, triste
-            if (pos > 3) Personagem(PlayerPrefs.GetInt("ITM_Piloto", 0), new Vector3(5.4f, 0f, 1.2f), emote, true);
+            if (pos > 3) Personagem(Piloto(1), new Vector3(5.4f, 0f, 1.2f), emote, true, ITMVariantes.Escolhida(Piloto(1)));
 
             // confetis 3D por cima do pódio
             if (pos <= 3) Confetis3D(podio.TransformPoint(new Vector3(0, 7f, 0)));
@@ -281,7 +565,7 @@ namespace ITMJogo
             return id >= 0 ? id : Random.Range(5, ITMElenco.Total);
         }
 
-        void Personagem(int id, Vector3 local, int tipo, bool jogador)
+        void Personagem(int id, Vector3 local, int tipo, bool jogador, int variante)
         {
             var go = ITMElenco.Criar(id);
             if (go == null) return;
@@ -299,6 +583,7 @@ namespace ITMJogo
             float base_ = podio.InverseTransformPoint(b.min).y;
             Vector3 c = podio.InverseTransformPoint(b.center);
             t.localPosition = local - new Vector3(c.x, base_, c.z) + new Vector3(0, 0, 0);
+            ITMVariantes.Aplicar(go, variante);
             go.AddComponent<ITMEmote>().emote = tipo;
         }
 

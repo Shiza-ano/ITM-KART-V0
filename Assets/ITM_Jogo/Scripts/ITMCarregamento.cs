@@ -17,14 +17,18 @@ namespace ITMJogo
 
         static readonly string[] Dicas =
         {
-            "Apanha as moedas: cada uma dá-te um pequeno turbo!",
-            "As caixas \"?\" dão um turbo surpresa.",
+            "Segura o ESPAÇO a virar para derrapar: quanto mais tempo, maior o mini-turbo!",
+            "Acelera quando aparece o 2 na contagem: ARRANQUE PERFEITO.",
+            "Cola-te atrás de outro kart uns segundos para apanhar o VÁCUO.",
+            "Cada moeda apanhada dá +0,5 km/h nesta corrida (até 10). Se te acertarem, perdes 2.",
+            "O item usa-se no E. O ESPAÇO agora é para saltar e derrapar.",
             "Ficaste preso? Carrega em R para voltar à pista.",
-            "Trava antes da curva e acelera à saída.",
             "BORA PRA VITÓRIA!",
+            "Ganha OURO em 3 taças para desbloquear a pintura dourada dos karts.",
+            "Maestria 5 com uma personagem = versão DOURADA com aura.",
+            "Os desafios do dia mudam à meia-noite. Faz os 3 para um bónus!",
+            "No contra-relógio corres contra o fantasma do recorde.",
             "Diz-se que há um Paulo dourado escondido no modo pesadelo...",
-            "Se o kart virar ou fores em contramão, voltas à pista sozinho.",
-            "Há 8 karts ITM e mais de 15 karts clássicos para escolher!",
         };
 
         // Centro do anel no desenho (1920x1080) e raio
