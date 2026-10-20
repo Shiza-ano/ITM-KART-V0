@@ -13,7 +13,7 @@ namespace ITMJogo
         public System.Action aoFechar;
 
         static readonly string[] Abas = { "PERFIL", "CONQUISTAS", "MAESTRIA", "TROFÉUS", "RECORDES" };
-        int aba, pagina, paginas = 1;
+        int aba, pagina, paginas = 1, listaTitulos;
         RectTransform palco, conteudo;
         readonly List<Image> fundosAbas = new List<Image>();
         Text tPagina;
@@ -81,6 +81,7 @@ namespace ITMJogo
         {
             aba = Mathf.Clamp(a, 0, Abas.Length - 1);
             pagina = 0;
+            listaTitulos = 0;
             for (int i = 0; i < fundosAbas.Count; i++)
             {
                 fundosAbas[i].color = i == aba ? ITMUI.Laranja : ITMUI.Azul;
@@ -105,6 +106,7 @@ namespace ITMJogo
 
         void Desenhar()
         {
+            if (listaTitulos > 0) { MostrarTitulos(listaTitulos); return; }
             Limpar();
             paginas = 1;
             switch (aba)
@@ -163,10 +165,11 @@ namespace ITMJogo
                 Campo(c, ITMProgresso.Nome(j), 0, 30, nomeNovo => { ITMProgresso.MudarNome(jj, nomeNovo); });
                 Texto(c, "TÍTULO", 26, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleLeft, -300, -50, 200, 40);
                 string tit = ITMProgresso.TextoTitulo(ITMProgresso.Titulo(j));
-                var bt = ITMUI.Botao(c, "Titulo", "Sprites/pilula", ITMUI.AzulEscuro, tit.Length > 0 ? "« " + tit + " »" : "(sem título)", 28, ITMUI.Amarelo, () => { TrocarTitulo(jj); Desenhar(); });
+                var bt = ITMUI.Botao(c, "Titulo", "Sprites/pilula", ITMUI.AzulEscuro, tit.Length > 0 ? "« " + tit + " »" : "(sem título)", 28, ITMUI.Amarelo, () => MostrarTitulos(jj));
                 ITMUI.Local((RectTransform)bt.transform, 0, -100, 760, 64);
                 bt.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
-                Texto(c, "carrega para trocar · " + ITMProgresso.TitulosDesbloqueados().Count + " títulos desbloqueados", 20, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter, 0, -160, 760, 30);
+                if (ITMProgresso.Brilhante(ITMProgresso.Titulo(j))) ITMUI.TextoDe(bt).gameObject.AddComponent<ITMArcoIris>();
+                Texto(c, "carrega para escolher · " + Titulos(j).Count + " títulos desbloqueados", 20, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter, 0, -160, 760, 30);
             }
             var e = Caixa(20, 420, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));
             string resumo = "CORRIDAS: <color=#FFD23F>" + ITMProgresso.Contador("corridas") + "</color>     VITÓRIAS: <color=#FFD23F>" + ITMProgresso.Contador("vitorias") + "</color>" +
@@ -178,14 +181,55 @@ namespace ITMJogo
             t.lineSpacing = 1.1f;
         }
 
-        void TrocarTitulo(int j)
+        static List<string> Titulos(int j)
         {
-            var l = ITMProgresso.TitulosDesbloqueados();
-            if (l.Count == 0) { ITMSons.Erro(); return; }
+            var l = new List<string>();
+            foreach (var t in ITMProgresso.TitulosDesbloqueados()) if (ITMProgresso.PodeUsar(j, t)) l.Add(t);
+            return l;
+        }
+
+        // lista de todos os títulos desbloqueados: carregar num para o equipar
+        void MostrarTitulos(int j)
+        {
+            if (listaTitulos != j) pagina = 0;
+            listaTitulos = j;
+            Limpar();
+            var l = Titulos(j);
+            l.Insert(0, "");
+            const int porPag = 24;
+            paginas = Mathf.Max(1, Mathf.CeilToInt(l.Count / (float)porPag));
+            pagina = Mathf.Clamp(pagina, 0, paginas - 1);
+            var topo = Caixa(20, 0, 1740, 60, new Color(0.03f, 0.04f, 0.15f, 0.6f));
+            Texto(topo, "TÍTULO DO JOGADOR " + j + " · escolhe um", 32, ITMUI.Amarelo, TextAnchor.MiddleCenter, 0, 0, 1700, 50);
             string atual = ITMProgresso.Titulo(j);
-            int i = l.IndexOf(atual);
-            string novo = i + 1 < l.Count ? l[i + 1] : "";
-            ITMProgresso.EquiparTitulo(j, novo);
+            for (int k = 0; k < porPag; k++)
+            {
+                int i = pagina * porPag + k;
+                if (i >= l.Count) break;
+                string id = l[i];
+                float x0 = 20 + (k % 3) * 580, y0 = 75 + (k / 3) * 85;
+                bool eq = id == atual;
+                string txt = id.Length == 0 ? "(sem título)" : ITMProgresso.TextoTitulo(id);
+                var b = ITMUI.Botao(conteudo, "T" + i, "Sprites/pilula", eq ? ITMUI.Laranja : ITMUI.Azul, txt, 26, eq ? ITMUI.AzulEscuro : Color.white, () =>
+                {
+                    ITMProgresso.EquiparTitulo(j, id);
+                    pagina = 0;
+                    listaTitulos = 0;
+                    ITMSons.Compra();
+                    Desenhar();
+                });
+                var r = (RectTransform)b.transform;
+                r.anchorMin = r.anchorMax = new Vector2(0, 1); r.pivot = new Vector2(0.5f, 0.5f);
+                r.sizeDelta = new Vector2(560, 72);
+                r.anchoredPosition = new Vector2(x0 + 280, -(y0 + 36));
+                b.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
+                var tb = ITMUI.TextoDe(b);
+                tb.resizeTextForBestFit = true; tb.resizeTextMinSize = 14; tb.resizeTextMaxSize = 26;
+                if (ITMProgresso.Brilhante(id)) tb.gameObject.AddComponent<ITMArcoIris>();
+            }
+            bool p = paginas > 1;
+            setaE.gameObject.SetActive(p); setaD.gameObject.SetActive(p);
+            tPagina.text = p ? (pagina + 1) + "/" + paginas : "";
         }
 
         void Campo(Transform pai, string valor, float x, float y, System.Action<string> aoMudar)
@@ -244,11 +288,13 @@ namespace ITMJogo
                 var c = Caixa(x0, y0, x0 + 280, y0 + 238, n >= 5 ? new Color(1f, 0.78f, 0.2f, 0.9f) : new Color(0.03f, 0.04f, 0.15f, 0.6f));
                 var carta = ITMUI.Img(c, "Carta", ITMVariantes.Carta(id, n >= 5 ? ITMVariantes.Ouro : ITMVariantes.Normal), Color.white);
                 if (carta.sprite == null) carta.sprite = ITMUI.Spr(ITMVariantes.Carta(id, 0));
-                ITMUI.Local(carta.rectTransform, -78, 8, 110, 134);
-                Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 22, Color.white, TextAnchor.UpperLeft, 50, 70, 160, 60).resizeTextForBestFit = true;
-                Texto(c, "NÍVEL " + n, 34, ITMUI.Amarelo, TextAnchor.MiddleLeft, 60, 10, 160, 44);
-                Texto(c, n < ITMMaestria.NivelMax ? ITMMaestria.XP(id) + "/" + ITMMaestria.XPNivel[n + 1] + " XP" : "MÁXIMO", 20, Color.white, TextAnchor.MiddleLeft, 60, -26, 160, 30);
-                Barra(c, 0, -80, 250, ITMMaestria.Progresso(id), n >= 5 ? ITMUI.Laranja : ITMUI.Hex("7FE7FF"));
+                ITMUI.Local(carta.rectTransform, -78, -2, 100, 122);
+                var tn = Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 24, Color.white, TextAnchor.MiddleCenter, 0, 94, 262, 34);
+                tn.horizontalOverflow = HorizontalWrapMode.Wrap;
+                tn.resizeTextForBestFit = true; tn.resizeTextMinSize = 12; tn.resizeTextMaxSize = 24;
+                Texto(c, "NÍVEL " + n, 30, ITMUI.Amarelo, TextAnchor.MiddleLeft, 58, 26, 150, 40);
+                Texto(c, n < ITMMaestria.NivelMax ? ITMMaestria.XP(id) + "/" + ITMMaestria.XPNivel[n + 1] + " XP" : "MÁXIMO", 18, Color.white, TextAnchor.MiddleLeft, 58, -10, 150, 28);
+                Barra(c, 0, -82, 250, ITMMaestria.Progresso(id), n >= 5 ? ITMUI.Laranja : ITMUI.Hex("7FE7FF"));
                 Texto(c, n < ITMMaestria.NivelMax ? "próx.: " + ITMMaestria.Recompensas[n + 1] : "« " + ITMMaestria.TituloDourado(id) + " »", 17, Color.white, TextAnchor.MiddleCenter, 0, -104, 270, 26);
             }
         }
@@ -308,7 +354,7 @@ namespace ITMJogo
             var sel = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
             bool aEscrever = sel != null && sel.GetComponent<InputField>() != null && sel.GetComponent<InputField>().isFocused;
             if (aEscrever) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) { Fechar(); return; }
+            if (Input.GetKeyDown(KeyCode.Escape)) { if (listaTitulos > 0) { listaTitulos = 0; pagina = 0; Desenhar(); } else Fechar(); return; }
             if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.LeftArrow)) MudarPagina(-1);
             if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.RightArrow)) MudarPagina(1);
             if (Input.GetKeyDown(KeyCode.Tab)) { MudarAba((aba + 1) % Abas.Length); ITMSons.Passar(); }

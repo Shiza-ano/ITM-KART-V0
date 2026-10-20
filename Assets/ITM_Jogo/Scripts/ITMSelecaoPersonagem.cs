@@ -170,7 +170,7 @@ namespace ITMJogo
             nome = ITMUI.Txt(pn.transform, "Nome", "", 50, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Encher(nome.rectTransform);
             nome.rectTransform.offsetMin = new Vector2(20, 6); nome.rectTransform.offsetMax = new Vector2(-20, -6);
-            nome.resizeTextForBestFit = true; nome.resizeTextMinSize = 24; nome.resizeTextMaxSize = 50;
+            nome.resizeTextForBestFit = true; nome.resizeTextMinSize = 16; nome.resizeTextMaxSize = 50;
 
             var pg = ITMUI.Img(palco, "PainelPreview", "Sprites/painel", ITMUI.Laranja);
             ITMUI.Pos(pg.rectTransform, 75, 180, 578, 835);
@@ -391,8 +391,9 @@ namespace ITMJogo
             var sv = ITMUI.Img(btVariante.transform, "Seta", "Sprites/seta_dir", ITMUI.AzulEscuro);
             ITMUI.Local(sv.rectTransform, 2, 0, 36, 36); sv.preserveAspect = true;
             var nvv = btVariante.navigation; nvv.mode = Navigation.Mode.None; btVariante.navigation = nvv;
-            tVariante = ITMUI.Txt(btVariante.transform, "Nome", "", 20, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.Local(tVariante.rectTransform, 0, -46, 160, 28);
+            tVariante = ITMUI.Txt(btVariante.transform, "Nome", "", 18, Color.white, TextAnchor.UpperCenter);
+            ITMUI.Local(tVariante.rectTransform, -30, -60, 150, 50);
+            tVariante.lineSpacing = 0.85f;
             ITMUI.Contorno(tVariante, ITMUI.AzulEscuro, 2);
             btVarKart = ITMUI.Botao(palco, "VarKart", "Sprites/circulo", ITMUI.Amarelo, null, 0, Color.white, MudarVarKart);
             ((RectTransform)btVarKart.transform).sizeDelta = new Vector2(56, 56);
@@ -804,18 +805,18 @@ namespace ITMJogo
             int v = varSel[piloto];
             bool varBloq = !bloq && !ITMVariantes.Desbloqueada(piloto, v);
             int nv = ITMMaestria.Nivel(piloto);
-            nome.text = "‹ " + ITMElenco.Nomes[piloto].ToUpper() + (v != ITMVariantes.Normal ? " " + ITMVariantes.Nomes[v] : "") + " ›";
+            nome.text = "‹ " + ITMElenco.Nomes[piloto].ToUpper() + " ›";
             descricao.text = Descricoes[Mathf.Min(piloto, Descricoes.Length - 1)] +
                              "\n<size=22><color=#" + ITMClasses.CoresRaridade[(int)ITMClasses.RaridadeDe(piloto)] + ">" + ITMClasses.NomeRaridade(piloto) + "</color>" +
                              "  ·  MAESTRIA " + nv + (nv < ITMMaestria.NivelMax ? " (" + ITMMaestria.XP(piloto) + "/" + ITMMaestria.XPNivel[nv + 1] + " XP)" : " (MÁX.)") + "</size>" +
                              (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + preco + (preco == 1 ? " moeda" : " moedas") + "</size></color>"
-                                   : varBloq ? "\n<color=#E63946><size=24>VERSÃO " + ITMVariantes.Nomes[v] + ": " + ITMVariantes.ComoDesbloquear(piloto, v) + "</size></color>" : "");
+                                   : varBloq ? "\n<color=#E63946><size=24>VERSÃO " + ITMVariantes.Nome(piloto, v) + ": " + ITMVariantes.ComoDesbloquear(piloto, v) + "</size></color>" : "");
             for (int i = 0; i < moldurasP.Count; i++) moldurasP[i].enabled = i == piloto;
             if (bloq) TextoPrincipal("COMPRAR\n" + preco + (preco == 1 ? " MOEDA" : " MOEDAS"), true);
-            else if (varBloq) TextoPrincipal(v == ITMVariantes.Prata ? "PRATEADO\n" + ITMVariantes.PrecoPrata(piloto) + " MOEDAS" : "DOURADO\nMAESTRIA 5", v == ITMVariantes.Prata);
+            else if (varBloq) TextoPrincipal(v == ITMVariantes.Prata ? "PRATEADO\n" + ITMVariantes.PrecoPrata(piloto) + " MOEDAS" : ITMVariantes.Nome(piloto, v) + "\nMAESTRIA 5", v == ITMVariantes.Prata);
             else TextoPrincipal("ESCOLHER\nKART", true);
             if (piloto < moldurasP.Count) ColocarSeta(btVariante, (RectTransform)moldurasP[piloto].transform.parent, new Vector2(1f, 0.5f), new Vector2(-4, 40));
-            tVariante.text = ITMVariantes.Nomes[v] + (varBloq ? " (BLOQ.)" : "");
+            tVariante.text = ITMVariantes.Nome(piloto, v) + (varBloq ? "\n(BLOQ.)" : "");
             geracao++;
             MostrarPiloto(piloto);
             if (som) ITMSons.Passar();
@@ -1071,7 +1072,7 @@ namespace ITMJogo
             if (rig != null && rig.sentado) rig.Sentar(false);
             var t = modelo.transform;
             t.SetParent(suporte, false);
-            ITMVariantes.Aplicar(modelo, varSel != null && id < varSel.Length ? varSel[id] : 0);
+            ITMVariantes.Aplicar(modelo, varSel != null && id < varSel.Length ? varSel[id] : 0, id);
             t.localPosition = Vector3.zero; t.localRotation = Quaternion.identity; t.localScale = Vector3.one;
             Bounds b = Limites(modelo);
             t.localScale = Vector3.one * (2.1f / Mathf.Max(0.01f, b.size.y));
@@ -1079,6 +1080,8 @@ namespace ITMJogo
             Vector3 c = suporte.InverseTransformPoint(b.center);
             float baseY = suporte.InverseTransformPoint(b.min).y;
             t.localPosition -= new Vector3(c.x, baseY, c.z);
+            // ao ser escolhida, a personagem faz um emote (o exclusivo, se já o tiver; senão acena)
+            modelo.AddComponent<ITMEmote>().emote = ITMMaestria.EmoteExclusivo(id) ? ITMEmote.Exclusivo(id) : 0;
             var alvo = estudio.position + new Vector3(0, 1.05f, 0);
             camEstudio.transform.position = alvo + Quaternion.Euler(6, 0, 0) * Vector3.back * 5.4f;
             camEstudio.transform.LookAt(alvo);
@@ -1099,7 +1102,7 @@ namespace ITMJogo
             if (g != geracao || k == null) yield break;
             var lugar = ITMSentar.Medir(k.transform);
             var sentado = ITMSentar.Sentar(lugar, idPiloto);
-            ITMVariantes.Aplicar(sentado, varSel != null && idPiloto < varSel.Length ? varSel[idPiloto] : 0);
+            ITMVariantes.Aplicar(sentado, varSel != null && idPiloto < varSel.Length ? varSel[idPiloto] : 0, idPiloto);
             var b = Limites(k);
             Vector3 c = suporte.InverseTransformPoint(b.center);
             k.transform.localPosition -= new Vector3(c.x, 0, c.z);

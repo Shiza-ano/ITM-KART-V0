@@ -22,6 +22,7 @@ namespace ITMJogo
         }
 
         public static void Ganhar(int n) { if (n > 0) Moedas = Moedas + n; }
+        public static void DefinirMoedas(int n) { Moedas = n; }   // só para o modo admin
 
         public static bool Gastar(int n)
         {

@@ -50,8 +50,11 @@ namespace ITMJogo
 
         void MontarTempo()
         {
+            // nas corridas normais o Karting já mostra o tempo de cada volta (em cima à direita);
+            // só no contra-relógio aparece a nossa caixa com o recorde, à esquerda, por baixo do retrato
+            if (!ITMModo.ContraRelogio) return;
             var f = ITMUI.Img(raiz, "Tempo", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.75f));
-            Canto(f.rectTransform, new Vector2(1, 1), new Vector2(-24, -180), new Vector2(330, ITMModo.ContraRelogio ? 110 : 66)); // por baixo dos tempos de volta do Karting
+            Canto(f.rectTransform, new Vector2(0, 1), new Vector2(24, -340), new Vector2(330, 110));
             f.pixelsPerUnitMultiplier = 128f / 66f;
             tTempo = ITMUI.Txt(f.rectTransform, "T", "", 34, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(tTempo.rectTransform);
@@ -83,7 +86,7 @@ namespace ITMJogo
                 var l = new Linha();
                 var fundo = ITMUI.Img(raiz, "Retrato", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.75f));
                 l.fundo = fundo; l.rt = fundo.rectTransform;
-                Canto(l.rt, new Vector2(0, 1), new Vector2(24, -120 - linhas.Count * 74), new Vector2(190, 66));
+                Canto(l.rt, new Vector2(0, 1), new Vector2(24, -235 - linhas.Count * 74), new Vector2(190, 66));
                 fundo.pixelsPerUnitMultiplier = 128f / 66f;
                 l.num = ITMUI.Txt(l.rt, "Num", "", 34, Color.white, TextAnchor.MiddleLeft);
                 ITMUI.Local(l.num.rectTransform, 50, 0, 90, 60);

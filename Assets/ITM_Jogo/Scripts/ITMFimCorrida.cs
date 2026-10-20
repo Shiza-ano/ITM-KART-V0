@@ -175,6 +175,7 @@ namespace ITMJogo
             else if (ITMModo.Atual == ITMModo.Modo.Serie && ITMModo.SerieAtiva && kartJ2 != null) FimSerie(pos, pos2);
             else
             {
+                TabelaResultados(classif, kartJ, kartJ2);
                 string cena = SceneManager.GetActiveScene().name;
                 var b = Botao("REPETIR", 560, () => ITMCarregamento.Ir(cena));
                 Botao("OUTRO MAPA", 960, () => { ITMSelecaoPersonagem.ComecarNaPartida = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
@@ -236,6 +237,26 @@ namespace ITMJogo
             }
             PlayerPrefs.Save();
             return l1 + "\n<size=26>" + l2 + "   ·   CARTEIRA: " + ITMLoja.Moedas + "</size>";
+        }
+
+        // tabela final: lugar, piloto e tempo de todos (os bots que ainda não acabaram aparecem "a correr")
+        void TabelaResultados(List<ArcadeKart> classif, ArcadeKart kartJ, ArcadeKart kartJ2)
+        {
+            var p = Painel("RESULTADOS", 1600, 470, 560, 120 + 56 * Mathf.Min(classif.Count, 8), ITMUI.Amarelo);
+            string s = "";
+            for (int i = 0; i < classif.Count && i < 8; i++)
+            {
+                var k = classif[i];
+                bool j1 = k == kartJ, j2 = kartJ2 != null && k == kartJ2;
+                int id = j1 ? Piloto(1) : j2 ? Piloto(2) : ITMPista.PilotoDe(k);
+                string nome = j1 ? ITMProgresso.Nome(1) : j2 ? ITMProgresso.Nome(2) : id >= 0 ? ITMElenco.Nomes[id].ToUpperInvariant() : "BOT";
+                float t = pista.TempoFinal(k);
+                string linha = (i + 1) + ".º  " + nome + "   " + (t > 0f ? ITMProgresso.Tempo(t) : "a correr...");
+                s += (j1 || j2 ? "<color=#FFD23F>" + linha + "</color>" : linha) + "\n";
+            }
+            var corpo = ITMUI.Txt(p, "Tabela", s, 28, Color.white, TextAnchor.UpperLeft);
+            ITMUI.Local(corpo.rectTransform, 0, -36, 500, 56 * Mathf.Min(classif.Count, 8) + 20);
+            corpo.lineSpacing = 1.25f;
         }
 
         // ------------------------------------------------------------ taça
@@ -489,14 +510,30 @@ namespace ITMJogo
             Vector3 frente = (pista.PontoDaPista(4) - p0); frente.y = 0; frente.Normalize();
             Vector3 direita = Vector3.Cross(Vector3.up, frente);
             Vector3 centro = p0 - direita * 20f + frente * 6f;
-            RaycastHit hit;
-            if (Physics.Raycast(centro + Vector3.up * 60f, Vector3.down, out hit, 120f, ~0, QueryTriggerInteraction.Ignore)) centro.y = hit.point.y;
+            // chão: de todos os pontos atingidos por baixo, o mais perto da altura da pista
+            // (antes ficava em cima de rochas/mesas e o pódio aparecia a voar, ex.: Canyon)
+            float melhorY = p0.y, melhorD = float.MaxValue;
+            foreach (var h in Physics.RaycastAll(centro + Vector3.up * 60f, Vector3.down, 140f, ~(1 << 2), QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider.GetComponentInParent<ArcadeKart>() != null) continue;
+                float d = Mathf.Abs(h.point.y - p0.y);
+                if (d < melhorD) { melhorD = d; melhorY = h.point.y; }
+            }
+            centro.y = melhorD < 6f ? melhorY : p0.y;
 
             podio = new GameObject("ITM_Podio").transform;
             podio.position = centro;
             podio.rotation = Quaternion.LookRotation(direita, Vector3.up); // a frente do pódio olha para a pista
 
             var branco = Mat(Color.white, 0.3f);
+            // base a descer até ao chão (se o terreno for irregular, o pódio não fica a flutuar)
+            var baseP = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            baseP.name = "BasePodio";
+            Destroy(baseP.GetComponent<Collider>());
+            baseP.transform.SetParent(podio, false);
+            baseP.transform.localPosition = new Vector3(0f, -3f, 0f);
+            baseP.transform.localScale = new Vector3(8.4f, 6f, 2.6f);
+            baseP.GetComponent<Renderer>().sharedMaterial = Mat(new Color(0.85f, 0.87f, 0.92f), 0.2f);
             Color[] topo = { ITMUI.Hex("FFC93C"), ITMUI.Hex("D6DCE6"), ITMUI.Hex("D08A4A") };
             float[] alturas = { 1.8f, 1.25f, 0.8f };
             float[] xs = { 0f, 2.7f, -2.7f }; // visto da câmara: 2.º à esquerda, 3.º à direita
@@ -583,7 +620,7 @@ namespace ITMJogo
             float base_ = podio.InverseTransformPoint(b.min).y;
             Vector3 c = podio.InverseTransformPoint(b.center);
             t.localPosition = local - new Vector3(c.x, base_, c.z) + new Vector3(0, 0, 0);
-            ITMVariantes.Aplicar(go, variante);
+            ITMVariantes.Aplicar(go, variante, id);
             go.AddComponent<ITMEmote>().emote = tipo;
         }
 

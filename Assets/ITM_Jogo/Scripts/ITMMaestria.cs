@@ -28,7 +28,12 @@ namespace ITMJogo
         };
 
         public static string Titulo(int id) { return id >= 0 && id < titulos.Length ? titulos[id] : "PILOTO"; }
-        public static string TituloDourado(int id) { return id >= 0 && id < ITMElenco.Total ? ITMElenco.Nomes[id].ToUpperInvariant() + " DE OURO" : "DE OURO"; }
+        public static string TituloDourado(int id)
+        {
+            if (id < 0 || id >= ITMElenco.Total) return "DE OURO";
+            string v = ITMVariantes.Nome(id, ITMVariantes.Ouro);
+            return ITMElenco.Nomes[id].ToUpperInvariant() + (v == "DOURADO" ? " DE OURO" : " " + v);
+        }
 
         public static int XP(int id) { return PlayerPrefs.GetInt("ITM_XP_" + id, 0); }
 
@@ -94,6 +99,24 @@ namespace ITMJogo
         public const int Normal = 0, Prata = 1, Ouro = 2;
         public static readonly string[] Nomes = { "NORMAL", "PRATEADO", "DOURADO" };
 
+        // algumas personagens têm uma 3.ª versão própria (o Golden já é dourado; o Animatronic dourado seria igual ao Golden)
+        public static string Nome(int id, int v)
+        {
+            if (v == Ouro && id == 4) return "DIAMANTE";
+            if (v == Ouro && id == 3) return "SOMBRA";
+            return Nomes[Mathf.Clamp(v, 0, 2)];
+        }
+
+        // cores de cada versão: escuro, claro, metálico, cor da aura
+        struct Esquema { public Color escuro, claro, aura; public float metal, gama; }
+        static Esquema EsquemaDe(int id, int v)
+        {
+            if (v == Prata) return new Esquema { escuro = new Color(0.42f, 0.44f, 0.5f), claro = new Color(0.97f, 0.98f, 1f), metal = 0.75f, gama = 0.8f, aura = new Color(0.9f, 0.95f, 1f) };
+            if (id == 4) return new Esquema { escuro = new Color(0.2f, 0.55f, 0.75f), claro = new Color(0.85f, 1f, 1f), metal = 0.6f, gama = 0.7f, aura = new Color(0.55f, 0.95f, 1f) };
+            if (id == 3) return new Esquema { escuro = new Color(0.08f, 0.02f, 0.14f), claro = new Color(0.55f, 0.25f, 0.85f), metal = 0.3f, gama = 1.1f, aura = new Color(0.65f, 0.2f, 1f) };
+            return new Esquema { escuro = new Color(0.5f, 0.32f, 0.04f), claro = new Color(1f, 0.87f, 0.36f), metal = 0.85f, gama = 0.7f, aura = new Color(1f, 0.82f, 0.25f) };
+        }
+
         public static int PrecoPrata(int id)
         {
             int p = ITMLoja.PrecoDoPiloto(id);
@@ -139,32 +162,32 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ aplicar à personagem 3D
-        public static void Aplicar(GameObject go, int v)
+        public static void Aplicar(GameObject go, int v) { Aplicar(go, v, -1); }
+
+        public static void Aplicar(GameObject go, int v, int id0)
         {
             if (go == null || v == Normal) return;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
                 if (r == null || r is ParticleSystemRenderer) continue;
                 var ms = r.materials;   // cópias só desta personagem
-                for (int i = 0; i < ms.Length; i++) if (ms[i] != null) Pintar(ms[i], v);
+                for (int i = 0; i < ms.Length; i++) if (ms[i] != null) Pintar(ms[i], EsquemaDe(id0, v));
                 r.materials = ms;
             }
-            if (v == Ouro && go.GetComponent<ITMAuraDourada>() == null) go.AddComponent<ITMAuraDourada>();
+            if (v == Ouro && go.GetComponent<ITMAuraDourada>() == null) go.AddComponent<ITMAuraDourada>().cor = EsquemaDe(id0, v).aura;
         }
 
-        static void Pintar(Material m, int v)
+        static void Pintar(Material m, Esquema e)
         {
             if (m.renderQueue >= 3000) return; // efeitos transparentes ficam como estão
             Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
             float lum = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
             if (lum < 0.08f) return; // olhos, bocas e buracos continuam escuros
-            Color n = v == Prata
-                ? Color.Lerp(new Color(0.42f, 0.44f, 0.5f), new Color(0.97f, 0.98f, 1f), Mathf.Pow(lum, 0.8f))
-                : Color.Lerp(new Color(0.5f, 0.32f, 0.04f), new Color(1f, 0.87f, 0.36f), Mathf.Pow(lum, 0.7f));
+            Color n = Color.Lerp(e.escuro, e.claro, Mathf.Pow(lum, e.gama));
             n.a = c.a;
             m.color = n;
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", n);
-            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", v == Prata ? 0.75f : 0.85f);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", e.metal);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.72f);
             if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.72f);
         }
@@ -188,7 +211,7 @@ namespace ITMJogo
                 if (r == null || r is ParticleSystemRenderer || r is TrailRenderer) continue;
                 if (DentroDePiloto(r.transform)) continue;
                 var ms = r.materials;
-                for (int i = 0; i < ms.Length; i++) if (ms[i] != null) Pintar(ms[i], Ouro);
+                for (int i = 0; i < ms.Length; i++) if (ms[i] != null) Pintar(ms[i], EsquemaDe(-1, Ouro));
                 r.materials = ms;
             }
         }
@@ -203,6 +226,7 @@ namespace ITMJogo
     // Aura dourada (versão dourada): brilho a pulsar, estrelinhas em órbita e pó dourado a subir.
     public class ITMAuraDourada : MonoBehaviour
     {
+        public Color cor = new Color(1f, 0.82f, 0.25f);
         readonly List<Transform> estrelas = new List<Transform>();
         readonly List<Transform> po = new List<Transform>();
         readonly List<float> fases = new List<float>();
@@ -223,19 +247,19 @@ namespace ITMJogo
             raiz = new GameObject("AuraDourada").transform;
             raiz.SetParent(transform, false);
             int camada = gameObject.layer;
-            var g = ITMPowerups.Peca(PrimitiveType.Sphere, raiz, new Vector3(0, altura * 0.5f, 0), new Vector3(altura * 0.85f, altura * 1.05f, altura * 0.85f), new Color(1f, 0.82f, 0.25f, 0.12f), true);
+            var g = ITMPowerups.Peca(PrimitiveType.Sphere, raiz, new Vector3(0, altura * 0.5f, 0), new Vector3(altura * 0.85f, altura * 1.05f, altura * 0.85f), new Color(cor.r, cor.g, cor.b, 0.12f), true);
             brilho = g.GetComponent<Renderer>();
             g.layer = camada;
             for (int i = 0; i < 6; i++)
             {
-                var e = ITMPowerups.Peca(PrimitiveType.Cube, raiz, Vector3.zero, Vector3.one * altura * 0.06f, new Color(1f, 0.95f, 0.6f, 0.95f), true);
+                var e = ITMPowerups.Peca(PrimitiveType.Cube, raiz, Vector3.zero, Vector3.one * altura * 0.06f, Color.Lerp(cor, Color.white, 0.6f), true);
                 e.transform.localRotation = Quaternion.Euler(45, 45, 0);
                 e.layer = camada;
                 estrelas.Add(e.transform);
             }
             for (int i = 0; i < 10; i++)
             {
-                var p = ITMPowerups.Peca(PrimitiveType.Sphere, raiz, Vector3.zero, Vector3.one * altura * 0.035f, new Color(1f, 0.85f, 0.3f, 0.9f), true);
+                var p = ITMPowerups.Peca(PrimitiveType.Sphere, raiz, Vector3.zero, Vector3.one * altura * 0.035f, new Color(cor.r, cor.g, cor.b, 0.9f), true);
                 p.layer = camada;
                 po.Add(p.transform);
                 fases.Add(Random.value);
@@ -246,7 +270,7 @@ namespace ITMJogo
         {
             if (raiz == null) return;
             float t = Time.time;
-            if (brilho != null) ITMPowerups.CorTransp(brilho, new Color(1f, 0.82f, 0.25f, 0.1f + 0.06f * Mathf.Sin(t * 4f)));
+            if (brilho != null) ITMPowerups.CorTransp(brilho, new Color(cor.r, cor.g, cor.b, 0.1f + 0.06f * Mathf.Sin(t * 4f)));
             for (int i = 0; i < estrelas.Count; i++)
             {
                 float a = t * 2.2f + i * Mathf.PI * 2f / estrelas.Count;

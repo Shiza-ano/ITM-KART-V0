@@ -42,7 +42,7 @@ namespace ITMJogo
             new Def("DINOS NÃO SE EXTINGUEM", "Ganha no JURÁSSICO com o Dino ou o Mecha Dino.", 250),
             new Def("CRIA DA FAVELA", "Ganha na FAVELA DO RIO com o Cria do Rio.", 250),
             new Def("MUSCULADO DEMAIS PARA TRAVAR", "Ganha no INSANO com o Santos Gym.", 400),
-            new Def("SEIS SETE", "Acaba uma corrida com a carteira a terminar em 67 moedas.", 167),
+            new Def("SIX SEVEN", "Acaba uma corrida com exatamente 67 moedas apanhadas (ou a carteira a acabar em 67).", 167),
             new Def("ARRANQUE DE FÓRMULA 1", "Faz 5 arranques perfeitos seguidos (acelera quando aparece o 2).", 300),
             new Def("MOTOR AFOGADO, CORAÇÃO QUENTE", "Afoga o motor no arranque e mesmo assim ganha.", 250),
             new Def("PÉ NO VÁCUO", "Apanha 4 vácuos (cola-te atrás de um kart) na mesma corrida.", 200),
@@ -149,7 +149,7 @@ namespace ITMJogo
                 if (s.foraPista >= 5) Dar(17);
                 if (r.Venceu && s.posicaoAntesDoFim >= 2 && s.posicaoAntesDoFim < 99) Dar(18);
             }
-            if (ITMLoja.Moedas % 100 == 67) Dar(13);
+            if (s.moedas == 67 || (corrida && r.jogador == 1 && ITMPista.Moedas == 67) || ITMLoja.Moedas % 100 == 67) Dar(13);
             if (r.recordeBatido && ITMProgresso.Somar("recordes_batidos", 0) >= 3) Dar(22);
             Verificar();
         }

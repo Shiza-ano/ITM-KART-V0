@@ -9,6 +9,7 @@ namespace ITMJogo
         public ArcadeKart dono;
         float vida = 30f, criado;
         Renderer borda;
+        Transform aviso;   // losango amarelo a flutuar por cima (vê-se bem nos mapas escuros, ex.: pizzaria)
         readonly Renderer[] reflexos = new Renderer[3];
         static Material matBrilho;
         MaterialPropertyBlock mpb;
@@ -65,6 +66,15 @@ namespace ITMJogo
             }
             o.dono = k;
             o.criado = Time.time;
+            var av = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            av.name = "AvisoOleo";
+            av.layer = 2;
+            Destroy(av.GetComponent<Collider>());
+            av.transform.position = p + Vector3.up * 1.4f;
+            av.transform.localScale = Vector3.one * 0.55f;
+            av.GetComponent<Renderer>().sharedMaterial = mat;
+            av.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            o.aviso = av.transform;
         }
 
         void Update()
@@ -73,6 +83,14 @@ namespace ITMJogo
             if (vida <= 0f) { Destroy(gameObject); return; }
             if (mpb == null) mpb = new MaterialPropertyBlock();
             float t = Time.time;
+            if (aviso != null)
+            {
+                aviso.position = transform.position + Vector3.up * (1.4f + 0.2f * Mathf.Sin(t * 3f));
+                aviso.rotation = Quaternion.Euler(45f, t * 120f, 45f);
+                var ca = Color.Lerp(new Color(1f, 0.85f, 0.1f, 0.95f), new Color(1f, 0.35f, 0.1f, 0.95f), 0.5f + 0.5f * Mathf.Sin(t * 6f));
+                mpb.SetColor("_Color", ca); mpb.SetColor("_BaseColor", ca);
+                aviso.GetComponent<Renderer>().SetPropertyBlock(mpb);
+            }
             if (borda != null)
             {
                 // borda a mudar de cor como o arco-íris do óleo, a pulsar
@@ -99,5 +117,7 @@ namespace ITMJogo
             if (it != null) it.Atingido(dono, "oleo");
             Destroy(gameObject);
         }
+
+        void OnDestroy() { if (aviso != null) Destroy(aviso.gameObject); }
     }
 }

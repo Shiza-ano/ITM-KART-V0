@@ -30,6 +30,7 @@ namespace ITMJogo
             public int idx, voltas;
             public float presoT, foraT, contramaoT, viradoT;
             public float tempoFim = -1f, inicioVolta;
+            public float melhorProg = -1e9f, semProgT;
             public readonly List<float> temposVolta = new List<float>();
             public float Progresso(int n) { return voltas * n + idx; }
         }
@@ -267,13 +268,22 @@ namespace ITMJogo
                     if (c.contramaoT > limite || c.viradoT > limite) { Resgatar(c); c.contramaoT = c.viradoT = 0f; }
                 }
 
+                if (c.bot && Comecou) AjudarBot(c, novo, dist);
                 if (c.bot && t > 7f)
                 {
                     float vel = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity.magnitude : 1f;
                     c.presoT = vel < 1.5f ? c.presoT + Time.deltaTime : 0f;
                     c.foraT = dist > foraDaPista ? c.foraT + Time.deltaTime : 0f;
+                    // preso numa parede (ainda se mexe um pouco, mas não avança na pista)
+                    float prog = c.Progresso(n);
+                    if (prog > c.melhorProg + 2f) { c.melhorProg = prog; c.semProgT = 0f; }
+                    else c.semProgT += Time.deltaTime;
                     // caiu? compara com a altura da pista ali (os mapas novos têm partes abaixo de 0)
-                    if (pos.y < pontos[novo].y - 6f || c.presoT > 3.5f || c.foraT > 2.5f) Resgatar(c);
+                    if (pos.y < pontos[novo].y - 6f || c.presoT > 3.5f || c.foraT > 2.5f || c.semProgT > 5f)
+                    {
+                        Resgatar(c);
+                        c.semProgT = 0f; c.melhorProg = c.Progresso(n) - 3f;
+                    }
                 }
                 else if (!c.bot && t > 4f)
                 {
@@ -310,6 +320,24 @@ namespace ITMJogo
             }
 
             AtualizarHud();
+        }
+
+        // Os bots não caem tanto da pista (importante nos mapas sem muros, como a Cidade das Nuvens):
+        // quando se aproximam da borda, são empurrados de volta para o meio e perdem a velocidade para fora.
+        void AjudarBot(Corredor c, int idx, float dist)
+        {
+            var rb = c.kart.Rigidbody;
+            if (rb == null || larguras == null || larguras.Length != pontos.Length) return;
+            float limite = larguras[idx] * 0.7f;
+            if (dist <= limite) return;
+            Vector3 centro = pontos[idx] - c.kart.transform.position; centro.y = 0f;
+            if (centro.sqrMagnitude < 0.01f) return;
+            centro.Normalize();
+            var v = rb.velocity;
+            float paraFora = -Vector3.Dot(v, centro);
+            if (paraFora > 0f) v += centro * paraFora * Mathf.Clamp01(Time.deltaTime * 8f);
+            v += centro * Mathf.Min(dist - limite, 4f) * 6f * Time.deltaTime;
+            rb.velocity = v;
         }
 
         void EstatisticasPosicao(Corredor c, int j)
@@ -463,8 +491,7 @@ namespace ITMJogo
                 int pos = PosicaoJogador();
                 tPosicao.text = pos + ".º<size=40> / " + corredores.Count + "</size>";
             }
-            var cj = jogador != null && jogador.kart != null ? jogador.kart.GetComponent<ITMConducao>() : null;
-            tMoedas.text = "x " + Moedas + (cj != null && cj.moedasCorrida > 0 ? "<size=24><color=#7FE7FF>  +" + Mathf.RoundToInt(cj.moedasCorrida * 0.5f) + " km/h</color></size>" : "");
+            tMoedas.text = "x " + Moedas;
 
             if (mensagemT > 0f)
             {

@@ -20,7 +20,7 @@ namespace ITMJogo
             "Segura o ESPAÇO a virar para derrapar: quanto mais tempo, maior o mini-turbo!",
             "Acelera quando aparece o 2 na contagem: ARRANQUE PERFEITO.",
             "Cola-te atrás de outro kart uns segundos para apanhar o VÁCUO.",
-            "Cada moeda apanhada dá +0,5 km/h nesta corrida (até 10). Se te acertarem, perdes 2.",
+            "Cada moeda apanhada vai para a carteira: compra pilotos, karts e versões prateadas.",
             "O item usa-se no E. O ESPAÇO agora é para saltar e derrapar.",
             "Ficaste preso? Carrega em R para voltar à pista.",
             "BORA PRA VITÓRIA!",

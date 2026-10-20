@@ -47,11 +47,11 @@ namespace ITMJogo
             var cartoes = MontarCartoes();
             // entrar
             float t = 0f;
-            while (t < 2.8f)
+            while (t < 4.8f)
             {
                 t += Time.deltaTime;
                 foreach (var c in cartoes) c.Animar(t);
-                if (t > 0.6f && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.KeypadEnter))) break;
+                if (t > 1f && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.KeypadEnter))) break;
                 yield return null;
             }
             // sair
@@ -233,9 +233,12 @@ namespace ITMJogo
             string tit = TituloDe(jogador, id);
             var tTit = ITMUI.Txt(faixa.transform, "Titulo", tit.Length > 0 ? "« " + tit + " »" : ITMElenco.Nomes[id].ToUpperInvariant(), 24, jogador == 2 ? ITMUI.Amarelo : ITMUI.Azul, TextAnchor.MiddleCenter);
             ITMUI.Local(tTit.rectTransform, 0, -24, w + 40, 34);
+            tTit.resizeTextForBestFit = true; tTit.resizeTextMinSize = 12; tTit.resizeTextMaxSize = 24;
+            nome.resizeTextForBestFit = true; nome.resizeTextMinSize = 16; nome.resizeTextMaxSize = 44;
+            if (ITMProgresso.Brilhante(ITMProgresso.Titulo(jogador))) tTit.gameObject.AddComponent<ITMArcoIris>();
             if (v != ITMVariantes.Normal)
             {
-                var sv = ITMUI.Txt(g, "Variante", ITMVariantes.Nomes[v], 26, v == ITMVariantes.Ouro ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleCenter);
+                var sv = ITMUI.Txt(g, "Variante", ITMVariantes.Nome(id, v), 26, v == ITMVariantes.Ouro ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Local(sv.rectTransform, 0, 40 + h * 0.5f + 22, w, 36);
                 ITMUI.Contorno(sv, ITMUI.AzulEscuro, 2);
             }
@@ -271,13 +274,14 @@ namespace ITMJogo
             {
                 int c = i % cols, r = i / cols;
                 float x = (c - (cols - 1) * 0.5f) * (w + 24f);
-                float y = ((linhas - 1) * 0.5f - r) * (h + 50f);
+                float y = ((linhas - 1) * 0.5f - r) * (h + 60f);
                 int id = ids[i];
                 var carta = ITMUI.Img(g, "Bot", id >= 0 ? "Cartas/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id] : null, id >= 0 ? Color.white : ITMUI.Azul);
                 ITMUI.Local(carta.rectTransform, x, y + 14, w, h);
                 ITMUI.Sombra(carta, new Color(0, 0, 0, 0.5f), 5);
                 var nome = ITMUI.Txt(g, "Nome", id >= 0 ? ITMElenco.Nomes[id].ToUpperInvariant() : "BOT", colunas == 1 ? 18 : 22, Color.white, TextAnchor.MiddleCenter);
-                ITMUI.Local(nome.rectTransform, x, y + 14 - h * 0.5f - 16, w + 30, 30);
+                ITMUI.Local(nome.rectTransform, x, y + 14 - h * 0.5f - 18, w + 18, 30);
+                nome.resizeTextForBestFit = true; nome.resizeTextMinSize = 10; nome.resizeTextMaxSize = colunas == 1 ? 18 : 22;
                 ITMUI.Contorno(nome, ITMUI.AzulEscuro, 2);
             }
             return new Cartao { r = g, fim = g.anchoredPosition, ini = g.anchoredPosition + new Vector2(colunas == 1 ? 0 : 900, colunas == 1 ? -500 : 0), atraso = 0.25f };

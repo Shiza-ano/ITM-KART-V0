@@ -29,11 +29,19 @@ namespace ITMJogo
         ITMEmote emoteAtivo;
         float rodar;
 
-        public static ITMLojaEmotes Abrir()
+        // admin = ver os 30 emotes exclusivos (comando escondido), cada um com a sua personagem
+        bool admin;
+        int paginaAdmin;
+        readonly List<Text> nomesTiles = new List<Text>(), numsTiles = new List<Text>();
+
+        public static ITMLojaEmotes Abrir() { return Abrir(false); }
+
+        public static ITMLojaEmotes Abrir(bool admin)
         {
             Canvas cv;
             ITMUI.NovoCanvas("UI Emotes", 20, out cv);
             var l = cv.gameObject.AddComponent<ITMLojaEmotes>();
+            l.admin = admin;
             l.Montar(cv);
             return l;
         }
@@ -74,7 +82,10 @@ namespace ITMJogo
                 b.GetComponent<Image>().pixelsPerUnitMultiplier = 2.2f;
                 var num = ITMUI.Txt(b.transform, "Num", (i + 1).ToString(), 26, ITMUI.Laranja, TextAnchor.UpperLeft);
                 ITMUI.Encher(num.rectTransform); num.rectTransform.offsetMin = new Vector2(16, 10); num.rectTransform.offsetMax = new Vector2(-10, -10);
+                numsTiles.Add(num);
                 var t = ITMUI.Txt(b.transform, "Nome", ITMEmote.Nome(i), 36, Color.white, TextAnchor.MiddleCenter);
+                nomesTiles.Add(t);
+                t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 36;
                 ITMUI.Encher(t.rectTransform);
                 t.rectTransform.offsetMin = new Vector2(10, 10); t.rectTransform.offsetMax = new Vector2(-10, -10);
                 ITMUI.Contorno(t, ITMUI.AzulEscuro, 2);
@@ -125,7 +136,7 @@ namespace ITMJogo
             ITMUI.PosC(aviso.rectTransform, 1239, 892, 1100, 60);
             ITMUI.Contorno(aviso, ITMUI.AzulEscuro, 3);
 
-            Escolher(ITMLoja.EmoteEquipado);
+            Escolher(admin ? 0 : ITMLoja.EmoteEquipado);
         }
 
         static void Sombra(Image im)
@@ -158,6 +169,7 @@ namespace ITMJogo
 
         void Atualizar()
         {
+            if (admin) { AtualizarAdmin(); return; }
             int eq = ITMLoja.EmoteEquipado;
             for (int i = 0; i < ITMEmote.Total; i++)
             {
@@ -177,8 +189,57 @@ namespace ITMJogo
             ITMUI.TextoDe(principal).text = !livre ? "COMPRAR\n" + ITMLoja.PrecoEmote + " MOEDA" : sel == eq ? "EQUIPADO" : "EQUIPAR";
         }
 
+        int IdAdmin(int i) { return Mathf.Clamp(paginaAdmin * ITMEmote.Total + i, 0, ITMElenco.Total - 1); }
+
+        void AtualizarAdmin()
+        {
+            for (int i = 0; i < ITMEmote.Total; i++)
+            {
+                int id = paginaAdmin * ITMEmote.Total + i;
+                bool existe = id < ITMElenco.Total;
+                bloqueios[i].SetActive(false);
+                equipados[i].SetActive(false);
+                molduras[i].enabled = i == sel;
+                nomesTiles[i].text = existe ? ITMEmote.Nome(ITMEmote.Exclusivo(id)) : "";
+                numsTiles[i].text = existe ? ITMElenco.Nomes[id] : "";
+            }
+            int idS = IdAdmin(sel);
+            nome.text = "‹ " + ITMEmote.Nome(ITMEmote.Exclusivo(idS)) + " ›";
+            descricao.text = "EMOTE EXCLUSIVO\n<size=24>" + ITMElenco.Nomes[idS] + " · maestria nível 4</size>\n<size=20>(modo admin)</size>";
+            tCarteira.text = "x " + ITMLoja.Moedas;
+            ITMUI.TextoDe(principal).text = "PÁGINA " + (paginaAdmin + 1) + "/2\n(MUDAR)";
+        }
+
+        void TrocarPersonagem(int id, int emote)
+        {
+            for (int k = suporte.childCount - 1; k >= 0; k--) Destroy(suporte.GetChild(k).gameObject);
+            var go = ITMElenco.Criar(id);
+            if (go == null) return;
+            var rig = go.GetComponent<ITMRig>();
+            if (rig != null && rig.sentado) rig.Sentar(false);
+            var t = go.transform;
+            t.SetParent(suporte, false);
+            Bounds b = Limites(go);
+            t.localScale = Vector3.one * (2.1f / Mathf.Max(0.01f, b.size.y));
+            b = Limites(go);
+            Vector3 c = suporte.InverseTransformPoint(b.center);
+            float baseY = suporte.InverseTransformPoint(b.min).y;
+            t.localPosition -= new Vector3(c.x, baseY, c.z);
+            emoteAtivo = go.AddComponent<ITMEmote>();
+            emoteAtivo.emote = emote;
+        }
+
         void Escolher(int i)
         {
+            if (admin)
+            {
+                sel = Mathf.Clamp(i, 0, ITMEmote.Total - 1);
+                if (paginaAdmin * ITMEmote.Total + sel >= ITMElenco.Total) sel = ITMElenco.Total - 1 - paginaAdmin * ITMEmote.Total;
+                int id = IdAdmin(sel);
+                TrocarPersonagem(id, ITMEmote.Exclusivo(id));
+                Atualizar();
+                return;
+            }
             sel = Mathf.Clamp(i, 0, ITMEmote.Total - 1);
             if (emoteAtivo != null) { emoteAtivo.emote = sel; emoteAtivo.Recomecar(); }
             Atualizar();
@@ -193,6 +254,13 @@ namespace ITMJogo
 
         void Acao()
         {
+            if (admin)
+            {
+                paginaAdmin = 1 - paginaAdmin;
+                ITMSons.Passar();
+                Escolher(sel);
+                return;
+            }
             if (!ITMLoja.EmoteDesbloqueado(sel))
             {
                 if (ITMLoja.ComprarEmote(sel)) { ITMSons.Compra(); Avisar("DESBLOQUEADO!"); ITMLoja.EmoteEquipado = sel; }
@@ -264,7 +332,7 @@ namespace ITMJogo
             if (rig != null && rig.sentado) rig.Sentar(false);
             var t = go.transform;
             t.SetParent(suporte, false);
-            ITMVariantes.Aplicar(go, ITMVariantes.Escolhida(id));
+            ITMVariantes.Aplicar(go, ITMVariantes.Escolhida(id), id);
             Bounds b = Limites(go);
             t.localScale = Vector3.one * (2.1f / Mathf.Max(0.01f, b.size.y));
             b = Limites(go);

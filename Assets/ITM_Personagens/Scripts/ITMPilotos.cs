@@ -59,7 +59,7 @@ namespace ITMPersonagens
                     pilotos.Add(p2);
                     int id2 = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto2", 0), 0, total - 1);
                     var g2 = ITMSentar.Sentar(p2, id2, ajusteTamanho);
-                    ITMJogo.ITMVariantes.Aplicar(g2, ITMJogo.ITMVariantes.Escolhida(id2));
+                    ITMJogo.ITMVariantes.Aplicar(g2, ITMJogo.ITMVariantes.Escolhida(id2), id2);
                     livres.Remove(id2);
                 }
                 else if (!bot && jogador == null)
@@ -67,7 +67,7 @@ namespace ITMPersonagens
                     jogador = ITMSentar.Medir(k.transform);
                     pilotos.Add(jogador);
                     var g1 = ITMSentar.Sentar(jogador, pilotoJogador, ajusteTamanho);
-                    ITMJogo.ITMVariantes.Aplicar(g1, ITMJogo.ITMVariantes.Escolhida(pilotoJogador));
+                    ITMJogo.ITMVariantes.Aplicar(g1, ITMJogo.ITMVariantes.Escolhida(pilotoJogador), pilotoJogador);
                 }
                 else if (personagensNosBots)
                 {

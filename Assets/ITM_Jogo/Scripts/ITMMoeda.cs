@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ITMJogo
 {
-    // Moeda dourada a rodar. O jogador soma-a à carteira e cada moeda dá +0,5 km/h nesta corrida (máx. 10).
+    // Moeda dourada a rodar. O jogador soma-a à carteira (não muda a velocidade).
     // Volta a aparecer passados alguns segundos.
     public class ITMMoeda : MonoBehaviour
     {

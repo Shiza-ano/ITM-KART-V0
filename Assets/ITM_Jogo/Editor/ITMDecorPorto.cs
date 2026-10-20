@@ -107,7 +107,8 @@ namespace ITMJogo.Editor
             j.Add(CaixaUV(new Vector3(16f, 1.3f, meio * 2f - 2f), 4, 4, true, true), TRS(W(0, bai - 1.55f, 0), r, Vector3.one), ferro);
             // os dois tabuleiros são chão a sério (antes só a estrada tinha colisão e as bordas deixavam cair)
             ChaoSolido(raiz, "ChaoTabuleiroCima", W(-2.3f, top - 0.15f - 0.4f, 0), r, new Vector3(20.6f, 0.8f, fim * 2f));
-            ChaoSolido(raiz, "ChaoTabuleiroBaixo", W(0, bai - 0.25f - 0.4f, 0), r, new Vector3(16f, 0.8f, meio * 2f - 2f));
+            // (só no meio, onde a estrada já está à altura do tabuleiro: nas pontas fazia um degrau que não deixava passar)
+            ChaoSolido(raiz, "ChaoTabuleiroBaixo", W(0, bai - 0.25f - 0.4f, 0), r, new Vector3(16f, 0.8f, 44f));
             // pilares de granito: as torres a seguir ao arco e os pilares do viaduto (o tabuleiro de baixo passa ao lado)
             foreach (float s in new[] { -1f, 1f })
             {

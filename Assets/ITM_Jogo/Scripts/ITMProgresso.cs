@@ -27,8 +27,12 @@ namespace ITMJogo
         public static string Titulo(int jogador)
         {
             string t = PlayerPrefs.GetString("ITM_Titulo" + jogador, "");
-            return TituloDesbloqueado(t) ? t : "";
+            return TituloDesbloqueado(t) && PodeUsar(jogador, t) ? t : "";
         }
+
+        // títulos de admin ("a:...") são só do jogador 1
+        public static bool PodeUsar(int jogador, string id) { return !(id != null && id.StartsWith("a:") && jogador != 1); }
+        public static bool Brilhante(string id) { return id != null && id.StartsWith("a:"); }
 
         public static void EquiparTitulo(int jogador, string id)
         {
@@ -71,6 +75,7 @@ namespace ITMJogo
                 case 'm': return int.TryParse(v, out n) ? ITMMaestria.Titulo(n) : "";
                 case 'd': return int.TryParse(v, out n) ? ITMMaestria.TituloDourado(n) : "";
                 case 'x': return v.ToUpperInvariant();
+                case 'a': return "ADMIN SUPREMO DO ITM";
             }
             return "";
         }
@@ -213,6 +218,20 @@ namespace ITMJogo
             float y = t < 0.35f ? Mathf.Lerp(200f, -20f, t / 0.35f) : t < 3.2f ? -20f : Mathf.Lerp(-20f, 200f, (t - 3.2f) / 0.35f);
             caixa.anchoredPosition = new Vector2(0, y);
             if (t > 3.6f) t = -1f;
+        }
+    }
+
+    // Texto a brilhar com as cores do arco-íris (título de admin).
+    public class ITMArcoIris : MonoBehaviour
+    {
+        Graphic g;
+        void Start() { g = GetComponent<Graphic>(); }
+        void Update()
+        {
+            if (g == null) return;
+            var c = Color.HSVToRGB(Mathf.Repeat(Time.unscaledTime * 0.35f, 1f), 0.55f, 1f);
+            c.a = g.color.a;
+            g.color = c;
         }
     }
 }

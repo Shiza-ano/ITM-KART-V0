@@ -142,6 +142,20 @@ namespace ITMJogo
                 var c = aviso.color; c.a = Mathf.Clamp01(avisoT * 2f); aviso.color = c;
             }
 
+            // comandos escondidos (ver ITMAdmin)
+            if (painelAtual == null)
+            {
+                var adm = ITMAdmin.Verificar();
+                if (adm != null)
+                {
+                    painelAtual = adm;
+                    var loja = adm.GetComponent<ITMLojaEmotes>();
+                    if (loja != null) loja.aoFechar = AoFecharEcra;
+                }
+                if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas;
+            }
+            else if (painelAtual.name == "UI Admin") { if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas; }
+
             if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null && painelAtual.GetComponent<ITMPerfil>() == null) FecharPainel();
 
             // se o rato clicar no vazio, devolve a seleção ao teclado
