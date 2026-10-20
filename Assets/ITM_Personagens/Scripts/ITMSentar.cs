@@ -68,13 +68,24 @@ namespace ITMPersonagens
             foreach (var t in kart.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("ITM_Lugar")) { m = t; break; }
             if (m == null || m.parent == null) return;
-            Vector3 d = kart.InverseTransformPoint(m.position) - kart.InverseTransformPoint(m.parent.position);
+            bool absoluto = m.name.StartsWith("ITM_LugarA");
             float e = Mathf.Clamp(m.localScale.x, 0.3f, 2f);
             var c = l.caixa;
-            float baixo = c.min.y + d.y;
             Vector3 tam = new Vector3(c.size.x * e, c.size.y * e, c.size.z * e);
-            l.caixa = new Bounds(new Vector3(c.center.x + d.x, baixo + tam.y * 0.5f, c.center.z + d.z), tam);
-            l.pose = m.name.Length > 10 ? m.name.Substring(10) : "";
+            if (absoluto)
+            {
+                // o marcador é o fundo / centro da personagem na carroçaria
+                Vector3 a = kart.InverseTransformPoint(m.position);
+                l.caixa = new Bounds(new Vector3(a.x, a.y + tam.y * 0.5f, a.z), tam);
+            }
+            else
+            {
+                Vector3 d = kart.InverseTransformPoint(m.position) - kart.InverseTransformPoint(m.parent.position);
+                float baixo = c.min.y + d.y;
+                l.caixa = new Bounds(new Vector3(c.center.x + d.x, baixo + tam.y * 0.5f, c.center.z + d.z), tam);
+            }
+            int corte = absoluto ? 11 : 10;
+            l.pose = m.name.Length > corte ? m.name.Substring(corte) : "";
         }
 
         // Cria e senta a personagem "id" no lugar medido.
