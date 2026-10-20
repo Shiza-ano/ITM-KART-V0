@@ -12,6 +12,7 @@ namespace ITMJogo.Editor
         {
             var raiz = new GameObject("ITM_Cenario").transform;
             var itens = new GameObject("ITM_Itens").transform;
+            ignorados = 0;
             var casas = new Juntador();
             var estatico = new Juntador();
             for (int i = 0; i < objs.Length; i++)
@@ -44,6 +45,7 @@ namespace ITMJogo.Editor
             casas.Criar(rc, nomeMapa + "_Casas");
             var re = new GameObject("Cenario (junto)").transform; re.SetParent(raiz, false);
             estatico.Criar(re, nomeMapa + "_Cenario");
+            if (ignorados > 0) Debug.Log("ITM: " + nomeMapa + " - " + ignorados + " peças de cenário tiradas por estarem no meio da pista");
             // o dirigível dá a volta ao mapa todo
             foreach (var d in raiz.GetComponentsInChildren<ITMDirigivel>()) d.raio = 150f;
         }

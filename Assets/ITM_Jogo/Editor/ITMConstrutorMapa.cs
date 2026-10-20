@@ -22,6 +22,8 @@ namespace ITMJogo.Editor
         public string estrada, estradaCor, muro, muroCor;
         public string sol, ambiente, nevoeiroCor, ceuTopo, ceuChao;
         public float solInt = -1f, solAlt = 50f, solRumo = -30f, nevIni = -1f, nevFim = -1f, ceuExposicao = 1.3f;
+        // interior: sem nuvens nem chão do Karting (escritório); vazio: sem chão nenhum (cidade das nuvens)
+        public bool interior, vazio;
     }
     [Serializable]
     public class DadosMapa
@@ -105,7 +107,7 @@ namespace ITMJogo.Editor
             try
             {
                 Passo("A limpar a cena...", 0.05f);
-                Limpar(cena, d.terreno != null && d.terreno.res > 0, d.tema == "pizzaria");
+                Limpar(cena, d.terreno != null && d.terreno.res > 0 || ex.vazio, d.tema == "pizzaria" || ex.interior);
                 if (d.terreno != null && d.terreno.res > 0) { Passo("Terreno...", 0.1f); Terreno(nome, pastaMapa); }
                 Passo("Pista...", 0.2f);
                 Pista(nome, pastaMapa);
@@ -131,19 +133,31 @@ namespace ITMJogo.Editor
             foreach (var go in cena.GetRootGameObjects())
             {
                 string n = go.name;
-                if (n == "OvalTrack" || n == "AdditionalTrack" || n.StartsWith("Checkpoint") || n == "ObjectiveTimeLimit")
+                if (n == "OvalTrack" || n == "AdditionalTrack" || n.StartsWith("Checkpoint") || n == "ObjectiveTimeLimit" || n == "Horizon")
                     UnityEngine.Object.DestroyImmediate(go);
             }
             var amb = Raiz(cena, "Environment");
             if (amb != null)
             {
-                var tirar = new List<string> { "Trees", "Stones", "Hills" };
+                // "Horizon" = montanhas do Karting à volta da pista oval pequena: nas nossas pistas
+                // (muito maiores) ficavam por cima da estrada, parecendo pirâmides. Sai sempre.
+                var tirar = new List<string> { "Trees", "Stones", "Hills", "Horizon" };
                 if (temTerreno || interior) tirar.Add("GroundPlane");
-                if (interior) { tirar.Add("Clouds"); tirar.Add("Horizon"); }
+                if (interior) tirar.Add("Clouds");
                 foreach (var nome in tirar)
                 {
                     var t = amb.transform.Find(nome);
                     if (t != null) UnityEngine.Object.DestroyImmediate(t.gameObject);
+                }
+                // nuvens sempre bem acima da pista mais alta (havia nuvens a 34 m, no meio do cenário)
+                var nuvens = amb.transform.Find("Clouds");
+                if (nuvens != null)
+                {
+                    float topo = 0f;
+                    foreach (var q in P) topo = Mathf.Max(topo, q.y);
+                    float minY = float.MaxValue;
+                    foreach (Transform c in nuvens) minY = Mathf.Min(minY, c.position.y);
+                    if (minY < float.MaxValue && minY < topo + 70f) nuvens.position += Vector3.up * (topo + 70f - minY);
                 }
                 var mc = amb.GetComponent<MeshCombiner>();
                 if (mc != null) { mc.combineParents.RemoveAll(g => g == null); EditorUtility.SetDirty(mc); }
@@ -274,6 +288,37 @@ namespace ITMJogo.Editor
         }
 
         static float Yaw(int i) { return Mathf.Atan2(Frente[i].x, Frente[i].z) * Mathf.Rad2Deg; }
+
+        // Uma peça de cenário com esta base (retângulo rodado) e alturas invade a zona de condução?
+        // (estrada + berma até ao muro, do chão até 4,5 m acima). Usado para não pôr cenário no meio da pista.
+        public static bool InvadePista(Vector3 centro, float yaw, float largura, float fundo, float y0, float y1, out float yPista)
+        {
+            yPista = float.MaxValue;
+            if (P == null || N == 0) return false;
+            bool invade = false;
+            var r = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 ex1 = r * Vector3.right, ez = r * Vector3.forward;
+            int nu = Mathf.Clamp(Mathf.CeilToInt(largura / 2f), 1, 60), nv = Mathf.Clamp(Mathf.CeilToInt(fundo / 2f), 1, 60);
+            float raio = Mathf.Sqrt(largura * largura + fundo * fundo) * 0.5f;
+            for (int i = 0; i < N; i++)
+            {
+                // despiste rápido: amostra longe de toda a peça
+                float dx0 = P[i].x - centro.x, dz0 = P[i].z - centro.z;
+                float lim = raio + W[i] + 2f;
+                if (dx0 * dx0 + dz0 * dz0 > lim * lim) continue;
+                if (y1 < P[i].y - 0.25f || y0 > P[i].y + 4.5f) continue;
+                for (int a = 0; a <= nu; a++)
+                    for (int b = 0; b <= nv; b++)
+                    {
+                        Vector3 q = centro + ex1 * ((a / (float)nu - 0.5f) * largura) + ez * ((b / (float)nv - 0.5f) * fundo);
+                        float dx = q.x - P[i].x, dz = q.z - P[i].z;
+                        float lat = Mathf.Abs(dx * Dir[i].x + dz * Dir[i].z);
+                        float lon = Mathf.Abs(dx * Frente[i].x + dz * Frente[i].z);
+                        if (lon < 1.6f && lat < W[i] + 0.9f) { invade = true; yPista = Mathf.Min(yPista, P[i].y); a = nu + 1; break; }
+                    }
+            }
+            return invade;
+        }
 
         public static float ChaoEm(Vector3 q)
         {

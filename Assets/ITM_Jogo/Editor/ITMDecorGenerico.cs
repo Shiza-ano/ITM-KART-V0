@@ -18,6 +18,7 @@ namespace ITMJogo.Editor
         const int Brilha = 1 << 24, Colide = 1 << 25, Metal = 1 << 26, RodaY = 1 << 27, RodaZ = 1 << 28;
         static Mesh malhaCone, malhaPiramide;
         static string pastaMalhas;
+        public static int ignorados;   // peças de cenário que não foram postas por invadirem a pista
 
         static void ConferirPasta()
         {
@@ -96,6 +97,20 @@ namespace ITMJogo.Editor
                 l.type = LightType.Point; l.range = o.sx; l.intensity = o.sy; l.color = CorDe(o.cor);
                 l.shadows = LightShadows.None;
                 return true;
+            }
+
+            // nunca no meio da pista: lajes rasas descem para baixo do asfalto; peças grandes encolhem; o resto não se põe
+            float yP;
+            if (ITMConstrutorMapa.InvadePista(p, o.yaw, s.x, s.z, p.y, p.y + s.y, out yP))
+            {
+                if (s.y <= 0.6f && p.y + s.y <= yP + 0.6f) { p.y = yP - 0.06f - s.y; }
+                else if (Mathf.Max(s.x, s.z) > 20f)
+                {
+                    int tent = 0;
+                    while (tent++ < 14 && ITMConstrutorMapa.InvadePista(p, o.yaw, s.x, s.z, p.y, p.y + s.y, out yP)) s *= 0.86f;
+                    if (tent >= 15) { ignorados++; return true; }
+                }
+                else { ignorados++; return true; }
             }
 
             var mat = MatGenerico(o.cor, tex);
