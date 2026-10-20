@@ -72,6 +72,14 @@ namespace ITMJogo
                     opcoes.Add(new Opcao { prefab = l.karts[0], skin = ITMKartsEspeciais.Base + e, chave = ITMKartsEspeciais.Chaves[e] });
                 foreach (var k in l.karts)
                     if (k != null) opcoes.Add(new Opcao { prefab = k, skin = -1, chave = "asset:" + k.name });
+                // da raridade mais comum para a mais rara (ordem estável dentro de cada raridade)
+                var ordem = new Dictionary<string, int>();
+                for (int i = 0; i < opcoes.Count; i++) ordem[opcoes[i].chave] = i;
+                opcoes.Sort((a, b) =>
+                {
+                    int c = ITMClasses.RaridadeKart(a.chave).CompareTo(ITMClasses.RaridadeKart(b.chave));
+                    return c != 0 ? c : ordem[a.chave].CompareTo(ordem[b.chave]);
+                });
                 return opcoes;
             }
         }

@@ -22,13 +22,13 @@ namespace ITMJogo
 
         public ITMPista pista;
         static ITMMultijogador atual;
-        Camera cam1, cam2;
-        ArcadeKart k2;
+        Camera principal, cam1, cam2;
+        ArcadeKart k1, k2;
         Text tPos, tVolta, tItem, tVel, tMsg, tAjuda;
         Image iItem;
         float msgT, ajudaT = 7f;
         bool fim;
-        Vector3 camVel;
+        Vector3 vel1, vel2;
 
         public static void Mensagem2(string t)
         {
@@ -40,18 +40,23 @@ namespace ITMJogo
         void Start()
         {
             atual = this;
+            k1 = pista != null ? pista.KartJogador : null;
             k2 = pista != null ? pista.KartJogador2 : null;
-            cam1 = Camera.main;
-            if (cam1 == null || k2 == null) { enabled = false; return; }
-            cam1.rect = new Rect(0f, 0f, 0.5f, 1f);
+            if (k2 == null)
+            {
+                var m = FindObjectOfType<ITMJogador2>();
+                if (m != null) k2 = m.GetComponent<ArcadeKart>();
+            }
+            if (k1 == null || k2 == null) { Debug.LogWarning("ITM: 2 jogadores, mas falta um dos karts"); enabled = false; return; }
 
-            var go = new GameObject("Camara Jogador 2");
-            cam2 = go.AddComponent<Camera>();
-            cam2.CopyFrom(cam1);
-            cam2.rect = new Rect(0.5f, 0f, 0.5f, 1f);
-            cam2.depth = cam1.depth + 1;
-            go.transform.position = AlvoCamara();
-            go.transform.rotation = Quaternion.LookRotation(k2.transform.position + Vector3.up * 1.4f - go.transform.position);
+            // duas câmaras nossas (uma por kart), lado a lado; a câmara original do Karting fica desligada
+            principal = Camera.main;
+            if (principal == null) principal = FindObjectOfType<Camera>();
+            cam1 = NovaCamara("Camara Jogador 1", new Rect(0f, 0f, 0.5f, 1f), k1);
+            cam1.gameObject.tag = "MainCamera";   // para o Camera.main continuar a funcionar
+            cam2 = NovaCamara("Camara Jogador 2", new Rect(0.5f, 0f, 0.5f, 1f), k2);
+            if (principal != null) principal.enabled = false;
+            Debug.Log("ITM: ecrã dividido ligado (2 jogadores)");
 
             // HUD do jogador 1 passa a ocupar só a metade esquerda
             if (pista.Hud != null)
@@ -63,13 +68,38 @@ namespace ITMJogo
             CriarHud2();
         }
 
-        Vector3 AlvoCamara()
+        Camera NovaCamara(string nome, Rect r, ArcadeKart k)
         {
-            Vector3 f = k2.transform.forward; f.y = 0f;
+            var go = new GameObject(nome);
+            var c = go.AddComponent<Camera>();
+            if (principal != null) c.CopyFrom(principal);
+            c.enabled = true;
+            c.rect = r;
+            c.depth = (principal != null ? principal.depth : 0f) + 5f;
+            c.fieldOfView = 64f;
+            c.nearClipPlane = 0.2f;
+            c.farClipPlane = Mathf.Max(c.farClipPlane, 1500f);
+            go.transform.position = AlvoCamara(k);
+            go.transform.rotation = Quaternion.LookRotation(k.transform.position + Vector3.up * 1.4f - go.transform.position);
+            return c;
+        }
+
+        static Vector3 AlvoCamara(ArcadeKart k)
+        {
+            Vector3 f = k.transform.forward; f.y = 0f;
             if (f.sqrMagnitude < 0.01f) f = Vector3.forward;
             f.Normalize();
             var off = ITMPista.OffsetCamara;
-            return k2.transform.position + Vector3.up * off.y + f * off.z;
+            return k.transform.position + Vector3.up * off.y + f * off.z;
+        }
+
+        static void Seguir(Camera c, ArcadeKart k, ref Vector3 vel)
+        {
+            if (c == null || k == null) return;
+            var ct = c.transform;
+            ct.position = Vector3.SmoothDamp(ct.position, AlvoCamara(k), ref vel, 0.12f);
+            Quaternion olhar = Quaternion.LookRotation(k.transform.position + Vector3.up * 1.4f - ct.position);
+            ct.rotation = Quaternion.Slerp(ct.rotation, olhar, 1f - Mathf.Exp(-Time.deltaTime * 10f));
         }
 
         void CriarHud2()
@@ -119,20 +149,17 @@ namespace ITMJogo
 
         void LateUpdate()
         {
-            if (k2 == null || cam2 == null) return;
-            // câmara do jogador 2: atrás e acima do kart, a seguir com suavidade
-            Vector3 alvo = AlvoCamara();
-            var ct = cam2.transform;
-            ct.position = Vector3.SmoothDamp(ct.position, alvo, ref camVel, 0.12f);
-            Quaternion olhar = Quaternion.LookRotation(k2.transform.position + Vector3.up * 1.4f - ct.position);
-            ct.rotation = Quaternion.Slerp(ct.rotation, olhar, 1f - Mathf.Exp(-Time.deltaTime * 10f));
+            if (cam1 == null || cam2 == null) return;
+            Seguir(cam1, k1, ref vel1);
+            Seguir(cam2, k2, ref vel2);
 
             if (!fim && pista != null && pista.JogadorTerminou)
             {
-                // fim da corrida: volta a um ecrã só (o pódio é do jogador 1)
+                // fim da corrida: volta à câmara normal (o pódio é do jogador 1)
                 fim = true;
-                cam1.rect = new Rect(0f, 0f, 1f, 1f);
+                cam1.enabled = false;
                 cam2.enabled = false;
+                if (principal != null) principal.enabled = true;
                 if (tPos != null) tPos.canvas.enabled = false;
                 return;
             }

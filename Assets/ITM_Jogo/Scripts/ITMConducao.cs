@@ -55,13 +55,11 @@ namespace ITMJogo
             return new Perfil(105f, 12f, 3.7f, 0.96f);                               // kart clássico
         }
 
-        public const float KmhBots = 104f;
-
         public static void Aplicar(ArcadeKart k, bool bot)
         {
             if (k == null) return;
             bool j2 = k.GetComponent<ITMJogador2>() != null;
-            var p = bot ? new Perfil(KmhBots, 12f, 4.4f, 0.96f) : PerfilDe(j2 ? PerfilJogador2 : PerfilJogador);
+            var p = bot ? new Perfil(ITMDificuldade.KmhBots, ITMDificuldade.AcelBots, ITMDificuldade.ViragemBots, 0.96f) : PerfilDe(j2 ? PerfilJogador2 : PerfilJogador);
             var s = k.baseStats;
             s.TopSpeed = p.kmh / 3.6f;
             s.Acceleration = p.acel;

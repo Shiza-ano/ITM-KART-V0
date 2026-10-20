@@ -81,6 +81,8 @@ namespace ITMPersonagens
             { "gu_ouro", new DefMaterial("#f2c230", 0.85f, 0.9f, null, 0f, null, false) },
             { "gu_cabelo", new DefMaterial("#2a1c14", 0.3f, 0f, null, 0f, null, false) },
             { "gu_tenis", new DefMaterial("#f7f7f7", 0.5f, 0f, null, 0f, null, false) },
+            { "ip_pele", new DefMaterial("#a8714a", 0.45f, 0f, null, 0f, null, false) },
+            { "ip_cabelo", new DefMaterial("#0d0a08", 0.4f, 0f, null, 0f, null, false) },
             { "jl_pele", new DefMaterial("#f2cfb0", 0.55f, 0f, null, 0f, null, false) },
             { "jl_tunica", new DefMaterial("#fbfaf5", 0.55f, 0f, "#fff4d6", 0.25f, null, false) },
             { "jl_dobra", new DefMaterial("#e8e4d8", 0.5f, 0f, null, 0f, null, false) },

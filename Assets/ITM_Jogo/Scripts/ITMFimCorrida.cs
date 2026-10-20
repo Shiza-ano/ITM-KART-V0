@@ -87,7 +87,10 @@ namespace ITMJogo
             var titulo = ITMUI.Txt(palco, "Titulo", Titulos[medalha], 110, medalha == 3 ? ITMUI.Hex("E8D2B0") : ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(titulo.rectTransform, 960, 790, 1400, 140);
             ITMUI.Contorno(titulo, ITMUI.AzulEscuro, 6);
-            var sub = ITMUI.Txt(palco, "Sub", pos + ".º LUGAR EM " + pista.TotalCorredores + "   ·   +" + ITMPista.Moedas + " MOEDAS   ·   CARTEIRA: " + ITMLoja.Moedas, 38, Color.white, TextAnchor.MiddleCenter);
+            // prémio pelo lugar, multiplicado pela dificuldade dos bots
+            int premio = ITMDificuldade.Premio(pos);
+            ITMLoja.Ganhar(premio);
+            var sub = ITMUI.Txt(palco, "Sub", pos + ".º LUGAR (" + ITMDificuldade.Nomes[ITMDificuldade.Atual] + ")   ·   PRÉMIO +" + premio + "   ·   PISTA +" + ITMPista.Moedas + "   ·   CARTEIRA: " + ITMLoja.Moedas, 34, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(sub.rectTransform, 960, 880, 1600, 60);
             ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3);
 

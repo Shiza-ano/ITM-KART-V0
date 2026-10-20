@@ -5,7 +5,7 @@ namespace ITMJogo
     // Carteira de moedas e compras (versão de teste):
     //  - as moedas apanhadas na pista ficam guardadas na carteira;
     //  - só o Paulo e um kart (o kart ITM azul) começam desbloqueados;
-    //  - tudo o resto custa 1 moeda; os mapas estão todos livres.
+    //  - pilotos e karts custam conforme a raridade (ITMClasses); os emotes custam 1 moeda; os mapas estão livres.
     public static class ITMLoja
     {
         const string ChaveMoedas = "ITM_Moedas";
@@ -37,8 +37,9 @@ namespace ITMJogo
 
         // raridade celestial: os bots nunca a usam (para ser mesmo especial)
         public static bool Raro(int id) { return ITMClasses.RaridadeDe(id) == ITMClasses.Raridade.Celestial; }
-        // por agora tudo custa o mesmo (versão de teste); mudar aqui para pôr preços por raridade
-        public static int PrecoDoPiloto(int id) { return PrecoPiloto; }
+        // preço pela raridade (o Paulo é de todos: grátis)
+        public static int PrecoDoPiloto(int id) { return id == PilotoGratis ? 0 : ITMClasses.PrecoPiloto[(int)ITMClasses.RaridadeDe(id)]; }
+        public static int PrecoDoKart(string chave) { return chave == KartGratis ? 0 : ITMClasses.PrecoKart[(int)ITMClasses.RaridadeKart(chave)]; }
 
         public static bool ComprarPiloto(int id)
         {
@@ -58,7 +59,7 @@ namespace ITMJogo
         public static bool ComprarKart(string chave)
         {
             if (KartDesbloqueado(chave)) return true;
-            if (!Gastar(PrecoKart)) return false;
+            if (!Gastar(PrecoDoKart(chave))) return false;
             PlayerPrefs.SetInt("ITM_Comprado_K_" + chave, 1);
             PlayerPrefs.Save();
             return true;

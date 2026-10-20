@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace ITMJogo
 {
-    // Classes e raridades das personagens. A grelha da escolha de piloto mostra-as
-    // agrupadas por classe e, dentro de cada classe, da mais comum para a mais rara.
+    // Raridades (e preços) das personagens e dos carros. As grelhas de escolha mostram-nos
+    // da raridade mais comum para a mais rara.
     // (Os números das personagens - os ids - não mudam, para não estragar escolhas e compras guardadas.)
     public static class ITMClasses
     {
@@ -25,15 +25,42 @@ namespace ITMJogo
             2, 5, 4, 4, 2,      // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
             3, 5, 5, 3, 0,      // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
         };
+        // raridades escolhidas pelo grupo (folha de 20/10)
         static readonly Raridade[] raridade =
         {
-            Raridade.Comum, Raridade.Raro, Raridade.Epico, Raridade.SuperRaro, Raridade.Mitico,
-            Raridade.Comum, Raridade.Epico, Raridade.Raro, Raridade.Raro, Raridade.Raro,
-            Raridade.Comum, Raridade.Raro, Raridade.Comum, Raridade.Mitico, Raridade.SuperRaro,
-            Raridade.Epico, Raridade.Epico, Raridade.Raro, Raridade.Comum, Raridade.SuperRaro,
-            Raridade.Comum, Raridade.Lendario, Raridade.Raro, Raridade.Raro, Raridade.Celestial,
-            Raridade.Mitico, Raridade.Lendario, Raridade.Lendario, Raridade.Epico, Raridade.SuperRaro,
+            Raridade.Comum, Raridade.Raro, Raridade.Epico, Raridade.SuperRaro, Raridade.Mitico,          // Paulo, Paulo Judo, Mecha Paulo, Paulo Animatronic, Paulo Golden Animatronic
+            Raridade.Lendario, Raridade.Lendario, Raridade.Epico, Raridade.Raro, Raridade.Raro,          // Dino, Mecha Dino, Indian Pride, Team Dino Guy, Team Magma Guy
+            Raridade.Comum, Raridade.Comum, Raridade.Comum, Raridade.Lendario, Raridade.SuperRaro,       // Mourão, Jhonny B., Santos, Magma, .PNG Guy
+            Raridade.Epico, Raridade.Mitico, Raridade.Celestial, Raridade.Comum, Raridade.SuperRaro,     // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
+            Raridade.Raro, Raridade.Celestial, Raridade.Raro, Raridade.Raro, Raridade.Celestial,         // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
+            Raridade.Lendario, Raridade.Celestial, Raridade.Celestial, Raridade.Mitico, Raridade.SuperRaro, // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
         };
+
+        // preços (moedas) por raridade
+        public static readonly int[] PrecoPiloto = { 200, 500, 1000, 1800, 3000, 4500, 7000 };
+        public static readonly int[] PrecoKart = { 150, 400, 800, 1400, 2400, 3800, 6000 };
+
+        // raridade dos carros (pela chave guardada: "itm:N", "esp:nome" ou "asset:NomeDoPrefab")
+        public static Raridade RaridadeKart(string chave)
+        {
+            string c = (chave ?? "").ToLowerInvariant();
+            if (c.StartsWith("itm:")) return Raridade.Comum;
+            switch (c)
+            {
+                case "esp:tacho": return Raridade.Raro;
+                case "esp:fusca": case "esp:chuveiro": return Raridade.SuperRaro;
+                case "esp:hotdog": case "esp:bolha": return Raridade.Epico;
+                case "esp:jdm09": case "esp:tanque": return Raridade.Mitico;
+                case "esp:furia": case "esp:foguete": return Raridade.Lendario;
+            }
+            if (c.Contains("tiny") || c.Contains("4x4")) return Raridade.Raro;
+            if (c.Contains("roadster")) return Raridade.SuperRaro;
+            if (c.Contains("hotrod") || c.Contains("muscle")) return Raridade.Epico;
+            if (c.Contains("hover")) return Raridade.Mitico;
+            return Raridade.Comum;   // kart clássico
+        }
+        public static string NomeRaridadeKart(string chave) { return NomesRaridade[(int)RaridadeKart(chave)]; }
+        public static Color CorRaridadeKart(string chave) { return ITMUI.Hex(CoresRaridade[(int)RaridadeKart(chave)]); }
 
         public static int Classe(int id) { return id >= 0 && id < classe.Length ? classe[id] : 3; }
         public static Raridade RaridadeDe(int id) { return id >= 0 && id < raridade.Length ? raridade[id] : Raridade.Comum; }
@@ -53,11 +80,10 @@ namespace ITMJogo
                 if (ordem != null && ordem.Length == total) return ordem;
                 var l = new List<int>();
                 for (int i = 0; i < total; i++) l.Add(i);
+                // ordem da grelha: da raridade mais comum para a mais rara (o Paulo, o principal, fica em 1.º)
                 l.Sort((a, b) =>
                 {
-                    int c = Classe(a).CompareTo(Classe(b));
-                    if (c != 0) return c;
-                    c = RaridadeDe(a).CompareTo(RaridadeDe(b));
+                    int c = RaridadeDe(a).CompareTo(RaridadeDe(b));
                     return c != 0 ? c : a.CompareTo(b);
                 });
                 ordem = l.ToArray();

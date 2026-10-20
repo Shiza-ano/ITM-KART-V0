@@ -26,6 +26,8 @@ MATS.update({
     # Guna do Porto
     'gu_pele': ('#efc4a0', 0.45, 0), 'gu_fato': ('#1b2340', 0.55, 0.1), 'gu_risca': ('#f4f4f2', 0.5, 0), 'gu_bone': ('#141416', 0.4, 0),
     'gu_ouro': ('#f2c230', 0.85, 0.9), 'gu_cabelo': ('#2a1c14', 0.3, 0), 'gu_tenis': ('#f7f7f7', 0.5, 0),
+    # Indian Pride (homem qualquer, já não é o Paulo)
+    'ip_pele': ('#a8714a', 0.45, 0), 'ip_cabelo': ('#0d0a08', 0.4, 0),
     # João o Limpo (skin rara)
     'jl_pele': ('#f2cfb0', 0.55, 0), 'jl_tunica': ('#fbfaf5', 0.55, 0, None, '#fff4d6', 0.25), 'jl_dobra': ('#e8e4d8', 0.5, 0),
     'jl_ouro': ('#f6c945', 0.9, 0.95, None, '#ffcf40', 0.6), 'jl_cabelo': ('#8a6238', 0.65, 0), 'jl_asa': ('#ffffff', 0.6, 0, None, '#fff3d0', 0.5),
@@ -177,8 +179,7 @@ def helder():
     c.p('tronco', 'Botoes', 'CaixaRedonda', (0, 0.3, 0.155), (0, 0, 0), (0.04, 0.1, 0.01), 'he_polo_gola', 0.5)
     c.p('tronco', 'Emblema', 'CaixaRedonda', (0.12, 0.24, 0.155), (0, 0, 0), (0.06, 0.06, 0.015), 'he_emblema', 0.3)
     cabeca_base(c, 'he_pele', 'he_cabelo', boca='sorriso')
-    # quase careca: só um rapado curto dos lados e atrás, topo da cabeça à mostra (com brilho)
-    c.p('cabeca', 'Rapado', 'Esfera', (0, 0.36, -0.04), (0, 0, 0), (0.755, 0.56, 0.7), 'he_cabelo')
+    # careca, com brilho no topo da cabeça
     c.p('cabeca', 'Brilho', 'Esfera', (0.06, 0.64, 0.08), (-20, 0, -15), (0.16, 0.05, 0.12), 'he_brilho')
     return c
 

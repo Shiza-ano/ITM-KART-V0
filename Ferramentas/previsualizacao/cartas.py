@@ -6,7 +6,8 @@ UI='/home/claude/itm-kart-v0/Assets/ITM_Jogo/Resources/ITM_UI/'
 F='/home/claude/itm-kart-v0/Assets/ITM_Jogo/Resources/ITM_Fonte/LilitaOne-Regular.ttf'
 CH0={15:dict(fich='MJC',nome='MJC',cab=1.36,corpo=0.95,bg=('#3b2a8f','#1b1550'),ry=20,e=0,t=0.95),
     16:dict(fich='Francesinha',nome='FRANCESINHA',cab=1.12,corpo=0.85,bg=('#ff9f1c','#c2410c'),ry=-18,e=7,t=0.5)}
-CH={17:dict(fich='JoaoSujo',nome='JOÃO O SUJO',cab=1.36,corpo=0.95,bg=('#6b7a2a','#2c3410'),ry=18,e=None,t=0),
+CH={7:dict(fich='PauloIndianPride',nome='INDIAN PRIDE',cab=1.36,corpo=0.95,bg=('#ff9933','#138808'),ry=-14,e=None,t=0),
+    17:dict(fich='JoaoSujo',nome='JOÃO O SUJO',cab=1.36,corpo=0.95,bg=('#6b7a2a','#2c3410'),ry=18,e=None,t=0),
     18:dict(fich='Vicente',nome='VICENTE',cab=1.36,corpo=0.95,bg=('#2f6bea','#12164a'),ry=-15,e=5,t=0.7),
     19:dict(fich='SantosGym',nome='SANTOS GYM',cab=1.4,corpo=0.95,bg=('#e63946','#5a0f16'),ry=15,e=7,t=0.5),
     20:dict(fich='Helder',nome='HÉLDER',cab=1.36,corpo=0.95,bg=('#ff9f1c','#b0470b'),ry=-15,e=12,t=0.6),

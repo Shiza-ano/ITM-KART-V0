@@ -76,7 +76,9 @@ namespace ITMJogo
         int total, piloto, kart, mapa, paginaK, paginaM, paginaP;
         // multijogador local: quem está a escolher (1 ou 2) e as escolhas do jogador 1
         int jog = 1, piloto1, kart1;
-        Text tJogadores;
+        Text tJogadores, tPremio;
+        RectTransform painelDif;
+        readonly List<Button> botoesDif = new List<Button>();
         bool DoisJogadores { get { return ITMMultijogador.Ativo; } }
         readonly List<RectTransform> paginasP = new List<RectTransform>();
         int PaginasP { get { return Mathf.Max(1, (total + PorPaginaP - 1) / PorPaginaP); } }
@@ -91,6 +93,8 @@ namespace ITMJogo
 
         readonly List<Image> moldurasP = new List<Image>();
         readonly List<GameObject> bloqP = new List<GameObject>();
+        readonly List<Image> selosK = new List<Image>();
+        readonly List<Text> textosSeloK = new List<Text>(), precosK = new List<Text>();
         readonly List<Button> tilesK = new List<Button>();
         readonly List<RawImage> fotosK = new List<RawImage>();
         readonly List<Image> moldurasK = new List<Image>();
@@ -166,8 +170,27 @@ namespace ITMJogo
             ITMUI.Encher(fotoMapa.rectTransform);
             fotoMapa.rectTransform.offsetMin = new Vector2(6, 6); fotoMapa.rectTransform.offsetMax = new Vector2(-6, -6);
 
+            // dificuldade dos bots (só no passo 3): mais difícil = bots mais rápidos e prémio maior
+            painelDif = ITMUI.Novo(palco, "Dificuldade");
+            ITMUI.Encher(painelDif);
+            var tDif = ITMUI.Txt(painelDif, "Titulo", "DIFICULDADE DOS BOTS", 26, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Pos(tDif.rectTransform, 95, 496, 558, 530);
+            for (int d = 0; d < ITMDificuldade.Nomes.Length; d++)
+            {
+                int dd = d;
+                float x0 = 95 + d * 117f;
+                var bd = ITMUI.Botao(painelDif, "Dif" + d, "Sprites/pilula", ITMUI.Azul, ITMDificuldade.Nomes[d], 22, Color.white, () => EscolherDificuldade(dd));
+                ITMUI.Pos((RectTransform)bd.transform, x0, 538, x0 + 112, 590);
+                bd.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 52f;
+                var nv = bd.navigation; nv.mode = Navigation.Mode.None; bd.navigation = nv;
+                botoesDif.Add(bd);
+            }
+            tPremio = ITMUI.Txt(painelDif, "Premio", "", 22, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Pos(tPremio.rectTransform, 95, 600, 558, 640);
+
             descricao = ITMUI.Txt(palco, "Descricao", "", 30, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Pos(descricao.rectTransform, 100, 700, 553, 822);
+            painelDif.SetAsLastSibling();
             descricao.lineSpacing = 1f;
 
             // --- grelha das personagens
@@ -220,7 +243,17 @@ namespace ITMJogo
                 marca.pixelsPerUnitMultiplier = 128f / 34f;
                 var mt = ITMUI.Txt(marca.transform, "T", "ITM", 22, ITMUI.Amarelo, TextAnchor.MiddleCenter);
                 ITMUI.Encher(mt.rectTransform);
-                bloqK.Add(Bloqueio(b.transform, ITMLoja.PrecoKart, 64));
+                var seloK = ITMUI.Img(b.transform, "Raridade", "Sprites/pilula", Color.white);
+                var sr = seloK.rectTransform;
+                sr.anchorMin = sr.anchorMax = new Vector2(1, 1); sr.pivot = new Vector2(1, 1);
+                sr.sizeDelta = new Vector2(140, 32); sr.anchoredPosition = new Vector2(-8, -8);
+                seloK.pixelsPerUnitMultiplier = 128f / 32f; seloK.raycastTarget = false;
+                var st = ITMUI.Txt(seloK.transform, "T", "", 19, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+                ITMUI.Encher(st.rectTransform); st.raycastTarget = false;
+                selosK.Add(seloK); textosSeloK.Add(st);
+                var bq = Bloqueio(b.transform, 0, 64);
+                bloqK.Add(bq);
+                precosK.Add(bq.transform.Find("Preco/Valor").GetComponent<Text>());
                 tilesK.Add(b); fotosK.Add(raw2); marcasITM.Add(marca); moldurasK.Add(Moldura(b.transform));
             }
 
@@ -325,12 +358,12 @@ namespace ITMJogo
             ITMUI.Local(cad.rectTransform, 0, tamCadeado * 0.3f, tamCadeado, tamCadeado);
             cad.preserveAspect = true;
             var etiqueta = ITMUI.Img(esc.transform, "Preco", "Sprites/pilula", ITMUI.Laranja);
-            ITMUI.Local(etiqueta.rectTransform, 0, -tamCadeado * 0.45f, 120, 48);
+            ITMUI.Local(etiqueta.rectTransform, 0, -tamCadeado * 0.45f, 150, 48);
             etiqueta.pixelsPerUnitMultiplier = 128f / 48f;
             var m = ITMUI.Img(etiqueta.transform, "Moeda", "Sprites/moeda", Color.white);
-            ITMUI.Local(m.rectTransform, -30, 0, 36, 36); m.preserveAspect = true;
-            var t = ITMUI.Txt(etiqueta.transform, "Valor", preco.ToString(), 32, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
-            ITMUI.Local(t.rectTransform, 18, 0, 60, 48);
+            ITMUI.Local(m.rectTransform, -48, 0, 36, 36); m.preserveAspect = true;
+            var t = ITMUI.Txt(etiqueta.transform, "Valor", preco.ToString(), 30, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Local(t.rectTransform, 16, 0, 96, 48);
             return esc.gameObject;
         }
 
@@ -378,6 +411,8 @@ namespace ITMJogo
             grelhaM.gameObject.SetActive(p == Passo.Mapa);
             vista.gameObject.SetActive(p != Passo.Mapa);
             molduraFoto.gameObject.SetActive(p == Passo.Mapa);
+            painelDif.gameObject.SetActive(p == Passo.Mapa);
+            if (p == Passo.Mapa) EscolherDificuldade(ITMDificuldade.Atual);
             camEstudio.enabled = p != Passo.Mapa;
             const string A = "<color=#FFD23F>", F = "</color>";
             passos.text = (DoisJogadores && p != Passo.Mapa ? "<color=#7FE7FF>J" + jog + "</color>  " : "") +
@@ -395,6 +430,18 @@ namespace ITMJogo
                 EscolherKart(kart, false);
             }
             else EscolherMapa(mapa, false);
+        }
+
+        void EscolherDificuldade(int d)
+        {
+            ITMDificuldade.Atual = d;
+            for (int i = 0; i < botoesDif.Count; i++)
+            {
+                botoesDif[i].GetComponent<Image>().color = i == d ? ITMUI.Laranja : ITMUI.Azul;
+                var tx = ITMUI.TextoDe(botoesDif[i]);
+                if (tx != null) tx.color = i == d ? ITMUI.AzulEscuro : Color.white;
+            }
+            if (tPremio != null) tPremio.text = "bots a " + Mathf.RoundToInt(ITMDificuldade.KmhBots) + " km/h · prémio do 1.º lugar: " + ITMDificuldade.Premio(1) + " moedas";
         }
 
         void AtualizarJogadores()
@@ -509,7 +556,7 @@ namespace ITMJogo
             int preco = ITMLoja.PrecoDoPiloto(piloto);
             nome.text = "‹ " + ITMElenco.Nomes[piloto].ToUpper() + " ›";
             descricao.text = Descricoes[Mathf.Min(piloto, Descricoes.Length - 1)] +
-                             "\n<size=22><color=#" + ITMClasses.CoresRaridade[(int)ITMClasses.RaridadeDe(piloto)] + ">" + ITMClasses.NomeRaridade(piloto) + "</color> · " + ITMClasses.NomeClasse(piloto) + "</size>" +
+                             "\n<size=22><color=#" + ITMClasses.CoresRaridade[(int)ITMClasses.RaridadeDe(piloto)] + ">" + ITMClasses.NomeRaridade(piloto) + "</color></size>" +
                              (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + preco + (preco == 1 ? " moeda" : " moedas") + "</size></color>" : "");
             for (int i = 0; i < moldurasP.Count; i++) moldurasP[i].enabled = i == piloto;
             TextoPrincipal(bloq ? "COMPRAR\n" + preco + (preco == 1 ? " MOEDA" : " MOEDAS") : "ESCOLHER\nKART", true);
@@ -592,6 +639,9 @@ namespace ITMJogo
                 marcasITM[i].gameObject.SetActive(karts[idx].skin >= 0);
                 moldurasK[i].enabled = idx == kart;
                 bloqK[i].SetActive(!ITMLoja.KartDesbloqueado(karts[idx].chave));
+                precosK[i].text = ITMLoja.PrecoDoKart(karts[idx].chave).ToString();
+                selosK[i].color = ITMClasses.CorRaridadeKart(karts[idx].chave);
+                textosSeloK[i].text = ITMClasses.NomeRaridadeKart(karts[idx].chave);
             }
             if (passo == Passo.Kart) textoPagina.text = (paginaK + 1) + "/" + PaginasK;
         }
@@ -613,10 +663,11 @@ namespace ITMJogo
             nome.text = "‹ KART " + (kart + 1) + " / " + karts.Count + " ›";
             int sk = karts[kart].skin;
             descricao.text = (ITMKartsEspeciais.E(sk) ? ITMKartsEspeciais.Nomes[sk - ITMKartsEspeciais.Base].ToUpper() + "\n<size=24>" + ITMKartsEspeciais.Descricoes[sk - ITMKartsEspeciais.Base] + "</size>" : sk >= 0 ? "Kart ITM" : "Kart clássico do Karting") +
-                             (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoKart + " moeda</size></color>"
+"\n<size=22><color=#" + ITMClasses.CoresRaridade[(int)ITMClasses.RaridadeKart(karts[kart].chave)] + ">" + ITMClasses.NomeRaridadeKart(karts[kart].chave) + "</color></size>" +
+                             (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoDoKart(karts[kart].chave) + " moedas</size></color>"
                                    : "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>") +
                              "\n<size=22>" + Mathf.RoundToInt(ITMConducao.PerfilDe(karts[kart].chave + "|" + (karts[kart].prefab != null ? karts[kart].prefab.name : "")).kmh) + " km/h</size>";
-            TextoPrincipal(bloq ? "COMPRAR\n" + ITMLoja.PrecoKart + " MOEDA" : "ESCOLHER\nMAPA", true);
+            TextoPrincipal(bloq ? "COMPRAR\n" + ITMLoja.PrecoDoKart(karts[kart].chave) + " MOEDAS" : "ESCOLHER\nMAPA", true);
             geracao++;
             StartCoroutine(MostrarKart(kart, piloto, geracao));
             if (som) ITMSons.Passar();

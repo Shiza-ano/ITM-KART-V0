@@ -1,0 +1,34 @@
+using UnityEngine;
+
+namespace ITMJogo
+{
+    // Dificuldade dos bots (escolhida antes de cada corrida) e prémio em moedas no fim.
+    // Quanto mais difícil, mais rápidos são os bots e maior é o prémio.
+    public static class ITMDificuldade
+    {
+        public const string Chave = "ITM_Dificuldade";
+        public static readonly string[] Nomes = { "FÁCIL", "NORMAL", "DIFÍCIL", "INSANO" };
+        static readonly float[] kmhBots = { 92f, 104f, 116f, 128f };
+        static readonly float[] acelBots = { 10.5f, 12f, 13.5f, 15f };
+        static readonly float[] viragemBots = { 4.2f, 4.4f, 4.6f, 4.9f };
+        public static readonly float[] Multiplicador = { 0.6f, 1f, 1.6f, 2.4f };
+        // prémio base por lugar (1.º, 2.º, ...); multiplicado pela dificuldade
+        static readonly int[] premioBase = { 120, 85, 60, 40, 25, 15 };
+
+        public static int Atual
+        {
+            get { return Mathf.Clamp(PlayerPrefs.GetInt(Chave, 1), 0, Nomes.Length - 1); }
+            set { PlayerPrefs.SetInt(Chave, Mathf.Clamp(value, 0, Nomes.Length - 1)); PlayerPrefs.Save(); }
+        }
+
+        public static float KmhBots { get { return kmhBots[Atual]; } }
+        public static float AcelBots { get { return acelBots[Atual]; } }
+        public static float ViragemBots { get { return viragemBots[Atual]; } }
+
+        public static int Premio(int lugar)
+        {
+            int i = Mathf.Clamp(lugar - 1, 0, premioBase.Length - 1);
+            return Mathf.RoundToInt(premioBase[i] * Multiplicador[Atual]);
+        }
+    }
+}

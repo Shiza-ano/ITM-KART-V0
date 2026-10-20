@@ -67,6 +67,7 @@ namespace ITMJogo
             gameObject.AddComponent<ITMFimCorrida>().pista = this;
             gameObject.AddComponent<ITMPausa>().pista = this;
             if (jogador2 != null) gameObject.AddComponent<ITMMultijogador>().pista = this;
+            else if (ITMMultijogador.Ativo) Debug.LogWarning("ITM: modo 2 jogadores ligado, mas o kart do jogador 2 não apareceu");
             // o fim da corrida passa a ser nosso (pódio + medalha): desliga o fim do Karting
             // depois de ele ter feito a contagem decrescente
             yield return null;

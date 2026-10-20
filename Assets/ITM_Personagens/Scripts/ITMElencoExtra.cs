@@ -472,7 +472,6 @@ namespace ITMPersonagens
             ITMKit.Parte(g9, "SobrancelhaD", Forma.CaixaRedonda, 0.125f, 0.475f, 0.2876f, -18f, 21.3f, -8f, 0.13f, 0.03f, 0.035f, "he_cabelo", 0.5f);
             ITMKit.Parte(g9, "Sorriso", Forma.MeioDisco, 0f, 0.235f, 0.3025f, 14f, 0f, 0f, 0.2f, 0.13f, 0.07f, "boca", 0f);
             ITMKit.Parte(g9, "Dentes", Forma.CaixaRedonda, 0f, 0.223f, 0.3167f, 14f, 0f, 0f, 0.172f, 0.032f, 0.04f, "dente", 0.5f);
-            ITMKit.Parte(g9, "Rapado", Forma.Esfera, 0f, 0.36f, -0.04f, 0f, 0f, 0f, 0.755f, 0.56f, 0.7f, "he_cabelo", 0f);
             ITMKit.Parte(g9, "Brilho", Forma.Esfera, 0.06f, 0.64f, 0.08f, -20f, 0f, -15f, 0.16f, 0.05f, 0.12f, "he_brilho", 0f);
             ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
             ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
