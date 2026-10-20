@@ -997,12 +997,6 @@ namespace ITMPersonagens
             ITMKit.Parte(g9, "Onda_49", Forma.Esfera, 0f, 0.76f, -0.12f, -10f, 0f, 0f, 0.22f, 0.12f, 0.2f, "santos_cabelo", 0f);
             ITMKit.Parte(g9, "Lateral", Forma.Esfera, -0.33f, 0.43f, -0.02f, 0f, 0f, 0f, 0.13f, 0.22f, 0.2f, "santos_cabelo", 0f);
             ITMKit.Parte(g9, "Lateral_51", Forma.Esfera, 0.33f, 0.43f, -0.02f, 0f, 0f, 0f, 0.13f, 0.22f, 0.2f, "santos_cabelo", 0f);
-            ITMKit.Parte(g9, "Mullet", Forma.Esfera, -0.17f, 0.2f, -0.25f, 15f, 0f, 14f, 0.2f, 0.27f, 0.15f, "santos_cabelo", 0f);
-            ITMKit.Parte(g9, "Mullet_53", Forma.Esfera, 0f, 0.18f, -0.28f, 15f, 0f, -10f, 0.2f, 0.27f, 0.15f, "santos_cabelo", 0f);
-            ITMKit.Parte(g9, "Mullet_54", Forma.Esfera, 0.17f, 0.2f, -0.25f, 15f, 0f, -14f, 0.2f, 0.27f, 0.15f, "santos_cabelo", 0f);
-            ITMKit.Parte(g9, "Mullet_55", Forma.Esfera, -0.13f, 0.02f, -0.24f, 15f, 0f, -12f, 0.2f, 0.27f, 0.15f, "santos_cabelo", 0f);
-            ITMKit.Parte(g9, "Mullet_56", Forma.Esfera, 0.03f, 0f, -0.26f, 15f, 0f, 10f, 0.2f, 0.27f, 0.15f, "santos_cabelo", 0f);
-            ITMKit.Parte(g9, "Mullet_57", Forma.Esfera, 0.16f, 0.03f, -0.23f, 15f, 0f, 14f, 0.2f, 0.27f, 0.15f, "santos_cabelo", 0f);
             ITMKit.Parte(g6, "Braco_B", Forma.Capsula, 0f, -0.0587f, 0f, 0f, 0f, 0f, 0.155f, 0.0687f, 0.155f, "couro", 0f);
             ITMKit.Parte(g2, "Perna_B", Forma.Capsula, 0f, -0.1056f, 0f, 0f, 0f, 0f, 0.18f, 0.1156f, 0.18f, "ganga_escura", 0f);
             ITMKit.Parte(g8, "Braco_27_B", Forma.Capsula, 0f, -0.0587f, 0f, 0f, 0f, 0f, 0.155f, 0.0687f, 0.155f, "couro", 0f);

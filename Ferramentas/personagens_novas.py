@@ -13,9 +13,9 @@ MATS.update({
     'vi_pele': ('#f0c9a8', 0.45, 0), 'vi_cabelo': ('#e8c86a', 0.25, 0), 'vi_tshirt': ('#f4f4f2', 0.3, 0), 'vi_calca': ('#3c5a8f', 0.25, 0),
     'vi_cinto': ('#5a3a22', 0.4, 0),
     # Santos Gym
-    'sg_regata': ('#1f2128', 0.35, 0), 'sg_fato': ('#4a4d57', 0.2, 0), 'sg_faixa': ('#e63946', 0.3, 0), 'sg_tenis': ('#ffd23f', 0.4, 0),
+    'sg_regata': ('#1f2128', 0.35, 0), 'sg_abs': ('#d9a07a', 0.5, 0), 'sg_linha': ('#b98060', 0.4, 0), 'sg_fato': ('#4a4d57', 0.2, 0), 'sg_faixa': ('#e63946', 0.3, 0), 'sg_tenis': ('#ffd23f', 0.4, 0),
     # Hélder
-    'he_pele': ('#5c3a24', 0.5, 0), 'he_cabelo': ('#120d0a', 0.3, 0), 'he_polo': ('#2f6bea', 0.3, 0), 'he_polo_gola': ('#1f4bb0', 0.3, 0),
+    'he_pele': ('#94603f', 0.55, 0), 'he_cabelo': ('#1d1410', 0.2, 0), 'he_brilho': ('#c08a66', 0.9, 0), 'he_polo': ('#2f6bea', 0.3, 0), 'he_polo_gola': ('#1f4bb0', 0.3, 0),
     'he_calca': ('#2a2c33', 0.25, 0), 'he_emblema': ('#ffd23f', 0.6, 0.3),
     # Espectro
     'es_preto': ('#08060c', 0.7, 0.1), 'es_capa': ('#120a1c', 0.5, 0.1), 'es_olho': ('#d9a6ff', 0.9, 0, None, '#b14dff', 4.0),
@@ -75,7 +75,7 @@ def cabeca_de(c, cid):
     d = json.load(open('/home/claude/prev/elenco.json'))['chars'][str(cid)]
     gk = [k for k, n in d['nodes'].items() if n['nome'] == 'Cabeca'][0]
     for p in d['parts']:
-        if p['pai'] == gk:
+        if p['pai'] == gk and not p['nome'].startswith('Mullet'):
             c.p('cabeca', p['nome'], p['forma'], p['pos'], p['rot'], p['esc'], p['mat'], p['param'])
 
 # ------------------------------------------------------------------ 18. João "O Sujo"
@@ -140,15 +140,23 @@ def santos_gym():
         c.p('canela' + lado, 'Punho' + lado, 'Cilindro', (0, -0.17, 0), (0, 0, 0), (0.17, 0.02, 0.17), 'sg_faixa')
         c.p('canela' + lado, 'Sapato' + lado, 'CaixaRedonda', (0, -0.2012, 0.045), (0, 0, 0), (0.21, 0.13, 0.32), 'sg_tenis', 0.35)
         c.p('canela' + lado, 'Sola' + lado, 'CaixaRedonda', (0, -0.2463, 0.045), (0, 0, 0), (0.216, 0.045, 0.326), 'branco', 0.3)
-    c.p('raiz', 'Anca', 'CaixaRedonda', (0, 0.56, 0), (0, 0, 0), (0.46, 0.22, 0.3), 'sg_fato', 0.4)
-    # tronco em V, peitorais e abdominais por baixo da regata
-    c.p('tronco', 'Tronco', 'CaixaRedonda', (0, 0.2, 0), (0, 0, 0), (0.66, 0.46, 0.38), P, 0.4)
-    c.p('tronco', 'Cintura', 'CaixaRedonda', (0, 0.0, 0), (0, 0, 0), (0.46, 0.2, 0.32), P, 0.4)
-    c.p('tronco', 'Regata', 'CaixaRedonda', (0, 0.16, 0.004), (0, 0, 0), (0.58, 0.5, 0.41), 'sg_regata', 0.35)
-    c.p('tronco', 'RegataRisca', 'CaixaRedonda', (0, -0.05, 0.004), (0, 0, 0), (0.585, 0.04, 0.415), 'sg_faixa', 0.35)
-    c.sim('tronco', 'tronco', 'Alca', 'CaixaRedonda', (-0.12, 0.38, 0.0), (0, 0, 0), (0.08, 0.08, 0.34), 'sg_regata', 0.4)
-    c.p('tronco', 'Decote', 'CaixaRedonda', (0, 0.36, 0.17), (0, 0, 0), (0.14, 0.05, 0.04), P, 0.5)
-    c.sim('tronco', 'tronco', 'Trapezio', 'Esfera', (-0.17, 0.38, -0.02), (0, 0, -25), (0.22, 0.12, 0.22), P)
+    c.p('raiz', 'Anca', 'CaixaRedonda', (0, 0.56, 0), (0, 0, 0), (0.4, 0.22, 0.28), 'sg_fato', 0.4)
+    # tronco de culturista: peito e dorsais largos, cintura fina e abdominais à mostra (regata "cavada")
+    c.p('tronco', 'Peito', 'CaixaRedonda', (0, 0.26, 0), (0, 0, 0), (0.64, 0.3, 0.34), P, 0.45)
+    c.p('tronco', 'Dorsais', 'CaixaRedonda', (0, 0.12, -0.01), (0, 0, 0), (0.5, 0.16, 0.3), P, 0.45)
+    c.p('tronco', 'Cintura', 'CaixaRedonda', (0, 0.0, 0), (0, 0, 0), (0.36, 0.18, 0.25), P, 0.45)
+    c.sim('tronco', 'tronco', 'Peitoral', 'Esfera', (-0.125, 0.27, 0.14), (0, 0, 0), (0.25, 0.17, 0.13), P)
+    c.sim('tronco', 'tronco', 'Dorsal', 'Esfera', (-0.24, 0.17, -0.02), (0, 0, 12), (0.14, 0.24, 0.22), P)
+    for k, y in enumerate((0.165, 0.105, 0.045)):
+        c.sim('tronco', 'tronco', 'Abdominal%d' % k, 'CaixaRedonda', (-0.045, y, 0.118), (0, 0, 0), (0.075, 0.05, 0.03), 'sg_abs', 0.6)
+    c.sim('tronco', 'tronco', 'Obliquo', 'Capsula', (-0.16, 0.04, 0.07), (0, 0, -12), (0.06, 0.07, 0.06), P)
+    c.p('tronco', 'LinhaAlba', 'CaixaRedonda', (0, 0.07, 0.12), (0, 0, 0), (0.008, 0.19, 0.02), 'sg_linha', 0.5)
+    # regata de alças finas (stringer): costas tapadas, peito e abdominais à mostra
+    c.sim('tronco', 'tronco', 'Alca', 'CaixaRedonda', (-0.2, 0.3, 0.12), (8, 0, 14), (0.05, 0.22, 0.05), 'sg_regata', 0.4)
+    c.sim('tronco', 'tronco', 'AlcaOmbro', 'CaixaRedonda', (-0.17, 0.41, 0.0), (0, 0, 0), (0.06, 0.04, 0.3), 'sg_regata', 0.4)
+    c.p('tronco', 'RegataCostas', 'CaixaRedonda', (0, 0.2, -0.16), (0, 0, 0), (0.46, 0.38, 0.04), 'sg_regata', 0.4)
+    c.p('tronco', 'RegataRisca', 'CaixaRedonda', (0, 0.06, -0.165), (0, 0, 0), (0.42, 0.03, 0.045), 'sg_faixa', 0.4)
+    c.sim('tronco', 'tronco', 'Trapezio', 'Esfera', (-0.15, 0.39, -0.03), (0, 0, -25), (0.2, 0.11, 0.2), P)
     c.p('tronco', 'Pescoco', 'Cilindro', (0, 0.4, 0), (0, 0, 0), (0.18, 0.06, 0.18), P)
     for lado in 'ED':
         c.p('braco' + lado, 'Deltoide' + lado, 'Esfera', (0, -0.02, 0), (0, 0, 0), (0.22, 0.2, 0.22), P)
@@ -169,10 +177,9 @@ def helder():
     c.p('tronco', 'Botoes', 'CaixaRedonda', (0, 0.3, 0.155), (0, 0, 0), (0.04, 0.1, 0.01), 'he_polo_gola', 0.5)
     c.p('tronco', 'Emblema', 'CaixaRedonda', (0.12, 0.24, 0.155), (0, 0, 0), (0.06, 0.06, 0.015), 'he_emblema', 0.3)
     cabeca_base(c, 'he_pele', 'he_cabelo', boca='sorriso')
-    c.p('cabeca', 'Cabelo', 'Esfera', (0, 0.43, -0.05), (0, 0, 0), (0.765, 0.6, 0.71), 'he_cabelo')
-    for i in range(9):
-        x = -0.24 + i * 0.06
-        c.p('cabeca', 'Caracol%d' % i, 'Esfera', (x, 0.6 - abs(x) * 0.25, 0.2 - abs(x) * 0.15), (0, 0, 0), (0.08, 0.06, 0.08), 'he_cabelo')
+    # quase careca: só um rapado curto dos lados e atrás, topo da cabeça à mostra (com brilho)
+    c.p('cabeca', 'Rapado', 'Esfera', (0, 0.36, -0.04), (0, 0, 0), (0.755, 0.56, 0.7), 'he_cabelo')
+    c.p('cabeca', 'Brilho', 'Esfera', (0.06, 0.64, 0.08), (-20, 0, -15), (0.16, 0.05, 0.12), 'he_brilho')
     return c
 
 # ------------------------------------------------------------------ 22. Espectro (a personagem lendária)
