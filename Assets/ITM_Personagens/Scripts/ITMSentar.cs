@@ -15,6 +15,7 @@ namespace ITMPersonagens
             public int layer;
             public GameObject atual;
             public int id = -1;
+            public string pose = ""; // "banheira" no Chuveiro
         }
 
         // Mede onde estava o piloto original e desliga-o. Chamar depois de o Animator já o ter posto sentado.
@@ -46,6 +47,7 @@ namespace ITMPersonagens
                 Vector3 c = l.caixa.center;
                 l.caixa = new Bounds(new Vector3(c.x, l.caixa.max.y, c.z - l.caixa.extents.z * 0.15f), new Vector3(0.5f, l.caixa.size.y * 1.2f, 0.6f));
             }
+            AjustarLugar(l, kart);
             if (orig != null)
             {
                 l.layer = orig.gameObject.layer;
@@ -56,6 +58,23 @@ namespace ITMPersonagens
             foreach (var mb in kart.GetComponentsInChildren<MonoBehaviour>(true))
                 if (mb != null && mb.GetType().Name == "KartPlayerAnimator") mb.enabled = false;
             return l;
+        }
+
+        // Carros especiais: cada um tem o seu lugar (marcador ITM_Lugar na carroçaria, em relação ao lugar do kart clássico):
+        // mais à frente / atrás, mais baixo (o tanque só mostra o tronco na escotilha) e mais pequeno nas cabines fechadas.
+        static void AjustarLugar(Lugar l, Transform kart)
+        {
+            Transform m = null;
+            foreach (var t in kart.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith("ITM_Lugar")) { m = t; break; }
+            if (m == null || m.parent == null) return;
+            Vector3 d = kart.InverseTransformPoint(m.position) - kart.InverseTransformPoint(m.parent.position);
+            float e = Mathf.Clamp(m.localScale.x, 0.3f, 2f);
+            var c = l.caixa;
+            float baixo = c.min.y + d.y;
+            Vector3 tam = new Vector3(c.size.x * e, c.size.y * e, c.size.z * e);
+            l.caixa = new Bounds(new Vector3(c.center.x + d.x, baixo + tam.y * 0.5f, c.center.z + d.z), tam);
+            l.pose = m.name.Length > 10 ? m.name.Substring(10) : "";
         }
 
         // Cria e senta a personagem "id" no lugar medido.
@@ -83,6 +102,7 @@ namespace ITMPersonagens
             tr.SetParent(l.pai, true);
             var inc = go.AddComponent<ITMInclinar>();
             inc.kart = l.kart.GetComponent<KartGame.KartSystems.ArcadeKart>();
+            if (l.pose == "banheira") go.AddComponent<ITMBanheira>().gato = id == ITMBanheira.JoaoSujo;
             l.atual = go;
             return go;
         }

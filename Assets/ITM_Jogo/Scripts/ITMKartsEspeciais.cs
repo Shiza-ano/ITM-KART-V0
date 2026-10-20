@@ -56,12 +56,17 @@ namespace ITMJogo
             corpo.enabled = false;
 
             var rodas = new List<Transform>();
+            var rodasR = new List<Renderer>();
             foreach (var r in kart.GetComponentsInChildren<Renderer>(true))
                 if (r.name.StartsWith("Wheel"))
                 {
                     r.sharedMaterial = Mat("roda", Color.black, 0.3f, 0f, Color.black, 0f, null);
+                    r.enabled = true;
                     rodas.Add(r.transform);
+                    rodasR.Add(r);
                 }
+            var falsasVelhas = kart.GetComponent<ITMRodasFalsas>();
+            if (falsasVelhas != null) Object.Destroy(falsasVelhas);
 
             var kit = new GameObject("ITM_Carenagem").transform;
             kit.SetParent(kart.transform, false);
@@ -88,8 +93,18 @@ namespace ITMJogo
             var pm = ITMKartsEspeciaisDados.PecasMat(n);
             var pn = ITMKartsEspeciaisDados.PecasNome(n);
             var jantes = new List<Transform>();
+            var pneus = new List<Transform>();
             for (int i = 0, j = 0; i + 9 < p.Length; i += 10, j++)
             {
+                if (pn[j].StartsWith("ITM_Lugar"))
+                {
+                    // marcador (invisível) do lugar do piloto: ITMSentar lê-o
+                    var lg = new GameObject(pn[j]).transform;
+                    lg.SetParent(kit, false);
+                    lg.localPosition = new Vector3(p[i + 1], p[i + 2], p[i + 3]);
+                    lg.localScale = new Vector3(p[i + 7], p[i + 8], p[i + 9]);
+                    continue;
+                }
                 PrimitiveType tipo = PrimitiveType.Cube;
                 switch ((int)p[i])
                 {
@@ -110,6 +125,34 @@ namespace ITMJogo
                 g.GetComponent<Renderer>().sharedMaterial = MatDados(pm[j]);
                 // as jantes ficam junto às rodas (por fora); penduram-se na roda mais próxima para rodarem com ela
                 if (pn[j].StartsWith("Jante")) jantes.Add(g.transform);
+                if (pn[j] == "Pneu") pneus.Add(g.transform);
+            }
+            if (pneus.Count > 0)
+            {
+                // o carro tem pneus próprios, nas cavas certas: escondem-se as rodas do kart e os pneus copiam-lhes o rodar e o virar
+                foreach (var r in rodasR) r.enabled = false;
+                var eixos = new List<Transform>();
+                foreach (var pneu in pneus)
+                {
+                    var eixo = new GameObject("RodaITM").transform;
+                    eixo.SetParent(kit, false);
+                    eixo.localPosition = pneu.localPosition;
+                    pneu.SetParent(eixo, true);
+                    eixos.Add(eixo);
+                }
+                foreach (var j in jantes)
+                {
+                    Transform melhor = null; float d = float.MaxValue;
+                    foreach (var e in eixos)
+                    {
+                        float dd = (e.localPosition - j.localPosition).sqrMagnitude;
+                        if (dd < d) { d = dd; melhor = e; }
+                    }
+                    if (melhor != null) j.SetParent(melhor, true);
+                }
+                var rf = kart.AddComponent<ITMRodasFalsas>();
+                rf.Ligar(eixos, rodas);
+                jantes.Clear();
             }
             foreach (var j in jantes)
             {
@@ -271,6 +314,50 @@ namespace ITMJogo
                 if (!tem) { b = new Bounds(l, Vector3.zero); tem = true; } else b.Encapsulate(l);
             }
             return b;
+        }
+    }
+
+    // Pneus dos carros especiais: seguem o rodar (e o virar das da frente) das rodas escondidas do kart.
+    public class ITMRodasFalsas : MonoBehaviour
+    {
+        Transform[] falsas, reais;
+        Quaternion[] r0, f0;
+
+        public void Ligar(List<Transform> eixos, List<Transform> rodas)
+        {
+            int n = eixos.Count;
+            falsas = new Transform[n]; reais = new Transform[n]; r0 = new Quaternion[n]; f0 = new Quaternion[n];
+            var inv = Quaternion.Inverse(transform.rotation);
+            for (int i = 0; i < n; i++)
+            {
+                falsas[i] = eixos[i];
+                Vector3 pf = transform.InverseTransformPoint(eixos[i].position);
+                float d = float.MaxValue;
+                foreach (var r in rodas)
+                {
+                    if (r == null) continue;
+                    var rr = r.GetComponent<Renderer>();
+                    Vector3 pr = transform.InverseTransformPoint(rr != null ? rr.bounds.center : r.position);
+                    // mesmo lado e mesmo eixo (frente / trás)
+                    float dd = (pr - pf).sqrMagnitude + (Mathf.Sign(pr.x) != Mathf.Sign(pf.x) ? 1000f : 0f);
+                    if (dd < d) { d = dd; reais[i] = r; }
+                }
+                r0[i] = reais[i] != null ? inv * reais[i].rotation : Quaternion.identity;
+                f0[i] = inv * eixos[i].rotation;
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (falsas == null) return;
+            var q = transform.rotation;
+            var inv = Quaternion.Inverse(q);
+            for (int i = 0; i < falsas.Length; i++)
+            {
+                if (falsas[i] == null || reais[i] == null) continue;
+                var delta = (inv * reais[i].rotation) * Quaternion.Inverse(r0[i]);
+                falsas[i].rotation = q * delta * f0[i];
+            }
         }
     }
 }

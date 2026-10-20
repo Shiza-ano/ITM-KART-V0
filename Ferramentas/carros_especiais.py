@@ -7,6 +7,7 @@ RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 # ------------------------------------------------------------------ materiais: cor, liso, metal, emissão, intensidade, textura
 MATS = {
+    'k_pneu': ('#141416', 0.25, 0.0, None, 0, None),
     'f_tinta': ('#ff8a12', 0.86, 0.35, None, 0, None), 'f_preto': ('#15161b', 0.55, 0.2, None, 0, None),
     'f_carbono': ('#22252c', 0.75, 0.4, None, 0, None), 'f_vidro': ('#152033', 0.95, 0.4, None, 0, None),
     'f_interior': ('#1c1c22', 0.25, 0.0, None, 0, None), 'f_banco': ('#2a2d38', 0.35, 0.0, None, 0, None),
@@ -48,6 +49,9 @@ class Carro:
         if dot(nrm, nrm) < 1e-10: nrm = cross(sub(c, a), sub(d, a))
         if fora is not None and dot(nrm, fora) < 0: a, b, c, d = a, d, c, b
         s.tri(mat, a, b, c, grp); s.tri(mat, a, c, d, grp)
+    def lugar(s, dy=0, dz=0, escala=1.0, pose=''):
+        # onde se senta o piloto, em relação ao lugar do kart clássico (cm); o C# lê o marcador ITM_Lugar
+        s.prim('Cube', 'k_pneu', (0, dy, dz), (0, 0, 0), (escala, escala, escala), 'ITM_Lugar' + ('_' + pose if pose else ''))
     def prim(s, tipo, mat, pos, rot=(0, 0, 0), esc=(1, 1, 1), nome=''):
         s.prims.append(dict(tipo=tipo, mat=mat, pos=list(pos), rot=list(rot), esc=list(esc), nome=nome))
     def normais(s):
@@ -87,6 +91,8 @@ def jantes(c, mat_j, mat_c, mat_t):
     for zc, r, xc, xo in RODAS:
         yc = r - 0.4
         for s in (1, -1):
+            # pneu próprio (o C# esconde as rodas do kart e roda estes): fica sempre certo nas cavas das rodas
+            c.prim('Cylinder', 'k_pneu', (s * xc, yc, zc), (0, 0, 90), (r * 2, xo - xc, r * 2), 'Pneu')
             x = s * (xo + 0.4)
             c.prim('Cylinder', mat_j, (x, yc, zc), (0, 0, 90), (r * 1.25, 0.5, r * 1.25), 'Jante')
             c.prim('Cylinder', mat_c, (x + s * 0.6, yc, zc), (0, 0, 90), (r * 0.3, 0.5, r * 0.3), 'JanteCentro')
@@ -345,6 +351,15 @@ if __name__ == '__main__':
     import carros_itm
     MATS.update(carros_itm.MATS_ITM)
     carros = [carros_vida.detalhes(c) for c in [furia(), tacho()] + carros_novos.todos()] + carros_itm.todos()
+    # lugar do piloto em cada carro: (sobe/desce cm, frente/trás cm, escala, pose)
+    LUGARES = {
+        'Furia': (-3, -6, 1.0, ''), 'Tacho': (-6, 0, 0.95, ''), 'Foguete': (-2, -4, 1.0, ''),
+        'JDM09': (-4, 0, 0.88, ''), 'HotDog': (-4, 0, 1.0, ''), 'Fusca': (-3, 0, 0.88, ''),
+        'Bolha': (0, 0, 0.9, ''), 'Chuveiro': (-8, -10, 1.0, 'banheira'), 'Tanque': (-14, 0, 1.0, ''),
+    }
+    for c in carros:
+        dy, dz, e, pose = LUGARES.get(c.nome, (-5, -14, 1.0, '') if c.nome.startswith('ITM_') else (0, 0, 1.0, ''))
+        c.lugar(dy, dz, e, pose)
     js = dict(mats=MATS, carros=[])
     cs = ['// GERADO por Ferramentas/carros_especiais.py - não editar à mão.', 'namespace ITMJogo', '{',
           '    public static class ITMKartsEspeciaisDados', '    {',
