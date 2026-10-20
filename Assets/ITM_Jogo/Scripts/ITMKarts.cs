@@ -290,6 +290,7 @@ namespace ITMJogo
             // a carenagem acompanha o chassis (que salta com a suspensão)
             var osso = Procurar(kart.transform, "KartBase");
             kit.SetParent(osso != null ? osso : corpo.transform, true);
+            ITMVidaCarro.Ligar(kart, kit);
         }
 
         static GameObject Peca(PrimitiveType t, Transform pai, string nome, Vector3 pos, Vector3 rot, Vector3 esc, Material m, int camada)

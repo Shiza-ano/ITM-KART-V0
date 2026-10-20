@@ -20,9 +20,9 @@ namespace ITMJogo
             "O tacho da avó com caldo verde a ferver. Cuidado nas curvas!",
             "Carro-foguete com propulsor atrás. Ideal para saltos.",
             "Sedan de 2009 rebaixado, com aileron e escape a cuspir.",
-            "Salsicha, mostarda e ketchup a 120 à hora.",
+            "Salsicha, mostarda e ketchup a 108 à hora.",
             "O clássico redondinho, em azul. Nunca avaria.",
-            "Uma bolha com rodas. Vê-se tudo lá de dentro.",
+            "Uma bolha de sabão com rodas: só se vê o contorno.",
             "Banheira com chuveiro. Chega à meta lavadinho.",
             "Tanque de lagartas com canhão. Ninguém lhe passa à frente.",
         };
@@ -122,6 +122,7 @@ namespace ITMJogo
             // a carroçaria acompanha o chassis (que salta com a suspensão)
             var osso = Procurar(kart.transform, "KartBase");
             kit.SetParent(osso != null ? osso : corpo.transform, true);
+            ITMVidaCarro.Ligar(kart, kit);
         }
 
         static Mesh Malha(int carro, int i)
@@ -176,6 +177,21 @@ namespace ITMJogo
         {
             Material m;
             if (mats.TryGetValue(chave, out m) && m != null) return m;
+            if (tex == "bolha")
+            {
+                // bolha de sabão: só o contorno irisado (Resources/ITM_Shaders/ITM_Bolha.shader)
+                var shB = Shader.Find("ITM/Bolha");
+                if (shB == null) shB = Resources.Load<Shader>("ITM_Shaders/ITM_Bolha");
+                if (shB != null)
+                {
+                    m = new Material(shB) { name = "ITM_" + chave };
+                    m.SetColor("_Color", new Color(1f, 1f, 1f, 1f));
+                    m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 10;
+                    mats[chave] = m;
+                    return m;
+                }
+                tex = null;
+            }
             var sh = Shader.Find("Universal Render Pipeline/Lit");
             if (sh == null) sh = Shader.Find("Standard");
             m = new Material(sh) { name = "ITM_" + chave };

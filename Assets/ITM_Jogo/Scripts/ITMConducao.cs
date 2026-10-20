@@ -12,7 +12,6 @@ namespace ITMJogo
     //  - choques entre karts: os dois são empurrados para os lados, mesmo em andamento.
     public class ITMConducao : MonoBehaviour
     {
-        public const float VelocidadeMax = 27.8f;   // m/s = 100 km/h
 
         public static string PerfilJogador = "";      // nome do prefab escolhido no menu
 
@@ -23,30 +22,48 @@ namespace ITMJogo
 
         static readonly List<ITMConducao> todos = new List<ITMConducao>();
 
-        // estilo de cada carro: aceleração, viragem, aderência
-        struct Perfil { public float acel, viragem, aderencia; public Perfil(float a, float v, float g) { acel = a; viragem = v; aderencia = g; } }
-
-        static Perfil PerfilDe(string nome)
+        // cada carro: velocidade máxima (km/h, mínimo 100), aceleração, viragem, aderência
+        public struct Perfil
         {
-            nome = (nome ?? "").ToLowerInvariant();
-            if (nome.Contains("4x4")) return new Perfil(10f, 3.3f, 0.99f);       // pesado e estável
-            if (nome.Contains("roadster")) return new Perfil(13f, 3.9f, 0.96f);  // ágil
-            if (nome.Contains("muscle")) return new Perfil(12f, 3.4f, 0.92f);    // derrapa mais
-            if (nome.Contains("hotrod")) return new Perfil(11.5f, 3.5f, 0.93f);
-            if (nome.Contains("tiny")) return new Perfil(14f, 4.1f, 0.97f);      // arranque forte
-            if (nome.Contains("hover")) return new Perfil(13.5f, 3.7f, 0.9f);    // flutua
-            return new Perfil(12f, 3.7f, 0.96f);                                   // kart clássico
+            public float kmh, acel, viragem, aderencia;
+            public Perfil(float k, float a, float v, float g) { kmh = k; acel = a; viragem = v; aderencia = g; }
         }
+
+        public static Perfil PerfilDe(string chave)
+        {
+            string n = (chave ?? "").ToLowerInvariant();
+            // carros especiais ITM
+            if (n.Contains("esp:furia")) return new Perfil(120f, 13f, 3.6f, 0.95f);
+            if (n.Contains("esp:tacho")) return new Perfil(100f, 11.5f, 3.9f, 0.99f);
+            if (n.Contains("esp:foguete")) return new Perfil(125f, 14f, 3.4f, 0.94f);
+            if (n.Contains("esp:jdm09")) return new Perfil(115f, 12.5f, 3.8f, 0.9f);
+            if (n.Contains("esp:hotdog")) return new Perfil(108f, 12f, 3.8f, 0.96f);
+            if (n.Contains("esp:fusca")) return new Perfil(104f, 14f, 4.1f, 0.97f);
+            if (n.Contains("esp:bolha")) return new Perfil(110f, 15f, 4f, 0.93f);
+            if (n.Contains("esp:chuveiro")) return new Perfil(102f, 12f, 3.9f, 0.97f);
+            if (n.Contains("esp:tanque")) return new Perfil(100f, 10f, 3.3f, 1f);
+            if (n.Contains("itm:")) return new Perfil(108f, 12.5f, 3.8f, 0.96f);   // karts ITM (cores)
+            // karts que vieram com o Karting
+            if (n.Contains("4x4")) return new Perfil(102f, 10f, 3.3f, 0.99f);
+            if (n.Contains("roadster")) return new Perfil(112f, 13f, 3.9f, 0.96f);
+            if (n.Contains("muscle")) return new Perfil(116f, 12f, 3.4f, 0.92f);
+            if (n.Contains("hotrod")) return new Perfil(114f, 11.5f, 3.5f, 0.93f);
+            if (n.Contains("tiny")) return new Perfil(104f, 15f, 4.1f, 0.97f);
+            if (n.Contains("hover")) return new Perfil(118f, 13.5f, 3.7f, 0.9f);
+            return new Perfil(105f, 12f, 3.7f, 0.96f);                               // kart clássico
+        }
+
+        public const float KmhBots = 104f;
 
         public static void Aplicar(ArcadeKart k, bool bot)
         {
             if (k == null) return;
-            var p = PerfilDe(bot ? "" : PerfilJogador);
+            var p = bot ? new Perfil(KmhBots, 12f, 4.4f, 0.96f) : PerfilDe(PerfilJogador);
             var s = k.baseStats;
-            s.TopSpeed = bot ? VelocidadeMax * 0.94f : VelocidadeMax;
+            s.TopSpeed = p.kmh / 3.6f;
             s.Acceleration = p.acel;
             s.AccelerationCurve = 0.8f;
-            s.Steer = bot ? 4.2f : p.viragem;
+            s.Steer = p.viragem;
             s.Grip = p.aderencia;
             s.Braking = Mathf.Max(s.Braking, 20f);
             s.ReverseSpeed = 12f;

@@ -341,7 +341,8 @@ TIPOS = {'Cube': 0, 'Sphere': 1, 'Cylinder': 2, 'Capsule': 3, 'Quad': 4}
 if __name__ == '__main__':
     import carros_novos
     MATS.update(carros_novos.MATS_NOVOS)
-    carros = [furia(), tacho()] + carros_novos.todos()
+    import carros_vida
+    carros = [carros_vida.detalhes(c) for c in [furia(), tacho()] + carros_novos.todos()]
     js = dict(mats=MATS, carros=[])
     cs = ['// GERADO por Ferramentas/carros_especiais.py - não editar à mão.', 'namespace ITMJogo', '{',
           '    public static class ITMKartsEspeciaisDados', '    {',

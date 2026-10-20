@@ -562,7 +562,8 @@ namespace ITMJogo
             int sk = karts[kart].skin;
             descricao.text = (ITMKartsEspeciais.E(sk) ? ITMKartsEspeciais.Nomes[sk - ITMKartsEspeciais.Base].ToUpper() + "\n<size=24>" + ITMKartsEspeciais.Descricoes[sk - ITMKartsEspeciais.Base] + "</size>" : sk >= 0 ? "Kart ITM" : "Kart clássico do Karting") +
                              (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoKart + " moeda</size></color>"
-                                   : "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>");
+                                   : "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>") +
+                             "\n<size=22>" + Mathf.RoundToInt(ITMConducao.PerfilDe(karts[kart].chave + "|" + (karts[kart].prefab != null ? karts[kart].prefab.name : "")).kmh) + " km/h</size>";
             TextoPrincipal(bloq ? "COMPRAR\n" + ITMLoja.PrecoKart + " MOEDA" : "ESCOLHER\nMAPA", true);
             geracao++;
             StartCoroutine(MostrarKart(kart, piloto, geracao));

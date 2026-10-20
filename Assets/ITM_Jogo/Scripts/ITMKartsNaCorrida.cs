@@ -44,7 +44,7 @@ namespace ITMJogo
 
             // jogador
             if (op.prefab == null) return;
-            ITMConducao.PerfilJogador = op.prefab.name;
+            ITMConducao.PerfilJogador = op.chave + "|" + op.prefab.name;
             GameObject kart = jogador.gameObject;
             bool mesmoModelo = jogador.name.Replace("(Clone)", "").Trim() == op.prefab.name;
             if (!mesmoModelo) kart = Trocar(cena, jogador.gameObject, op.prefab);

@@ -23,6 +23,13 @@ MATS_NOVOS = {
     'u_azul': ('#7db6e8', 0.85, 0.3, None, 0, None), 'u_creme': ('#f4ead2', 0.5, 0.0, None, 0, None),
     # Bolha
     'b_menta': ('#7fd6c2', 0.85, 0.3, None, 0, None), 'b_branco': ('#f6f6f2', 0.6, 0.1, None, 0, None),
+    'b_bolha': ('#ffffff', 0.95, 0.0, None, 0, 'bolha', 0.3), 'b_brilho': ('#ffffff', 1.0, 0.0, '#ffffff', 1.5, None, 0.75),
+    'j_vidro': ('#18202c', 0.95, 0.4, None, 0, None, 0.55),
+    # detalhes comuns: matrícula e néons por baixo
+    'x_placa': ('#f4f4f2', 0.5, 0.0, None, 0, None), 'x_placa_azul': ('#2b2f8f', 0.5, 0.0, None, 0, None),
+    'n_ciano': ('#40e0ff', 0.6, 0.0, '#40e0ff', 3.0, None), 'n_rosa': ('#ff40c8', 0.6, 0.0, '#ff40c8', 3.0, None),
+    'n_verde': ('#40ff80', 0.6, 0.0, '#40ff80', 3.0, None), 'n_amarelo': ('#ffd23f', 0.6, 0.0, '#ffc020', 3.0, None),
+    'n_azul': ('#4080ff', 0.6, 0.0, '#4080ff', 3.0, None), 'n_laranja': ('#ff9f1c', 0.6, 0.0, '#ff8a10', 3.0, None),
     # Chuveiro
     'c_esmalte': ('#f7f7f4', 0.9, 0.1, None, 0, None), 'c_agua': ('#7fd0ff', 0.95, 0.1, None, 0, None, 0.55),
     'c_espuma': ('#ffffff', 0.4, 0.0, None, 0, None), 'c_ouro': ('#e8b43a', 0.85, 0.9, None, 0, None),
@@ -104,7 +111,7 @@ def cabine(c, base, topo, mat_vidro='x_vidro', mat_teto=None, mat_pilar='x_preto
     if mat_teto:
         c.prim('Cube', mat_teto, (0, y1 + espessura_teto / 2, (zf1 + zt1) / 2), (0, 0, 0), (2 * w1 + 6, espessura_teto, zf1 - zt1 + 8), 'Teto')
     for i in range(4):
-        barra(c, mat_pilar, A[i], B[i], 4.5, nome='Pilar')
+        barra(c, mat_pilar, A[i], B[i], 7, nome='Pilar')
     zm0, zm1 = (zf0 + zt0) / 2, (zf1 + zt1) / 2
     for s in (1, -1):
         barra(c, mat_pilar, (s * w0, y0, zm0), (s * w1, y1, zm1), 3, nome='PilarB')
@@ -166,7 +173,7 @@ def jdm():
          (34, 7, 53, 15, 57, 47, 57, 51, 46, 52), (-78, 7, 54, 15, 57, 49, 57, 53, 46, 54), (-96, 9, 52, 16, 55, 48, 55, 52, 46, 53),
          (-105, 14, 46, 19, 50, 45, 50, 49, 42, 49)]
     corpo(c, K, ('x_preto', 'j_preto_brilho', 'j_vermelho', 'j_vermelho', 'j_vermelho', 'x_interior'))
-    cabine(c, (40, -86, 51, 47), (-2, -54, 124, 36), mat_teto='j_vermelho', mat_pilar='j_vermelho')
+    cabine(c, (40, -86, 51, 47), (-2, -54, 124, 36), mat_vidro='j_vidro', mat_teto='j_vermelho', mat_pilar='j_preto_brilho', espessura_teto=6)
     for s in (1, -1):
         # faróis em triângulo e farolins
         c.prim('Cube', 'x_vidro', (s * 38, 37.5, 93), (-16, s * 22, s * 4), (26, 4, 12), 'FarolCaixa')
@@ -255,23 +262,16 @@ def fusca():
 
 # ================================================================== Bolha (carro-bolha)
 def bolha():
+    # uma bolha de sabão com rodas: transparente, só se vê o contorno irisado (shader ITM/Bolha)
     c = Carro('Bolha')
-    c.prim('Sphere', 'b_menta', (0, 30, 0), (0, 0, 0), (106, 54, 188), 'Base')
-    c.prim('Sphere', 'b_branco', (0, 28, 0), (0, 0, 0), (110, 10, 192), 'Faixa')
-    c.prim('Sphere', 'x_vidro', (0, 74, -12), (0, 0, 0), (96, 104, 150), 'Bolha')
-    c.prim('Cylinder', 'x_cromado', (0, 54, -12), (0, 0, 0), (98, 1.5, 152), 'Aro')
-    c.prim('Cylinder', 'b_menta', (0, 126, -12), (0, 0, 0), (14, 1.5, 14), 'Topo')
-    c.prim('Sphere', 'x_farol', (0, 131, -12), (0, 0, 0), (6, 6, 6), 'Pirilampo')
-    for s in (1, -1):
-        farol_redondo(c, s * 36, 44, 82, 6, (60, 0, 0))
-        c.prim('Sphere', 'x_farolin', (s * 38, 40, -88), (0, 0, 0), (8, 8, 4), 'Farolim')
-        c.prim('Sphere', 'b_menta', (s * 46, 24, 58.6), (0, 0, 0), (22, 26, 40), 'GuardaLamas')
-        c.prim('Sphere', 'b_menta', (s * 48, 26, -68.1), (0, 0, 0), (22, 30, 44), 'GuardaLamas')
-    c.prim('Capsule', 'x_cromado', (0, 22, 91), (0, 0, 90), (5, 40, 5), 'ParaChoques')
-    c.prim('Capsule', 'x_cromado', (0, 22, -91), (0, 0, 90), (5, 40, 5), 'ParaChoques')
-    c.prim('Cylinder', 'x_cromado', (0, 54, 60), (40, 0, 0), (8, 3, 8), 'Pega')
-    for s in (1, -1):
-        c.prim('Quad', 'x_coroa', (s * 53.4, 32, -4), (0, -s * 90, 0), (22, 22, 1), 'Coroa')
+    c.prim('Sphere', 'b_bolha', (0, 64, -6), (0, 0, 0), (120, 116, 196), 'Bolha')
+    c.prim('Sphere', 'b_bolha', (0, 15, -6), (0, 0, 0), (100, 6, 170), 'Chao')
+    c.prim('Sphere', 'b_bolha', (0, 44, -48), (0, 0, 0), (44, 34, 14), 'Banco')
+    c.prim('Sphere', 'b_brilho', (-34, 102, 34), (20, 0, -30), (16, 9, 4), 'Reflexo')
+    c.prim('Sphere', 'b_brilho', (-46, 88, 52), (20, 0, -30), (5, 3, 2), 'Reflexo')
+    for zc, r, xc, xo in RODAS:
+        for s_ in (1, -1):
+            c.prim('Sphere', 'b_bolha', (s_ * (xo - 4), r, zc), (0, 0, 0), (16, r * 2 + 6, r * 2 + 6), 'BolhaRoda')
     volante(c, z=18, y=58)
     jantes(c, 'b_branco', 'x_cromado', None)
     return c
