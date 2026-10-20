@@ -40,7 +40,7 @@ if (T.res > 0) {
   }
   g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.computeVertexNormals();
   mundo.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors:true, roughness:0.95, side:THREE.DoubleSide})));
-} else { const p = new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), new THREE.MeshStandardMaterial({color:0x6a9a50})); p.rotation.x=-Math.PI/2; mundo.add(p); }
+} else if (!EX.vazio && !EX.interior) { const p = new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), new THREE.MeshStandardMaterial({color:0x6a9a50})); p.rotation.x=-Math.PI/2; mundo.add(p); }
 // ---------------- pista
 const A = D.amostras, N = A.length / 4; const P = [], Wd = [];
 for (let i = 0; i < N; i++) { P.push(new THREE.Vector3(A[i*4], A[i*4+1], A[i*4+2])); Wd.push(A[i*4+3]); }
@@ -90,7 +90,7 @@ for (const o of D.objs) {
   if (t === 'moeda') { const m = new THREE.Mesh(geo.cil, sm(0xffc81f)); m.position.set(x,y,z); m.scale.set(1.2,0.1,1.2); m.rotation.set(Math.PI/2,0,yaw); mundo.add(m); }
   else if (t === 'caixa') { const m = caixa(x,y-0.6,z,1.2,1.2,1.2,0x40a0ff,o.r); }
   else if (t === 'mar') { const m = new THREE.Mesh(new THREE.BoxGeometry(sx,0.2,sz), new THREE.MeshStandardMaterial({color:0x3a8fe0, roughness:0.2, transparent:true, opacity:0.85})); m.position.set(x,y,z); m.rotation.y=yaw; mundo.add(m); }
-  else if (t === 'rampa') { const m = caixa(x,y,z,sx,sy,sz,0xffd23f,o.r); m.rotation.x = -0.15; }
+  else if (t === 'rampa') { caixa(x,y,z,Math.min(sx,5),0.08,6,0xff9f1c,o.r); }
   else if (t === 'arco') { caixa(x,y+6,z,18,1.6,1.2,0x2b2f8f,o.r); }
   else if (t === 'chevron') { caixa(x,y+0.5,z,3.4,1.5,0.3,0xffd23f,o.r); }
   else if (t === 'candeeiro') { caixa(x,y,z,0.3,6.6,0.3,0x333333,o.r); }

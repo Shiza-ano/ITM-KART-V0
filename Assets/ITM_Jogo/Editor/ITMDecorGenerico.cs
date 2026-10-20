@@ -101,13 +101,14 @@ namespace ITMJogo.Editor
 
             // nunca no meio da pista: lajes rasas descem para baixo do asfalto; peças grandes encolhem; o resto não se põe
             float yP;
-            if (ITMConstrutorMapa.InvadePista(p, o.yaw, s.x, s.z, p.y, p.y + s.y, out yP))
+            float yLo = Mathf.Min(p.y, p.y + s.y), yHi = Mathf.Max(p.y, p.y + s.y);
+            if (ITMConstrutorMapa.InvadePista(p, o.yaw, s.x, s.z, yLo, yHi, out yP))
             {
-                if (s.y <= 0.6f && p.y + s.y <= yP + 0.6f) { p.y = yP - 0.06f - s.y; }
+                if (s.y > 0f && s.y <= 0.6f && p.y + s.y <= yP + 0.6f) { p.y = yP - 0.06f - s.y; }
                 else if (Mathf.Max(s.x, s.z) > 20f)
                 {
                     int tent = 0;
-                    while (tent++ < 14 && ITMConstrutorMapa.InvadePista(p, o.yaw, s.x, s.z, p.y, p.y + s.y, out yP)) s *= 0.86f;
+                    while (tent++ < 14 && ITMConstrutorMapa.InvadePista(p, o.yaw, s.x, s.z, Mathf.Min(p.y, p.y + s.y), Mathf.Max(p.y, p.y + s.y), out yP)) s *= 0.86f;
                     if (tent >= 15) { ignorados++; return true; }
                 }
                 else { ignorados++; return true; }
@@ -124,8 +125,9 @@ namespace ITMJogo.Editor
                 case "g_cilh": m = malhaCilindro; mtx = TRS(p + Vector3.up * s.y * 0.5f, r * Quaternion.Euler(90, 0, 0), new Vector3(s.x, s.z * 0.5f, s.y)); break;
                 case "g_cil": m = malhaCilindro; mtx = TRS(p + Vector3.up * s.y * 0.5f, r, new Vector3(s.x, s.y * 0.5f, s.z)); break;
                 case "g_esf": m = malhaEsfera; mtx = TRS(p + Vector3.up * s.y * 0.5f, r, s); break;
-                case "g_cone": m = Cone(); mtx = TRS(p, r, s); break;
-                case "g_pir": m = Piramide(); mtx = TRS(p, r, s); break;
+                // altura negativa = virado para baixo (rodar 180 graus em vez de escala negativa, que estraga as faces ao juntar malhas)
+                case "g_cone": m = Cone(); mtx = s.y < 0 ? TRS(p, r * Quaternion.Euler(180, 0, 0), new Vector3(s.x, -s.y, s.z)) : TRS(p, r, s); break;
+                case "g_pir": m = Piramide(); mtx = s.y < 0 ? TRS(p, r * Quaternion.Euler(180, 0, 0), new Vector3(s.x, -s.y, s.z)) : TRS(p, r, s); break;
                 default: return false;
             }
 
