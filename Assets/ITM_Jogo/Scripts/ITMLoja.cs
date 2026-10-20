@@ -35,11 +35,10 @@ namespace ITMJogo
             return id == PilotoGratis || PlayerPrefs.GetInt("ITM_Comprado_P_" + id, 0) == 1;
         }
 
-        // skins raras custam muito mais
-        public const int PilotoRaro = 24;            // João o Limpo
-        public const int PrecoRaro = 50;
-        public static bool Raro(int id) { return id == PilotoRaro; }
-        public static int PrecoDoPiloto(int id) { return Raro(id) ? PrecoRaro : PrecoPiloto; }
+        // raridade celestial: os bots nunca a usam (para ser mesmo especial)
+        public static bool Raro(int id) { return ITMClasses.RaridadeDe(id) == ITMClasses.Raridade.Celestial; }
+        // por agora tudo custa o mesmo (versão de teste); mudar aqui para pôr preços por raridade
+        public static int PrecoDoPiloto(int id) { return PrecoPiloto; }
 
         public static bool ComprarPiloto(int id)
         {

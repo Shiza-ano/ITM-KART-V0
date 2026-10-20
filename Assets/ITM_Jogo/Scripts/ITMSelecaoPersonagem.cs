@@ -61,6 +61,11 @@ namespace ITMJogo
             "Direto do Rio, de chinelo e fio de ouro.",
             "Boné em cima da cabeça, fato de treino e muita lábia.",
             "O João depois de um banho a sério. Tão limpo que ganhou asas e auréola.",
+            "Sorriso enigmático, olhar de quem já sabe a tua próxima curva.",
+            "Dragão azul lendário. Deixa um rasto de aura azul por onde passa.",
+            "Gavião preto e branco, de olho afiado e aura de bancada.",
+            "Panadinha por fora, frango com catupiry por dentro.",
+            "A versão feminina do Paulo. Mesmo estilo, mais caracóis.",
         };
 
         public static bool Bloqueado(int id) { return !ITMLoja.PilotoDesbloqueado(id); }
@@ -170,19 +175,26 @@ namespace ITMJogo
                 ITMUI.Encher(paginaPilotos);
                 paginasP.Add(paginaPilotos);
             }
-            for (int id = 0; id < total; id++)
+            // as cartas aparecem por classe e raridade (ITMClasses.Ordem); as listas continuam indexadas pelo id
+            var cartasP = new Button[total];
+            for (int o = 0; o < total; o++)
             {
-                int k = id, slot = id % PorPaginaP;
+                int id = ITMClasses.Ordem[o];
+                int k = id, slot = o % PorPaginaP;
                 float x = CartaX0 + (slot % ColsP) * (CartaW + CartaGapX), y = CartaY0 + (slot / ColsP) * (CartaH + CartaGapY);
-                var b = ITMUI.Botao(paginasP[id / PorPaginaP], "Carta" + id, null, Color.white, null, 0, Color.white, () => CarregouPiloto(k));
+                var b = ITMUI.Botao(paginasP[o / PorPaginaP], "Carta" + id, null, Color.white, null, 0, Color.white, () => CarregouPiloto(k));
+                cartasP[id] = b;
                 ITMUI.Pos((RectTransform)b.transform, x, y, x + CartaW, y + CartaH);
                 var im = b.GetComponent<Image>();
                 im.sprite = ITMUI.Spr("Cartas/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id]);
                 var sombra = b.GetComponent<Shadow>();
                 if (sombra != null) { sombra.effectColor = new Color(0, 0, 0.15f, 0.55f); sombra.effectDistance = new Vector2(5, -7); }
-                bloqP.Add(Bloqueio(b.transform, ITMLoja.PrecoDoPiloto(id), 84));
-                moldurasP.Add(Moldura(b.transform));
-                if (ITMLoja.Raro(id)) Raro(b.transform);
+                Raridade(b.transform, id);
+            }
+            for (int id = 0; id < total; id++)
+            {
+                bloqP.Add(Bloqueio(cartasP[id].transform, ITMLoja.PrecoDoPiloto(id), 84));
+                moldurasP.Add(Moldura(cartasP[id].transform));
             }
 
             // --- grelha dos karts
@@ -440,12 +452,12 @@ namespace ITMJogo
         void EscolherPiloto(int id, bool som)
         {
             piloto = Mathf.Clamp(id, 0, total - 1);
-            MostrarPaginaP(piloto / PorPaginaP);
+            MostrarPaginaP(ITMClasses.Posicao(piloto) / PorPaginaP);
             bool bloq = Bloqueado(piloto);
             int preco = ITMLoja.PrecoDoPiloto(piloto);
             nome.text = "‹ " + ITMElenco.Nomes[piloto].ToUpper() + " ›";
             descricao.text = Descricoes[Mathf.Min(piloto, Descricoes.Length - 1)] +
-                             (ITMLoja.Raro(piloto) ? "\n<color=#C9A227><size=24>★ SKIN MUITO RARA ★</size></color>" : "") +
+                             "\n<size=22><color=#" + ITMClasses.CoresRaridade[(int)ITMClasses.RaridadeDe(piloto)] + ">" + ITMClasses.NomeRaridade(piloto) + "</color> · " + ITMClasses.NomeClasse(piloto) + "</size>" +
                              (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + preco + (preco == 1 ? " moeda" : " moedas") + "</size></color>" : "");
             for (int i = 0; i < moldurasP.Count; i++) moldurasP[i].enabled = i == piloto;
             TextoPrincipal(bloq ? "COMPRAR\n" + preco + (preco == 1 ? " MOEDA" : " MOEDAS") : "ESCOLHER\nKART", true);
@@ -461,16 +473,19 @@ namespace ITMJogo
             if (passo == Passo.Piloto) textoPagina.text = PaginasP > 1 ? (paginaP + 1) + "/" + PaginasP : "";
         }
 
-        // selo dourado das skins raras
-        static void Raro(Transform carta)
+        // selo da raridade no canto da carta
+        static void Raridade(Transform carta, int id)
         {
-            var selo = ITMUI.Img(carta, "Raro", "Sprites/pilula", ITMUI.Hex("FFD23F"));
+            var selo = ITMUI.Img(carta, "Raridade", "Sprites/pilula", ITMClasses.CorRaridade(id));
             var r = selo.rectTransform;
             r.anchorMin = r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(1, 1);
-            r.sizeDelta = new Vector2(104, 36); r.anchoredPosition = new Vector2(-8, -8);
-            selo.pixelsPerUnitMultiplier = 128f / 36f;
-            var t = ITMUI.Txt(selo.transform, "T", "★ RARO", 22, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            r.sizeDelta = new Vector2(150, 34); r.anchoredPosition = new Vector2(-6, -6);
+            selo.pixelsPerUnitMultiplier = 128f / 34f;
+            selo.raycastTarget = false;
+            var t = ITMUI.Txt(selo.transform, "T", ITMClasses.NomeRaridade(id), 20, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Encher(t.rectTransform);
+            t.raycastTarget = false;
+            if (ITMClasses.RaridadeDe(id) >= ITMClasses.Raridade.Mitico) ITMUI.Contorno(t, Color.white, 1);
         }
 
         // ------------------------------------------------------------ karts
@@ -491,7 +506,8 @@ namespace ITMJogo
                 int np = PaginasP;
                 if (np <= 1) return;
                 int novaP = (paginaP + d + np) % np;
-                EscolherPiloto(Mathf.Min(novaP * PorPaginaP + piloto % PorPaginaP, total - 1), true);
+                int pos = Mathf.Min(novaP * PorPaginaP + ITMClasses.Posicao(piloto) % PorPaginaP, total - 1);
+                EscolherPiloto(ITMClasses.Ordem[pos], true);
                 return;
             }
             if (passo == Passo.Mapa)
@@ -585,7 +601,7 @@ namespace ITMJogo
             }
 
             int cols = passo == Passo.Piloto ? ColsP : Cols;
-            int atual = passo == Passo.Piloto ? piloto : passo == Passo.Kart ? kart : mapa;
+            int atual = passo == Passo.Piloto ? ITMClasses.Posicao(piloto) : passo == Passo.Kart ? kart : mapa;
             int max = passo == Passo.Piloto ? total : passo == Passo.Kart ? karts.Count : ITMMapas.Lista.Length;
             int novo = atual;
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) novo = atual + 1;
@@ -594,7 +610,7 @@ namespace ITMJogo
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) novo = atual - cols;
             if (novo != atual && novo >= 0 && novo < max)
             {
-                if (passo == Passo.Piloto) EscolherPiloto(novo, true);
+                if (passo == Passo.Piloto) EscolherPiloto(ITMClasses.Ordem[novo], true);
                 else if (passo == Passo.Kart) EscolherKart(novo, true);
                 else EscolherMapa(novo, true);
             }

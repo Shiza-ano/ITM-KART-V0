@@ -14,7 +14,7 @@ namespace ITMPersonagens
     // por isso não mudam o tamanho com que a personagem é encaixada.
     public class ITMEfeitos : MonoBehaviour
     {
-        public enum Tipo { Nenhum, Sujo, Aura, Anjo }
+        public enum Tipo { Nenhum, Sujo, Aura, Anjo, AuraAzul, AuraPB }
         public Tipo tipo;
 
         class Peca
@@ -25,6 +25,27 @@ namespace ITMPersonagens
             public Vector3 pos, vel;
             public float vida, dur, tam0, tam1, fase, raio, rapidez;
             public Transform asaE, asaD;
+        }
+
+        bool EAura { get { return tipo == Tipo.Aura || tipo == Tipo.AuraAzul || tipo == Tipo.AuraPB; } }
+        int pbConta;
+
+        // a aura foi desenhada em roxo; as outras versões trocam o tom:
+        // azul (dragão) roda a cor; preto e branco (gavião) alterna peças brancas e pretas
+        Color Tom(Color c)
+        {
+            if (tipo == Tipo.Aura) return c;
+            float h, sat, v;
+            Color.RGBToHSV(c, out h, out sat, out v);
+            Color r;
+            if (tipo == Tipo.AuraAzul) r = Color.HSVToRGB(Mathf.Repeat(h - 0.19f, 1f), Mathf.Min(1f, sat * 1.05f), v);
+            else
+            {
+                bool branco = v > 0.45f ? (pbConta++ % 3 != 0) : false;
+                r = branco ? new Color(0.97f, 0.97f, 0.97f) : new Color(0.05f, 0.05f, 0.06f);
+            }
+            r.a = c.a;
+            return r;
         }
 
         static Material matTransp;
@@ -56,7 +77,7 @@ namespace ITMPersonagens
             raiz = new GameObject("Efeitos").transform;
             raiz.SetParent(transform, false);
             if (tipo == Tipo.Sujo) CriarSujo();
-            else if (tipo == Tipo.Aura) CriarAura();
+            else if (EAura) CriarAura();
             else if (tipo == Tipo.Anjo) CriarAnjo();
             Camada();
         }
@@ -186,18 +207,18 @@ namespace ITMPersonagens
         {
             var rig = GetComponent<ITMRig>();
             // brilho à volta do corpo, do tronco e da cabeça
-            var corpo = Nova(PrimitiveType.Capsule, new Color(0.55f, 0.15f, 0.95f, 0.12f));
+            var corpo = Nova(PrimitiveType.Capsule, Tom(new Color(0.55f, 0.15f, 0.95f, 0.12f)));
             corpo.t.localPosition = new Vector3(0f, 0.9f, 0f); corpo.t.localScale = new Vector3(0.95f, 0.98f, 0.7f);
             cascas.Add(corpo);
             if (rig != null && rig.tronco != null)
             {
-                var tr = Nova(PrimitiveType.Sphere, new Color(0.6f, 0.2f, 1f, 0.16f), true, rig.tronco);
+                var tr = Nova(PrimitiveType.Sphere, Tom(new Color(0.6f, 0.2f, 1f, 0.16f)), true, rig.tronco);
                 tr.t.localPosition = new Vector3(0f, 0.18f, 0f); tr.t.localScale = new Vector3(0.75f, 0.7f, 0.55f);
                 cascas.Add(tr);
             }
             if (rig != null && rig.cabeca != null)
             {
-                var cb = Nova(PrimitiveType.Sphere, new Color(0.65f, 0.25f, 1f, 0.16f), true, rig.cabeca);
+                var cb = Nova(PrimitiveType.Sphere, Tom(new Color(0.65f, 0.25f, 1f, 0.16f)), true, rig.cabeca);
                 cb.t.localPosition = new Vector3(0f, 0.38f, 0f); cb.t.localScale = new Vector3(1.0f, 1.05f, 1.0f);
                 cascas.Add(cb);
             }
@@ -210,9 +231,9 @@ namespace ITMPersonagens
             for (int anel = 0; anel < 2; anel++)
                 for (int i = 0; i < 5; i++)
                 {
-                    var o = Nova(PrimitiveType.Sphere, new Color(0.9f, 0.7f, 1f, 1f));
+                    var o = Nova(PrimitiveType.Sphere, Tom(new Color(0.9f, 0.7f, 1f, 1f)));
                     o.t.localScale = Vector3.one * 0.06f;
-                    var halo = Nova(PrimitiveType.Sphere, new Color(0.7f, 0.3f, 1f, 0.28f), true, o.t);
+                    var halo = Nova(PrimitiveType.Sphere, Tom(new Color(0.7f, 0.3f, 1f, 0.28f)), true, o.t);
                     halo.t.localScale = Vector3.one * 2.6f;
                     o.fase = i * Mathf.PI * 2f / 5f; o.rapidez = anel == 0 ? 1.6f : -2.1f;
                     o.raio = anel == 0 ? 0.6f : 0.48f; o.tam0 = anel == 0 ? 0.55f : 1.25f; o.tam1 = anel == 0 ? 20f : -28f;
@@ -236,11 +257,11 @@ namespace ITMPersonagens
             circulo.localPosition = new Vector3(0f, 0.025f, 0f);
             for (int i = 0; i < 2; i++)
             {
-                var anel = Nova(PrimitiveType.Cylinder, new Color(0.7f, 0.3f, 1f, 0.5f), true, circulo);
+                var anel = Nova(PrimitiveType.Cylinder, Tom(new Color(0.7f, 0.3f, 1f, 0.5f)), true, circulo);
                 float d = i == 0 ? 1.25f : 0.95f;
                 anel.t.localScale = new Vector3(d, 0.004f, d);
                 anel.t.localPosition = new Vector3(0f, i * 0.003f, 0f);
-                var furo = Nova(PrimitiveType.Cylinder, new Color(0.08f, 0.0f, 0.15f, 0.55f), true, circulo);
+                var furo = Nova(PrimitiveType.Cylinder, Tom(new Color(0.08f, 0.0f, 0.15f, 0.55f)), true, circulo);
                 furo.t.localScale = new Vector3(d - 0.06f, 0.005f, d - 0.06f);
                 furo.t.localPosition = new Vector3(0f, i * 0.003f + 0.001f, 0f);
                 runas.Add(anel); runas.Add(furo);
@@ -248,7 +269,7 @@ namespace ITMPersonagens
             for (int i = 0; i < 8; i++)
             {
                 float a = i * Mathf.PI / 4f;
-                var rn = Nova(PrimitiveType.Cube, new Color(0.9f, 0.6f, 1f, 0.8f), true, circulo);
+                var rn = Nova(PrimitiveType.Cube, Tom(new Color(0.9f, 0.6f, 1f, 0.8f)), true, circulo);
                 rn.t.localPosition = new Vector3(Mathf.Cos(a) * 0.55f, 0.01f, Mathf.Sin(a) * 0.55f);
                 rn.t.localRotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg + (i % 2) * 45f, 0f);
                 rn.t.localScale = new Vector3(0.09f, 0.006f, i % 2 == 0 ? 0.03f : 0.09f);
@@ -264,7 +285,7 @@ namespace ITMPersonagens
             lg.transform.localPosition = new Vector3(0f, 1.0f, 0.3f);
             luz = lg.AddComponent<Light>();
             luz.type = LightType.Point;
-            luz.color = new Color(0.62f, 0.25f, 1f);
+            luz.color = Tom(new Color(0.62f, 0.25f, 1f));
             luz.shadows = LightShadows.None;
         }
 
@@ -302,7 +323,7 @@ namespace ITMPersonagens
                     c.vel = new Vector3(Mathf.Cos(a) * 0.05f, Random.Range(0.7f, 1.1f), Mathf.Sin(a) * 0.05f);
                     c.dur = Random.Range(0.8f, 1.4f); c.vida = 0f; c.fase = Random.value * 6f;
                     c.tam0 = Random.Range(0.08f, 0.13f);
-                    c.cor = Random.value < 0.25f ? new Color(0.85f, 0.55f, 1f) : new Color(0.55f, 0.15f, 0.95f);
+                    c.cor = Random.value < 0.25f ? Tom(new Color(0.85f, 0.55f, 1f)) : Tom(new Color(0.55f, 0.15f, 0.95f));
                     c.t.gameObject.SetActive(true);
                 }
             }
@@ -345,7 +366,7 @@ namespace ITMPersonagens
                         c.vel = new Vector3(0f, Random.Range(0.5f, 0.8f), 0f);
                         c.dur = Random.Range(0.4f, 0.7f); c.vida = 0f; c.fase = Random.value * 6f;
                         c.tam0 = Random.Range(0.05f, 0.08f);
-                        c.cor = new Color(0.9f, 0.6f, 1f);
+                        c.cor = Tom(new Color(0.9f, 0.6f, 1f));
                         c.t.gameObject.SetActive(true);
                     }
                 }
@@ -386,7 +407,7 @@ namespace ITMPersonagens
                 s.t.localPosition = s.pos;
                 float w = Mathf.Lerp(0.15f, 0.45f, k);
                 s.t.localScale = new Vector3(w, w * 0.35f, w);
-                Cor(s, new Color(0.12f, 0.02f, 0.2f, 0.55f * (1f - k)));
+                Cor(s, Tom(new Color(0.12f, 0.02f, 0.2f, 0.55f * (1f - k))));
             }
 
             // faíscas rápidas
@@ -413,7 +434,7 @@ namespace ITMPersonagens
                 f.vel.y -= 2f * dt;
                 f.t.localPosition = f.pos;
                 f.t.localScale = new Vector3(0.025f, 0.07f, 0.025f) * (1f - k * 0.5f);
-                Cor(f, new Color(0.95f, 0.8f, 1f, 1f - k));
+                Cor(f, Tom(new Color(0.95f, 0.8f, 1f, 1f - k)));
             }
         }
 
@@ -423,7 +444,7 @@ namespace ITMPersonagens
             Camada();
             float t = Time.time, dt = Time.deltaTime;
             if (tipo == Tipo.Sujo) AtualizarSujo(t, dt);
-            else if (tipo == Tipo.Aura) AtualizarAura(t, dt);
+            else if (EAura) AtualizarAura(t, dt);
             else if (tipo == Tipo.Anjo) AtualizarAnjo(t, dt);
         }
 

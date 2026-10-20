@@ -62,6 +62,16 @@ for(const it of Q.items){
       for(let an=0;an<2;an++) for(let i=0;i<5;i++){ const a=i*1.2566+an, rr=an?0.48:0.6, tilt=(an?-28:20)*Math.PI/180; const x=Math.cos(a)*rr, z0=Math.sin(a)*rr*0.85; const y=(an?1.25:0.55)+z0*Math.sin(tilt), z=z0*Math.cos(tilt); S(new THREE.MeshBasicMaterial({color:0xe8c8ff}),x,y,z,0.06); S(tm(0xa050ff,0.3),x,y,z,0.16);}
       for(let i=0;i<8;i++){ const a=R()*6.28, r=0.2+R()*0.35; S(tm(0x1e0533,0.5),Math.cos(a)*r,0.04,Math.sin(a)*r,0.3,0.1,0.3);}
       const L=new THREE.PointLight(0xa040ff,3,3,1); L.position.set(0,1,0.4); raiz.add(L); }
+    if(rg.efeito=='AuraAzul'){ S(tm(0x2660f2,0.13),0,0.9,0,0.95,0.98*2,0.7); S(tm(0x4080ff,0.15),0,1.35,0,0.8,0.75,0.75);
+      for(let i=0;i<30;i++){ const a=R()*6.28, y=Math.pow(R(),1.6)*1.5, r=0.38-y*0.07; S(tm(R()<0.3?0xa0d0ff:0x2660f2,0.45*(1-y/1.8)),Math.cos(a)*r,y,Math.sin(a)*r*0.8,0.09,0.24,0.09);}
+      for(let an=0;an<2;an++) for(let i=0;i<5;i++){ const a=i*1.2566+an, rr=an?0.48:0.6, tilt=(an?-28:20)*Math.PI/180; const x=Math.cos(a)*rr, z0=Math.sin(a)*rr*0.85; const y=(an?1.25:0.55)+z0*Math.sin(tilt), z=z0*Math.cos(tilt); S(new THREE.MeshBasicMaterial({color:0xc8e4ff}),x,y,z,0.06); S(tm(0x5090ff,0.3),x,y,z,0.16);}
+      for(let i=0;i<8;i++){ const a=R()*6.28, r=0.2+R()*0.35; S(tm(0x051833,0.5),Math.cos(a)*r,0.04,Math.sin(a)*r,0.3,0.1,0.3);}
+      const L=new THREE.PointLight(0x4090ff,3,3,1); L.position.set(0,1,0.4); raiz.add(L); }
+    if(rg.efeito=='AuraPB'){ S(tm(0x111111,0.13),0,0.9,0,0.95,0.98*2,0.7); S(tm(0xffffff,0.15),0,1.35,0,0.8,0.75,0.75);
+      for(let i=0;i<30;i++){ const a=R()*6.28, y=Math.pow(R(),1.6)*1.5, r=0.38-y*0.07; S(tm(R()<0.3?0xffffff:0x111111,0.45*(1-y/1.8)),Math.cos(a)*r,y,Math.sin(a)*r*0.8,0.09,0.24,0.09);}
+      for(let an=0;an<2;an++) for(let i=0;i<5;i++){ const a=i*1.2566+an, rr=an?0.48:0.6, tilt=(an?-28:20)*Math.PI/180; const x=Math.cos(a)*rr, z0=Math.sin(a)*rr*0.85; const y=(an?1.25:0.55)+z0*Math.sin(tilt), z=z0*Math.cos(tilt); S(new THREE.MeshBasicMaterial({color:0xffffff}),x,y,z,0.06); S(tm(0x222222,0.3),x,y,z,0.16);}
+      for(let i=0;i<8;i++){ const a=R()*6.28, r=0.2+R()*0.35; S(tm(0x050505,0.5),Math.cos(a)*r,0.04,Math.sin(a)*r,0.3,0.1,0.3);}
+      const L=new THREE.PointLight(0xffffff,3,3,1); L.position.set(0,1,0.4); raiz.add(L); }
     if(rg.efeito=='Anjo'){ S(tm(0xffe89a,0.12),0,0.9,0,1.0,2.0,0.75);
       for(let i=0;i<10;i++){ const g=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),tm(0xffeaa0,0.13+0.05*(i%2))); const a=i*0.628; g.position.set(Math.sin(a)*0.55,1.0+Math.cos(a)*0.55,-0.42); g.rotation.z=-a; g.scale.set(0.07+(i%2)*0.05,1.1-(i%2)*0.3,0.005); raiz.add(g);}
       for(let i=0;i<8;i++){ const a=R()*6.28; const b=S(tm(0xcff4ff,0.3),Math.cos(a)*0.38,0.3+R()*1.0,Math.sin(a)*0.32,0.08+R()*0.07); S(new THREE.MeshBasicMaterial({color:0xffffff}),b.position.x+0.02,b.position.y+0.02,b.position.z+0.03,0.02);}
