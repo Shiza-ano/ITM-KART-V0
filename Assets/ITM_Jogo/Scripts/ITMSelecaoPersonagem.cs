@@ -74,6 +74,10 @@ namespace ITMJogo
         Passo passo = Passo.Piloto;
 
         int total, piloto, kart, mapa, paginaK, paginaM, paginaP;
+        // multijogador local: quem está a escolher (1 ou 2) e as escolhas do jogador 1
+        int jog = 1, piloto1, kart1;
+        Text tJogadores;
+        bool DoisJogadores { get { return ITMMultijogador.Ativo; } }
         readonly List<RectTransform> paginasP = new List<RectTransform>();
         int PaginasP { get { return Mathf.Max(1, (total + PorPaginaP - 1) / PorPaginaP); } }
         readonly List<RectTransform> paginasM = new List<RectTransform>();
@@ -288,6 +292,14 @@ namespace ITMJogo
             ITMUI.Pos(logo.rectTransform, 1690, 945, 1900, 1050);
             logo.preserveAspect = true;
 
+            // botão 1 / 2 jogadores (ecrã dividido no mesmo PC)
+            var bJ = ITMUI.Botao(palco, "Jogadores", "Sprites/pilula", ITMUI.AzulEscuro, "1 JOGADOR", 26, ITMUI.Amarelo, MudarJogadores);
+            ITMUI.PosC((RectTransform)bJ.transform, 912, 1036, 330, 44);
+            bJ.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 44f;
+            tJogadores = ITMUI.TextoDe(bJ);
+            var navJ = bJ.navigation; navJ.mode = Navigation.Mode.None; bJ.navigation = navJ;
+            AtualizarJogadores();
+
             aviso = ITMUI.Txt(palco, "Aviso", "", 38, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(aviso.rectTransform, 1239, 892, 1100, 60);
             ITMUI.Contorno(aviso, ITMUI.AzulEscuro, 3);
@@ -368,7 +380,8 @@ namespace ITMJogo
             molduraFoto.gameObject.SetActive(p == Passo.Mapa);
             camEstudio.enabled = p != Passo.Mapa;
             const string A = "<color=#FFD23F>", F = "</color>";
-            passos.text = (p == Passo.Piloto ? A + "1. PILOTO" + F : "1. PILOTO") + " › " +
+            passos.text = (DoisJogadores && p != Passo.Mapa ? "<color=#7FE7FF>J" + jog + "</color>  " : "") +
+                          (p == Passo.Piloto ? A + "1. PILOTO" + F : "1. PILOTO") + " › " +
                           (p == Passo.Kart ? A + "2. KART" + F : "2. KART") + " › " +
                           (p == Passo.Mapa ? A + "3. MAPA" + F : "3. MAPA");
             bool paginas = (p == Passo.Piloto && PaginasP > 1) || (p == Passo.Kart && PaginasK > 1) || (p == Passo.Mapa && PaginasM > 1);
@@ -384,6 +397,21 @@ namespace ITMJogo
             else EscolherMapa(mapa, false);
         }
 
+        void AtualizarJogadores()
+        {
+            if (tJogadores != null) tJogadores.text = DoisJogadores ? "2 JOGADORES (ecrã dividido)" : "1 JOGADOR · carrega para 2";
+        }
+
+        void MudarJogadores()
+        {
+            PlayerPrefs.SetInt(ITMMultijogador.ChaveJogadores, DoisJogadores ? 1 : 2);
+            PlayerPrefs.Save();
+            AtualizarJogadores();
+            if (jog == 2) { jog = 1; piloto = piloto1; kart = kart1; }
+            MudarPasso(Passo.Piloto);
+            Avisar(DoisJogadores ? "JOGADOR 1: WASD · JOGADOR 2: SETAS" : "1 JOGADOR");
+        }
+
         void TextoPrincipal(string t, bool ativo)
         {
             ITMUI.TextoDe(principal).text = t;
@@ -396,12 +424,32 @@ namespace ITMJogo
             {
                 case Passo.Piloto:
                     if (Bloqueado(piloto)) { Comprar(ITMLoja.ComprarPiloto(piloto)); EscolherPiloto(piloto, false); return; }
-                    PlayerPrefs.SetInt("ITM_Piloto", piloto);
+                    if (jog == 1) PlayerPrefs.SetInt("ITM_Piloto", piloto);
                     MudarPasso(karts.Count > 0 ? Passo.Kart : Passo.Mapa);
                     break;
                 case Passo.Kart:
                     if (!ITMLoja.KartDesbloqueado(karts[kart].chave)) { Comprar(ITMLoja.ComprarKart(karts[kart].chave)); EscolherKart(kart, false); return; }
+                    if (jog == 2)
+                    {
+                        PlayerPrefs.SetInt(ITMMultijogador.ChavePiloto2, piloto);
+                        PlayerPrefs.SetString(ITMMultijogador.ChaveKart2, karts[kart].chave);
+                        PlayerPrefs.Save();
+                        MudarPasso(Passo.Mapa);
+                        break;
+                    }
                     ITMKarts.Guardar(kart);
+                    if (DoisJogadores)
+                    {
+                        // agora escolhe o jogador 2
+                        piloto1 = piloto; kart1 = kart; jog = 2;
+                        piloto = Mathf.Clamp(PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, piloto), 0, total - 1);
+                        if (Bloqueado(piloto)) piloto = ITMLoja.PilotoGratis;
+                        kart = Mathf.Clamp(ITMMultijogador.IndiceKart2(), 0, karts.Count - 1);
+                        if (!ITMLoja.KartDesbloqueado(karts[kart].chave)) kart = IndiceKart(ITMLoja.KartGratis);
+                        MudarPasso(Passo.Piloto);
+                        Avisar("JOGADOR 2: ESCOLHE O TEU PILOTO");
+                        break;
+                    }
                     MudarPasso(Passo.Mapa);
                     break;
                 case Passo.Mapa:
@@ -426,8 +474,11 @@ namespace ITMJogo
                 Avisar(m.emBreve ? "ESTE MAPA AINDA NÃO ESTÁ PRONTO!" : "ESTE MAPA NÃO ESTÁ NAS BUILD SETTINGS");
                 return;
             }
-            PlayerPrefs.SetInt("ITM_Piloto", piloto);
-            if (karts.Count > 0) ITMKarts.Guardar(kart);
+            if (jog == 1)
+            {
+                PlayerPrefs.SetInt("ITM_Piloto", piloto);
+                if (karts.Count > 0) ITMKarts.Guardar(kart);
+            }
             PlayerPrefs.SetString("ITM_Mapa", m.cena);
             PlayerPrefs.Save();
             ITMCarregamento.Ir(m.cena);
@@ -436,6 +487,7 @@ namespace ITMJogo
         void Voltar()
         {
             if (passo == Passo.Mapa) { MudarPasso(karts.Count > 0 ? Passo.Kart : Passo.Piloto); return; }
+            if (passo == Passo.Piloto && jog == 2) { jog = 1; piloto = piloto1; kart = kart1; MudarPasso(Passo.Kart); return; }
             if (passo == Passo.Kart) { MudarPasso(Passo.Piloto); return; }
             SceneManager.LoadScene(ITMMenuPrincipal.Cena);
         }

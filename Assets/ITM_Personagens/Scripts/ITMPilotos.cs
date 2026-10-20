@@ -48,7 +48,16 @@ namespace ITMPersonagens
             foreach (var k in karts)
             {
                 bool bot = Tem(k.gameObject, "KartAgent");
-                if (!bot && jogador == null)
+                if (Tem(k.gameObject, "ITMJogador2"))
+                {
+                    // multijogador local: o jogador 2 leva o piloto que escolheu
+                    var p2 = ITMSentar.Medir(k.transform);
+                    pilotos.Add(p2);
+                    int id2 = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto2", 0), 0, total - 1);
+                    ITMSentar.Sentar(p2, id2, ajusteTamanho);
+                    livres.Remove(id2);
+                }
+                else if (!bot && jogador == null)
                 {
                     jogador = ITMSentar.Medir(k.transform);
                     pilotos.Add(jogador);

@@ -59,6 +59,7 @@ namespace ITMJogo
 
         public ArcadeKart kart;
         public bool bot;
+        public int jogadorN = 1;   // 1 ou 2 (multijogador local)
         public Item item;
         public float escudoT, giroT, lendaT;
         public int cargas;
@@ -138,9 +139,20 @@ namespace ITMJogo
             if (item == Item.Nada || giroT > 0f) return;
             if (!bot)
             {
-                if (!ITMPausa.Pausado && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton1))) Usar();
+                bool tecla = jogadorN == 2
+                    ? Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.RightControl)
+                    : Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton1);
+                if (!ITMPausa.Pausado && tecla) Usar();
             }
             else if (Time.time > usarEm) Usar();
+        }
+
+        // mensagem no ecrã do jogador certo
+        void Msg(string t)
+        {
+            if (bot) return;
+            if (jogadorN == 2) ITMMultijogador.Mensagem2(t);
+            else ITMPista.Mensagem(t);
         }
 
         public void Usar()
@@ -153,47 +165,47 @@ namespace ITMJogo
             {
                 case Item.Turbo:
                     ITMMoeda.Turbo(kart, 11f, 2.2f, "item");
-                    if (!bot) ITMPista.Mensagem("TURBO!");
+                    Msg("TURBO!");
                     break;
                 case Item.Escudo:
                     escudoT = 9f;
                     if (bolha == null) bolha = CriarBolha();
-                    if (!bot) ITMPista.Mensagem("ESCUDO!");
+                    Msg("ESCUDO!");
                     break;
                 case Item.Oleo:
                     ITMOleo.Largar(kart);
                     break;
                 case Item.Nata:
                     ITMNata.Lancar(kart);
-                    if (!bot) ITMPista.Mensagem("NATA LANÇADA!");
+                    Msg("NATA LANÇADA!");
                     break;
                 case Item.Moedas:
                     ITMPista.ApanhouMoeda(kart, 3);
-                    if (!bot) ITMPista.Mensagem("+3 MOEDAS!");
+                    Msg("+3 MOEDAS!");
                     break;
                 case Item.SuperSaco:
                     ITMPista.ApanhouMoeda(kart, 5);
-                    if (!bot) ITMPista.Mensagem("SUPER SACO! +5 MOEDAS");
+                    Msg("SUPER SACO! +5 MOEDAS");
                     break;
                 case Item.TriploTurbo:
                     ITMMoeda.Turbo(kart, 10f, 1.6f, "item");
-                    if (!bot) ITMPista.Mensagem(cargas > 0 ? "TURBO! (" + cargas + ")" : "TURBO!");
+                    Msg(cargas > 0 ? "TURBO! (" + cargas + ")" : "TURBO!");
                     break;
                 case Item.Bola:
                     ITMPowerups.Bola(kart);
-                    if (!bot) ITMPista.Mensagem("REMATE!");
+                    Msg("REMATE!");
                     break;
                 case Item.Muro:
                     ITMPowerups.Muro(kart);
-                    if (!bot) ITMPista.Mensagem("MURO!");
+                    Msg("MURO!");
                     break;
                 case Item.Fumo:
                     ITMPowerups.Fumo(kart);
-                    if (!bot) ITMPista.Mensagem("FUMO!");
+                    Msg("FUMO!");
                     break;
                 case Item.Picos:
                     ITMPowerups.Picos(kart);
-                    if (!bot) ITMPista.Mensagem("BOLA DE PICOS LANÇADA!");
+                    Msg("BOLA DE PICOS LANÇADA!");
                     break;
                 case Item.Trovoada:
                     ITMPowerups.Trovoada(kart);
@@ -201,7 +213,7 @@ namespace ITMJogo
                 case Item.Lenda:
                     lendaT = 7f;
                     ITMPowerups.InicioLenda(this);
-                    if (!bot) ITMPista.Mensagem("MODO LENDA!");
+                    Msg("MODO LENDA!");
                     break;
             }
         }
@@ -214,7 +226,7 @@ namespace ITMJogo
             {
                 escudoT = 0f;
                 if (bolha != null) Destroy(bolha);
-                if (!bot) ITMPista.Mensagem("O ESCUDO SALVOU-TE!");
+                Msg("O ESCUDO SALVOU-TE!");
                 return;
             }
             if (giroT > 0f) return;
@@ -226,7 +238,7 @@ namespace ITMJogo
                 if (rb != null) { rb.velocity *= 0.3f; rb.angularVelocity = Vector3.zero; }
                 IniciarGiro();
             }
-            if (!bot) { ITMPista.Mensagem("UPS!"); ITMSons.Erro(); }
+            if (!bot) { Msg("UPS!"); ITMSons.Erro(); }
         }
 
         // ---- pião visual: roda só as peças visíveis (não os colisores nem as rodas da física)

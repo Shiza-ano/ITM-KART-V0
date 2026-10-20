@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace KartGame.KartSystems {
 
@@ -8,7 +8,33 @@ namespace KartGame.KartSystems {
         public string AccelerateButtonName = "Accelerate";
         public string BrakeButtonName = "Brake";
 
+        // ITM Kart (multijogador local): 0 = teclado todo e comando; 1 = só WASD; 2 = só setas
+        [System.NonSerialized] public int Jogador = 0;
+
+        static float Eixo(KeyCode menos, KeyCode mais)
+        {
+            return (Input.GetKey(mais) ? 1f : 0f) - (Input.GetKey(menos) ? 1f : 0f);
+        }
+
         public override InputData GenerateInput() {
+            if (Jogador == 1)
+            {
+                return new InputData
+                {
+                    Accelerate = Input.GetKey(KeyCode.W),
+                    Brake = Input.GetKey(KeyCode.S),
+                    TurnInput = Eixo(KeyCode.A, KeyCode.D)
+                };
+            }
+            if (Jogador == 2)
+            {
+                return new InputData
+                {
+                    Accelerate = Input.GetKey(KeyCode.UpArrow),
+                    Brake = Input.GetKey(KeyCode.DownArrow),
+                    TurnInput = Eixo(KeyCode.LeftArrow, KeyCode.RightArrow)
+                };
+            }
             return new InputData
             {
                 Accelerate = Input.GetButton(AccelerateButtonName),

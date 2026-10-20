@@ -180,7 +180,8 @@ namespace ITMJogo
                     "<color=#FFD23F>ESPAÇO / E</color>   Usar item\n" +
                     "<color=#FFD23F>R</color>   Voltar à pista\n" +
                     "<color=#FFD23F>ESC</color>   Pausa\n\n" +
-                    "Comando: gatilhos aceleram e travam, analógico vira, LB/RB drift, B item."); break;
+                    "Comando: gatilhos aceleram e travam, analógico vira, LB/RB drift, B item.\n" +
+                    "<size=24><color=#7FE7FF>2 JOGADORES</color> (ecrã dividido): J1 = WASD, SHIFT esq., ESPAÇO, R · J2 = SETAS, SHIFT dir., ENTER, BACKSPACE</size>"); break;
                 case 2: AbrirTexto("CRÉDITOS",
                     "<color=#FFD23F>ITM KART</color>\nUm jogo da turma do ITM\n\n" +
                     "Augusto · João · Mourão · Paulo\n\n" +

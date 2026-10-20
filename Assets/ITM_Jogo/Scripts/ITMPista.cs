@@ -33,7 +33,8 @@ namespace ITMJogo
         }
 
         readonly List<Corredor> corredores = new List<Corredor>();
-        Corredor jogador;
+        Corredor jogador, jogador2;   // jogador2 só no multijogador local (ecrã dividido)
+        float fimPrimeiro = -1f;
         Text tPosicao, tMoedas, tMensagem, tAjuda, tAvisoPista;
         const float TempoAviso = 3f;
         float mensagemT, ajudaT = 7f;
@@ -53,16 +54,19 @@ namespace ITMJogo
                 // quem começa atrás da linha conta como volta -1 até a cruzar
                 if (c.idx > pontos.Length / 2) c.voltas = -1;
                 corredores.Add(c);
-                if (!c.bot && jogador == null) jogador = c;
+                bool j2 = k.GetComponent<ITMJogador2>() != null;
+                if (j2) jogador2 = c;
+                else if (!c.bot && jogador == null) jogador = c;
                 var it = k.gameObject.GetComponent<ITMItens>();
                 if (it == null) it = k.gameObject.AddComponent<ITMItens>();
-                it.kart = k; it.bot = c.bot;
+                it.kart = k; it.bot = c.bot; it.jogadorN = j2 ? 2 : 1;
                 ITMConducao.Aplicar(k, c.bot);
             }
             CriarHud();
             AfastarCamara();
             gameObject.AddComponent<ITMFimCorrida>().pista = this;
             gameObject.AddComponent<ITMPausa>().pista = this;
+            if (jogador2 != null) gameObject.AddComponent<ITMMultijogador>().pista = this;
             // o fim da corrida passa a ser nosso (pódio + medalha): desliga o fim do Karting
             // depois de ele ter feito a contagem decrescente
             yield return null;
@@ -98,7 +102,39 @@ namespace ITMJogo
 
         // ------------------------------------------------------------ posição / fim
         public int TotalCorredores { get { return corredores.Count; } }
-        public bool JogadorTerminou { get { return jogador != null && jogador.voltas >= voltas; } }
+        // fim: com 2 jogadores, quando os dois acabam (ou 25 s depois do primeiro)
+        public bool JogadorTerminou
+        {
+            get
+            {
+                bool a = jogador != null && jogador.voltas >= voltas;
+                if (jogador2 == null) return a;
+                bool b = jogador2.voltas >= voltas;
+                if ((a || b) && fimPrimeiro < 0f) fimPrimeiro = Time.time;
+                return (a && b) || (fimPrimeiro >= 0f && Time.time - fimPrimeiro > 25f);
+            }
+        }
+        public bool Terminou(ArcadeKart k)
+        {
+            foreach (var c in corredores) if (c.kart == k) return c.voltas >= voltas;
+            return false;
+        }
+        public ArcadeKart KartJogador2 { get { return jogador2 != null ? jogador2.kart : null; } }
+        public int Volta(ArcadeKart k)
+        {
+            foreach (var c in corredores) if (c.kart == k) return Mathf.Clamp(c.voltas + 1, 1, voltas);
+            return 1;
+        }
+        public int Posicao(ArcadeKart k)
+        {
+            Corredor e = null;
+            foreach (var c in corredores) if (c.kart == k) e = c;
+            if (e == null) return 1;
+            int n = pontos.Length, pos = 1;
+            float pj = e.Progresso(n);
+            foreach (var c in corredores) if (c != e && c.kart != null && c.Progresso(n) > pj) pos++;
+            return pos;
+        }
         public ArcadeKart KartJogador { get { return jogador != null ? jogador.kart : null; } }
         public Canvas Hud { get; private set; }
 
@@ -209,12 +245,14 @@ namespace ITMJogo
                     if (pos.y < pontos[novo].y - 9f || c.foraT > 1.5f)
                     {
                         Resgatar(c);
-                        Mensagem("FORA DA PISTA!");
+                        if (c == jogador2) ITMMultijogador.Mensagem2("FORA DA PISTA!");
+                        else Mensagem("FORA DA PISTA!");
                     }
                 }
             }
 
             if (jogador != null && Input.GetKeyDown(KeyCode.R)) Resgatar(jogador);
+            if (jogador2 != null && Input.GetKeyDown(KeyCode.Backspace)) Resgatar(jogador2);
 
             // aviso no ecrã para o jogador
             if (tAvisoPista != null && jogador != null)
@@ -336,7 +374,7 @@ namespace ITMJogo
             ar.anchorMin = ar.anchorMax = new Vector2(0, 0); ar.pivot = new Vector2(0, 0);
             ar.sizeDelta = new Vector2(600, 40); ar.anchoredPosition = new Vector2(30, 330);
             ITMUI.Sombra(tAjuda, Color.black, 2);
-            tAjuda.text = "R = voltar à pista   ·   ESPAÇO = usar item   ·   SHIFT = drift";
+            tAjuda.text = jogador2 != null ? "WASD · SHIFT esq. = drift · ESPAÇO = item · R = voltar" : "R = voltar à pista   ·   ESPAÇO = usar item   ·   SHIFT = drift";
 
             var hud = gameObject.AddComponent<ITMHud>();
             hud.pista = this;

@@ -49,6 +49,27 @@ namespace ITMJogo
             bool mesmoModelo = jogador.name.Replace("(Clone)", "").Trim() == op.prefab.name;
             if (!mesmoModelo) kart = Trocar(cena, jogador.gameObject, op.prefab);
             if (op.skin >= 0) ITMKarts.AplicarSkin(kart, op.skin);
+
+            // multijogador local: o jogador 2 fica no lugar de um bot, com o kart que escolheu
+            ITMConducao.PerfilJogador2 = "";
+            if (ITMMultijogador.Ativo && bots.Count > 0)
+            {
+                var op2 = opcoes[ITMMultijogador.IndiceKart2()];
+                if (op2.prefab == null) op2 = op;
+                var botTroca = bots[0];
+                var tb = botTroca.transform;
+                Vector3 pos = tb.position; Quaternion rot = tb.rotation; Transform pai = tb.parent;
+                botTroca.gameObject.SetActive(false);
+                Object.Destroy(botTroca.gameObject);
+                var k2 = Object.Instantiate(op2.prefab, pos, rot, pai);
+                k2.name = "Kart Jogador 2";
+                if (k2.scene != cena && k2.transform.parent == null) SceneManager.MoveGameObjectToScene(k2, cena);
+                k2.AddComponent<ITMJogador2>();
+                if (op2.skin >= 0) ITMKarts.AplicarSkin(k2, op2.skin);
+                ITMConducao.PerfilJogador2 = op2.chave + "|" + op2.prefab.name;
+                foreach (var ki in kart.GetComponentsInChildren<KeyboardInput>(true)) ki.Jogador = 1;
+                foreach (var ki in k2.GetComponentsInChildren<KeyboardInput>(true)) ki.Jogador = 2;
+            }
         }
 
         static bool TemComponente(GameObject g, string tipo)

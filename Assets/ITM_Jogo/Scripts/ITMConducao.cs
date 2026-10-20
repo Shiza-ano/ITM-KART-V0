@@ -13,7 +13,9 @@ namespace ITMJogo
     public class ITMConducao : MonoBehaviour
     {
 
-        public static string PerfilJogador = "";      // nome do prefab escolhido no menu
+        public static string PerfilJogador = "";      // chave|prefab do kart escolhido no menu
+        public static string PerfilJogador2 = "";     // o mesmo para o jogador 2 (ecrã dividido)
+        public int jogadorN = 1;
 
         public ArcadeKart kart;
         public bool bot;
@@ -58,7 +60,8 @@ namespace ITMJogo
         public static void Aplicar(ArcadeKart k, bool bot)
         {
             if (k == null) return;
-            var p = bot ? new Perfil(KmhBots, 12f, 4.4f, 0.96f) : PerfilDe(PerfilJogador);
+            bool j2 = k.GetComponent<ITMJogador2>() != null;
+            var p = bot ? new Perfil(KmhBots, 12f, 4.4f, 0.96f) : PerfilDe(j2 ? PerfilJogador2 : PerfilJogador);
             var s = k.baseStats;
             s.TopSpeed = p.kmh / 3.6f;
             s.Acceleration = p.acel;
@@ -75,21 +78,23 @@ namespace ITMJogo
             k.DriftAdditionalSteer = 4.5f;
             var c = k.GetComponent<ITMConducao>();
             if (c == null) c = k.gameObject.AddComponent<ITMConducao>();
-            c.kart = k; c.bot = bot;
+            c.kart = k; c.bot = bot; c.jogadorN = j2 ? 2 : 1;
         }
 
         void OnEnable() { if (!todos.Contains(this)) todos.Add(this); }
         void OnDisable() { todos.Remove(this); }
 
-        public static bool BotaoDrift()
+        public static bool BotaoDrift(int jogador = 1)
         {
+            if (jogador == 2) return Input.GetKey(KeyCode.RightShift);
+            if (ITMMultijogador.Ativo) return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.JoystickButton5) || Input.GetKey(KeyCode.JoystickButton4);
             return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || Input.GetKey(KeyCode.JoystickButton5) || Input.GetKey(KeyCode.JoystickButton4);
         }
 
         void Update()
         {
             if (kart == null) return;
-            if (!bot) kart.DriftButton = BotaoDrift() && !ITMPausa.Pausado;
+            if (!bot) kart.DriftButton = BotaoDrift(jogadorN) && !ITMPausa.Pausado;
 
             // mini-turbo: quanto mais tempo a derrapar, maior (azul > laranja)
             if (kart.IsDrifting) driftT += Time.deltaTime;
@@ -99,7 +104,8 @@ namespace ITMJogo
                 if (nivel > 0)
                 {
                     ITMMoeda.Turbo(kart, nivel == 2 ? 7f : 4.5f, nivel == 2 ? 1.1f : 0.7f, "drift");
-                    if (!bot) ITMPista.Mensagem(nivel == 2 ? "SUPER MINI-TURBO!" : "MINI-TURBO!");
+                    string t = nivel == 2 ? "SUPER MINI-TURBO!" : "MINI-TURBO!";
+                    if (!bot) { if (jogadorN == 2) ITMMultijogador.Mensagem2(t); else ITMPista.Mensagem(t); }
                 }
                 driftT = 0f;
             }
