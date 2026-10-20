@@ -558,8 +558,8 @@ namespace ITMJogo
                 int np = PaginasP;
                 if (np <= 1) return;
                 int novaP = (paginaP + d + np) % np;
-                int pos = Mathf.Min(novaP * PorPaginaP + ITMClasses.Posicao(piloto) % PorPaginaP, total - 1);
-                EscolherPiloto(ITMClasses.Ordem[pos], true);
+                int posP = Mathf.Min(novaP * PorPaginaP + ITMClasses.Posicao(piloto) % PorPaginaP, total - 1);
+                EscolherPiloto(ITMClasses.Ordem[posP], true);
                 return;
             }
             if (passo == Passo.Mapa)
