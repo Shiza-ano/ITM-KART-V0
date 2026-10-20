@@ -45,6 +45,7 @@ namespace ITMJogo
             if (n.Contains("esp:bolha")) return new Perfil(110f, 15f, 4f, 0.93f);
             if (n.Contains("esp:chuveiro")) return new Perfil(102f, 12f, 3.9f, 0.97f);
             if (n.Contains("esp:tanque")) return new Perfil(100f, 10f, 3.3f, 1f);
+            if (n.Contains("itm:0")) return new Perfil(113f, 13f, 3.85f, 0.96f);  // o pretão com coroa (um pouco mais rápido)
             if (n.Contains("itm:")) return new Perfil(108f, 12.5f, 3.8f, 0.96f);   // karts ITM (cores)
             // karts que vieram com o Karting
             if (n.Contains("4x4")) return new Perfil(102f, 10f, 3.3f, 0.99f);
@@ -63,6 +64,8 @@ namespace ITMJogo
             var p = bot ? new Perfil(ITMDificuldade.KmhBots, ITMDificuldade.AcelBots, ITMDificuldade.ViragemBots, 0.96f) : PerfilDe(j2 ? PerfilJogador2 : PerfilJogador);
             int jog = bot ? 0 : (j2 ? 2 : 1);
             float kmh = p.kmh - (bot ? 0f : ITMModo.PenalizacaoHandicap(jog));
+            // pintura dourada: +10 km/h (igual para todos os karts)
+            if (!bot && ITMVariantes.VarianteKart(jog) == 1) kmh += ITMVariantes.BonusDourado;
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
             s.Acceleration = p.acel;

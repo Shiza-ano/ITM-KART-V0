@@ -29,7 +29,7 @@ namespace ITMJogo
         ITMEmote emoteAtivo;
         float rodar;
 
-        // admin = ver os 30 emotes exclusivos (comando escondido), cada um com a sua personagem
+        // exclusivos = ver os 30 emotes exclusivos (maestria nível 4), cada um com a sua personagem
         bool admin;
         int paginaAdmin;
         readonly List<Text> nomesTiles = new List<Text>(), numsTiles = new List<Text>();
@@ -105,6 +105,27 @@ namespace ITMJogo
                 molduras.Add(mold);
             }
 
+            // botão para ver os emotes exclusivos das personagens (o que se pode ganhar com a maestria)
+            var bEx = ITMUI.Botao(palco, "Exclusivos", "Sprites/pilula", ITMUI.Amarelo, admin ? "VER NORMAIS" : "VER EXCLUSIVOS", 26, ITMUI.AzulEscuro, null);
+            ITMUI.PosC((RectTransform)bEx.transform, 920, 1040, 300, 46);
+            bEx.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 46f;
+            var nEx = bEx.navigation; nEx.mode = Navigation.Mode.None; bEx.navigation = nEx;
+            var tEx = ITMUI.TextoDe(bEx);
+            bEx.onClick.AddListener(() =>
+            {
+                ITMSons.Clique();
+                admin = !admin;
+                tEx.text = admin ? "VER NORMAIS" : "VER EXCLUSIVOS";
+                paginaAdmin = 0;
+                if (admin) Escolher(0);
+                else
+                {
+                    int id0 = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+                    TrocarPersonagem(id0, ITMLoja.EmoteEquipado);
+                    Escolher(ITMLoja.EmoteEquipado);
+                }
+            });
+
             principal = ITMUI.Botao(palco, "Principal", "Sprites/hexagono", ITMUI.Laranja, "EQUIPAR", 42, ITMUI.AzulEscuro, Acao);
             ITMUI.Pos((RectTransform)principal.transform, 75, 920, 568, 1025);
             principal.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 105f;
@@ -173,6 +194,10 @@ namespace ITMJogo
             int eq = ITMLoja.EmoteEquipado;
             for (int i = 0; i < ITMEmote.Total; i++)
             {
+                nomesTiles[i].text = ITMEmote.Nome(i);
+                numsTiles[i].text = (i + 1).ToString();
+                var preco = bloqueios[i].transform.Find("Preco");
+                if (preco != null) preco.gameObject.SetActive(true);
                 bloqueios[i].SetActive(!ITMLoja.EmoteDesbloqueado(i));
                 equipados[i].SetActive(i == eq);
                 molduras[i].enabled = i == sel;
@@ -197,7 +222,10 @@ namespace ITMJogo
             {
                 int id = paginaAdmin * ITMEmote.Total + i;
                 bool existe = id < ITMElenco.Total;
-                bloqueios[i].SetActive(false);
+                // cadeado (sem preço) enquanto a personagem não chega à maestria 4
+                var preco = bloqueios[i].transform.Find("Preco");
+                if (preco != null) preco.gameObject.SetActive(false);
+                bloqueios[i].SetActive(existe && !ITMMaestria.EmoteExclusivo(id) && !ITMProgresso.Flag("adm_excl_" + id));
                 equipados[i].SetActive(false);
                 molduras[i].enabled = i == sel;
                 nomesTiles[i].text = existe ? ITMEmote.Nome(ITMEmote.Exclusivo(id)) : "";
@@ -205,7 +233,10 @@ namespace ITMJogo
             }
             int idS = IdAdmin(sel);
             nome.text = "‹ " + ITMEmote.Nome(ITMEmote.Exclusivo(idS)) + " ›";
-            descricao.text = "EMOTE EXCLUSIVO\n<size=24>" + ITMElenco.Nomes[idS] + " · maestria nível 4</size>\n<size=20>(modo admin)</size>";
+            bool tem = ITMMaestria.EmoteExclusivo(idS) || ITMProgresso.Flag("adm_excl_" + idS);
+            descricao.text = "EMOTE EXCLUSIVO DE " + ITMElenco.Nomes[idS].ToUpperInvariant() +
+                             (tem ? "\n<size=24><color=#3CB44B>DESBLOQUEADO</color> · faz-se sozinho no pódio</size>"
+                                  : "\n<size=24><color=#E63946>BLOQUEADO</color> · maestria nível 4 (agora: nível " + ITMMaestria.Nivel(idS) + ")</size>");
             tCarteira.text = "x " + ITMLoja.Moedas;
             ITMUI.TextoDe(principal).text = "PÁGINA " + (paginaAdmin + 1) + "/2\n(MUDAR)";
         }
@@ -219,6 +250,7 @@ namespace ITMJogo
             if (rig != null && rig.sentado) rig.Sentar(false);
             var t = go.transform;
             t.SetParent(suporte, false);
+            ITMVariantes.Aplicar(go, ITMVariantes.Escolhida(id), id);
             Bounds b = Limites(go);
             t.localScale = Vector3.one * (2.1f / Mathf.Max(0.01f, b.size.y));
             b = Limites(go);

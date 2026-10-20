@@ -79,13 +79,15 @@ namespace ITMJogo.Editor
                     float esp0 = Mathf.Lerp(4.5f, 2.2f, 1f - Mathf.Abs(z0) / meio), esp1 = Mathf.Lerp(4.5f, 2.2f, 1f - Mathf.Abs(z1) / meio);
                     Vector3 a0 = W(xr, arco(z0), z0), a1 = W(xr, arco(z1), z1);
                     Vector3 b0 = W(xr, arco(z0) - esp0, z0), b1 = W(xr, arco(z1) - esp1, z1);
+                    // por baixo do tabuleiro de baixo o arco cortava a estrada (que entra na ponte na diagonal): não se faz
+                    if (Mathf.Min(arco(z0) - esp0, arco(z1) - esp1) < bai + 0.5f) continue;
                     Viga(j, a0, a1, 1.1f, 0.9f, ferro);
                     Viga(j, b0, b1, 1.1f, 0.9f, ferro);
                     Viga(j, a0, b1, 0.35f, 0.35f, ferro);
                     Viga(j, a0, b0, 0.4f, 0.4f, ferro);
                     // pendurais do tabuleiro de baixo e montantes do de cima
                     float zm = (z0 + z1) * 0.5f, ym = arco(zm);
-                    if (ym > bai + 1.5f && i % 2 == 0)
+                    if (ym > bai + 1.5f && Mathf.Abs(zm) < 26f && i % 2 == 0)
                         Viga(j, W(xr, ym - 1f, zm), W(xr, bai - 0.4f, zm), 0.25f, 0.25f, ferro);
                     if (ym < top - 3f && i % 2 == 0)
                         Viga(j, W(xr, ym, zm), W(xr, top - 1.8f, zm), 0.6f, 0.6f, ferro);
@@ -95,6 +97,7 @@ namespace ITMJogo.Editor
             for (int i = 1; i < seg; i += 3)
             {
                 float z = Mathf.Lerp(-meio, meio, i / (float)seg);
+                if (arco(z) - 0.5f < bai + 3f) continue;
                 Viga(j, W(-8f, arco(z) - 0.5f, z), W(8f, arco(z) - 0.5f, z), 0.4f, 0.4f, ferro);
             }
             // tabuleiro de cima (viga-caixão + chão do metro), de pilar a pilar
@@ -104,7 +107,7 @@ namespace ITMJogo.Editor
             for (float z = -fim; z <= fim; z += 6f)
                 Viga(j, W(-12.3f, top - 2.0f, z), W(7.7f, top - 2.0f, z + 3f), 0.25f, 0.25f, ferro);
             // tabuleiro de baixo
-            j.Add(CaixaUV(new Vector3(16f, 1.3f, meio * 2f - 2f), 4, 4, true, true), TRS(W(0, bai - 1.55f, 0), r, Vector3.one), ferro);
+            j.Add(CaixaUV(new Vector3(16f, 1.3f, 44f), 4, 4, true, true), TRS(W(0, bai - 1.55f, 0), r, Vector3.one), ferro);
             // os dois tabuleiros são chão a sério (antes só a estrada tinha colisão e as bordas deixavam cair)
             ChaoSolido(raiz, "ChaoTabuleiroCima", W(-2.3f, top - 0.15f - 0.4f, 0), r, new Vector3(20.6f, 0.8f, fim * 2f));
             // (só no meio, onde a estrada já está à altura do tabuleiro: nas pontas fazia um degrau que não deixava passar)

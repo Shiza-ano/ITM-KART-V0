@@ -813,7 +813,7 @@ namespace ITMJogo
                                    : varBloq ? "\n<color=#E63946><size=24>VERSÃO " + ITMVariantes.Nome(piloto, v) + ": " + ITMVariantes.ComoDesbloquear(piloto, v) + "</size></color>" : "");
             for (int i = 0; i < moldurasP.Count; i++) moldurasP[i].enabled = i == piloto;
             if (bloq) TextoPrincipal("COMPRAR\n" + preco + (preco == 1 ? " MOEDA" : " MOEDAS"), true);
-            else if (varBloq) TextoPrincipal(v == ITMVariantes.Prata ? "PRATEADO\n" + ITMVariantes.PrecoPrata(piloto) + " MOEDAS" : ITMVariantes.Nome(piloto, v) + "\nMAESTRIA 5", v == ITMVariantes.Prata);
+            else if (varBloq) TextoPrincipal(v == ITMVariantes.Prata ? ITMVariantes.Nome(piloto, v) + "\n" + ITMVariantes.PrecoPrata(piloto) + " MOEDAS" : ITMVariantes.Nome(piloto, v) + "\nMAESTRIA 5", v == ITMVariantes.Prata);
             else TextoPrincipal("ESCOLHER\nKART", true);
             if (piloto < moldurasP.Count) ColocarSeta(btVariante, (RectTransform)moldurasP[piloto].transform.parent, new Vector2(1f, 0.5f), new Vector2(-4, 40));
             tVariante.text = ITMVariantes.Nome(piloto, v) + (varBloq ? "\n(BLOQ.)" : "");
@@ -924,7 +924,7 @@ namespace ITMJogo
 "\n<size=22><color=#" + ITMClasses.CoresRaridade[(int)ITMClasses.RaridadeKart(karts[kart].chave)] + ">" + ITMClasses.NomeRaridadeKart(karts[kart].chave) + "</color></size>" +
                              (bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoDoKart(karts[kart].chave) + " moedas</size></color>"
                                    : "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>") +
-                             "\n<size=22>" + Mathf.RoundToInt(ITMConducao.PerfilDe(karts[kart].chave + "|" + (karts[kart].prefab != null ? karts[kart].prefab.name : "")).kmh) + " km/h</size>";
+                             "\n<size=22>" + Mathf.RoundToInt(ITMConducao.PerfilDe(karts[kart].chave + "|" + (karts[kart].prefab != null ? karts[kart].prefab.name : "")).kmh + (varKart == 1 ? ITMVariantes.BonusDourado : 0f)) + " km/h" + (varKart == 1 ? " (+" + Mathf.RoundToInt(ITMVariantes.BonusDourado) + " dourado)" : "") + "</size>";
             bool ouroBloq = varKart == 1 && !ITMVariantes.KartDouradoAberto;
             if (varKart == 1) descricao.text += "\n<size=22><color=#FFD23F>PINTURA DOURADA" + (ouroBloq ? " · ouro em 3 taças (" + ITMTacas.TacasComOuro() + "/3)" : "") + "</color></size>";
             TextoPrincipal(bloq ? "COMPRAR\n" + ITMLoja.PrecoDoKart(karts[kart].chave) + " MOEDAS" : ouroBloq ? "DOURADO\nBLOQUEADO" : "ESCOLHER\nPARTIDA", !ouroBloq || bloq);

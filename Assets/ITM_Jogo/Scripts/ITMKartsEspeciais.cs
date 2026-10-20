@@ -33,9 +33,12 @@ namespace ITMJogo
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
         static readonly Dictionary<int, Mesh> malhas = new Dictionary<int, Mesh>();
 
+        // modelos dos karts ITM (remodelados ao estilo do menu): vêm a seguir aos especiais nos dados
+        public static int BaseITM { get { return Nomes.Length; } }
+
         public static void Aplicar(GameObject kart, int n)
         {
-            if (kart == null || n < 0 || n >= Total) return;
+            if (kart == null || n < 0 || n >= ITMKartsEspeciaisDados.Total) return;
             Renderer corpo = null;
             foreach (var r in kart.GetComponentsInChildren<Renderer>(true))
             {

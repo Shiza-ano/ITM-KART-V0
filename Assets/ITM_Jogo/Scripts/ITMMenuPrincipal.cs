@@ -151,12 +151,14 @@ namespace ITMJogo
                     painelAtual = adm;
                     var loja = adm.GetComponent<ITMLojaEmotes>();
                     if (loja != null) loja.aoFechar = AoFecharEcra;
+                    var pa = adm.GetComponent<ITMAdminPainel>();
+                    if (pa != null) pa.aoFechar = AoFecharEcra;
                 }
                 if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas;
             }
             else if (painelAtual.name == "UI Admin") { if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas; }
 
-            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null && painelAtual.GetComponent<ITMPerfil>() == null) FecharPainel();
+            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null && painelAtual.GetComponent<ITMPerfil>() == null && painelAtual.GetComponent<ITMAdminPainel>() == null) FecharPainel();
 
             // se o rato clicar no vazio, devolve a seleção ao teclado
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && painelAtual == null &&

@@ -45,6 +45,7 @@ namespace ITMJogo
         public static Raridade RaridadeKart(string chave)
         {
             string c = (chave ?? "").ToLowerInvariant();
+            if (c == "itm:0") return Raridade.SuperRaro;   // o pretão com coroa
             if (c.StartsWith("itm:")) return Raridade.Comum;
             switch (c)
             {

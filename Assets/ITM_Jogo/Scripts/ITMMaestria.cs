@@ -52,7 +52,7 @@ namespace ITMJogo
             return Mathf.InverseLerp(XPNivel[n], XPNivel[n + 1], XP(id));
         }
 
-        public static bool EmoteExclusivo(int id) { return Nivel(id) >= 4; }
+        public static bool EmoteExclusivo(int id) { return Nivel(id) >= 4 || ITMProgresso.Flag("adm_excl_" + id); }
         public static bool Dourado(int id) { return Nivel(id) >= 5; }
 
         // XP de uma corrida
@@ -104,6 +104,7 @@ namespace ITMJogo
         {
             if (v == Ouro && id == 4) return "DIAMANTE";
             if (v == Ouro && id == 3) return "SOMBRA";
+            if (v == Prata && id == 3) return "FANTASMA";   // o prateado ficava igual ao do Golden
             return Nomes[Mathf.Clamp(v, 0, 2)];
         }
 
@@ -111,6 +112,7 @@ namespace ITMJogo
         struct Esquema { public Color escuro, claro, aura; public float metal, gama; }
         static Esquema EsquemaDe(int id, int v)
         {
+            if (v == Prata && id == 3) return new Esquema { escuro = new Color(0.14f, 0.18f, 0.13f), claro = new Color(0.72f, 0.84f, 0.66f), metal = 0.15f, gama = 0.9f, aura = new Color(0.6f, 0.9f, 0.5f) };
             if (v == Prata) return new Esquema { escuro = new Color(0.42f, 0.44f, 0.5f), claro = new Color(0.97f, 0.98f, 1f), metal = 0.75f, gama = 0.8f, aura = new Color(0.9f, 0.95f, 1f) };
             if (id == 4) return new Esquema { escuro = new Color(0.2f, 0.55f, 0.75f), claro = new Color(0.85f, 1f, 1f), metal = 0.6f, gama = 0.7f, aura = new Color(0.55f, 0.95f, 1f) };
             if (id == 3) return new Esquema { escuro = new Color(0.08f, 0.02f, 0.14f), claro = new Color(0.55f, 0.25f, 0.85f), metal = 0.3f, gama = 1.1f, aura = new Color(0.65f, 0.2f, 1f) };
@@ -126,7 +128,7 @@ namespace ITMJogo
         public static bool Desbloqueada(int id, int v)
         {
             if (v == Prata) return PlayerPrefs.GetInt("ITM_Prata_" + id, 0) == 1;
-            if (v == Ouro) return ITMMaestria.Dourado(id);
+            if (v == Ouro) return ITMMaestria.Dourado(id) || ITMProgresso.Flag("adm_ouro_" + id);
             return true;
         }
 
@@ -193,7 +195,8 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ karts: pintura dourada
-        public static bool KartDouradoAberto { get { return ITMTacas.TacasComOuro() >= 3; } }
+        public static bool KartDouradoAberto { get { return ITMTacas.TacasComOuro() >= 3 || ITMProgresso.Flag("adm_kartouro"); } }
+        public const float BonusDourado = 10f;   // km/h a mais com a pintura dourada
 
         public static int VarianteKart(int jogador)
         {

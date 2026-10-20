@@ -233,6 +233,8 @@ namespace ITMJogo
         {
             if (ITMKartsEspeciais.E(s)) { ITMKartsEspeciais.Aplicar(kart, s - ITMKartsEspeciais.Base); return; }
             if (kart == null || s < 0 || s >= Skins.Length) return;
+            // karts ITM remodelados (Ferramentas/carros_itm.py): nariz redondo com emblema, pontões, motor atrás
+            if (ITMKartsEspeciais.BaseITM + s < ITMKartsEspeciaisDados.Total) { ITMKartsEspeciais.Aplicar(kart, ITMKartsEspeciais.BaseITM + s); return; }
             var sk = Skins[s];
             Renderer corpo = null;
             foreach (var r in kart.GetComponentsInChildren<Renderer>(true))

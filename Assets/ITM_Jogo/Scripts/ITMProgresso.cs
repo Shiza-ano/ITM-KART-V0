@@ -92,6 +92,7 @@ namespace ITMJogo
 
         public static bool Flag(string chave) { return PlayerPrefs.GetInt("ITM_Fl_" + chave, 0) == 1; }
         public static void Marcar(string chave) { PlayerPrefs.SetInt("ITM_Fl_" + chave, 1); }
+        public static void Desmarcar(string chave) { PlayerPrefs.DeleteKey("ITM_Fl_" + chave); }
 
         public static void Guardar() { PlayerPrefs.Save(); }
 
