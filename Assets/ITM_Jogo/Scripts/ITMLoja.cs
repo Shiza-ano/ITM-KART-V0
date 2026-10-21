@@ -5,7 +5,7 @@ namespace ITMJogo
     // Carteira de moedas e compras (versão de teste):
     //  - as moedas apanhadas na pista ficam guardadas na carteira;
     //  - só o Paulo e um kart (o kart ITM azul) começam desbloqueados;
-    //  - pilotos e karts custam conforme a raridade (ITMClasses); os emotes custam 1 moeda; os mapas estão livres;
+    //  - pilotos e karts custam conforme a raridade (ITMClasses); os emotes custam 300 moedas; 7 pilotos ganham-se a jogar (ITMDesbloqueios); os mapas estão livres;
     //  - as versões PRATEADAS compram-se com moedas; as DOURADAS só pela maestria (ITMMaestria).
     public static class ITMLoja
     {
@@ -46,6 +46,7 @@ namespace ITMJogo
         public static bool ComprarPiloto(int id)
         {
             if (PilotoDesbloqueado(id)) return true;
+            if (ITMDesbloqueios.Especial(id)) return false;   // estes ganham-se a jogar
             if (!Gastar(PrecoDoPiloto(id))) return false;
             PlayerPrefs.SetInt("ITM_Comprado_P_" + id, 1);
             PlayerPrefs.Save();
@@ -61,6 +62,7 @@ namespace ITMJogo
         public static bool ComprarKart(string chave)
         {
             if (KartDesbloqueado(chave)) return true;
+            if (chave == ITMPesadelo.ChaveKart) return false;   // monta-se no MODO PESADELO
             if (!Gastar(PrecoDoKart(chave))) return false;
             PlayerPrefs.SetInt("ITM_Comprado_K_" + chave, 1);
             PlayerPrefs.Save();
@@ -68,7 +70,7 @@ namespace ITMJogo
         }
 
         // ---------------------------------------------------------- emotes
-        public const int PrecoEmote = 1;
+        public const int PrecoEmote = 300;   // todos os emotes custam o mesmo (mais ou menos uma boa corrida)
         public const int EmoteGratis = 0; // ACENAR
 
         public static bool EmoteDesbloqueado(int i)

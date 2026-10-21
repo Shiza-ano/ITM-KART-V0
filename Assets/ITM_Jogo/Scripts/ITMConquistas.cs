@@ -123,6 +123,7 @@ namespace ITMJogo
         {
             var s = r.stats ?? new ITMStatsCorrida();
             bool corrida = r.modo != ITMModo.Modo.ContraRelogio;
+            ITMDesbloqueios.FimCorrida(r);
             ITMProgresso.Marcar("corrido_" + r.mapa);
             if (corrida)
             {
@@ -161,6 +162,7 @@ namespace ITMJogo
             if (MapasCorridos() >= ITMMapas.Lista.Length) Dar(20);
             if (ITMTacas.TacasComOuro() >= 1) Dar(21);
             if (ITMProgresso.Contador("dourados") >= 1) Dar(24);
+            ITMDesbloqueios.Verificar();
         }
 
         public static void SerieGanha(int perdidas)
@@ -333,6 +335,7 @@ namespace ITMJogo
         {
             var s = r.stats ?? new ITMStatsCorrida();
             bool corrida = r.modo != ITMModo.Modo.ContraRelogio;
+            ITMDesbloqueios.FimCorrida(r);
             switch (t)
             {
                 case Tipo.Corridas: return 1;

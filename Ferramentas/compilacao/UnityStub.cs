@@ -507,6 +507,21 @@ namespace UnityEngine
     public class SpringJoint : Joint { }
     public class PhysicMaterial : Object { public float dynamicFriction, staticFriction, bounciness; public PhysicMaterialCombine frictionCombine, bounceCombine; }
     public enum PhysicMaterialCombine { Average, Minimum, Multiply, Maximum }
+    [System.Flags] public enum CollisionFlags { None = 0, Sides = 1, Above = 2, Below = 4 }
+    public class CharacterController : Collider
+    {
+        public CollisionFlags Move(Vector3 motion) { return CollisionFlags.None; }
+        public bool SimpleMove(Vector3 speed) { return false; }
+        public bool isGrounded { get { return false; } }
+        public Vector3 velocity { get { return default(Vector3); } }
+        public float height { get; set; }
+        public float radius { get; set; }
+        public Vector3 center { get; set; }
+        public float slopeLimit { get; set; }
+        public float stepOffset { get; set; }
+        public float skinWidth { get; set; }
+        public float minMoveDistance { get; set; }
+    }
     public class BoxCollider : Collider { public Vector3 center { get; set; } public Vector3 size { get; set; } }
     public class SphereCollider : Collider { public Vector3 center { get; set; } public float radius { get; set; } }
     public class CapsuleCollider : Collider { public Vector3 center { get; set; } public float radius { get; set; } public float height { get; set; } public int direction { get; set; } }

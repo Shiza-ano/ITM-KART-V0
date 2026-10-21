@@ -169,6 +169,8 @@ namespace ITMJogo
                 ITMUI.Local((RectTransform)bt.transform, 0, -100, 760, 64);
                 bt.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
                 if (ITMProgresso.Brilhante(ITMProgresso.Titulo(j))) ITMUI.TextoDe(bt).gameObject.AddComponent<ITMArcoIris>();
+                var corFama = ITMProgresso.CorTitulo(ITMProgresso.Titulo(j));
+                if (corFama.HasValue) ITMUI.TextoDe(bt).color = corFama.Value;
                 Texto(c, "carrega para escolher · " + Titulos(j).Count + " títulos desbloqueados", 20, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter, 0, -160, 760, 30);
             }
             var e = Caixa(20, 420, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));
@@ -176,7 +178,7 @@ namespace ITMJogo
                        "     CONQUISTAS: <color=#FFD23F>" + ITMConquistas.Feitas() + "/" + ITMConquistas.Total + "</color>" +
                        "     TAÇAS COM OURO: <color=#FFD23F>" + ITMTacas.TacasComOuro() + "/" + ITMTacas.Lista.Length + "</color>\n\n" +
                        "<size=28>" + ITMRivalidade.Texto() + "</size>\n\n" +
-                       "<size=24>Os títulos ganham-se nas CONQUISTAS e na MAESTRIA das personagens (nível 2 e nível 5).\nO teu nome e título aparecem nos cartões do início de cada corrida.</size>";
+                       "<size=24>Os títulos ganham-se nas CONQUISTAS, na MAESTRIA das personagens (nível 2 e 5) e na FAMA (depois da maestria máxima).\nO teu nome e título aparecem nos cartões do início de cada corrida.</size>";
             var t = Texto(e, resumo, 34, Color.white, TextAnchor.MiddleCenter, 0, 0, 1680, 300);
             t.lineSpacing = 1.1f;
         }
@@ -226,6 +228,8 @@ namespace ITMJogo
                 var tb = ITMUI.TextoDe(b);
                 tb.resizeTextForBestFit = true; tb.resizeTextMinSize = 14; tb.resizeTextMaxSize = 26;
                 if (ITMProgresso.Brilhante(id)) tb.gameObject.AddComponent<ITMArcoIris>();
+                var cf = ITMProgresso.CorTitulo(id);
+                if (cf.HasValue) { tb.color = cf.Value; ITMUI.Contorno(tb, ITMUI.AzulEscuro, 2); }
             }
             bool p = paginas > 1;
             setaE.gameObject.SetActive(p); setaD.gameObject.SetActive(p);
@@ -292,10 +296,26 @@ namespace ITMJogo
                 var tn = Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 24, Color.white, TextAnchor.MiddleCenter, 0, 94, 262, 34);
                 tn.horizontalOverflow = HorizontalWrapMode.Wrap;
                 tn.resizeTextForBestFit = true; tn.resizeTextMinSize = 12; tn.resizeTextMaxSize = 24;
-                Texto(c, "NÍVEL " + n, 30, ITMUI.Amarelo, TextAnchor.MiddleLeft, 58, 26, 150, 40);
-                Texto(c, n < ITMMaestria.NivelMax ? ITMMaestria.XP(id) + "/" + ITMMaestria.XPNivel[n + 1] + " XP" : "MÁXIMO", 18, Color.white, TextAnchor.MiddleLeft, 58, -10, 150, 28);
-                Barra(c, 0, -82, 250, ITMMaestria.Progresso(id), n >= 5 ? ITMUI.Laranja : ITMUI.Hex("7FE7FF"));
-                Texto(c, n < ITMMaestria.NivelMax ? "próx.: " + ITMMaestria.Recompensas[n + 1] : "« " + ITMMaestria.TituloDourado(id) + " »", 17, Color.white, TextAnchor.MiddleCenter, 0, -104, 270, 26);
+                if (n < ITMMaestria.NivelMax)
+                {
+                    Texto(c, "NÍVEL " + n, 30, ITMUI.Amarelo, TextAnchor.MiddleLeft, 58, 26, 150, 40);
+                    Texto(c, ITMMaestria.XP(id) + "/" + ITMMaestria.XPNivel[n + 1] + " XP", 18, Color.white, TextAnchor.MiddleLeft, 58, -10, 150, 28);
+                    Barra(c, 0, -82, 250, ITMMaestria.Progresso(id), ITMUI.Hex("7FE7FF"));
+                    Texto(c, "próx.: " + ITMMaestria.Recompensas[n + 1], 17, Color.white, TextAnchor.MiddleCenter, 0, -104, 270, 26);
+                }
+                else
+                {
+                    // maestria máxima: mostra a FAMA
+                    int f = ITMFama.Nivel(id);
+                    var corF = f > 0 ? ITMUI.Hex(ITMFama.Cores[f]) : ITMUI.Amarelo;
+                    var tf = Texto(c, f > 0 ? ITMFama.Nomes[f] : "NÍVEL 5", 28, corF, TextAnchor.MiddleLeft, 58, 26, 150, 40);
+                    tf.resizeTextForBestFit = true; tf.resizeTextMinSize = 14; tf.resizeTextMaxSize = 28;
+                    ITMUI.Contorno(tf, ITMUI.AzulEscuro, 2);
+                    if (f >= ITMFama.Max) tf.gameObject.AddComponent<ITMArcoIris>();
+                    Texto(c, f < ITMFama.Max ? "fama " + ITMFama.XP(id) + "/" + ITMFama.XPFama[f + 1] : "FAMA MÁXIMA", 18, Color.white, TextAnchor.MiddleLeft, 58, -10, 150, 28);
+                    Barra(c, 0, -82, 250, ITMFama.Progresso(id), f < ITMFama.Max ? ITMUI.Hex(ITMFama.Cores[f + 1]) : ITMUI.Laranja);
+                    Texto(c, f < ITMFama.Max ? "próx.: título " + ITMFama.Nomes[f + 1] + " + " + ITMFama.Premio[f + 1] + " moedas" : "« " + ITMFama.TextoTitulo(id + "." + f) + " »", 17, Color.white, TextAnchor.MiddleCenter, 0, -104, 270, 26);
+                }
             }
         }
 
@@ -305,18 +325,20 @@ namespace ITMJogo
             for (int i = 0; i < ITMTacas.Lista.Length; i++)
             {
                 var tc = ITMTacas.Lista[i];
-                float x0 = i % 2 == 0 ? 20 : 900, y0 = 10 + (i / 2) * 220;
+                // 3 colunas x 4 linhas (há 11 taças)
+                float x0 = 20 + (i % 3) * 585, y0 = 10 + (i / 3) * 160;
                 var cor = ITMUI.Hex(tc.cor); cor.a = 0.85f;
-                var c = Caixa(x0, y0, x0 + 860, y0 + 205, ITMTacas.Aberta(i) ? cor : new Color(0.2f, 0.2f, 0.25f, 0.8f));
-                var tn = Texto(c, tc.nome + (ITMTacas.Aberta(i) ? "" : "  (FECHADA)"), 36, Color.white, TextAnchor.MiddleLeft, -40, 62, 760, 50);
+                var c = Caixa(x0, y0, x0 + 570, y0 + 150, ITMTacas.Aberta(i) ? cor : new Color(0.2f, 0.2f, 0.25f, 0.8f));
+                var tn = Texto(c, tc.nome + (ITMTacas.Aberta(i) ? "" : "  (FECHADA)"), 28, Color.white, TextAnchor.MiddleLeft, 0, 48, 530, 40);
+                ITMUI.UmaLinha(tn, 28, 14);
                 ITMUI.Contorno(tn, ITMUI.AzulEscuro, 2);
                 for (int d = 0; d < 4; d++)
                 {
                     int t = ITMTacas.Trofeu(i, d);
                     var bola = ITMUI.Img(c, "T", "Sprites/medalha", ITMUI.Hex(ITMTacas.CoresTrofeu[t]));
-                    ITMUI.Local(bola.rectTransform, -300 + d * 200, -30, 90, 90);
-                    Texto(bola.transform, t > 0 ? ITMTacas.NomesTrofeu[t].Substring(0, 1) : "-", 40, ITMUI.AzulEscuro, TextAnchor.MiddleCenter, 0, 0, 90, 90);
-                    Texto(c, ITMDificuldade.Nomes[d], 20, Color.white, TextAnchor.MiddleCenter, -300 + d * 200, -86, 180, 28);
+                    ITMUI.Local(bola.rectTransform, -210 + d * 140, -10, 62, 62);
+                    Texto(bola.transform, t > 0 ? ITMTacas.NomesTrofeu[t].Substring(0, 1) : "-", 30, ITMUI.AzulEscuro, TextAnchor.MiddleCenter, 0, 0, 62, 62);
+                    Texto(c, ITMDificuldade.Nomes[d], 16, Color.white, TextAnchor.MiddleCenter, -210 + d * 140, -56, 130, 24);
                 }
             }
             var info = Caixa(20, 670, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));

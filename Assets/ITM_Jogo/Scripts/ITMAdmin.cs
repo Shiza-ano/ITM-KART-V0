@@ -8,7 +8,7 @@ namespace ITMJogo
 {
     // Comandos de admin ESCONDIDOS (só no menu principal, com CTRL + SHIFT + ALT seguros):
     //   CTRL+SHIFT+ALT+J  página de admin: liberar / bloquear personagens, versões, karts, pintura dourada,
-    //                     emotes e emotes exclusivos, e mudar a XP de qualquer personagem
+    //                     emotes, emotes exclusivos, taças e extras (modo pesadelo, tutorial...) e mudar XP / fama
     //   CTRL+SHIFT+ALT+M  mudar o número de moedas
     //   CTRL+SHIFT+ALT+T  título de admin brilhante (só para o jogador 1)
     // Não aparecem em lado nenhum do jogo.
@@ -82,7 +82,18 @@ namespace ITMJogo
     {
         public System.Action aoFechar;
 
-        static readonly string[] Abas = { "PERSONAGENS", "VERSÕES", "KARTS", "PINTURA", "EMOTES", "EXCLUSIVOS", "XP" };
+        static readonly string[] Abas = { "PERSONAGENS", "VERSÕES", "KARTS", "PINTURA", "EMOTES", "EXCLUSIVOS", "XP / FAMA", "TAÇAS", "EXTRAS" };
+        // EXTRAS: flags do modo pesadelo, condições especiais e o tutorial ("@tut" = a pergunta do 1.º arranque)
+        static readonly string[,] Extras =
+        {
+            { "MODO PESADELO aberto (sem as 10 corridas)", "adm_pesadelo" },
+            { "6.ª NOITE aberta", "adm_sexta" },
+            { "NOITE NORMAL sobrevivida (liberta o Paulo Animatronic)", "pesadelo_1" },
+            { "6.ª NOITE sobrevivida (liberta o Paulo Golden)", "pesadelo_2" },
+            { "KART PESADELO montado (marca)", "pesadelo_kart" },
+            { "JOÃO O LIMPO: ganhou com o Sujo no Chuveiro", "limpo_ok" },
+            { "TUTORIAL já perguntado (bloquear = volta a perguntar)", "@tut" },
+        };
         const int PorPagina = 24, Cols = 6;
         int aba, pagina, sel;
         RectTransform palco, grelha;
@@ -108,13 +119,16 @@ namespace ITMJogo
             var escuro = ITMUI.Img(cv.transform, "Escuro", null, new Color(0.03f, 0.03f, 0.08f, 0.94f));
             ITMUI.Encher(escuro.rectTransform); escuro.raycastTarget = true; escuro.rectTransform.SetAsFirstSibling();
             var t = ITMUI.Txt(palco, "Titulo", "ADMIN", 44, ITMUI.Vermelho, TextAnchor.MiddleLeft);
-            ITMUI.Pos(t.rectTransform, 40, 20, 300, 80);
+            ITMUI.Pos(t.rectTransform, 30, 20, 210, 80);
             ITMUI.Contorno(t, Color.black, 2);
             for (int i = 0; i < Abas.Length; i++)
             {
                 int k = i;
-                var b = ITMUI.Botao(palco, "Aba" + i, "Sprites/pilula", ITMUI.Azul, Abas[i], 24, Color.white, () => { aba = k; pagina = 0; sel = 0; Desenhar(); });
-                ITMUI.PosC((RectTransform)b.transform, 390 + i * 222, 50, 212, 58);
+                var b = ITMUI.Botao(palco, "Aba" + i, "Sprites/pilula", ITMUI.Azul, Abas[i], 22, Color.white, () => { aba = k; pagina = 0; sel = 0; Desenhar(); });
+                ITMUI.PosC((RectTransform)b.transform, 300 + i * 178, 50, 172, 58);
+                var tab = ITMUI.TextoDe(b);
+                tab.rectTransform.offsetMin = new Vector2(8, 4); tab.rectTransform.offsetMax = new Vector2(-8, -4);
+                ITMUI.UmaLinha(tab, 22, 12);
                 b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 58f;
                 fundosAbas.Add(b.GetComponent<Image>());
             }
@@ -128,7 +142,7 @@ namespace ITMJogo
             acoes = ITMUI.Novo(info.transform, "Acoes");
             ITMUI.Encher(acoes);
             tPagina = ITMUI.Txt(palco, "Pagina", "", 28, Color.white, TextAnchor.MiddleRight);
-            ITMUI.Pos(tPagina.rectTransform, 1500, 20, 1880, 80);
+            ITMUI.Pos(tPagina.rectTransform, 1400, 744, 1870, 782);
             Desenhar();
         }
 
@@ -166,6 +180,12 @@ namespace ITMJogo
                 case 5:
                     foreach (int id in ITMClasses.Ordem) itens.Add(new Item { nome = ITMEmote.Nome(ITMEmote.Exclusivo(id)) + " (" + ITMElenco.Nomes[id] + ")", a = id });
                     break;
+                case 7:
+                    for (int i = 0; i < ITMTacas.Lista.Length; i++) itens.Add(new Item { nome = ITMTacas.Lista[i].nome, a = i });
+                    break;
+                case 8:
+                    for (int i = 0; i < Extras.GetLength(0); i++) itens.Add(new Item { nome = Extras[i, 0], chave = Extras[i, 1] });
+                    break;
             }
         }
 
@@ -180,6 +200,8 @@ namespace ITMJogo
                 case 4: return ITMLoja.EmoteDesbloqueado(it.a);
                 case 5: return ITMMaestria.EmoteExclusivo(it.a);
                 case 6: return ITMMaestria.Nivel(it.a) >= ITMMaestria.NivelMax;
+                case 7: return ITMTacas.Aberta(it.a);
+                case 8: return it.chave == "@tut" ? PlayerPrefs.HasKey(ITMTutorial.ChavePerguntado) : ITMProgresso.Flag(it.chave);
             }
             return false;
         }
@@ -206,6 +228,13 @@ namespace ITMJogo
                     break;
                 case 5:
                     if (sim) ITMProgresso.Marcar("adm_excl_" + it.a); else ITMProgresso.Desmarcar("adm_excl_" + it.a);
+                    break;
+                case 7:
+                    if (sim) ITMProgresso.Marcar("adm_taca_" + it.a); else ITMProgresso.Desmarcar("adm_taca_" + it.a);
+                    break;
+                case 8:
+                    if (it.chave == "@tut") { if (sim) PlayerPrefs.SetInt(ITMTutorial.ChavePerguntado, 1); else PlayerPrefs.DeleteKey(ITMTutorial.ChavePerguntado); }
+                    else if (sim) ITMProgresso.Marcar(it.chave); else ITMProgresso.Desmarcar(it.chave);
                     break;
             }
             PlayerPrefs.Save();
@@ -234,6 +263,14 @@ namespace ITMJogo
             Desenhar();
         }
 
+        // FAMA (depois da maestria 5): muda direto, sem moedas; os títulos acompanham
+        void MudarFama(int id, int xp)
+        {
+            ITMFama.Definir(id, xp);
+            ITMSons.Passar();
+            Desenhar();
+        }
+
         // ------------------------------------------------------------ desenhar
         void Desenhar()
         {
@@ -252,7 +289,7 @@ namespace ITMJogo
                 if (idx >= itens.Count) break;
                 var it = itens[idx];
                 bool livre = Livre(it);
-                string extra = aba == 6 ? "  ·  nível " + ITMMaestria.Nivel(it.a) + " (" + ITMMaestria.XP(it.a) + " XP)" : "";
+                string extra = aba == 6 ? "  ·  nível " + ITMMaestria.Nivel(it.a) + " (" + ITMMaestria.XP(it.a) + " XP)" + (ITMFama.Nivel(it.a) > 0 ? " · " + ITMFama.Nomes[ITMFama.Nivel(it.a)] : "") : "";
                 var b = ITMUI.Botao(grelha, "Item" + idx, "Sprites/painel", livre ? new Color(0.18f, 0.6f, 0.25f) : new Color(0.55f, 0.15f, 0.18f),
                                     it.nome + extra, 22, Color.white, () => { sel = idx; Desenhar(); });
                 var r = (RectTransform)b.transform;
@@ -274,7 +311,7 @@ namespace ITMJogo
             var s = itens[sel];
             bool l = Livre(s);
             tInfo.text = Abas[aba] + "\n<color=#FFD23F>" + s.nome + "</color>\n" + (aba == 6
-                ? "Maestria " + ITMMaestria.Nivel(s.a) + "  ·  " + ITMMaestria.XP(s.a) + " XP"
+                ? "Maestria " + ITMMaestria.Nivel(s.a) + "  ·  " + ITMMaestria.XP(s.a) + " XP  ·  FAMA " + ITMFama.XP(s.a) + (ITMFama.Nivel(s.a) > 0 ? " (" + ITMFama.Nomes[ITMFama.Nivel(s.a)] + ")" : "")
                 : (l ? "<color=#3CB44B>LIBERADO</color>" : "<color=#E63946>BLOQUEADO</color>")) +
                 "\n<size=22>Bloquear volta ao normal (o que se ganhou a jogar continua).</size>";
 
@@ -286,6 +323,10 @@ namespace ITMJogo
                 Acao("-100 XP", 420, -10, () => MudarXP(id, xp - 100));
                 Acao("MÁXIMO", 680, -10, () => MudarXP(id, 99999));
                 Acao("ZERO", 420, -100, () => MudarXP(id, 0));
+                int fama = ITMFama.XP(s.a);
+                Acao("+500 FAMA", 175, 80, () => MudarFama(id, fama + 500));
+                Acao("FAMA MÁX.", 175, -10, () => MudarFama(id, ITMFama.XPFama[ITMFama.Max]));
+                Acao("FAMA ZERO", 175, -100, () => MudarFama(id, 0));
             }
             else
             {

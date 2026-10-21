@@ -45,6 +45,7 @@ namespace ITMJogo
             if (n.Contains("esp:bolha")) return new Perfil(110f, 15f, 4f, 0.93f);
             if (n.Contains("esp:chuveiro")) return new Perfil(102f, 12f, 3.9f, 0.97f);
             if (n.Contains("esp:tanque")) return new Perfil(100f, 10f, 3.3f, 1f);
+            if (n.Contains("esp:pesadelo")) return new Perfil(118f, 13.5f, 3.7f, 0.95f);
             if (n.Contains("itm:0")) return new Perfil(113f, 13f, 3.85f, 0.96f);  // o pretão com coroa (um pouco mais rápido)
             if (n.Contains("itm:")) return new Perfil(108f, 12.5f, 3.8f, 0.96f);   // karts ITM (cores)
             // karts que vieram com o Karting

@@ -32,7 +32,15 @@ namespace ITMJogo
 
         // títulos de admin ("a:...") são só do jogador 1
         public static bool PodeUsar(int jogador, string id) { return !(id != null && id.StartsWith("a:") && jogador != 1); }
-        public static bool Brilhante(string id) { return id != null && id.StartsWith("a:"); }
+        public static bool Brilhante(string id) { return id != null && (id.StartsWith("a:") || ITMFama.ArcoIris(id)); }
+
+        // cor própria do título (fama); null = a cor normal
+        public static Color? CorTitulo(string id)
+        {
+            string c = ITMFama.CorTitulo(id);
+            if (string.IsNullOrEmpty(c) || ITMFama.ArcoIris(id)) return null;
+            return ITMUI.Hex(c);
+        }
 
         public static void EquiparTitulo(int jogador, string id)
         {
@@ -76,6 +84,7 @@ namespace ITMJogo
                 case 'd': return int.TryParse(v, out n) ? ITMMaestria.TituloDourado(n) : "";
                 case 'x': return v.ToUpperInvariant();
                 case 'a': return "ADMIN SUPREMO DO ITM";
+                case 'f': return ITMFama.TextoTitulo(v);
             }
             return "";
         }
@@ -112,7 +121,7 @@ namespace ITMJogo
             for (int i = 0; i < 64; i++)
             {
                 chaves.Add("ITM_XP_" + i); chaves.Add("ITM_MaeN_" + i); chaves.Add("ITM_VarP_" + i);
-                chaves.Add("ITM_Prata_" + i);
+                chaves.Add("ITM_Prata_" + i); chaves.Add("ITM_Fama_" + i); chaves.Add("ITM_FamaN_" + i);
             }
             foreach (var t in TitulosDesbloqueados()) chaves.Add("ITM_TitOK_" + t);
             chaves.Add("ITM_Titulos"); chaves.Add("ITM_Titulo1"); chaves.Add("ITM_Titulo2");
@@ -120,6 +129,7 @@ namespace ITMJogo
             for (int t = 0; t < ITMTacas.Lista.Length; t++) for (int d = 0; d < 4; d++) chaves.Add("ITM_Trofeu_" + t + "_" + d);
             foreach (var m in ITMMapas.Lista) { chaves.Add("ITM_Rec_" + m.cena); chaves.Add("ITM_Med_" + m.cena); chaves.Add("ITM_Fl_corrido_" + m.cena); }
             for (int i = 0; i < 64; i++) chaves.Add("ITM_Fl_ganhou_" + i);
+            foreach (var f in new[] { "pesadelo_1", "pesadelo_2", "pesadelo_kart", "limpo_ok" }) chaves.Add("ITM_Fl_" + f);
             foreach (var k in chaves) PlayerPrefs.DeleteKey(k);
             foreach (var c in ITMConquistas.ChavesContadores) PlayerPrefs.DeleteKey("ITM_St_" + c);
             ITMDesafios.Repor();

@@ -19,7 +19,7 @@ namespace ITMJogo
         float avisoT;
         Button primeiro;
         readonly RectTransform[] hex = new RectTransform[NHex];
-        const int NHex = 5;
+        const int NHex = 6;
         readonly RectTransform[] pilulas = new RectTransform[4];
 
         void Start()
@@ -42,26 +42,30 @@ namespace ITMJogo
             logo = ITMUI.PosC(logoImg.rectTransform, 1672, 122, 480, 240);
             logoImg.preserveAspect = true;
 
-            string[] nomes = { "SINGLE PLAYER", "MULTIPLAYER", "DESAFIOS", "PERFIL", "EMOTES" };
-            float[] ys = { 340, 447, 554, 661, 768 };
+            string[] nomes = { "SINGLE PLAYER", "MULTIPLAYER", "DESAFIOS", "PERFIL", "EMOTES", "MODO PESADELO" };
+            float[] ys = { 300, 396, 492, 588, 684, 780 };
             for (int i = 0; i < NHex; i++)
             {
                 int k = i;
-                var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/hexagono", ITMUI.Laranja, nomes[i], 44, ITMUI.AzulEscuro, () => CarregouHex(k));
-                ITMUI.PosC((RectTransform)b.transform, 264, ys[i], 424, 90);
-                b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 90f;
+                bool pes = i == 5;
+                // o MODO PESADELO é vermelho-escuro (e cinzento enquanto está fechado)
+                var cor = pes ? (ITMPesadelo.Aberto ? ITMUI.Hex("8E1B2A") : ITMUI.Hex("4A3A44")) : ITMUI.Laranja;
+                var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/hexagono", cor, nomes[i], 42, pes ? Color.white : ITMUI.AzulEscuro, () => CarregouHex(k));
+                ITMUI.PosC((RectTransform)b.transform, 264, ys[i], 424, 86);
+                b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 86f;
+                ITMUI.UmaLinha(ITMUI.TextoDe(b), 42, 20);
                 hex[i] = (RectTransform)b.transform;
                 if (i == 0) primeiro = b;
             }
 
             string[] icones = { "icone_opcoes", "icone_controlos", "icone_creditos", "icone_sair" };
-            string[] dicas = { "OPÇÕES", "CONTROLOS", "CRÉDITOS", "SAIR" };
+            string[] dicas = { "OPÇÕES", "TUTORIAL", "CRÉDITOS", "SAIR" };
             float[] xs = { 104, 237, 376, 511 };
             for (int i = 0; i < 4; i++)
             {
                 int k = i;
                 var b = ITMUI.Botao(palco, "Pilula_" + dicas[i], "Sprites/pilula", ITMUI.Laranja, null, 0, Color.white, () => CarregouPilula(k));
-                ITMUI.PosC((RectTransform)b.transform, xs[i], 872, 118, 70);
+                ITMUI.PosC((RectTransform)b.transform, xs[i], 885, 118, 70);
                 b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 70f;
                 var ic = ITMUI.Img(b.transform, "Icone", "Sprites/" + icones[i], ITMUI.AzulEscuro);
                 ITMUI.Local(ic.rectTransform, 0, 0, 46, 46);
@@ -73,7 +77,7 @@ namespace ITMJogo
             }
 
             legenda = ITMUI.Txt(palco, "Legenda", "", 32, Color.white, TextAnchor.MiddleLeft);
-            ITMUI.Pos(legenda.rectTransform, 46, 918, 700, 960);
+            ITMUI.Pos(legenda.rectTransform, 46, 928, 700, 970);
             ITMUI.Sombra(legenda, new Color(0, 0, 0.25f, 0.9f), 2);
 
             aviso = ITMUI.Txt(palco, "Aviso", "", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter);
@@ -89,7 +93,7 @@ namespace ITMJogo
             tCarteira = ITMUI.Txt(cart.transform, "Valor", "x " + ITMLoja.Moedas, 36, ITMUI.Amarelo, TextAnchor.MiddleLeft);
             ITMUI.Local(tCarteira.rectTransform, 30, 0, 130, 60);
 
-            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.4   ·   Augusto · João · Mourão · Paulo", 24, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
+            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.5   ·   Augusto · João · Mourão · Paulo", 24, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
             ITMUI.Pos(versao.rectTransform, 1100, 1030, 1900, 1070);
             ITMUI.Sombra(versao, new Color(0, 0, 0, 0.8f), 2);
 
@@ -105,7 +109,11 @@ namespace ITMJogo
             }
 
             ITMModo.Terminar();
+            ITMPesadelo.Ativo = false;
+            ITMDesbloqueios.Verificar();
             StartCoroutine(Entrada());
+            // primeira vez: pergunta UMA vez se quer ver o tutorial (depois fica no botão TUTORIAL)
+            if (!PlayerPrefs.HasKey(ITMTutorial.ChavePerguntado)) StartCoroutine(PerguntarTutorial());
             EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
         }
 
@@ -158,7 +166,7 @@ namespace ITMJogo
             }
             else if (painelAtual.name == "UI Admin") { if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas; }
 
-            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null && painelAtual.GetComponent<ITMPerfil>() == null && painelAtual.GetComponent<ITMAdminPainel>() == null) FecharPainel();
+            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null && painelAtual.GetComponent<ITMPerfil>() == null && painelAtual.GetComponent<ITMAdminPainel>() == null && painelAtual.GetComponent<ITMTutorial>() == null && painelAtual.GetComponent<ITMCreditos>() == null) FecharPainel();
 
             // se o rato clicar no vazio, devolve a seleção ao teclado
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && painelAtual == null &&
@@ -200,6 +208,7 @@ namespace ITMJogo
                     loja.aoFechar = AoFecharEcra;
                     return;
                 }
+                case 5: AbrirPesadelo(); return;
             }
         }
 
@@ -208,6 +217,78 @@ namespace ITMJogo
             painelAtual = null;
             if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas;
             EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
+        }
+
+        // ------------------------------------------------------------ primeira vez: tutorial?
+        IEnumerator PerguntarTutorial()
+        {
+            yield return new WaitForSecondsRealtime(1.3f);
+            if (painelAtual != null) yield break;
+            PlayerPrefs.SetInt(ITMTutorial.ChavePerguntado, 1);
+            PlayerPrefs.Save();
+            var p = NovoPainel("PRIMEIRA VEZ?", 560);
+            var t = ITMUI.Txt(p, "Texto", "", 36, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(t.rectTransform, 0, 40, 780, 200);
+            ITMUI.Caber(t, "Queres ver como se joga?\n<size=26>(podes ver mais tarde no botão TUTORIAL, em baixo no menu)</size>", 36, 18);
+            // o VOLTAR do painel passa a ser "AGORA NÃO"
+            var voltar = p.Find("Voltar");
+            if (voltar != null) { ((RectTransform)voltar).anchoredPosition = new Vector2(190, -210); ITMUI.TextoDe(voltar.GetComponent<Button>()).text = "AGORA NÃO"; }
+            var sim = ITMUI.Botao(p, "Sim", "Sprites/hexagono", ITMUI.Amarelo, "VER TUTORIAL", 34, ITMUI.AzulEscuro, () =>
+            {
+                FecharPainel();
+                var tut = ITMTutorial.Abrir();
+                painelAtual = (RectTransform)tut.transform;
+                tut.aoFechar = AoFecharEcra;
+            });
+            ITMUI.Local((RectTransform)sim.transform, -190, -210, 330, 76);
+            sim.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 76f;
+            EventSystem.current.SetSelectedGameObject(sim.gameObject);
+        }
+
+        // ------------------------------------------------------------ modo pesadelo
+        void AbrirPesadelo()
+        {
+            if (!ITMPesadelo.Aberto)
+            {
+                ITMSons.Erro();
+                Avisar("MODO PESADELO: " + ITMPesadelo.ComoAbrir.ToUpper());
+                return;
+            }
+            var p = NovoPainel("MODO PESADELO", 800);
+            p.sizeDelta = new Vector2(1300, 800);
+            p.GetComponent<Image>().color = ITMUI.Hex("2A0E16");
+            var t = ITMUI.Txt(p, "Texto", "", 30, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(t.rectTransform, 0, 215, 1150, 130);
+            ITMUI.Caber(t, "O teu kart despistou-se à porta da pizzaria abandonada. A pé e no escuro, sobrevive das 12 às 6 da manhã sem seres apanhado.\n<size=24>Monta o <color=#FF2A4A>KART PESADELO</color> com as 5 peças espalhadas (igual nas duas noites) · " +
+                (ITMLoja.KartDesbloqueado(ITMPesadelo.ChaveKart) ? "<color=#7CFF8A>já montado ✔</color>" : "ainda por montar") + "</size>", 30, 16);
+            Noite(p, 1, -300, "NOITE NORMAL", "o Paulo Animatronic anda à tua procura", 3, true);
+            Noite(p, 2, 300, "6.ª NOITE", "o Paulo Golden e o Animatronic... mais rápidos", 4, ITMPesadelo.SextaAberta);
+        }
+
+        void Noite(RectTransform p, int noite, float x, string titulo, string sub, int premio, bool aberta)
+        {
+            bool feita = ITMProgresso.Flag(noite == 1 ? "pesadelo_1" : "pesadelo_2");
+            var c = ITMUI.Img(p, "Noite" + noite, "Sprites/painel", aberta ? (noite == 1 ? ITMUI.Hex("5A1420") : ITMUI.Hex("6B5210")) : ITMUI.Hex("333038"));
+            ITMUI.Local(c.rectTransform, x, -40, 540, 330);
+            c.pixelsPerUnitMultiplier = 2f;
+            var carta = ITMUI.Img(c.transform, "Carta", ITMVariantes.Carta(premio, 0), aberta ? Color.white : new Color(0.3f, 0.3f, 0.3f));
+            ITMUI.Local(carta.rectTransform, -170, 0, 160, 195);
+            carta.preserveAspect = true;
+            var tt = ITMUI.Txt(c.transform, "T", titulo, 44, noite == 1 ? ITMUI.Hex("FF5A5A") : ITMUI.Amarelo, TextAnchor.MiddleLeft);
+            ITMUI.Local(tt.rectTransform, 80, 110, 330, 56);
+            ITMUI.UmaLinha(tt, 44, 20);
+            ITMUI.Contorno(tt, Color.black, 2);
+            var ts = ITMUI.Txt(c.transform, "S", "", 24, Color.white, TextAnchor.UpperLeft);
+            ITMUI.Local(ts.rectTransform, 80, 10, 330, 130);
+            ITMUI.Caber(ts, sub + "\n<color=#FFD23F>prémio: " + ITMPersonagens.ITMElenco.Nomes[premio].ToUpper() + "</color>" +
+                (feita ? "\n<color=#7CFF8A>SOBREVIVESTE ✔</color>" : !aberta ? "\n<color=#FF8080>sobrevive primeiro à noite normal</color>" : ""), 24, 12);
+            var b = ITMUI.Botao(c.transform, "Jogar", "Sprites/hexagono", aberta ? ITMUI.Laranja : ITMUI.Hex("555060"), aberta ? "JOGAR" : "FECHADA", 34, ITMUI.AzulEscuro, () =>
+            {
+                if (!aberta) { ITMSons.Erro(); return; }
+                ITMPesadelo.Comecar(noite);
+            });
+            ITMUI.Local((RectTransform)b.transform, 80, -115, 300, 70);
+            b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 70f;
         }
 
         // ------------------------------------------------------------ desafios do dia e da semana
@@ -251,7 +332,21 @@ namespace ITMJogo
             switch (i)
             {
                 case 0: AbrirOpcoes(); break;
-                case 1: AbrirTexto("CONTROLOS",
+                case 1:
+                {
+                    var tut = ITMTutorial.Abrir();
+                    painelAtual = (RectTransform)tut.transform;
+                    tut.aoFechar = AoFecharEcra;
+                    break;
+                }
+                case 2:
+                {
+                    var cr = ITMCreditos.Abrir();
+                    painelAtual = (RectTransform)cr.transform;
+                    cr.aoFechar = AoFecharEcra;
+                    break;
+                }
+                case 99: AbrirTexto("CONTROLOS",
                     "<color=#FFD23F>W / CIMA</color>   Acelerar  ·  <color=#FFD23F>S / BAIXO</color>   Travar\n" +
                     "<color=#FFD23F>A D / SETAS</color>   Virar\n" +
                     "<color=#FFD23F>ESPAÇO</color>   toque = saltinho · segurar a virar = DRIFT\n<size=26>(larga para o MINI-TURBO: claro > forte > ULTRA)</size>\n" +
@@ -259,7 +354,7 @@ namespace ITMJogo
                     "<color=#FFD23F>E</color>   Usar item  ·  <color=#FFD23F>R</color>   Voltar à pista  ·  <color=#FFD23F>ESC</color>   Pausa\n" +
                     "<size=26>Arranque perfeito: acelera quando aparece o 2 · Vácuo: cola-te atrás de um kart</size>\n" +
                     "<size=24><color=#7FE7FF>2 JOGADORES</color>: J1 = WASD, ESPAÇO, E, R · J2 = SETAS, SHIFT dir., ENTER, BACKSPACE</size>"); break;
-                case 2: AbrirTexto("CRÉDITOS",
+                case 98: AbrirTexto("CRÉDITOS",
                     "<color=#FFD23F>ITM KART</color>\nUm jogo da turma do ITM\n\n" +
                     "Augusto · João · Mourão · Paulo\n\n" +
                     "<size=24>Base: Unity Karting Microgame\nLetra: Archivo Black (SIL OFL)</size>"); break;

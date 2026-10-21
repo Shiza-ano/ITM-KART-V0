@@ -148,7 +148,21 @@ namespace ITMJogo
                        mapas = new[] { "ITM_Nuvens", "ITM_Castelo", "ITM_Parque", "ITM_Natal" } },
             new Taca { nome = "TAÇA ESPECIAL", cor = "E63946", descricao = "Espaço, fundo do mar, brinquedos e... a pizzaria.",
                        mapas = new[] { "ITM_Galactico", "ITM_Submerso", "ITM_Fabrica", "ITM_Pizzaria" } },
+            // ---- taças novas: os mapas contam uma viagem, por ordem
+            new Taca { nome = "TAÇA VOLTA AO MUNDO", cor = "1FA3A3", descricao = "Sai do Porto, apanha o avião, aterra em Tóquio e acaba no Rio.",
+                       mapas = new[] { "ITM_Porto", "ITM_Aeroporto", "ITM_Toquio", "ITM_Favela" } },
+            new Taca { nome = "TAÇA FÉRIAS", cor = "FFB84D", descricao = "Feira, ilha, mergulho... e as férias de Natal.",
+                       mapas = new[] { "ITM_Parque", "ITM_Vulcao", "ITM_Submerso", "ITM_Natal" } },
+            new Taca { nome = "TAÇA MÁQUINA DO TEMPO", cor = "7A5CFF", descricao = "Dos dinossauros ao futuro: Jurássico, Egito, Velho Oeste e espaço.",
+                       mapas = new[] { "ITM_Jurassico", "ITM_Egito", "ITM_Oeste", "ITM_Galactico" } },
+            new Taca { nome = "TAÇA ARREPIOS", cor = "3A2A5C", descricao = "Perdes-te no pântano, passas a feira e o castelo... e a pizzaria fecha a porta.",
+                       mapas = new[] { "ITM_Pantano", "ITM_Medieval", "ITM_Castelo", "ITM_Pizzaria" } },
+            new Taca { nome = "TAÇA DOS CAMPEÕES", cor = "FFC93C", descricao = "Os mapas mais difíceis e a final em casa, no Colégio de Gaia.",
+                       mapas = new[] { "ITM_Monaco", "ITM_Canyon", "ITM_Nuvens", "ITM_Colgaia" } },
         };
+
+        // o que abre cada taça: -1 = aberta, n = troféu na taça n, -2 = troféu em todas as outras
+        static readonly int[] Requisito = { -1, -1, -1, 2, 3, 4, 0, 1, 3, 5, -2 };
 
         public static readonly string[] NomesTrofeu = { "-", "BRONZE", "PRATA", "OURO" };
         public static readonly string[] CoresTrofeu = { "6B7486", "D08A4A", "D6DCE6", "FFC93C" };
@@ -164,7 +178,31 @@ namespace ITMJogo
         }
 
         // as 3 primeiras estão abertas; as outras abrem com qualquer troféu na anterior
-        public static bool Aberta(int taca) { return taca < 3 || MelhorTrofeu(taca - 1) > 0; }
+        public static bool Aberta(int taca)
+        {
+            if (ITMProgresso.Flag("adm_taca_" + taca)) return true;
+            int r = taca >= 0 && taca < Requisito.Length ? Requisito[taca] : taca - 1;
+            if (r == -1) return true;
+            if (r == -2)
+            {
+                for (int t = 0; t < Lista.Length; t++) if (t != taca && MelhorTrofeu(t) == 0) return false;
+                return true;
+            }
+            return MelhorTrofeu(r) > 0;
+        }
+
+        public static string ComoAbrir(int taca)
+        {
+            int r = taca >= 0 && taca < Requisito.Length ? Requisito[taca] : taca - 1;
+            if (r == -1) return "";
+            if (r == -2)
+            {
+                int n = 0;
+                for (int t = 0; t < Lista.Length; t++) if (t != taca && MelhorTrofeu(t) > 0) n++;
+                return "ganha um troféu em todas as outras taças (" + n + "/" + (Lista.Length - 1) + ")";
+            }
+            return "ganha um troféu na " + Lista[r].nome;
+        }
 
         public static int TacasComOuro()
         {

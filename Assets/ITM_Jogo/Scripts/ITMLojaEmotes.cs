@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace ITMJogo
 {
-    // Secção EMOTES do menu: 15 emotes (1 grátis, os outros a 1 moeda nesta versão de teste).
+    // Secção EMOTES do menu: 15 emotes (1 grátis, os outros a ITMLoja.PrecoEmote moedas).
     // À esquerda o teu piloto faz o emote escolhido; o emote equipado é o que fazes no pódio.
     public class ITMLojaEmotes : MonoBehaviour
     {
@@ -208,10 +208,10 @@ namespace ITMJogo
             int piloto = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
             string excl = "\n<size=20>Exclusivo de " + ITMElenco.Nomes[piloto] + ": " + ITMEmote.Nome(ITMEmote.Exclusivo(piloto)) +
                           (ITMMaestria.EmoteExclusivo(piloto) ? " (usa-se sozinho no pódio)" : " (maestria nível 4)") + "</size>";
-            descricao.text = (!livre ? "<color=#E63946>BLOQUEADO</color>\n<size=24>custa " + ITMLoja.PrecoEmote + " moeda</size>"
+            descricao.text = (!livre ? "<color=#E63946>BLOQUEADO</color>\n<size=24>custa " + ITMLoja.PrecoEmote + " moedas</size>"
                            : sel == eq ? "EQUIPADO\n<size=24>É este que fazes no pódio</size>"
                            : "Desbloqueado\n<size=24>Equipa-o para o usares no pódio</size>") + excl;
-            ITMUI.TextoDe(principal).text = !livre ? "COMPRAR\n" + ITMLoja.PrecoEmote + " MOEDA" : sel == eq ? "EQUIPADO" : "EQUIPAR";
+            ITMUI.TextoDe(principal).text = !livre ? "COMPRAR\n" + ITMLoja.PrecoEmote + " MOEDAS" : sel == eq ? "EQUIPADO" : "EQUIPAR";
         }
 
         int IdAdmin(int i) { return Mathf.Clamp(paginaAdmin * ITMEmote.Total + i, 0, ITMElenco.Total - 1); }

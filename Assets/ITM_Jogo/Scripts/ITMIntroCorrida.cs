@@ -236,6 +236,8 @@ namespace ITMJogo
             tTit.resizeTextForBestFit = true; tTit.resizeTextMinSize = 12; tTit.resizeTextMaxSize = 24;
             nome.resizeTextForBestFit = true; nome.resizeTextMinSize = 16; nome.resizeTextMaxSize = 44;
             if (ITMProgresso.Brilhante(ITMProgresso.Titulo(jogador))) tTit.gameObject.AddComponent<ITMArcoIris>();
+            var corFama = ITMProgresso.CorTitulo(ITMProgresso.Titulo(jogador));
+            if (corFama.HasValue) { tTit.color = corFama.Value; ITMUI.Contorno(tTit, ITMUI.AzulEscuro, 2); }
             if (v != ITMVariantes.Normal)
             {
                 var sv = ITMUI.Txt(g, "Variante", ITMVariantes.Nome(id, v), 26, v == ITMVariantes.Ouro ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleCenter);

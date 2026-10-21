@@ -12,8 +12,8 @@ namespace ITMJogo
     {
         public const int Base = 100;   // valor de "skin" a partir do qual o kart é especial
 
-        public static readonly string[] Nomes = { "Fúria", "Tacho", "Foguete", "JDM 09", "Cachorro-Quente", "Fusca Azul", "Bolha", "Chuveiro", "Tanque" };
-        public static readonly string[] Chaves = { "esp:furia", "esp:tacho", "esp:foguete", "esp:jdm09", "esp:hotdog", "esp:fusca", "esp:bolha", "esp:chuveiro", "esp:tanque" };
+        public static readonly string[] Nomes = { "Fúria", "Tacho", "Foguete", "JDM 09", "Cachorro-Quente", "Fusca Azul", "Bolha", "Chuveiro", "Tanque", "Pesadelo" };
+        public static readonly string[] Chaves = { "esp:furia", "esp:tacho", "esp:foguete", "esp:jdm09", "esp:hotdog", "esp:fusca", "esp:bolha", "esp:chuveiro", "esp:tanque", "esp:pesadelo" };
         public static readonly string[] Descricoes =
         {
             "Superdesportivo ITM. Motor atrás, aileron e zero juízo.",
@@ -25,6 +25,7 @@ namespace ITMJogo
             "Uma bolha de sabão com rodas: só se vê o contorno.",
             "Banheira com chuveiro. Chega à meta lavadinho.",
             "Tanque de lagartas com canhão. Ninguém lhe passa à frente.",
+            "Montado com peças da pizzaria abandonada. Os olhos ainda brilham...",
         };
         public static int Total { get { return Mathf.Min(Nomes.Length, ITMKartsEspeciaisDados.Total); } }
 

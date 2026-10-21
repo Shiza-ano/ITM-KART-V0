@@ -351,7 +351,8 @@ if __name__ == '__main__':
     import carros_vida
     import carros_itm
     MATS.update(carros_itm.MATS_ITM)
-    carros = [carros_vida.detalhes(c) for c in [furia(), tacho()] + carros_novos.todos()] + carros_itm.todos()
+    # ordem = ITMKartsEspeciais.Nomes (9 especiais + PESADELO) e depois os 8 karts ITM (BaseITM)
+    carros = [carros_vida.detalhes(c) for c in [furia(), tacho()] + carros_novos.todos()] + [carros_itm.kart_pesadelo()] + carros_itm.todos()
     # lugar do piloto em cada carro: (sobe/desce cm, frente/trás cm, escala, pose)
     LUGARES = {
         'Furia': (-3, -6, 1.0, ''), 'Tacho': (-6, 0, 0.95, ''), 'Foguete': (-2, -4, 1.0, ''),
@@ -362,6 +363,7 @@ if __name__ == '__main__':
         'JDM09': (26, -22, 0.88, ''),         # no meio da cabine, debaixo do teto
         'Tanque': (46, -26, 1.0, ''),         # na escotilha da torre: só sai o tronco
         'Chuveiro': (34, -20, 0.9, 'banheira'),  # o ITMBanheira acerta o resto (deitado / gato nas bordas)
+        'Pesadelo': (26, -22, 1.0, ''),
     }
     for c in carros:
         if c.nome in LUGARES_ABS or c.nome.startswith('ITM_'):

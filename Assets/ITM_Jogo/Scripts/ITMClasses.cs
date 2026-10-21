@@ -53,7 +53,7 @@ namespace ITMJogo
                 case "esp:fusca": case "esp:chuveiro": return Raridade.SuperRaro;
                 case "esp:hotdog": case "esp:bolha": return Raridade.Epico;
                 case "esp:jdm09": case "esp:tanque": return Raridade.Mitico;
-                case "esp:furia": case "esp:foguete": return Raridade.Lendario;
+                case "esp:furia": case "esp:foguete": case "esp:pesadelo": return Raridade.Lendario;
             }
             if (c.Contains("tiny") || c.Contains("4x4")) return Raridade.Raro;
             if (c.Contains("roadster")) return Raridade.SuperRaro;

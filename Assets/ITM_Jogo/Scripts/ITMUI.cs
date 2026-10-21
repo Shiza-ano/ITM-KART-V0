@@ -240,6 +240,37 @@ namespace ITMJogo
             return b;
         }
 
+        // Escreve o texto e encolhe-o (a fonte e as tags <size=..>) até caber na caixa: assim nada sai para fora.
+        public static void Caber(Text t, string texto, int tamanho, int minimo = 12)
+        {
+            if (t == null) return;
+            texto = texto ?? "";
+            float h = t.rectTransform.rect.height;
+            for (float k = 1f; ; k -= 0.06f)
+            {
+                t.fontSize = Mathf.Max(minimo, Mathf.RoundToInt(tamanho * k));
+                t.text = k > 0.999f ? texto : EscalarTamanhos(texto, k);
+                if (h <= 1f || t.preferredHeight <= h + 0.5f || t.fontSize <= minimo) break;
+            }
+        }
+
+        static string EscalarTamanhos(string s, float k)
+        {
+            return System.Text.RegularExpressions.Regex.Replace(s, "<size=(\\d+)>",
+                m => "<size=" + Mathf.Max(10, Mathf.RoundToInt(int.Parse(m.Groups[1].Value) * k)) + ">");
+        }
+
+        // texto de uma linha que encolhe para caber na largura (botões)
+        public static void UmaLinha(Text t, int maximo, int minimo = 12)
+        {
+            if (t == null) return;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMaxSize = maximo;
+            t.resizeTextMinSize = minimo;
+        }
+
         public static Text TextoDe(Button b)
         {
             return b.GetComponentInChildren<Text>(true);

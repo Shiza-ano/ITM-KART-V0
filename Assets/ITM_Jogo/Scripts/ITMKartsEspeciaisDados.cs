@@ -130,6 +130,14 @@ namespace ITMJogo
             "i7_jante", "#d8dde5", "0.9", "1.0", "", "0", "", "1",
             "i7_emblema", "#ffffff", "0.6", "0.0", "", "0", "estrela", "1",
             "i7_lados", "#ffffff", "0.6", "0.0", "", "0", "estrela", "1",
+            "pz_corpo", "#1a0f24", "0.9", "0.35", "", "0", "", "1",
+            "pz_det", "#ff2a4a", "0.85", "0.2", "", "0", "", "1",
+            "pz_escuro", "#0b0610", "0.6", "0.3", "", "0", "", "1",
+            "pz_jante", "#2b0f14", "0.9", "0.7", "", "0", "", "1",
+            "pz_emblema", "#ffffff", "0.6", "0.0", "", "0", "olhos", "1",
+            "pz_lados", "#ffffff", "0.6", "0.0", "", "0", "olhos", "1",
+            "n_vermelho", "#ff2a4a", "0.6", "0.0", "#ff2a4a", "3.2", "", "1",
+            "pz_olho", "#ff3040", "0.9", "0.0", "#ff2030", "4.0", "", "1",
             "k_preto", "#15161b", "0.5", "0.1", "", "0", "", "1",
             "k_banco", "#202228", "0.35", "0.0", "", "0", "", "1",
             "k_motor", "#3a3d44", "0.6", "0.7", "", "0", "", "1",
@@ -1085,7 +1093,7 @@ namespace ITMJogo
         };
         public static readonly string[] PM8 = { "t2_lagarta", "t2_verde", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_lagarta", "t2_verde", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_verde_escuro", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_metal", "t2_areia", "t2_verde_escuro", "t2_areia", "t2_verde_escuro", "t2_verde_escuro", "t2_areia", "t2_verde_escuro", "t2_verde_escuro", "t2_areia", "t2_verde_escuro", "t2_verde_escuro", "t2_verde_escuro", "t2_verde_escuro", "t2_verde_escuro", "t2_verde_escuro", "t2_verde", "t2_verde", "t2_verde_escuro", "x_preto", "t2_metal", "o_azul", "x_coroa", "x_coroa", "t2_metal", "x_coroa", "t2_metal", "x_preto", "x_interior", "x_preto", "x_cromado", "x_farol", "x_cromado", "x_preto", "x_cromado", "x_farol", "x_cromado", "x_preto", "x_farolin", "x_farolin", "k_pneu" };
         public static readonly string[] PN8 = { "Lagarta", "GuardaLamas", "RodaLagarta", "RodaMiolo", "RodaLagarta", "RodaMiolo", "RodaLagarta", "RodaMiolo", "RodaLagarta", "RodaMiolo", "RodaLagarta", "RodaMiolo", "RodaLagarta", "RodaMiolo", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Lagarta", "GuardaLamas", "RodaLagarta", "RodaMiolo", "RodaLagarta", "RodaMiolo", "RodaLagarta", "RodaMiolo", "RodaLagarta", "RodaMiolo", "RodaLagarta", "RodaMiolo", "RodaLagarta", "RodaMiolo", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Rasto", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Camuflado", "Escotilha", "Mantelete", "Canhao", "Boca", "BocaFuro", "Antena", "Bandeira", "Coroa", "CoroaTorre", "Gancho", "CoroaTorre", "Gancho", "Volante", "VolanteMiolo", "Coluna", "FarolAro", "Farol", "Escape", "Furo", "FarolAro", "Farol", "Escape", "Furo", "Farolim", "Farolim", "ITM_LugarA" };
-        // ---- ITM_PretoCoroa
+        // ---- Pesadelo
         public static readonly string[] Malhas9 = {  };
         // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
         public static readonly float[] P9 = {
@@ -1177,108 +1185,18 @@ namespace ITMJogo
             0, -55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
             0, -55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
             0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
+            1, 15f, 33f, 98f, 0f, 0f, 0f, 13f, 8f, 5f,
+            3, 18f, 66f, -58f, 0f, 0f, -25f, 4f, 10f, 4f,
+            1, -15f, 33f, 98f, 0f, 0f, 0f, 13f, 8f, 5f,
+            3, -18f, 66f, -58f, 0f, 0f, 25f, 4f, 10f, 4f,
             0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
         };
-        public static readonly string[] PM9 = { "k_preto", "i0_corpo", "i0_corpo", "i0_corpo", "k_preto", "i0_escuro", "i0_escuro", "i0_det", "i0_escuro", "i0_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i0_corpo", "i0_det", "i0_escuro", "i0_lados", "i0_corpo", "i0_det", "i0_escuro", "i0_lados", "i0_corpo", "i0_det", "k_preto", "k_preto", "i0_escuro", "k_banco", "k_banco", "i0_det", "k_banco", "k_banco", "k_motor", "i0_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i0_det", "k_farolin", "k_farolin", "i0_corpo", "i0_det", "n_amarelo", "n_amarelo", "n_amarelo", "n_amarelo", "k_pneu", "i0_jante", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "k_farolin", "k_pneu", "i0_jante", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "k_farolin", "k_pneu", "i0_jante", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "k_farolin", "k_pneu", "i0_jante", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "k_farolin", "k_pneu" };
-        public static readonly string[] PN9 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
-        // ---- ITM_AzulDino
+        public static readonly string[] PM9 = { "k_preto", "pz_corpo", "pz_corpo", "pz_corpo", "k_preto", "pz_escuro", "pz_escuro", "pz_det", "pz_escuro", "pz_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "pz_corpo", "pz_det", "pz_escuro", "pz_lados", "pz_corpo", "pz_det", "pz_escuro", "pz_lados", "pz_corpo", "pz_det", "k_preto", "k_preto", "pz_escuro", "k_banco", "k_banco", "pz_det", "k_banco", "k_banco", "k_motor", "pz_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "pz_det", "k_farolin", "k_farolin", "pz_corpo", "pz_det", "n_vermelho", "n_vermelho", "n_vermelho", "n_vermelho", "k_pneu", "pz_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "pz_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "pz_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "pz_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "pz_olho", "pz_det", "pz_olho", "pz_det", "k_pneu" };
+        public static readonly string[] PN9 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Olho", "Chifre", "Olho", "Chifre", "ITM_LugarA" };
+        // ---- ITM_PretoCoroa
         public static readonly string[] Malhas10 = {  };
         // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
         public static readonly float[] P10 = {
-            0, 0f, 8f, -8f, 0f, 0f, 0f, 74f, 4f, 176f,
-            1, 0f, 23f, 82f, 0f, 0f, 0f, 78f, 34f, 56f,
-            1, 0f, 28f, 62f, -10f, 0f, 0f, 64f, 38f, 46f,
-            0, 0f, 26f, 46f, 0f, 0f, 0f, 56f, 22f, 30f,
-            3, 0f, 11f, 103f, 0f, 0f, 90f, 13f, 37f, 13f,
-            1, 30f, 14f, 100f, 0f, 20f, 0f, 22f, 14f, 14f,
-            1, -30f, 14f, 100f, 0f, -20f, 0f, 22f, 14f, 14f,
-            0, 0f, 39f, 80f, 32f, 0f, 0f, 46f, 2.6f, 34f,
-            0, 0f, 39.9f, 80.6f, 32f, 0f, 0f, 41f, 2.6f, 29f,
-            4, 0f, 41.5f, 81.6f, 122f, 0f, 0f, 34f, 28f, 1f,
-            1, 21f, 25f, 106f, 0f, 0f, 0f, 9f, 6f, 4f,
-            1, -21f, 25f, 106f, 0f, 0f, 0f, 9f, 6f, 4f,
-            1, 46f, 26f, 58f, 0f, 0f, 0f, 16f, 8f, 30f,
-            1, -46f, 26f, 58f, 0f, 0f, 0f, 16f, 8f, 30f,
-            3, 41f, 20f, -6f, 90f, 0f, 0f, 26f, 37f, 24f,
-            3, 41f, 32.4f, -6f, 90f, 0f, 0f, 8f, 33f, 4f,
-            3, 42f, 11f, -6f, 90f, 0f, 0f, 22f, 37f, 10f,
-            3, -41f, 20f, -6f, 90f, 0f, 0f, 26f, 37f, 24f,
-            3, -41f, 32.4f, -6f, 90f, 0f, 0f, 8f, 33f, 4f,
-            3, -42f, 11f, -6f, 90f, 0f, 0f, 22f, 37f, 10f,
-            0, 0f, 38f, 34f, -22f, 0f, 0f, 50f, 12f, 18f,
-            0, 0f, 44.2f, 30.5f, -22f, 0f, 0f, 50f, 1.2f, 12f,
-            2, 0f, 47f, 24f, 60f, 0f, 0f, 4f, 9f, 4f,
-            2, 0f, 55f, 17f, 60f, 0f, 0f, 22f, 1.3f, 22f,
-            2, 0f, 55.6f, 17.6f, 60f, 0f, 0f, 12f, 1.5f, 12f,
-            0, 0f, 22f, -36f, 0f, 0f, 0f, 42f, 8f, 36f,
-            0, 0f, 48f, -55f, -12f, 0f, 0f, 44f, 46f, 9f,
-            0, 0f, 48f, -50.5f, -12f, 0f, 0f, 5f, 40f, 1f,
-            0, 22f, 44f, -50f, -12f, -16f, 0f, 8f, 34f, 12f,
-            0, -22f, 44f, -50f, -12f, 16f, 0f, 8f, 34f, 12f,
-            0, 0f, 30f, -80f, 0f, 0f, 0f, 34f, 22f, 24f,
-            0, 0f, 42f, -80f, 0f, 0f, 0f, 36f, 3f, 26f,
-            0, 0f, 30f, -70f, 0f, 0f, 0f, 38f, 18f, 1.5f,
-            0, 0f, 30f, -76f, 0f, 0f, 0f, 38f, 18f, 1.5f,
-            0, 0f, 30f, -82f, 0f, 0f, 0f, 38f, 18f, 1.5f,
-            0, 0f, 30f, -88f, 0f, 0f, 0f, 38f, 18f, 1.5f,
-            2, 11f, 34f, -96f, 90f, 0f, 0f, 8f, 5f, 8f,
-            2, 11f, 34f, -101.2f, 90f, 0f, 0f, 5.6f, 0.4f, 5.6f,
-            2, -11f, 34f, -96f, 90f, 0f, 0f, 8f, 5f, 8f,
-            2, -11f, 34f, -101.2f, 90f, 0f, 0f, 5.6f, 0.4f, 5.6f,
-            3, 0f, 17f, -104f, 0f, 0f, 90f, 14f, 54f, 14f,
-            3, 0f, 23.5f, -104f, 0f, 0f, 90f, 4f, 50f, 4f,
-            0, 30f, 20f, -111.2f, 0f, 0f, 0f, 12f, 4f, 1.5f,
-            0, -30f, 20f, -111.2f, 0f, 0f, 0f, 12f, 4f, 1.5f,
-            1, 0f, 36f, -86f, 0f, 0f, 0f, 44f, 20f, 34f,
-            0, 0f, 46f, -86f, 0f, 0f, 0f, 6f, 1.2f, 30f,
-            0, 44f, 5f, -5f, 0f, 0f, 0f, 2f, 1.2f, 90f,
-            0, -44f, 5f, -5f, 0f, 0f, 0f, 2f, 1.2f, 90f,
-            0, 0f, 5f, 96f, 0f, 0f, 0f, 88f, 1.2f, 2f,
-            0, 0f, 5f, -100f, 0f, 0f, 0f, 88f, 1.2f, 2f,
-            2, 40.4f, 13.35f, 58.6f, 0f, 0f, 90f, 27.5f, 10.8f, 27.5f,
-            2, 51.6f, 13.35f, 58.6f, 0f, 0f, 90f, 17.19f, 0.5f, 17.19f,
-            2, 52.2f, 13.35f, 58.6f, 0f, 0f, 90f, 4.12f, 0.5f, 4.12f,
-            0, 52.1f, 18.06f, 60.13f, 18f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, 52.1f, 13.35f, 63.55f, 90f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, 52.1f, 8.64f, 60.13f, 162f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, 52.1f, 10.44f, 54.6f, 234f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, 52.1f, 16.26f, 54.6f, 306f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, 51f, 18.16f, 55.16f, 35f, 0f, 0f, 1.6f, 6.88f, 3.44f,
-            2, -40.4f, 13.35f, 58.6f, 0f, 0f, 90f, 27.5f, 10.8f, 27.5f,
-            2, -51.6f, 13.35f, 58.6f, 0f, 0f, 90f, 17.19f, 0.5f, 17.19f,
-            2, -52.2f, 13.35f, 58.6f, 0f, 0f, 90f, 4.12f, 0.5f, 4.12f,
-            0, -52.1f, 18.06f, 60.13f, 18f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, -52.1f, 13.35f, 63.55f, 90f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, -52.1f, 8.64f, 60.13f, 162f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, -52.1f, 10.44f, 54.6f, 234f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, -52.1f, 16.26f, 54.6f, 306f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, -51f, 18.16f, 55.16f, 35f, 0f, 0f, 1.6f, 6.88f, 3.44f,
-            2, 40.35f, 15.9f, -68.1f, 0f, 0f, 90f, 32.6f, 13.75f, 32.6f,
-            2, 54.5f, 15.9f, -68.1f, 0f, 0f, 90f, 20.38f, 0.5f, 20.38f,
-            2, 55.1f, 15.9f, -68.1f, 0f, 0f, 90f, 4.89f, 0.5f, 4.89f,
-            0, 55f, 21.48f, -66.29f, 18f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, 55f, 15.9f, -62.23f, 90f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, 55f, 10.32f, -66.29f, 162f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, 55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, 55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, 53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
-            2, -40.35f, 15.9f, -68.1f, 0f, 0f, 90f, 32.6f, 13.75f, 32.6f,
-            2, -54.5f, 15.9f, -68.1f, 0f, 0f, 90f, 20.38f, 0.5f, 20.38f,
-            2, -55.1f, 15.9f, -68.1f, 0f, 0f, 90f, 4.89f, 0.5f, 4.89f,
-            0, -55f, 21.48f, -66.29f, 18f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, -55f, 15.9f, -62.23f, 90f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, -55f, 10.32f, -66.29f, 162f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, -55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, -55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
-            0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
-        };
-        public static readonly string[] PM10 = { "k_preto", "i1_corpo", "i1_corpo", "i1_corpo", "k_preto", "i1_escuro", "i1_escuro", "i1_det", "i1_escuro", "i1_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i1_corpo", "i1_det", "i1_escuro", "i1_corpo", "i1_det", "i1_escuro", "i1_corpo", "i1_det", "k_preto", "k_preto", "i1_escuro", "k_banco", "k_banco", "i1_det", "k_banco", "k_banco", "k_motor", "i1_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i1_det", "k_farolin", "k_farolin", "i1_corpo", "i1_det", "n_azul", "n_azul", "n_azul", "n_azul", "k_pneu", "i1_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i1_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i1_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i1_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
-        public static readonly string[] PN10 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "Pontao", "PontaoRisca", "PontaoFundo", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
-        // ---- ITM_BrancoPreto
-        public static readonly string[] Malhas11 = {  };
-        // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
-        public static readonly float[] P11 = {
             0, 0f, 8f, -8f, 0f, 0f, 0f, 74f, 4f, 176f,
             1, 0f, 23f, 82f, 0f, 0f, 0f, 78f, 34f, 56f,
             1, 0f, 28f, 62f, -10f, 0f, 0f, 64f, 38f, 46f,
@@ -1369,9 +1287,103 @@ namespace ITMJogo
             0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
             0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
         };
-        public static readonly string[] PM11 = { "k_preto", "i2_corpo", "i2_corpo", "i2_corpo", "k_preto", "i2_escuro", "i2_escuro", "i2_det", "i2_escuro", "i2_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i2_corpo", "i2_det", "i2_escuro", "i2_lados", "i2_corpo", "i2_det", "i2_escuro", "i2_lados", "i2_corpo", "i2_det", "k_preto", "k_preto", "i2_escuro", "k_banco", "k_banco", "i2_det", "k_banco", "k_banco", "k_motor", "i2_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i2_det", "k_farolin", "k_farolin", "i2_corpo", "i2_det", "n_ciano", "n_ciano", "n_ciano", "n_ciano", "k_pneu", "i2_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i2_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i2_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i2_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
-        public static readonly string[] PN11 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
-        // ---- ITM_Magma
+        public static readonly string[] PM10 = { "k_preto", "i0_corpo", "i0_corpo", "i0_corpo", "k_preto", "i0_escuro", "i0_escuro", "i0_det", "i0_escuro", "i0_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i0_corpo", "i0_det", "i0_escuro", "i0_lados", "i0_corpo", "i0_det", "i0_escuro", "i0_lados", "i0_corpo", "i0_det", "k_preto", "k_preto", "i0_escuro", "k_banco", "k_banco", "i0_det", "k_banco", "k_banco", "k_motor", "i0_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i0_det", "k_farolin", "k_farolin", "i0_corpo", "i0_det", "n_amarelo", "n_amarelo", "n_amarelo", "n_amarelo", "k_pneu", "i0_jante", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "k_farolin", "k_pneu", "i0_jante", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "k_farolin", "k_pneu", "i0_jante", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "k_farolin", "k_pneu", "i0_jante", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "i0_det", "k_farolin", "k_pneu" };
+        public static readonly string[] PN10 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
+        // ---- ITM_AzulDino
+        public static readonly string[] Malhas11 = {  };
+        // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
+        public static readonly float[] P11 = {
+            0, 0f, 8f, -8f, 0f, 0f, 0f, 74f, 4f, 176f,
+            1, 0f, 23f, 82f, 0f, 0f, 0f, 78f, 34f, 56f,
+            1, 0f, 28f, 62f, -10f, 0f, 0f, 64f, 38f, 46f,
+            0, 0f, 26f, 46f, 0f, 0f, 0f, 56f, 22f, 30f,
+            3, 0f, 11f, 103f, 0f, 0f, 90f, 13f, 37f, 13f,
+            1, 30f, 14f, 100f, 0f, 20f, 0f, 22f, 14f, 14f,
+            1, -30f, 14f, 100f, 0f, -20f, 0f, 22f, 14f, 14f,
+            0, 0f, 39f, 80f, 32f, 0f, 0f, 46f, 2.6f, 34f,
+            0, 0f, 39.9f, 80.6f, 32f, 0f, 0f, 41f, 2.6f, 29f,
+            4, 0f, 41.5f, 81.6f, 122f, 0f, 0f, 34f, 28f, 1f,
+            1, 21f, 25f, 106f, 0f, 0f, 0f, 9f, 6f, 4f,
+            1, -21f, 25f, 106f, 0f, 0f, 0f, 9f, 6f, 4f,
+            1, 46f, 26f, 58f, 0f, 0f, 0f, 16f, 8f, 30f,
+            1, -46f, 26f, 58f, 0f, 0f, 0f, 16f, 8f, 30f,
+            3, 41f, 20f, -6f, 90f, 0f, 0f, 26f, 37f, 24f,
+            3, 41f, 32.4f, -6f, 90f, 0f, 0f, 8f, 33f, 4f,
+            3, 42f, 11f, -6f, 90f, 0f, 0f, 22f, 37f, 10f,
+            3, -41f, 20f, -6f, 90f, 0f, 0f, 26f, 37f, 24f,
+            3, -41f, 32.4f, -6f, 90f, 0f, 0f, 8f, 33f, 4f,
+            3, -42f, 11f, -6f, 90f, 0f, 0f, 22f, 37f, 10f,
+            0, 0f, 38f, 34f, -22f, 0f, 0f, 50f, 12f, 18f,
+            0, 0f, 44.2f, 30.5f, -22f, 0f, 0f, 50f, 1.2f, 12f,
+            2, 0f, 47f, 24f, 60f, 0f, 0f, 4f, 9f, 4f,
+            2, 0f, 55f, 17f, 60f, 0f, 0f, 22f, 1.3f, 22f,
+            2, 0f, 55.6f, 17.6f, 60f, 0f, 0f, 12f, 1.5f, 12f,
+            0, 0f, 22f, -36f, 0f, 0f, 0f, 42f, 8f, 36f,
+            0, 0f, 48f, -55f, -12f, 0f, 0f, 44f, 46f, 9f,
+            0, 0f, 48f, -50.5f, -12f, 0f, 0f, 5f, 40f, 1f,
+            0, 22f, 44f, -50f, -12f, -16f, 0f, 8f, 34f, 12f,
+            0, -22f, 44f, -50f, -12f, 16f, 0f, 8f, 34f, 12f,
+            0, 0f, 30f, -80f, 0f, 0f, 0f, 34f, 22f, 24f,
+            0, 0f, 42f, -80f, 0f, 0f, 0f, 36f, 3f, 26f,
+            0, 0f, 30f, -70f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            0, 0f, 30f, -76f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            0, 0f, 30f, -82f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            0, 0f, 30f, -88f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            2, 11f, 34f, -96f, 90f, 0f, 0f, 8f, 5f, 8f,
+            2, 11f, 34f, -101.2f, 90f, 0f, 0f, 5.6f, 0.4f, 5.6f,
+            2, -11f, 34f, -96f, 90f, 0f, 0f, 8f, 5f, 8f,
+            2, -11f, 34f, -101.2f, 90f, 0f, 0f, 5.6f, 0.4f, 5.6f,
+            3, 0f, 17f, -104f, 0f, 0f, 90f, 14f, 54f, 14f,
+            3, 0f, 23.5f, -104f, 0f, 0f, 90f, 4f, 50f, 4f,
+            0, 30f, 20f, -111.2f, 0f, 0f, 0f, 12f, 4f, 1.5f,
+            0, -30f, 20f, -111.2f, 0f, 0f, 0f, 12f, 4f, 1.5f,
+            1, 0f, 36f, -86f, 0f, 0f, 0f, 44f, 20f, 34f,
+            0, 0f, 46f, -86f, 0f, 0f, 0f, 6f, 1.2f, 30f,
+            0, 44f, 5f, -5f, 0f, 0f, 0f, 2f, 1.2f, 90f,
+            0, -44f, 5f, -5f, 0f, 0f, 0f, 2f, 1.2f, 90f,
+            0, 0f, 5f, 96f, 0f, 0f, 0f, 88f, 1.2f, 2f,
+            0, 0f, 5f, -100f, 0f, 0f, 0f, 88f, 1.2f, 2f,
+            2, 40.4f, 13.35f, 58.6f, 0f, 0f, 90f, 27.5f, 10.8f, 27.5f,
+            2, 51.6f, 13.35f, 58.6f, 0f, 0f, 90f, 17.19f, 0.5f, 17.19f,
+            2, 52.2f, 13.35f, 58.6f, 0f, 0f, 90f, 4.12f, 0.5f, 4.12f,
+            0, 52.1f, 18.06f, 60.13f, 18f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 13.35f, 63.55f, 90f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 8.64f, 60.13f, 162f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 10.44f, 54.6f, 234f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 16.26f, 54.6f, 306f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 51f, 18.16f, 55.16f, 35f, 0f, 0f, 1.6f, 6.88f, 3.44f,
+            2, -40.4f, 13.35f, 58.6f, 0f, 0f, 90f, 27.5f, 10.8f, 27.5f,
+            2, -51.6f, 13.35f, 58.6f, 0f, 0f, 90f, 17.19f, 0.5f, 17.19f,
+            2, -52.2f, 13.35f, 58.6f, 0f, 0f, 90f, 4.12f, 0.5f, 4.12f,
+            0, -52.1f, 18.06f, 60.13f, 18f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 13.35f, 63.55f, 90f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 8.64f, 60.13f, 162f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 10.44f, 54.6f, 234f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 16.26f, 54.6f, 306f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -51f, 18.16f, 55.16f, 35f, 0f, 0f, 1.6f, 6.88f, 3.44f,
+            2, 40.35f, 15.9f, -68.1f, 0f, 0f, 90f, 32.6f, 13.75f, 32.6f,
+            2, 54.5f, 15.9f, -68.1f, 0f, 0f, 90f, 20.38f, 0.5f, 20.38f,
+            2, 55.1f, 15.9f, -68.1f, 0f, 0f, 90f, 4.89f, 0.5f, 4.89f,
+            0, 55f, 21.48f, -66.29f, 18f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 15.9f, -62.23f, 90f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 10.32f, -66.29f, 162f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
+            2, -40.35f, 15.9f, -68.1f, 0f, 0f, 90f, 32.6f, 13.75f, 32.6f,
+            2, -54.5f, 15.9f, -68.1f, 0f, 0f, 90f, 20.38f, 0.5f, 20.38f,
+            2, -55.1f, 15.9f, -68.1f, 0f, 0f, 90f, 4.89f, 0.5f, 4.89f,
+            0, -55f, 21.48f, -66.29f, 18f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 15.9f, -62.23f, 90f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 10.32f, -66.29f, 162f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
+            0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
+        };
+        public static readonly string[] PM11 = { "k_preto", "i1_corpo", "i1_corpo", "i1_corpo", "k_preto", "i1_escuro", "i1_escuro", "i1_det", "i1_escuro", "i1_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i1_corpo", "i1_det", "i1_escuro", "i1_corpo", "i1_det", "i1_escuro", "i1_corpo", "i1_det", "k_preto", "k_preto", "i1_escuro", "k_banco", "k_banco", "i1_det", "k_banco", "k_banco", "k_motor", "i1_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i1_det", "k_farolin", "k_farolin", "i1_corpo", "i1_det", "n_azul", "n_azul", "n_azul", "n_azul", "k_pneu", "i1_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i1_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i1_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i1_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
+        public static readonly string[] PN11 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "Pontao", "PontaoRisca", "PontaoFundo", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
+        // ---- ITM_BrancoPreto
         public static readonly string[] Malhas12 = {  };
         // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
         public static readonly float[] P12 = {
@@ -1465,12 +1477,108 @@ namespace ITMJogo
             0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
             0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
         };
-        public static readonly string[] PM12 = { "k_preto", "i3_corpo", "i3_corpo", "i3_corpo", "k_preto", "i3_escuro", "i3_escuro", "i3_det", "i3_escuro", "i3_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i3_corpo", "i3_det", "i3_escuro", "i3_lados", "i3_corpo", "i3_det", "i3_escuro", "i3_lados", "i3_corpo", "i3_det", "k_preto", "k_preto", "i3_escuro", "k_banco", "k_banco", "i3_det", "k_banco", "k_banco", "k_motor", "i3_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i3_det", "k_farolin", "k_farolin", "i3_corpo", "i3_det", "n_laranja", "n_laranja", "n_laranja", "n_laranja", "k_pneu", "i3_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i3_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i3_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i3_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
+        public static readonly string[] PM12 = { "k_preto", "i2_corpo", "i2_corpo", "i2_corpo", "k_preto", "i2_escuro", "i2_escuro", "i2_det", "i2_escuro", "i2_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i2_corpo", "i2_det", "i2_escuro", "i2_lados", "i2_corpo", "i2_det", "i2_escuro", "i2_lados", "i2_corpo", "i2_det", "k_preto", "k_preto", "i2_escuro", "k_banco", "k_banco", "i2_det", "k_banco", "k_banco", "k_motor", "i2_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i2_det", "k_farolin", "k_farolin", "i2_corpo", "i2_det", "n_ciano", "n_ciano", "n_ciano", "n_ciano", "k_pneu", "i2_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i2_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i2_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i2_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
         public static readonly string[] PN12 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
-        // ---- ITM_AmareloAzul
+        // ---- ITM_Magma
         public static readonly string[] Malhas13 = {  };
         // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
         public static readonly float[] P13 = {
+            0, 0f, 8f, -8f, 0f, 0f, 0f, 74f, 4f, 176f,
+            1, 0f, 23f, 82f, 0f, 0f, 0f, 78f, 34f, 56f,
+            1, 0f, 28f, 62f, -10f, 0f, 0f, 64f, 38f, 46f,
+            0, 0f, 26f, 46f, 0f, 0f, 0f, 56f, 22f, 30f,
+            3, 0f, 11f, 103f, 0f, 0f, 90f, 13f, 37f, 13f,
+            1, 30f, 14f, 100f, 0f, 20f, 0f, 22f, 14f, 14f,
+            1, -30f, 14f, 100f, 0f, -20f, 0f, 22f, 14f, 14f,
+            0, 0f, 39f, 80f, 32f, 0f, 0f, 46f, 2.6f, 34f,
+            0, 0f, 39.9f, 80.6f, 32f, 0f, 0f, 41f, 2.6f, 29f,
+            4, 0f, 41.5f, 81.6f, 122f, 0f, 0f, 34f, 28f, 1f,
+            1, 21f, 25f, 106f, 0f, 0f, 0f, 9f, 6f, 4f,
+            1, -21f, 25f, 106f, 0f, 0f, 0f, 9f, 6f, 4f,
+            1, 46f, 26f, 58f, 0f, 0f, 0f, 16f, 8f, 30f,
+            1, -46f, 26f, 58f, 0f, 0f, 0f, 16f, 8f, 30f,
+            3, 41f, 20f, -6f, 90f, 0f, 0f, 26f, 37f, 24f,
+            3, 41f, 32.4f, -6f, 90f, 0f, 0f, 8f, 33f, 4f,
+            3, 42f, 11f, -6f, 90f, 0f, 0f, 22f, 37f, 10f,
+            4, 54.6f, 21f, -6f, 0f, -90f, 0f, 20f, 16f, 1f,
+            3, -41f, 20f, -6f, 90f, 0f, 0f, 26f, 37f, 24f,
+            3, -41f, 32.4f, -6f, 90f, 0f, 0f, 8f, 33f, 4f,
+            3, -42f, 11f, -6f, 90f, 0f, 0f, 22f, 37f, 10f,
+            4, -54.6f, 21f, -6f, 0f, 90f, 0f, 20f, 16f, 1f,
+            0, 0f, 38f, 34f, -22f, 0f, 0f, 50f, 12f, 18f,
+            0, 0f, 44.2f, 30.5f, -22f, 0f, 0f, 50f, 1.2f, 12f,
+            2, 0f, 47f, 24f, 60f, 0f, 0f, 4f, 9f, 4f,
+            2, 0f, 55f, 17f, 60f, 0f, 0f, 22f, 1.3f, 22f,
+            2, 0f, 55.6f, 17.6f, 60f, 0f, 0f, 12f, 1.5f, 12f,
+            0, 0f, 22f, -36f, 0f, 0f, 0f, 42f, 8f, 36f,
+            0, 0f, 48f, -55f, -12f, 0f, 0f, 44f, 46f, 9f,
+            0, 0f, 48f, -50.5f, -12f, 0f, 0f, 5f, 40f, 1f,
+            0, 22f, 44f, -50f, -12f, -16f, 0f, 8f, 34f, 12f,
+            0, -22f, 44f, -50f, -12f, 16f, 0f, 8f, 34f, 12f,
+            0, 0f, 30f, -80f, 0f, 0f, 0f, 34f, 22f, 24f,
+            0, 0f, 42f, -80f, 0f, 0f, 0f, 36f, 3f, 26f,
+            0, 0f, 30f, -70f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            0, 0f, 30f, -76f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            0, 0f, 30f, -82f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            0, 0f, 30f, -88f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            2, 11f, 34f, -96f, 90f, 0f, 0f, 8f, 5f, 8f,
+            2, 11f, 34f, -101.2f, 90f, 0f, 0f, 5.6f, 0.4f, 5.6f,
+            2, -11f, 34f, -96f, 90f, 0f, 0f, 8f, 5f, 8f,
+            2, -11f, 34f, -101.2f, 90f, 0f, 0f, 5.6f, 0.4f, 5.6f,
+            3, 0f, 17f, -104f, 0f, 0f, 90f, 14f, 54f, 14f,
+            3, 0f, 23.5f, -104f, 0f, 0f, 90f, 4f, 50f, 4f,
+            0, 30f, 20f, -111.2f, 0f, 0f, 0f, 12f, 4f, 1.5f,
+            0, -30f, 20f, -111.2f, 0f, 0f, 0f, 12f, 4f, 1.5f,
+            1, 0f, 36f, -86f, 0f, 0f, 0f, 44f, 20f, 34f,
+            0, 0f, 46f, -86f, 0f, 0f, 0f, 6f, 1.2f, 30f,
+            0, 44f, 5f, -5f, 0f, 0f, 0f, 2f, 1.2f, 90f,
+            0, -44f, 5f, -5f, 0f, 0f, 0f, 2f, 1.2f, 90f,
+            0, 0f, 5f, 96f, 0f, 0f, 0f, 88f, 1.2f, 2f,
+            0, 0f, 5f, -100f, 0f, 0f, 0f, 88f, 1.2f, 2f,
+            2, 40.4f, 13.35f, 58.6f, 0f, 0f, 90f, 27.5f, 10.8f, 27.5f,
+            2, 51.6f, 13.35f, 58.6f, 0f, 0f, 90f, 17.19f, 0.5f, 17.19f,
+            2, 52.2f, 13.35f, 58.6f, 0f, 0f, 90f, 4.12f, 0.5f, 4.12f,
+            0, 52.1f, 18.06f, 60.13f, 18f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 13.35f, 63.55f, 90f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 8.64f, 60.13f, 162f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 10.44f, 54.6f, 234f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 16.26f, 54.6f, 306f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 51f, 18.16f, 55.16f, 35f, 0f, 0f, 1.6f, 6.88f, 3.44f,
+            2, -40.4f, 13.35f, 58.6f, 0f, 0f, 90f, 27.5f, 10.8f, 27.5f,
+            2, -51.6f, 13.35f, 58.6f, 0f, 0f, 90f, 17.19f, 0.5f, 17.19f,
+            2, -52.2f, 13.35f, 58.6f, 0f, 0f, 90f, 4.12f, 0.5f, 4.12f,
+            0, -52.1f, 18.06f, 60.13f, 18f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 13.35f, 63.55f, 90f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 8.64f, 60.13f, 162f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 10.44f, 54.6f, 234f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 16.26f, 54.6f, 306f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -51f, 18.16f, 55.16f, 35f, 0f, 0f, 1.6f, 6.88f, 3.44f,
+            2, 40.35f, 15.9f, -68.1f, 0f, 0f, 90f, 32.6f, 13.75f, 32.6f,
+            2, 54.5f, 15.9f, -68.1f, 0f, 0f, 90f, 20.38f, 0.5f, 20.38f,
+            2, 55.1f, 15.9f, -68.1f, 0f, 0f, 90f, 4.89f, 0.5f, 4.89f,
+            0, 55f, 21.48f, -66.29f, 18f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 15.9f, -62.23f, 90f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 10.32f, -66.29f, 162f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
+            2, -40.35f, 15.9f, -68.1f, 0f, 0f, 90f, 32.6f, 13.75f, 32.6f,
+            2, -54.5f, 15.9f, -68.1f, 0f, 0f, 90f, 20.38f, 0.5f, 20.38f,
+            2, -55.1f, 15.9f, -68.1f, 0f, 0f, 90f, 4.89f, 0.5f, 4.89f,
+            0, -55f, 21.48f, -66.29f, 18f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 15.9f, -62.23f, 90f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 10.32f, -66.29f, 162f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
+            0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
+        };
+        public static readonly string[] PM13 = { "k_preto", "i3_corpo", "i3_corpo", "i3_corpo", "k_preto", "i3_escuro", "i3_escuro", "i3_det", "i3_escuro", "i3_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i3_corpo", "i3_det", "i3_escuro", "i3_lados", "i3_corpo", "i3_det", "i3_escuro", "i3_lados", "i3_corpo", "i3_det", "k_preto", "k_preto", "i3_escuro", "k_banco", "k_banco", "i3_det", "k_banco", "k_banco", "k_motor", "i3_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i3_det", "k_farolin", "k_farolin", "i3_corpo", "i3_det", "n_laranja", "n_laranja", "n_laranja", "n_laranja", "k_pneu", "i3_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i3_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i3_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i3_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
+        public static readonly string[] PN13 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
+        // ---- ITM_AmareloAzul
+        public static readonly string[] Malhas14 = {  };
+        // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
+        public static readonly float[] P14 = {
             0, 0f, 8f, -8f, 0f, 0f, 0f, 74f, 4f, 176f,
             1, 0f, 23f, 82f, 0f, 0f, 0f, 78f, 34f, 56f,
             1, 0f, 28f, 62f, -10f, 0f, 0f, 64f, 38f, 46f,
@@ -1559,12 +1667,12 @@ namespace ITMJogo
             0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
             0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
         };
-        public static readonly string[] PM13 = { "k_preto", "i4_corpo", "i4_corpo", "i4_corpo", "k_preto", "i4_escuro", "i4_escuro", "i4_det", "i4_escuro", "i4_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i4_corpo", "i4_det", "i4_escuro", "i4_corpo", "i4_det", "i4_escuro", "i4_corpo", "i4_det", "k_preto", "k_preto", "i4_escuro", "k_banco", "k_banco", "i4_det", "k_banco", "k_banco", "k_motor", "i4_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i4_det", "k_farolin", "k_farolin", "i4_corpo", "i4_det", "n_azul", "n_azul", "n_azul", "n_azul", "k_pneu", "i4_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i4_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i4_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i4_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
-        public static readonly string[] PN13 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "Pontao", "PontaoRisca", "PontaoFundo", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
+        public static readonly string[] PM14 = { "k_preto", "i4_corpo", "i4_corpo", "i4_corpo", "k_preto", "i4_escuro", "i4_escuro", "i4_det", "i4_escuro", "i4_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i4_corpo", "i4_det", "i4_escuro", "i4_corpo", "i4_det", "i4_escuro", "i4_corpo", "i4_det", "k_preto", "k_preto", "i4_escuro", "k_banco", "k_banco", "i4_det", "k_banco", "k_banco", "k_motor", "i4_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i4_det", "k_farolin", "k_farolin", "i4_corpo", "i4_det", "n_azul", "n_azul", "n_azul", "n_azul", "k_pneu", "i4_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i4_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i4_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i4_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
+        public static readonly string[] PN14 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "Pontao", "PontaoRisca", "PontaoFundo", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
         // ---- ITM_ITM
-        public static readonly string[] Malhas14 = {  };
+        public static readonly string[] Malhas15 = {  };
         // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
-        public static readonly float[] P14 = {
+        public static readonly float[] P15 = {
             0, 0f, 8f, -8f, 0f, 0f, 0f, 74f, 4f, 176f,
             1, 0f, 23f, 82f, 0f, 0f, 0f, 78f, 34f, 56f,
             1, 0f, 28f, 62f, -10f, 0f, 0f, 64f, 38f, 46f,
@@ -1655,105 +1763,9 @@ namespace ITMJogo
             0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
             0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
         };
-        public static readonly string[] PM14 = { "k_preto", "i5_corpo", "i5_corpo", "i5_corpo", "k_preto", "i5_escuro", "i5_escuro", "i5_det", "i5_escuro", "i5_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i5_corpo", "i5_det", "i5_escuro", "i5_lados", "i5_corpo", "i5_det", "i5_escuro", "i5_lados", "i5_corpo", "i5_det", "k_preto", "k_preto", "i5_escuro", "k_banco", "k_banco", "i5_det", "k_banco", "k_banco", "k_motor", "i5_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i5_det", "k_farolin", "k_farolin", "i5_corpo", "i5_det", "n_amarelo", "n_amarelo", "n_amarelo", "n_amarelo", "k_pneu", "i5_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i5_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i5_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i5_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
-        public static readonly string[] PN14 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
-        // ---- ITM_RosaFavela
-        public static readonly string[] Malhas15 = {  };
-        // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
-        public static readonly float[] P15 = {
-            0, 0f, 8f, -8f, 0f, 0f, 0f, 74f, 4f, 176f,
-            1, 0f, 23f, 82f, 0f, 0f, 0f, 78f, 34f, 56f,
-            1, 0f, 28f, 62f, -10f, 0f, 0f, 64f, 38f, 46f,
-            0, 0f, 26f, 46f, 0f, 0f, 0f, 56f, 22f, 30f,
-            3, 0f, 11f, 103f, 0f, 0f, 90f, 13f, 37f, 13f,
-            1, 30f, 14f, 100f, 0f, 20f, 0f, 22f, 14f, 14f,
-            1, -30f, 14f, 100f, 0f, -20f, 0f, 22f, 14f, 14f,
-            0, 0f, 39f, 80f, 32f, 0f, 0f, 46f, 2.6f, 34f,
-            0, 0f, 39.9f, 80.6f, 32f, 0f, 0f, 41f, 2.6f, 29f,
-            4, 0f, 41.5f, 81.6f, 122f, 0f, 0f, 34f, 28f, 1f,
-            1, 21f, 25f, 106f, 0f, 0f, 0f, 9f, 6f, 4f,
-            1, -21f, 25f, 106f, 0f, 0f, 0f, 9f, 6f, 4f,
-            1, 46f, 26f, 58f, 0f, 0f, 0f, 16f, 8f, 30f,
-            1, -46f, 26f, 58f, 0f, 0f, 0f, 16f, 8f, 30f,
-            3, 41f, 20f, -6f, 90f, 0f, 0f, 26f, 37f, 24f,
-            3, 41f, 32.4f, -6f, 90f, 0f, 0f, 8f, 33f, 4f,
-            3, 42f, 11f, -6f, 90f, 0f, 0f, 22f, 37f, 10f,
-            4, 54.6f, 21f, -6f, 0f, -90f, 0f, 20f, 16f, 1f,
-            3, -41f, 20f, -6f, 90f, 0f, 0f, 26f, 37f, 24f,
-            3, -41f, 32.4f, -6f, 90f, 0f, 0f, 8f, 33f, 4f,
-            3, -42f, 11f, -6f, 90f, 0f, 0f, 22f, 37f, 10f,
-            4, -54.6f, 21f, -6f, 0f, 90f, 0f, 20f, 16f, 1f,
-            0, 0f, 38f, 34f, -22f, 0f, 0f, 50f, 12f, 18f,
-            0, 0f, 44.2f, 30.5f, -22f, 0f, 0f, 50f, 1.2f, 12f,
-            2, 0f, 47f, 24f, 60f, 0f, 0f, 4f, 9f, 4f,
-            2, 0f, 55f, 17f, 60f, 0f, 0f, 22f, 1.3f, 22f,
-            2, 0f, 55.6f, 17.6f, 60f, 0f, 0f, 12f, 1.5f, 12f,
-            0, 0f, 22f, -36f, 0f, 0f, 0f, 42f, 8f, 36f,
-            0, 0f, 48f, -55f, -12f, 0f, 0f, 44f, 46f, 9f,
-            0, 0f, 48f, -50.5f, -12f, 0f, 0f, 5f, 40f, 1f,
-            0, 22f, 44f, -50f, -12f, -16f, 0f, 8f, 34f, 12f,
-            0, -22f, 44f, -50f, -12f, 16f, 0f, 8f, 34f, 12f,
-            0, 0f, 30f, -80f, 0f, 0f, 0f, 34f, 22f, 24f,
-            0, 0f, 42f, -80f, 0f, 0f, 0f, 36f, 3f, 26f,
-            0, 0f, 30f, -70f, 0f, 0f, 0f, 38f, 18f, 1.5f,
-            0, 0f, 30f, -76f, 0f, 0f, 0f, 38f, 18f, 1.5f,
-            0, 0f, 30f, -82f, 0f, 0f, 0f, 38f, 18f, 1.5f,
-            0, 0f, 30f, -88f, 0f, 0f, 0f, 38f, 18f, 1.5f,
-            2, 11f, 34f, -96f, 90f, 0f, 0f, 8f, 5f, 8f,
-            2, 11f, 34f, -101.2f, 90f, 0f, 0f, 5.6f, 0.4f, 5.6f,
-            2, -11f, 34f, -96f, 90f, 0f, 0f, 8f, 5f, 8f,
-            2, -11f, 34f, -101.2f, 90f, 0f, 0f, 5.6f, 0.4f, 5.6f,
-            3, 0f, 17f, -104f, 0f, 0f, 90f, 14f, 54f, 14f,
-            3, 0f, 23.5f, -104f, 0f, 0f, 90f, 4f, 50f, 4f,
-            0, 30f, 20f, -111.2f, 0f, 0f, 0f, 12f, 4f, 1.5f,
-            0, -30f, 20f, -111.2f, 0f, 0f, 0f, 12f, 4f, 1.5f,
-            1, 0f, 36f, -86f, 0f, 0f, 0f, 44f, 20f, 34f,
-            0, 0f, 46f, -86f, 0f, 0f, 0f, 6f, 1.2f, 30f,
-            0, 44f, 5f, -5f, 0f, 0f, 0f, 2f, 1.2f, 90f,
-            0, -44f, 5f, -5f, 0f, 0f, 0f, 2f, 1.2f, 90f,
-            0, 0f, 5f, 96f, 0f, 0f, 0f, 88f, 1.2f, 2f,
-            0, 0f, 5f, -100f, 0f, 0f, 0f, 88f, 1.2f, 2f,
-            2, 40.4f, 13.35f, 58.6f, 0f, 0f, 90f, 27.5f, 10.8f, 27.5f,
-            2, 51.6f, 13.35f, 58.6f, 0f, 0f, 90f, 17.19f, 0.5f, 17.19f,
-            2, 52.2f, 13.35f, 58.6f, 0f, 0f, 90f, 4.12f, 0.5f, 4.12f,
-            0, 52.1f, 18.06f, 60.13f, 18f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, 52.1f, 13.35f, 63.55f, 90f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, 52.1f, 8.64f, 60.13f, 162f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, 52.1f, 10.44f, 54.6f, 234f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, 52.1f, 16.26f, 54.6f, 306f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, 51f, 18.16f, 55.16f, 35f, 0f, 0f, 1.6f, 6.88f, 3.44f,
-            2, -40.4f, 13.35f, 58.6f, 0f, 0f, 90f, 27.5f, 10.8f, 27.5f,
-            2, -51.6f, 13.35f, 58.6f, 0f, 0f, 90f, 17.19f, 0.5f, 17.19f,
-            2, -52.2f, 13.35f, 58.6f, 0f, 0f, 90f, 4.12f, 0.5f, 4.12f,
-            0, -52.1f, 18.06f, 60.13f, 18f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, -52.1f, 13.35f, 63.55f, 90f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, -52.1f, 8.64f, 60.13f, 162f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, -52.1f, 10.44f, 54.6f, 234f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, -52.1f, 16.26f, 54.6f, 306f, 0f, 0f, 0.9f, 8.53f, 2.2f,
-            0, -51f, 18.16f, 55.16f, 35f, 0f, 0f, 1.6f, 6.88f, 3.44f,
-            2, 40.35f, 15.9f, -68.1f, 0f, 0f, 90f, 32.6f, 13.75f, 32.6f,
-            2, 54.5f, 15.9f, -68.1f, 0f, 0f, 90f, 20.38f, 0.5f, 20.38f,
-            2, 55.1f, 15.9f, -68.1f, 0f, 0f, 90f, 4.89f, 0.5f, 4.89f,
-            0, 55f, 21.48f, -66.29f, 18f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, 55f, 15.9f, -62.23f, 90f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, 55f, 10.32f, -66.29f, 162f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, 55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, 55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, 53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
-            2, -40.35f, 15.9f, -68.1f, 0f, 0f, 90f, 32.6f, 13.75f, 32.6f,
-            2, -54.5f, 15.9f, -68.1f, 0f, 0f, 90f, 20.38f, 0.5f, 20.38f,
-            2, -55.1f, 15.9f, -68.1f, 0f, 0f, 90f, 4.89f, 0.5f, 4.89f,
-            0, -55f, 21.48f, -66.29f, 18f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, -55f, 15.9f, -62.23f, 90f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, -55f, 10.32f, -66.29f, 162f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, -55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, -55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
-            0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
-            0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
-        };
-        public static readonly string[] PM15 = { "k_preto", "i6_corpo", "i6_corpo", "i6_corpo", "k_preto", "i6_escuro", "i6_escuro", "i6_det", "i6_escuro", "i6_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i6_corpo", "i6_det", "i6_escuro", "i6_lados", "i6_corpo", "i6_det", "i6_escuro", "i6_lados", "i6_corpo", "i6_det", "k_preto", "k_preto", "i6_escuro", "k_banco", "k_banco", "i6_det", "k_banco", "k_banco", "k_motor", "i6_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i6_det", "k_farolin", "k_farolin", "i6_corpo", "i6_det", "n_rosa", "n_rosa", "n_rosa", "n_rosa", "k_pneu", "i6_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i6_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i6_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i6_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
+        public static readonly string[] PM15 = { "k_preto", "i5_corpo", "i5_corpo", "i5_corpo", "k_preto", "i5_escuro", "i5_escuro", "i5_det", "i5_escuro", "i5_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i5_corpo", "i5_det", "i5_escuro", "i5_lados", "i5_corpo", "i5_det", "i5_escuro", "i5_lados", "i5_corpo", "i5_det", "k_preto", "k_preto", "i5_escuro", "k_banco", "k_banco", "i5_det", "k_banco", "k_banco", "k_motor", "i5_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i5_det", "k_farolin", "k_farolin", "i5_corpo", "i5_det", "n_amarelo", "n_amarelo", "n_amarelo", "n_amarelo", "k_pneu", "i5_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i5_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i5_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i5_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
         public static readonly string[] PN15 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
-        // ---- ITM_VerdeAmarelo
+        // ---- ITM_RosaFavela
         public static readonly string[] Malhas16 = {  };
         // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
         public static readonly float[] P16 = {
@@ -1847,8 +1859,104 @@ namespace ITMJogo
             0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
             0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
         };
-        public static readonly string[] PM16 = { "k_preto", "i7_corpo", "i7_corpo", "i7_corpo", "k_preto", "i7_escuro", "i7_escuro", "i7_det", "i7_escuro", "i7_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i7_corpo", "i7_det", "i7_escuro", "i7_lados", "i7_corpo", "i7_det", "i7_escuro", "i7_lados", "i7_corpo", "i7_det", "k_preto", "k_preto", "i7_escuro", "k_banco", "k_banco", "i7_det", "k_banco", "k_banco", "k_motor", "i7_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i7_det", "k_farolin", "k_farolin", "i7_corpo", "i7_det", "n_verde", "n_verde", "n_verde", "n_verde", "k_pneu", "i7_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i7_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i7_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i7_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
+        public static readonly string[] PM16 = { "k_preto", "i6_corpo", "i6_corpo", "i6_corpo", "k_preto", "i6_escuro", "i6_escuro", "i6_det", "i6_escuro", "i6_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i6_corpo", "i6_det", "i6_escuro", "i6_lados", "i6_corpo", "i6_det", "i6_escuro", "i6_lados", "i6_corpo", "i6_det", "k_preto", "k_preto", "i6_escuro", "k_banco", "k_banco", "i6_det", "k_banco", "k_banco", "k_motor", "i6_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i6_det", "k_farolin", "k_farolin", "i6_corpo", "i6_det", "n_rosa", "n_rosa", "n_rosa", "n_rosa", "k_pneu", "i6_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i6_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i6_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i6_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
         public static readonly string[] PN16 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
+        // ---- ITM_VerdeAmarelo
+        public static readonly string[] Malhas17 = {  };
+        // tipo (0 cubo, 1 esfera, 2 cilindro, 3 cápsula, 4 quad), px, py, pz, rx, ry, rz, sx, sy, sz
+        public static readonly float[] P17 = {
+            0, 0f, 8f, -8f, 0f, 0f, 0f, 74f, 4f, 176f,
+            1, 0f, 23f, 82f, 0f, 0f, 0f, 78f, 34f, 56f,
+            1, 0f, 28f, 62f, -10f, 0f, 0f, 64f, 38f, 46f,
+            0, 0f, 26f, 46f, 0f, 0f, 0f, 56f, 22f, 30f,
+            3, 0f, 11f, 103f, 0f, 0f, 90f, 13f, 37f, 13f,
+            1, 30f, 14f, 100f, 0f, 20f, 0f, 22f, 14f, 14f,
+            1, -30f, 14f, 100f, 0f, -20f, 0f, 22f, 14f, 14f,
+            0, 0f, 39f, 80f, 32f, 0f, 0f, 46f, 2.6f, 34f,
+            0, 0f, 39.9f, 80.6f, 32f, 0f, 0f, 41f, 2.6f, 29f,
+            4, 0f, 41.5f, 81.6f, 122f, 0f, 0f, 34f, 28f, 1f,
+            1, 21f, 25f, 106f, 0f, 0f, 0f, 9f, 6f, 4f,
+            1, -21f, 25f, 106f, 0f, 0f, 0f, 9f, 6f, 4f,
+            1, 46f, 26f, 58f, 0f, 0f, 0f, 16f, 8f, 30f,
+            1, -46f, 26f, 58f, 0f, 0f, 0f, 16f, 8f, 30f,
+            3, 41f, 20f, -6f, 90f, 0f, 0f, 26f, 37f, 24f,
+            3, 41f, 32.4f, -6f, 90f, 0f, 0f, 8f, 33f, 4f,
+            3, 42f, 11f, -6f, 90f, 0f, 0f, 22f, 37f, 10f,
+            4, 54.6f, 21f, -6f, 0f, -90f, 0f, 20f, 16f, 1f,
+            3, -41f, 20f, -6f, 90f, 0f, 0f, 26f, 37f, 24f,
+            3, -41f, 32.4f, -6f, 90f, 0f, 0f, 8f, 33f, 4f,
+            3, -42f, 11f, -6f, 90f, 0f, 0f, 22f, 37f, 10f,
+            4, -54.6f, 21f, -6f, 0f, 90f, 0f, 20f, 16f, 1f,
+            0, 0f, 38f, 34f, -22f, 0f, 0f, 50f, 12f, 18f,
+            0, 0f, 44.2f, 30.5f, -22f, 0f, 0f, 50f, 1.2f, 12f,
+            2, 0f, 47f, 24f, 60f, 0f, 0f, 4f, 9f, 4f,
+            2, 0f, 55f, 17f, 60f, 0f, 0f, 22f, 1.3f, 22f,
+            2, 0f, 55.6f, 17.6f, 60f, 0f, 0f, 12f, 1.5f, 12f,
+            0, 0f, 22f, -36f, 0f, 0f, 0f, 42f, 8f, 36f,
+            0, 0f, 48f, -55f, -12f, 0f, 0f, 44f, 46f, 9f,
+            0, 0f, 48f, -50.5f, -12f, 0f, 0f, 5f, 40f, 1f,
+            0, 22f, 44f, -50f, -12f, -16f, 0f, 8f, 34f, 12f,
+            0, -22f, 44f, -50f, -12f, 16f, 0f, 8f, 34f, 12f,
+            0, 0f, 30f, -80f, 0f, 0f, 0f, 34f, 22f, 24f,
+            0, 0f, 42f, -80f, 0f, 0f, 0f, 36f, 3f, 26f,
+            0, 0f, 30f, -70f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            0, 0f, 30f, -76f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            0, 0f, 30f, -82f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            0, 0f, 30f, -88f, 0f, 0f, 0f, 38f, 18f, 1.5f,
+            2, 11f, 34f, -96f, 90f, 0f, 0f, 8f, 5f, 8f,
+            2, 11f, 34f, -101.2f, 90f, 0f, 0f, 5.6f, 0.4f, 5.6f,
+            2, -11f, 34f, -96f, 90f, 0f, 0f, 8f, 5f, 8f,
+            2, -11f, 34f, -101.2f, 90f, 0f, 0f, 5.6f, 0.4f, 5.6f,
+            3, 0f, 17f, -104f, 0f, 0f, 90f, 14f, 54f, 14f,
+            3, 0f, 23.5f, -104f, 0f, 0f, 90f, 4f, 50f, 4f,
+            0, 30f, 20f, -111.2f, 0f, 0f, 0f, 12f, 4f, 1.5f,
+            0, -30f, 20f, -111.2f, 0f, 0f, 0f, 12f, 4f, 1.5f,
+            1, 0f, 36f, -86f, 0f, 0f, 0f, 44f, 20f, 34f,
+            0, 0f, 46f, -86f, 0f, 0f, 0f, 6f, 1.2f, 30f,
+            0, 44f, 5f, -5f, 0f, 0f, 0f, 2f, 1.2f, 90f,
+            0, -44f, 5f, -5f, 0f, 0f, 0f, 2f, 1.2f, 90f,
+            0, 0f, 5f, 96f, 0f, 0f, 0f, 88f, 1.2f, 2f,
+            0, 0f, 5f, -100f, 0f, 0f, 0f, 88f, 1.2f, 2f,
+            2, 40.4f, 13.35f, 58.6f, 0f, 0f, 90f, 27.5f, 10.8f, 27.5f,
+            2, 51.6f, 13.35f, 58.6f, 0f, 0f, 90f, 17.19f, 0.5f, 17.19f,
+            2, 52.2f, 13.35f, 58.6f, 0f, 0f, 90f, 4.12f, 0.5f, 4.12f,
+            0, 52.1f, 18.06f, 60.13f, 18f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 13.35f, 63.55f, 90f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 8.64f, 60.13f, 162f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 10.44f, 54.6f, 234f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 52.1f, 16.26f, 54.6f, 306f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, 51f, 18.16f, 55.16f, 35f, 0f, 0f, 1.6f, 6.88f, 3.44f,
+            2, -40.4f, 13.35f, 58.6f, 0f, 0f, 90f, 27.5f, 10.8f, 27.5f,
+            2, -51.6f, 13.35f, 58.6f, 0f, 0f, 90f, 17.19f, 0.5f, 17.19f,
+            2, -52.2f, 13.35f, 58.6f, 0f, 0f, 90f, 4.12f, 0.5f, 4.12f,
+            0, -52.1f, 18.06f, 60.13f, 18f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 13.35f, 63.55f, 90f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 8.64f, 60.13f, 162f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 10.44f, 54.6f, 234f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -52.1f, 16.26f, 54.6f, 306f, 0f, 0f, 0.9f, 8.53f, 2.2f,
+            0, -51f, 18.16f, 55.16f, 35f, 0f, 0f, 1.6f, 6.88f, 3.44f,
+            2, 40.35f, 15.9f, -68.1f, 0f, 0f, 90f, 32.6f, 13.75f, 32.6f,
+            2, 54.5f, 15.9f, -68.1f, 0f, 0f, 90f, 20.38f, 0.5f, 20.38f,
+            2, 55.1f, 15.9f, -68.1f, 0f, 0f, 90f, 4.89f, 0.5f, 4.89f,
+            0, 55f, 21.48f, -66.29f, 18f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 15.9f, -62.23f, 90f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 10.32f, -66.29f, 162f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, 53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
+            2, -40.35f, 15.9f, -68.1f, 0f, 0f, 90f, 32.6f, 13.75f, 32.6f,
+            2, -54.5f, 15.9f, -68.1f, 0f, 0f, 90f, 20.38f, 0.5f, 20.38f,
+            2, -55.1f, 15.9f, -68.1f, 0f, 0f, 90f, 4.89f, 0.5f, 4.89f,
+            0, -55f, 21.48f, -66.29f, 18f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 15.9f, -62.23f, 90f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 10.32f, -66.29f, 162f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 12.45f, -72.85f, 234f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -55f, 19.35f, -72.85f, 306f, 0f, 0f, 0.9f, 10.11f, 2.61f,
+            0, -53.9f, 21.61f, -72.17f, 35f, 0f, 0f, 1.6f, 8.15f, 4.08f,
+            0, 0f, 26f, -22f, 0f, 0f, 0f, 1f, 1f, 1f,
+        };
+        public static readonly string[] PM17 = { "k_preto", "i7_corpo", "i7_corpo", "i7_corpo", "k_preto", "i7_escuro", "i7_escuro", "i7_det", "i7_escuro", "i7_emblema", "k_farol", "k_farol", "k_preto", "k_preto", "i7_corpo", "i7_det", "i7_escuro", "i7_lados", "i7_corpo", "i7_det", "i7_escuro", "i7_lados", "i7_corpo", "i7_det", "k_preto", "k_preto", "i7_escuro", "k_banco", "k_banco", "i7_det", "k_banco", "k_banco", "k_motor", "i7_escuro", "k_motor", "k_motor", "k_motor", "k_motor", "x_cromado", "x_preto", "x_cromado", "x_preto", "k_preto", "i7_det", "k_farolin", "k_farolin", "i7_corpo", "i7_det", "n_verde", "n_verde", "n_verde", "n_verde", "k_pneu", "i7_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i7_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i7_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu", "i7_jante", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_motor", "k_farolin", "k_pneu" };
+        public static readonly string[] PN17 = { "Chao", "Nariz", "NarizTras", "NarizBase", "LabioFrente", "CantoFrente", "CantoFrente", "PlacaMoldura", "Placa", "Emblema", "Farol", "Farol", "GuardaLamas", "GuardaLamas", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Pontao", "PontaoRisca", "PontaoFundo", "EmblemaLado", "Painel", "PainelRisca", "Coluna", "Volante", "VolanteMiolo", "BancoAssento", "BancoCostas", "BancoRisca", "BancoAbas", "BancoAbas", "Motor", "MotorTampa", "Aleta", "Aleta", "Aleta", "Aleta", "Escape", "Furo", "Escape", "Furo", "ParaChoques", "ParaChoquesRisca", "Farolim", "Farolim", "TampaTras", "TampaRisca", "Neon", "Neon", "Neon", "Neon", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "Pneu", "Jante", "JanteCentro", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteRaio", "JanteTravao", "ITM_LugarA" };
         public static float[] V(int carro, int i)
         {
             switch (carro * 100 + i)
@@ -1927,14 +2035,14 @@ namespace ITMJogo
             }
             return null;
         }
-        public const int Total = 17;
-        static readonly string[][] _Malhas = { Malhas0, Malhas1, Malhas2, Malhas3, Malhas4, Malhas5, Malhas6, Malhas7, Malhas8, Malhas9, Malhas10, Malhas11, Malhas12, Malhas13, Malhas14, Malhas15, Malhas16 };
+        public const int Total = 18;
+        static readonly string[][] _Malhas = { Malhas0, Malhas1, Malhas2, Malhas3, Malhas4, Malhas5, Malhas6, Malhas7, Malhas8, Malhas9, Malhas10, Malhas11, Malhas12, Malhas13, Malhas14, Malhas15, Malhas16, Malhas17 };
         public static string[] Malhas(int carro) { return _Malhas[carro]; }
-        static readonly float[][] _Pecas = { P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16 };
+        static readonly float[][] _Pecas = { P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16, P17 };
         public static float[] Pecas(int carro) { return _Pecas[carro]; }
-        static readonly string[][] _PecasMat = { PM0, PM1, PM2, PM3, PM4, PM5, PM6, PM7, PM8, PM9, PM10, PM11, PM12, PM13, PM14, PM15, PM16 };
+        static readonly string[][] _PecasMat = { PM0, PM1, PM2, PM3, PM4, PM5, PM6, PM7, PM8, PM9, PM10, PM11, PM12, PM13, PM14, PM15, PM16, PM17 };
         public static string[] PecasMat(int carro) { return _PecasMat[carro]; }
-        static readonly string[][] _PecasNome = { PN0, PN1, PN2, PN3, PN4, PN5, PN6, PN7, PN8, PN9, PN10, PN11, PN12, PN13, PN14, PN15, PN16 };
+        static readonly string[][] _PecasNome = { PN0, PN1, PN2, PN3, PN4, PN5, PN6, PN7, PN8, PN9, PN10, PN11, PN12, PN13, PN14, PN15, PN16, PN17 };
         public static string[] PecasNome(int carro) { return _PecasNome[carro]; }
     }
 }

@@ -69,6 +69,9 @@ namespace ITMJogo
             var msgs = new List<string>();
             if (id < 0 || id >= ITMElenco.Total || xp <= 0) return msgs;
             int antes = Nivel(id);
+            // a XP que passa da maestria máxima vira FAMA (ver ITMFama)
+            int sobra = XP(id) + xp - XPNivel[NivelMax];
+            if (sobra > 0) msgs.AddRange(ITMFama.Ganhar(id, Mathf.Min(sobra, xp)));
             PlayerPrefs.SetInt("ITM_XP_" + id, Mathf.Min(XP(id) + xp, XPNivel[NivelMax]));
             int depois = Nivel(id);
             int entregue = PlayerPrefs.GetInt("ITM_MaeN_" + id, 0);
@@ -89,6 +92,96 @@ namespace ITMJogo
             }
             PlayerPrefs.Save();
             return msgs;
+        }
+    }
+
+    // FAMA (como a fama / prestígio do Brawl Stars): depois da maestria 5, a XP continua a contar.
+    // Cada nível de fama dá moedas e um título próprio com a sua cor: verde, azul, roxo, laranja, vermelho e,
+    // no fim, IMORTAL a brilhar com as cores do arco-íris.
+    public static class ITMFama
+    {
+        public static readonly string[] Nomes = { "", "FAMOSO", "ESTRELA", "ÍDOLO", "LENDA", "MITO", "IMORTAL" };
+        public static readonly string[] Cores = { "FFFFFF", "3CB44B", "2F9BFF", "B26BFF", "FF9F1C", "FF3B3B", "FFFFFF" };
+        public static readonly int[] XPFama = { 0, 500, 1200, 2200, 3500, 5000, 7000 };
+        public static readonly int[] Premio = { 0, 200, 300, 400, 500, 750, 1000 };
+        public const int Max = 6;
+
+        public static int XP(int id) { return PlayerPrefs.GetInt("ITM_Fama_" + id, 0); }
+
+        public static int Nivel(int id)
+        {
+            int xp = XP(id), n = 0;
+            for (int i = 1; i <= Max; i++) if (xp >= XPFama[i]) n = i;
+            return n;
+        }
+
+        public static float Progresso(int id)
+        {
+            int n = Nivel(id);
+            if (n >= Max) return 1f;
+            return Mathf.InverseLerp(XPFama[n], XPFama[n + 1], XP(id));
+        }
+
+        // id do título: "f:<personagem>.<nível>"
+        public static string IdTitulo(int id, int nivel) { return "f:" + id + "." + nivel; }
+
+        public static string TextoTitulo(string v)
+        {
+            var p = v.Split('.');
+            int id, n;
+            if (p.Length != 2 || !int.TryParse(p[0], out id) || !int.TryParse(p[1], out n) || id < 0 || id >= ITMElenco.Total) return "";
+            return ITMElenco.Nomes[id].ToUpperInvariant() + " " + Nomes[Mathf.Clamp(n, 1, Max)];
+        }
+
+        // cor do título ("" se não for de fama)
+        public static string CorTitulo(string idTitulo)
+        {
+            if (idTitulo == null || !idTitulo.StartsWith("f:")) return "";
+            var p = idTitulo.Substring(2).Split('.');
+            int n;
+            return p.Length == 2 && int.TryParse(p[1], out n) ? Cores[Mathf.Clamp(n, 0, Max)] : "";
+        }
+
+        public static bool ArcoIris(string idTitulo) { return idTitulo != null && idTitulo.StartsWith("f:") && idTitulo.EndsWith("." + Max); }
+
+        public static List<string> Ganhar(int id, int xp)
+        {
+            var msgs = new List<string>();
+            if (xp <= 0) return msgs;
+            int antes = Nivel(id);
+            PlayerPrefs.SetInt("ITM_Fama_" + id, Mathf.Min(XP(id) + xp, XPFama[Max] + 99999));
+            Entregar(id, antes, msgs);
+            return msgs;
+        }
+
+        // dá os títulos e moedas dos níveis novos (também usado pelo admin)
+        public static void Entregar(int id, int antes, List<string> msgs)
+        {
+            int depois = Nivel(id);
+            int entregue = PlayerPrefs.GetInt("ITM_FamaN_" + id, 0);
+            for (int n = Mathf.Max(antes, entregue) + 1; n <= depois; n++)
+            {
+                ITMProgresso.DesbloquearTitulo(IdTitulo(id, n));
+                ITMLoja.Ganhar(Premio[n]);
+                PlayerPrefs.SetInt("ITM_FamaN_" + id, n);
+                if (msgs != null) msgs.Add(ITMElenco.Nomes[id].ToUpperInvariant() + " · FAMA " + Nomes[n] + ": título + " + Premio[n] + " moedas");
+                ITMAvisos.Mostrar("FAMA: " + Nomes[n] + "!", ITMElenco.Nomes[id] + ": novo título e +" + Premio[n] + " moedas", ITMUI.Hex(n == Max ? "FFD23F" : Cores[n]));
+            }
+        }
+
+        // admin: muda a fama direto (sem moedas); os títulos acompanham
+        public static void Definir(int id, int xp)
+        {
+            xp = Mathf.Max(0, xp);
+            PlayerPrefs.SetInt("ITM_Fama_" + id, xp);
+            int n = Nivel(id);
+            for (int k = 1; k <= Max; k++)
+            {
+                if (k <= n) ITMProgresso.DesbloquearTitulo(IdTitulo(id, k));
+                else PlayerPrefs.DeleteKey("ITM_TitOK_" + IdTitulo(id, k));   // baixar a fama tira os títulos acima
+            }
+            PlayerPrefs.SetInt("ITM_FamaN_" + id, n);
+            PlayerPrefs.Save();
         }
     }
 

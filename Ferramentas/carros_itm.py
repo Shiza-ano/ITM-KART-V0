@@ -17,15 +17,20 @@ CORES = [
     ('VerdeAmarelo','#1fa34a', '#ffd23f', '#12164a', 'estrela', 'estrela', 'n_verde', ('#d8dde5', 1.0)),
 ]
 
+# kart do MODO PESADELO (monta-se com as peças da pizzaria): roxo-escuro, vermelho e olhos a brilhar
+PESADELO = ('Pesadelo', '#1a0f24', '#ff2a4a', '#0b0610', 'olhos', 'olhos', 'n_vermelho', ('#2b0f14', 0.7))
+
 MATS_ITM = {}
-for i, (nome, corpo, det, esc, em, lados, ne, (cj, mj)) in enumerate(CORES):
-    p = 'i%d_' % i
+for i, (nome, corpo, det, esc, em, lados, ne, (cj, mj)) in enumerate(CORES + [PESADELO]):
+    p = 'i%d_' % i if i < len(CORES) else 'pz_'
     MATS_ITM[p + 'corpo'] = (corpo, 0.9, 0.35, None, 0, None)
     MATS_ITM[p + 'det'] = (det, 0.85, 0.6 if i in (0, 5) else 0.2, None, 0, None)
     MATS_ITM[p + 'escuro'] = (esc, 0.6, 0.3, None, 0, None)
     MATS_ITM[p + 'jante'] = (cj, 0.9, mj, None, 0, None)
     MATS_ITM[p + 'emblema'] = ('#ffffff', 0.6, 0.0, None, 0, em)
     if lados: MATS_ITM[p + 'lados'] = ('#ffffff', 0.6, 0.0, None, 0, lados)
+MATS_ITM['n_vermelho'] = ('#ff2a4a', 0.6, 0.0, '#ff2a4a', 3.2, None)
+MATS_ITM['pz_olho'] = ('#ff3040', 0.9, 0.0, '#ff2030', 4.0, None)
 MATS_ITM['k_preto'] = ('#15161b', 0.5, 0.1, None, 0, None)
 MATS_ITM['k_banco'] = ('#202228', 0.35, 0.0, None, 0, None)
 MATS_ITM['k_motor'] = ('#3a3d44', 0.6, 0.7, None, 0, None)
@@ -33,11 +38,11 @@ MATS_ITM['k_farol'] = ('#ffffff', 0.9, 0.0, '#fff6dd', 2.4, None)
 MATS_ITM['k_farolin'] = ('#ff2a2a', 0.9, 0.0, '#ff1a1a', 2.6, None)
 
 
-def kart_itm(i):
-    nome, corpo, det, esc, em, lados, ne, _ = CORES[i]
-    p = 'i%d_' % i
+def kart_itm(i, cores=None, p=None, nome_carro=None):
+    nome, corpo, det, esc, em, lados, ne, _ = cores or CORES[i]
+    p = p or 'i%d_' % i
     C, D, E = p + 'corpo', p + 'det', p + 'escuro'
-    c = Carro('ITM_' + nome)
+    c = Carro(nome_carro or 'ITM_' + nome)
     preto = 'k_preto'
     # ---- chão e chassis
     c.prim('Cube', preto, (0, 8, -8), (0, 0, 0), (74, 4, 176), 'Chao')
@@ -95,6 +100,15 @@ def kart_itm(i):
     # ---- néon por baixo e jantes
     neon(c, ne, 44, 5, 40, -50, frente=96, tras=-100)
     jantes(c, p + 'jante', 'k_motor' if i != 0 else p + 'det', 'k_farolin')
+    return c
+
+
+def kart_pesadelo():
+    c = kart_itm(-1, PESADELO, 'pz_', 'Pesadelo')
+    # chifres e olhos vermelhos por cima do nariz (como um animatrónico)
+    for s in (1, -1):
+        c.prim('Sphere', 'pz_olho', (s * 15, 33, 98), (0, 0, 0), (13, 8, 5), 'Olho')
+        c.prim('Capsule', 'pz_det', (s * 18, 66, -58), (0, 0, s * -25), (4, 10, 4), 'Chifre')
     return c
 
 
