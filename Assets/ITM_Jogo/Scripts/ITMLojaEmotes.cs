@@ -174,12 +174,14 @@ namespace ITMJogo
             var etiqueta = ITMUI.Img(esc.transform, "Preco", "Sprites/pilula", ITMUI.Laranja);
             var r = etiqueta.rectTransform;
             r.anchorMin = r.anchorMax = new Vector2(1, 0); r.pivot = new Vector2(1, 0);
-            r.sizeDelta = new Vector2(110, 44); r.anchoredPosition = new Vector2(-10, 10);
+            // (o preço de 3 algarismos partia em duas linhas: etiqueta mais larga e texto numa linha só)
+            r.sizeDelta = new Vector2(132, 44); r.anchoredPosition = new Vector2(-10, 10);
             etiqueta.pixelsPerUnitMultiplier = 128f / 44f;
             var m = ITMUI.Img(etiqueta.transform, "Moeda", "Sprites/moeda", Color.white);
-            ITMUI.Local(m.rectTransform, -28, 0, 34, 34); m.preserveAspect = true;
+            ITMUI.Local(m.rectTransform, -40, 0, 34, 34); m.preserveAspect = true;
             var t = ITMUI.Txt(etiqueta.transform, "Valor", preco.ToString(), 30, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
-            ITMUI.Local(t.rectTransform, 18, 0, 50, 44);
+            ITMUI.Local(t.rectTransform, 16, 0, 76, 44);
+            ITMUI.UmaLinha(t, 30, 14);
             var cad = ITMUI.Img(esc.transform, "Cadeado", "Sprites/icone_cadeado", ITMUI.Branco);
             var cr = cad.rectTransform;
             cr.anchorMin = cr.anchorMax = new Vector2(0, 0); cr.pivot = new Vector2(0, 0);

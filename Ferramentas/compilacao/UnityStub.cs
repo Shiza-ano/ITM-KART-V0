@@ -1390,6 +1390,7 @@ namespace UnityEngine.SceneManagement
         public string path { get { return ""; } }
         public int buildIndex { get { return 0; } }
         public bool isLoaded { get { return true; } }
+        public int handle { get { return 0; } }
         public bool IsValid() { return true; }
         public GameObject[] GetRootGameObjects() { return null; }
         public int rootCount { get { return 0; } }
@@ -1414,6 +1415,8 @@ namespace UnityEngine.SceneManagement
         public static AsyncOperation LoadSceneAsync(int n) { return null; }
         public static AsyncOperation LoadSceneAsync(string n, LoadSceneMode m) { return null; }
         public static AsyncOperation UnloadSceneAsync(string n) { return null; }
+        public static AsyncOperation UnloadSceneAsync(Scene s) { return null; }
+        public static Scene CreateScene(string n) { return default(Scene); }
         public static void MoveGameObjectToScene(GameObject g, Scene s) { }
         public static event Action<Scene, LoadSceneMode> sceneLoaded;
         public static event Action<Scene> sceneUnloaded;

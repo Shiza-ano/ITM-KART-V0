@@ -259,7 +259,7 @@ namespace ITMJogo
             p.GetComponent<Image>().color = ITMUI.Hex("2A0E16");
             var t = ITMUI.Txt(p, "Texto", "", 30, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Local(t.rectTransform, 0, 215, 1150, 130);
-            ITMUI.Caber(t, "O teu kart despistou-se à porta da pizzaria abandonada. A pé e no escuro, sobrevive das 12 às 6 da manhã sem seres apanhado.\n<size=24>Monta o <color=#FF2A4A>KART PESADELO</color> com as 5 peças espalhadas (igual nas duas noites) · " +
+            ITMUI.Caber(t, "Ficaste preso na pizzaria abandonada. A pé e com uma lanterna, sobrevive das 12 às 6 da manhã sem seres apanhado.\n<size=24>BÓNUS: apanha as 4 peças e monta o <color=#FF2A4A>KART PESADELO</color> na oficina (igual nas duas noites) · " +
                 (ITMLoja.KartDesbloqueado(ITMPesadelo.ChaveKart) ? "<color=#7CFF8A>já montado ✔</color>" : "ainda por montar") + "</size>", 30, 16);
             Noite(p, 1, -300, "NOITE NORMAL", "o Paulo Animatronic anda à tua procura", 3, true);
             Noite(p, 2, 300, "6.ª NOITE", "o Paulo Golden e o Animatronic... mais rápidos", 4, ITMPesadelo.SextaAberta);
