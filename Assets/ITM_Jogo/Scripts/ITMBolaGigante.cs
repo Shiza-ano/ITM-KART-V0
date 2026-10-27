@@ -1,0 +1,68 @@
+using KartGame.KartSystems;
+using UnityEngine;
+
+namespace ITMJogo
+{
+    // Bola gigante (mapa do Colégio): rola de um lado ao outro da pista (eixo x local do objeto),
+    // como no campo de futebol / no pavilhão. Quem leva com ela dá um pião e é empurrado.
+    // Criada pelo construtor dos mapas (tipo "bola_gigante"): Rigidbody cinemático + SphereCollider.
+    [RequireComponent(typeof(Rigidbody))]
+    public class ITMBolaGigante : MonoBehaviour
+    {
+        public float amplitude = 9f;     // metros para cada lado
+        public float periodo = 4f;       // segundos de uma ida e volta
+        public float fase;               // 0..1
+        public Transform visual;         // a esfera que roda (filho)
+        Vector3 origem, eixo;
+        Rigidbody rb;
+        float raio = 1f, ultimoX;
+
+        void Start()
+        {
+            rb = GetComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            origem = transform.position;
+            eixo = transform.right; eixo.y = 0f; eixo.Normalize();
+            var sc = GetComponent<SphereCollider>();
+            if (sc != null) raio = sc.radius * transform.lossyScale.x;
+            ultimoX = Desvio(0f);
+        }
+
+        float Desvio(float t)
+        {
+            // ida e volta suave (pára um instante em cada lado: dá para ler o padrão e passar)
+            float k = Mathf.Sin((t / Mathf.Max(0.5f, periodo) + fase) * Mathf.PI * 2f);
+            return amplitude * Mathf.Sign(k) * Mathf.Pow(Mathf.Abs(k), 0.75f);
+        }
+
+        void FixedUpdate()
+        {
+            float x = Desvio(Time.time);
+            rb.MovePosition(origem + eixo * x);
+            if (visual != null && raio > 0.01f)
+            {
+                float rodou = (x - ultimoX) / raio * Mathf.Rad2Deg;
+                visual.Rotate(Vector3.Cross(Vector3.up, eixo), -rodou, Space.World);
+            }
+            ultimoX = x;
+        }
+
+        float ultimoToque;
+        void OnCollisionEnter(Collision c)
+        {
+            var k = c.collider.GetComponentInParent<ArcadeKart>();
+            if (k == null || Time.time - ultimoToque < 0.3f) return;
+            ultimoToque = Time.time;
+            var it = k.GetComponent<ITMItens>();
+            if (it != null && it.Protegido) return;
+            ITMPowerups.Atingir(k, null, "bola_gigante");
+            if (k.Rigidbody != null)
+            {
+                Vector3 empurra = k.transform.position - transform.position; empurra.y = 0f;
+                k.Rigidbody.velocity = empurra.normalized * 9f + Vector3.up * 4f;
+            }
+            if (ITMPista.EJogador(k)) ITMPista.Mensagem("BOLADA!");
+        }
+    }
+}

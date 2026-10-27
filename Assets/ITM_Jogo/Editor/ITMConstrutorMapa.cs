@@ -20,6 +20,9 @@ namespace ITMJogo.Editor
         // mapas novos: texturas do terreno (4), da estrada e do muro; luz, nevoeiro e céu (cores em hex "RRGGBB")
         public string[] camadas;
         public string estrada, estradaCor, muro, muroCor;
+        // troços com a flag INTERIOR (64): chão de corredor (ladrilhos) em vez de asfalto
+        public string estradaInterior = "piso_escola";
+        public string estradaInterior2 = "madeira";   // flag INTERIOR2 (128): soalho (pavilhões)
         public string sol, ambiente, nevoeiroCor, ceuTopo, ceuChao;
         public float solInt = -1f, solAlt = 50f, solRumo = -30f, nevIni = -1f, nevFim = -1f, ceuExposicao = 1.3f;
         // interior: sem nuvens nem chão do Karting (escritório); vazio: sem chão nenhum (cidade das nuvens)
@@ -49,7 +52,7 @@ namespace ITMJogo.Editor
         const string PrefabBot = "Assets/Karting/Prefabs/KartClassic/KartClassic_MLAgent.prefab";
         const string Tex = "Assets/ITM_Jogo/Favela/Texturas/";
         const int LayerChao = 9, LayerAmbiente = 10, LayerPista = 11, LayerIgnorar = 2, LayerCheckpointsIA = 14;
-        public const int LANCIL = 1, PONTE = 2, SEM_MURO_E = 4, SEM_MURO_D = 8, TUNEL = 16, SEM_PILAR = 32;
+        public const int LANCIL = 1, PONTE = 2, SEM_MURO_E = 4, SEM_MURO_D = 8, TUNEL = 16, SEM_PILAR = 32, INTERIOR = 64, INTERIOR2 = 128;
 
         public static List<string> MapasDisponiveis()
         {
@@ -258,19 +261,35 @@ namespace ITMJogo.Editor
             var betao = ITMDecor.Mat("Betao", Color.white, "betao", 0.1f);
             var berma = ITMDecor.Mat("Berma", new Color(0.62f, 0.62f, 0.64f), "betao", 0.15f);
 
+            Material chaoInt = null, chaoInt2 = null;
             const int Pedaco = 80; // amostras por pedaço de malha (melhor para a câmara)
             int k = 0;
-            for (int a = 0; a < N; a += Pedaco, k++)
+            for (int a = 0; a < N; k++)
             {
-                int b = Mathf.Min(N, a + Pedaco);
+                // cada pedaço acaba onde muda de exterior para interior (corredores com chão de ladrilho)
+                int tipoChao = d.flags[a] & (INTERIOR | INTERIOR2);
+                int b = a + 1;
+                while (b < N && b - a < Pedaco && (d.flags[b] & (INTERIOR | INTERIOR2)) == tipoChao) b++;
+                Material mEstr = asf;
+                if ((tipoChao & INTERIOR2) != 0)
+                {
+                    if (chaoInt2 == null) chaoInt2 = ITMDecor.Mat("EstradaInterior_" + ex.estradaInterior2, new Color(0.95f, 0.8f, 0.62f), ex.estradaInterior2, 0.6f, null, new Vector2(2, 2));
+                    mEstr = chaoInt2;
+                }
+                else if (tipoChao != 0)
+                {
+                    if (chaoInt == null) chaoInt = ITMDecor.Mat("EstradaInterior_" + ex.estradaInterior, Color.white, ex.estradaInterior, 0.45f, null, new Vector2(1, 1));
+                    mEstr = chaoInt;
+                }
                 var estrada = Estrada(a, b, pasta + "/Malhas/Estrada_" + k + ".asset");
-                Objeto(raiz, "Estrada " + k, estrada, asf, LayerPista, true);
+                Objeto(raiz, "Estrada " + k, estrada, mEstr, LayerPista, true);
                 var lancis = Lancis(a, b, pasta + "/Malhas/Lancis_" + k + ".asset");
                 if (lancis != null) Objeto(raiz, "Lancis " + k, lancis, lan, LayerPista, true);
                 var bermas = Bermas(a, b, pasta + "/Malhas/Bermas_" + k + ".asset");
                 if (bermas != null) Objeto(raiz, "Bermas " + k, bermas, berma, LayerPista, true);
                 var muros = Muros(a, b, pasta + "/Malhas/Muros_" + k + ".asset");
                 if (muros != null) Objeto(raiz, "Muros " + k, muros, mur, LayerAmbiente, true);
+                a = b;
             }
             // pilares debaixo das pontes
             for (int i = 0; i < N; i += 8)

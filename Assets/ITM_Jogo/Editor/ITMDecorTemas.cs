@@ -143,8 +143,10 @@ namespace ITMJogo.Editor
         // ============================================================ COLÉGIO DE GAIA
         static bool ObjetoColgaia(Transform raiz, Juntador j, O o)
         {
+            if (o.t.StartsWith("painel:")) { Painel(j, o, o.t.Substring(7)); return true; }
             switch (o.t)
             {
+                case "bola_gigante": BolaGigante(raiz, o); return true;
                 case "predio": Predio(raiz, j, o); return true;
                 case "passagem": Passagem(raiz, j, o); return true;
                 case "pavilhao": Pavilhao(raiz, j, o); return true;
