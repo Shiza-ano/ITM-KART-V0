@@ -54,11 +54,11 @@ namespace ITMJogo
             return new List<ArcadeKart>(Object.FindObjectsOfType<ArcadeKart>());
         }
 
-        public static void Atingir(ArcadeKart k, ArcadeKart atacante = null, string arma = null)
+        public static void Atingir(ArcadeKart k, ArcadeKart atacante = null, string arma = null, float dur = 1.1f)
         {
             if (k == null) return;
             var it = k.GetComponent<ITMItens>();
-            if (it != null) it.Atingido(atacante, arma);
+            if (it != null) it.Atingido(atacante, arma, dur);
         }
 
         public static bool NoChao(Vector3 p, out Vector3 chao)
@@ -149,15 +149,15 @@ namespace ITMJogo
             go.layer = 2;
             go.transform.position = chao + Vector3.up * 1.0f;
             var bolas = new List<Renderer>();
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 16; i++)
             {
-                Vector3 d = new Vector3(Random.Range(-2.4f, 2.4f), Random.Range(-0.6f, 1.2f), Random.Range(-1.8f, 1.8f));
-                var s = Peca(PrimitiveType.Sphere, go.transform, d, Vector3.one * Random.Range(1.8f, 3f), new Color(0.55f, 0.57f, 0.62f, 0.55f), true);
+                Vector3 d = new Vector3(Random.Range(-3.6f, 3.6f), Random.Range(-0.6f, 1.6f), Random.Range(-2.4f, 2.4f));
+                var s = Peca(PrimitiveType.Sphere, go.transform, d, Vector3.one * Random.Range(2.4f, 3.6f), new Color(0.42f, 0.44f, 0.5f, 0.7f), true);
                 bolas.Add(s.GetComponent<Renderer>());
             }
             var col = go.AddComponent<SphereCollider>();
             col.isTrigger = true;
-            col.radius = 3f;
+            col.radius = 4.2f;
             var fu = go.AddComponent<ITMFumo>();
             fu.dono = k; fu.bolas = bolas;
         }
@@ -187,13 +187,18 @@ namespace ITMJogo
             p.dono = k; p.alvo = alvo;
         }
 
-        public static void Explosao(Vector3 p, float raio, ArcadeKart poupar)
+        public static void Explosao(Vector3 p, float raio, ArcadeKart poupar, ArcadeKart alvo = null)
         {
             var go = Peca(PrimitiveType.Sphere, null, p, Vector3.one, new Color(1f, 0.6f, 0.1f, 0.8f), true);
             go.name = "Explosao";
             go.AddComponent<ITMExplosao>().raio = raio;
             foreach (var k in Karts())
-                if (k != null && k != poupar && (k.transform.position - p).sqrMagnitude < raio * raio) Atingir(k, poupar, "picos");
+                if (k != null && k != poupar && (k.transform.position - p).sqrMagnitude < raio * raio)
+                {
+                    // o alvo fica ATORDOADO (mais tempo parado); quem estava ao lado só dá o pião normal
+                    Atingir(k, poupar, "picos", k == alvo ? 2.2f : 1.1f);
+                    if (k == alvo && k.Rigidbody != null) k.Rigidbody.velocity = Vector3.up * 6f;
+                }
             if (ITMPista.Atual != null && ITMPista.Atual.KartJogador != null &&
                 (ITMPista.Atual.KartJogador.transform.position - p).sqrMagnitude < 900f) ITMSons.Erro();
         }
@@ -410,11 +415,14 @@ namespace ITMJogo
         }
     }
 
-    // Nuvem de fumo: quem passa abranda; o jogador fica com o ecrã cinzento.
+    // Nuvem de fumo: quem passa fica às cegas e trava a fundo; os bots ficam a ziguezaguear.
+    // (o grupo disse que o fumo "não fazia nada": agora verifica a distância a cada frame em vez de
+    //  depender só do trigger, e o efeito é muito mais forte)
     public class ITMFumo : MonoBehaviour
     {
         public ArcadeKart dono;
         public List<Renderer> bolas;
+        public float raio = 4.2f;
         float vida = 12f, criado;
         readonly HashSet<ArcadeKart> apanhados = new HashSet<ArcadeKart>();
 
@@ -424,73 +432,139 @@ namespace ITMJogo
         {
             vida -= Time.deltaTime;
             if (vida <= 0f) { Destroy(gameObject); return; }
-            float a = Mathf.Clamp01(vida / 2f) * 0.55f;
+            float a = Mathf.Clamp01(vida / 2f) * 0.7f;
             for (int i = 0; i < bolas.Count; i++)
             {
                 var t = bolas[i].transform;
                 t.localPosition += new Vector3(Mathf.Sin(Time.time + i), 0.2f, Mathf.Cos(Time.time * 0.7f + i)) * 0.15f * Time.deltaTime;
-                ITMPowerups.CorTransp(bolas[i], new Color(0.55f, 0.57f, 0.62f, a));
+                ITMPowerups.CorTransp(bolas[i], new Color(0.42f, 0.44f, 0.5f, a));
+            }
+            foreach (var k in ITMPowerups.Karts())
+            {
+                if (k == null) continue;
+                Vector3 d = k.transform.position - transform.position;
+                if (Mathf.Abs(d.y) < 4f && d.x * d.x + d.z * d.z < raio * raio) Apanhar(k);
             }
         }
 
         void OnTriggerEnter(Collider c)
         {
             var k = c.GetComponentInParent<ArcadeKart>();
-            if (k == null || (k == dono && Time.time - criado < 1.5f) || apanhados.Contains(k)) return;
+            if (k != null) Apanhar(k);
+        }
+
+        void Apanhar(ArcadeKart k)
+        {
+            if ((k == dono && Time.time - criado < 2f) || apanhados.Contains(k)) return;
+            apanhados.Add(k);
             var it = k.GetComponent<ITMItens>();
             if (it != null && it.Protegido) return;
-            apanhados.Add(k);
-            if (k.Rigidbody != null) k.Rigidbody.velocity *= 0.55f;
+            if (k.Rigidbody != null) k.Rigidbody.velocity *= 0.45f;
             k.AddPowerup(new ArcadeKart.StatPowerup
             {
-                PowerUpID = "fumo", MaxTime = 2f,
-                modifiers = new ArcadeKart.Stats { TopSpeed = -6f, Acceleration = -4f }
+                PowerUpID = "fumo", MaxTime = 2.5f,
+                modifiers = new ArcadeKart.Stats { TopSpeed = -9f, Acceleration = -6f }
             });
+            var tonto = k.GetComponent<ITMTonto>();
+            if (tonto == null) tonto = k.gameObject.AddComponent<ITMTonto>();
+            tonto.Comecar(ITMPista.EJogador(k) ? 1.2f : 2.2f);
             if (ITMPista.EJogador(k))
             {
-                ITMPowerups.Ecra(new Color(0.45f, 0.47f, 0.52f, 0.85f), 2.5f);
+                ITMPowerups.Ecra(new Color(0.36f, 0.38f, 0.43f, 0.97f), 3.2f);
                 ITMPista.Mensagem("NÃO SE VÊ NADA!");
+                ITMSons.Erro();
             }
         }
     }
 
-    // Bola de picos com asas: voa por cima da pista até ao 1.º lugar e rebenta.
+    // Fica "tonto" uns segundos: o kart é empurrado para os lados (ziguezague) e perde aderência.
+    public class ITMTonto : MonoBehaviour
+    {
+        float ate, fase;
+        ArcadeKart k;
+
+        public void Comecar(float dur) { ate = Time.time + dur; fase = Random.value * 6f; k = GetComponent<ArcadeKart>(); }
+
+        void FixedUpdate()
+        {
+            if (k == null || Time.time > ate || k.Rigidbody == null) return;
+            Vector3 lado = k.transform.right; lado.y = 0f;
+            k.Rigidbody.AddForce(lado.normalized * Mathf.Sin(Time.time * 7f + fase) * 9f, ForceMode.Acceleration);
+            k.Rigidbody.AddTorque(Vector3.up * Mathf.Sin(Time.time * 5f + fase) * 2.5f, ForceMode.Acceleration);
+        }
+    }
+
+    // Bola de picos com asas: sai devagar e vai ACELERANDO até apanhar o 1.º lugar; quando chega,
+    // pára por cima dele a crescer e a piscar a vermelho (aviso), depois cai e rebenta: o 1.º fica atordoado.
     public class ITMPicos : MonoBehaviour
     {
         public ArcadeKart dono, alvo;
-        float vida = 16f;
-        bool aDescer;
+        float vida = 22f, vel = 25f, pairar = -1f;
+        bool aDescer, avisou;
+        Renderer[] rends;
+        MaterialPropertyBlock mpb;
+
+        void Start() { rends = GetComponentsInChildren<Renderer>(); mpb = new MaterialPropertyBlock(); }
 
         void Update()
         {
             vida -= Time.deltaTime;
-            if (vida <= 0f) { ITMPowerups.Explosao(transform.position, 4f, dono); Destroy(gameObject); return; }
+            if (vida <= 0f) { ITMPowerups.Explosao(transform.position, 4f, dono, alvo); Destroy(gameObject); return; }
             foreach (Transform c in transform)
                 if (c.name.StartsWith("Asa")) c.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 30f) * 30f * (c.name == "AsaE" ? 1f : -1f));
-            transform.Rotate(0f, 200f * Time.deltaTime, 0f, Space.Self);
+            transform.Rotate(0f, (200f + vel * 6f) * Time.deltaTime, 0f, Space.Self);
             if (alvo == null)
             {
                 transform.position += (dono != null ? dono.transform.forward : Vector3.forward) * 40f * Time.deltaTime + Vector3.up * 2f * Time.deltaTime;
-                if (vida < 12f) Destroy(gameObject);
+                if (vida < 18f) Destroy(gameObject);
                 return;
             }
+            // acelera aos poucos: 25 m/s -> 130 m/s (os karts andam a ~30)
+            vel = Mathf.Min(130f, vel + 22f * Time.deltaTime);
             Vector3 p = transform.position, a = alvo.transform.position + Vector3.up * 0.6f;
             Vector3 plano = a - p; plano.y = 0f;
-            if (!aDescer)
+            if (!avisou && plano.magnitude < 70f)
+            {
+                avisou = true;
+                if (ITMPista.EJogador(alvo)) { ITMPista.Mensagem("CUIDADO: BOLA DE PICOS!"); ITMSons.Erro(); }
+            }
+            if (pairar < 0f && !aDescer)
             {
                 Vector3 ir = new Vector3(a.x, a.y + 7f, a.z);
-                transform.position = Vector3.MoveTowards(p, ir, 48f * Time.deltaTime);
-                if (plano.magnitude < 3f) aDescer = true;
+                transform.position = Vector3.MoveTowards(p, ir, vel * Time.deltaTime);
+                if (plano.magnitude < 3f) pairar = 0f;
+            }
+            else if (pairar >= 0f && !aDescer)
+            {
+                // aviso: segue o alvo por cima, cresce e pisca a vermelho
+                pairar += Time.deltaTime;
+                transform.position = Vector3.Lerp(transform.position, new Vector3(a.x, a.y + 6f, a.z), Time.deltaTime * 12f);
+                float k = Mathf.Clamp01(pairar / 0.7f);
+                transform.localScale = Vector3.one * (1f + k * 1.2f + Mathf.Sin(pairar * 40f) * 0.08f);
+                Piscar(Mathf.Repeat(pairar * 8f, 1f) < 0.5f ? new Color(1f, 0.1f, 0.1f) : Color.white);
+                if (pairar > 0.7f) aDescer = true;
             }
             else
             {
-                transform.position = Vector3.MoveTowards(p, a, 32f * Time.deltaTime);
+                transform.position = Vector3.MoveTowards(p, a, 45f * Time.deltaTime);
                 if ((transform.position - a).magnitude < 1.2f)
                 {
-                    ITMPowerups.Explosao(a, 5f, dono);
-                    if (ITMPista.EJogador(alvo)) ITMPista.Mensagem("BOLA DE PICOS!");
+                    ITMPowerups.Explosao(a, 5f, dono, alvo);
+                    if (ITMPista.EJogador(alvo)) { ITMPista.Mensagem("ATORDOADO PELA BOLA DE PICOS!"); ITMPowerups.Ecra(new Color(1f, 0.3f, 0.2f, 0.6f), 0.9f); }
                     Destroy(gameObject);
                 }
+            }
+        }
+
+        void Piscar(Color c)
+        {
+            if (rends == null) return;
+            foreach (var r in rends)
+            {
+                if (r == null) continue;
+                r.GetPropertyBlock(mpb);
+                mpb.SetColor("_BaseColor", c); mpb.SetColor("_Color", c); mpb.SetColor("_EmissionColor", c * 1.5f);
+                r.SetPropertyBlock(mpb);
             }
         }
     }

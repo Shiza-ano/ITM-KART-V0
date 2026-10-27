@@ -97,10 +97,13 @@ namespace ITMJogo.Editor
 
         static void Suporte(Juntador j, O o)
         {
-            if (o.sy < 0.3f) return;
+            // o topo fica ~0,8 m abaixo da estrada: nas subidas a caixa (plana) saía por cima do asfalto
+            // e parecia um buraco de tijolo no meio da pista
+            float sy = o.sy - 0.8f;
+            if (sy < 0.3f) return;
             var p = new Vector3(o.x, o.y, o.z); var r = Yaw(o.yaw);
             var m = Mat("SuporteAndaime", new Color(0.62f, 0.3f, 0.22f), "tijolo", 0.1f);
-            j.Add(CaixaUV(new Vector3(o.sx, o.sy, o.sz), 3f, 3f, false), TRS(p, r, Vector3.one), m);
+            j.Add(CaixaUV(new Vector3(o.sx - 1.4f, sy, o.sz), 3f, 3f, false), TRS(p, r, Vector3.one), m);
         }
 
         static readonly Color[] CoresToalha = { new Color(0.8f, 0.15f, 0.15f), new Color(0.15f, 0.35f, 0.75f), new Color(0.15f, 0.55f, 0.25f), new Color(0.9f, 0.7f, 0.1f) };

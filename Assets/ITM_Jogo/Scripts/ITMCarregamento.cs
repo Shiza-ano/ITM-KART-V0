@@ -18,7 +18,7 @@ namespace ITMJogo
         static readonly string[] Dicas =
         {
             "Segura o SHIFT a virar para derrapar: quanto mais tempo, maior o mini-turbo!",
-            "Acelera quando aparece o 2 na contagem: ARRANQUE PERFEITO.",
+            "Acelera quando o cursor da contagem passa na zona VERDE: ARRANQUE PERFEITO.",
             "Cola-te atrás de outro kart uns segundos para apanhar o VÁCUO.",
             "Cada moeda apanhada vai para a carteira: compra pilotos, karts e versões prateadas.",
             "O item usa-se no E. SHIFT = derrapar, ESPAÇO = saltar (e truques no ar).",

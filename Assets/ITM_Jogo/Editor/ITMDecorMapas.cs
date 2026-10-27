@@ -64,7 +64,19 @@ namespace ITMJogo.Editor
         // As "rampas" agora são PLACAS DE TURBO no chão (os testes mostraram que as rampas só davam bugs).
         static void Rampa(Transform pai, O o)
         {
-            var g = Grupo(pai, "PlacaTurbo", o.x, o.y + 0.02f, o.z, o.yaw);
+            // segue a inclinação da estrada (na subida a placa plana ficava metida dentro do asfalto)
+            Vector3 pp, fr;
+            float y = o.y, inclin = 0f;
+            if (ITMConstrutorMapa.PistaPerto(new Vector3(o.x, o.y, o.z), out pp, out fr))
+            {
+                y = Mathf.Max(o.y, pp.y);
+                var dirPlaca = Yaw(o.yaw) * Vector3.forward;
+                float h = new Vector2(fr.x, fr.z).magnitude;
+                inclin = -Mathf.Atan2(fr.y, Mathf.Max(h, 0.01f)) * Mathf.Rad2Deg;
+                if (Vector3.Dot(dirPlaca, new Vector3(fr.x, 0f, fr.z)) < 0f) inclin = -inclin;
+            }
+            var g = Grupo(pai, "PlacaTurbo", o.x, y + 0.07f, o.z, o.yaw);
+            g.localRotation = Quaternion.Euler(inclin, o.yaw, 0f);
             float larg = Mathf.Min(o.sx, 5f), comp = 6f;
             var fundo = Mat("PlacaTurboFundo", new Color(0.12f, 0.12f, 0.16f), null, 0.6f, null, null, false, 0.4f);
             var seta = Mat("PlacaTurboSeta", new Color(1f, 0.62f, 0.1f), null, 0.5f, new Color(1.6f, 0.9f, 0.15f));
@@ -82,7 +94,8 @@ namespace ITMJogo.Editor
                 foreach (float lado in new[] { -1f, 1f })
                 {
                     float braco = larg * 0.42f;
-                    var b = Prim(PrimitiveType.Cube, s, "Braco", new Vector3(lado * braco * 0.42f, 0, -braco * 0.28f), new Vector3(0, -lado * 35f, 0), new Vector3(braco, 0.04f, 0.45f), seta);
+                    // chevron "^" a apontar para a frente (o sentido da corrida); antes estava ao contrário
+                    var b = Prim(PrimitiveType.Cube, s, "Braco", new Vector3(lado * braco * 0.42f, 0, braco * 0.28f), new Vector3(0, lado * 35f, 0), new Vector3(braco, 0.04f, 0.45f), seta);
                     setas.Add(b.GetComponent<Renderer>());
                 }
             }

@@ -43,7 +43,7 @@ namespace ITMJogo
             new Def("CRIA DA FAVELA", "Ganha no RIO DE JANEIRO com o Cria do Rio.", 250),
             new Def("MUSCULADO DEMAIS PARA TRAVAR", "Ganha no INSANO com o Santos Gym.", 400),
             new Def("SIX SEVEN", "Acaba uma corrida com exatamente 67 moedas apanhadas (ou a carteira a acabar em 67).", 167),
-            new Def("ARRANQUE DE FÓRMULA 1", "Faz 5 arranques perfeitos seguidos (acelera quando aparece o 2).", 300),
+            new Def("ARRANQUE DE FÓRMULA 1", "Faz 5 arranques perfeitos seguidos (acelera na zona VERDE da contagem).", 300),
             new Def("MOTOR AFOGADO, CORAÇÃO QUENTE", "Afoga o motor no arranque e mesmo assim ganha.", 250),
             new Def("PÉ NO VÁCUO", "Apanha 4 vácuos (cola-te atrás de um kart) na mesma corrida.", 200),
             new Def("TURISTA ACIDENTAL", "Sai da pista 5 vezes na mesma corrida. A paisagem é bonita.", 100),

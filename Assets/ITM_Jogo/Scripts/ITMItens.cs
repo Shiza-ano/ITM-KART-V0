@@ -123,7 +123,7 @@ namespace ITMJogo
             {
                 giroT -= Time.deltaTime;
                 // o pião é só visual: o kart (e a câmara) continuam virados para onde estavam
-                float k = 1f - Mathf.Clamp01(giroT / GiroDur);
+                float k = 1f - Mathf.Clamp01(giroT / giroDur);
                 float ang = (1f - (1f - k) * (1f - k)) * 720f;
                 var q = Quaternion.Euler(0f, ang, 0f);
                 foreach (var g in giro) if (g.t != null) { g.t.localRotation = q * g.rot; g.t.localPosition = q * g.pos; }
@@ -225,7 +225,7 @@ namespace ITMJogo
 
         // Foi atingido (nata, óleo, bola...): o escudo protege, senão faz um pião.
         // "atacante" e "arma" servem para as estatísticas (desafios e conquistas).
-        public void Atingido(ArcadeKart atacante = null, string arma = null)
+        public void Atingido(ArcadeKart atacante = null, string arma = null, float dur = GiroDur)
         {
             if (lendaT > 0f) return;
             if (escudoT > 0f)
@@ -247,7 +247,7 @@ namespace ITMJogo
             }
             var cond = kart != null ? kart.GetComponent<ITMConducao>() : null;
             if (cond != null) cond.PerderMoedas(2);
-            giroT = GiroDur;
+            giroT = giroDur = Mathf.Max(0.3f, dur);
             if (kart != null)
             {
                 kart.SetCanMove(false);
@@ -260,6 +260,7 @@ namespace ITMJogo
 
         // ---- pião visual: roda só as peças visíveis (não os colisores nem as rodas da física)
         const float GiroDur = 1.1f;
+        float giroDur = GiroDur;
         struct PecaGiro { public Transform t; public Vector3 pos; public Quaternion rot; }
         readonly List<PecaGiro> giro = new List<PecaGiro>();
 

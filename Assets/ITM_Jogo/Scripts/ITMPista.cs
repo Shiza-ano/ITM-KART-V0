@@ -28,7 +28,7 @@ namespace ITMJogo
             public ArcadeKart kart;
             public bool bot;
             public int idx, voltas;
-            public float presoT, foraT, contramaoT, viradoT;
+            public float presoT, foraT, contramaoT, viradoT, muroT, caiuT;
             public float tempoFim = -1f, inicioVolta;
             public float melhorProg = -1e9f, semProgT;
             public readonly List<float> temposVolta = new List<float>();
@@ -288,11 +288,19 @@ namespace ITMJogo
                 else if (!c.bot && t > 4f)
                 {
                     // jogador: caiu, ou saiu da pista (passou o muro) há uns segundos -> volta ao último sítio da pista
-                    float limite = larguras != null && larguras.Length == pontos.Length ? larguras[novo] + 4.5f : foraDaPista + 4f;
-                    c.foraT = dist > limite ? c.foraT + Time.deltaTime : 0f;
-                    if (pos.y < pontos[novo].y - 9f || c.foraT > 1.5f)
+                    float larg = larguras != null && larguras.Length == pontos.Length ? larguras[novo] : foraDaPista;
+                    c.foraT = dist > larg + 4.5f ? c.foraT + Time.deltaTime : 0f;
+                    // do lado de fora do muro (ex.: um salto sem querer numa subida) e sem avançar -> também volta
+                    c.muroT = dist > larg + 1.3f ? c.muroT + Time.deltaTime : 0f;
+                    float prog = c.Progresso(n);
+                    if (prog > c.melhorProg + 2f) { c.melhorProg = prog; c.semProgT = 0f; }
+                    else c.semProgT += Time.deltaTime;
+                    bool caiu = pos.y < pontos[novo].y - 5f && dist > 3f;
+                    c.caiuT = caiu ? c.caiuT + Time.deltaTime : 0f;
+                    if (c.caiuT > 0.6f || pos.y < pontos[novo].y - 12f || c.foraT > 1.5f || (c.muroT > 2f && c.semProgT > 2f))
                     {
                         Resgatar(c);
+                        c.semProgT = c.muroT = c.caiuT = 0f; c.melhorProg = c.Progresso(n) - 3f;
                         ITMEventos.De(c == jogador2 ? 2 : 1).foraPista++;
                         if (c == jogador2) ITMMultijogador.Mensagem2("FORA DA PISTA!");
                         else Mensagem("FORA DA PISTA!");

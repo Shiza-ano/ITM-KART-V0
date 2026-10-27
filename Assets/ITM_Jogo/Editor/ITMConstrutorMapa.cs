@@ -320,6 +320,23 @@ namespace ITMJogo.Editor
             return invade;
         }
 
+        // Ponto da estrada mais perto (altura e direção), para pousar peças rentes ao asfalto (placas turbo).
+        public static bool PistaPerto(Vector3 q, out Vector3 ponto, out Vector3 frente)
+        {
+            ponto = q; frente = Vector3.forward;
+            if (P == null || N == 0) return false;
+            int melhor = -1; float md = float.MaxValue;
+            for (int i = 0; i < N; i++)
+            {
+                float dx = P[i].x - q.x, dz = P[i].z - q.z, dy = P[i].y - q.y;
+                float dd = dx * dx + dz * dz + dy * dy * 4f;
+                if (dd < md) { md = dd; melhor = i; }
+            }
+            if (melhor < 0 || md > 15f * 15f) return false;
+            ponto = P[melhor]; frente = Frente[melhor];
+            return true;
+        }
+
         public static float ChaoEm(Vector3 q)
         {
             RaycastHit hit;
@@ -354,13 +371,22 @@ namespace ITMJogo.Editor
         {
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
             float dist = 0f;
+            Vector3 saiaE = Vector3.zero, saiaD = Vector3.zero;
             for (int i = a; i <= b; i++)
             {
                 int j = i % N;
                 if (i > a) dist += Vector3.Distance(P[j], P[(j - 1 + N) % N]);
                 Vector3 l = P[j] - Dir[j] * W[j], r = P[j] + Dir[j] * W[j];
                 // saia inclinada (rampa suave) em vez de uma parede: quem sai da estrada consegue voltar a subir
-                v.Add(l); v.Add(r); v.Add(l - Dir[j] * 2.4f + Vector3.down * 0.8f); v.Add(r + Dir[j] * 2.4f + Vector3.down * 0.8f);
+                Vector3 sl = l - Dir[j] * 2.4f + Vector3.down * 0.8f, sr = r + Dir[j] * 2.4f + Vector3.down * 0.8f;
+                // curva muito apertada: a saia do lado de dentro andava para trás e dobrava-se (via-se um buraco)
+                if (i > a)
+                {
+                    if (Vector3.Dot(sl - saiaE, Frente[j]) < 0.02f) sl = saiaE;
+                    if (Vector3.Dot(sr - saiaD, Frente[j]) < 0.02f) sr = saiaD;
+                }
+                saiaE = sl; saiaD = sr;
+                v.Add(l); v.Add(r); v.Add(sl); v.Add(sr);
                 float vv = dist / 10f;
                 uv.Add(new Vector2(0, vv)); uv.Add(new Vector2(1, vv)); uv.Add(new Vector2(0, vv)); uv.Add(new Vector2(1, vv));
                 if (i > a)

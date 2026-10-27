@@ -9,7 +9,7 @@ namespace ITMJogo
 {
     // Início da corrida ao estilo Brawl Stars:
     //  1. cartões dos pilotos (o teu com o teu nome, a personagem e o título; "VS"; os adversários);
-    //  2. contagem 3 - 2 - 1 - PARTIR! (acelera quando aparece o 2 para um ARRANQUE PERFEITO;
+    //  2. contagem 3 - 2 - 1 - PARTIR! (acelera na zona VERDE da barra para um ARRANQUE PERFEITO;
     //     se acelerares logo no 3, o motor afoga).
     // No contra-relógio aparecem o recorde, as medalhas e o fantasma.
     public class ITMIntroCorrida : MonoBehaviour
@@ -70,9 +70,23 @@ namespace ITMJogo
             var num = ITMUI.Txt(palco, "Contagem", "", 260, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(num.rectTransform, 960, 430, 1400, 360);
             ITMUI.Contorno(num, ITMUI.AzulEscuro, 10);
-            var dica = ITMUI.Txt(palco, "Dica", "segura o acelerador quando aparecer o 2", 32, Color.white, TextAnchor.MiddleCenter);
+            var dica = ITMUI.Txt(palco, "Dica", "acelera quando o cursor estiver na zona VERDE", 32, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(dica.rectTransform, 960, 650, 1400, 50);
             ITMUI.Contorno(dica, ITMUI.AzulEscuro, 3);
+            // barra do arranque: o cursor anda de 0 a 3 s; a zona verde é a janela do ARRANQUE PERFEITO
+            const float BarraL = 720f;
+            var barra = ITMUI.Img(dica.transform.parent, "BarraArranque", "Sprites/painel", new Color(0.08f, 0.08f, 0.2f, 0.85f));
+            ITMUI.PosC(barra.rectTransform, 960, 712, BarraL + 16, 44);
+            var afogar = ITMUI.Img(barra.transform, "Afogar", null, new Color(0.9f, 0.2f, 0.25f, 0.85f));
+            ITMUI.Local(afogar.rectTransform, -BarraL * 0.5f + BarraL * (JanelaAfogar / 3f) * 0.5f, 0, BarraL * (JanelaAfogar / 3f), 26);
+            var verde = ITMUI.Img(barra.transform, "Perfeito", null, new Color(0.2f, 0.95f, 0.35f, 0.95f));
+            ITMUI.Local(verde.rectTransform, -BarraL * 0.5f + BarraL * ((JanelaIni + JanelaFim) / 6f), 0, BarraL * ((JanelaFim - JanelaIni) / 3f), 30);
+            var cursor = ITMUI.Img(barra.transform, "Cursor", null, Color.white);
+            ITMUI.Local(cursor.rectTransform, -BarraL * 0.5f, 0, 8, 46);
+            var marcas = new Image[3];
+            var resultado = ITMUI.Txt(barra.transform, "Resultado", "", 30, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(resultado.rectTransform, 0, -46, 900, 40);
+            ITMUI.Contorno(resultado, ITMUI.AzulEscuro, 3);
             float t0 = Time.time;
             int mostrado = -1;
             while (Time.time - t0 < 3f)
@@ -83,14 +97,34 @@ namespace ITMJogo
                 float frac = tt - Mathf.Floor(tt);
                 num.rectTransform.localScale = Vector3.one * (1.5f - 0.5f * Mathf.Clamp01(frac * 4f));
                 num.color = new Color(ITMUI.Amarelo.r, ITMUI.Amarelo.g, ITMUI.Amarelo.b, 1f - Mathf.Clamp01((frac - 0.75f) * 4f));
+                cursor.rectTransform.anchoredPosition = new Vector2(-BarraL * 0.5f + BarraL * Mathf.Clamp01(tt / 3f), 0f);
                 for (int j = 1; j <= 2; j++)
                 {
+                    if (j == 2 && pista.KartJogador2 == null) continue;
                     bool a = ITMConducao.BotaoAcelerar(j);
-                    if (a && carregouEm[j] < 0f) carregouEm[j] = tt;
-                    else if (!a) carregouEm[j] = -1f;
+                    if (a && carregouEm[j] < 0f)
+                    {
+                        carregouEm[j] = tt;
+                        int r = Resultado(tt);
+                        Color cm = r == 1 ? new Color(0.2f, 1f, 0.4f) : r == -1 ? new Color(1f, 0.25f, 0.3f) : ITMUI.Amarelo;
+                        if (marcas[j] == null) marcas[j] = ITMUI.Img(barra.transform, "Marca" + j, null, cm);
+                        marcas[j].color = cm;
+                        ITMUI.Local(marcas[j].rectTransform, -BarraL * 0.5f + BarraL * Mathf.Clamp01(tt / 3f), j == 1 ? 26 : -26, 14, 14);
+                        string q = r == 1 ? "PERFEITO!" : r == -1 ? "CEDO DEMAIS: MOTOR AFOGADO" : tt < JanelaIni ? "um pouco cedo" : "um pouco tarde";
+                        string quem = pista.KartJogador2 != null ? "J" + j + ": " : "";
+                        resultado.text = quem + q;
+                        resultado.color = cm;
+                    }
+                    else if (!a && carregouEm[j] >= 0f)
+                    {
+                        // largou: pode tentar outra vez (só conta a última vez que carregou)
+                        carregouEm[j] = -1f;
+                        if (marcas[j] != null) marcas[j].color = new Color(1f, 1f, 1f, 0.3f);
+                    }
                 }
                 yield return null;
             }
+            Destroy(barra.gameObject);
 
             // PARTIR!
             pista.Comecar();
@@ -121,6 +155,15 @@ namespace ITMJogo
             Destroy(cv.gameObject);
         }
 
+        // janela do arranque (segundos desde o "3"): antes de 1,0 afoga; 1,9-2,25 é perfeito (antes era 1,6-2,65: fácil demais)
+        const float JanelaAfogar = 1f, JanelaIni = 1.9f, JanelaFim = 2.25f;
+        static int Resultado(float p)
+        {
+            if (p < JanelaAfogar) return -1;
+            if (p >= JanelaIni && p <= JanelaFim) return 1;
+            return 0;
+        }
+
         void Arranques()
         {
             int dif = ITMDificuldade.Atual;
@@ -132,10 +175,7 @@ namespace ITMJogo
                 if (j > 0)
                 {
                     float p = carregouEm[j];
-                    int r = 0;
-                    if (p >= 0f && p < 1f) r = -1;            // carregou logo no "3": motor afogado
-                    else if (p >= 1.6f && p <= 2.65f) r = 1;   // entre o fim do "2" e o "1": perfeito
-                    c.Arranque(r);
+                    c.Arranque(p < 0f ? 0 : Resultado(p));
                 }
                 else if (Random.value < 0.15f + dif * 0.15f) c.Arranque(2);
             }

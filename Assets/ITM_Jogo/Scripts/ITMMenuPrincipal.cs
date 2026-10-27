@@ -352,7 +352,7 @@ namespace ITMJogo
                     "<color=#FFD23F>ESPAÇO</color>   toque = saltinho · segurar a virar = DRIFT\n<size=26>(larga para o MINI-TURBO: claro > forte > ULTRA)</size>\n" +
                     "<color=#FFD23F>ESPAÇO no ar</color>   truque (turbo ao aterrar)\n" +
                     "<color=#FFD23F>E</color>   Usar item  ·  <color=#FFD23F>R</color>   Voltar à pista  ·  <color=#FFD23F>ESC</color>   Pausa\n" +
-                    "<size=26>Arranque perfeito: acelera quando aparece o 2 · Vácuo: cola-te atrás de um kart</size>\n" +
+                    "<size=26>Arranque perfeito: acelera na zona VERDE da contagem · Vácuo: cola-te atrás de um kart</size>\n" +
                     "<size=24><color=#7FE7FF>2 JOGADORES</color>: J1 = WASD, ESPAÇO, E, R · J2 = SETAS, SHIFT dir., ENTER, BACKSPACE</size>"); break;
                 case 98: AbrirTexto("CRÉDITOS",
                     "<color=#FFD23F>ITM KART</color>\nUm jogo da turma do ITM\n\n" +

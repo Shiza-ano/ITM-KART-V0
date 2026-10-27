@@ -11,7 +11,7 @@ namespace ITMJogo
     //    (as faíscas têm a cor do teu carro: clara > forte > ULTRA com brilho). Virar para dentro carrega mais depressa;
     //  - TRUQUE: carregar no ESPAÇO no ar (depois de um salto da pista) dá um turbo ao aterrar;
     //  - VÁCUO: colado atrás de outro kart uns segundos = turbo;
-    //  - ARRANQUE: acelerar quando aparece o 2 = arranque perfeito; cedo demais = motor afogado;
+    //  - ARRANQUE: acelerar na zona verde da barra = arranque perfeito; cedo demais = motor afogado;
     //  - choques entre karts: os dois são empurrados para os lados, mesmo em andamento.
     public class ITMConducao : MonoBehaviour
     {
