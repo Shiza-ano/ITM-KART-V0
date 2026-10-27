@@ -201,6 +201,7 @@ namespace ITMJogo
             return -1;
         }
 
+        public int NumPontos { get { return pontos != null ? pontos.Length : 0; } }
         public Vector3 PontoDaPista(int i) { return pontos[((i % pontos.Length) + pontos.Length) % pontos.Length]; }
 
         static bool TemComponente(GameObject g, string tipo)

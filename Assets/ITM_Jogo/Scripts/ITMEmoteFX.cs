@@ -30,9 +30,8 @@ namespace ITMJogo
             raiz.SetParent(transform, false);
             switch (id)
             {
-                case 6: // laser do visor
-                    Fixo(PrimitiveType.Cube, new Vector3(0, h * 0.85f, h * 1.2f), new Vector3(h * 0.04f, h * 0.04f, h * 2.2f), new Color(1f, 0.3f, 0.65f, 0.85f));
-                    Fixo(PrimitiveType.Cube, new Vector3(0, h * 0.85f, h * 1.2f), new Vector3(h * 0.1f, h * 0.1f, h * 2.2f), new Color(1f, 0.4f, 0.7f, 0.25f));
+                case 6: // laser do visor: sai do VISOR e acompanha a cabeça quando ela roda (antes saía do meio da cabeça, parado)
+                    LaserDoVisor();
                     break;
                 case 14: // fundo de "transparência" (xadrez) atrás do PNG
                     for (int x = 0; x < 4; x++)
@@ -59,6 +58,48 @@ namespace ITMJogo
                     break;
                 }
             }
+        }
+
+        void LaserDoVisor()
+        {
+            Transform visor = null, cabeca = null;
+            foreach (var tr in GetComponentsInChildren<Transform>(true))
+            {
+                if (tr.name == "Visor" && visor == null) visor = tr;
+                if (tr.name == "Cabeca" && cabeca == null) cabeca = tr;
+            }
+            var rig = GetComponentInChildren<ITMPersonagens.ITMRig>();
+            if (rig != null && rig.cabeca != null) cabeca = rig.cabeca;
+            if (visor == null || cabeca == null)
+            {
+                // personagem sem visor: fica como antes
+                Fixo(PrimitiveType.Cube, new Vector3(0, h * 0.85f, h * 1.2f), new Vector3(h * 0.04f, h * 0.04f, h * 2.2f), new Color(1f, 0.3f, 0.65f, 0.85f));
+                return;
+            }
+            float escala = transform.lossyScale.y;
+            float comp = h * 2.2f * escala;                // comprimento no mundo
+            Vector3 frente = cabeca.forward;
+            Vector3 inicio = visor.position + frente * (visor.lossyScale.z * 0.5f);
+            Vector3[] grossura = { Vector3.one * h * 0.04f * escala, Vector3.one * h * 0.1f * escala };
+            Color[] cores = { new Color(1f, 0.3f, 0.65f, 0.85f), new Color(1f, 0.4f, 0.7f, 0.25f) };
+            for (int i = 0; i < 2; i++)
+            {
+                var g = ITMPowerups.Peca(PrimitiveType.Cube, cabeca, Vector3.zero, Vector3.one, cores[i], true);
+                g.layer = camada;
+                var t = g.transform;
+                t.position = inicio + frente * comp * 0.5f;
+                t.rotation = cabeca.rotation;
+                Vector3 ls = cabeca.lossyScale;
+                t.localScale = new Vector3(grossura[i].x / Mathf.Max(1e-4f, ls.x), grossura[i].y / Mathf.Max(1e-4f, ls.y), comp / Mathf.Max(1e-4f, ls.z));
+                fixos.Add(t);
+            }
+            // um brilho no próprio visor
+            var b = ITMPowerups.Peca(PrimitiveType.Sphere, cabeca, Vector3.zero, Vector3.one, new Color(1f, 0.5f, 0.8f, 0.5f), true);
+            b.layer = camada;
+            b.transform.position = inicio;
+            Vector3 l2 = cabeca.lossyScale;
+            b.transform.localScale = new Vector3(h * 0.14f * escala / Mathf.Max(1e-4f, l2.x), h * 0.14f * escala / Mathf.Max(1e-4f, l2.y), h * 0.14f * escala / Mathf.Max(1e-4f, l2.z));
+            fixos.Add(b.transform);
         }
 
         void Fixo(PrimitiveType tipo, Vector3 pos, Vector3 esc, Color cor)

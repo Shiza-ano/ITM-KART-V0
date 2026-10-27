@@ -17,7 +17,7 @@ namespace ITMJogo
         public bool Ultimo { get { return total > 1 && lugar == total && modo != ITMModo.Modo.ContraRelogio; } }
     }
 
-    // 25 conquistas, cada uma dá moedas e um título com o nome dela.
+    // 30 conquistas, cada uma dá moedas e um título com o nome dela (as 5 últimas são "missões" de títulos especiais).
     public static class ITMConquistas
     {
         public struct Def
@@ -54,6 +54,12 @@ namespace ITMJogo
             new Def("FANTASMA DE TI MESMO", "Bate o teu próprio recorde no contra-relógio 3 vezes.", 300),
             new Def("RIVAL DE ESTIMAÇÃO", "Ganha uma série de 2 jogadores sem perder uma única corrida.", 300),
             new Def("MIDAS DO ITM", "Desbloqueia a versão DOURADA de qualquer personagem.", 500),
+            // títulos especiais (v0.6)
+            new Def("TIPO EH, TIPO AN, TIPO NADA HAVER", "Fica em 2.º lugar 3 corridas seguidas. Quase... tipo, nada haver.", 250),
+            new Def("AURA + EGO", "Ganha 3 corridas seguidas no DIFÍCIL ou no INSANO.", 400),
+            new Def("MORANGUETE", "Ganha 3 corridas com a Paula.", 300),
+            new Def("ABACATUDO", "Numa só corrida: usa 6 itens e apanha 20 moedas. Apanha tudo!", 300),
+            new Def("42", "Faz 42 corridas. A resposta para tudo.", 420),
         };
 
         public static int Total { get { return Lista.Length; } }
@@ -68,7 +74,8 @@ namespace ITMJogo
         }
 
         // contadores usados aqui (para o "repor progresso")
-        public static readonly string[] ChavesContadores = { "ultimos_seguidos", "arranques_seguidos", "recordes_batidos", "dourados", "pratas", "corridas", "vitorias", "miniturbos" };
+        public static readonly string[] ChavesContadores = { "ultimos_seguidos", "arranques_seguidos", "recordes_batidos", "dourados", "pratas", "corridas", "vitorias", "miniturbos",
+                                                             "segundos_seguidos", "vit_dificeis_seguidas", "vit_29" };
 
         public static void Dar(int i)
         {
@@ -92,6 +99,10 @@ namespace ITMJogo
                 case 19: return Mathf.Min(10, Desbloqueadas()) + "/10";
                 case 20: return MapasCorridos() + "/" + ITMMapas.Lista.Length;
                 case 22: return Mathf.Min(3, ITMProgresso.Contador("recordes_batidos")) + "/3";
+                case 25: return Mathf.Min(3, ITMProgresso.Contador("segundos_seguidos")) + "/3";
+                case 26: return Mathf.Min(3, ITMProgresso.Contador("vit_dificeis_seguidas")) + "/3";
+                case 27: return Mathf.Min(3, ITMProgresso.Contador("vit_29")) + "/3";
+                case 29: return Mathf.Min(42, ITMProgresso.Contador("corridas")) + "/42";
             }
             return "";
         }
@@ -149,6 +160,13 @@ namespace ITMJogo
                 if (s.vacuos >= 4) Dar(16);
                 if (s.foraPista >= 5) Dar(17);
                 if (r.Venceu && s.posicaoAntesDoFim >= 2 && s.posicaoAntesDoFim < 99) Dar(18);
+                // títulos especiais
+                if (r.lugar == 2) ITMProgresso.Somar("segundos_seguidos"); else ITMProgresso.Definir("segundos_seguidos", 0);
+                if (ITMProgresso.Contador("segundos_seguidos") >= 3) Dar(25);
+                if (r.Venceu && r.dificuldade >= 2) ITMProgresso.Somar("vit_dificeis_seguidas"); else ITMProgresso.Definir("vit_dificeis_seguidas", 0);
+                if (ITMProgresso.Contador("vit_dificeis_seguidas") >= 3) Dar(26);
+                if (r.Venceu && r.piloto == 29 && ITMProgresso.Somar("vit_29") >= 3) Dar(27);
+                if (s.itensUsados >= 6 && s.moedas >= 20) Dar(28);
             }
             if (s.moedas == 67 || (corrida && r.jogador == 1 && ITMPista.Moedas == 67) || ITMLoja.Moedas % 100 == 67) Dar(13);
             if (r.recordeBatido && ITMProgresso.Somar("recordes_batidos", 0) >= 3) Dar(22);
@@ -162,6 +180,7 @@ namespace ITMJogo
             if (MapasCorridos() >= ITMMapas.Lista.Length) Dar(20);
             if (ITMTacas.TacasComOuro() >= 1) Dar(21);
             if (ITMProgresso.Contador("dourados") >= 1) Dar(24);
+            if (ITMProgresso.Contador("corridas") >= 42) Dar(29);
             ITMDesbloqueios.Verificar();
         }
 

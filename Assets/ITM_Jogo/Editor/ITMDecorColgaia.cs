@@ -32,8 +32,10 @@ namespace ITMJogo.Editor
             rb.useGravity = false;
             var sc = g.gameObject.AddComponent<SphereCollider>();
             sc.radius = diam * 0.5f;
-            bool basket = (o.cor & 255) == 1;
-            var m = Mat(basket ? "BolaBasquete" : "BolaFutebol", Color.white, basket ? "bola_basquete" : "bola_futebol", basket ? 0.25f : 0.45f);
+            // 0 futebol · 1 basquetebol · 2 praia · 3 neve · 4 lua · 5 papel amarrotado · 6 almôndega · 7 pedregulho
+            string[] texs = { "bola_futebol", "bola_basquete", "bola_praia", "bola_neve", "bola_lua", "bola_papel", "bola_almondega", "bola_rocha" };
+            int tipo = Mathf.Clamp(o.cor & 255, 0, texs.Length - 1);
+            var m = Mat("BolaGigante_" + texs[tipo], Color.white, texs[tipo], tipo == 2 ? 0.6f : 0.3f);
             var vis = Prim(PrimitiveType.Sphere, g, "Bola", Vector3.zero, Vector3.zero, Vector3.one * diam, m);
             var b = g.gameObject.AddComponent<ITMBolaGigante>();
             b.amplitude = Mathf.Max(0f, o.sy);

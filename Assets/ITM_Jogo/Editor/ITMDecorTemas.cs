@@ -172,7 +172,7 @@ namespace ITMJogo.Editor
                 var fach = Mat("FachadaEscola", Color.white, "fachada_escola", 0.08f);
                 j.Add(CaixaUV(new Vector3(o.sx, alt, o.sz), 3.6f, 3.6f, true), TRS(p, r, Vector3.one), fach);
                 // cornija e telhado
-                var cornija = Mat("Cornija", new Color(0.86f, 0.83f, 0.74f), null, 0.1f);
+                var cornija = Mat("Cornija", new Color(0.95f, 0.95f, 0.92f), null, 0.1f);
                 j.Add(CaixaUV(new Vector3(o.sx + 0.8f, 0.5f, o.sz + 0.8f), 4, 4), TRS(p + Vector3.up * alt, r, Vector3.one), cornija);
                 var telha = Mat("Telha", Color.white, "telha", 0.15f);
                 j.Add(Telhado(o.sx + 0.8f, o.sz + 0.8f, Mathf.Min(4.5f, o.sz * 0.3f), 4f), TRS(p + Vector3.up * (alt + 0.5f), r, Vector3.one), telha);
@@ -201,7 +201,7 @@ namespace ITMJogo.Editor
             float alt = o.sy - vao;
             var fach = Mat("FachadaEscola", Color.white, "fachada_escola", 0.08f);
             j.Add(CaixaUV(new Vector3(o.sx, alt, o.sz), 3.6f, 3.6f, true, true), TRS(p + Vector3.up * vao, r, Vector3.one), fach);
-            var cornija = Mat("Cornija", new Color(0.86f, 0.83f, 0.74f), null, 0.1f);
+            var cornija = Mat("Cornija", new Color(0.95f, 0.95f, 0.92f), null, 0.1f);
             j.Add(CaixaUV(new Vector3(o.sx + 0.8f, 0.5f, o.sz + 0.8f), 4, 4), TRS(p + Vector3.up * o.sy, r, Vector3.one), cornija);
             var telha = Mat("Telha", Color.white, "telha", 0.15f);
             j.Add(Telhado(o.sx + 0.8f, o.sz + 0.8f, Mathf.Min(4.5f, o.sz * 0.3f), 4f), TRS(p + Vector3.up * (o.sy + 0.5f), r, Vector3.one), telha);

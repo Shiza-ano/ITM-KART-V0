@@ -9,7 +9,7 @@ namespace ITMJogo
         public const string Chave = "ITM_Dificuldade";
         public static readonly string[] Nomes = { "FÁCIL", "NORMAL", "DIFÍCIL", "INSANO" };
         static readonly float[] kmhBots = { 92f, 104f, 116f, 128f };
-        static readonly float[] acelBots = { 10.5f, 12f, 13.5f, 15f };
+        static readonly float[] acelBots = { 5.6f, 6.6f, 7.6f, 8.6f };   // v0.6: aceleração mais natural (como os karts dos jogadores)
         static readonly float[] viragemBots = { 4.2f, 4.4f, 4.6f, 4.9f };
         public static readonly float[] Multiplicador = { 0.6f, 1f, 1.6f, 2.4f };
         // prémio base por lugar (1.º, 2.º, ...); multiplicado pela dificuldade

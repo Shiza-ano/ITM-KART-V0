@@ -55,7 +55,7 @@ namespace ITMJogo
             "Casaco de cabedal e zero medo das curvas.",
             "Um kaiju de lava. Ninguém o ultrapassa.",
             "Literalmente um PNG. Ainda tem o fundo transparente.",
-            "A diretora de turma do ITM. Ninguém lhe escapa nas curvas.",
+            "A diretora de curso do ITM. Ninguém lhe escapa nas curvas.",
             "Especialidade do Porto: molho picante e travagem a fundo.",
             "Veste um saco do lixo. As moscas seguem-no para todo o lado.",
             "Buzzcut loiro e pé pesado no acelerador.",
@@ -961,7 +961,7 @@ namespace ITMJogo
                              (bloq && karts[kart].chave == ITMPesadelo.ChaveKart ? "\n<color=#C9A6FF><size=24>ESPECIAL: foge da pizzaria no MODO PESADELO (monta o kart e sai pelo portão)</size></color>"
                                    : bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoDoKart(karts[kart].chave) + " moedas</size></color>"
                                    : "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>") +
-                             "\n<size=22>" + Mathf.RoundToInt(ITMConducao.PerfilDe(karts[kart].chave + "|" + (karts[kart].prefab != null ? karts[kart].prefab.name : "")).kmh + (varKart == 1 ? ITMVariantes.BonusDourado : 0f)) + " km/h" + (varKart == 1 ? " (+" + Mathf.RoundToInt(ITMVariantes.BonusDourado) + " dourado)" : "") + "</size>";
+                             "\n<size=22>" + Mathf.RoundToInt(ITMConducao.PerfilDe(karts[kart].chave + "|" + (karts[kart].prefab != null ? karts[kart].prefab.name : "")).kmh + (varKart == 1 ? ITMVariantes.BonusDourado : 0f)) + " km/h" + (varKart == 1 ? " (+" + Mathf.RoundToInt(ITMVariantes.BonusDourado) + " dourado)" : "") + " · aceleração " + ((int)ITMClasses.RaridadeKart(karts[kart].chave) + 1) + "/7</size>";
             bool ouroBloq = varKart == 1 && !ITMVariantes.KartDouradoAberto;
             if (varKart == 1) dk += "\n<size=22><color=#FFD23F>PINTURA DOURADA" + (ouroBloq ? " · ouro em 3 taças (" + ITMTacas.TacasComOuro() + "/3)" : "") + "</color></size>";
             Desc(dk);

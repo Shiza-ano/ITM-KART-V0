@@ -58,6 +58,16 @@ namespace ITMJogo
             return new Perfil(105f, 12f, 3.7f, 0.96f);                               // kart clássico
         }
 
+        static readonly float[] AcelRaridade = { 5.5f, 6.2f, 6.9f, 7.6f, 8.3f, 9.0f, 9.8f };
+        public static float AcelPorRaridade(string chave)
+        {
+            string c = chave ?? "";
+            int bar = c.IndexOf('|');
+            if (bar >= 0) c = c.Substring(0, bar);     // vem como "chave|prefab"
+            int r = (int)ITMClasses.RaridadeKart(c);
+            return AcelRaridade[Mathf.Clamp(r, 0, AcelRaridade.Length - 1)];
+        }
+
         public static void Aplicar(ArcadeKart k, bool bot)
         {
             if (k == null) return;
@@ -69,7 +79,9 @@ namespace ITMJogo
             if (!bot && ITMVariantes.VarianteKart(jog) == 1) kmh += ITMVariantes.BonusDourado;
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
-            s.Acceleration = p.acel;
+            // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —
+            // quanto mais raro, mais depressa acelera (Comum ~5,5 s até ao máximo, Celestial ~3 s)
+            s.Acceleration = bot ? p.acel : AcelPorRaridade(j2 ? PerfilJogador2 : PerfilJogador);
             s.AccelerationCurve = 0.8f;
             s.Steer = p.viragem;
             s.Grip = p.aderencia;

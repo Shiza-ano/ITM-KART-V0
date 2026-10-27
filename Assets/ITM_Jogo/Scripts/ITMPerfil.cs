@@ -220,6 +220,7 @@ namespace ITMJogo
                     ITMSons.Compra();
                     Desenhar();
                 });
+                ITMUI.UmaLinha(ITMUI.TextoDe(b), 26, 14);   // títulos compridos ("TIPO EH, TIPO AN...") não saem do botão
                 var r = (RectTransform)b.transform;
                 r.anchorMin = r.anchorMax = new Vector2(0, 1); r.pivot = new Vector2(0.5f, 0.5f);
                 r.sizeDelta = new Vector2(560, 72);

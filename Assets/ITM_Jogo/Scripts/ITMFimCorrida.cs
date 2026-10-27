@@ -505,25 +505,30 @@ namespace ITMJogo
 
         void MontarPodio(List<ArcadeKart> classif, ArcadeKart kartJ, int pos, int emote)
         {
-            // ao lado da linha de partida, virado para a pista
-            Vector3 p0 = pista.PontoDaPista(0);
-            Vector3 frente = (pista.PontoDaPista(4) - p0); frente.y = 0; frente.Normalize();
-            Vector3 direita = Vector3.Cross(Vector3.up, frente);
-            Vector3 centro = p0 - direita * 20f + frente * 6f;
-            // chão: de todos os pontos atingidos por baixo, o mais perto da altura da pista
-            // (antes ficava em cima de rochas/mesas e o pódio aparecia a voar, ex.: Canyon)
-            float melhorY = p0.y, melhorD = float.MaxValue;
-            foreach (var h in Physics.RaycastAll(centro + Vector3.up * 60f, Vector3.down, 140f, ~(1 << 2), QueryTriggerInteraction.Ignore))
+            // EM CIMA DA PISTA, um pouco antes da meta (v0.6): a estrada é o único sítio que de certeza não tem
+            // cenário (o construtor tira tudo o que a invade até 4,5 m de altura). Antes ficava ao lado da partida
+            // e em alguns mapas (Rio, Porto...) aparecia tapado por casas e paredes.
+            // Escolhe o troço mais a direito entre 16 e 80 m antes da meta; a câmara fica mais à frente na pista.
+            int n = Mathf.Max(1, pista.NumPontos);
+            int melhorK = n - 15; float melhorCurva = float.MaxValue;
+            for (int k = n - 8; k >= n - 40 && k > 10; k--)
             {
-                if (h.collider.GetComponentInParent<ArcadeKart>() != null) continue;
-                float d = Mathf.Abs(h.point.y - p0.y);
-                if (d < melhorD) { melhorD = d; melhorY = h.point.y; }
+                Vector3 a = pista.PontoDaPista(k - 6), b = pista.PontoDaPista(k), c = pista.PontoDaPista(k + 6);
+                Vector3 d1 = b - a, d2 = c - b; d1.y = 0; d2.y = 0;
+                float curva = Vector3.Angle(d1, d2) + Mathf.Abs(c.y - a.y) * 2f;
+                if (curva < melhorCurva - 0.5f) { melhorCurva = curva; melhorK = k; }
             }
-            centro.y = melhorD < 6f ? melhorY : p0.y;
+            Vector3 centro = pista.PontoDaPista(melhorK);
+            Vector3 frente = pista.PontoDaPista(melhorK + 4) - pista.PontoDaPista(melhorK - 4); frente.y = 0;
+            if (frente.sqrMagnitude < 0.01f) frente = Vector3.forward;
+            frente.Normalize();
 
             podio = new GameObject("ITM_Podio").transform;
-            podio.position = centro;
-            podio.rotation = Quaternion.LookRotation(direita, Vector3.up); // a frente do pódio olha para a pista
+            podio.position = centro + Vector3.up * 0.02f;
+            podio.rotation = Quaternion.LookRotation(frente, Vector3.up); // a frente do pódio olha para a câmara (pista à frente)
+            // os karts (que ainda podem estar a correr) ficam escondidos para não passarem por cima do pódio
+            foreach (var k in FindObjectsOfType<ArcadeKart>())
+                foreach (var r in k.GetComponentsInChildren<Renderer>()) r.enabled = false;
 
             var branco = Mat(Color.white, 0.3f);
             // base a descer até ao chão (se o terreno for irregular, o pódio não fica a flutuar)
@@ -542,6 +547,7 @@ namespace ITMJogo
             {
                 var d = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 d.name = "Degrau" + (i + 1);
+                Destroy(d.GetComponent<Collider>());
                 d.transform.SetParent(podio, false);
                 d.transform.localPosition = new Vector3(xs[i], alturas[i] * 0.5f, 0);
                 d.transform.localScale = new Vector3(2.6f, alturas[i], 2.4f);

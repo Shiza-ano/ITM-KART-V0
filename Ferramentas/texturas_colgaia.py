@@ -194,7 +194,93 @@ def bola_basquete():
     a[linhas] = (25, 18, 14)
     guardar('bola_basquete', Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
 
+# ---------------------------------------------------------------- outras bolas gigantes (obstáculos dos outros mapas)
+def esfera_uv(W=1024, H=512):
+    u = (np.arange(W) + 0.5) / W * 2 * np.pi; v = (np.arange(H) + 0.5) / H * np.pi
+    U, V = np.meshgrid(u, v)
+    return U, V, np.sin(V) * np.cos(U), np.cos(V), np.sin(V) * np.sin(U)
+
+def ruido_bola(H, W, escala, semente):
+    r = np.random.default_rng(semente)
+    a = r.standard_normal((H // escala + 2, W // escala + 2))
+    im = Image.fromarray(((a - a.min()) / (a.max() - a.min()) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)
+    return np.asarray(im).astype(float) / 255
+
+def bolas_extra():
+    U, V, X, Y, Z = esfera_uv()
+    H, W = U.shape
+    # praia: 6 gomos coloridos + tampas brancas
+    cores = np.array([(230, 57, 70), (255, 255, 255), (255, 210, 63), (255, 255, 255), (47, 107, 234), (255, 255, 255)], float)
+    a = cores[(U / (2 * np.pi) * 6).astype(int) % 6]
+    a[np.abs(Y) > 0.93] = (255, 255, 255)
+    guardar('bola_praia', Image.fromarray(a.astype(np.uint8)))
+    # neve
+    n = ruido_bola(H, W, 16, 1) * 0.6 + ruido_bola(H, W, 4, 2) * 0.4
+    a = np.stack([228 + n * 27, 236 + n * 19, 246 + n * 9], -1)
+    guardar('bola_neve', Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
+    # lua (crateras)
+    n = ruido_bola(H, W, 24, 3)
+    a = np.stack([n * 70 + 120] * 3, -1)
+    r = np.random.default_rng(4)
+    for _ in range(40):
+        c = r.standard_normal(3); c /= np.linalg.norm(c); rad = r.uniform(0.05, 0.22)
+        d = X * c[0] + Y * c[1] + Z * c[2]
+        m = d > math.cos(rad); a[m] *= 0.7
+        borda = (d > math.cos(rad * 1.15)) & ~m; a[borda] *= 1.2
+    guardar('bola_lua', Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
+    # papel amarrotado (escritório)
+    n = ruido_bola(H, W, 10, 5)
+    a = np.stack([238 - n * 50] * 3, -1); a[..., 2] += 6
+    for k in range(18):
+        yy = int(k * H / 18); a[yy:yy + 2, :] = (150, 170, 220)
+    guardar('bola_papel', Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
+    # pedregulho (canyon, submerso)
+    n = ruido_bola(H, W, 20, 6) * 0.7 + ruido_bola(H, W, 5, 7) * 0.3
+    a = np.stack([110 + n * 80, 90 + n * 65, 70 + n * 50], -1)
+    guardar('bola_rocha', Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
+    # almôndega gigante (pizzaria)
+    n = ruido_bola(H, W, 8, 8)
+    a = np.stack([100 + n * 70, 50 + n * 35, 30 + n * 20], -1)
+    a[n > 0.75] = (200, 40, 30)   # molho
+    guardar('bola_almondega', Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
+
+# ---------------------------------------------------------------- fachada do colégio (como as fotos: verde-água, faixas brancas
+# grossas em cada piso, janelas largas com caixilho branco). Um piso de 3,6 m por repetição (o tipo "predio" repete a cada 3,6 m).
+def fachada_colegio():
+    W = H = 512
+    menta = np.array((168, 196, 180), float)
+    a = np.zeros((H, W, 3)); a[:] = menta
+    n = np.asarray(Image.fromarray((rng.random((64, 64)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(float) / 255
+    a += (n[..., None] - 0.5) * 14
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    px = W / 3.6                                   # píxeis por metro
+    # faixa branca da laje (em cima) e friso fino a meio da parede
+    d.rectangle([0, 0, W, int(0.55 * px)], fill=(242, 242, 236))
+    d.rectangle([0, int(0.55 * px), W, int(0.62 * px)], fill=(205, 205, 198))
+    # janela larga (2,6 m x 1,7 m) com caixilho branco, vidro escuro e peitoril
+    x0, x1 = int(0.5 * px), int(3.1 * px); y0, y1 = int(0.95 * px), int(2.65 * px)
+    d.rectangle([x0 - 8, y0 - 8, x1 + 8, y1 + 8], fill=(238, 238, 232))
+    d.rectangle([x0, y0, x1, y1], fill=(52, 66, 74))
+    for k in range(1, 4):                          # caixilhos verticais
+        x = x0 + (x1 - x0) * k // 4
+        d.rectangle([x - 3, y0, x + 3, y1], fill=(238, 238, 232))
+    d.rectangle([x0, y0 + int(0.45 * px) - 3, x1, y0 + int(0.45 * px) + 3], fill=(238, 238, 232))   # bandeira
+    d.line([(x0 + 10, y1 - 8), (x0 + 60, y0 + 30)], fill=(110, 130, 140), width=3)                    # reflexo
+    d.rectangle([x0 - 14, y1 + 8, x1 + 14, y1 + 20], fill=(250, 250, 246))                            # peitoril
+    # estores (alguns meio fechados)
+    if True:
+        d.rectangle([x0, y0 + int(0.45 * px) + 4, x0 + (x1 - x0) // 2 - 4, y0 + int(0.9 * px)], fill=(226, 222, 206))
+    # sujidade da chuva por baixo do peitoril
+    a = np.asarray(im).astype(float)
+    for x in range(x0, x1, 6):
+        h = int(rng.integers(10, 50))
+        a[y1 + 20:y1 + 20 + h, x:x + 3] *= 0.94
+    guardar('fachada_escola', grao(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), 3))
+
 if __name__ == '__main__':
+    fachada_colegio()
+    bolas_extra()
     piso(); cacifos(); quadro(); quadro_giz(); cartaz_escola(); bola_futebol(); bola_basquete()
     porta('porta_sala', 'D1.4', (150, 96, 54)); porta('porta_lab', 'LAB 3', (70, 90, 120))
     placa_sala('placa_biblioteca', 'BIBLIOTECA', (16, 36, 84))
