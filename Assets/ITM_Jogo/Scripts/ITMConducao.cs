@@ -7,7 +7,7 @@ namespace ITMJogo
 {
     // Condução ITM (feedback dos testes + versão "mais viva"):
     //  - todos os carros andam no mínimo 100 km/h; mudam o estilo (aceleração, viragem, aderência);
-    //  - ESPAÇO: toque = SALTINHO; segurar a virar = DRIFT, que carrega um MINI-TURBO em 3 níveis
+    //  - SHIFT: segurar a virar = DRIFT (logo, sem salto), que carrega um MINI-TURBO em 3 níveis; ESPAÇO = SALTINHO
     //    (as faíscas têm a cor do teu carro: clara > forte > ULTRA com brilho). Virar para dentro carrega mais depressa;
     //  - TRUQUE: carregar no ESPAÇO no ar (depois de um salto da pista) dá um turbo ao aterrar;
     //  - VÁCUO: colado atrás de outro kart uns segundos = turbo;
@@ -80,7 +80,10 @@ namespace ITMJogo
             k.baseStats = s;
             k.DriftSoBotao = true;
             k.SuavizarViragem = !bot;
-            k.DriftAdditionalSteer = 4.5f;
+            // drift mais controlado (virava demais para o tamanho das pistas) e que começa logo
+            k.DriftAdditionalSteer = 2.2f;
+            k.DriftGrip = 0.55f;
+            k.MinSpeedPercentToFinishDrift = 0.3f;
             var c = k.GetComponent<ITMConducao>();
             if (c == null) c = k.gameObject.AddComponent<ITMConducao>();
             c.kart = k; c.bot = bot; c.jogadorN = jog;
@@ -93,19 +96,21 @@ namespace ITMJogo
         // ------------------------------------------------------------ teclas
         static bool DoisJog { get { return ITMMultijogador.Ativo; } }
 
+        // DRIFT e SALTO em teclas separadas (antes era tudo no ESPAÇO: saltava sempre antes de derrapar)
+        //  J1: SHIFT esquerdo = drift · ESPAÇO = salto / truque     J2: SHIFT direito = drift · CTRL direito = salto
         public static bool BotaoDrift(int jogador = 1)
         {
-            if (jogador == 2) return Input.GetKey(KeyCode.RightShift) || Input.GetKey(KeyCode.RightControl) || Input.GetKey(KeyCode.Keypad0);
-            bool b = Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.JoystickButton5) || Input.GetKey(KeyCode.JoystickButton4);
+            if (jogador == 2) return Input.GetKey(KeyCode.RightShift);
+            bool b = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.JoystickButton5) || Input.GetKey(KeyCode.JoystickButton4);
             if (!DoisJog) b = b || Input.GetKey(KeyCode.RightShift);
             return b;
         }
 
-        public static bool BotaoDriftCarregou(int jogador = 1)
+        public static bool BotaoSalto(int jogador = 1)
         {
-            if (jogador == 2) return Input.GetKeyDown(KeyCode.RightShift) || Input.GetKeyDown(KeyCode.RightControl) || Input.GetKeyDown(KeyCode.Keypad0);
-            bool b = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.JoystickButton5) || Input.GetKeyDown(KeyCode.JoystickButton4);
-            if (!DoisJog) b = b || Input.GetKeyDown(KeyCode.RightShift);
+            if (jogador == 2) return Input.GetKeyDown(KeyCode.RightControl) || Input.GetKeyDown(KeyCode.Keypad0);
+            bool b = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0);
+            if (!DoisJog) b = b || Input.GetKeyDown(KeyCode.RightControl);
             return b;
         }
 
@@ -125,7 +130,8 @@ namespace ITMJogo
         }
 
         public static string TeclaItem(int jogador) { return jogador == 2 ? "ENTER" : "E"; }
-        public static string TeclaDrift(int jogador) { return jogador == 2 ? "SHIFT DIR." : "ESPAÇO"; }
+        public static string TeclaDrift(int jogador) { return jogador == 2 ? "SHIFT DIR." : "SHIFT"; }
+        public static string TeclaSalto(int jogador) { return jogador == 2 ? "CTRL DIR." : "ESPAÇO"; }
 
         // ------------------------------------------------------------ estado
         public float baseTop;
@@ -222,7 +228,7 @@ namespace ITMJogo
             return Color.HSVToRGB(Mathf.Repeat(h + 0.5f * Mathf.PingPong(Time.time * 3f, 0.2f), 1f), 1f, 1f);
         }
 
-        int Nivel(float c) { return c >= 3f ? 3 : c >= 1.9f ? 2 : c >= 0.9f ? 1 : 0; }
+        int Nivel(float c) { return c >= 2.2f ? 3 : c >= 1.3f ? 2 : c >= 0.6f ? 1 : 0; }
 
         // ------------------------------------------------------------ turbos (chamado pelo ITMMoeda.Turbo)
         public void TurboVisual(float forca, float tempo)
@@ -278,7 +284,7 @@ namespace ITMJogo
                 if (corre)
                 {
                     if (kart.Input.Brake && Stats != null) Stats.travou = true;
-                    if (BotaoDriftCarregou(jogadorN))
+                    if (BotaoSalto(jogadorN))
                     {
                         if (chao && Time.time - saltoT > 0.3f) Saltar();
                         else if (!chao && !saltoProprio && arT > 0.1f && !truque) Truque();
@@ -343,7 +349,8 @@ namespace ITMJogo
             saltoT = Time.time;
             saltoProprio = true;
             var rb = kart.Rigidbody;
-            if (rb != null && rb.velocity.magnitude > 2f) rb.velocity += transform.up * 3.4f;
+            // saltinho para cima (no mundo), não "para a frente" nas subidas: assim já não se voa para fora da pista
+            if (rb != null && rb.velocity.magnitude > 2f) rb.velocity += Vector3.up * 3f;
             if (Stats != null) Stats.saltos++;
         }
 

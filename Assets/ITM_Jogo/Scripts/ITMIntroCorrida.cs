@@ -97,7 +97,7 @@ namespace ITMJogo
             if (!ITMProgresso.Flag("dica_v04"))
             {
                 ITMProgresso.Marcar("dica_v04");
-                ITMAvisos.Mostrar("NOVO: ESPAÇO = SALTAR E DERRAPAR", "Segura a virar e larga para o MINI-TURBO · o item agora é no E", ITMUI.Hex("7FE7FF"));
+                ITMAvisos.Mostrar("NOVO: SHIFT = DERRAPAR · ESPAÇO = SALTAR", "Segura o SHIFT a virar e larga para o MINI-TURBO · o item é no E", ITMUI.Hex("7FE7FF"));
             }
             Arranques();
             if (grav != null) grav.Comecar();
@@ -304,7 +304,7 @@ namespace ITMJogo
                                       : "Ainda não há recorde neste mapa.\n<size=26>a tua volta fica gravada como fantasma</size>\n\n";
             for (int m = 4; m >= 1; m--)
                 s += "<color=#" + ITMContraRelogio.CoresMedalha[m] + ">" + ITMContraRelogio.NomesMedalha[m] + "</color>  " + ITMProgresso.Tempo(ITMContraRelogio.TempoMedalha(pista, m)) + "\n";
-            s += "\n<size=26>tens 3 TURBOS (E) · ESPAÇO = mini-turbos</size>";
+            s += "\n<size=26>tens 3 TURBOS (E) · SHIFT = mini-turbos</size>";
             var corpo = ITMUI.Txt(p.transform, "Corpo", s, 34, Color.white, TextAnchor.UpperCenter);
             ITMUI.Local(corpo.rectTransform, 0, -40, 760, 460);
             corpo.lineSpacing = 1.05f;

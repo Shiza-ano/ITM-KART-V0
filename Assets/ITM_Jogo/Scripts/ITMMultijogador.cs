@@ -134,7 +134,7 @@ namespace ITMJogo
             ITMUI.Contorno(tMsg, ITMUI.AzulEscuro, 4);
 
             tAjuda = Canto(raiz, "Ajuda", 26, new Vector2(30, 30), TextAnchor.LowerLeft, new Vector2(0, 0));
-            tAjuda.text = "SETAS · SHIFT/CTRL dir. = saltar e derrapar · ENTER = item · BACKSPACE = voltar";
+            tAjuda.text = "SETAS · SHIFT dir. = derrapar · CTRL dir. = saltar · ENTER = item · BACKSPACE = voltar";
         }
 
         static Text Canto(RectTransform raiz, string nome, int tam, Vector2 pos, TextAnchor al, Vector2 ancora)

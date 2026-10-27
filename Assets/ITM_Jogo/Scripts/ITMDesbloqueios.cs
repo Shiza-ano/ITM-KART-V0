@@ -22,11 +22,11 @@ namespace ITMJogo
             switch (id)
             {
                 case 2: return "ganha uma taça no DIFÍCIL ou no INSANO";
-                case 3: return "sobrevive às 6 horas do MODO PESADELO (noite normal)";
-                case 4: return "sobrevive à 6.ª NOITE do MODO PESADELO";
+                case 3: return "foge da pizzaria no MODO PESADELO (noite normal)";
+                case 4: return "foge da pizzaria na 6.ª NOITE do MODO PESADELO";
                 case 21: return "medalha de OURO no contra-relógio em 5 mapas";
                 case 24: return "ganha uma corrida com o JOÃO O SUJO no CHUVEIRO";
-                case 26: return "ganha a TAÇA DOS CAMPEÕES (1.º lugar)";
+                case 26: return "ganha a TAÇA ESPECIAL (1.º lugar)";
                 case 27: return "faz 15 conquistas";
             }
             return "";
@@ -67,7 +67,7 @@ namespace ITMJogo
                 case 4: return ITMProgresso.Flag("pesadelo_2");
                 case 21: return MapasComOuro() >= 5;
                 case 24: return ITMProgresso.Flag("limpo_ok");
-                case 26: return ITMTacas.Trofeu(10, 0) >= 3 || ITMTacas.Trofeu(10, 1) >= 3 || ITMTacas.Trofeu(10, 2) >= 3 || ITMTacas.Trofeu(10, 3) >= 3;
+                case 26: return ITMTacas.Trofeu(2, 0) >= 3 || ITMTacas.Trofeu(2, 1) >= 3 || ITMTacas.Trofeu(2, 2) >= 3 || ITMTacas.Trofeu(2, 3) >= 3;
                 case 27: return ITMConquistas.Feitas() >= 15;
             }
             return false;

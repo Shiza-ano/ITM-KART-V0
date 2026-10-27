@@ -39,8 +39,8 @@ namespace ITMJogo
             new Def("FRANCESINHA COM MOLHO", "Ganha no PORTO com a Francesinha ao volante.", 250),
             new Def("CHUTEIRA DE OURO", "Acerta 3 karts com a BOLA na mesma corrida.", 300),
             new Def("RAIO QUE O PARTA", "Usa a TROVOADA em último lugar e acaba no pódio.", 300),
-            new Def("DINOS NÃO SE EXTINGUEM", "Ganha no JURÁSSICO com o Dino ou o Mecha Dino.", 250),
-            new Def("CRIA DA FAVELA", "Ganha na FAVELA DO RIO com o Cria do Rio.", 250),
+            new Def("DINOS NÃO SE EXTINGUEM", "Ganha no CANYON com o Dino ou o Mecha Dino.", 250),
+            new Def("CRIA DA FAVELA", "Ganha no RIO DE JANEIRO com o Cria do Rio.", 250),
             new Def("MUSCULADO DEMAIS PARA TRAVAR", "Ganha no INSANO com o Santos Gym.", 400),
             new Def("SIX SEVEN", "Acaba uma corrida com exatamente 67 moedas apanhadas (ou a carteira a acabar em 67).", 167),
             new Def("ARRANQUE DE FÓRMULA 1", "Faz 5 arranques perfeitos seguidos (acelera quando aparece o 2).", 300),
@@ -141,7 +141,7 @@ namespace ITMJogo
                 if (r.Venceu && r.piloto == 16 && r.mapa == "ITM_Porto") Dar(7);
                 if (s.acertosBola >= 3) Dar(8);
                 if (s.trovoadaEmUltimo && r.lugar <= 3) Dar(9);
-                if (r.Venceu && (r.piloto == 5 || r.piloto == 6) && r.mapa == "ITM_Jurassico") Dar(10);
+                if (r.Venceu && (r.piloto == 5 || r.piloto == 6) && r.mapa == "ITM_Canyon") Dar(10);
                 if (r.Venceu && r.piloto == 22 && r.mapa == "ITM_Favela") Dar(11);
                 if (r.Venceu && r.piloto == 19 && r.dificuldade >= 3) Dar(12);
                 if (ITMProgresso.Contador("arranques_seguidos") >= 5) Dar(14);

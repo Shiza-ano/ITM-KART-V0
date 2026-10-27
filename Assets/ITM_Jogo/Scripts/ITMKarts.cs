@@ -58,20 +58,53 @@ namespace ITMJogo
             get { var l = Lista; return l != null && l.karts != null && l.karts.Length > 0 ? l.karts[0] : null; }
         }
 
+        // Karts tirados do jogo na v0.6 (eram iguais uns aos outros). Quem já os tinha comprado
+        // recebe as moedas de volta uma vez (Migrar), e se estava a usar um, volta ao kart grátis.
+        public static readonly string[] Removidos =
+        {
+            "itm:7", "asset:KartClassic_Player",
+            "asset:4x4_Edge_Player", "asset:4x4_Monster_Player", "asset:4x4_Tiger_Player",
+            "asset:Roadster_Bullet_Player", "asset:Roadster_Kraken_Player", "asset:Roadster_Tiger_Player", "asset:Roadster_Player",
+            "asset:Muscle_Phoenix_Player", "asset:Muscle_Scallop_Player", "asset:Muscle_Twotone_Player", "asset:Muscle_Wasp_Player",
+        };
+
+        public static bool Removido(string chave)
+        {
+            foreach (var r in Removidos) if (r == chave) return true;
+            return false;
+        }
+
+        public static void Migrar()
+        {
+            if (PlayerPrefs.GetInt("ITM_Migrado_v06", 0) == 1) return;
+            int devolver = 0;
+            foreach (var r in Removidos)
+            {
+                string k = "ITM_Comprado_K_" + r;
+                if (PlayerPrefs.GetInt(k, 0) == 1) { devolver += ITMLoja.PrecoDoKart(r); PlayerPrefs.DeleteKey(k); }
+            }
+            if (Removido(PlayerPrefs.GetString(Chave, ITMLoja.KartGratis))) PlayerPrefs.SetString(Chave, ITMLoja.KartGratis);
+            if (Removido(PlayerPrefs.GetString(ITMMultijogador.ChaveKart2, ""))) PlayerPrefs.DeleteKey(ITMMultijogador.ChaveKart2);
+            PlayerPrefs.SetInt("ITM_Migrado_v06", 1);
+            PlayerPrefs.Save();
+            if (devolver > 0) ITMLoja.Ganhar(devolver);
+        }
+
         public static List<Opcao> Opcoes
         {
             get
             {
                 if (opcoes != null) return opcoes;
+                Migrar();
                 opcoes = new List<Opcao>();
                 var l = Lista;
                 if (l == null || l.karts == null || l.karts.Length == 0) return opcoes;
                 for (int s = 0; s < Skins.Length; s++)
-                    opcoes.Add(new Opcao { prefab = l.karts[0], skin = s, chave = "itm:" + s });
+                    if (!Removido("itm:" + s)) opcoes.Add(new Opcao { prefab = l.karts[0], skin = s, chave = "itm:" + s });
                 for (int e = 0; e < ITMKartsEspeciais.Total; e++)
                     opcoes.Add(new Opcao { prefab = l.karts[0], skin = ITMKartsEspeciais.Base + e, chave = ITMKartsEspeciais.Chaves[e] });
                 foreach (var k in l.karts)
-                    if (k != null) opcoes.Add(new Opcao { prefab = k, skin = -1, chave = "asset:" + k.name });
+                    if (k != null && !Removido("asset:" + k.name)) opcoes.Add(new Opcao { prefab = k, skin = -1, chave = "asset:" + k.name });
                 // da raridade mais comum para a mais rara (ordem estável dentro de cada raridade)
                 var ordem = new Dictionary<string, int>();
                 for (int i = 0; i < opcoes.Count; i++) ordem[opcoes[i].chave] = i;

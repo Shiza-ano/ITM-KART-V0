@@ -136,33 +136,16 @@ namespace ITMJogo
 
         public static readonly Taca[] Lista =
         {
-            new Taca { nome = "TAÇA ITM", cor = "FF9F1C", descricao = "A casa: escola, Porto, favela e estádio.",
+            new Taca { nome = "TAÇA ITM", cor = "FF9F1C", descricao = "A casa: a escola, o Porto, o Rio e o estádio.",
                        mapas = new[] { "ITM_Colgaia", "ITM_Porto", "ITM_Favela", "ITM_Arena" } },
-            new Taca { nome = "TAÇA CIDADES", cor = "2F6BEA", descricao = "Néon, iates, aviões e uma secretária gigante.",
-                       mapas = new[] { "ITM_Toquio", "ITM_Monaco", "ITM_Aeroporto", "ITM_Escritorio" } },
-            new Taca { nome = "TAÇA NATUREZA", cor = "3CB44B", descricao = "Dinossauros, desfiladeiros, pântanos e lava.",
-                       mapas = new[] { "ITM_Jurassico", "ITM_Canyon", "ITM_Pantano", "ITM_Vulcao" } },
-            new Taca { nome = "TAÇA HISTÓRIA", cor = "C49A6C", descricao = "Pirâmides, Coliseu, castelos e saloons.",
-                       mapas = new[] { "ITM_Egito", "ITM_Roma", "ITM_Medieval", "ITM_Oeste" } },
-            new Taca { nome = "TAÇA FANTASIA", cor = "9B4DFF", descricao = "Nuvens, fantasmas, carrosséis e neve.",
-                       mapas = new[] { "ITM_Nuvens", "ITM_Castelo", "ITM_Parque", "ITM_Natal" } },
-            new Taca { nome = "TAÇA ESPECIAL", cor = "E63946", descricao = "Espaço, fundo do mar, brinquedos e... a pizzaria.",
-                       mapas = new[] { "ITM_Galactico", "ITM_Submerso", "ITM_Fabrica", "ITM_Pizzaria" } },
-            // ---- taças novas: os mapas contam uma viagem, por ordem
-            new Taca { nome = "TAÇA VOLTA AO MUNDO", cor = "1FA3A3", descricao = "Sai do Porto, apanha o avião, aterra em Tóquio e acaba no Rio.",
-                       mapas = new[] { "ITM_Porto", "ITM_Aeroporto", "ITM_Toquio", "ITM_Favela" } },
-            new Taca { nome = "TAÇA FÉRIAS", cor = "FFB84D", descricao = "Feira, ilha, mergulho... e as férias de Natal.",
-                       mapas = new[] { "ITM_Parque", "ITM_Vulcao", "ITM_Submerso", "ITM_Natal" } },
-            new Taca { nome = "TAÇA MÁQUINA DO TEMPO", cor = "7A5CFF", descricao = "Dos dinossauros ao futuro: Jurássico, Egito, Velho Oeste e espaço.",
-                       mapas = new[] { "ITM_Jurassico", "ITM_Egito", "ITM_Oeste", "ITM_Galactico" } },
-            new Taca { nome = "TAÇA ARREPIOS", cor = "3A2A5C", descricao = "Perdes-te no pântano, passas a feira e o castelo... e a pizzaria fecha a porta.",
-                       mapas = new[] { "ITM_Pantano", "ITM_Medieval", "ITM_Castelo", "ITM_Pizzaria" } },
-            new Taca { nome = "TAÇA DOS CAMPEÕES", cor = "FFC93C", descricao = "Os mapas mais difíceis e a final em casa, no Colégio de Gaia.",
-                       mapas = new[] { "ITM_Monaco", "ITM_Canyon", "ITM_Nuvens", "ITM_Colgaia" } },
+            new Taca { nome = "TAÇA MUNDO", cor = "2F6BEA", descricao = "Mónaco, desfiladeiros, fundo do mar e neve.",
+                       mapas = new[] { "ITM_Monaco", "ITM_Canyon", "ITM_Submerso", "ITM_Natal" } },
+            new Taca { nome = "TAÇA ESPECIAL", cor = "E63946", descricao = "Uma secretária gigante, nuvens, espaço e... a pizzaria.",
+                       mapas = new[] { "ITM_Escritorio", "ITM_Nuvens", "ITM_Galactico", "ITM_Pizzaria" } },
         };
 
         // o que abre cada taça: -1 = aberta, n = troféu na taça n, -2 = troféu em todas as outras
-        static readonly int[] Requisito = { -1, -1, -1, 2, 3, 4, 0, 1, 3, 5, -2 };
+        static readonly int[] Requisito = { -1, -1, 1 };
 
         public static readonly string[] NomesTrofeu = { "-", "BRONZE", "PRATA", "OURO" };
         public static readonly string[] CoresTrofeu = { "6B7486", "D08A4A", "D6DCE6", "FFC93C" };

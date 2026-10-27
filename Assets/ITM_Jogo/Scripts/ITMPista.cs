@@ -473,8 +473,8 @@ namespace ITMJogo
             ar.anchorMin = ar.anchorMax = new Vector2(0, 0); ar.pivot = new Vector2(0, 0);
             ar.sizeDelta = new Vector2(600, 40); ar.anchoredPosition = new Vector2(30, 330);
             ITMUI.Sombra(tAjuda, Color.black, 2);
-            tAjuda.text = jogador2 != null ? "WASD · ESPAÇO = saltar/derrapar · E = item · R = voltar"
-                                           : "ESPAÇO = saltar e derrapar (mini-turbo)   ·   E = usar item   ·   R = voltar à pista";
+            tAjuda.text = jogador2 != null ? "WASD · SHIFT = derrapar · ESPAÇO = saltar · E = item · R = voltar"
+                                           : "SHIFT = derrapar (mini-turbo)   ·   ESPAÇO = saltar   ·   E = usar item   ·   R = voltar à pista";
             ajudaT = 10f;
 
             var hud = gameObject.AddComponent<ITMHud>();

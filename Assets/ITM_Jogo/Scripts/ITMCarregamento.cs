@@ -17,11 +17,11 @@ namespace ITMJogo
 
         static readonly string[] Dicas =
         {
-            "Segura o ESPAÇO a virar para derrapar: quanto mais tempo, maior o mini-turbo!",
+            "Segura o SHIFT a virar para derrapar: quanto mais tempo, maior o mini-turbo!",
             "Acelera quando aparece o 2 na contagem: ARRANQUE PERFEITO.",
             "Cola-te atrás de outro kart uns segundos para apanhar o VÁCUO.",
             "Cada moeda apanhada vai para a carteira: compra pilotos, karts e versões prateadas.",
-            "O item usa-se no E. O ESPAÇO agora é para saltar e derrapar.",
+            "O item usa-se no E. SHIFT = derrapar, ESPAÇO = saltar (e truques no ar).",
             "Ficaste preso? Carrega em R para voltar à pista.",
             "BORA PRA VITÓRIA!",
             "Ganha OURO em 3 taças para desbloquear a pintura dourada dos karts.",
