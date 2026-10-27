@@ -259,8 +259,8 @@ namespace ITMJogo
             p.GetComponent<Image>().color = ITMUI.Hex("2A0E16");
             var t = ITMUI.Txt(p, "Texto", "", 30, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Local(t.rectTransform, 0, 215, 1150, 130);
-            ITMUI.Caber(t, "Ficaste preso na pizzaria abandonada. A pé e com uma lanterna, sobrevive das 12 às 6 da manhã sem seres apanhado.\n<size=24>BÓNUS: apanha as 4 peças e monta o <color=#FF2A4A>KART PESADELO</color> na oficina (igual nas duas noites) · " +
-                (ITMLoja.KartDesbloqueado(ITMPesadelo.ChaveKart) ? "<color=#7CFF8A>já montado ✔</color>" : "ainda por montar") + "</size>", 30, 16);
+            ITMUI.Caber(t, "Ficaste preso na pizzaria abandonada. Encontra as 4 peças do teu kart, monta-o na oficina e FOGE antes das 6 da manhã.\n<size=24>Só cabem 2 peças nos bolsos · Q (ou clique direito) = FLASH que atordoa o Paulo · a 1.ª fuga dá o <color=#FF2A4A>KART PESADELO</color> " +
+                (ITMLoja.KartDesbloqueado(ITMPesadelo.ChaveKart) ? "<color=#7CFF8A>(já é teu ✔)</color>" : "") + "</size>", 30, 16);
             Noite(p, 1, -300, "NOITE NORMAL", "o Paulo Animatronic anda à tua procura", 3, true);
             Noite(p, 2, 300, "6.ª NOITE", "o Paulo Golden e o Animatronic... mais rápidos", 4, ITMPesadelo.SextaAberta);
         }
@@ -281,7 +281,7 @@ namespace ITMJogo
             var ts = ITMUI.Txt(c.transform, "S", "", 24, Color.white, TextAnchor.UpperLeft);
             ITMUI.Local(ts.rectTransform, 80, 10, 330, 130);
             ITMUI.Caber(ts, sub + "\n<color=#FFD23F>prémio: " + ITMPersonagens.ITMElenco.Nomes[premio].ToUpper() + "</color>" +
-                (feita ? "\n<color=#7CFF8A>SOBREVIVESTE ✔</color>" : !aberta ? "\n<color=#FF8080>sobrevive primeiro à noite normal</color>" : ""), 24, 12);
+                (feita ? "\n<color=#7CFF8A>FUGISTE ✔</color>" : !aberta ? "\n<color=#FF8080>foge primeiro na noite normal</color>" : ""), 24, 12);
             var b = ITMUI.Botao(c.transform, "Jogar", "Sprites/hexagono", aberta ? ITMUI.Laranja : ITMUI.Hex("555060"), aberta ? "JOGAR" : "FECHADA", 34, ITMUI.AzulEscuro, () =>
             {
                 if (!aberta) { ITMSons.Erro(); return; }

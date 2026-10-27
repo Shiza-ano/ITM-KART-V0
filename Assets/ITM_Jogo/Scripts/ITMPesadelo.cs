@@ -7,14 +7,16 @@ using UnityEngine.UI;
 
 namespace ITMJogo
 {
-    // MODO PESADELO ("5 noites com o Paulo"), no estilo dos FNAF do Roblox:
-    // uma pizzaria PEQUENA feita só para isto (salas, palco, cozinha, arcada, casas de banho, escritório, oficina),
-    // um (ou dois) Paulos que andam pelas salas atrás de ti e tu a pé, com lanterna, a sobreviver das 12 às 6.
-    //  - NOITE NORMAL: Paulo Animatronic           -> sobreviver liberta o PAULO ANIMATRONIC
-    //  - 6.ª NOITE:    Paulo Golden + Animatronic   -> sobreviver liberta o PAULO GOLDEN ANIMATRONIC
-    //  - TAREFA BÓNUS (igual nas duas): apanha as 4 peças (marcadas no ecrã) e monta o KART PESADELO na OFICINA.
-    //  - Armários: escondes-te, mas o MEDO enche e acabas por ter de sair; se o Paulo te viu entrar, vai lá abrir.
-    //  - Lanterna: apontada ao Paulo, ele abranda (gasta a bateria mais depressa).
+    // MODO PESADELO ("5 noites com o Paulo"), no estilo dos FNAF do Roblox — versão v0.6 (FUGA):
+    // uma pizzaria PEQUENA feita só para isto e um (ou dois) Paulos atrás de ti. O objetivo é FUGIR:
+    //  - apanha as 4 peças do teu kart (só cabem 2 nos bolsos de cada vez) e leva-as à OFICINA;
+    //  - com as 4 entregues, monta o kart (barulho!) e abre o portão da garagem (demora: aguenta até abrir);
+    //  - entra no kart e foge. Se der as 6 da manhã antes disso, perdeste.
+    //  - O relógio só faz pressão: a cada hora o Paulo fica mais agressivo. Sai do palco logo no início.
+    //  - Armários: o MEDO enche depressa (~8 s). Se o Paulo te viu entrar, aparece o aviso — sai já!
+    //  - Lanterna: F liga/desliga; clique direito (ou Q) = FLASH, atordoa o Paulo ~2 s mas gasta muita bateria.
+    //  - Correr (SHIFT) até ao fim do fôlego deixa-te EXAUSTO: lento, a arfar, e o Paulo ouve-te.
+    //  - NOITE NORMAL -> PAULO ANIMATRONIC · 6.ª NOITE -> PAULO GOLDEN · 1.ª fuga (qualquer) -> KART PESADELO
     // A pizzaria é construída por código numa cena vazia (não carrega o mapa grande das corridas).
     public static class ITMPesadelo
     {
@@ -94,6 +96,9 @@ namespace ITMJogo
         }
         public static AudioClip Sino { get { return Gerar("sino", 2.2f, t => (Sen(523f, t) + Sen(1046f, t) * 0.5f + Sen(1568f, t) * 0.25f) * Mathf.Exp(-t * 2.2f) * 0.35f); } }
         public static AudioClip Zumbido { get { return Gerar("zumbido", 4f, t => (Sen(45f, t) * 0.5f + Sen(46.5f, t) * 0.4f + Sen(90f, t) * 0.1f) * 0.25f + Ruido() * 0.02f); } }
+        public static AudioClip Arfar { get { return Gerar("arfar", 0.7f, t => Ruido() * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.7f)) * (0.35f + 0.25f * Sen(3f, t))); } }
+        public static AudioClip FlashSom { get { return Gerar("flash", 0.45f, t => (Sen(2400f - 3000f * t, t) * 0.4f + Ruido() * 0.3f) * Mathf.Exp(-t * 9f)); } }
+        public static AudioClip Motor { get { return Gerar("motor", 1.6f, t => { float f = 55f + 90f * Mathf.Clamp01(t / 1.2f); float saw = 2f * Mathf.Repeat(f * t, 1f) - 1f; return (saw * 0.5f + Ruido() * 0.15f) * Mathf.Min(1f, t * 8f) * Mathf.Clamp01((1.6f - t) * 3f); }); } }
         public static AudioClip Clique { get { return Gerar("clique", 0.05f, t => Ruido() * Mathf.Exp(-t * 120f) * 0.6f); } }
         public static AudioClip Porta { get { return Gerar("porta", 0.5f, t => (Sen(140f + 60f * t, t) * 0.4f + Ruido() * 0.25f) * Mathf.Exp(-t * 6f)); } }
         public static AudioClip Ferramenta { get { return Gerar("ferramenta", 0.25f, t => (Sen(1800f, t) * 0.3f + Ruido() * 0.5f) * Mathf.Exp(-t * 16f)); } }
@@ -137,6 +142,7 @@ namespace ITMJogo
             "#D..C#..P..C..#P...#",
             "####################",
         };
+        public const int PortaoR = 12, PortaoC = 19;   // parede leste da oficina
         public static int Linhas { get { return Grelha.Length; } }
         public static int Colunas { get { return Grelha[0].Length; } }
 
@@ -230,7 +236,7 @@ namespace ITMJogo
     // ---------------------------------------------------------------- o jogo
     public class ITMPesadeloJogo : MonoBehaviour
     {
-        public const float SegPorHora = 45f;     // 6 horas = 4 min 30 s
+        public const float SegPorHora = 50f;     // 6 horas = 5 minutos para fugir
         enum Estado { Carregar, Intro, Jogo, Pausa, Susto, Fim }
         Estado estado = Estado.Carregar;
 
@@ -239,7 +245,7 @@ namespace ITMJogo
         Camera camara;
         Light lanterna;
         AudioSource somJog, somAmbiente, somCoracao;
-        float yaw, pitch, vy, bob, bateria = 100f, folego = 100f, medo, cansadoT, coracaoT, ruidoT;
+        float yaw, pitch, vy, bob, bateria = 100f, folego = 100f, medo, cansadoT, coracaoT, ruidoT, flashT, arfarT;
         bool lanternaLigada = true, cansado, correu;
         public bool Escondido { get; private set; }
         public bool ACorrer { get { return correu; } }
@@ -253,15 +259,20 @@ namespace ITMJogo
         public List<ITMArmario> Armarios { get { return armarios; } }
         Vector3 bancada;
         Text marcaBancada;
-        int pecasApanhadas;
-        const int PecasPrecisas = 4;
-        bool kartMontado;
-        float montarT, tempo;
+        int pecasApanhadas, entregues;
+        const int PecasPrecisas = 4, Bolsos = 2;
+        readonly List<string> mochila = new List<string>();
+        bool kartMontado, portaoAberto, fugiu;
+        float montarT, tempo, portaoT = -1f;
+        const float TempoPortao = 12f;
+        Transform portao;
+        readonly List<GameObject> kartVisual = new List<GameObject>();
+        Light luzFlash;
         int hora;
 
         RectTransform palco, marcas, painelIntro, painelPausa, painelFim;
         Text tHora, tNoite, tTarefas, tPrompt, tMsg, tBateria, tSala, tMedo;
-        Image barraBateria, barraFolego, barraMedo, fundoMedo, perigo, preto, ripas, barraMontar, fundoMontar;
+        Image barraBateria, barraFolego, barraMedo, fundoMedo, perigo, preto, barraMontar, fundoMontar;
         float msgT, salaT;
 
         static int Noite { get { return ITMPesadelo.Noite; } }
@@ -269,6 +280,7 @@ namespace ITMJogo
         public Vector3 PosJogador { get { return jogador != null ? jogador.position : Vector3.zero; } }
         public Vector3 OlhosJogador { get { return cam != null ? cam.position : PosJogador; } }
         public bool LanternaAcesa { get { return lanternaLigada && bateria > 0f && !Escondido; } }
+        public bool Exausto { get { return cansado; } }
         public int Hora { get { return hora; } }
         public float Tempo { get { return tempo; } }
 
@@ -405,6 +417,7 @@ namespace ITMJogo
                     switch (ch)
                     {
                         case '#':
+                            if (r == ITMPizzariaMapa.PortaoR && c == ITMPizzariaMapa.PortaoC) break;   // vão do portão da garagem
                             Bloco(raiz, PrimitiveType.Cube, p + Vector3.up * H * 0.5f, new Vector3(C, H, C), parede);
                             Bloco(raiz, PrimitiveType.Cube, p + Vector3.up * 0.55f, new Vector3(C + 0.04f, 1.1f, C + 0.04f), faixa, false);
                             break;
@@ -497,6 +510,47 @@ namespace ITMJogo
             }
 
             CriarPecas(raiz);
+            CriarGaragem(raiz, metal, escuro);
+        }
+
+        // portão da garagem (na parede da oficina) e o kart que vai aparecendo à medida que entregas peças
+        void CriarGaragem(Transform raiz, Material metal, Material escuro)
+        {
+            const float C = ITMPizzariaMapa.C, H = ITMPizzariaMapa.Altura;
+            int br, bc;
+            ITMPizzariaMapa.Casa(bancada, out br, out bc);
+            var pp = ITMPizzariaMapa.Centro(ITMPizzariaMapa.PortaoR, ITMPizzariaMapa.PortaoC); pp.y = 0f;
+            portao = Bloco(raiz, PrimitiveType.Cube, pp + new Vector3(0f, H * 0.5f, 0f), new Vector3(0.3f, H, C + 0.2f), Mat("portao", new Color(0.45f, 0.42f, 0.38f), Color.black), true);
+            // lá fora: um bocado de rua (chão, parede ao fundo invisível e um candeeiro azulado)
+            var fora = pp + Vector3.right * C;
+            Bloco(raiz, PrimitiveType.Cube, fora + new Vector3(C * 0.5f, -0.1f, 0f), new Vector3(C * 2f, 0.2f, C * 3f), Mat("rua", new Color(0.12f, 0.12f, 0.14f), Color.black));
+            var muroFora = Bloco(raiz, PrimitiveType.Cube, fora + new Vector3(C * 1.5f, H * 0.5f, 0f), new Vector3(0.2f, H * 2f, C * 3f), escuro);
+            muroFora.GetComponent<Renderer>().enabled = false;
+            Luz(raiz, fora + new Vector3(C, H + 1f, 0f), new Color(0.5f, 0.6f, 1f), 9f, 1.2f);
+            for (int k = 0; k < 6; k++)
+                Bloco(portao, PrimitiveType.Cube, new Vector3(-0.6f, -0.42f + k * 0.17f, 0f), new Vector3(0.3f, 0.02f, 1f), escuro, false);
+            var luz = Luz(raiz, pp + new Vector3(-1.4f, H - 0.4f, 0f), new Color(1f, 0.25f, 0.2f), 5f, 1.4f);
+            luz.gameObject.AddComponent<ITMLuzPisca>();
+
+            // o kart (peças por ordem: chassis -> RODA -> VOLANTE -> MOTOR -> ESCAPE)
+            var kp = ITMPizzariaMapa.Centro(br + 1, bc - 1); kp.y = 0f;
+            var k0 = Grupo(raiz, "KartPesadelo", kp);
+            k0.rotation = Quaternion.LookRotation(Vector3.right);
+            var roxo = Mat("kartRoxo", new Color(0.3f, 0.08f, 0.35f), Color.black);
+            var verm = Mat("kartVerm", new Color(0.85f, 0.1f, 0.15f), new Color(0.6f, 0.05f, 0.05f));
+            Bloco(k0, PrimitiveType.Cube, new Vector3(0, 0.3f, 0), new Vector3(1.2f, 0.25f, 2.1f), roxo, false);
+            var rodas = Grupo(k0, "Rodas", kp);
+            foreach (var q in new[] { new Vector3(-0.68f, 0.28f, 0.7f), new Vector3(0.68f, 0.28f, 0.7f), new Vector3(-0.68f, 0.28f, -0.7f), new Vector3(0.68f, 0.28f, -0.7f) })
+                Bloco(rodas, PrimitiveType.Cylinder, q, new Vector3(0.55f, 0.12f, 0.55f), escuro, false, new Vector3(0, 0, 90));
+            var vol = Grupo(k0, "Volante", kp);
+            Bloco(vol, PrimitiveType.Cylinder, new Vector3(0, 0.85f, 0.25f), new Vector3(0.4f, 0.03f, 0.4f), escuro, false, new Vector3(60, 0, 0));
+            Bloco(vol, PrimitiveType.Cube, new Vector3(0, 0.55f, -0.2f), new Vector3(0.6f, 0.5f, 0.15f), verm, false);
+            var mot = Grupo(k0, "Motor", kp);
+            Bloco(mot, PrimitiveType.Cube, new Vector3(0, 0.6f, -0.75f), new Vector3(0.7f, 0.45f, 0.5f), metal, false);
+            var esc = Grupo(k0, "Escape", kp);
+            Bloco(esc, PrimitiveType.Cylinder, new Vector3(0.25f, 0.6f, -1.15f), new Vector3(0.14f, 0.25f, 0.14f), verm, false, new Vector3(90, 0, 0));
+            Bloco(esc, PrimitiveType.Cylinder, new Vector3(-0.25f, 0.6f, -1.15f), new Vector3(0.14f, 0.25f, 0.14f), verm, false, new Vector3(90, 0, 0));
+            foreach (var g in new[] { rodas, vol, mot, esc }) { g.localPosition = Vector3.zero; g.localRotation = Quaternion.identity; g.gameObject.SetActive(false); kartVisual.Add(g.gameObject); }
         }
 
         static Transform Grupo(Transform raiz, string nome, Vector3 p)
@@ -642,16 +696,6 @@ namespace ITMJogo
             ITMUI.Encher(perigo.rectTransform);
             perigo.rectTransform.SetAsFirstSibling();
 
-            ripas = ITMUI.Img(raiz, "Ripas", null, new Color(0, 0, 0, 0));
-            ITMUI.Encher(ripas.rectTransform);
-            for (int r = 0; r < 9; r++)
-            {
-                var rp = ITMUI.Img(ripas.transform, "Ripa", null, new Color(0.04f, 0.08f, 0.09f, 0.97f));
-                var rr = rp.rectTransform;
-                rr.anchorMin = new Vector2(0, r / 9f); rr.anchorMax = new Vector2(1, r / 9f + 0.075f);
-                rr.offsetMin = rr.offsetMax = Vector2.zero;
-            }
-            ripas.gameObject.SetActive(false);
 
             marcas = ITMUI.Novo(raiz, "Marcas");
             ITMUI.Encher(marcas);
@@ -767,13 +811,14 @@ namespace ITMJogo
 
         void MostrarIntro()
         {
-            string quem = Noite == 2 ? "o <color=#FFD23F>Paulo Golden</color> e o <color=#FF5A5A>Paulo Animatronic</color> saem" : "o <color=#FF5A5A>Paulo Animatronic</color> sai";
+            string quem = Noite == 2 ? "O <color=#FFD23F>Paulo Golden</color> e o <color=#FF5A5A>Paulo Animatronic</color> já andam" : "O <color=#FF5A5A>Paulo Animatronic</color> já anda";
             painelIntro = Painel(Noite == 2 ? "6.ª NOITE" : "MODO PESADELO",
-                "O teu kart despistou-se à porta da pizzaria abandonada e ficaste preso lá dentro.\nÀ 1 da manhã " + quem + " do palco à tua procura.\n\n" +
-                "<color=#FFD23F>SOBREVIVE ATÉ ÀS 6 DA MANHÃ</color> (4 minutos e meio)\n\n" +
-                "<size=28><color=#FFD23F>BÓNUS:</color> apanha as 4 peças (marcadas no ecrã) e monta o <color=#FF2A4A>KART PESADELO</color> na OFICINA.\n" +
-                "<color=#7CFF8A>Armários</color> (luz verde): E para te esconderes, mas o medo não te deixa ficar lá muito tempo.\n" +
-                "<color=#FFD23F>Lanterna</color> (F): apontada ao Paulo, ele abranda. Correr (SHIFT) faz barulho.</size>\n\n" +
+                "O teu kart desfez-se à porta da pizzaria abandonada e ficaste preso lá dentro.\n" + quem + " pelas salas à tua procura.\n\n" +
+                "<color=#FFD23F>FOGE ANTES DAS 6 DA MANHÃ</color>: apanha as 4 peças, monta o kart na OFICINA e sai pelo portão.\n\n" +
+                "<size=27>Só cabem <color=#FFD23F>2 peças</color> nos bolsos: leva-as à oficina e volta.\n" +
+                "<color=#FFD23F>F</color> lanterna · <color=#FFD23F>clique direito / Q</color> = FLASH (atordoa o Paulo, gasta muita bateria)\n" +
+                "<color=#7CFF8A>Armários</color>: E para te esconderes, mas só aguentas uns segundos. Se ele te viu entrar, SAI!\n" +
+                "<color=#8FD3FF>SHIFT</color> corre, mas se gastares o fôlego todo ficas EXAUSTO (lento e a arfar alto).</size>\n\n" +
                 "<size=30>carrega em <color=#FFD23F>ESPAÇO</color> para começar</size>", new Color(1f, 0.25f, 0.3f));
         }
 
@@ -835,16 +880,19 @@ namespace ITMJogo
             {
                 hora = h;
                 somJog.PlayOneShot(ITMPesadelo.Sino, 0.8f);
-                if (hora >= 6) { Vencer(); return; }
-                Mensagem(hora == 1 ? "1 AM\n<size=36><color=#FF5A5A>ouves passos a sair do palco...</color></size>" : hora + " AM", hora == 1 ? 3f : 2.5f);
+                if (hora >= 6) { Amanheceu(); return; }
+                Mensagem(hora + " AM" + (hora == 5 ? "\n<size=36><color=#FF5A5A>última hora! foge!</color></size>" : "\n<size=30><color=#FF8080>ele está mais rápido...</color></size>"), 2.5f);
             }
             tHora.text = (hora == 0 ? 12 : hora) + " AM";
 
             Olhar(dt);
             if (Escondido) DentroDoArmario(dt); else Mover(dt);
             Lanterna(dt);
+            Flash(dt);
             Interagir(dt);
+            if (fugiu) return;
             ApanharPecas();
+            Portao(dt);
             Perigo(dt);
             Marcas();
             NomeDaSala(dt);
@@ -870,18 +918,38 @@ namespace ITMJogo
             bool anda = ent.sqrMagnitude > 0.01f;
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
             correu = anda && shift && !cansado && folego > 0f;
-            if (correu) { folego -= 22f * dt; cansadoT = 0f; if (folego <= 0f) { folego = 0f; cansado = true; } }
+            if (correu)
+            {
+                folego -= 20f * dt; cansadoT = 0f;
+                if (folego <= 0f)
+                {
+                    folego = 0f; cansado = true;
+                    Mensagem("<size=40><color=#8FD3FF>EXAUSTO!</color> <size=30>(a arfar... ele ouve-te)</size></size>", 1.8f);
+                }
+            }
             else
             {
                 cansadoT += dt;
-                if (cansadoT > 0.5f) folego = Mathf.Min(100f, folego + 16f * dt);
-                if (cansado && folego > 30f) cansado = false;
+                // recupera mais depressa parado do que a andar: gerir o fôlego compensa
+                if (cansadoT > 0.4f) folego = Mathf.Min(100f, folego + (anda ? 12f : 28f) * dt);
+                if (cansado && folego > 45f) cansado = false;
+            }
+            if (cansado)
+            {
+                // a arfar: faz barulho que os Paulos ouvem
+                arfarT -= dt;
+                if (arfarT <= 0f)
+                {
+                    arfarT = 0.9f;
+                    somJog.PlayOneShot(ITMPesadelo.Arfar, 0.6f);
+                    foreach (var ini in inimigos) if (ini != null) ini.Ouvir(jogador.position, 12f);
+                }
             }
             Encher(barraFolego, folego / 100f);
             barraFolego.color = cansado ? new Color(1f, 0.35f, 0.35f) : new Color(0.5f, 0.85f, 1f);
-            medo = Mathf.Max(0f, medo - dt * 0.2f);
+            medo = Mathf.Max(0f, medo - dt * 0.25f);
 
-            float vel = correu ? 6f : 3.4f;
+            float vel = correu ? 6.2f : cansado ? 2.1f : 3.4f;
             var mov = jogador.TransformDirection(ent.normalized) * vel;
             if (cc.isGrounded && vy < 0f) vy = -2f;
             vy -= 20f * dt;
@@ -917,13 +985,51 @@ namespace ITMJogo
             bool noPaulo = false;
             foreach (var ini in inimigos) if (ini != null && ini.ForaDoPalco && Iluminado(ini.transform.position)) noPaulo = true;
             // ~4 minutos acesa; apontada ao Paulo gasta muito mais
-            if (acesa) bateria = Mathf.Max(0f, bateria - dt * (noPaulo ? 1.6f : 0.42f));
+            if (acesa) bateria = Mathf.Max(0f, bateria - dt * (noPaulo ? 0.9f : 0.32f));
             float tremer = bateria < 15f && Random.value < 0.08f ? 0.2f : 1f;
             lanterna.enabled = acesa;
             lanterna.intensity = 5f * Mathf.Lerp(0.5f, 1f, bateria / 100f) * tremer;
             Encher(barraBateria, bateria / 100f);
             barraBateria.color = bateria < 20f ? new Color(1f, 0.35f, 0.35f) : new Color(1f, 0.85f, 0.3f);
-            tBateria.text = "LANTERNA (F)  " + Mathf.CeilToInt(bateria) + "%";
+            tBateria.text = "LANTERNA (F) · FLASH (Q)  " + Mathf.CeilToInt(bateria) + "%";
+        }
+
+        // FLASH: gasta 22% da bateria, atordoa os Paulos à frente (até 11 m). 3,5 s até poder repetir.
+        void Flash(float dt)
+        {
+            flashT -= dt;
+            if (luzFlash != null) luzFlash.intensity = Mathf.Max(0f, luzFlash.intensity - dt * 60f);
+            bool carregou = Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Q);
+            if (!carregou || Escondido) return;
+            if (flashT > 0f || bateria < 22f)
+            {
+                somJog.PlayOneShot(ITMPesadelo.Clique, 0.5f);
+                Mensagem(bateria < 22f ? "<size=34>bateria fraca para o flash</size>" : "<size=34>o flash ainda está a carregar...</size>", 1f);
+                return;
+            }
+            flashT = 3.5f;
+            bateria -= 22f;
+            somJog.PlayOneShot(ITMPesadelo.FlashSom, 0.9f);
+            if (luzFlash == null)
+            {
+                luzFlash = Luz(cam, new Vector3(0f, 0f, 0.3f), Color.white, 16f, 0f, LightType.Spot);
+                luzFlash.spotAngle = 70f;
+            }
+            luzFlash.intensity = 30f;
+            ITMPowerups.Ecra(new Color(1f, 1f, 1f, 0.45f), 0.35f);
+            bool acertou = false;
+            foreach (var ini in inimigos)
+            {
+                if (ini == null || !ini.ForaDoPalco) continue;
+                var d = ini.transform.position + Vector3.up * 1.4f - cam.position;
+                if (d.magnitude > 11f || Vector3.Angle(cam.forward, d) > 35f) continue;
+                RaycastHit h;
+                if (Physics.Raycast(cam.position, d.normalized, out h, d.magnitude - 0.6f, ~0, QueryTriggerInteraction.Ignore)
+                    && h.collider.GetComponent<CharacterController>() == null) continue;
+                ini.Atordoar(ini.Golden ? 1.6f : 2.2f);
+                acertou = true;
+            }
+            if (acertou) Mensagem("<size=40><color=#FFFFFF>ATORDOADO! FOGE!</color></size>", 1.3f);
         }
 
         // ------------------------------------------------------------ armários e oficina
@@ -944,19 +1050,26 @@ namespace ITMJogo
                 if (d.magnitude < dmin) { dmin = d.magnitude; perto = a; }
             }
             var db = bancada - jogador.position; db.y = 0f;
-            bool naBancada = db.magnitude < 2.6f;
+            bool naBancada = db.magnitude < 3.2f;
             bool montar = false;
+            if (naBancada && mochila.Count > 0) Entregar();
             if (perto != null)
             {
-                prompt = medo > 0.75f ? "ainda estás a tremer... (espera um bocado)" : "E — esconder-te no armário";
-                if (e && medo <= 0.75f) { Esconder(perto); tPrompt.text = ""; return; }
+                prompt = medo > 0.5f ? "ainda estás a tremer... (espera um bocado)" : "E — esconder-te no armário";
+                if (e && medo <= 0.5f) { Esconder(perto); tPrompt.text = ""; return; }
             }
+            else if (naBancada && portaoAberto)
+            {
+                prompt = "E — ENTRAR NO KART E FUGIR!";
+                if (e) { Fugir(); tPrompt.text = ""; return; }
+            }
+            else if (naBancada && kartMontado) prompt = "o portão está a abrir... aguenta!";
             else if (naBancada && !kartMontado)
             {
-                if (pecasApanhadas < PecasPrecisas) prompt = "OFICINA: faltam " + (PecasPrecisas - pecasApanhadas) + " peças para montar o kart";
+                if (entregues < PecasPrecisas) prompt = "OFICINA: faltam " + (PecasPrecisas - entregues) + " peças para montar o kart";
                 else
                 {
-                    prompt = "SEGURA E — montar o KART PESADELO (faz barulho!)";
+                    prompt = "SEGURA E — montar o kart (faz barulho!)";
                     if (Input.GetKey(KeyCode.E))
                     {
                         montar = true;
@@ -971,7 +1084,6 @@ namespace ITMJogo
                     }
                 }
             }
-            else if (naBancada) prompt = "O KART PESADELO está montado. Agora é sobreviver!";
             if (!montar) montarT = Mathf.Max(0f, montarT - dt * 1.5f);
             fundoMontar.gameObject.SetActive(montarT > 0f && !kartMontado);
             Encher(barraMontar, montarT / 5f);
@@ -988,10 +1100,21 @@ namespace ITMJogo
             pitch = 0f;
             Teleportar(a.dentro);
             cc.enabled = false;
-            ripas.gameObject.SetActive(true);
+            tMedo.text = "MEDO";
             tMedo.gameObject.SetActive(true); fundoMedo.gameObject.SetActive(true);
             somJog.PlayOneShot(ITMPesadelo.Porta, 0.8f);
-            foreach (var ini in inimigos) if (ini != null) ini.ViuAEsconder(a);
+            foreach (var ini in inimigos)
+                if (ini != null && ini.ViuAEsconder(a))
+                {
+                    // telegrafado: dá para sair a tempo (antes ele matava-te lá dentro sem aviso)
+                    tMedo.text = "<color=#FF3030>ELE VIU-TE A ENTRAR! SAI JÁ!</color>";
+                    Mensagem("<size=44><color=#FF3030>ELE VIU-TE A ENTRAR!</color></size>", 2f);
+                }
+        }
+
+        public void AvisoArmario(bool vem)
+        {
+            if (Escondido && vem) tMedo.text = "<color=#FF3030>ELE VEM AÍ! SAI JÁ!</color>";
         }
 
         // o medo enche dentro do armário: quando chega ao fim, tens de sair
@@ -1000,7 +1123,7 @@ namespace ITMJogo
             cam.localPosition = new Vector3(0f, 1.6f, 0f);
             folego = Mathf.Min(100f, folego + 20f * dt);
             Encher(barraFolego, folego / 100f);
-            medo += dt / (Noite == 2 ? 10f : 14f);
+            medo += dt / (Noite == 2 ? 6.5f : 8f);
             Encher(barraMedo, medo);
             if (medo >= 1f) { Sair(true); Mensagem("<size=44><color=#FF8080>Não aguentaste mais lá dentro!</color></size>", 2.5f); }
         }
@@ -1008,9 +1131,8 @@ namespace ITMJogo
         void Sair(bool forcado)
         {
             Escondido = false;
-            ripas.gameObject.SetActive(false);
             tMedo.gameObject.SetActive(false); fundoMedo.gameObject.SetActive(false);
-            if (!forcado) medo = Mathf.Min(medo, 0.9f);
+            if (forcado) medo = 1f;
             cc.enabled = true;
             Teleportar(ArmarioAtual != null ? ArmarioAtual.saida : jogador.position);
             ArmarioAtual = null;
@@ -1021,13 +1143,80 @@ namespace ITMJogo
         {
             kartMontado = true;
             fundoMontar.gameObject.SetActive(false);
-            bool novo = !ITMLoja.KartDesbloqueado(ITMPesadelo.ChaveKart);
-            PlayerPrefs.SetInt("ITM_Comprado_K_" + ITMPesadelo.ChaveKart, 1);
-            ITMProgresso.Marcar("pesadelo_kart");
-            PlayerPrefs.Save();
+            portaoT = 0f;
             ITMSons.Fanfarra();
-            Mensagem("<color=#FF2A4A>KART PESADELO MONTADO!</color>" + (novo ? "\n<size=34>já o podes escolher nas corridas</size>" : ""), 4f);
+            Mensagem("<color=#FF2A4A>KART MONTADO!</color>\n<size=34>o portão da garagem está a abrir... ELES OUVIRAM. Aguenta " + Mathf.RoundToInt(TempoPortao) + " s!</size>", 4f);
+            foreach (var ini in inimigos) if (ini != null) ini.Ouvir(bancada, 999f);
             AtualizarTarefas();
+        }
+
+        // entrega o que tens nos bolsos na oficina (o kart vai aparecendo)
+        void Entregar()
+        {
+            foreach (var n in mochila)
+            {
+                entregues++;
+                int i = System.Array.IndexOf(new[] { "RODA", "VOLANTE", "MOTOR", "ESCAPE" }, n);
+                if (i >= 0 && i < kartVisual.Count) kartVisual[i].SetActive(true);
+            }
+            mochila.Clear();
+            somJog.PlayOneShot(ITMPesadelo.Ferramenta, 0.7f);
+            Mensagem("<size=44><color=#FFD23F>PEÇAS ENTREGUES (" + entregues + "/" + PecasPrecisas + ")</color>" + (entregues >= PecasPrecisas ? "\nsegura E na bancada para montar" : "") + "</size>", 2.5f);
+            AtualizarTarefas();
+        }
+
+        // portão: abre devagar; os Paulos vêm à oficina enquanto isso
+        void Portao(float dt)
+        {
+            if (portaoT < 0f || portaoAberto) return;
+            portaoT += dt;
+            float k = Mathf.Clamp01(portaoT / TempoPortao);
+            if (portao != null)
+            {
+                var pp = portao.position;
+                portao.position = new Vector3(pp.x, ITMPizzariaMapa.Altura * 0.5f + k * (ITMPizzariaMapa.Altura - 0.4f), pp.z);
+            }
+            ruidoT -= dt;
+            if (ruidoT <= 0f) { ruidoT = 1.5f; somJog.PlayOneShot(ITMPesadelo.Porta, 0.5f); foreach (var ini in inimigos) if (ini != null) ini.Ouvir(bancada, 999f); }
+            tPrompt.text = "";
+            if (k >= 1f)
+            {
+                portaoAberto = true;
+                Mensagem("<size=50><color=#7CFF8A>O PORTÃO ABRIU!</color>\nvai ao kart e FOGE!</size>", 3f);
+                ITMSons.Fanfarra();
+                AtualizarTarefas();
+            }
+        }
+
+        void Fugir()
+        {
+            fugiu = true;
+            foreach (var ini in inimigos) if (ini != null) ini.gameObject.SetActive(false);
+            StartCoroutine(Fuga());
+        }
+
+        IEnumerator Fuga()
+        {
+            estado = Estado.Fim;
+            tPrompt.text = "";
+            somJog.PlayOneShot(ITMPesadelo.Motor, 1f);
+            for (float t = 0; t < 1.6f; t += Time.deltaTime)
+            {
+                preto.color = new Color(0, 0, 0, t / 1.6f);
+                if (cam != null) cam.localPosition += new Vector3(Random.Range(-0.01f, 0.01f), Random.Range(-0.01f, 0.01f), 0f);
+                yield return null;
+            }
+            preto.color = Color.black;
+            ITMSons.Fanfarra();
+            Fim(true);
+        }
+
+        void Amanheceu()
+        {
+            estado = Estado.Susto;
+            foreach (var ini in inimigos) if (ini != null) ini.gameObject.SetActive(false);
+            preto.color = Color.black;
+            Fim(false, true);
         }
 
         void ApanharPecas()
@@ -1037,6 +1226,11 @@ namespace ITMJogo
                 if (p.apanhada || p.t == null) continue;
                 var d = p.t.position - jogador.position; d.y = 0f;
                 if (d.magnitude > 1.5f) continue;
+                if (!p.pilha && mochila.Count >= Bolsos)
+                {
+                    if (msgT <= 0f) Mensagem("<size=36>bolsos cheios! leva as peças à OFICINA</size>", 1.5f);
+                    continue;
+                }
                 p.apanhada = true;
                 p.t.gameObject.SetActive(false);
                 if (p.marca != null) p.marca.gameObject.SetActive(false);
@@ -1048,7 +1242,8 @@ namespace ITMJogo
                 else
                 {
                     pecasApanhadas++;
-                    Mensagem("<size=44><color=#FFD23F>" + p.nome + " (" + pecasApanhadas + "/" + PecasPrecisas + ")</color>" + (pecasApanhadas == PecasPrecisas && !kartMontado ? "\nleva-as à OFICINA!" : "") + "</size>", 2.5f);
+                    mochila.Add(p.nome);
+                    Mensagem("<size=44><color=#FFD23F>" + p.nome + "</color> <size=32>(nos bolsos: " + mochila.Count + "/" + Bolsos + ")</size>" + (mochila.Count >= Bolsos || pecasApanhadas == PecasPrecisas ? "\n<size=34>leva-as à OFICINA!</size>" : "") + "</size>", 2.5f);
                 }
                 ITMSons.Compra();
                 AtualizarTarefas();
@@ -1057,14 +1252,17 @@ namespace ITMJogo
 
         void AtualizarTarefas()
         {
-            string s = "<color=#FFD23F>SOBREVIVE ATÉ ÀS 6 AM</color>\n<size=24>BÓNUS: ";
-            if (kartMontado) s += "<color=#FF2A4A>KART PESADELO MONTADO ✔</color>";
-            else if (pecasApanhadas < PecasPrecisas)
+            string s = "<color=#FFD23F>FOGE ANTES DAS 6 AM</color>\n<size=24>";
+            if (portaoAberto) s += "<color=#7CFF8A>O PORTÃO ABRIU: vai ao kart e foge!</color>";
+            else if (kartMontado) s += "<color=#FF9F1C>o portão está a abrir... aguenta!</color>";
+            else if (entregues >= PecasPrecisas) s += "<color=#FF9F1C>monta o kart na OFICINA (segura E)</color>";
+            else
             {
-                s += "apanha as peças (" + pecasApanhadas + "/" + PecasPrecisas + ")  ";
-                foreach (var p in pecas) if (!p.pilha) s += (p.apanhada ? "<color=#7CFF8A>" : "<color=#999999>") + p.nome + "</color> ";
+                s += "peças na oficina: " + entregues + "/" + PecasPrecisas + "  ";
+                foreach (var p in pecas)
+                    if (!p.pilha) s += (mochila.Contains(p.nome) ? "<color=#FFD23F>" : p.apanhada ? "<color=#7CFF8A>" : "<color=#999999>") + p.nome + "</color> ";
+                s += "\nbolsos: " + (mochila.Count == 0 ? "vazios" : string.Join(", ", mochila.ToArray())) + " (" + mochila.Count + "/" + Bolsos + ")";
             }
-            else s += "<color=#FF9F1C>leva as peças à OFICINA e monta o kart</color>";
             tTarefas.text = s + "</size>";
         }
 
@@ -1076,7 +1274,8 @@ namespace ITMJogo
                 if (p.marca != null && !p.apanhada) Marcar(p.marca, p.rotulo, p.t.position + Vector3.up * 1.4f, esc);
             if (marcaBancada != null)
             {
-                if (pecasApanhadas >= PecasPrecisas && !kartMontado) Marcar(marcaBancada, "▲ MONTAR O KART", bancada + Vector3.up * 1.6f, esc);
+                string rot = portaoAberto ? "▲ FUGIR!" : kartMontado ? "" : entregues >= PecasPrecisas ? "▲ MONTAR O KART" : mochila.Count > 0 ? "▲ OFICINA (entregar)" : "";
+                if (rot.Length > 0) Marcar(marcaBancada, rot, bancada + Vector3.up * 1.6f, esc);
                 else marcaBancada.gameObject.SetActive(false);
             }
         }
@@ -1122,7 +1321,7 @@ namespace ITMJogo
         {
             if (estado != Estado.Jogo) return;
             estado = Estado.Susto;
-            if (Escondido) { Escondido = false; ripas.gameObject.SetActive(false); }
+            if (Escondido) Escondido = false;
             StartCoroutine(Susto(quem));
         }
 
@@ -1151,22 +1350,15 @@ namespace ITMJogo
             Fim(false);
         }
 
-        void Vencer()
-        {
-            foreach (var ini in inimigos) if (ini != null) ini.gameObject.SetActive(false);
-            ITMSons.Fanfarra();
-            Fim(true);
-        }
-
-        void Fim(bool venceu)
+        void Fim(bool venceu, bool amanheceu = false)
         {
             estado = Estado.Fim;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            ripas.gameObject.SetActive(false);
             tPrompt.text = "";
+            tMedo.gameObject.SetActive(false); fundoMedo.gameObject.SetActive(false);
             foreach (Transform m in marcas) m.gameObject.SetActive(false);
-            int moedas = venceu ? (Noite == 2 ? 600 : 300) : 40 * hora;
+            int moedas = venceu ? (Noite == 2 ? 600 : 300) : 25 * hora + 30 * entregues;
             ITMLoja.Ganhar(moedas);
             string extra = "";
             if (venceu)
@@ -1178,12 +1370,20 @@ namespace ITMJogo
                 ITMDesbloqueios.Verificar();
                 if (novo) extra += "\n<color=#FFD23F>NOVO PILOTO: " + ITMElenco.Nomes[id].ToUpperInvariant() + "!</color>";
                 if (Noite == 1) extra += "\n<size=28>A <color=#FF5A5A>6.ª NOITE</color> está aberta... o Paulo Golden espera-te.</size>";
+                bool kartNovo = !ITMLoja.KartDesbloqueado(ITMPesadelo.ChaveKart);
+                PlayerPrefs.SetInt("ITM_Comprado_K_" + ITMPesadelo.ChaveKart, 1);
+                ITMProgresso.Marcar("pesadelo_kart");
+                PlayerPrefs.Save();
+                if (kartNovo) extra += "\n<color=#FF2A4A>NOVO KART: KART PESADELO!</color>";
             }
-            extra += kartMontado ? "\n<color=#FF2A4A>KART PESADELO: desbloqueado</color>" : "\n<size=28>peças do kart: " + pecasApanhadas + "/" + PecasPrecisas + "</size>";
+            else extra += "\n<size=28>peças entregues: " + entregues + "/" + PecasPrecisas + "</size>";
             ITMConquistas.Verificar();
 
-            painelFim = Painel(venceu ? "6 AM!" : "APANHADO ÀS " + (hora == 0 ? 12 : hora) + " AM",
-                (venceu ? "Sobreviveste à " + (Noite == 2 ? "6.ª noite" : "noite") + " na pizzaria." : "O " + (Noite == 2 ? "Paulo" : "Paulo Animatronic") + " encontrou-te...") +
+            string mm = Mathf.FloorToInt(tempo / 60f) + ":" + Mathf.FloorToInt(tempo % 60f).ToString("00");
+            painelFim = Painel(venceu ? "FUGISTE!" : amanheceu ? "6 AM..." : "APANHADO ÀS " + (hora == 0 ? 12 : hora) + " AM",
+                (venceu ? "Saíste da pizzaria a acelerar às " + (hora == 0 ? 12 : hora) + " AM (" + mm + ")." :
+                 amanheceu ? "Amanheceu e ainda estavas lá dentro. Os Paulos ficaram contigo..." :
+                 "O " + (Noite == 2 ? "Paulo" : "Paulo Animatronic") + " encontrou-te...") +
                 "\n\n<color=#FFD23F>+" + moedas + " moedas</color>" + extra, venceu ? ITMUI.Amarelo : new Color(1f, 0.25f, 0.3f));
             int noite = Noite;
             BotaoPainel(painelFim, "OUTRA VEZ", -240, -340, ITMUI.Laranja, () => ITMPesadelo.Comecar(noite));
@@ -1258,6 +1458,16 @@ namespace ITMJogo
         int[] agressividade;
 
         public bool ForaDoPalco { get { return estado != Estado.Palco; } }
+        public bool Golden { get { return golden; } }
+        float atordoado;
+
+        // flash da lanterna: fica parado, a tremer, uns segundos
+        public void Atordoar(float s)
+        {
+            if (estado == Estado.Palco || estado == Estado.Susto) return;
+            atordoado = Mathf.Max(atordoado, s);
+            som.PlayOneShot(ITMPesadelo.PassoMetal, 1f);
+        }
 
         public static ITMPesadeloInimigo Criar(ITMPesadeloJogo jogo, int id, int r, int c, bool golden)
         {
@@ -1299,10 +1509,11 @@ namespace ITMJogo
             e.velPerseguir = golden ? 5.3f : 4.6f;    // o jogador a correr faz 6
             e.visao = golden ? 17f : 14f;
             e.intervalo = golden ? 3f : 4f;
-            e.agressividade = sexta ? (golden ? new[] { 9, 11, 13, 15, 17, 19, 20 } : new[] { 6, 8, 10, 12, 14, 16, 18 })
-                                    : new[] { 4, 7, 9, 11, 13, 15, 17 };
+            e.agressividade = sexta ? (golden ? new[] { 11, 13, 15, 17, 19, 20, 20 } : new[] { 9, 11, 13, 15, 17, 19, 20 })
+                                    : new[] { 8, 10, 12, 14, 16, 18, 20 };
             // o Golden sai mais cedo; na 6.ª noite o Animatronic sai um bocado depois dele
-            e.saidaPalco = golden ? ITMPesadeloJogo.SegPorHora * 0.6f : ITMPesadeloJogo.SegPorHora * (sexta ? 1.3f : 1f);
+            // sai do palco logo no início (antes só à 1 AM: era um "walking simulator" até lá)
+            e.saidaPalco = golden ? 6f : (sexta ? 16f : 10f);
             return e;
         }
 
@@ -1315,9 +1526,11 @@ namespace ITMJogo
 
         int Agress { get { return agressividade[Mathf.Clamp(jogo.Hora, 0, agressividade.Length - 1)]; } }
 
-        public void ViuAEsconder(ITMArmario a)
+        // devolve true se te viu entrar (o jogo mostra o aviso)
+        public bool ViuAEsconder(ITMArmario a)
         {
-            if (estado == Estado.Perseguir && Dist(transform.position, a.dentro) < 12f) VerArmario(a);
+            if (estado == Estado.Perseguir && Dist(transform.position, a.dentro) < 12f) { VerArmario(a); return true; }
+            return false;
         }
 
         void VerArmario(ITMArmario a)
@@ -1366,9 +1579,19 @@ namespace ITMJogo
                 return;
             }
 
+            if (atordoado > 0f)
+            {
+                atordoado -= dt;
+                transform.Rotate(0f, Mathf.Sin(Time.time * 40f) * 120f * dt, 0f);
+                Animar(0f, dt);
+                Gravidade(dt);
+                return;
+            }
+
             var pj = jogo.PosJogador;
             float dist = Dist(transform.position, pj);
-            float lento = jogo.Iluminado(transform.position) ? 0.4f : 1f;
+            // velocidade sobe a cada hora (+6 % por hora)
+            float lento = (jogo.Iluminado(transform.position) ? 0.75f : 1f) * (1f + 0.06f * jogo.Hora);
 
             // apanhou-te?
             if (dist < 1.35f && !jogo.Escondido && Mathf.Abs(transform.position.y - pj.y) < 2f) { jogo.Apanhado(this); return; }
@@ -1417,7 +1640,11 @@ namespace ITMJogo
                         // às vezes vai abrir o armário mais perto (se lá estiveres...)
                         ITMArmario perto = null; float dm = 7f;
                         foreach (var a in jogo.Armarios) { float d = Dist(a.dentro, transform.position); if (d < dm) { dm = d; perto = a; } }
-                        if (perto != null && Random.value < 0.3f + 0.08f * jogo.Hora) VerArmario(perto);
+                        if (perto != null && Random.value < 0.15f + 0.05f * jogo.Hora)
+                        {
+                            VerArmario(perto);
+                            if (jogo.ArmarioAtual == perto) jogo.AvisoArmario(true);
+                        }
                         else { estado = Estado.Parado; tOport = 0.5f; }
                     }
                     break;

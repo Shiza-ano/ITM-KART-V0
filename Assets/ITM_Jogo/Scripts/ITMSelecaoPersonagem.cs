@@ -730,7 +730,7 @@ namespace ITMJogo
                     MudarPasso(karts.Count > 0 ? Passo.Kart : Passo.Mapa);
                     break;
                 case Passo.Kart:
-                    if (!ITMLoja.KartDesbloqueado(karts[kart].chave) && karts[kart].chave == ITMPesadelo.ChaveKart) { ITMSons.Erro(); Avisar("MONTA-O COM AS PEÇAS DO MODO PESADELO"); return; }
+                    if (!ITMLoja.KartDesbloqueado(karts[kart].chave) && karts[kart].chave == ITMPesadelo.ChaveKart) { ITMSons.Erro(); Avisar("FOGE DA PIZZARIA NO MODO PESADELO PARA O GANHAR"); return; }
             if (!ITMLoja.KartDesbloqueado(karts[kart].chave)) { Comprar(ITMLoja.ComprarKart(karts[kart].chave)); EscolherKart(kart, false); ITMConquistas.Verificar(); return; }
                     if (varKart == 1 && !ITMVariantes.KartDouradoAberto) { ITMSons.Erro(); Avisar("PINTURA DOURADA: GANHA OURO EM 3 TAÇAS"); return; }
                     ITMVariantes.EscolherKart(jog, varKart);
@@ -958,7 +958,7 @@ namespace ITMJogo
             int sk = karts[kart].skin;
             string dk = (ITMKartsEspeciais.E(sk) ? ITMKartsEspeciais.Nomes[sk - ITMKartsEspeciais.Base].ToUpper() + "\n<size=24>" + ITMKartsEspeciais.Descricoes[sk - ITMKartsEspeciais.Base] + "</size>" : sk >= 0 ? "Kart ITM" : "Kart clássico do Karting") +
 "\n<size=22><color=#" + ITMClasses.CoresRaridade[(int)ITMClasses.RaridadeKart(karts[kart].chave)] + ">" + ITMClasses.NomeRaridadeKart(karts[kart].chave) + "</color></size>" +
-                             (bloq && karts[kart].chave == ITMPesadelo.ChaveKart ? "\n<color=#C9A6FF><size=24>ESPECIAL: apanha as 5 peças no MODO PESADELO e monta-o na bancada</size></color>"
+                             (bloq && karts[kart].chave == ITMPesadelo.ChaveKart ? "\n<color=#C9A6FF><size=24>ESPECIAL: foge da pizzaria no MODO PESADELO (monta o kart e sai pelo portão)</size></color>"
                                    : bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoDoKart(karts[kart].chave) + " moedas</size></color>"
                                    : "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>") +
                              "\n<size=22>" + Mathf.RoundToInt(ITMConducao.PerfilDe(karts[kart].chave + "|" + (karts[kart].prefab != null ? karts[kart].prefab.name : "")).kmh + (varKart == 1 ? ITMVariantes.BonusDourado : 0f)) + " km/h" + (varKart == 1 ? " (+" + Mathf.RoundToInt(ITMVariantes.BonusDourado) + " dourado)" : "") + "</size>";

@@ -88,8 +88,8 @@ namespace ITMJogo
         {
             { "MODO PESADELO aberto (sem as 10 corridas)", "adm_pesadelo" },
             { "6.ª NOITE aberta", "adm_sexta" },
-            { "NOITE NORMAL sobrevivida (liberta o Paulo Animatronic)", "pesadelo_1" },
-            { "6.ª NOITE sobrevivida (liberta o Paulo Golden)", "pesadelo_2" },
+            { "FUGA na NOITE NORMAL (liberta o Paulo Animatronic)", "pesadelo_1" },
+            { "FUGA na 6.ª NOITE (liberta o Paulo Golden)", "pesadelo_2" },
             { "KART PESADELO montado (marca)", "pesadelo_kart" },
             { "JOÃO O LIMPO: ganhou com o Sujo no Chuveiro", "limpo_ok" },
             { "TUTORIAL já perguntado (bloquear = volta a perguntar)", "@tut" },

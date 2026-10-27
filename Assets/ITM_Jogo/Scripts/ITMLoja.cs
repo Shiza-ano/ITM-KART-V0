@@ -62,7 +62,7 @@ namespace ITMJogo
         public static bool ComprarKart(string chave)
         {
             if (KartDesbloqueado(chave)) return true;
-            if (chave == ITMPesadelo.ChaveKart) return false;   // monta-se no MODO PESADELO
+            if (chave == ITMPesadelo.ChaveKart) return false;   // ganha-se ao fugir no MODO PESADELO
             if (!Gastar(PrecoDoKart(chave))) return false;
             PlayerPrefs.SetInt("ITM_Comprado_K_" + chave, 1);
             PlayerPrefs.Save();
