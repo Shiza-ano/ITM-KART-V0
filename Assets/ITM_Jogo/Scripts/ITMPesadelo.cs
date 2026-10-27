@@ -272,7 +272,7 @@ namespace ITMJogo
 
         RectTransform palco, marcas, painelIntro, painelPausa, painelFim;
         Text tHora, tNoite, tTarefas, tPrompt, tMsg, tBateria, tSala, tMedo;
-        Image barraBateria, barraFolego, barraMedo, fundoMedo, perigo, preto, barraMontar, fundoMontar;
+        Image barraBateria, barraFolego, barraMedo, fundoMedo, perigo, preto, clarao, barraMontar, fundoMontar;
         float msgT, salaT;
 
         static int Noite { get { return ITMPesadelo.Noite; } }
@@ -523,7 +523,7 @@ namespace ITMJogo
             portao = Bloco(raiz, PrimitiveType.Cube, pp + new Vector3(0f, H * 0.5f, 0f), new Vector3(0.3f, H, C + 0.2f), Mat("portao", new Color(0.45f, 0.42f, 0.38f), Color.black), true);
             // lá fora: um bocado de rua (chão, parede ao fundo invisível e um candeeiro azulado)
             var fora = pp + Vector3.right * C;
-            Bloco(raiz, PrimitiveType.Cube, fora + new Vector3(C * 0.5f, -0.1f, 0f), new Vector3(C * 2f, 0.2f, C * 3f), Mat("rua", new Color(0.12f, 0.12f, 0.14f), Color.black));
+            Bloco(raiz, PrimitiveType.Cube, pp + new Vector3(C * 0.75f, -0.1f, 0f), new Vector3(C * 2.6f, 0.2f, C * 3f), Mat("rua", new Color(0.12f, 0.12f, 0.14f), Color.black));
             var muroFora = Bloco(raiz, PrimitiveType.Cube, fora + new Vector3(C * 1.5f, H * 0.5f, 0f), new Vector3(0.2f, H * 2f, C * 3f), escuro);
             muroFora.GetComponent<Renderer>().enabled = false;
             Luz(raiz, fora + new Vector3(C, H + 1f, 0f), new Color(0.5f, 0.6f, 1f), 9f, 1.2f);
@@ -695,6 +695,9 @@ namespace ITMJogo
             perigo = ITMUI.Img(raiz, "Perigo", null, new Color(0.6f, 0f, 0f, 0f));
             ITMUI.Encher(perigo.rectTransform);
             perigo.rectTransform.SetAsFirstSibling();
+            clarao = ITMUI.Img(raiz, "Clarao", null, new Color(1f, 1f, 1f, 0f));
+            ITMUI.Encher(clarao.rectTransform);
+            clarao.raycastTarget = false;
 
 
             marcas = ITMUI.Novo(raiz, "Marcas");
@@ -998,6 +1001,7 @@ namespace ITMJogo
         void Flash(float dt)
         {
             flashT -= dt;
+            if (clarao != null && clarao.color.a > 0f) clarao.color = new Color(1f, 1f, 1f, Mathf.Max(0f, clarao.color.a - dt * 2.2f));
             if (luzFlash != null) luzFlash.intensity = Mathf.Max(0f, luzFlash.intensity - dt * 60f);
             bool carregou = Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Q);
             if (!carregou || Escondido) return;
@@ -1016,7 +1020,7 @@ namespace ITMJogo
                 luzFlash.spotAngle = 70f;
             }
             luzFlash.intensity = 30f;
-            ITMPowerups.Ecra(new Color(1f, 1f, 1f, 0.45f), 0.35f);
+            if (clarao != null) clarao.color = new Color(1f, 1f, 1f, 0.6f);
             bool acertou = false;
             foreach (var ini in inimigos)
             {

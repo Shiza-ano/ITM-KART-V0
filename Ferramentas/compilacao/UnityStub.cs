@@ -332,6 +332,9 @@ namespace UnityEngine
         public Vector3 MultiplyVector(Vector3 p) { return p; }
         public Matrix4x4 inverse { get { return this; } }
         public static Matrix4x4 operator *(Matrix4x4 a, Matrix4x4 b) { return a; }
+        public Vector3 lossyScale { get { return Vector3.one; } }
+        public Quaternion rotation { get { return Quaternion.identity; } }
+        public Vector4 GetColumn(int i) { return new Vector4(); }
     }
     public struct Color
     {
@@ -1191,7 +1194,42 @@ namespace UnityEngine
     public class Skybox : Behaviour { public Material material { get; set; } }
     public class ReflectionProbe : Behaviour { }
     public class LODGroup : Component { }
-    public class Terrain : Behaviour { }
+    public class TerrainLayer : Object { public Texture2D diffuseTexture, normalMapTexture; public Vector2 tileSize, tileOffset; public float smoothness, metallic; }
+    public class TerrainData : Object
+    {
+        public int heightmapResolution, alphamapResolution, baseMapResolution, detailResolution;
+        public Vector3 size;
+        public TerrainLayer[] terrainLayers;
+        public void SetHeights(int x, int y, float[,] h) { }
+        public float[,] GetHeights(int x, int y, int w, int h) { return new float[w, h]; }
+        public void SetAlphamaps(int x, int y, float[,,] a) { }
+        public float GetHeight(int x, int y) { return 0f; }
+    }
+    public class Terrain : Behaviour
+    {
+        public static Terrain activeTerrain;
+        public TerrainData terrainData;
+        public float heightmapPixelError, basemapDistance, treeDistance, detailObjectDistance;
+        public Material materialTemplate;
+        public bool drawInstanced;
+        public float SampleHeight(Vector3 p) { return 0f; }
+        public static GameObject CreateTerrainGameObject(TerrainData d) { return new GameObject(); }
+    }
+    public class TerrainCollider : Collider { public TerrainData terrainData; }
+    public class TextAsset : Object { public string text { get { return ""; } } public byte[] bytes { get { return new byte[0]; } } public TextAsset() { } public TextAsset(string t) { } }
+    public static class JsonUtility
+    {
+        public static T FromJson<T>(string j) { return default(T); }
+        public static string ToJson(object o) { return ""; }
+        public static string ToJson(object o, bool bonito) { return ""; }
+        public static void FromJsonOverwrite(string j, object o) { }
+    }
+    public struct Hash128
+    {
+        public static Hash128 Compute(string s) { return new Hash128(); }
+        public override string ToString() { return ""; }
+    }
+    public static class DynamicGI { public static void UpdateEnvironment() { } }
 
     public class ParticleSystem : Component
     {
