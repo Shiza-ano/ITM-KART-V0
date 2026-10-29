@@ -36,6 +36,38 @@ namespace ITMJogo
             Raridade.Lendario, Raridade.Celestial, Raridade.Celestial, Raridade.Mitico, Raridade.SuperRaro, // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
         };
 
+        // ------------------------------------------------------------ PESO (v0.6.2, estilo Mario Kart Wii)
+        // A personagem soma-se ao kart: LEVE acelera e vira melhor mas tem menos ponta e é empurrado nos choques;
+        // PESADO tem mais ponta e empurra os outros, mas arranca mais devagar.
+        //   ex.: Kart ITM 119 km/h -> leve 115 km/h (chega lá mais depressa) · pesado 124 km/h (demora mais)
+        public enum Peso { Leve, Medio, Pesado }
+        public static readonly string[] NomesPeso = { "LEVE", "MÉDIO", "PESADO" };
+        public static readonly string[] CoresPeso = { "7FE7FF", "FFD23F", "FF7A3C" };
+        static readonly Peso[] pesos =
+        {
+            Peso.Medio, Peso.Medio, Peso.Pesado, Peso.Pesado, Peso.Pesado,     // Paulo, Paulo Judo, Mecha Paulo, Paulo Animatronic, Paulo Golden
+            Peso.Medio, Peso.Pesado, Peso.Medio, Peso.Medio, Peso.Medio,       // Dino, Mecha Dino, Indian Pride, Team Dino Guy, Team Magma Guy
+            Peso.Medio, Peso.Leve, Peso.Medio, Peso.Pesado, Peso.Leve,         // Mourão, Jhonny B., Santos, Magma, .PNG Guy
+            Peso.Medio, Peso.Pesado, Peso.Medio, Peso.Leve, Peso.Pesado,       // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
+            Peso.Medio, Peso.Leve, Peso.Leve, Peso.Medio, Peso.Medio,          // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
+            Peso.Leve, Peso.Pesado, Peso.Leve, Peso.Leve, Peso.Leve,           // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
+        };
+        //                                         leve   médio  pesado
+        public static readonly float[] PesoVelocidade = { 0.97f, 1f, 1.04f };
+        public static readonly float[] PesoAceleracao = { 1.12f, 1f, 0.90f };
+        public static readonly float[] PesoViragem = { 1.08f, 1f, 0.94f };
+        public static readonly float[] PesoMassa = { 0.7f, 1f, 1.4f };        // nos choques entre karts
+
+        public static Peso PesoDe(int id) { return id >= 0 && id < pesos.Length ? pesos[id] : Peso.Medio; }
+
+        public static string TextoPeso(int id)
+        {
+            int p = (int)PesoDe(id);
+            string Pc(float f) { int v = Mathf.RoundToInt((f - 1f) * 100f); return v == 0 ? "=" : (v > 0 ? "+" : "") + v + "%"; }
+            return "<color=#" + CoresPeso[p] + ">PESO " + NomesPeso[p] + "</color>" +
+                   (p == 1 ? " · equilibrado" : " · vel. " + Pc(PesoVelocidade[p]) + " · acel. " + Pc(PesoAceleracao[p]) + " · viragem " + Pc(PesoViragem[p]));
+        }
+
         // preços (moedas) por raridade
         // (mais baratos na v0.4: agora também se ganham moedas com desafios, taças, medalhas, conquistas e maestria)
         public static readonly int[] PrecoPiloto = { 200, 450, 800, 1400, 2200, 3200, 5000 };

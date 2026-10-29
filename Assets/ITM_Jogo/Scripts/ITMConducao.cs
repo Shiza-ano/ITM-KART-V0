@@ -107,6 +107,7 @@ namespace ITMJogo
             if (c == null) c = k.gameObject.AddComponent<ITMConducao>();
             c.kart = k; c.bot = bot; c.jogadorN = jog;
             c.baseTop = s.TopSpeed;
+            c.pesoFeito = false;    // o peso da personagem aplica-se quando ela estiver sentada (ver AplicarPeso)
         }
 
         void OnEnable() { if (!todos.Contains(this)) todos.Add(this); }
@@ -154,6 +155,25 @@ namespace ITMJogo
 
         // ------------------------------------------------------------ estado
         public float baseTop;
+        public bool pesoFeito;
+        public float massa = 1f;   // peso da personagem nos choques (leve 0,7 · médio 1 · pesado 1,4)
+
+        // A personagem só se senta no kart depois de o perfil do kart ser aplicado: quando aparecer, soma o peso dela.
+        void AplicarPeso()
+        {
+            if (pesoFeito || kart == null) return;
+            int id = ITMPista.PilotoDe(kart);
+            if (id < 0) { if (Time.timeSinceLevelLoad > 15f) pesoFeito = true; return; }
+            pesoFeito = true;
+            int p = (int)ITMClasses.PesoDe(id);
+            var s = kart.baseStats;
+            s.TopSpeed *= ITMClasses.PesoVelocidade[p];
+            s.Acceleration *= ITMClasses.PesoAceleracao[p];
+            s.Steer *= ITMClasses.PesoViragem[p];
+            kart.baseStats = s;
+            baseTop = s.TopSpeed;
+            massa = ITMClasses.PesoMassa[p];
+        }
         ITMItens itens;
         float pausaMiniTurbo;
         public int moedasCorrida;          // 0..10 (velocidade extra)
@@ -288,6 +308,7 @@ namespace ITMJogo
         void Update()
         {
             if (kart == null) return;
+            if (!pesoFeito && Time.frameCount % 10 == 0) AplicarPeso();
             if (faiscasE == null && Time.timeSinceLevelLoad > 0.6f) CriarEfeitos();
             bool corre = ITMPista.TempoCorrida > 0f && !ITMPausa.Pausado;
 
@@ -358,6 +379,7 @@ namespace ITMJogo
                     float[] tempo = { 0f, 0.6f, 1f, 1.5f };
                     ITMMoeda.Turbo(kart, forca[nivel], tempo[nivel], "drift");
                     pausaMiniTurbo = Time.time + 0.9f;
+                    if (nivel == 3) Animar(ITMAnimPiloto.Tipo.Festejar, 0.9f);
                     Msg(nivel == 3 ? "ULTRA MINI-TURBO!" : nivel == 2 ? "SUPER MINI-TURBO!" : "MINI-TURBO!");
                     var st = Stats;
                     if (st != null) { if (nivel == 3) st.ultraTurbos++; else if (nivel == 2) st.superTurbos++; else st.miniTurbos++; }
@@ -388,6 +410,13 @@ namespace ITMJogo
             else if (arT > 0.25f) rb.AddForce(Vector3.down * 8f, ForceMode.Acceleration);
         }
 
+        ITMAnimPiloto animPiloto;
+        void Animar(ITMAnimPiloto.Tipo t, float dur)
+        {
+            if (animPiloto == null) animPiloto = ITMAnimPiloto.De(kart);
+            if (animPiloto != null) animPiloto.Tocar(t, dur);
+        }
+
         void Saltar()
         {
             saltoT = Time.time;
@@ -396,12 +425,14 @@ namespace ITMJogo
             // saltinho para cima (no mundo), não "para a frente" nas subidas: assim já não se voa para fora da pista
             if (rb != null && rb.velocity.magnitude > 2f) rb.velocity += Vector3.up * 3f;
             if (Stats != null) Stats.saltos++;
+            Animar(ITMAnimPiloto.Tipo.Salto, 0.6f);
         }
 
         void Truque()
         {
             truque = true;
             truqueAnim = 0f;
+            Animar(ITMAnimPiloto.Tipo.Salto, 0.7f);
             visuais.Clear(); rotVisuais.Clear();
             foreach (Transform f in kart.transform)
             {
@@ -501,15 +532,17 @@ namespace ITMJogo
                 if (rb == null) continue;
                 // separa-os (nunca passam um por cima do outro) e troca parte da velocidade na direção do choque
                 float entra = 1.9f - dist;
-                ra.position -= n * entra * 0.5f;
-                rb.position += n * entra * 0.5f;
+                // o mais leve é o que mais se mexe (peso das personagens)
+                float soma = Mathf.Max(0.1f, massa + o.massa), qa = o.massa / soma, qb = massa / soma;
+                ra.position -= n * entra * qa;
+                rb.position += n * entra * qb;
                 float va = Vector3.Dot(ra.velocity, n), vb = Vector3.Dot(rb.velocity, n);
                 float rel = va - vb;
                 if (rel > 0f)
                 {
                     float imp = rel * 0.9f + 2.5f;
-                    ra.velocity -= n * imp * 0.6f;
-                    rb.velocity += n * imp * 0.6f;
+                    ra.velocity -= n * imp * 1.2f * qa;
+                    rb.velocity += n * imp * 1.2f * qb;
                     if (choqueT <= 0f && (!bot || !o.bot))
                     {
                         choqueT = 0.4f; o.choqueT = 0.4f;

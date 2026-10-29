@@ -841,6 +841,7 @@ namespace ITMJogo
             Desc(Descricoes[Mathf.Min(piloto, Descricoes.Length - 1)] +
                              "\n<size=22><color=#" + ITMClasses.CoresRaridade[(int)ITMClasses.RaridadeDe(piloto)] + ">" + ITMClasses.NomeRaridade(piloto) + "</color>" +
                              "  ·  MAESTRIA " + nv + (nv < ITMMaestria.NivelMax ? " (" + ITMMaestria.XP(piloto) + "/" + ITMMaestria.XPNivel[nv + 1] + " XP)" : " (MÁX.)") + "</size>" +
+                             "\n<size=20>" + ITMClasses.TextoPeso(piloto) + "</size>" +
                              (bloq && especial ? "\n<color=#C9A6FF><size=24>ESPECIAL: " + ITMDesbloqueios.Texto(piloto) + "</size></color>"
                                    : bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + preco + (preco == 1 ? " moeda" : " moedas") + "</size></color>"
                                    : varBloq ? "\n<color=#E63946><size=24>VERSÃO " + ITMVariantes.Nome(piloto, v) + ": " + ITMVariantes.ComoDesbloquear(piloto, v) + "</size></color>" : ""));
@@ -1119,8 +1120,9 @@ namespace ITMJogo
             Vector3 c = suporte.InverseTransformPoint(b.center);
             float baseY = suporte.InverseTransformPoint(b.min).y;
             t.localPosition -= new Vector3(c.x, baseY, c.z);
-            // ao ser escolhida, a personagem faz um emote (o exclusivo, se já o tiver; senão acena)
-            modelo.AddComponent<ITMEmote>().emote = ITMMaestria.EmoteExclusivo(id) ? ITMEmote.Exclusivo(id) : 0;
+            // ao ser escolhida, a personagem faz um emote (o exclusivo, se já o tiver; senão o emote equipado)
+            // (v0.6.2: usa o emote que o jogador equipou para o pódio, em vez de acenar sempre)
+            modelo.AddComponent<ITMEmote>().emote = ITMLoja.EmotePodio(id);
             var alvo = estudio.position + new Vector3(0, 1.05f, 0);
             camEstudio.transform.position = alvo + Quaternion.Euler(6, 0, 0) * Vector3.back * 5.4f;
             camEstudio.transform.LookAt(alvo);

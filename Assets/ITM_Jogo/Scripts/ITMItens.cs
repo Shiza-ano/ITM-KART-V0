@@ -254,6 +254,13 @@ namespace ITMJogo
                 var rb = kart.Rigidbody;
                 if (rb != null) { rb.velocity *= 0.3f; rb.angularVelocity = Vector3.zero; }
                 IniciarGiro();
+                var ap = ITMAnimPiloto.De(kart);
+                if (ap != null) ap.Tocar(ITMAnimPiloto.Tipo.Tonto, giroDur);
+            }
+            if (atacante != null && atacante != kart)
+            {
+                var aa = ITMAnimPiloto.De(atacante);
+                if (aa != null) aa.Tocar(ITMAnimPiloto.Tipo.Festejar, 1f);
             }
             if (!bot) { Msg("UPS!"); ITMSons.Erro(); }
         }
