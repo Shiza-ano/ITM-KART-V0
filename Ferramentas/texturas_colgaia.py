@@ -278,7 +278,27 @@ def fachada_colegio():
         a[y1 + 20:y1 + 20 + h, x:x + 3] *= 0.94
     guardar('fachada_escola', grao(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), 3))
 
+# ---------------------------------------------------------------- calçadão de Copacabana (ondas paralelas à praia, em mosaico de
+# pedrinhas pretas e brancas, como na foto). 512 px = 4 m; 2 ondas por repetição.
+def calcadao_copacabana():
+    N = 512
+    y, x = np.mgrid[0:N, 0:N].astype(float)
+    # cada pedrinha ~ 6 px (5 cm), com juntas
+    cel = 6
+    cx, cy = (x // cel), (y // cel)
+    jit = np.random.default_rng(11).random((N // cel + 1, N // cel + 1))
+    xm, ym = (cx + 0.5) * cel, (cy + 0.5) * cel        # a cor decide-se pelo centro da pedra (fica "aos quadradinhos")
+    P = N / 2.0                                         # período das ondas (2 por textura)
+    onda = (ym + 34 * np.sin(2 * np.pi * xm / N * 2)) % P
+    preto = np.abs(onda - P / 2) < P * 0.2
+    a = np.where(preto[..., None], np.array([38, 38, 40.0]), np.array([236, 232, 222.0]))
+    a *= (0.88 + 0.2 * jit[cy.astype(int), cx.astype(int)])[..., None]
+    junta = ((x % cel) < 1) | ((y % cel) < 1)
+    a[junta] = a[junta] * 0.6 + np.array([90, 88, 84]) * 0.4
+    guardar('calcada_copacabana', Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
+
 if __name__ == '__main__':
+    calcadao_copacabana()
     fachada_colegio()
     bolas_extra()
     piso(); cacifos(); quadro(); quadro_giz(); cartaz_escola(); bola_futebol(); bola_basquete()

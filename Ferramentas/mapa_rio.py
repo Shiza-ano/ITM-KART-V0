@@ -99,7 +99,7 @@ for x in np.arange(X0, X1, PASSO):
     for z0, z1 in ((9.4, 15.2), (15.2, 21.0)):
         zc = zr - (z0 + z1) / 2
         ys = [chao(xc + dx, zc + dz) for dx in (-PASSO / 2, PASSO / 2) for dz in (-2.9, 2.9)]
-        G('caixa', xc, min(ys) - 0.3, zc, PASSO + 0.05, max(ys) + 0.04 - (min(ys) - 0.3), z1 - z0 + 0.05, 'ffffff', 0, 0, 'calcada_ondas')
+        G('caixa', xc, min(ys) - 0.3, zc, PASSO + 0.05, max(ys) + 0.04 - (min(ys) - 0.3), z1 - z0 + 0.05, 'ffffff', 0, 0, 'calcada_copacabana')
     # areia: de 21 m até à água (só onde o terreno está acima do mar)
     z = 21.0
     while z < 60.0:
@@ -112,7 +112,7 @@ for x in np.arange(X0, X1, PASSO):
     # passeio do lado dos prédios (também calçadão)
     zc = zr + 12.5
     ys = [chao(xc + dx, zc + dz) for dx in (-PASSO / 2, PASSO / 2) for dz in (-3.0, 3.0)]
-    G('caixa', xc, min(ys) - 0.3, zc, PASSO + 0.05, max(ys) + 0.04 - (min(ys) - 0.3), 6.0, 'ffffff', 0, 0, 'calcada_ondas')
+    G('caixa', xc, min(ys) - 0.3, zc, PASSO + 0.05, max(ys) + 0.04 - (min(ys) - 0.3), 6.0, 'ffffff', 0, 0, 'calcada_copacabana')
 
 # palmeiras alinhadas no calçadão + ciclovia vermelha
 for x in np.arange(X0 + 6, X1 - 4, 14):
