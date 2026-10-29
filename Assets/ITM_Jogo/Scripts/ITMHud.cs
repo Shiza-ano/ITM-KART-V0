@@ -46,6 +46,41 @@ namespace ITMJogo
             MontarItem();
             MontarMusica();
             MontarTempo();
+            MontarVoltas();
+        }
+
+        // ------------------------------------------------------------ voltas (indicador grande, v0.6.1)
+        Text tVolta; Image fVolta; int voltaMostrada; float voltaPop;
+        void MontarVoltas()
+        {
+            fVolta = ITMUI.Img(raiz, "Voltas", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.85f));
+            Canto(fVolta.rectTransform, new Vector2(1, 0), new Vector2(-30, 428), new Vector2(240, 76));
+            fVolta.pixelsPerUnitMultiplier = 128f / 84f;
+            tVolta = ITMUI.Txt(fVolta.rectTransform, "T", "", 44, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Encher(tVolta.rectTransform);
+            ITMUI.Contorno(tVolta, ITMUI.AzulEscuro, 3);
+        }
+
+        void AtualizarVoltas()
+        {
+            if (tVolta == null || pista.KartJogador == null) return;
+            int total = pista.voltas, v = pista.Volta(pista.KartJogador);
+            bool acabou = pista.JogadorTerminou;
+            if (v != voltaMostrada)
+            {
+                if (voltaMostrada > 0 && !acabou)
+                {
+                    voltaPop = 1f;
+                    ITMPista.Mensagem(v >= total ? "VOLTA FINAL!" : "VOLTA " + v + "!");
+                    ITMSons.Passar();
+                }
+                voltaMostrada = v;
+            }
+            bool ultima = v >= total && !acabou;
+            tVolta.text = acabou ? "<color=#FFD23F>META!</color>" : "VOLTA <color=#FFD23F>" + v + "</color><size=30>/" + total + "</size>";
+            fVolta.color = ultima ? Color.Lerp(new Color(0.55f, 0.08f, 0.12f, 0.9f), new Color(0.85f, 0.15f, 0.2f, 0.9f), Mathf.PingPong(Time.time * 2f, 1f)) : new Color(0.07f, 0.09f, 0.29f, 0.85f);
+            voltaPop = Mathf.MoveTowards(voltaPop, 0f, Time.deltaTime * 2.5f);
+            fVolta.rectTransform.localScale = Vector3.one * (1f + 0.35f * voltaPop);
         }
 
         void MontarTempo()
@@ -306,6 +341,7 @@ namespace ITMJogo
             AtualizarItem();
             AtualizarMusica();
             AtualizarTempo();
+            AtualizarVoltas();
         }
     }
 

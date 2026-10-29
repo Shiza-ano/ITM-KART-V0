@@ -274,13 +274,16 @@ namespace ITMJogo
                 {
                     float vel = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity.magnitude : 1f;
                     c.presoT = vel < 1.5f ? c.presoT + Time.deltaTime : 0f;
-                    c.foraT = dist > foraDaPista ? c.foraT + Time.deltaTime : 0f;
+                    // fora da pista: conta a partir da berma (antes só a 15 m do centro: nos mapas sem muros,
+                    // como as Nuvens, os bots já iam a cair quando começava a contar)
+                    float largB = larguras != null && larguras.Length == pontos.Length ? larguras[novo] : foraDaPista - 3f;
+                    c.foraT = dist > largB + 3f ? c.foraT + Time.deltaTime : 0f;
                     // preso numa parede (ainda se mexe um pouco, mas não avança na pista)
                     float prog = c.Progresso(n);
                     if (prog > c.melhorProg + 2f) { c.melhorProg = prog; c.semProgT = 0f; }
                     else c.semProgT += Time.deltaTime;
                     // caiu? compara com a altura da pista ali (os mapas novos têm partes abaixo de 0)
-                    if (pos.y < pontos[novo].y - 6f || c.presoT > 3.5f || c.foraT > 2.5f || c.semProgT > 5f)
+                    if (pos.y < pontos[novo].y - 3.5f || c.presoT > 3.5f || c.foraT > 1.2f || c.semProgT > 5f)
                     {
                         Resgatar(c);
                         c.semProgT = 0f; c.melhorProg = c.Progresso(n) - 3f;
@@ -337,7 +340,7 @@ namespace ITMJogo
         {
             var rb = c.kart.Rigidbody;
             if (rb == null || larguras == null || larguras.Length != pontos.Length) return;
-            float limite = larguras[idx] * 0.7f;
+            float limite = larguras[idx] * 0.55f;
             if (dist <= limite) return;
             Vector3 centro = pontos[idx] - c.kart.transform.position; centro.y = 0f;
             if (centro.sqrMagnitude < 0.01f) return;

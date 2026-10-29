@@ -237,7 +237,7 @@ namespace ITMJogo.Editor
             go.transform.position = new Vector3(T.x0, T.hmin, T.z0);
             go.layer = LayerChao;
             var terr = go.GetComponent<Terrain>();
-            terr.heightmapPixelError = 1;
+            terr.heightmapPixelError = 5;   // era 1 (muito pesado); 5 quase não se nota e alivia a placa gráfica
             terr.basemapDistance = 400;
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
         }

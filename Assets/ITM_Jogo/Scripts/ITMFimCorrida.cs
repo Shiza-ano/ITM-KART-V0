@@ -529,6 +529,13 @@ namespace ITMJogo
             // os karts (que ainda podem estar a correr) ficam escondidos para não passarem por cima do pódio
             foreach (var k in FindObjectsOfType<ArcadeKart>())
                 foreach (var r in k.GetComponentsInChildren<Renderer>()) r.enabled = false;
+            // moedas e caixas de itens perto do pódio também desaparecem (havia uma moeda gigante à frente do 1.º lugar)
+            foreach (var m in FindObjectsOfType<ITMMoeda>())
+                if ((m.transform.position - centro).sqrMagnitude < 45f * 45f) m.gameObject.SetActive(false);
+            foreach (var cx in FindObjectsOfType<ITMCaixaSurpresa>())
+                if ((cx.transform.position - centro).sqrMagnitude < 45f * 45f) cx.gameObject.SetActive(false);
+            foreach (var bg in FindObjectsOfType<ITMBolaGigante>())
+                if ((bg.transform.position - centro).sqrMagnitude < 45f * 45f) bg.gameObject.SetActive(false);
 
             var branco = Mat(Color.white, 0.3f);
             // base a descer até ao chão (se o terreno for irregular, o pódio não fica a flutuar)

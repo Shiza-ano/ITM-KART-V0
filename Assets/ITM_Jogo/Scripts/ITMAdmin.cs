@@ -21,6 +21,11 @@ namespace ITMJogo
                 && (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt) || Input.GetKey(KeyCode.AltGr));
         }
 
+        // CTRL+SHIFT+ALT+F: troca o fundo do menu pelo fundo de teste (e volta ao original). Só para testes.
+        public static bool TrocouFundo() { return Combo() && Input.GetKeyDown(KeyCode.F); }
+        public static bool FundoTeste { get { return PlayerPrefs.GetInt("ITM_FundoTeste", 0) == 1; } }
+        public static string CaminhoFundo { get { return FundoTeste ? "Fundos/fundo_menu_teste" : "Fundos/fundo_menu"; } }
+
         // devolve o ecrã aberto (ou null)
         public static RectTransform Verificar()
         {

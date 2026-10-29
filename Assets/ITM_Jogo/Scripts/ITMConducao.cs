@@ -11,7 +11,7 @@ namespace ITMJogo
     //    (as faíscas têm a cor do teu carro: clara > forte > ULTRA com brilho). Virar para dentro carrega mais depressa;
     //  - TRUQUE: carregar no ESPAÇO no ar (depois de um salto da pista) dá um turbo ao aterrar;
     //  - VÁCUO: colado atrás de outro kart uns segundos = turbo;
-    //  - ARRANQUE: acelerar na zona verde da barra = arranque perfeito; cedo demais = motor afogado;
+    //  - ARRANQUE: acelerar logo que as luzes F1 apagam = arranque perfeito; com luzes acesas = motor afogado;
     //  - choques entre karts: os dois são empurrados para os lados, mesmo em andamento.
     public class ITMConducao : MonoBehaviour
     {
@@ -58,6 +58,8 @@ namespace ITMJogo
             return new Perfil(105f, 12f, 3.7f, 0.96f);                               // kart clássico
         }
 
+        public const float VelocidadeGeral = 1.1f;       // +10 % de velocidade máxima para todos (pedido do grupo)
+        public const string ChaveBot = "itm:1";           // os bots correm em karts ITM (Comum)
         static readonly float[] AcelRaridade = { 5.5f, 6.2f, 6.9f, 7.6f, 8.3f, 9.0f, 9.8f };
         public static float AcelPorRaridade(string chave)
         {
@@ -72,16 +74,19 @@ namespace ITMJogo
         {
             if (k == null) return;
             bool j2 = k.GetComponent<ITMJogador2>() != null;
-            var p = bot ? new Perfil(ITMDificuldade.KmhBots, ITMDificuldade.AcelBots, ITMDificuldade.ViragemBots, 0.96f) : PerfilDe(j2 ? PerfilJogador2 : PerfilJogador);
+            // v0.6.1: velocidades num sistema GERAL — todos (jogadores e bots) usam o perfil do kart;
+            // a dificuldade só ajusta os bots em percentagem (ITMDificuldade.FatorBots). E tudo um pouco mais rápido.
+            var p = bot ? PerfilDe(ChaveBot) : PerfilDe(j2 ? PerfilJogador2 : PerfilJogador);
+            if (bot) { p.kmh *= ITMDificuldade.FatorBots; p.viragem = ITMDificuldade.ViragemBots; }
             int jog = bot ? 0 : (j2 ? 2 : 1);
-            float kmh = p.kmh - (bot ? 0f : ITMModo.PenalizacaoHandicap(jog));
+            float kmh = p.kmh * VelocidadeGeral - (bot ? 0f : ITMModo.PenalizacaoHandicap(jog));
             // pintura dourada: +10 km/h (igual para todos os karts)
             if (!bot && ITMVariantes.VarianteKart(jog) == 1) kmh += ITMVariantes.BonusDourado;
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —
             // quanto mais raro, mais depressa acelera (Comum ~5,5 s até ao máximo, Celestial ~3 s)
-            s.Acceleration = bot ? p.acel : AcelPorRaridade(j2 ? PerfilJogador2 : PerfilJogador);
+            s.Acceleration = bot ? AcelPorRaridade(ChaveBot) * ITMDificuldade.FatorAcelBots : AcelPorRaridade(j2 ? PerfilJogador2 : PerfilJogador);
             s.AccelerationCurve = 0.8f;
             s.Steer = p.viragem;
             s.Grip = p.aderencia;
@@ -93,7 +98,9 @@ namespace ITMJogo
             k.DriftSoBotao = true;
             k.SuavizarViragem = !bot;
             // drift mais controlado (virava demais para o tamanho das pistas) e que começa logo
-            k.DriftAdditionalSteer = 2.2f;
+            k.DriftAdditionalSteer = 2.4f;
+            // corrige a direção com mais força durante o drift (mais responsivo), sem chegar a dar a volta ao kart
+            k.DriftControl = 20f;
             k.DriftGrip = 0.55f;
             k.MinSpeedPercentToFinishDrift = 0.3f;
             var c = k.GetComponent<ITMConducao>();
@@ -147,6 +154,8 @@ namespace ITMJogo
 
         // ------------------------------------------------------------ estado
         public float baseTop;
+        ITMItens itens;
+        float pausaMiniTurbo;
         public int moedasCorrida;          // 0..10 (velocidade extra)
         float carga;                        // carga do mini-turbo
         int nivelMostrado, direcaoDrift;
@@ -319,12 +328,23 @@ namespace ITMJogo
                 truque = false; saltoProprio = false; arT = 0f;
             }
 
+            // atordoado (pião, bola de picos, motor afogado): não carrega mini-turbo nenhum
+            // (antes, segurando uma direção durante o pião, saía um mini-turbo ao recuperar)
+            if (itens == null) itens = kart.GetComponent<ITMItens>();
+            bool atordoado = (itens != null && itens.giroT > 0f) || semMoverAte > 0f;
+            if (atordoado) { carga = 0f; estavaADerrapar = false; nivelMostrado = 0; }
+
             // mini-turbo: carrega enquanto derrapa
-            if (kart.IsDrifting)
+            // (anti-"snaking": só carrega bem a virar MESMO para dentro da curva, quase nada a direito,
+            //  e há uma pausa de 0,9 s depois de cada mini-turbo antes de voltar a carregar)
+            if (kart.IsDrifting && !atordoado)
             {
                 if (!estavaADerrapar) { direcaoDrift = kart.Input.TurnInput >= 0f ? 1 : -1; carga = 0f; nivelMostrado = 0; }
                 float vir = kart.Input.TurnInput * direcaoDrift;
-                float rapidez = 1f + (vir > 0.3f ? 0.6f : 0f) - (vir < -0.3f ? 0.35f : 0f);
+                float rapidez = vir > 0.6f ? 1.45f : vir > 0.25f ? 1f : vir > -0.25f ? 0.35f : 0.15f;
+                var rbd = kart.Rigidbody;
+                if (rbd != null && rbd.velocity.magnitude < baseTop * 0.45f) rapidez *= 0.3f;   // devagar quase não carrega
+                if (Time.time < pausaMiniTurbo) rapidez = 0f;
                 carga += Time.deltaTime * rapidez;
                 int n = Nivel(carga);
                 if (n > nivelMostrado && n > 0 && !bot) { nivelMostrado = n; ITMSons.Passar(); }
@@ -334,9 +354,10 @@ namespace ITMJogo
                 int nivel = Nivel(carga);
                 if (nivel > 0)
                 {
-                    float[] forca = { 0f, 4.5f, 7f, 9.5f };
-                    float[] tempo = { 0f, 0.7f, 1.1f, 1.6f };
+                    float[] forca = { 0f, 4f, 6.5f, 9f };
+                    float[] tempo = { 0f, 0.6f, 1f, 1.5f };
                     ITMMoeda.Turbo(kart, forca[nivel], tempo[nivel], "drift");
+                    pausaMiniTurbo = Time.time + 0.9f;
                     Msg(nivel == 3 ? "ULTRA MINI-TURBO!" : nivel == 2 ? "SUPER MINI-TURBO!" : "MINI-TURBO!");
                     var st = Stats;
                     if (st != null) { if (nivel == 3) st.ultraTurbos++; else if (nivel == 2) st.superTurbos++; else st.miniTurbos++; }
@@ -354,6 +375,17 @@ namespace ITMJogo
                 FovExtra[jogadorN] = Mathf.MoveTowards(FovExtra[jogadorN], boostT > 0f ? FovExtra[jogadorN] : 0f, Time.deltaTime * 14f);
                 if (jogadorN == 1 && !DoisJog) ITMCamaraFX.Aplicar(FovExtra[1]);
             }
+        }
+
+        // nas lombas a alta velocidade o kart "voava" (ex.: rampa da Pizzaria a 150 km/h): quando sai do chão
+        // sem ser por um salto nosso e ainda está a subir, puxa-o para baixo com mais força
+        void ColarAoChao()
+        {
+            if (kart == null || saltoProprio || truque) return;
+            var rb = kart.Rigidbody;
+            if (rb == null || kart.GroundPercent > 0.1f) return;
+            if (rb.velocity.y > 0.5f) rb.AddForce(Vector3.down * 22f, ForceMode.Acceleration);
+            else if (arT > 0.25f) rb.AddForce(Vector3.down * 8f, ForceMode.Acceleration);
         }
 
         void Saltar()
@@ -453,6 +485,7 @@ namespace ITMJogo
         void FixedUpdate()
         {
             if (kart == null || kart.Rigidbody == null) return;
+            ColarAoChao();
             choqueT -= Time.fixedDeltaTime;
             // choques entre karts (só um dos dois trata cada par)
             foreach (var o in todos)
@@ -536,13 +569,18 @@ namespace ITMJogo
         static MonoBehaviour vcam;
         static FieldInfo campoLente, campoFov;
         static float procurado = -1f;
+        static int cenaProcurada = int.MinValue;
         public const float FovBase = 64f;
 
         public static void Aplicar(float extra)
         {
             if (vcam == null)
             {
-                if (Time.time - procurado < 2f && procurado >= 0f) return;
+                // procura UMA vez por cena (antes procurava em todos os scripts de 2 em 2 s quando não havia
+                // câmara do Cinemachine: dava um pico de lag regular)
+                int cena = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+                if (cenaProcurada == cena) return;
+                cenaProcurada = cena;
                 procurado = Time.time;
                 foreach (var mb in Object.FindObjectsOfType<MonoBehaviour>())
                     if (mb != null && mb.GetType().Name == "CinemachineVirtualCamera") { vcam = mb; break; }

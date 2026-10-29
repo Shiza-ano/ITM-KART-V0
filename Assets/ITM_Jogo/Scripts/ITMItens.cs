@@ -259,7 +259,7 @@ namespace ITMJogo
         }
 
         // ---- pião visual: roda só as peças visíveis (não os colisores nem as rodas da física)
-        const float GiroDur = 1.1f;
+        const float GiroDur = 1.6f;   // mais tempo atordoado (era 1,1 s)
         float giroDur = GiroDur;
         struct PecaGiro { public Transform t; public Vector3 pos; public Quaternion rot; }
         readonly List<PecaGiro> giro = new List<PecaGiro>();

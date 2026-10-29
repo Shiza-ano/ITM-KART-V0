@@ -55,6 +55,40 @@ namespace ITMJogo.Editor
                 else malhaQuad = m;
                 Object.DestroyImmediate(g);
             }
+            // v0.6.1: esfera mais leve para o cenário (a do Unity tem 515 vértices; o Submerso tinha ~1800 esferas
+            // e o Natal ~400 = quase um milhão de vértices só em bolas -> lag). Esta tem 10 x 18 faixas.
+            malhaEsfera = EsferaBaixa();
+        }
+
+        static Mesh EsferaBaixa()
+        {
+            string caminho = PastaGerado + "/Malhas/EsferaBaixa.asset";
+            var existente = AssetDatabase.LoadAssetAtPath<Mesh>(caminho);
+            if (existente != null) return existente;
+            const int lat = 10, lon = 18;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            for (int i = 0; i <= lat; i++)
+            {
+                float a = Mathf.PI * i / lat;
+                for (int j = 0; j <= lon; j++)
+                {
+                    float b = 2f * Mathf.PI * j / lon;
+                    var d = new Vector3(Mathf.Sin(a) * Mathf.Cos(b), Mathf.Cos(a), Mathf.Sin(a) * Mathf.Sin(b));
+                    v.Add(d * 0.5f); n.Add(d); uv.Add(new Vector2(j / (float)lon, 1f - i / (float)lat));
+                }
+            }
+            for (int i = 0; i < lat; i++)
+                for (int j = 0; j < lon; j++)
+                {
+                    int a0 = i * (lon + 1) + j, a1 = a0 + 1, b0 = a0 + lon + 1, b1 = b0 + 1;
+                    tri.Add(a0); tri.Add(a1); tri.Add(b0);
+                    tri.Add(a1); tri.Add(b1); tri.Add(b0);
+                }
+            var m = new Mesh { name = "EsferaBaixa" };
+            m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
+            m.RecalculateBounds();
+            AssetDatabase.CreateAsset(m, caminho);
+            return m;
         }
 
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
@@ -138,18 +172,27 @@ namespace ITMJogo.Editor
         // Junta muitas peças numa malha por material (muito mais leve para o jogo).
         public class Juntador
         {
-            readonly Dictionary<Material, List<CombineInstance>> grupos = new Dictionary<Material, List<CombineInstance>>();
+            // v0.6.1: junta por material E por zona do mapa (quadrados de 80 m), para a câmara não desenhar
+            // o mapa inteiro de uma vez (o Unity só corta o que está fora do ecrã por objeto).
+            const float Zona = 80f;
+            readonly Dictionary<Material, Dictionary<Vector2Int, List<CombineInstance>>> grupos = new Dictionary<Material, Dictionary<Vector2Int, List<CombineInstance>>>();
             public void Add(Mesh m, Matrix4x4 mtx, Material mat)
             {
+                Dictionary<Vector2Int, List<CombineInstance>> porZona;
+                if (!grupos.TryGetValue(mat, out porZona)) grupos[mat] = porZona = new Dictionary<Vector2Int, List<CombineInstance>>();
+                Vector4 c = mtx.GetColumn(3);
+                var zona = new Vector2Int(Mathf.FloorToInt(c.x / Zona), Mathf.FloorToInt(c.z / Zona));
                 List<CombineInstance> l;
-                if (!grupos.TryGetValue(mat, out l)) grupos[mat] = l = new List<CombineInstance>();
+                if (!porZona.TryGetValue(zona, out l)) porZona[zona] = l = new List<CombineInstance>();
                 l.Add(new CombineInstance { mesh = m, transform = mtx });
             }
             public void Criar(Transform pai, string nome)
             {
                 int k = 0;
-                foreach (var kv in grupos)
+                foreach (var porMat in grupos)
+                foreach (var kz in porMat.Value)
                 {
+                    var kv = new KeyValuePair<Material, List<CombineInstance>>(porMat.Key, kz.Value);
                     var mesh = new Mesh { name = nome + "_" + k, indexFormat = IndexFormat.UInt32 };
                     mesh.CombineMeshes(kv.Value.ToArray(), true, true);
                     mesh.RecalculateBounds();
@@ -160,7 +203,8 @@ namespace ITMJogo.Editor
                     go.transform.SetParent(pai, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
                     go.AddComponent<MeshRenderer>().sharedMaterial = kv.Key;
-                    GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
+                    // sem "BatchingStatic": já é uma malha junta (o static batching só duplicava a memória)
+                    GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
                     k++;
                 }
             }

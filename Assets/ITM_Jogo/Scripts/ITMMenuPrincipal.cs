@@ -15,6 +15,7 @@ namespace ITMJogo
         public const string CenaSelecao = "ITM_SelecaoPersonagem";
 
         RectTransform palco, logo, painelAtual;
+        Image fundoMenu;
         Text aviso, legenda, tCarteira;
         float avisoT;
         Button primeiro;
@@ -27,7 +28,7 @@ namespace ITMJogo
             Time.timeScale = 1f;
             Canvas cv;
             palco = ITMUI.NovoCanvas("UI Menu", 0, out cv);
-            ITMUI.Fundo(cv.transform, "Fundos/fundo_menu", Color.white);
+            fundoMenu = ITMUI.Fundo(cv.transform, ITMAdmin.CaminhoFundo, Color.white);
 
             // xadrez a desvanecer do lado esquerdo (como no desenho)
             var xad = ITMUI.Img(cv.transform, "Xadrez", "Sprites/xadrez_menu", new Color(1, 1, 1, 0.95f));
@@ -151,6 +152,19 @@ namespace ITMJogo
             }
 
             // comandos escondidos (ver ITMAdmin)
+            if (ITMAdmin.TrocouFundo() && fundoMenu != null)
+            {
+                PlayerPrefs.SetInt("ITM_FundoTeste", ITMAdmin.FundoTeste ? 0 : 1);
+                PlayerPrefs.Save();
+                var sp = ITMUI.Spr(ITMAdmin.CaminhoFundo);
+                if (sp != null)
+                {
+                    fundoMenu.sprite = sp;
+                    var arf = fundoMenu.GetComponent<AspectRatioFitter>();
+                    if (arf != null) arf.aspectRatio = sp.rect.width / sp.rect.height;
+                }
+                Avisar(ITMAdmin.FundoTeste ? "FUNDO DE TESTE" : "FUNDO ORIGINAL");
+            }
             if (painelAtual == null)
             {
                 var adm = ITMAdmin.Verificar();
@@ -352,7 +366,7 @@ namespace ITMJogo
                     "<color=#FFD23F>ESPAÇO</color>   toque = saltinho · segurar a virar = DRIFT\n<size=26>(larga para o MINI-TURBO: claro > forte > ULTRA)</size>\n" +
                     "<color=#FFD23F>ESPAÇO no ar</color>   truque (turbo ao aterrar)\n" +
                     "<color=#FFD23F>E</color>   Usar item  ·  <color=#FFD23F>R</color>   Voltar à pista  ·  <color=#FFD23F>ESC</color>   Pausa\n" +
-                    "<size=26>Arranque perfeito: acelera na zona VERDE da contagem · Vácuo: cola-te atrás de um kart</size>\n" +
+                    "<size=26>Arranque perfeito: acelera logo que as 5 luzes apagam · Vácuo: cola-te atrás de um kart</size>\n" +
                     "<size=24><color=#7FE7FF>2 JOGADORES</color>: J1 = WASD, ESPAÇO, E, R · J2 = SETAS, SHIFT dir., ENTER, BACKSPACE</size>"); break;
                 case 98: AbrirTexto("CRÉDITOS",
                     "<color=#FFD23F>ITM KART</color>\nUm jogo da turma do ITM\n\n" +

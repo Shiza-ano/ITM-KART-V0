@@ -25,7 +25,7 @@ namespace ITMJogo
             new Pagina { titulo = "ITENS", teclas = new[] { "E" },
                 texto = "Passa pelas caixas para apanhar um item\ne usa-o com <color=#FFD23F>E</color>.\n\nTurbos, escudos, bolas, óleo e mais.\n<size=28>O escudo protege-te de um ataque.</size>" },
             new Pagina { titulo = "ARRANQUE, VÁCUO E AJUDAS", teclas = new[] { "R", "ESC" },
-                texto = "<color=#FFD23F>ARRANQUE PERFEITO</color>: acelera quando o cursor da barra da contagem passa na zona VERDE (mesmo antes do 1).\n<color=#FFD23F>VÁCUO</color>: cola-te atrás de outro kart para ganhar velocidade.\n\n<color=#FFD23F>R</color> volta à pista se ficares preso · <color=#FFD23F>ESC</color> pausa" },
+                texto = "<color=#FFD23F>ARRANQUE PERFEITO</color>: espera que as 5 luzes vermelhas APAGUEM e acelera logo (acelerar com luzes acesas queima a partida).\n<color=#FFD23F>VÁCUO</color>: cola-te atrás de outro kart para ganhar velocidade.\n\n<color=#FFD23F>R</color> volta à pista se ficares preso · <color=#FFD23F>ESC</color> pausa" },
             new Pagina { titulo = "2 JOGADORES", teclas = new string[0],
                 texto = "No mesmo PC, com o ecrã dividido (botão MULTIPLAYER).\n\n<color=#FF9F1C>JOGADOR 1</color>: WASD · SHIFT drift · ESPAÇO salto · E · R\n<color=#7FE7FF>JOGADOR 2</color>: SETAS · SHIFT dir. drift · CTRL dir. salto · ENTER · BACKSPACE" },
             new Pagina { titulo = "COMO SE GANHA TUDO", teclas = new string[0],

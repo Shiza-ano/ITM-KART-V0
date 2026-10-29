@@ -22,6 +22,11 @@ namespace ITMJogo
         }
 
         public static float KmhBots { get { return kmhBots[Atual]; } }
+        // sistema geral (v0.6.1): os bots usam o mesmo perfil de kart que os jogadores, multiplicado por isto
+        static readonly float[] fatorBots = { 0.86f, 0.95f, 1.04f, 1.12f };
+        static readonly float[] fatorAcelBots = { 0.9f, 1f, 1.12f, 1.25f };
+        public static float FatorBots { get { return fatorBots[Atual]; } }
+        public static float FatorAcelBots { get { return fatorAcelBots[Atual]; } }
         public static float AcelBots { get { return acelBots[Atual]; } }
         public static float ViragemBots { get { return viragemBots[Atual]; } }
 
