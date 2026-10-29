@@ -89,13 +89,38 @@ for ix, x in enumerate(xs):
 # tira as palmeiras antigas da marginal (vão ser postas outra vez, alinhadas)
 objs[:] = [o for o in objs if not (o['t'] == 'palmeira' and o['p'][2] < -100)]
 
+# CHÃO DE VERDADE por cima do terreno (v0.6.3): no Unity a praia aparecia de relva apesar das camadas do terreno
+# estarem certas, por isso o calçadão (ondas pretas e brancas) e a areia passam a ser lajes com textura.
+PASSO = 6.0
+for x in np.arange(X0, X1, PASSO):
+    xc = x + PASSO / 2
+    zr = z_estrada(xc)
+    # calçadão: de 9,4 m a 21 m da linha da estrada, do lado do mar
+    for z0, z1 in ((9.4, 15.2), (15.2, 21.0)):
+        zc = zr - (z0 + z1) / 2
+        ys = [chao(xc + dx, zc + dz) for dx in (-PASSO / 2, PASSO / 2) for dz in (-2.9, 2.9)]
+        G('caixa', xc, min(ys) - 0.3, zc, PASSO + 0.05, max(ys) + 0.04 - (min(ys) - 0.3), z1 - z0 + 0.05, 'ffffff', 0, 0, 'calcada_ondas')
+    # areia: de 21 m até à água (só onde o terreno está acima do mar)
+    z = 21.0
+    while z < 60.0:
+        zc = zr - (z + 3.0)
+        ys = [chao(xc + dx, zc + dz) for dx in (-PASSO / 2, PASSO / 2) for dz in (-3.0, 3.0)]
+        if max(ys) < -0.95: break
+        topo = max(ys) + 0.04
+        G('caixa', xc, max(-1.6, min(ys) - 0.3), zc, PASSO + 0.05, topo - max(-1.6, min(ys) - 0.3), 6.05, 'ffffff', 0, 0, 'areia')
+        z += 6.0
+    # passeio do lado dos prédios (também calçadão)
+    zc = zr + 12.5
+    ys = [chao(xc + dx, zc + dz) for dx in (-PASSO / 2, PASSO / 2) for dz in (-3.0, 3.0)]
+    G('caixa', xc, min(ys) - 0.3, zc, PASSO + 0.05, max(ys) + 0.04 - (min(ys) - 0.3), 6.0, 'ffffff', 0, 0, 'calcada_ondas')
+
 # palmeiras alinhadas no calçadão + ciclovia vermelha
 for x in np.arange(X0 + 6, X1 - 4, 14):
     z = z_estrada(x) - 19.5
     add('palmeira', (x, chao(x, z), z), rng.uniform(0, 360), (1, rng.uniform(0.95, 1.25), 1))
 for x in np.arange(X0, X1, 8):
     z = z_estrada(x) - 11.2
-    G('caixa', x, chao(x, z) + 0.02, z, 2.6, 0.04, 8.3, 'c0392b', 90)
+    G('caixa', x, chao(x, z) + 0.06, z, 2.6, 0.05, 8.3, 'c0392b', 90)
 
 # quiosques (verdes e brancos) com mesas e guarda-sóis
 for k, x in enumerate(np.arange(X0 + 20, X1 - 10, 46)):
