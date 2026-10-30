@@ -309,7 +309,7 @@ namespace ITMJogo
                 {
                     ultimoGolpe[i] = Time.time;
                     ITMPowerups.Atingir(k, null, "esmagador", 1.5f);
-                    if (k.Rigidbody != null) k.Rigidbody.velocity *= 0.2f;
+                    if (k.Rigidbody != null) k.Rigidbody.velocity *= 0.6f;
                     if (ITMPista.EJogador(k)) { ITMPista.Mensagem("ESMAGADO!"); ITMSons.Erro(); }
                 }
             }
