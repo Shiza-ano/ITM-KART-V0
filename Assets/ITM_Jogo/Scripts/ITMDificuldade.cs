@@ -22,7 +22,7 @@ namespace ITMJogo
         }
 
         // velocidade máxima de todos os karts em cada dificuldade (km/h no conta-quilómetros)
-        public static readonly float[] Cilindrada = { 95f, 110f, 125f, 135f };
+        public static readonly float[] Cilindrada = { 105f, 120f, 135f, 150f };   // v0.6.4b: +10-15 km/h (estava lento)
         public static float KmhClasse { get { return Cilindrada[Atual]; } }
         public static float KmhBots { get { return KmhClasse * FatorBots; } }
         // os bots andam quase à velocidade da classe (antes iam de 86 % a 112 %: diferenças grandes demais)

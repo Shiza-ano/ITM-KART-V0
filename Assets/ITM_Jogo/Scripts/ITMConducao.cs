@@ -78,10 +78,11 @@ namespace ITMJogo
 
         public const float VelocidadeGeral = 1f;         // (v0.6.4: a velocidade agora vem da dificuldade, ITMDificuldade.Cilindrada)
         public const string ChaveBot = "itm:1";           // os bots correm em karts ITM (Comum)
-        // v0.6.4: o Unity multiplica a aceleração por (curva x 5) quando o kart está parado; com a curva a 0,8 isso dava
-        // 4x a aceleração no arranque e chegava-se ao máximo em ~2 s com QUALQUER kart. Agora a curva é 0,3 (1,5x)
-        // e a base é mais baixa: tempo até 95 % da velocidade máxima ~ Comum 7,2 s · Raro 6,4 s · Épico 5,4 s · Celestial 4,5 s.
-        static readonly float[] AcelRaridade = { 3.2f, 3.5f, 3.8f, 4.1f, 4.4f, 4.8f, 5.2f };
+        // v0.6.4b: o Unity multiplica a aceleração por (curva x 5) quando o kart está parado. Com a curva a 0,8 chegava-se
+        // ao máximo em ~2 s com QUALQUER kart; com 0,3 ficou lento demais (~7 s, e depois de levar com algo era uma eternidade).
+        // Agora curva 0,5 (2,5x no arranque): tempo até 95 % do máximo ~ Comum 3,5 s · Raro 3,2 s · Épico 2,9 s · Celestial 2,3 s;
+        // depois de um pião (sai a ~50 %) volta ao máximo em ~1,5 s.
+        static readonly float[] AcelRaridade = { 4.8f, 5.2f, 5.6f, 6.1f, 6.6f, 7.0f, 7.4f };
         public static float AcelPorRaridade(string chave)
         {
             string c = chave ?? "";
@@ -107,7 +108,7 @@ namespace ITMJogo
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —
             // quanto mais raro, mais depressa acelera (Comum ~5,5 s até ao máximo, Celestial ~3 s)
             s.Acceleration = bot ? AcelPorRaridade(ChaveBot) * ITMDificuldade.FatorAcelBots : AcelPorRaridade(j2 ? PerfilJogador2 : PerfilJogador);
-            s.AccelerationCurve = 0.3f;
+            s.AccelerationCurve = 0.5f;
             s.Steer = p.viragem;
             s.Grip = p.aderencia;
             s.Braking = Mathf.Max(s.Braking, 20f);
