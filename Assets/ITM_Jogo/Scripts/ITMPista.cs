@@ -80,7 +80,9 @@ namespace ITMJogo
                 ITMConducao.Aplicar(k, c.bot);
             }
             CriarHud();
+            ITMDesempenho.Ligar(gameObject);
             AfastarCamara();
+            if (jogador != null && Camera.main != null) ITMCamaraColisao.Ligar(Camera.main, jogador.kart);
             gameObject.AddComponent<ITMFimCorrida>().pista = this;
             gameObject.AddComponent<ITMPausa>().pista = this;
             if (jogador2 != null) gameObject.AddComponent<ITMMultijogador>().pista = this;
@@ -117,7 +119,12 @@ namespace ITMJogo
                 {
                     object lente = fl.GetValue(mb);
                     var fov = lente.GetType().GetField("FieldOfView");
-                    if (fov != null) { fov.SetValue(lente, 64f); fl.SetValue(mb, lente); }
+                    if (fov != null) fov.SetValue(lente, 64f);
+                    // v0.6.4: não desenha o que o nevoeiro já esconde (nos mapas com nevoeiro perto, como o Submerso,
+                    // a câmara desenhava tudo até 1,5 km)
+                    var longe = lente.GetType().GetField("FarClipPlane");
+                    if (longe != null) longe.SetValue(lente, ITMDesempenho.Distancia(1500f));
+                    fl.SetValue(mb, lente);
                 }
                 // distância da câmara ao kart (componente Transposer, escondido dentro da câmara)
                 foreach (var c in mb.GetComponentsInChildren<MonoBehaviour>(true))
@@ -177,7 +184,17 @@ namespace ITMJogo
         }
 
         // Karts ordenados do 1.º ao último
+        // v0.6.4: calculada uma vez por frame (o HUD, os itens e os obstáculos pediam-na várias vezes por frame)
+        List<ArcadeKart> classifCache; int classifFrame = -1;
         public List<ArcadeKart> Classificacao()
+        {
+            if (classifFrame == Time.frameCount && classifCache != null) return classifCache;
+            classifFrame = Time.frameCount;
+            classifCache = ClassificacaoNova();
+            return classifCache;
+        }
+
+        List<ArcadeKart> ClassificacaoNova()
         {
             int n = pontos.Length;
             var l = new List<Corredor>();
@@ -263,8 +280,16 @@ namespace ITMJogo
                     float velF = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity.magnitude : 0f;
                     bool contramao = velF > 3f && Vector3.Dot(frente.normalized, dirPista.normalized) < -0.35f;
                     bool virado = c.kart.transform.up.y < 0.35f;
+                    if (ITMAtalho.Isento(c.kart)) { contramao = false; virado = false; }
                     c.contramaoT = contramao ? c.contramaoT + Time.deltaTime : 0f;
                     c.viradoT = virado ? c.viradoT + Time.deltaTime : 0f;
+                    // v0.6.4: kart virado -> endireita-se ALI MESMO ao fim de 0,6 s (antes esperava-se uns segundos
+                    // e voltava para trás na pista: era irritante). Só volta para trás se continuar virado.
+                    if (virado && c.viradoT > 0.6f && c.viradoT - Time.deltaTime <= 0.6f)
+                    {
+                        var cd = c.kart.GetComponent<ITMConducao>();
+                        if (cd != null) { cd.Endireitar(true); if (c == jogador) Mensagem("A ENDIREITAR!"); }
+                    }
                     float limite = c.bot ? 2.5f : TempoAviso;
                     if (c.contramaoT > limite || c.viradoT > limite) { Resgatar(c); c.contramaoT = c.viradoT = 0f; }
                 }
@@ -288,6 +313,11 @@ namespace ITMJogo
                         Resgatar(c);
                         c.semProgT = 0f; c.melhorProg = c.Progresso(n) - 3f;
                     }
+                }
+                else if (!c.bot && t > 4f && ITMAtalho.Isento(c.kart))
+                {
+                    // num atalho (ou a voar para ele): não conta como fora da pista
+                    c.foraT = c.muroT = c.caiuT = 0f; c.semProgT = 0f;
                 }
                 else if (!c.bot && t > 4f)
                 {
@@ -347,9 +377,17 @@ namespace ITMJogo
             centro.Normalize();
             var v = rb.velocity;
             float paraFora = -Vector3.Dot(v, centro);
-            if (paraFora > 0f) v += centro * paraFora * Mathf.Clamp01(Time.deltaTime * 8f);
-            v += centro * Mathf.Min(dist - limite, 4f) * 6f * Time.deltaTime;
+            // v0.6.4: perto da borda (mapas sem muro, como as Nuvens, os bots ainda caíam muito) corta logo
+            // TODA a velocidade para fora e, se já passou a berma, volta a pô-lo dentro da estrada
+            bool borda = dist > larguras[idx] * 0.8f;
+            if (paraFora > 0f) v += centro * paraFora * (borda ? 1f : Mathf.Clamp01(Time.deltaTime * 8f));
+            v += centro * Mathf.Min(dist - limite, 4f) * (borda ? 12f : 6f) * Time.deltaTime;
             rb.velocity = v;
+            if (dist > larguras[idx] + 0.3f && Mathf.Abs(c.kart.transform.position.y - pontos[idx].y) < 2.5f)
+            {
+                Vector3 dentro = c.kart.transform.position + centro * (dist - larguras[idx] * 0.85f);
+                rb.position = new Vector3(dentro.x, rb.position.y, dentro.z);
+            }
         }
 
         void EstatisticasPosicao(Corredor c, int j)

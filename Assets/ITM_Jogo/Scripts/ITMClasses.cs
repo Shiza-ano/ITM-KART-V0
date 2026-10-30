@@ -53,7 +53,7 @@ namespace ITMJogo
             Peso.Leve, Peso.Pesado, Peso.Leve, Peso.Leve, Peso.Leve,           // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
         };
         //                                         leve   médio  pesado
-        public static readonly float[] PesoVelocidade = { 0.97f, 1f, 1.04f };
+        public static readonly float[] PesoVelocidade = { 0.98f, 1f, 1.02f };   // v0.6.4: diferenças pequenas (velocidades comparáveis)
         public static readonly float[] PesoAceleracao = { 1.12f, 1f, 0.90f };
         public static readonly float[] PesoViragem = { 1.08f, 1f, 0.94f };
         public static readonly float[] PesoMassa = { 0.7f, 1f, 1.4f };        // nos choques entre karts

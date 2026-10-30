@@ -28,6 +28,8 @@ namespace ITMJogo
 
         void Update()
         {
+            // v0.6.4: as que estão longe da câmara não se mexem (cada moeda mexida move também o colisor dela)
+            if (ITMPerto.Longe(basePos, 90f) && escondidaT <= 0f) return;
             transform.Rotate(0f, velocidadeRodar * Time.deltaTime, 0f, Space.World);
             transform.position = basePos + Vector3.up * Mathf.Sin(Time.time * 3f + fase) * 0.15f;
             if (escondidaT > 0f)

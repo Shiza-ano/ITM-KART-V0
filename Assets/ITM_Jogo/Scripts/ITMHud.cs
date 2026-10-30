@@ -61,6 +61,8 @@ namespace ITMJogo
             ITMUI.Contorno(tVolta, ITMUI.AzulEscuro, 3);
         }
 
+        int voltaTexto = -99;
+        static readonly Color corVoltaNormal = new Color(0.07f, 0.09f, 0.29f, 0.85f);
         void AtualizarVoltas()
         {
             if (tVolta == null || pista.KartJogador == null) return;
@@ -77,10 +79,16 @@ namespace ITMJogo
                 voltaMostrada = v;
             }
             bool ultima = v >= total && !acabou;
-            tVolta.text = acabou ? "<color=#FFD23F>META!</color>" : "VOLTA <color=#FFD23F>" + v + "</color><size=30>/" + total + "</size>";
-            fVolta.color = ultima ? Color.Lerp(new Color(0.55f, 0.08f, 0.12f, 0.9f), new Color(0.85f, 0.15f, 0.2f, 0.9f), Mathf.PingPong(Time.time * 2f, 1f)) : new Color(0.07f, 0.09f, 0.29f, 0.85f);
-            voltaPop = Mathf.MoveTowards(voltaPop, 0f, Time.deltaTime * 2.5f);
-            fVolta.rectTransform.localScale = Vector3.one * (1f + 0.35f * voltaPop);
+            // v0.6.4: só mexe no texto / cor / tamanho quando mudam (cada mudança obriga o Canvas a refazer-se)
+            int chave = acabou ? -1 : v;
+            if (chave != voltaTexto) { voltaTexto = chave; tVolta.text = acabou ? "<color=#FFD23F>META!</color>" : "VOLTA <color=#FFD23F>" + v + "</color><size=30>/" + total + "</size>"; }
+            if (ultima) fVolta.color = Color.Lerp(new Color(0.55f, 0.08f, 0.12f, 0.9f), new Color(0.85f, 0.15f, 0.2f, 0.9f), Mathf.PingPong(Time.time * 2f, 1f));
+            else if (fVolta.color != corVoltaNormal) fVolta.color = corVoltaNormal;
+            if (voltaPop > 0f || fVolta.rectTransform.localScale.x != 1f)
+            {
+                voltaPop = Mathf.MoveTowards(voltaPop, 0f, Time.deltaTime * 2.5f);
+                fVolta.rectTransform.localScale = Vector3.one * (1f + 0.35f * voltaPop);
+            }
         }
 
         void MontarTempo()
@@ -242,6 +250,41 @@ namespace ITMJogo
             ITMUI.Contorno(tVel, ITMUI.AzulEscuro, 3);
             var un = ITMUI.Txt(r, "Un", "km/h", 26, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.Local(un.rectTransform, 0, -48, 200, 40);
+            // v0.6.4: nível do mini-turbo (3 bolas por cima do velocímetro: azul, laranja, roxo)
+            pipsMT = new Image[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var fundoPip = ITMUI.Img(r, "MiniTurboFundo" + i, "Sprites/circulo", new Color(0.07f, 0.09f, 0.29f, 0.6f));
+                ITMUI.Local(fundoPip.rectTransform, (i - 1) * 56f, 148f, 46f, 46f);
+                pipsMT[i] = ITMUI.Img(r, "MiniTurbo" + i, "Sprites/circulo", ITMConducao.CoresMiniTurbo[i + 1]);
+                ITMUI.Local(pipsMT[i].rectTransform, (i - 1) * 56f, 148f, 38f, 38f);
+                pipsMT[i].enabled = false;
+            }
+        }
+
+        Image[] pipsMT;
+        ITMConducao condJ;
+        int velMostrada = -1;
+        void AtualizarMiniTurbo(ArcadeKart k)
+        {
+            if (pipsMT == null) return;
+            if (condJ == null || condJ.kart != k) condJ = k != null ? k.GetComponent<ITMConducao>() : null;
+            int n = condJ != null ? condJ.NivelMiniTurbo : 0;
+            float prog = condJ != null ? condJ.ProgressoMiniTurbo : 0f;
+            bool derrapa = condJ != null && k.IsDrifting;
+            for (int i = 0; i < 3; i++)
+            {
+                var p = pipsMT[i];
+                bool cheio = n > i, aCarregar = derrapa && n == i;
+                bool ver = cheio || aCarregar;
+                if (p.enabled != ver) p.enabled = ver;
+                if (!ver) continue;
+                float esc = cheio ? (n == 3 ? 1f + Mathf.PingPong(Time.time * 2f, 0.18f) : 1f) : Mathf.Lerp(0.25f, 0.85f, prog);
+                p.rectTransform.localScale = new Vector3(esc, esc, 1f);
+                var c = ITMConducao.CoresMiniTurbo[i + 1];
+                c.a = cheio ? 1f : 0.55f;
+                p.color = c;
+            }
         }
 
         static void Arco(Image im, float f)
@@ -258,8 +301,11 @@ namespace ITMJogo
         {
             var k = pista.KartJogador;
             float v = k != null && k.Rigidbody != null ? k.Rigidbody.velocity.magnitude * 3.6f : 0f;
-            tVel.text = Mathf.RoundToInt(v).ToString();
-            float f = Mathf.Clamp01(v / 90f);
+            // só reescreve o texto quando o número muda (antes refazia o texto TODOS os frames)
+            int vi = Mathf.RoundToInt(v);
+            if (vi != velMostrada) { velMostrada = vi; tVel.text = vi.ToString(); }
+            AtualizarMiniTurbo(k);
+            float f = Mathf.Clamp01(v / (ITMDificuldade.KmhClasse * 1.15f));
             arco.fillAmount = Mathf.Lerp(arco.fillAmount, f * 0.75f, Time.deltaTime * 8f);
             arco.color = Color.Lerp(ITMUI.Amarelo, ITMUI.Vermelho, Mathf.InverseLerp(0.55f, 1f, f));
         }

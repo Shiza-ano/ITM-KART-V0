@@ -26,41 +26,62 @@ namespace ITMJogo
         static readonly List<ITMConducao> todos = new List<ITMConducao>();
 
         // ------------------------------------------------------------ perfis dos carros
+        // v0.6.4: a velocidade máxima é a da DIFICULDADE (cilindrada) para todos; cada kart muda o ESTILO:
+        //  vel        fator da velocidade máxima (quase todos 1; o JDM é o "canhão de vidro": 0,92 mas mini-turbo rapidíssimo)
+        //  viragem    força da direção · aderencia  agarra mais/menos na estrada
+        //  miniTurbo  rapidez a carregar o mini-turbo (1 = ULTRA em ~1,5 s a virar bem para dentro; 0,75 = ~2 s)
+        //  drift      ângulo do drift (viragem extra a derrapar) · resposta  correção da direção a derrapar (baixo = "flutua")
         public struct Perfil
         {
-            public float kmh, acel, viragem, aderencia;
-            public Perfil(float k, float a, float v, float g) { kmh = k; acel = a; viragem = v; aderencia = g; }
+            public float vel, viragem, aderencia, miniTurbo, drift, resposta;
+            public Perfil(float v, float vir, float g, float mt, float dr, float resp)
+            { vel = v; viragem = vir; aderencia = g; miniTurbo = mt; drift = dr; resposta = resp; }
+            public float kmh { get { return ITMDificuldade.KmhClasse * vel; } }
         }
 
         public static Perfil PerfilDe(string chave)
         {
             string n = (chave ?? "").ToLowerInvariant();
-            // carros especiais ITM
-            if (n.Contains("esp:furia")) return new Perfil(120f, 13f, 3.6f, 0.95f);
-            if (n.Contains("esp:tacho")) return new Perfil(100f, 11.5f, 3.9f, 0.99f);
-            if (n.Contains("esp:foguete")) return new Perfil(125f, 14f, 3.4f, 0.94f);
-            if (n.Contains("esp:jdm09")) return new Perfil(115f, 12.5f, 3.8f, 0.9f);
-            if (n.Contains("esp:hotdog")) return new Perfil(108f, 12f, 3.8f, 0.96f);
-            if (n.Contains("esp:fusca")) return new Perfil(104f, 14f, 4.1f, 0.97f);
-            if (n.Contains("esp:bolha")) return new Perfil(110f, 15f, 4f, 0.93f);
-            if (n.Contains("esp:chuveiro")) return new Perfil(102f, 12f, 3.9f, 0.97f);
-            if (n.Contains("esp:tanque")) return new Perfil(100f, 10f, 3.3f, 1f);
-            if (n.Contains("esp:pesadelo")) return new Perfil(118f, 13.5f, 3.7f, 0.95f);
-            if (n.Contains("itm:0")) return new Perfil(113f, 13f, 3.85f, 0.96f);  // o pretão com coroa (um pouco mais rápido)
-            if (n.Contains("itm:")) return new Perfil(108f, 12.5f, 3.8f, 0.96f);   // karts ITM (cores)
+            // carros especiais ITM                     vel   viragem ader. mini  drift resp.
+            if (n.Contains("esp:furia")) return new Perfil(1f, 3.6f, 0.95f, 0.80f, 2.6f, 18f);
+            if (n.Contains("esp:tacho")) return new Perfil(1f, 3.9f, 0.99f, 0.82f, 2.3f, 22f);
+            if (n.Contains("esp:foguete")) return new Perfil(1.02f, 3.4f, 0.94f, 0.68f, 2.2f, 14f);   // um pouco mais rápido, mas flutua e carrega devagar
+            if (n.Contains("esp:jdm09")) return new Perfil(0.92f, 3.9f, 0.9f, 1.0f, 2.8f, 24f);       // CANHÃO DE VIDRO: 115 vs 125, mini-turbos curtos
+            if (n.Contains("esp:hotdog")) return new Perfil(1f, 3.8f, 0.96f, 0.80f, 2.4f, 20f);
+            if (n.Contains("esp:fusca")) return new Perfil(1f, 4.1f, 0.97f, 0.85f, 2.5f, 22f);
+            if (n.Contains("esp:bolha")) return new Perfil(1f, 4f, 0.93f, 0.82f, 2.6f, 15f);
+            if (n.Contains("esp:chuveiro")) return new Perfil(1f, 3.9f, 0.97f, 0.80f, 2.4f, 20f);
+            if (n.Contains("esp:tanque")) return new Perfil(1.02f, 3.3f, 1f, 0.68f, 2.0f, 24f);     // pesado: não flutua, drift fechado
+            if (n.Contains("esp:pesadelo")) return new Perfil(1f, 3.7f, 0.95f, 0.85f, 2.5f, 18f);
+            if (n.Contains("itm:0")) return new Perfil(1f, 3.85f, 0.96f, 0.80f, 2.4f, 20f);  // o pretão com coroa
+            if (n.Contains("itm:")) return new Perfil(1f, 3.8f, 0.96f, 0.78f, 2.4f, 20f);    // karts ITM (cores)
             // karts que vieram com o Karting
-            if (n.Contains("4x4")) return new Perfil(102f, 10f, 3.3f, 0.99f);
-            if (n.Contains("roadster")) return new Perfil(112f, 13f, 3.9f, 0.96f);
-            if (n.Contains("muscle")) return new Perfil(116f, 12f, 3.4f, 0.92f);
-            if (n.Contains("hotrod")) return new Perfil(114f, 11.5f, 3.5f, 0.93f);
-            if (n.Contains("tiny")) return new Perfil(104f, 15f, 4.1f, 0.97f);
-            if (n.Contains("hover")) return new Perfil(118f, 13.5f, 3.7f, 0.9f);
-            return new Perfil(105f, 12f, 3.7f, 0.96f);                               // kart clássico
+            if (n.Contains("4x4")) return new Perfil(1f, 3.3f, 0.99f, 0.72f, 2.1f, 24f);
+            if (n.Contains("roadster")) return new Perfil(1f, 3.9f, 0.96f, 0.82f, 2.6f, 20f);
+            if (n.Contains("muscle")) return new Perfil(1.02f, 3.4f, 0.92f, 0.72f, 2.2f, 16f);
+            if (n.Contains("hotrod")) return new Perfil(1.01f, 3.5f, 0.93f, 0.75f, 2.3f, 17f);
+            if (n.Contains("tiny")) return new Perfil(0.98f, 4.1f, 0.97f, 0.88f, 2.7f, 22f);
+            if (n.Contains("hover")) return new Perfil(1f, 3.7f, 0.9f, 0.80f, 2.8f, 12f);
+            return new Perfil(1f, 3.7f, 0.96f, 0.78f, 2.4f, 20f);                               // kart clássico
         }
 
-        public const float VelocidadeGeral = 1.1f;       // +10 % de velocidade máxima para todos (pedido do grupo)
+        // texto curto para a escolha do kart (ex.: "mini-turbo RÁPIDO · drift ABERTO · flutua")
+        public static string TextoEstilo(string chave)
+        {
+            var p = PerfilDe(chave);
+            string mt = p.miniTurbo >= 0.95f ? "<color=#FFD23F>RAPIDÍSSIMO</color>" : p.miniTurbo >= 0.84f ? "rápido" : p.miniTurbo >= 0.76f ? "normal" : "lento";
+            string dr = p.drift >= 2.6f ? "aberto" : p.drift <= 2.2f ? "fechado" : "médio";
+            string rs = p.resposta <= 15f ? " · flutua" : p.resposta >= 23f ? " · preciso" : "";
+            string vl = p.vel < 0.97f ? " · <color=#E63946>" + Mathf.RoundToInt((p.vel - 1f) * 100f) + "% vel.</color>" : p.vel > 1.005f ? " · +" + Mathf.RoundToInt((p.vel - 1f) * 100f) + "% vel." : "";
+            return "mini-turbo " + mt + " · drift " + dr + rs + vl;
+        }
+
+        public const float VelocidadeGeral = 1f;         // (v0.6.4: a velocidade agora vem da dificuldade, ITMDificuldade.Cilindrada)
         public const string ChaveBot = "itm:1";           // os bots correm em karts ITM (Comum)
-        static readonly float[] AcelRaridade = { 5.5f, 6.2f, 6.9f, 7.6f, 8.3f, 9.0f, 9.8f };
+        // v0.6.4: o Unity multiplica a aceleração por (curva x 5) quando o kart está parado; com a curva a 0,8 isso dava
+        // 4x a aceleração no arranque e chegava-se ao máximo em ~2 s com QUALQUER kart. Agora a curva é 0,3 (1,5x)
+        // e a base é mais baixa: tempo até 95 % da velocidade máxima ~ Comum 7,2 s · Raro 6,4 s · Épico 5,4 s · Celestial 4,5 s.
+        static readonly float[] AcelRaridade = { 3.2f, 3.5f, 3.8f, 4.1f, 4.4f, 4.8f, 5.2f };
         public static float AcelPorRaridade(string chave)
         {
             string c = chave ?? "";
@@ -74,12 +95,11 @@ namespace ITMJogo
         {
             if (k == null) return;
             bool j2 = k.GetComponent<ITMJogador2>() != null;
-            // v0.6.1: velocidades num sistema GERAL — todos (jogadores e bots) usam o perfil do kart;
-            // a dificuldade só ajusta os bots em percentagem (ITMDificuldade.FatorBots). E tudo um pouco mais rápido.
+            // v0.6.4: velocidade = cilindrada da dificuldade (igual para todos, jogadores e bots) x fator do kart
             var p = bot ? PerfilDe(ChaveBot) : PerfilDe(j2 ? PerfilJogador2 : PerfilJogador);
-            if (bot) { p.kmh *= ITMDificuldade.FatorBots; p.viragem = ITMDificuldade.ViragemBots; }
+            if (bot) p.viragem = ITMDificuldade.ViragemBots;
             int jog = bot ? 0 : (j2 ? 2 : 1);
-            float kmh = p.kmh * VelocidadeGeral - (bot ? 0f : ITMModo.PenalizacaoHandicap(jog));
+            float kmh = p.kmh * (bot ? ITMDificuldade.FatorBots : 1f) - (bot ? 0f : ITMModo.PenalizacaoHandicap(jog));
             // pintura dourada: +10 km/h (igual para todos os karts)
             if (!bot && ITMVariantes.VarianteKart(jog) == 1) kmh += ITMVariantes.BonusDourado;
             var s = k.baseStats;
@@ -87,7 +107,7 @@ namespace ITMJogo
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —
             // quanto mais raro, mais depressa acelera (Comum ~5,5 s até ao máximo, Celestial ~3 s)
             s.Acceleration = bot ? AcelPorRaridade(ChaveBot) * ITMDificuldade.FatorAcelBots : AcelPorRaridade(j2 ? PerfilJogador2 : PerfilJogador);
-            s.AccelerationCurve = 0.8f;
+            s.AccelerationCurve = 0.3f;
             s.Steer = p.viragem;
             s.Grip = p.aderencia;
             s.Braking = Mathf.Max(s.Braking, 20f);
@@ -98,15 +118,16 @@ namespace ITMJogo
             k.DriftSoBotao = true;
             k.SuavizarViragem = !bot;
             // drift mais controlado (virava demais para o tamanho das pistas) e que começa logo
-            k.DriftAdditionalSteer = 2.4f;
-            // corrige a direção com mais força durante o drift (mais responsivo), sem chegar a dar a volta ao kart
-            k.DriftControl = 20f;
+            // (v0.6.4: ângulo e resposta do drift dependem do kart)
+            k.DriftAdditionalSteer = p.drift;
+            k.DriftControl = p.resposta;
             k.DriftGrip = 0.55f;
             k.MinSpeedPercentToFinishDrift = 0.3f;
             var c = k.GetComponent<ITMConducao>();
             if (c == null) c = k.gameObject.AddComponent<ITMConducao>();
             c.kart = k; c.bot = bot; c.jogadorN = jog;
             c.baseTop = s.TopSpeed;
+            c.taxaMiniTurbo = bot ? 0.8f : p.miniTurbo;
             c.pesoFeito = false;    // o peso da personagem aplica-se quando ela estiver sentada (ver AplicarPeso)
         }
 
@@ -155,6 +176,7 @@ namespace ITMJogo
 
         // ------------------------------------------------------------ estado
         public float baseTop;
+        public float taxaMiniTurbo = 0.78f;   // rapidez a carregar o mini-turbo (stat do kart)
         public bool pesoFeito;
         public float massa = 1f;   // peso da personagem nos choques (leve 0,7 · médio 1 · pesado 1,4)
 
@@ -176,6 +198,8 @@ namespace ITMJogo
         }
         ITMItens itens;
         float pausaMiniTurbo;
+        bool precisaSoltar;
+        public float voarAte = -1f;          // atalho: o ITMAtalho está a levar o kart pelo ar (não o puxar para o chão)
         public int moedasCorrida;          // 0..10 (velocidade extra)
         float carga;                        // carga do mini-turbo
         int nivelMostrado, direcaoDrift;
@@ -258,15 +282,29 @@ namespace ITMJogo
             return ps;
         }
 
-        // cores das faíscas por nível (0 = a carregar)
+        // cores das faíscas por nível (0 = a carregar). v0.6.4: cores FIXAS e bem diferentes (azul > laranja > roxo),
+        // como no Mario Kart — antes eram tons da cor do kart e quase não se notava a mudança de nível
+        public static readonly Color[] CoresMiniTurbo = { new Color(1f, 1f, 1f, 0.7f), new Color(0.25f, 0.7f, 1f), new Color(1f, 0.55f, 0.08f), new Color(0.85f, 0.3f, 1f) };
         Color CorNivel(int n)
         {
-            if (n <= 0) return new Color(1f, 1f, 1f, 0.7f);
-            if (n == 1) return Color.Lerp(cor, Color.white, 0.5f);
-            if (n == 2) return cor;
-            float h, s, v;
-            Color.RGBToHSV(cor, out h, out s, out v);
-            return Color.HSVToRGB(Mathf.Repeat(h + 0.5f * Mathf.PingPong(Time.time * 3f, 0.2f), 1f), 1f, 1f);
+            if (n <= 0) return CoresMiniTurbo[0];
+            if (n < 3) return CoresMiniTurbo[n];
+            return Color.Lerp(CoresMiniTurbo[3], Color.white, Mathf.PingPong(Time.time * 6f, 0.45f));
+        }
+
+        // para o HUD: nível já carregado (0-3) e quanto falta para o próximo (0..1)
+        public int NivelMiniTurbo { get { return kart != null && kart.IsDrifting ? Nivel(carga) : 0; } }
+        public float ProgressoMiniTurbo
+        {
+            get
+            {
+                if (kart == null || !kart.IsDrifting) return 0f;
+                float c = carga;
+                if (c >= 2.2f) return 1f;
+                if (c >= 1.3f) return (c - 1.3f) / 0.9f;
+                if (c >= 0.6f) return (c - 0.6f) / 0.7f;
+                return c / 0.6f;
+            }
         }
 
         int Nivel(float c) { return c >= 2.2f ? 3 : c >= 1.3f ? 2 : c >= 0.6f ? 1 : 0; }
@@ -342,6 +380,8 @@ namespace ITMJogo
                 noAr = false;
                 if (truque)
                 {
+                    // v0.6.4: aterra direito (antes o turbo do truque com o kart torto atirava-o ao ar / virava-o)
+                    Endireitar(false);
                     ITMMoeda.Turbo(kart, 6f, 0.9f, "truque");
                     Msg("TRUQUE!");
                     if (Stats != null) Stats.truques++;
@@ -353,7 +393,10 @@ namespace ITMJogo
             // (antes, segurando uma direção durante o pião, saía um mini-turbo ao recuperar)
             if (itens == null) itens = kart.GetComponent<ITMItens>();
             bool atordoado = (itens != null && itens.giroT > 0f) || semMoverAte > 0f;
-            if (atordoado) { carga = 0f; estavaADerrapar = false; nivelMostrado = 0; }
+            if (atordoado) { carga = 0f; estavaADerrapar = false; nivelMostrado = 0; precisaSoltar = !bot; }
+            // v0.6.4: depois de um pião / esmagador, segurar o drift + uma direção já não dá mini-turbo nenhum:
+            // é preciso LARGAR o drift e começar outro
+            if (precisaSoltar && !kart.DriftButton) precisaSoltar = false;
 
             // mini-turbo: carrega enquanto derrapa
             // (anti-"snaking": só carrega bem a virar MESMO para dentro da curva, quase nada a direito,
@@ -365,8 +408,8 @@ namespace ITMJogo
                 float rapidez = vir > 0.6f ? 1.45f : vir > 0.25f ? 1f : vir > -0.25f ? 0.35f : 0.15f;
                 var rbd = kart.Rigidbody;
                 if (rbd != null && rbd.velocity.magnitude < baseTop * 0.45f) rapidez *= 0.3f;   // devagar quase não carrega
-                if (Time.time < pausaMiniTurbo) rapidez = 0f;
-                carga += Time.deltaTime * rapidez;
+                if (Time.time < pausaMiniTurbo || precisaSoltar) rapidez = 0f;
+                carga += Time.deltaTime * rapidez * taxaMiniTurbo;
                 int n = Nivel(carga);
                 if (n > nivelMostrado && n > 0 && !bot) { nivelMostrado = n; ITMSons.Passar(); }
             }
@@ -403,7 +446,7 @@ namespace ITMJogo
         // sem ser por um salto nosso e ainda está a subir, puxa-o para baixo com mais força
         void ColarAoChao()
         {
-            if (kart == null || saltoProprio || truque) return;
+            if (kart == null || saltoProprio || truque || Time.time < voarAte) return;
             var rb = kart.Rigidbody;
             if (rb == null || kart.GroundPercent > 0.1f) return;
             if (rb.velocity.y > 0.5f) rb.AddForce(Vector3.down * 22f, ForceMode.Acceleration);
@@ -499,7 +542,7 @@ namespace ITMJogo
                 var c2 = n == 3 ? Color.white : Color.Lerp(c, Color.white, 0.3f);
                 mainE.startColor = new ParticleSystem.MinMaxGradient(c, c2);
                 mainD.startColor = new ParticleSystem.MinMaxGradient(c, c2);
-                float t = n == 3 ? 0.55f : n == 2 ? 0.42f : 0.32f;
+                float t = n == 3 ? 0.7f : n == 2 ? 0.55f : n == 1 ? 0.42f : 0.28f;
                 mainE.startSize = new ParticleSystem.MinMaxCurve(t * 0.4f, t);
                 mainD.startSize = new ParticleSystem.MinMaxCurve(t * 0.4f, t);
             }
@@ -513,10 +556,45 @@ namespace ITMJogo
             }
         }
 
+        // v0.6.4: o kart virava com facilidade a fazer "snaking" (drifts curtos seguidos). Agora há um estabilizador:
+        // quando inclina mais de ~20 graus puxa-o de volta para direito (no chão com mais força do que no ar).
+        void Estabilizar()
+        {
+            var rb = kart.Rigidbody;
+            if (truqueAnim >= 0f || Time.time < voarAte) return;
+            Vector3 up = kart.transform.up;
+            if (up.y > 0.94f) return;
+            Vector3 eixo = Vector3.Cross(up, Vector3.up);
+            bool chao = kart.GroundPercent > 0f;
+            rb.AddTorque(eixo * (chao ? 30f : 14f), ForceMode.Acceleration);
+            // trava a rotação que o está a virar (só no eixo de capotar, não na direção)
+            Vector3 w = rb.angularVelocity;
+            Vector3 frente = kart.transform.forward;
+            float rolar = Vector3.Dot(w, frente);
+            if (Mathf.Abs(rolar) > 0.5f) rb.angularVelocity = w - frente * rolar * (chao ? 0.25f : 0.1f);
+        }
+
+        // põe o kart direito ali mesmo (sem o levar para trás na pista)
+        public void Endireitar(bool levantar)
+        {
+            var rb = kart.Rigidbody;
+            if (rb == null) return;
+            Vector3 f = kart.transform.forward; f.y = 0f;
+            if (f.sqrMagnitude < 0.01f) f = Vector3.ProjectOnPlane(kart.transform.up, Vector3.up);
+            if (f.sqrMagnitude < 0.01f) f = Vector3.forward;
+            var q = Quaternion.LookRotation(f.normalized, Vector3.up);
+            if (Vector3.Angle(kart.transform.up, Vector3.up) < 8f && !levantar) return;
+            rb.angularVelocity = Vector3.zero;
+            if (levantar) { rb.position += Vector3.up * 0.9f; rb.velocity = new Vector3(rb.velocity.x, 0f, rb.velocity.z) * 0.5f; }
+            rb.rotation = q;
+            kart.transform.rotation = q;
+        }
+
         void FixedUpdate()
         {
             if (kart == null || kart.Rigidbody == null) return;
             ColarAoChao();
+            Estabilizar();
             choqueT -= Time.fixedDeltaTime;
             // choques entre karts (só um dos dois trata cada par)
             foreach (var o in todos)
@@ -604,6 +682,7 @@ namespace ITMJogo
         static float procurado = -1f;
         static int cenaProcurada = int.MinValue;
         public const float FovBase = 64f;
+        static float ultimoExtra = -1f;
 
         public static void Aplicar(float extra)
         {
@@ -614,6 +693,7 @@ namespace ITMJogo
                 int cena = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
                 if (cenaProcurada == cena) return;
                 cenaProcurada = cena;
+                ultimoExtra = -1f;
                 procurado = Time.time;
                 foreach (var mb in Object.FindObjectsOfType<MonoBehaviour>())
                     if (mb != null && mb.GetType().Name == "CinemachineVirtualCamera") { vcam = mb; break; }
@@ -623,6 +703,9 @@ namespace ITMJogo
                 campoFov = campoLente.FieldType.GetField("FieldOfView");
             }
             if (campoLente == null || campoFov == null) return;
+            // v0.6.4: só escreve quando muda (antes copiava a lente por reflexão todos os frames = lixo para o GC)
+            if (Mathf.Abs(extra - ultimoExtra) < 0.02f) return;
+            ultimoExtra = extra;
             object lente = campoLente.GetValue(vcam);
             campoFov.SetValue(lente, FovBase + extra);
             campoLente.SetValue(vcam, lente);

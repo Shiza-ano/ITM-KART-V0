@@ -56,6 +56,8 @@ namespace ITMJogo
             cam1.gameObject.tag = "MainCamera";   // para o Camera.main continuar a funcionar
             cam2 = NovaCamara("Camara Jogador 2", new Rect(0.5f, 0f, 0.5f, 1f), k2);
             if (principal != null) principal.enabled = false;
+            ITMCamaraColisao.Ligar(cam1, k1);
+            ITMCamaraColisao.Ligar(cam2, k2);
             Debug.Log("ITM: ecrã dividido ligado (2 jogadores)");
 
             // HUD do jogador 1 passa a ocupar só a metade esquerda
@@ -78,7 +80,7 @@ namespace ITMJogo
             c.depth = (principal != null ? principal.depth : 0f) + 5f;
             c.fieldOfView = 64f;
             c.nearClipPlane = 0.2f;
-            c.farClipPlane = Mathf.Max(c.farClipPlane, 1500f);
+            c.farClipPlane = ITMDesempenho.Distancia(Mathf.Max(c.farClipPlane, 1500f));
             go.transform.position = AlvoCamara(k);
             go.transform.rotation = Quaternion.LookRotation(k.transform.position + Vector3.up * 1.4f - go.transform.position);
             return c;

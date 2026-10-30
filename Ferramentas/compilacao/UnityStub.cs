@@ -451,6 +451,7 @@ namespace UnityEngine
         public static bool SphereCast(Vector3 o, float r, Vector3 d, out RaycastHit h, float m) { h = default(RaycastHit); return false; }
         public static bool SphereCast(Vector3 o, float r, Vector3 d, out RaycastHit h, float m, int l) { h = default(RaycastHit); return false; }
         public static bool SphereCast(Vector3 o, float r, Vector3 d, out RaycastHit h, float m, int l, QueryTriggerInteraction q) { h = default(RaycastHit); return false; }
+        public static int SphereCastNonAlloc(Vector3 o, float r, Vector3 d, RaycastHit[] res, float m, int l, QueryTriggerInteraction q) { return 0; }
         public static Collider[] OverlapSphere(Vector3 p, float r) { return null; }
         public static Collider[] OverlapSphere(Vector3 p, float r, int l) { return null; }
         public static Collider[] OverlapSphere(Vector3 p, float r, int l, QueryTriggerInteraction q) { return null; }

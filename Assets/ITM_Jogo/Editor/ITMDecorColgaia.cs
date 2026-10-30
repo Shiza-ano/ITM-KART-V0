@@ -47,5 +47,37 @@ namespace ITMJogo.Editor
             var sb = Prim(PrimitiveType.Cylinder, raiz, "SombraBolaPista", new Vector3(o.x, o.y + 0.03f, o.z), new Vector3(0, o.yaw, 0), new Vector3(o.sy * 2f + diam, 0.005f, diam * 0.5f), sombra);
             sb.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
+
+        // v0.6.4 obstáculos temáticos (ITMObstaculo, em jogo): centro da estrada, r = rumo da pista;
+        // s = (meia-largura da estrada, período em s, fase 0..1), c = estilo. O aspeto é feito em jogo.
+        static void Obstaculo(Transform raiz, O o, ITMJogo.ITMObstaculo.Tipo tipo)
+        {
+            var g = Grupo(raiz, "Obstaculo_" + tipo, o.x, o.y, o.z, o.yaw);
+            var ob = g.gameObject.AddComponent<ITMJogo.ITMObstaculo>();
+            ob.tipo = tipo;
+            ob.estilo = o.cor & 255;
+            ob.largura = Mathf.Max(2f, o.sx);
+            ob.periodo = Mathf.Max(4f, o.sy);
+            ob.fase = Mathf.Repeat(o.sz, 1f);
+        }
+
+        // v0.6.4 atalho "só com turbo" (ITMAtalho, em jogo): "atalho" = a rampa (s.x = fator da velocidade mínima);
+        // os "atalho_pt" que vêm a seguir são os pontos do caminho (c = modo do troço: 0 conduzir, 1 voo com turbo, 2 voo livre)
+        static ITMJogo.ITMAtalho ultimoAtalho;
+        static void Atalho(Transform raiz, O o)
+        {
+            var g = Grupo(raiz, "Atalho", o.x, o.y, o.z, o.yaw);
+            ultimoAtalho = g.gameObject.AddComponent<ITMJogo.ITMAtalho>();
+            ultimoAtalho.fatorTurbo = o.sx > 1f ? o.sx : 1.08f;
+            ultimoAtalho.pontos.Add(new Vector3(o.x, o.y, o.z));
+            ultimoAtalho.modos.Add(0);
+        }
+
+        static void AtalhoPonto(O o)
+        {
+            if (ultimoAtalho == null) return;
+            ultimoAtalho.pontos.Add(new Vector3(o.x, o.y, o.z));
+            ultimoAtalho.modos.Add(o.cor & 255);
+        }
     }
 }

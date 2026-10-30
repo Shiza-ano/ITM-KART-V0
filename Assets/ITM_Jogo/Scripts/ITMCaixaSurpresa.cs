@@ -24,6 +24,7 @@ namespace ITMJogo
 
         void Update()
         {
+            if (ITMPerto.Longe(basePos, 90f) && escondidaT <= 0f) return;   // v0.6.4: longe da câmara não roda
             transform.Rotate(20f * Time.deltaTime, 70f * Time.deltaTime, 0f, Space.Self);
             transform.position = basePos + Vector3.up * Mathf.Sin(Time.time * 2.2f + fase) * 0.25f;
             if (escondidaT > 0f)

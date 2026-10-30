@@ -196,7 +196,7 @@ namespace ITMJogo
             // dificuldade dos bots (só no passo 3): mais difícil = bots mais rápidos e prémio maior
             painelDif = ITMUI.Novo(palco, "Dificuldade");
             ITMUI.Encher(painelDif);
-            tDif = ITMUI.Txt(painelDif, "Titulo", "DIFICULDADE DOS BOTS", 26, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            tDif = ITMUI.Txt(painelDif, "Titulo", "DIFICULDADE (VELOCIDADE)", 26, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Pos(tDif.rectTransform, 95, 496, 558, 530);
             for (int d = 0; d < ITMDificuldade.Nomes.Length; d++)
             {
@@ -696,7 +696,7 @@ namespace ITMJogo
                 var tx = ITMUI.TextoDe(botoesDif[i]);
                 if (tx != null) tx.color = i == d ? ITMUI.AzulEscuro : Color.white;
             }
-            if (tPremio != null) ITMUI.Caber(tPremio, "bots a " + Mathf.RoundToInt(ITMDificuldade.KmhBots) + " km/h · 1.º lugar: " + ITMDificuldade.Premio(1) + " moedas", 22, 14);
+            if (tPremio != null) ITMUI.Caber(tPremio, "todos a " + Mathf.RoundToInt(ITMDificuldade.KmhClasse) + " km/h · 1.º lugar: " + ITMDificuldade.Premio(1) + " moedas", 22, 14);
         }
 
         void TextoPrincipal(string t, bool ativo)
@@ -962,7 +962,7 @@ namespace ITMJogo
                              (bloq && karts[kart].chave == ITMPesadelo.ChaveKart ? "\n<color=#C9A6FF><size=24>ESPECIAL: foge da pizzaria no MODO PESADELO (monta o kart e sai pelo portão)</size></color>"
                                    : bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoDoKart(karts[kart].chave) + " moedas</size></color>"
                                    : "\n<size=24>Piloto: " + ITMElenco.Nomes[piloto] + "</size>") +
-                             "\n<size=22>" + Mathf.RoundToInt(ITMConducao.PerfilDe(karts[kart].chave + "|" + (karts[kart].prefab != null ? karts[kart].prefab.name : "")).kmh * ITMConducao.VelocidadeGeral + (varKart == 1 ? ITMVariantes.BonusDourado : 0f)) + " km/h" + (varKart == 1 ? " (+" + Mathf.RoundToInt(ITMVariantes.BonusDourado) + " dourado)" : "") + " · aceleração " + ((int)ITMClasses.RaridadeKart(karts[kart].chave) + 1) + "/7</size>";
+                             "\n<size=22>aceleração " + ((int)ITMClasses.RaridadeKart(karts[kart].chave) + 1) + "/7 · " + ITMConducao.TextoEstilo(karts[kart].chave + "|" + (karts[kart].prefab != null ? karts[kart].prefab.name : "")) + (varKart == 1 ? " · +" + Mathf.RoundToInt(ITMVariantes.BonusDourado) + " km/h dourado" : "") + "</size>";
             bool ouroBloq = varKart == 1 && !ITMVariantes.KartDouradoAberto;
             if (varKart == 1) dk += "\n<size=22><color=#FFD23F>PINTURA DOURADA" + (ouroBloq ? " · ouro em 3 taças (" + ITMTacas.TacasComOuro() + "/3)" : "") + "</color></size>";
             Desc(dk);

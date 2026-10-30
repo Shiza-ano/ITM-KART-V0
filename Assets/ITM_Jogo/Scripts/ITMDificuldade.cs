@@ -2,13 +2,13 @@ using UnityEngine;
 
 namespace ITMJogo
 {
-    // Dificuldade dos bots (escolhida antes de cada corrida) e prémio em moedas no fim.
-    // Quanto mais difícil, mais rápidos são os bots e maior é o prémio.
+    // Dificuldade (escolhida antes de cada corrida) e prémio em moedas no fim.
+    // v0.6.4 "cilindrada" (como no Mario Kart): a dificuldade muda a velocidade máxima de TODOS (jogadores e bots).
+    // Os karts andam todos à mesma velocidade (± 2-8 %): o que os distingue é aceleração, mini-turbo, drift e resposta.
     public static class ITMDificuldade
     {
         public const string Chave = "ITM_Dificuldade";
         public static readonly string[] Nomes = { "FÁCIL", "NORMAL", "DIFÍCIL", "INSANO" };
-        static readonly float[] kmhBots = { 92f, 104f, 116f, 128f };
         static readonly float[] acelBots = { 5.6f, 6.6f, 7.6f, 8.6f };   // v0.6: aceleração mais natural (como os karts dos jogadores)
         static readonly float[] viragemBots = { 4.2f, 4.4f, 4.6f, 4.9f };
         public static readonly float[] Multiplicador = { 0.6f, 1f, 1.6f, 2.4f };
@@ -21,9 +21,12 @@ namespace ITMJogo
             set { PlayerPrefs.SetInt(Chave, Mathf.Clamp(value, 0, Nomes.Length - 1)); PlayerPrefs.Save(); }
         }
 
-        public static float KmhBots { get { return kmhBots[Atual]; } }
-        // sistema geral (v0.6.1): os bots usam o mesmo perfil de kart que os jogadores, multiplicado por isto
-        static readonly float[] fatorBots = { 0.86f, 0.95f, 1.04f, 1.12f };
+        // velocidade máxima de todos os karts em cada dificuldade (km/h no conta-quilómetros)
+        public static readonly float[] Cilindrada = { 95f, 110f, 125f, 135f };
+        public static float KmhClasse { get { return Cilindrada[Atual]; } }
+        public static float KmhBots { get { return KmhClasse * FatorBots; } }
+        // os bots andam quase à velocidade da classe (antes iam de 86 % a 112 %: diferenças grandes demais)
+        static readonly float[] fatorBots = { 0.95f, 0.97f, 0.99f, 1.01f };
         static readonly float[] fatorAcelBots = { 0.9f, 1f, 1.12f, 1.25f };
         public static float FatorBots { get { return fatorBots[Atual]; } }
         public static float FatorAcelBots { get { return fatorAcelBots[Atual]; } }

@@ -147,6 +147,12 @@ namespace ITMJogo.Editor
             switch (o.t)
             {
                 case "bola_gigante": BolaGigante(raiz, o); return true;
+                case "esmagador": Obstaculo(raiz, o, ITMJogo.ITMObstaculo.Tipo.Esmagador); return true;
+                case "bomba": Obstaculo(raiz, o, ITMJogo.ITMObstaculo.Tipo.Bomba); return true;
+                case "comboio": Obstaculo(raiz, o, ITMJogo.ITMObstaculo.Tipo.Comboio); return true;
+                case "poste": Obstaculo(raiz, o, ITMJogo.ITMObstaculo.Tipo.Poste); return true;
+                case "atalho": Atalho(raiz, o); return true;
+                case "atalho_pt": AtalhoPonto(o); return true;
                 case "predio": Predio(raiz, j, o); return true;
                 case "passagem": Passagem(raiz, j, o); return true;
                 case "pavilhao": Pavilhao(raiz, j, o); return true;

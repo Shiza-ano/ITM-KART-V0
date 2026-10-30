@@ -463,7 +463,7 @@ namespace ITMJogo
             k.AddPowerup(new ArcadeKart.StatPowerup
             {
                 PowerUpID = "fumo", MaxTime = 2.5f,
-                modifiers = new ArcadeKart.Stats { TopSpeed = -9f, Acceleration = -6f }
+                modifiers = new ArcadeKart.Stats { TopSpeed = -9f, Acceleration = -1.5f }
             });
             var tonto = k.GetComponent<ITMTonto>();
             if (tonto == null) tonto = k.gameObject.AddComponent<ITMTonto>();
