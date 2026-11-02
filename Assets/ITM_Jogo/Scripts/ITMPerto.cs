@@ -8,6 +8,7 @@ namespace ITMJogo
     {
         static int frame = -1;
         static readonly Vector3[] cams = new Vector3[4];
+        static Camera[] buf = new Camera[8];
         static int n;
 
         public static bool Longe(Vector3 p, float dist)
@@ -16,8 +17,10 @@ namespace ITMJogo
             {
                 frame = Time.frameCount;
                 n = 0;
-                foreach (var c in Camera.allCameras)
-                    if (c != null && c.enabled && n < cams.Length) cams[n++] = c.transform.position;
+                if (Camera.allCamerasCount > buf.Length) buf = new Camera[Camera.allCamerasCount];
+                int nc = Camera.GetAllCameras(buf);   // sem criar um array novo em cada frame
+                for (int i = 0; i < nc; i++)
+                    if (buf[i] != null && n < cams.Length) cams[n++] = buf[i].transform.position;
             }
             if (n == 0) return false;
             float d2 = dist * dist;

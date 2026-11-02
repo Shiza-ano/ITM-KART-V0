@@ -32,6 +32,19 @@ namespace ITMJogo
         {
             var cam = Camera.main;
             if (cam != null) cam.farClipPlane = Distancia(cam.farClipPlane);
+            // v0.6.5: terreno (Natal, Submerso, Colégio...) desenhado pela placa gráfica em vez do processador,
+            // sem sombras próprias e com menos detalhe ao longe — a grande velocidade o terreno recalculava os pedaços
+            foreach (var t in FindObjectsOfType<Terrain>())
+            {
+                t.drawInstanced = true;
+                t.heightmapPixelError = Mathf.Max(t.heightmapPixelError, 8f);
+                t.basemapDistance = Mathf.Min(t.basemapDistance, 150f);
+                t.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            // depois de um pico, o Unity tentava "apanhar" a física com até 16 passos seguidos (ainda mais lag)
+            Time.maximumDeltaTime = 0.1f;
+            Physics.reuseCollisionCallbacks = true;
+            gcAntes = System.GC.CollectionCount(0);
             // distância das sombras do URP (por reflexão: o código do jogo não depende do pacote do URP)
             asset = GraphicsSettings.currentRenderPipeline;
             if (asset == null) return;
@@ -42,7 +55,65 @@ namespace ITMJogo
             if (d > SombrasAte) propSombras.SetValue(asset, SombrasAte, null);
         }
 
-        void OnDestroy() { Repor(); }
+        // ------------------------------------------------------------ registo de picos de lag (v0.6.5)
+        // Guarda cada frame com mais de 50 ms (quando, a que velocidade, se estava a derrapar, se o "lixo" da memória
+        // foi limpo nesse frame). F3 mostra/esconde o resumo no ecrã. No fim grava em ITM_lag_<mapa>.txt
+        // (pasta persistentDataPath do Unity) para o tester mandar.
+        const float Pico = 0.05f;
+        readonly System.Text.StringBuilder registo = new System.Text.StringBuilder();
+        int frames, picos, picosGC, gcAntes;
+        float tempo, pior;
+        bool mostrar;
+
+        void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.F3)) mostrar = !mostrar;
+            var p = ITMPista.Atual;
+            if (p == null || !p.Comecou) return;
+            float dt = Time.unscaledDeltaTime;
+            frames++; tempo += dt;
+            int gc = System.GC.CollectionCount(0);
+            bool limpou = gc != gcAntes;
+            gcAntes = gc;
+            if (dt < Pico) return;
+            picos++;
+            if (limpou) picosGC++;
+            pior = Mathf.Max(pior, dt);
+            if (registo.Length < 20000)
+            {
+                var k = p.KartJogador;
+                float v = k != null && k.Rigidbody != null ? k.Rigidbody.velocity.magnitude * 3.6f : 0f;
+                registo.Append(ITMPista.TempoCorrida.ToString("0.0")).Append(" s · ").Append(Mathf.RoundToInt(dt * 1000f)).Append(" ms · ")
+                       .Append(Mathf.RoundToInt(v)).Append(" km/h").Append(k != null && k.IsDrifting ? " · drift" : "")
+                       .Append(limpou ? " · GC" : "").Append('\n');
+            }
+        }
+
+        string Resumo()
+        {
+            float fps = tempo > 0f ? frames / tempo : 0f;
+            return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + " · média " + Mathf.RoundToInt(fps) + " fps · picos > 50 ms: " + picos +
+                   " (com GC: " + picosGC + ") · pior: " + Mathf.RoundToInt(pior * 1000f) + " ms";
+        }
+
+        void OnGUI()
+        {
+            if (!mostrar) return;
+            GUI.Box(new Rect(10, 10, 760, 26), Resumo());
+        }
+
+        void OnDestroy()
+        {
+            Repor();
+            if (frames < 300) return;
+            try
+            {
+                string f = System.IO.Path.Combine(Application.persistentDataPath, "ITM_lag_" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + ".txt");
+                System.IO.File.WriteAllText(f, Resumo() + "\n" + SystemInfo.processorType + " · " + SystemInfo.graphicsDeviceName + " · " + Screen.width + "x" + Screen.height + "\n\n" + registo);
+                Debug.Log("ITM: registo de lag em " + f);
+            }
+            catch (System.Exception) { }
+        }
         void OnApplicationQuit() { Repor(); }
 
         static void Repor()

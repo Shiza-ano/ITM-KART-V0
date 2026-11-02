@@ -9,6 +9,9 @@ namespace ITMJogo
     // que volta à pista mais à frente. Quem vai devagar bate no muro (perde um bocadinho).
     // O voo é guiado (aterra sempre no sítio certo, mesmo com as forças extra do kart). Durante o atalho o kart não
     // conta como "fora da pista". Dá para fazer TRUQUE no ar (ESPAÇO) = turbo ao aterrar.
+    // v0.6.5: corre DEPOIS do ArcadeKart e desliga-o durante o voo. Na v0.6.4 o ArcadeKart reescrevia a velocidade
+    // em todos os passos de física (Rigidbody.velocity = ...) e o kart nunca chegava a levantar: "os atalhos não funcionam".
+    [DefaultExecutionOrder(500)]
     public class ITMAtalho : MonoBehaviour
     {
         public float fatorTurbo = 1.08f;                       // velocidade mínima = velocidade máxima normal x isto
@@ -22,7 +25,12 @@ namespace ITMJogo
         readonly Dictionary<ArcadeKart, float> avisado = new Dictionary<ArcadeKart, float>();
 
         void OnEnable() { if (!todos.Contains(this)) todos.Add(this); }
-        void OnDisable() { todos.Remove(this); }
+        void OnDisable()
+        {
+            todos.Remove(this);
+            foreach (var f in voos) if (f.k != null) f.k.enabled = true;   // nunca deixa um kart desligado
+            voos.Clear();
+        }
 
         // ITMPista: dentro do atalho (ou a voar) não é "fora da pista" nem "contramão" — mas SÓ para quem entrou
         // pela rampa com turbo (quem tentar cortar caminho a conduzir continua a ser posto de volta na pista)
@@ -154,10 +162,12 @@ namespace ITMJogo
             {
                 var f = voos[i];
                 if (f.k == null) { voos.RemoveAt(i); continue; }
+                if (f.k.enabled) f.k.enabled = false;     // o ArcadeKart não mexe na velocidade durante o voo
                 var rb = f.k.Rigidbody;
                 float s = (Time.time - f.t0) / f.dur;
                 if (s >= 1f)
                 {
+                    f.k.enabled = true;
                     var q = Quaternion.LookRotation(f.dirFim, Vector3.up);
                     rb.rotation = q; f.k.transform.rotation = q;
                     rb.angularVelocity = Vector3.zero;
@@ -195,6 +205,7 @@ namespace ITMJogo
                 dirFim = DirSeg(i + 1)
             };
             voos.Add(f);
+            k.enabled = false;
             autorizado[k] = Time.time + f.dur + 14f;
             if (c.jogadorN > 0)
             {

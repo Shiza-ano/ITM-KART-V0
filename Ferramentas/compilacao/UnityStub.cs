@@ -431,9 +431,11 @@ namespace UnityEngine
     public enum RigidbodyInterpolation { None, Interpolate, Extrapolate }
     [Flags] public enum RigidbodyConstraints { None = 0, FreezePositionX = 2, FreezePositionY = 4, FreezePositionZ = 8, FreezeRotationX = 16, FreezeRotationY = 32, FreezeRotationZ = 64, FreezePosition = 14, FreezeRotation = 112, FreezeAll = 126 }
 
+    public static class SystemInfo { public static string processorType { get { return ""; } } public static string graphicsDeviceName { get { return ""; } } }
     public static class Physics
     {
         public static Vector3 gravity { get; set; }
+        public static bool reuseCollisionCallbacks { get; set; }
         public const int DefaultRaycastLayers = -5;
         public const int AllLayers = -1;
         public const int IgnoreRaycastLayer = 4;
@@ -1162,6 +1164,7 @@ namespace UnityEngine
         public static Camera current { get { return null; } }
         public static Camera[] allCameras { get { return null; } }
         public static int allCamerasCount { get { return 0; } }
+        public static int GetAllCameras(Camera[] c) { return 0; }
         public float fieldOfView { get; set; }
         public float nearClipPlane { get; set; }
         public float farClipPlane { get; set; }
@@ -1213,6 +1216,7 @@ namespace UnityEngine
         public float heightmapPixelError, basemapDistance, treeDistance, detailObjectDistance;
         public Material materialTemplate;
         public bool drawInstanced;
+        public UnityEngine.Rendering.ShadowCastingMode shadowCastingMode;
         public float SampleHeight(Vector3 p) { return 0f; }
         public static GameObject CreateTerrainGameObject(TerrainData d) { return new GameObject(); }
     }

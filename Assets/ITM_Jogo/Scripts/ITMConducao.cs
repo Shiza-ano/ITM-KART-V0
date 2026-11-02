@@ -46,7 +46,7 @@ namespace ITMJogo
             if (n.Contains("esp:furia")) return new Perfil(1f, 3.6f, 0.95f, 0.80f, 2.6f, 18f);
             if (n.Contains("esp:tacho")) return new Perfil(1f, 3.9f, 0.99f, 0.82f, 2.3f, 22f);
             if (n.Contains("esp:foguete")) return new Perfil(1.02f, 3.4f, 0.94f, 0.68f, 2.2f, 14f);   // um pouco mais rápido, mas flutua e carrega devagar
-            if (n.Contains("esp:jdm09")) return new Perfil(0.92f, 3.9f, 0.9f, 1.0f, 2.8f, 24f);       // CANHÃO DE VIDRO: 115 vs 125, mini-turbos curtos
+            if (n.Contains("esp:jdm09")) return new Perfil(0.92f, 3.9f, 0.9f, 1.3f, 2.8f, 24f);       // CANHÃO DE VIDRO: -8 % vel., ULTRA em ~1,2 s (v0.6.5: era 1,5 s)
             if (n.Contains("esp:hotdog")) return new Perfil(1f, 3.8f, 0.96f, 0.80f, 2.4f, 20f);
             if (n.Contains("esp:fusca")) return new Perfil(1f, 4.1f, 0.97f, 0.85f, 2.5f, 22f);
             if (n.Contains("esp:bolha")) return new Perfil(1f, 4f, 0.93f, 0.82f, 2.6f, 15f);
@@ -209,6 +209,7 @@ namespace ITMJogo
         bool saltoProprio, truque, noAr;
         Color cor = new Color(1f, 0.62f, 0.11f);
         bool corFeita;
+        static Material matParticulas;
         ParticleSystem faiscasE, faiscasD, chama;
         ParticleSystem.MainModule mainE, mainD, mainC;
         ParticleSystem.EmissionModule emE, emD, emC;
@@ -276,8 +277,9 @@ namespace ITMJogo
             em = ps.emission;
             em.rateOverTime = 0f;
             var r = go.GetComponent<ParticleSystemRenderer>();
-            var shd = Shader.Find("Sprites/Default");
-            if (shd != null) r.sharedMaterial = new Material(shd);
+            // um só material para as partículas de todos os karts (antes criava 3 por kart)
+            if (matParticulas == null) { var shd = Shader.Find("Sprites/Default"); if (shd != null) matParticulas = new Material(shd); }
+            if (matParticulas != null) r.sharedMaterial = matParticulas;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             ps.Play();
             return ps;
@@ -330,9 +332,9 @@ namespace ITMJogo
             }
             else if (resultado == -1)
             {
-                semMoverAte = Time.time + 1.1f;
+                semMoverAte = Time.time + 1.5f;
                 kart.SetCanMove(false);
-                Msg("MOTOR AFOGADO!");
+                Msg("MOTOR EXPLODIU!");
                 ITMSons.Erro();
             }
             else if (resultado == 2) ITMMoeda.Turbo(kart, 5f, 0.8f, "arranque"); // bots: arranque bom
@@ -358,7 +360,7 @@ namespace ITMJogo
                 if (it == null || it.giroT <= 0f) kart.SetCanMove(true);
             }
 
-            bool chao = kart.GroundPercent > 0.4f;
+            bool chao = kart.GroundPercent > 0.4f && Time.time >= voarAte;   // no voo de um atalho conta como no ar (dá truque)
             if (!bot)
             {
                 kart.DriftButton = BotaoDrift(jogadorN) && !ITMPausa.Pausado;

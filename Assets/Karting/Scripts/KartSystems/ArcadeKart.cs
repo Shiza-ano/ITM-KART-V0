@@ -177,6 +177,7 @@ namespace KartGame.KartSystems
 
         // can the kart move?
         bool m_CanMove = true;
+        float m_TempoNoAr, m_UltimoPo = -10f;
         List<StatPowerup> m_ActivePowerupList = new List<StatPowerup>();
         ArcadeKart.Stats m_FinalStats;
 
@@ -423,8 +424,12 @@ namespace KartGame.KartSystems
             m_LastCollisionNormal = Vector3.zero;
             float dot = -1.0f;
 
-            foreach (var contact in collision.contacts)
+            // ITM v0.6.5: GetContact em vez de "collision.contacts" (que criava um array novo em CADA passo de física
+            // enquanto o kart roçava num muro ou no terreno = lixo para o GC = picos de lag nas curvas rápidas)
+            int n = collision.contactCount;
+            for (int i = 0; i < n; i++)
             {
+                var contact = collision.GetContact(i);
                 if (Vector3.Dot(contact.normal, Vector3.up) > dot)
                     m_LastCollisionNormal = contact.normal;
             }
@@ -495,8 +500,16 @@ namespace KartGame.KartSystems
                 if (m_InAir)
                 {
                     m_InAir = false;
-                    Instantiate(JumpVFX, transform.position, Quaternion.identity);
+                    // ITM v0.6.5: o pó de aterrar era criado (Instantiate) SEMPRE que as 4 rodas largavam o chão nem que fosse
+                    // 1 passo de física — nas lombas, nas curvas rápidas e nos mapas com terreno (Natal, Submerso) eram
+                    // dezenas por segundo com 5 karts = picos de lag. Agora só depois de um salto a sério (0,35 s no ar).
+                    if (JumpVFX != null && m_TempoNoAr > 0.35f && Time.time - m_UltimoPo > 0.5f)
+                    {
+                        m_UltimoPo = Time.time;
+                        Instantiate(JumpVFX, transform.position, Quaternion.identity);
+                    }
                 }
+                m_TempoNoAr = 0f;
 
                 // manual angular velocity coefficient
                 float angularVelocitySteering = 0.4f;
@@ -580,6 +593,7 @@ namespace KartGame.KartSystems
             else
             {
                 m_InAir = true;
+                m_TempoNoAr += Time.fixedDeltaTime;
             }
 
             bool validPosition = false;

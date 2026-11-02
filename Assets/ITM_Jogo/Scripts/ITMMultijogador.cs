@@ -28,7 +28,7 @@ namespace ITMJogo
         Image iItem;
         float msgT, ajudaT = 7f;
         bool fim;
-        Vector3 vel1, vel2;
+        Vector3 vel1, vel2, frente1, frente2;
 
         public static void Mensagem2(string t)
         {
@@ -86,22 +86,34 @@ namespace ITMJogo
             return c;
         }
 
-        static Vector3 AlvoCamara(ArcadeKart k)
+        static Vector3 AlvoCamara(ArcadeKart k) { return AlvoCamara(k, Frente(k)); }
+
+        static Vector3 Frente(ArcadeKart k)
         {
             Vector3 f = k.transform.forward; f.y = 0f;
             if (f.sqrMagnitude < 0.01f) f = Vector3.forward;
-            f.Normalize();
+            return f.normalized;
+        }
+
+        static Vector3 AlvoCamara(ArcadeKart k, Vector3 f)
+        {
             var off = ITMPista.OffsetCamara;
             return k.transform.position + Vector3.up * off.y + f * off.z;
         }
 
-        static void Seguir(Camera c, ArcadeKart k, ref Vector3 vel)
+        // v0.6.5: a câmara do ecrã dividido comporta-se como a de 1 jogador (Cinemachine): o rumo da câmara segue o kart
+        // com ATRASO (~0,3 s). Antes ia colada à traseira do kart: no drift a câmara rodava com ele, o que mudava a
+        // sensação do jogo e fazia o drift parecer mais apertado.
+        static void Seguir(Camera c, ArcadeKart k, ref Vector3 vel, ref Vector3 frente)
         {
             if (c == null || k == null) return;
             var ct = c.transform;
-            ct.position = Vector3.SmoothDamp(ct.position, AlvoCamara(k), ref vel, 0.12f);
+            Vector3 alvo = Frente(k);
+            if (frente.sqrMagnitude < 0.01f) frente = alvo;
+            frente = Vector3.Slerp(frente, alvo, 1f - Mathf.Exp(-Time.deltaTime * 3.2f)).normalized;
+            ct.position = Vector3.SmoothDamp(ct.position, AlvoCamara(k, frente), ref vel, 0.16f);
             Quaternion olhar = Quaternion.LookRotation(k.transform.position + Vector3.up * 1.4f - ct.position);
-            ct.rotation = Quaternion.Slerp(ct.rotation, olhar, 1f - Mathf.Exp(-Time.deltaTime * 10f));
+            ct.rotation = Quaternion.Slerp(ct.rotation, olhar, 1f - Mathf.Exp(-Time.deltaTime * 8f));
         }
 
         void CriarHud2()
@@ -152,8 +164,8 @@ namespace ITMJogo
         void LateUpdate()
         {
             if (cam1 == null || cam2 == null) return;
-            Seguir(cam1, k1, ref vel1);
-            Seguir(cam2, k2, ref vel2);
+            Seguir(cam1, k1, ref vel1, ref frente1);
+            Seguir(cam2, k2, ref vel2, ref frente2);
             // lente mais aberta durante os turbos (ITMConducao)
             cam1.fieldOfView = 64f + ITMConducao.FovExtra[1];
             cam2.fieldOfView = 64f + ITMConducao.FovExtra[2];
