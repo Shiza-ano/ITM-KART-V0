@@ -254,3 +254,34 @@ namespace UnityEditor.SceneManagement
 public class Objective : MonoBehaviour { public string title, description; }
 public class ObjectiveCompleteLaps : Objective { public int lapsToComplete; }
 public class MeshCombiner : MonoBehaviour { public List<GameObject> combineParents = new List<GameObject>(); }
+
+namespace UnityEditor
+{
+    public enum BuildTarget { StandaloneWindows64 = 19, WebGL = 20 }
+    public enum BuildTargetGroup { Standalone = 1, WebGL = 13 }
+    [Flags] public enum BuildOptions { None = 0 }
+    public enum WebGLCompressionFormat { Brotli, Gzip, Disabled }
+    public enum WebGLExceptionSupport { None, ExplicitlyThrownExceptionsOnly, FullWithoutStacktrace, FullWithStacktrace }
+    public static class BuildPipeline
+    {
+        public static bool IsBuildTargetSupported(BuildTargetGroup g, BuildTarget t) { return true; }
+        public static object BuildPlayer(string[] scenes, string path, BuildTarget t, BuildOptions o) { return null; }
+    }
+    public static class EditorUserBuildSettings
+    {
+        public static BuildTarget activeBuildTarget { get { return BuildTarget.WebGL; } }
+        public static bool SwitchActiveBuildTarget(BuildTargetGroup g, BuildTarget t) { return true; }
+    }
+    public static class PlayerSettings
+    {
+        public static int defaultWebScreenWidth, defaultWebScreenHeight;
+        public static string productName = "";
+        public static class WebGL
+        {
+            public static WebGLCompressionFormat compressionFormat;
+            public static bool decompressionFallback, dataCaching;
+            public static WebGLExceptionSupport exceptionSupport;
+            public static int memorySize;
+        }
+    }
+}
