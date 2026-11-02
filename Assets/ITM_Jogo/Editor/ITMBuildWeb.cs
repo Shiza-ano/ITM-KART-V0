@@ -28,12 +28,19 @@ namespace ITMJogo.Editor
                 "Gerar", "Cancelar")) return;
 
             // definições que funcionam em qualquer site (itch.io, Netlify, GitHub Pages) sem configurar o servidor
-            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            // Brotli comprime ~20-30 % mais do que o Gzip (a 1.ª build deu 223 MB com Gzip; o itch.io só aceita 200 MB por ficheiro).
+            // Com o "Decompression Fallback" funciona em qualquer site, mesmo sem o servidor estar configurado para Brotli.
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.dataCaching = true;          // da 2.ª vez não volta a descarregar tudo
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
             PlayerSettings.defaultWebScreenWidth = 1280;
             PlayerSettings.defaultWebScreenHeight = 720;
+
+            // texturas no máximo 1024 px SÓ na versão de browser (é uma definição da plataforma WebGL nas Build Settings:
+            // não mexe nos ficheiros das texturas nem no .exe). No ecrã de um browser quase não se nota.
+            if (EditorUserBuildSettings.overrideMaxTextureSize == 0 || EditorUserBuildSettings.overrideMaxTextureSize > 1024)
+                EditorUserBuildSettings.overrideMaxTextureSize = 1024;
 
             ITMJogoMenu.ConfigurarBuild(false);
             var cenas = new List<string>();
@@ -60,7 +67,7 @@ namespace ITMJogo.Editor
             }
             string mb(long b) { return (b / (1024f * 1024f)).ToString("0") + " MB"; }
             string aviso = maior > LimiteItch
-                ? "\n\nATENÇÃO: " + nomeMaior + " tem " + mb(maior) + " (o itch.io só aceita até 200 MB por ficheiro). Diz ao Claude para reduzir as texturas."
+                ? "\n\nATENÇÃO: " + nomeMaior + " tem " + mb(maior) + " (o itch.io só aceita até 200 MB por ficheiro). Diz ao Claude estes números."
                 : "\n\nCabe no itch.io (máx. 200 MB por ficheiro, 500 MB no total).";
             EditorUtility.DisplayDialog("ITM Kart · Browser",
                 "Pronto! Total: " + mb(total) + " · maior ficheiro: " + nomeMaior + " (" + mb(maior) + ")" + aviso +

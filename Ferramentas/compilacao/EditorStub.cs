@@ -271,6 +271,7 @@ namespace UnityEditor
     {
         public static BuildTarget activeBuildTarget { get { return BuildTarget.WebGL; } }
         public static bool SwitchActiveBuildTarget(BuildTargetGroup g, BuildTarget t) { return true; }
+        public static int overrideMaxTextureSize { get; set; }
     }
     public static class PlayerSettings
     {
