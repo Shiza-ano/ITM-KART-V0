@@ -40,7 +40,8 @@ namespace ITMJogo
             if (!ITMLoja.KartDesbloqueado(op.chave))
                 foreach (var o in opcoes) if (o.chave == ITMLoja.KartGratis) { op = o; break; }
             var livres = new List<int>();
-            for (int i = 0; i < ITMKarts.Skins.Length; i++) if (i != op.skin) livres.Add(i);
+            int skinJ = ITMKarts.SkinDe(op, 1);
+            for (int i = 0; i < ITMKarts.Skins.Length; i++) if (i != skinJ) livres.Add(i);
             foreach (var b in bots)
             {
                 if (livres.Count == 0) break;
@@ -55,7 +56,7 @@ namespace ITMJogo
             GameObject kart = jogador.gameObject;
             bool mesmoModelo = jogador.name.Replace("(Clone)", "").Trim() == op.prefab.name;
             if (!mesmoModelo) kart = Trocar(cena, jogador.gameObject, op.prefab);
-            if (op.skin >= 0) ITMKarts.AplicarSkin(kart, op.skin);
+            if (skinJ >= 0) ITMKarts.AplicarSkin(kart, skinJ);
             ITMVariantes.AplicarKart(kart, ITMVariantes.VarianteKart(1));
 
             // multijogador local: o jogador 2 fica no lugar de um bot, com o kart que escolheu
@@ -73,7 +74,8 @@ namespace ITMJogo
                 k2.name = "Kart Jogador 2";
                 if (k2.scene != cena && k2.transform.parent == null) SceneManager.MoveGameObjectToScene(k2, cena);
                 k2.AddComponent<ITMJogador2>();
-                if (op2.skin >= 0) ITMKarts.AplicarSkin(k2, op2.skin);
+                int skin2 = ITMKarts.SkinDe(op2, 2);
+                if (skin2 >= 0) ITMKarts.AplicarSkin(k2, skin2);
                 ITMVariantes.AplicarKart(k2, ITMVariantes.VarianteKart(2));
                 ITMConducao.PerfilJogador2 = op2.chave + "|" + op2.prefab.name;
                 foreach (var ki in kart.GetComponentsInChildren<KeyboardInput>(true)) ki.Jogador = 1;

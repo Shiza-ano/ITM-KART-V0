@@ -43,26 +43,27 @@ namespace ITMJogo
         public static Perfil PerfilDe(string chave)
         {
             string n = (chave ?? "").ToLowerInvariant();
-            // carros especiais ITM                     vel   viragem ader. mini  drift resp.
-            if (n.Contains("esp:furia")) return new Perfil(1f, 3.6f, 0.95f, 0.80f, 2.6f, 18f);
-            if (n.Contains("esp:tacho")) return new Perfil(1f, 3.9f, 0.99f, 0.82f, 2.3f, 22f);
-            if (n.Contains("esp:foguete")) return new Perfil(1.02f, 3.4f, 0.94f, 0.68f, 2.2f, 14f);   // um pouco mais rápido, mas flutua e carrega devagar
-            if (n.Contains("esp:jdm09")) return new Perfil(0.92f, 3.9f, 0.9f, 1.3f, 2.8f, 24f);       // CANHÃO DE VIDRO: -8 % vel., ULTRA em ~1,2 s (v0.6.5: era 1,5 s)
-            if (n.Contains("esp:hotdog")) return new Perfil(1f, 3.8f, 0.96f, 0.80f, 2.4f, 20f);
+            // v0.7: 12 karts, cada um com um papel (a aceleração vem da raridade: Comum 1/7 ... Celestial 7/7)
+            //                                              vel   viragem ader. mini  drift resp.
+            if (n.Contains("esp:pesadelo")) return new Perfil(1.04f, 4.0f, 0.97f, 1.0f, 2.6f, 22f);   // CELESTIAL: o melhor em quase tudo
+            if (n.Contains("esp:furia")) return new Perfil(1.02f, 3.9f, 0.97f, 0.90f, 2.5f, 21f);     // lendário completo, sem defeitos
+            if (n.Contains("esp:foguete")) return new Perfil(1.05f, 3.3f, 0.93f, 0.76f, 2.2f, 14f);   // o mais rápido em reta, mas vira mal e flutua
+            if (n.Contains("esp:tanque")) return new Perfil(1.04f, 3.1f, 1f, 0.68f, 2.0f, 25f);       // pesado: rápido e estável, vira pouco
+            if (n.Contains("hover")) return new Perfil(1.02f, 3.8f, 0.88f, 0.90f, 3.0f, 12f);         // voa por cima do chão: drift enorme e solto
+            if (n.Contains("esp:jdm09")) return new Perfil(0.92f, 3.9f, 0.9f, 1.3f, 2.8f, 24f);       // CANHÃO DE VIDRO: -8 % vel., ULTRA em ~1,2 s
+            if (n.Contains("esp:hotdog")) return new Perfil(1.01f, 3.7f, 0.89f, 0.96f, 2.7f, 16f);    // escorregadio: carrega mini-turbo depressa a deslizar
+            if (n.Contains("esp:chuveiro")) return new Perfil(1.02f, 3.6f, 0.95f, 0.82f, 2.6f, 18f);  // mais rápido do que o Tacho, drift aberto
+            if (n.Contains("itm:0")) return new Perfil(1f, 3.95f, 0.97f, 0.86f, 2.5f, 21f);           // Kart ITM afinado (coroa)
+            if (n.Contains("esp:tacho")) return new Perfil(0.98f, 4.2f, 0.99f, 0.86f, 2.3f, 23f);     // leve e ágil, um pouco mais lento
+            if (n.Contains("4x4")) return new Perfil(1f, 3.4f, 1f, 0.72f, 2.1f, 24f);                 // todo-o-terreno: agarra muito, drift fechado
+            if (n.Contains("itm:")) return new Perfil(1f, 3.8f, 0.96f, 0.80f, 2.4f, 20f);             // Kart ITM (comum, equilibrado)
+            // (karts que já não estão à venda: valores antigos)
             if (n.Contains("esp:fusca")) return new Perfil(1f, 4.1f, 0.97f, 0.85f, 2.5f, 22f);
             if (n.Contains("esp:bolha")) return new Perfil(1f, 4f, 0.93f, 0.82f, 2.6f, 15f);
-            if (n.Contains("esp:chuveiro")) return new Perfil(1f, 3.9f, 0.97f, 0.80f, 2.4f, 20f);
-            if (n.Contains("esp:tanque")) return new Perfil(1.02f, 3.3f, 1f, 0.68f, 2.0f, 24f);     // pesado: não flutua, drift fechado
-            if (n.Contains("esp:pesadelo")) return new Perfil(1f, 3.7f, 0.95f, 0.85f, 2.5f, 18f);
-            if (n.Contains("itm:0")) return new Perfil(1f, 3.85f, 0.96f, 0.80f, 2.4f, 20f);  // o pretão com coroa
-            if (n.Contains("itm:")) return new Perfil(1f, 3.8f, 0.96f, 0.78f, 2.4f, 20f);    // karts ITM (cores)
-            // karts que vieram com o Karting
-            if (n.Contains("4x4")) return new Perfil(1f, 3.3f, 0.99f, 0.72f, 2.1f, 24f);
             if (n.Contains("roadster")) return new Perfil(1f, 3.9f, 0.96f, 0.82f, 2.6f, 20f);
             if (n.Contains("muscle")) return new Perfil(1.02f, 3.4f, 0.92f, 0.72f, 2.2f, 16f);
             if (n.Contains("hotrod")) return new Perfil(1.01f, 3.5f, 0.93f, 0.75f, 2.3f, 17f);
             if (n.Contains("tiny")) return new Perfil(0.98f, 4.1f, 0.97f, 0.88f, 2.7f, 22f);
-            if (n.Contains("hover")) return new Perfil(1f, 3.7f, 0.9f, 0.80f, 2.8f, 12f);
             return new Perfil(1f, 3.7f, 0.96f, 0.78f, 2.4f, 20f);                               // kart clássico
         }
 

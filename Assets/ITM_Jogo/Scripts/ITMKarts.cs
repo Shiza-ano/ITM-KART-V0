@@ -58,8 +58,9 @@ namespace ITMJogo
             get { var l = Lista; return l != null && l.karts != null && l.karts.Length > 0 ? l.karts[0] : null; }
         }
 
-        // Karts tirados do jogo na v0.6 (eram iguais uns aos outros). Quem já os tinha comprado
-        // recebe as moedas de volta uma vez (Migrar), e se estava a usar um, volta ao kart grátis.
+        // Karts tirados do jogo. Quem já os tinha comprado recebe as moedas de volta uma vez (Migrar),
+        // e se estava a usar um, volta ao kart grátis (ou, se era uma cor do Kart ITM, fica com essa cor).
+        // v0.6: eram iguais uns aos outros. v0.7: o grupo reduziu para 12 karts (1 por papel / raridade).
         public static readonly string[] Removidos =
         {
             "itm:7", "asset:KartClassic_Player",
@@ -67,26 +68,65 @@ namespace ITMJogo
             "asset:Roadster_Bullet_Player", "asset:Roadster_Kraken_Player", "asset:Roadster_Tiger_Player", "asset:Roadster_Player",
             "asset:Muscle_Phoenix_Player", "asset:Muscle_Scallop_Player", "asset:Muscle_Twotone_Player", "asset:Muscle_Wasp_Player",
         };
+        public static readonly string[] RemovidosV07 =
+        {
+            "itm:1", "itm:2", "itm:3", "itm:4", "itm:6",            // agora são CORES do Kart ITM (itm:5)
+            "esp:fusca", "esp:bolha",
+            "asset:4x4_Snow_Player", "asset:TinyKart_Player", "asset:Roadster_Pouncer_Player", "asset:HotRod_Player", "asset:Muscle_Player",
+        };
 
         public static bool Removido(string chave)
         {
             foreach (var r in Removidos) if (r == chave) return true;
+            foreach (var r in RemovidosV07) if (r == chave) return true;
             return false;
         }
 
+        // ------------------------------------------------------------ Kart ITM com cores (v0.7)
+        // O Kart ITM (itm:5) é UM kart; as cores são "decalques" que se escolhem na seta ao lado do kart.
+        // Ordem das cores = pinturas ITMKarts.Skins: 5 ITM, 1 Dino, 2 Raio, 3 Magma, 4 Amarelo, 6 Favela.
+        public const string KartITM = "itm:5";
+        public static readonly int[] CoresITM = { 5, 1, 2, 3, 4, 6 };
+        public static readonly string[] NomesCoresITM = { "ITM", "DINO", "RAIO", "MAGMA", "AMARELO", "FAVELA" };
+        public static int CorITM(int jogador) { return Mathf.Clamp(PlayerPrefs.GetInt("ITM_CorITM" + jogador, 0), 0, CoresITM.Length - 1); }
+        public static void EscolherCorITM(int jogador, int i) { PlayerPrefs.SetInt("ITM_CorITM" + jogador, Mathf.Clamp(i, 0, CoresITM.Length - 1)); PlayerPrefs.Save(); }
+        // pintura a usar para esta opção (o Kart ITM usa a cor escolhida pelo jogador)
+        public static int SkinDe(Opcao o, int jogador) { return o.chave == KartITM ? CoresITM[CorITM(jogador)] : o.skin; }
+
         public static void Migrar()
         {
-            if (PlayerPrefs.GetInt("ITM_Migrado_v06", 0) == 1) return;
+            if (PlayerPrefs.GetInt("ITM_Migrado_v06", 0) != 1)
+            {
+                Devolver(Removidos);
+                PlayerPrefs.SetInt("ITM_Migrado_v06", 1);
+            }
+            if (PlayerPrefs.GetInt("ITM_Migrado_v07", 0) != 1)
+            {
+                // quem usava uma cor do Kart ITM fica com essa cor
+                for (int j = 1; j <= 2; j++)
+                {
+                    string ch = j == 1 ? PlayerPrefs.GetString(Chave, ITMLoja.KartGratis) : PlayerPrefs.GetString(ITMMultijogador.ChaveKart2, "");
+                    if (!ch.StartsWith("itm:")) continue;
+                    int n; if (!int.TryParse(ch.Substring(4), out n)) continue;
+                    int idx = System.Array.IndexOf(CoresITM, n);
+                    if (idx >= 0) EscolherCorITM(j, idx);
+                }
+                Devolver(RemovidosV07);
+                PlayerPrefs.SetInt("ITM_Migrado_v07", 1);
+            }
+            if (Removido(PlayerPrefs.GetString(Chave, ITMLoja.KartGratis))) PlayerPrefs.SetString(Chave, ITMLoja.KartGratis);
+            if (Removido(PlayerPrefs.GetString(ITMMultijogador.ChaveKart2, ""))) PlayerPrefs.SetString(ITMMultijogador.ChaveKart2, ITMLoja.KartGratis);
+            PlayerPrefs.Save();
+        }
+
+        static void Devolver(string[] lista)
+        {
             int devolver = 0;
-            foreach (var r in Removidos)
+            foreach (var r in lista)
             {
                 string k = "ITM_Comprado_K_" + r;
                 if (PlayerPrefs.GetInt(k, 0) == 1) { devolver += ITMLoja.PrecoDoKart(r); PlayerPrefs.DeleteKey(k); }
             }
-            if (Removido(PlayerPrefs.GetString(Chave, ITMLoja.KartGratis))) PlayerPrefs.SetString(Chave, ITMLoja.KartGratis);
-            if (Removido(PlayerPrefs.GetString(ITMMultijogador.ChaveKart2, ""))) PlayerPrefs.DeleteKey(ITMMultijogador.ChaveKart2);
-            PlayerPrefs.SetInt("ITM_Migrado_v06", 1);
-            PlayerPrefs.Save();
             if (devolver > 0) ITMLoja.Ganhar(devolver);
         }
 
@@ -102,7 +142,7 @@ namespace ITMJogo
                 for (int s = 0; s < Skins.Length; s++)
                     if (!Removido("itm:" + s)) opcoes.Add(new Opcao { prefab = l.karts[0], skin = s, chave = "itm:" + s });
                 for (int e = 0; e < ITMKartsEspeciais.Total; e++)
-                    opcoes.Add(new Opcao { prefab = l.karts[0], skin = ITMKartsEspeciais.Base + e, chave = ITMKartsEspeciais.Chaves[e] });
+                    if (!Removido(ITMKartsEspeciais.Chaves[e])) opcoes.Add(new Opcao { prefab = l.karts[0], skin = ITMKartsEspeciais.Base + e, chave = ITMKartsEspeciais.Chaves[e] });
                 foreach (var k in l.karts)
                     if (k != null && !Removido("asset:" + k.name)) opcoes.Add(new Opcao { prefab = k, skin = -1, chave = "asset:" + k.name });
                 // da raridade mais comum para a mais rara (ordem estável dentro de cada raridade)

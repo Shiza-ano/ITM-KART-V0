@@ -13,6 +13,9 @@ NAO_MEXER = {'parede', 'portal', 'piscina_bolas', 'campo', 'rede', 'pista_vermel
 # i0: amostra da rampa; lado: -1 esquerda / +1 direita; meio: pontos (x, z, modo) — modo do troço que ACABA nesse ponto
 #   (1 = voo só com turbo, 0 = conduzir, 2 = voo a qualquer velocidade); i1: amostra onde volta à pista
 ATALHOS = {
+    # Neo Química Arena (v0.7): INVASÃO DE CAMPO — da linha lateral este salta as placas para dentro do relvado,
+    # atravessa a grande área sul e salta outra vez as placas para a linha lateral oeste (corta a curva da baliza)
+    'ITM_Arena': dict(i0=32, lado=1, meio=[(24.0, -44.0, 1), (-24.0, -44.0, 0), (-30.0, -40.0, 0)], i1=90),
     # Pizzaria: logo a seguir às caixas da descida (ainda com muro), salta por cima da piscina de bolas
     # e cai em cima da pista, do outro lado do laço ('i' = ponto da própria pista)
     'ITM_Pizzaria': dict(i0=350, lado=-1, meio=[('i', 420, 1)], i1=423),

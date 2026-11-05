@@ -16,16 +16,16 @@ namespace ITMJogo
         public static readonly string[] Chaves = { "esp:furia", "esp:tacho", "esp:foguete", "esp:jdm09", "esp:hotdog", "esp:fusca", "esp:bolha", "esp:chuveiro", "esp:tanque", "esp:pesadelo" };
         public static readonly string[] Descricoes =
         {
-            "Superdesportivo ITM. Motor atrás, aileron e zero juízo.",
-            "O tacho da avó com caldo verde a ferver. Cuidado nas curvas!",
-            "Carro-foguete com propulsor atrás. Ideal para saltos.",
-            "Sedan de 2009 rebaixado, com aileron e escape a cuspir.",
-            "Salsicha, mostarda e ketchup a 108 à hora.",
+            "Superdesportivo ITM sem defeitos: rápido, ágil e com bons mini-turbos.",
+            "O tacho da avó com caldo verde. Leve e muito ágil.",
+            "Carro-foguete: o mais rápido em reta, mas custa a virar.",
+            "Sedan de 2009 rebaixado. Mais lento, mas o rei dos mini-turbos.",
+            "Salsicha, mostarda e ketchup. Escorrega... e carrega mini-turbos a escorregar.",
             "O clássico redondinho, em azul. Nunca avaria.",
             "Uma bolha de sabão com rodas: só se vê o contorno.",
-            "Banheira com chuveiro. Chega à meta lavadinho.",
-            "Tanque de lagartas com canhão. Ninguém lhe passa à frente.",
-            "Montado com peças da pizzaria abandonada. Os olhos ainda brilham...",
+            "Banheira com chuveiro: mais rápida do que o Tacho, drift aberto.",
+            "Tanque de lagartas: rápido e impossível de empurrar, mas vira pouco.",
+            "CELESTIAL. O carro de pesadelo: turbina à frente, asas atrás e néons vermelhos. O melhor do jogo.",
         };
         public static int Total { get { return Mathf.Min(Nomes.Length, ITMKartsEspeciaisDados.Total); } }
 

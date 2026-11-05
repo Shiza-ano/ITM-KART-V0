@@ -669,7 +669,15 @@ namespace ITMJogo
         void MudarVarKart()
         {
             if (passo != Passo.Kart) return;
-            varKart = varKart == 0 ? 1 : 0;
+            if (karts != null && kart >= 0 && kart < karts.Count && karts[kart].chave == ITMKarts.KartITM)
+            {
+                // Kart ITM (v0.7): a seta passa pelas 6 cores e depois pela pintura dourada
+                int estado = varKart == 1 ? ITMKarts.CoresITM.Length : ITMKarts.CorITM(jog);
+                int prox = (estado + 1) % (ITMKarts.CoresITM.Length + 1);
+                if (prox == ITMKarts.CoresITM.Length) varKart = 1;
+                else { varKart = 0; ITMKarts.EscolherCorITM(jog, prox); }
+            }
+            else varKart = varKart == 0 ? 1 : 0;
             if (varKart == 0 || ITMVariantes.KartDouradoAberto) ITMVariantes.EscolherKart(jog, varKart);
             ITMSons.Passar();
             EscolherKart(kart, false);
@@ -969,7 +977,8 @@ namespace ITMJogo
             TextoPrincipal(bloq && karts[kart].chave == ITMPesadelo.ChaveKart ? "KART\nESPECIAL" : bloq ? "COMPRAR\n" + ITMLoja.PrecoDoKart(karts[kart].chave) + " MOEDAS" : ouroBloq ? "DOURADO\nBLOQUEADO" : "ESCOLHER\nPARTIDA", !ouroBloq || bloq);
             int slot = kart - paginaK * PorPagina;
             if (slot >= 0 && slot < tilesK.Count) ColocarSeta(btVarKart, (RectTransform)tilesK[slot].transform, new Vector2(1f, 0f), new Vector2(-34, 34));
-            tVarKart.text = varKart == 1 ? "DOURADO" + (ouroBloq ? " (BLOQ.)" : "") : "NORMAL";
+            bool eITM = karts[kart].chave == ITMKarts.KartITM;
+            tVarKart.text = varKart == 1 ? "DOURADO" + (ouroBloq ? " (BLOQ.)" : "") : eITM ? "COR: " + ITMKarts.NomesCoresITM[ITMKarts.CorITM(jog)] : "NORMAL";
             geracao++;
             StartCoroutine(MostrarKart(kart, piloto, geracao));
             if (som) ITMSons.Passar();
@@ -1136,7 +1145,8 @@ namespace ITMJogo
             var k = ITMKarts.CriarVisual(op.prefab, suporte);
             k.transform.localPosition = Vector3.zero;
             k.transform.localRotation = Quaternion.identity;
-            if (op.skin >= 0) ITMKarts.AplicarSkin(k, op.skin);
+            int skinV = ITMKarts.SkinDe(op, jog);
+            if (skinV >= 0) ITMKarts.AplicarSkin(k, skinV);
             ITMVariantes.AplicarKart(k, varKart);
             yield return null;
             yield return null; // o Animator põe o piloto original sentado (para medir o lugar)
@@ -1162,9 +1172,10 @@ namespace ITMJogo
                 var op = karts[i];
                 if (op.prefab == null) continue;
                 var k = ITMKarts.CriarVisual(op.prefab, estudioMini);
+                int skinM = ITMKarts.SkinDe(op, jog);
                 k.transform.localPosition = Vector3.zero;
                 k.transform.localRotation = Quaternion.Euler(0, 215, 0);
-                if (op.skin >= 0) ITMKarts.AplicarSkin(k, op.skin);
+                if (skinM >= 0) ITMKarts.AplicarSkin(k, skinM);
                 var piloto0 = ITMSentar.Procurar(k.transform, "PlayerIdle");
                 if (piloto0 != null) piloto0.gameObject.SetActive(false);
                 var b = Limites(k);
@@ -1214,7 +1225,7 @@ namespace ITMJogo
         static readonly string[] CoresITM = { "COROA", "DINO", "RAIO", "MAGMA", "AMARELO", "ITM", "FAVELA", "BRASIL" };
         static string NomeKartITM(int sk)
         {
-            return "KART ITM " + (sk >= 0 && sk < CoresITM.Length ? CoresITM[sk] : "#" + (sk + 1)) + "\n<size=24>o kart do curso: equilibrado</size>";
+            return sk == 0 ? "KART ITM COROA\n<size=24>o pretão dourado: o Kart ITM afinado</size>" : "KART ITM\n<size=24>o kart do curso: equilibrado · 6 cores (seta ao lado)</size>";
         }
     }
 }

@@ -13,18 +13,14 @@ PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../Assets/ITM_
 # bolas: 0 futebol 1 basquete 2 praia 3 neve 4 lua 5 papel 6 almôndega 7 pedregulho
 # esmag: 0 prensa de pizza 1 medusa 2 agrafador · bomba: 0 presente 1 raio 2 meteoro
 # comboio: 0 metro do Porto 1 faroeste 2 carrinho de praia · postes: 0 manequim 1 pneus 2 boneco de neve
+# (v0.7) Arena, Canyon, Submerso, Natal e Galáctico foram refeitos e trazem os obstáculos postos à mão no gerador
 MAPAS = {
     'ITM_Porto':      [('comboio', 0), ('bola', 0)],
     'ITM_Favela':     [('bola', 2), ('comboio', 2), ('bola', 2)],
     'ITM_Pizzaria':   [('esmag', 0), ('bola', 6)],
-    'ITM_Arena':      [('bola', 0), ('postes', 0)],
     'ITM_Monaco':     [('postes', 1), ('bola', 2)],
-    'ITM_Canyon':     [('comboio', 1), ('bola', 7)],
-    'ITM_Submerso':   [('esmag', 1), ('esmag', 1)],
-    'ITM_Natal':      [('bomba', 0), ('postes', 2), ('bomba', 0)],
     'ITM_Escritorio': [('esmag', 2), ('bola', 5)],
     'ITM_Nuvens':     [('bomba', 1), ('bomba', 1)],
-    'ITM_Galactico':  [('bomba', 2), ('bomba', 2)],
 }
 DIAM = {0: 3.8, 1: 3.6, 2: 3.8, 3: 4.0, 4: 4.2, 5: 3.6, 6: 3.4, 7: 4.2}
 TIPOS = ('bola_gigante', 'esmagador', 'bomba', 'comboio', 'poste')

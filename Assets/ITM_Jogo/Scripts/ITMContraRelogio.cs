@@ -210,7 +210,7 @@ namespace ITMJogo
         {
             GameObject prefab = null;
             int skin = -1;
-            foreach (var o in ITMKarts.Opcoes) if (o.chave == g.kart) { prefab = o.prefab; skin = o.skin; break; }
+            foreach (var o in ITMKarts.Opcoes) if (o.chave == g.kart) { prefab = o.prefab; skin = ITMKarts.SkinDe(o, 1); break; }
             if (prefab == null) prefab = ITMKarts.Classico;
             if (prefab == null) yield break;
             var k = ITMKarts.CriarVisual(prefab, transform);

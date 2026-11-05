@@ -81,16 +81,21 @@ namespace ITMJogo
             if (c.StartsWith("itm:")) return Raridade.Comum;
             switch (c)
             {
+                // v0.7: 1 comum · 2 raros · 2 super-raros · 2 épicos · 2 míticos · 2 lendários · 1 celestial
                 case "esp:tacho": return Raridade.Raro;
-                case "esp:fusca": case "esp:chuveiro": return Raridade.SuperRaro;
-                case "esp:hotdog": case "esp:bolha": return Raridade.Epico;
-                case "esp:jdm09": case "esp:tanque": return Raridade.Mitico;
-                case "esp:furia": case "esp:foguete": case "esp:pesadelo": return Raridade.Lendario;
+                case "esp:chuveiro": return Raridade.SuperRaro;
+                case "esp:hotdog": case "esp:jdm09": return Raridade.Epico;
+                case "esp:tanque": return Raridade.Mitico;
+                case "esp:furia": case "esp:foguete": return Raridade.Lendario;
+                case "esp:pesadelo": return Raridade.Celestial;
+                case "esp:fusca": return Raridade.SuperRaro;   // (já não está à venda)
+                case "esp:bolha": return Raridade.Epico;       // (já não está à venda)
             }
-            if (c.Contains("tiny") || c.Contains("4x4")) return Raridade.Raro;
+            if (c.Contains("4x4")) return Raridade.Raro;
+            if (c.Contains("hover")) return Raridade.Mitico;
+            if (c.Contains("tiny")) return Raridade.Raro;
             if (c.Contains("roadster")) return Raridade.SuperRaro;
             if (c.Contains("hotrod") || c.Contains("muscle")) return Raridade.Epico;
-            if (c.Contains("hover")) return Raridade.Mitico;
             return Raridade.Comum;   // kart clássico
         }
         public static string NomeRaridadeKart(string chave) { return NomesRaridade[(int)RaridadeKart(chave)]; }

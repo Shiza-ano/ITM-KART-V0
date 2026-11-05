@@ -351,8 +351,10 @@ if __name__ == '__main__':
     import carros_vida
     import carros_itm
     MATS.update(carros_itm.MATS_ITM)
+    import carro_pesadelo
+    MATS.update(carro_pesadelo.MATS_PESADELO)
     # ordem = ITMKartsEspeciais.Nomes (9 especiais + PESADELO) e depois os 8 karts ITM (BaseITM)
-    carros = [carros_vida.detalhes(c) for c in [furia(), tacho()] + carros_novos.todos()] + [carros_itm.kart_pesadelo()] + carros_itm.todos()
+    carros = [carros_vida.detalhes(c) for c in [furia(), tacho()] + carros_novos.todos()] + [carro_pesadelo.pesadelo()] + carros_itm.todos()
     # lugar do piloto em cada carro: (sobe/desce cm, frente/trás cm, escala, pose)
     LUGARES = {
         'Furia': (-3, -6, 1.0, ''), 'Tacho': (-6, 0, 0.95, ''), 'Foguete': (-2, -4, 1.0, ''),
