@@ -358,18 +358,19 @@ if __name__ == '__main__':
     # lugar do piloto em cada carro: (sobe/desce cm, frente/trás cm, escala, pose)
     LUGARES = {
         'Furia': (-3, -6, 1.0, ''), 'Tacho': (-6, 0, 0.95, ''), 'Foguete': (-2, -4, 1.0, ''),
-        'HotDog': (-4, 0, 1.0, ''), 'Fusca': (-3, 0, 0.88, ''), 'Bolha': (0, 0, 0.9, ''),
+        'HotDog': (10, 0, 1.0, '')   # v0.7.1: subia pouco e ficava enterrado no pão, 'Fusca': (-3, 0, 0.88, ''), 'Bolha': (0, 0, 0.9, ''),
     }
-    # absolutos (y do fundo da personagem, z do centro, escala): onde o lugar do kart clássico não serve
+    # absolutos: v0.7.1 (y, z) = ASSENTO (onde fica o rabo da personagem: altura da almofada e meio do banco), escala.
+    # Antes era o fundo da caixa da personagem, e com as canelas para baixo o rabo ficava ~25 cm acima do banco (a voar).
     LUGARES_ABS = {
-        'JDM09': (26, -22, 0.88, ''),         # no meio da cabine, debaixo do teto
-        'Tanque': (46, -26, 1.0, ''),         # na escotilha da torre: só sai o tronco
+        'JDM09': (26, -30, 0.88, ''),         # no meio da cabine, debaixo do teto
+        'Tanque': (56, -30, 1.0, ''),         # no fundo da torre (y 56): o tronco sai pela escotilha (topo a 80)
         'Chuveiro': (34, -20, 0.9, 'banheira'),  # o ITMBanheira acerta o resto (deitado / gato nas bordas)
-        'Pesadelo': (26, -22, 1.0, ''),
+        'Pesadelo': (27, -36, 1.0, ''),
     }
     for c in carros:
         if c.nome in LUGARES_ABS or c.nome.startswith('ITM_'):
-            y, z, e, pose = LUGARES_ABS.get(c.nome, (26, -22, 1.0, ''))  # karts ITM: no banco
+            y, z, e, pose = LUGARES_ABS.get(c.nome, (26, -34, 1.0, ''))  # karts ITM: almofada a y 26, banco de z -54 a -18
             c.lugar(y, z, e, pose, absoluto=True)
         else:
             dy, dz, e, pose = LUGARES.get(c.nome, (0, 0, 1.0, ''))

@@ -1,7 +1,7 @@
 # NEO QUÍMICA ARENA (v0.7) — a corrida é TODA dentro do estádio (Itaquera, São Paulo), como pediu o grupo:
 #   linha lateral ESTE (partida, debaixo do telão) -> atrás da baliza SUL -> linha lateral OESTE ->
 #   TÚNEL DOS JOGADORES (a meio do lado oeste, como no estádio a sério) -> VESTIÁRIO (cacifos com camisolas, bancos,
-#   quadro tático) -> BALNEÁRIO (chuveiros e banheiras de gelo) -> sala de AQUECIMENTO (relvado sintético, manequins)
+#   quadro tático) -> BALNEÁRIO (chuveiros e banheiras de gelo) -> sala de AQUECIMENTO (manequins)
 #   -> CORREDOR DOS ADEPTOS por fora da bancada (loja oficial, lanchonetes, casas de banho, Museu do Torcedor, portões)
 #   a subir à volta do estádio de sul para norte -> VOMITÓRIO do canto nordeste a descer para o relvado.
 # Referências: fotos do grupo (cobertura branca em consola com luzes LED, cadeiras cinzentas, mosaico "TU ÉS ORGULHO")
@@ -57,7 +57,7 @@ AQUECIMENTO = K.faixa_idx(-100, -32, -96, -64)
 ADEPTOS = K.faixa_idx(-90, -72, 88, 80)
 VOMITORIO = K.faixa_idx(82, 88, 47, 54)
 for k in range(N): P.flags[k] |= INTERIOR
-for k in RELVADO + AQUECIMENTO:
+for k in RELVADO:   # v0.7.1: o aquecimento fica com o piso do estádio (relva dentro de um corredor parecia erro)
     P.flags[k] = (P.flags[k] & ~INTERIOR) | INTERIOR2
 
 # ------------------------------------------------------------------ terreno: plano (o estádio está todo à mesma cota)
@@ -87,10 +87,12 @@ for sz in (-1, 1):                                   # balizas com rede
 # placas LED à volta do campo (viradas para dentro e para fora)
 for sx in (-1, 1):
     for k in range(-4, 5):
+        if K.invade(sx * 36.2, k * 11.5, 0, 0.6, 11.4, 0, 1.0, folga=1.2): continue   # v0.7.1: nada de placas atravessadas na pista
         G('caixa', sx * 36.2, 0, k * 11.5, 0.25, 0.9, 11.2, '0a0a0e')
         painel('placas_led', sx * 36.2 - sx * 0.14, 0, k * 11.5, 11.2, 0.9, 90 * (-sx), 0.02, '0a0a0e', brilha=True)
 for sz in (-1, 1):
     for k in range(-3, 4):
+        if K.invade(k * 10.5, sz * 56.2, 0, 10.4, 0.6, 0, 1.0, folga=1.2): continue
         G('caixa', k * 10.5, 0, sz * 56.2, 10.2, 0.9, 0.25, '0a0a0e')
         painel('placas_led', k * 10.5, 0, sz * 56.2 - sz * 0.14, 10.2, 0.9, 0 if sz < 0 else 180, 0.02, '0a0a0e', brilha=True)
 # lado norte (a pista não passa): fotógrafos, câmaras de TV e apanha-bolas
@@ -185,8 +187,8 @@ luz(-100, VY + 3.8, 2, 22, 2.2); luz(-106, VY + 3.8, -10, 18, 1.8)
 G('caixa', -103, VY, 3, 8, 0.5, 2.2, '8a5a2e', 0, COLIDE)
 G('caixa', -103, VY + 0.5, 3, 7.6, 0.08, 1.8, '1a1a1e')
 G('caixa', -96, VY, -6, 1.0, 0.9, 2.2, 'f2f2f2'); G('caixa', -96, VY + 0.9, -6, 1.0, 0.12, 2.2, '1a1a1e')
-painel('quadro_tatico', -116.6, VY + 1.2, 1, 4, 2.4, 90, 0.08, 'e8eaee')
-painel('placa_vestiario', -86.8, VY + 3.2, 10.5, 4, 1.0, 90, 0.06, '161618')
+painel('quadro_tatico', -108, VY + 1.2, VZ1 - 0.4, 4, 2.4, 180, 0.08, 'e8eaee')
+painel('placa_vestiario', -86.8, VY + 3.2, 16, 4, 1.0, 90, 0.06, '161618')
 for k in range(6):
     G('esf', -114 + k * 1.1, VY, 18.6, 0.7, 0.7, 0.7, 'f2f2f2')
     G('cil', -100 + k * 0.6, VY, 19.4, 0.25, 0.7, 0.25, '1a1a1e')
@@ -199,7 +201,7 @@ for i in K.ao_longo(BALNEARIO, 3.0):
         q2 = K.lado(i, sd * (P.W[i] + 1.4))
         if sd < 0: G('caixa', q2[0], q2[1], q2[2], 1.6, 0.8, 2.4, 'f7f7f4', P.yaw[i])
         if sd < 0: G('caixa', q2[0], q2[1] + 0.6, q2[2], 1.3, 0.12, 2.1, '7fd0ff', P.yaw[i])
-# ================================================================== AQUECIMENTO (relvado sintético)
+# ================================================================== AQUECIMENTO
 AX0, AX1, AZ0, AZ1 = -117, -86, -63, -28
 K.parede(AX0, AZ1, AX0, AZ0, VY, 5.4, 0.5, 'f2f2f0', passo=4)
 K.parede(AX1, AZ1, AX1, -60, VY, 5.4, 0.5, 'f2f2f0', passo=4)
@@ -220,7 +222,7 @@ for j, (lat, f) in enumerate(((-0.42, 0.15), (0.42, 0.4), (-0.42, 0.65))):
     m.add('poste', [round(float(v), 3) for v in q], round(float(P.yaw[i]), 2), (1, 0, 0), 0)
 
 # ================================================================== CASCA DO PRÉDIO OESTE (v0.7.1)
-SX0, SX1, SZ0, SZ1, SH = -121, -52, -76, 26, 6.2
+SX0, SX1, SZ0, SZ1, SH = -121, -55, -76, 26, 6.2
 for x in np.arange(SX0 + 4, SX1, 8):
     for z in np.arange(SZ0 + 4, SZ1, 8):
         m.g('caixa', x, VY + SH, z, 8.1, 0.5, 8.1, 'b8bcc2', 0, COLIDE)

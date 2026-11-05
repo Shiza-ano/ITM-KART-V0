@@ -152,7 +152,7 @@ def base(X, Z):
 
 ZONAS_CALCADA = [  # (x0, z0, x1, z1) com calçada / pavimento
     (-200, -126, 200, -96),     # passeios da rua
-    (-62, -100, 10, -78),       # adro da entrada principal (escadaria)
+    (-84, -100, 34, -80),       # adro da entrada principal (escadaria), em calçada
     (-98, -100, -80, -66),      # entrada
     (14, -64, 64, -26),         # praça interior
     (-26, -48, 36, 6),          # recreio
@@ -230,7 +230,6 @@ m.add('letreiro', (GX + 3.5, 9.9, -100.6), 180, (14, 2.8, 1))                   
 G('caixa', GX + 3.5, 8.2, -100, 33, 0.5, 1.2, '24543f')
 m.add('placa_itm', (-62, 3.4, -101.2), 180, (6, 3, 1))
 # torre do Setor C (1987/88) e o internato (1969)
-predio(18, -84, 16, 16, 14, 0)
 predio(-150, -42, 30, 10, 40, 0, 90)
 # guarita do porteiro
 G('caixa', -103, 0, -92, 4, 3, 4, 'e8e2d4', tex='fachada_escola', flags=COLIDE)
@@ -306,16 +305,60 @@ for k in range(4):
     G('cil', qq[0] + (k - 1.5) * 0.6 * math.sin(math.radians(P.yaw[ia])), 1.2 + (k % 2) * 0.6, qq[2] + (k - 1.5) * 0.6 * math.cos(math.radians(P.yaw[ia])),
       0.3, 0.45, 0.3, 'ffd23f', flags=METAL | BRILHA)
 
-# o edifício do Setor D visto de fora: alas dos dois lados do corredor + andar de cima
-for x0, x1 in ((-74, -52), (-52, -30), (-30, -8), (-8, 4), (4, 18)):
+# v0.7.1 EDIFÍCIO PRINCIPAL (como nas fotos): o corredor do Setor D passa por dentro do rés-do-chão de um bloco de
+# 4 pisos verde-menta com faixas brancas em cada laje, base de granito e telhado de telha vermelha. A fachada sul é
+# reta (z = FZ) e dá para o ADRO em calçada; a meio tem o CORPO CENTRAL saliente, de cantos redondos, com a escadaria.
+# A nascente fecha o adro em "L" uma ala igual (Setor C). Antes eram prédios genéricos soltos, sem sentido.
+FACZ, HP = -80.0, 15.0                 # fachada sul e altura (4 pisos de 3,75 m)
+MENTA, BRANCO, GRANITO, TELHA = 'a8c4b4', 'f2f2ec', 'b7b2a8', 'b5482e'
+for x0, x1 in ((-76, -58), (-58, -40), (-40, -22), (-22, -8), (-8, 4), (4, 18)):
     xm = (x0 + x1) / 2; L = x1 - x0
-    i = idx(xm, -60)
-    zc = P.P[i, 2]; w = P.W[i]
-    zs = [P.P[idx(x, -60), 2] for x in (x0, x1)]
-    predio(xm, min(zs) - (w + 3.0) - 5.5, L, 11, 11, 0)       # ala sul (salas)
-    predio(xm, max(zs) + (w + 3.0) + 5.5, L, 11, 11, 0)       # ala norte (salas)
-    G('caixa', xm, ALT + 0.35, zc, L, 6.2, 2 * (w + 3.0), 'efe7d6', 0, 0, 'fachada_escola')   # 1.º andar por cima do corredor
-    G('pir', xm, ALT + 6.55, zc, L + 1, 3.6, 2 * (w + 3.0) + 22, 'b5482e')                  # telhado
+    i = idx(xm, -60); zc = float(P.P[i, 2]); w = float(P.W[i])
+    zs_ = zc - (w + 2.8); zn_ = zc + (w + 2.8)
+    G('caixa', xm, 0, (FACZ + zs_) / 2, L + 0.05, HP, zs_ - FACZ, MENTA, 0, COLIDE, 'fachada_escola')          # ala sul (salas)
+    G('caixa', xm, ALT + 0.35, zc, L + 0.05, HP - ALT - 0.35, zn_ - zs_, MENTA, 0, 0, 'fachada_escola')   # pisos por cima do corredor
+    G('caixa', xm, 0, zn_ + 5.5, L + 0.05, HP, 11, MENTA, 0, COLIDE, 'fachada_escola')                   # ala norte
+    G('pir', xm, HP + 0.6, (FACZ + zn_ + 11) / 2, L + 1.2, 4.2, zn_ + 11 - FACZ + 1.6, TELHA)                 # telhado
+for k in range(1, 5):                                  # faixas brancas das lajes e cornija (fachada sul)
+    G('caixa', -29, k * HP / 4 - 0.35, FACZ - 0.12, 94.4, 0.35 if k < 4 else 0.7, 0.3, BRANCO)
+G('caixa', -29, 0, FACZ - 0.2, 94.4, 1.0, 0.45, GRANITO, tex='granito')                                   # base de granito
+# corpo central saliente (cantos redondos, faixas brancas a contornar)
+CX0, CX1, CP = -36.0, -20.0, 3.6
+G('caixa', (CX0 + CX1) / 2, 0, FACZ - CP / 2, CX1 - CX0 - CP, HP + 1.6, CP, MENTA, 0, COLIDE, 'fachada_escola')
+for x in (CX0 + CP / 2, CX1 - CP / 2):
+    G('cil', x, 0, FACZ - CP / 2, CP, HP + 1.6, CP, MENTA, flags=COLIDE)
+    for k in range(1, 5): G('cil', x, k * HP / 4 - 0.35, FACZ - CP / 2, CP + 0.3, 0.35, CP + 0.3, BRANCO)
+for k in range(1, 5): G('caixa', (CX0 + CX1) / 2, k * HP / 4 - 0.35, FACZ - CP - 0.1, CX1 - CX0 - CP, 0.35, 0.3, BRANCO)
+G('caixa', (CX0 + CX1) / 2, HP + 1.6, FACZ - CP / 2, CX1 - CX0 + 0.4, 0.5, CP + 0.4, BRANCO)              # remate do corpo central
+# janelas largas em banda do corpo central (como na foto: 3 janelas por piso, com caixilho branco)
+for k in range(1, 4):
+    for j in (-1, 0, 1):
+        G('caixa', (CX0 + CX1) / 2 + j * 3.4, k * HP / 4 + 0.9, FACZ - CP - 0.08, 2.8, 1.7, 0.1, 'ecece6')
+        G('caixa', (CX0 + CX1) / 2 + j * 3.4, k * HP / 4 + 1.0, FACZ - CP - 0.14, 2.5, 1.5, 0.1, '34424a')
+# ALA NASCENTE (Setor C): fecha o adro em L, igual ao bloco principal
+G('caixa', 26, 0, -89.5, 16, HP, 17, MENTA, 0, COLIDE, 'fachada_escola')
+G('pir', 26, HP + 0.6, -89.5, 17.2, 4.2, 18.6, TELHA)
+for k in range(1, 5): G('caixa', 17.85, k * HP / 4 - 0.35, -89.5, 0.3, 0.35 if k < 4 else 0.7, 17.4, BRANCO)
+G('caixa', 17.8, 0, -89.5, 0.45, 1.0, 17.4, GRANITO, tex='granito')
+painel('placa_setor_c', 17.7, 11.2, -89.5, 6, 1.5, 270, 0.08, '24543f')
+# ADRO em calçada: árvores (plátanos), bancos, candeeiros, frades de granito e a escultura de arcos azuis
+for (x, z) in ((-70, -92), (-56, -94), (-4, -94), (8, -88), (-62, -86)):
+    arvore(x, z, 1.15)
+for x in (-64, -52, -6, 6):
+    banco(x, -84.5, 180)
+for x in range(-78, 14, 10):
+    if invade(x, -97.5, 0, 0.6, 0.6, 0, 1): continue
+    G('esf', x, 0, -97.5, 0.7, 0.7, 0.7, 'cfc8b8')
+for x in (-46, -10):
+    G('cil', x, 0, -90, 0.16, 4.2, 0.16, '30343a', flags=METAL)
+    G('esf', x, 4.2, -90, 0.55, 0.55, 0.55, 'fff2c8', flags=BRILHA)
+ex_, ez_ = -44.0, -89.0
+for k, (rx, ry) in enumerate(((0, 0), (0, 55), (0, 115))):    # arcos azuis entrelaçados (anéis de tubo)
+    for j in range(14):
+        t = j / 14 * 2 * math.pi
+        cx_ = ex_ + math.cos(t) * 1.8 * math.cos(math.radians(ry)); cz_ = ez_ + math.cos(t) * 1.8 * math.sin(math.radians(ry))
+        G('esf', cx_, 2.0 + math.sin(t) * 1.8, cz_, 0.32, 0.32, 0.32, '2f6bea', flags=METAL)
+G('caixa', ex_, 0, ez_, 2.4, 0.15, 2.4, 'cfc8b8', tex='granito')
 # portas do corredor (moldura verde por fora) — topo oeste e este
 for (x, z, yaw) in ((-74.5, -61, 90), (17.5, -57, 90)):
     i = idx(x, z); w = P.W[i]
@@ -525,8 +568,6 @@ for k in range(8):
     G('caixa', q0[0] - 3 - k * 0.9, k * 0.35, q0[2] + 2.5, 0.9, 0.35, 2.4, 'cfc8b8')
 ie = idx(-74.5, -61)
 painel('placa_setor_d', P.P[ie, 0] - 0.7, ALT + 0.9, P.P[ie, 2], 5, 1.25, 270, 0.08, '24543f')
-painel('placa_setor_c', 18, 12, -91.3, 6, 1.5, 180, 0.08, '24543f')
-painel('placa_setor_d', -50, 11.4, -61 - (P.W[ia2] + 3.0) - 11.1, 5, 1.25, 180, 0.08, '24543f')
 # --- rua: semáforos, sinal de escola, ecoponto, bicicletas, autocarro do colégio
 for x in (GX - 16, GX + 23):
     G('cil', x, 0, -101.6, 0.18, 3.6, 0.18, '30343a', flags=METAL)
@@ -592,12 +633,12 @@ painel('placa_internato', -150, 6, -62.3, 6, 1.5, 180, 0.08, 'e8e0c8')
 # --- painéis solares no telhado do Gimnodesportivo B e ar condicionado nos prédios
 for k in range(6):
     G('caixa', -124, 9.6, 42 + k * 6, 16, 0.12, 4.2, '1e3a6e', 0, METAL)
-for (x, z) in ((-60, -27), (-40, -27), (18, -84)):
+for (x, z) in ((-60, -27), (-40, -27)):
     G('caixa', x, 7.2 if z == -27 else 16.6, z, 2, 1.1, 1.4, 'd5d8dc')
 
 # ---------------- ENTRADA PRINCIPAL (como nas fotos): escadaria larga de granito com balaustradas e globos,
 # portas de madeira em cima e colunas, encostada à ala sul do Setor D, virada para a rua
-EX_, EZ = -41.0, P.P[idx(-41, -61), 2] - (P.W[idx(-41, -61)] + 3.0) - 11.0     # fachada sul da ala
+EX_, EZ = (CX0 + CX1) / 2, FACZ - CP     # v0.7.1: à frente do corpo central do edifício principal
 LARG, DEG, ALT_D, FUNDO_D = 11.0, 8, 0.3, 0.65
 for k in range(DEG):     # degraus (descem para sul)
     G('caixa', EX_, 0, EZ - 2.4 - k * FUNDO_D - FUNDO_D / 2, LARG, (DEG - k) * ALT_D, FUNDO_D + 0.02, 'c9c4b8', tex='granito', flags=COLIDE)
@@ -614,9 +655,7 @@ for k in range(2):        # portas de madeira e colunas brancas
     G('caixa', EX_ - 2.2 + k * 4.4, DEG * ALT_D + 3.4, EZ - 0.05, 3.2, 0.9, 0.22, '2e3a36')
 for x in (-4.4, 0.0, 4.4): G('cil', EX_ + x, DEG * ALT_D, EZ - 0.5, 0.7, 4.4, 0.7, 'f4f2ea')
 G('caixa', EX_, DEG * ALT_D + 4.4, EZ - 1.0, 12, 0.5, 2.2, 'f4f2ea')                                   # pala branca
-painel('placa_setor_d', EX_, DEG * ALT_D + 5.0, EZ - 0.02, 5, 1.25, 180, 0.08, '24543f')
-for k in range(3): banco(EX_ - 14 + k * 4, EZ - 9, 180)
-arvore(EX_ - 16, EZ - 14, 1.1); arvore(EX_ + 16, EZ - 14, 1.0)
+painel('placa_setor_d', EX_, DEG * ALT_D + 5.0, EZ - 0.08, 5, 1.25, 180, 0.08, '24543f')
 G('caixa', EX_ + 16, 0, EZ - 6, 6, 0.8, 0.8, 'f2f2f2'); G('caixa', EX_ + 16, 0.8, EZ - 6, 6, 0.08, 0.9, '8a5a2e')   # mesa de pátio
 
 caminho = m.gravar()

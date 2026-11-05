@@ -116,6 +116,7 @@ namespace ITMJogo
             ITMUI.PosC(sub.rectTransform, 960, 900, 1700, 100);
             ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3);
 
+            ITMMusica.Fim(medalha < 3);
             if (medalha < 3) { ITMSons.Fanfarra(); StartCoroutine(Confetis(medalha == 0 ? 120 : 70)); }
             else ITMSons.Triste();
 
@@ -346,6 +347,7 @@ namespace ITMJogo
             var sub = ITMUI.Txt(palco, "SubTrofeu", ITMDificuldade.Nomes[dif] + "   ·   +" + moedas + " MOEDAS   ·   CARTEIRA: " + ITMLoja.Moedas, 36, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(sub.rectTransform, 960, 850, 1600, 60);
             ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3);
+            ITMMusica.Fim(trofeu > 0);
             if (trofeu > 0) { ITMSons.Fanfarra(); StartCoroutine(Confetis(trofeu == 3 ? 150 : 80)); } else ITMSons.Triste();
             float t = 0f;
             while (t < 0.8f)

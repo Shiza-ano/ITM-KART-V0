@@ -349,7 +349,9 @@ namespace ITMJogo
         void MontarMusica()
         {
             string titulo = "Karting Theme", autor = "Unity Karting Microgame";
-            foreach (var a in FindObjectsOfType<AudioSource>())
+            string chave = ITMMusica.DoMapa(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            if (chave != null && ITMMusica.Clip(chave) != null) { var i0 = ITMMusicas.Info(chave); titulo = i0[0]; autor = i0[1]; }
+            else foreach (var a in FindObjectsOfType<AudioSource>())
                 if (a.clip != null && a.loop && a.gameObject.name.Contains("Music"))
                 {
                     var info = ITMMusicas.Info(a.clip.name);
@@ -399,6 +401,19 @@ namespace ITMJogo
             switch (clip)
             {
                 case "Music": return new[] { "Karting Theme", "Unity Karting Microgame" };
+                case "race_intro": return new[] { "Race Intro", "Banda sonora ITM Kart" };
+                case "go_theme": return new[] { "Go! Theme", "Banda sonora ITM Kart" };
+                case "songbird": return new[] { "Songbird", "Banda sonora ITM Kart" };
+                case "hot_streak": return new[] { "Hot Streak", "Banda sonora ITM Kart" };
+                case "races_high": return new[] { "Races High", "Banda sonora ITM Kart" };
+                case "breeze_away": return new[] { "Let's Breeze Away", "Banda sonora ITM Kart" };
+                case "boss_battle": return new[] { "Boss Battle", "Banda sonora ITM Kart" };
+                case "rocky_roads": return new[] { "Rocky Roads", "Banda sonora ITM Kart" };
+                case "big_stunt": return new[] { "The Big Stunt", "Banda sonora ITM Kart" };
+                case "aerie_peaks": return new[] { "Aerie Peaks", "Banda sonora ITM Kart" };
+                case "cobalt": return new[] { "Cobalt", "Banda sonora ITM Kart" };
+                case "hino_corinthians": return new[] { "Hino do Corinthians (instrumental)", "Neo Química Arena" };
+                case "samba_quadra": return new[] { "Samba de Quadra (instrumental)", "Rio de Janeiro" };
             }
             return new[] { clip, "ITM Kart" };
         }

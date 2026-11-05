@@ -39,19 +39,43 @@ namespace ITMJogo
             if (kart == null) return;
             Vector3 alvo = kart.transform.position + Vector3.up * 1.4f;
             Vector3 pos = transform.position;
+            Vector3 olhar = pos + transform.forward * Mathf.Max(4f, (pos - alvo).magnitude);   // ponto para onde a câmara olha
+            bool mexeu = false;
+            // v0.7.1 TETOS (corredores da Arena, Setor D...): em vez de a câmara se encostar ao kart (não se via nada) ou
+            // de atravessar o teto com o turbo (via-se o lado de fora do mapa), DESCE para baixo do teto e continua atrás.
+            float subir = pos.y - alvo.y + 0.6f;
+            if (subir > 0f)
+            {
+                RaycastHit h;
+                float teto = float.MaxValue;
+                if (Physics.Raycast(alvo, Vector3.up, out h, subir, Mascara, QueryTriggerInteraction.Ignore)) teto = Mathf.Min(teto, h.point.y);
+                Vector3 baixo = new Vector3(pos.x, alvo.y, pos.z);
+                if (Physics.Raycast(baixo, Vector3.up, out h, subir, Mascara, QueryTriggerInteraction.Ignore)) teto = Mathf.Min(teto, h.point.y);
+                if (teto < pos.y + 0.45f)
+                {
+                    pos.y = Mathf.Max(kart.transform.position.y + 0.9f, teto - 0.45f);
+                    mexeu = true;
+                }
+            }
             Vector3 d = pos - alvo;
             float dist = d.magnitude;
-            if (dist < 0.5f) return;
-            d /= dist;
-            int n = Physics.SphereCastNonAlloc(alvo, 0.3f, d, hits, dist + 0.4f, Mascara, QueryTriggerInteraction.Ignore);
-            float perto = dist;
-            for (int i = 0; i < n; i++)
+            if (dist >= 0.5f)
             {
-                if (hits[i].collider == null || hits[i].distance <= 0f) continue;   // começou dentro: ignora
-                if (hits[i].collider.GetComponentInParent<ArcadeKart>() != null) continue;
-                perto = Mathf.Min(perto, hits[i].distance - 0.3f);
+                d /= dist;
+                int n = Physics.SphereCastNonAlloc(alvo, 0.3f, d, hits, dist + 0.4f, Mascara, QueryTriggerInteraction.Ignore);
+                float perto = dist;
+                for (int i = 0; i < n; i++)
+                {
+                    if (hits[i].collider == null || hits[i].distance <= 0f) continue;   // começou dentro: ignora
+                    if (hits[i].collider.GetComponentInParent<ArcadeKart>() != null) continue;
+                    perto = Mathf.Min(perto, hits[i].distance - 0.3f);
+                }
+                if (perto < dist) { pos = alvo + d * Mathf.Max(1.6f, perto); mexeu = true; }
             }
-            if (perto < dist) transform.position = alvo + d * Mathf.Max(1.0f, perto);
+            if (!mexeu) return;
+            transform.position = pos;
+            Vector3 o = olhar - pos;
+            if (o.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(o, Vector3.up);
         }
     }
 }

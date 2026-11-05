@@ -13,6 +13,7 @@ namespace ITMJogo
 
         AudioSource fonte;
         bool aSair;
+        public bool ASair { get { return aSair; } }
 
         void Awake()
         {

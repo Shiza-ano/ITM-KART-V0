@@ -16,6 +16,10 @@ namespace ITMPersonagens
             public GameObject atual;
             public int id = -1;
             public string pose = ""; // "banheira" no Chuveiro
+            // v0.7.1: 0 = caixa (fundo da personagem no fundo da caixa); 1 = ASSENTO marcado no carro (ITM_LugarA);
+            // 2 = anca do piloto original (karts dos assets: 4x4, Hover). Nos modos 1 e 2 alinha-se o RABO da personagem.
+            public int modo;
+            public Vector3 assento;   // no espaço do kart
         }
 
         // Mede onde estava o piloto original e desliga-o. Chamar depois de o Animator já o ter posto sentado.
@@ -47,6 +51,13 @@ namespace ITMPersonagens
                 Vector3 c = l.caixa.center;
                 l.caixa = new Bounds(new Vector3(c.x, l.caixa.max.y, c.z - l.caixa.extents.z * 0.15f), new Vector3(0.5f, l.caixa.size.y * 1.2f, 0.6f));
             }
+            // anca do piloto original (o osso "Hips" fica ~9 % da altura sentada acima do banco)
+            var anca = Procurar(orig != null ? orig : kart, "Hips");
+            if (anca != null && tem)
+            {
+                l.assento = kart.InverseTransformPoint(anca.position) - Vector3.up * (0.09f * l.caixa.size.y);
+                l.modo = 2;
+            }
             AjustarLugar(l, kart);
             if (orig != null)
             {
@@ -77,12 +88,14 @@ namespace ITMPersonagens
                 // o marcador é o fundo / centro da personagem na carroçaria
                 Vector3 a = kart.InverseTransformPoint(m.position);
                 l.caixa = new Bounds(new Vector3(a.x, a.y + tam.y * 0.5f, a.z), tam);
+                l.assento = a; l.modo = 1;
             }
             else
             {
                 Vector3 d = kart.InverseTransformPoint(m.position) - kart.InverseTransformPoint(m.parent.position);
                 float baixo = c.min.y + d.y;
                 l.caixa = new Bounds(new Vector3(c.center.x + d.x, baixo + tam.y * 0.5f, c.center.z + d.z), tam);
+                l.modo = 0;   // relativos (Fúria, Tacho, Foguete, Cachorro): como estavam
             }
             int corte = absoluto ? 11 : 10;
             l.pose = m.name.Length > corte ? m.name.Substring(corte) : "";
@@ -109,6 +122,9 @@ namespace ITMPersonagens
             tr.localScale = Vector3.one * s;
             cb = LimitesLocal(go, l.kart);
             Vector3 off = new Vector3(l.caixa.center.x - cb.center.x, l.caixa.min.y - cb.min.y, l.caixa.center.z - cb.center.z);
+            Vector3 rabo;
+            if (l.modo != 0 && l.pose != "banheira" && Rabo(go, rig, l.kart, s, out rabo))
+                off = new Vector3(l.assento.x - rabo.x, l.assento.y - rabo.y, l.assento.z - rabo.z);
             tr.position += l.kart.TransformVector(off);
             tr.SetParent(l.pai, true);
             var inc = go.AddComponent<ITMInclinar>();
@@ -116,6 +132,17 @@ namespace ITMPersonagens
             if (l.pose == "banheira") go.AddComponent<ITMBanheira>().gato = id == ITMBanheira.JoaoSujo;
             l.atual = go;
             return go;
+        }
+
+        // ponto onde a personagem sentada assenta no banco: entre as duas ancas, menos a grossura da coxa
+        static bool Rabo(GameObject go, ITMRig rig, Transform kart, float escala, out Vector3 p)
+        {
+            p = Vector3.zero;
+            if (rig == null || rig.pernaE == null || rig.pernaD == null) return false;
+            Vector3 meio = (rig.pernaE.position + rig.pernaD.position) * 0.5f;
+            meio -= go.transform.up * (0.085f * escala);
+            p = kart.InverseTransformPoint(meio);
+            return true;
         }
 
         public static Transform Procurar(Transform t, string nome)
