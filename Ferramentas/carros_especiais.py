@@ -357,14 +357,14 @@ if __name__ == '__main__':
     carros = [carros_vida.detalhes(c) for c in [furia(), tacho()] + carros_novos.todos()] + [carro_pesadelo.pesadelo()] + carros_itm.todos()
     # lugar do piloto em cada carro: (sobe/desce cm, frente/trás cm, escala, pose)
     LUGARES = {
-        'Furia': (-3, -6, 1.0, ''), 'Tacho': (-6, 0, 0.95, ''), 'Foguete': (-2, -4, 1.0, ''),
+        'Furia': (-3, -6, 1.0, ''), 'Tacho': (-10, -8, 0.8, ''), 'Foguete': (-2, -4, 1.0, ''),
         'HotDog': (10, 0, 1.0, '')   # v0.7.1: subia pouco e ficava enterrado no pão, 'Fusca': (-3, 0, 0.88, ''), 'Bolha': (0, 0, 0.9, ''),
     }
     # absolutos: v0.7.1 (y, z) = ASSENTO (onde fica o rabo da personagem: altura da almofada e meio do banco), escala.
     # Antes era o fundo da caixa da personagem, e com as canelas para baixo o rabo ficava ~25 cm acima do banco (a voar).
     LUGARES_ABS = {
         'JDM09': (26, -30, 0.88, ''),         # no meio da cabine, debaixo do teto
-        'Tanque': (56, -30, 1.0, ''),         # no fundo da torre (y 56): o tronco sai pela escotilha (topo a 80)
+        'Tanque': (50, -30, 0.78, ''),        # v0.7.1b: mais baixo e mais pequeno: só o tronco sai da torre (topo a 80)
         'Chuveiro': (34, -20, 0.9, 'banheira'),  # o ITMBanheira acerta o resto (deitado / gato nas bordas)
         'Pesadelo': (27, -36, 1.0, ''),
     }

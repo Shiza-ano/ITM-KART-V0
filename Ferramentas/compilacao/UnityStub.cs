@@ -799,8 +799,11 @@ namespace UnityEngine
         public static float volume { get; set; }
         public static bool pause { get; set; }
     }
+    public enum AudioDataLoadState { Unloaded, Loading, Loaded, Failed }
     public class AudioClip : Object
     {
+        public bool LoadAudioData() { return true; }
+        public AudioDataLoadState loadState { get { return AudioDataLoadState.Loaded; } }
         public float length { get { return 0; } }
         public int samples { get { return 0; } }
         public int channels { get { return 0; } }
