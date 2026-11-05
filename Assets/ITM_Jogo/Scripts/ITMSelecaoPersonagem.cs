@@ -957,7 +957,7 @@ namespace ITMJogo
             bool bloq = !ITMLoja.KartDesbloqueado(karts[kart].chave);
             nome.text = "‹ KART " + (kart + 1) + " / " + karts.Count + " ›";
             int sk = karts[kart].skin;
-            string dk = (ITMKartsEspeciais.E(sk) ? ITMKartsEspeciais.Nomes[sk - ITMKartsEspeciais.Base].ToUpper() + "\n<size=24>" + ITMKartsEspeciais.Descricoes[sk - ITMKartsEspeciais.Base] + "</size>" : sk >= 0 ? "Kart ITM" : "Kart clássico do Karting") +
+            string dk = (ITMKartsEspeciais.E(sk) ? ITMKartsEspeciais.Nomes[sk - ITMKartsEspeciais.Base].ToUpper() + "\n<size=24>" + ITMKartsEspeciais.Descricoes[sk - ITMKartsEspeciais.Base] + "</size>" : sk >= 0 ? NomeKartITM(sk) : NomeKartClassico(karts[kart].prefab != null ? karts[kart].prefab.name : karts[kart].chave)) +
 "\n<size=22><color=#" + ITMClasses.CoresRaridade[(int)ITMClasses.RaridadeKart(karts[kart].chave)] + ">" + ITMClasses.NomeRaridadeKart(karts[kart].chave) + "</color></size>" +
                              (bloq && karts[kart].chave == ITMPesadelo.ChaveKart ? "\n<color=#C9A6FF><size=24>ESPECIAL: foge da pizzaria no MODO PESADELO (monta o kart e sai pelo portão)</size></color>"
                                    : bloq ? "\n<color=#E63946><size=24>BLOQUEADO · custa " + ITMLoja.PrecoDoKart(karts[kart].chave) + " moedas</size></color>"
@@ -1196,6 +1196,25 @@ namespace ITMJogo
             if (camMini != null) camMini.targetTexture = null;
             if (rt != null) rt.Release();
             foreach (var m in miniaturas) if (m != null) m.Release();
+        }
+
+        // v0.6.6: nomes a sério (antes metade dos karts chamava-se "Kart clássico do Karting")
+        static string NomeKartClassico(string n)
+        {
+            string m = (n ?? "").ToLowerInvariant();
+            if (m.Contains("4x4")) return "MONSTRO 4x4\n<size=24>pesado: arranca devagar, mas não sai do sítio nos choques</size>";
+            if (m.Contains("roadster")) return "ROADSTER\n<size=24>descapotável ágil, drift aberto</size>";
+            if (m.Contains("muscle")) return "MUSCLE\n<size=24>um pouco mais rápido, mas solto na traseira</size>";
+            if (m.Contains("hotrod")) return "HOT ROD\n<size=24>clássico americano, rápido e pesado</size>";
+            if (m.Contains("tiny")) return "MINI KART\n<size=24>pequenino e preciso, mini-turbo rápido</size>";
+            if (m.Contains("hover")) return "HOVER\n<size=24>flutua: drift muito aberto e solto</size>";
+            return "KART CLÁSSICO\n<size=24>o kart de corrida de sempre, equilibrado</size>";
+        }
+
+        static readonly string[] CoresITM = { "COROA", "DINO", "RAIO", "MAGMA", "AMARELO", "ITM", "FAVELA", "BRASIL" };
+        static string NomeKartITM(int sk)
+        {
+            return "KART ITM " + (sk >= 0 && sk < CoresITM.Length ? CoresITM[sk] : "#" + (sk + 1)) + "\n<size=24>o kart do curso: equilibrado</size>";
         }
     }
 }

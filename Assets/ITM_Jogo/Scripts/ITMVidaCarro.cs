@@ -98,6 +98,8 @@ namespace ITMJogo
             if (kit == null) return;
             if (kart == null) kart = GetComponent<ArcadeKart>();
             if (kart == null || kart.Rigidbody == null) return;
+            // v0.6.6: karts longe da câmara não deitam fumo nem animam a carroçaria (ninguém vê e cada fumo é um desenho)
+            if (ITMPerto.Longe(transform.position, 45f)) return;
             if (mpb == null) mpb = new MaterialPropertyBlock();
             float dt = Mathf.Max(Time.deltaTime, 0.0001f), t = Time.time;
             var rb = kart.Rigidbody;

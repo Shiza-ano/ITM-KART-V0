@@ -69,10 +69,10 @@ namespace ITMJogo
             // As 5 luzes acendem a VERMELHO uma a uma e depois ficam todas VERDES = PARTIR!
             // Cada passo dura "t" segundos, sorteado em cada corrida (0,5 a 1,1 s): não dá para decorar o ritmo.
             //  - acelerar ANTES do verde  = o motor EXPLODE (fica parado 1,5 s depois da partida);
-            //  - acelerar logo no verde    = TURBO DE ARRANQUE (janela depende de t: t 0,5 s -> 0,28 s · t 1,1 s -> 0,49 s);
+            //  - acelerar logo no verde    = TURBO DE ARRANQUE (janela depende de t: t 0,5 s -> 70 ms · t 1,1 s -> 118 ms);
             //  - acelerar tarde            = arranque normal.
             float passo = Random.Range(0.5f, 1.1f);
-            janela = Mathf.Clamp(0.35f * passo + 0.1f, 0.25f, 0.5f);
+            janela = Mathf.Clamp(0.08f * passo + 0.03f, 0.06f, 0.12f);   // v0.6.6: era 0,28-0,49 s (largo demais); agora 70-118 ms
             var num = ITMUI.Txt(palco, "Contagem", "", 200, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(num.rectTransform, 960, 470, 1400, 300);
             ITMUI.Contorno(num, ITMUI.AzulEscuro, 10);

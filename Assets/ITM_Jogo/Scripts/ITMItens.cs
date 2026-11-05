@@ -126,7 +126,7 @@ namespace ITMJogo
                 float k = 1f - Mathf.Clamp01(giroT / giroDur);
                 float ang = (1f - (1f - k) * (1f - k)) * 720f;
                 var q = Quaternion.Euler(0f, ang, 0f);
-                foreach (var g in giro) if (g.t != null) { g.t.localRotation = q * g.rot; g.t.localPosition = q * g.pos; }
+                giroQ = q;   // aplicado no LateUpdate (depois de o ArcadeKart pôr as rodas no sítio)
                 if (kart != null && kart.Rigidbody != null) kart.Rigidbody.angularVelocity = Vector3.zero;
                 if (giroT <= 0f)
                 {
@@ -268,17 +268,41 @@ namespace ITMJogo
         // ---- pião visual: roda só as peças visíveis (não os colisores nem as rodas da física)
         const float GiroDur = 1.6f;   // mais tempo atordoado (era 1,1 s)
         float giroDur = GiroDur;
-        struct PecaGiro { public Transform t; public Vector3 pos; public Quaternion rot; }
+        // v0.6.6: o pião roda TODAS as peças visíveis à volta do centro do kart — também as rodas, que estão dentro do
+        // objeto que tem os colisores das rodas (antes ficavam paradas: "as rodas não giram com o carro").
+        struct PecaGiro { public Transform t; public Vector3 pos, posK; public Quaternion rot, rotK; }
         readonly List<PecaGiro> giro = new List<PecaGiro>();
+        Quaternion giroQ = Quaternion.identity;
 
         void IniciarGiro()
         {
             FimGiro();
-            foreach (Transform f in kart.transform)
+            giroQ = Quaternion.identity;
+            foreach (Transform f in kart.transform) Juntar(f);
+        }
+
+        void Juntar(Transform f)
+        {
+            if (f.GetComponentInChildren<Camera>(true) != null) return;
+            if (f.GetComponentInChildren<Collider>(true) == null)
             {
-                if (f.GetComponentInChildren<Collider>(true) != null) continue;
-                if (f.GetComponentInChildren<Camera>(true) != null) continue;
-                giro.Add(new PecaGiro { t = f, pos = f.localPosition, rot = f.localRotation });
+                var kt = kart.transform;
+                giro.Add(new PecaGiro { t = f, pos = f.localPosition, rot = f.localRotation,
+                                        posK = kt.InverseTransformPoint(f.position), rotK = Quaternion.Inverse(kt.rotation) * f.rotation });
+                return;
+            }
+            if (f.GetComponent<Collider>() != null) return;          // o próprio colisor não se mexe
+            foreach (Transform filho in f) Juntar(filho);
+        }
+
+        void LateUpdate()
+        {
+            if (giroT <= 0f || giro.Count == 0 || kart == null) return;
+            var kt = kart.transform;
+            foreach (var g in giro)
+            {
+                if (g.t == null) continue;
+                g.t.SetPositionAndRotation(kt.TransformPoint(giroQ * g.posK), kt.rotation * (giroQ * g.rotK));
             }
         }
 

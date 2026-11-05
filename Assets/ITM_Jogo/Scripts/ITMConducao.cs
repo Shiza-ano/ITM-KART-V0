@@ -24,6 +24,7 @@ namespace ITMJogo
         float choqueT;
 
         static readonly List<ITMConducao> todos = new List<ITMConducao>();
+        static PhysicMaterial semAtrito;
 
         // ------------------------------------------------------------ perfis dos carros
         // v0.6.4: a velocidade máxima é a da DIFICULDADE (cilindrada) para todos; cada kart muda o ESTILO:
@@ -124,6 +125,13 @@ namespace ITMJogo
             k.DriftControl = p.resposta;
             k.DriftGrip = 0.55f;
             k.MinSpeedPercentToFinishDrift = 0.3f;
+            // v0.6.6: carroçaria sem atrito. Encostado a um muro (ex.: corredor do Setor D), o atrito da caixa do kart
+            // contra a parede impedia-o de rodar: "acabei o drift e não conseguia virar outra vez, preso na trajetória".
+            if (semAtrito == null)
+                semAtrito = new PhysicMaterial("ITM_SemAtrito") { dynamicFriction = 0f, staticFriction = 0f, bounciness = 0f,
+                                                                  frictionCombine = PhysicMaterialCombine.Minimum, bounceCombine = PhysicMaterialCombine.Minimum };
+            foreach (var col in k.GetComponentsInChildren<Collider>(true))
+                if (!(col is WheelCollider) && !col.isTrigger) col.sharedMaterial = semAtrito;
             var c = k.GetComponent<ITMConducao>();
             if (c == null) c = k.gameObject.AddComponent<ITMConducao>();
             c.kart = k; c.bot = bot; c.jogadorN = jog;
@@ -344,6 +352,13 @@ namespace ITMJogo
         // (as moedas já não mudam a velocidade: a velocidade dos carros é fixa, como o grupo pediu)
         public void ApanhouMoeda() { moedasCorrida++; }
         public void PerderMoedas(int n) { }
+
+        // v0.6.6: ao voltar à pista (FORA DA PISTA / R) o mini-turbo que estava a carregar perde-se e é preciso largar o drift
+        public void CancelarMiniTurbo()
+        {
+            carga = 0f; nivelMostrado = 0; estavaADerrapar = false;
+            precisaSoltar = !bot;
+        }
 
         // ------------------------------------------------------------ ciclo
         void Update()

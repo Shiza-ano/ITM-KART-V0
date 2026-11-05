@@ -81,6 +81,10 @@ namespace ITMJogo
             }
             CriarHud();
             ITMDesempenho.Ligar(gameObject);
+            var humanos = new List<ArcadeKart>();
+            if (jogador != null) humanos.Add(jogador.kart);
+            if (jogador2 != null) humanos.Add(jogador2.kart);
+            ITMBermaBots.Criar(pontos, larguras, humanos);
             AfastarCamara();
             if (jogador != null && Camera.main != null) ITMCamaraColisao.Ligar(Camera.main, jogador.kart);
             gameObject.AddComponent<ITMFimCorrida>().pista = this;
@@ -427,6 +431,8 @@ namespace ITMJogo
             c.kart.transform.SetPositionAndRotation(p + Vector3.up * 0.8f, Quaternion.LookRotation(dir3.normalized, Vector3.up));
             if (rb != null) { rb.position = c.kart.transform.position; rb.rotation = c.kart.transform.rotation; }
             c.presoT = c.foraT = 0f;
+            var cond = c.kart.GetComponent<ITMConducao>();
+            if (cond != null) cond.CancelarMiniTurbo();
             if (c.bot) AcertarAgente(c.kart, p, dir);
         }
 

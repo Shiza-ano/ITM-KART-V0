@@ -511,7 +511,7 @@ namespace UnityEngine
     public class HingeJoint : Joint { }
     public class ConfigurableJoint : Joint { }
     public class SpringJoint : Joint { }
-    public class PhysicMaterial : Object { public float dynamicFriction, staticFriction, bounciness; public PhysicMaterialCombine frictionCombine, bounceCombine; }
+    public class PhysicMaterial : Object { public PhysicMaterial() { } public PhysicMaterial(string n) { } public float dynamicFriction, staticFriction, bounciness; public PhysicMaterialCombine frictionCombine, bounceCombine; }
     public enum PhysicMaterialCombine { Average, Minimum, Multiply, Maximum }
     [System.Flags] public enum CollisionFlags { None = 0, Sides = 1, Above = 2, Below = 4 }
     public class CharacterController : Collider
@@ -1412,6 +1412,9 @@ namespace UnityEngine.VFX { public class VisualEffect : Behaviour { } }
 
 namespace UnityEngine.Rendering
 {
+    public struct ScriptableRenderContext { }
+    public static class RenderPipelineManager { public static event System.Action<ScriptableRenderContext, UnityEngine.Camera> beginCameraRendering; static void N() { beginCameraRendering?.Invoke(default(ScriptableRenderContext), null); } }
+
     public enum AmbientMode { Skybox, Trilight, Flat = 3, Custom }
     public enum DefaultReflectionMode { Skybox, Custom }
     public enum ShadowCastingMode { Off, On, TwoSided, ShadowsOnly }
