@@ -9,8 +9,39 @@ namespace ITMJogo.Editor
     // Antes: instalar o módulo "WebGL Build Support" no Unity Hub (na versão 2022.3 do projeto).
     // Depois: comprimir a pasta Builds/ITMKart_Web num .zip (o index.html fica logo dentro do zip) e enviar para o itch.io
     // como projeto "HTML", com "This file will be played in the browser".
+    [InitializeOnLoad]
     static class ITMBuildWeb
     {
+        // v0.7.1: depois da build de browser o editor ficava na plataforma WebGL com as texturas limitadas a 1024 px
+        // (menu, ecrã de carregamento e jogo com ar "morto"/pixelizado). Ao abrir o Unity repõe tudo para o PC.
+        static ITMBuildWeb()
+        {
+            EditorApplication.delayCall += () =>
+            {
+                if (SessionState.GetBool("ITM_GraficosVistos", false)) return;
+                SessionState.SetBool("ITM_GraficosVistos", true);
+                if (EditorUserBuildSettings.overrideMaxTextureSize != 0)
+                {
+                    EditorUserBuildSettings.overrideMaxTextureSize = 0;
+                    Debug.Log("ITM: limite de 1024 px nas texturas desligado (só era para o browser).");
+                }
+                if (EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL &&
+                    EditorUtility.DisplayDialog("ITM Kart · Gráficos",
+                        "O projeto ficou na plataforma de BROWSER (WebGL) desde a última build: é por isso que os gráficos parecem piores.\n\nVoltar à plataforma de PC? (demora uns minutos a reimportar)",
+                        "Voltar ao PC", "Agora não"))
+                    VoltarAoPC();
+            };
+        }
+
+        [MenuItem("ITM/Jogo/5. Voltar aos gráficos de PC", false, 24)]
+        static void VoltarAoPC()
+        {
+            EditorUserBuildSettings.overrideMaxTextureSize = 0;
+            var alvo = Application.platform == RuntimePlatform.OSXEditor ? BuildTarget.StandaloneOSX : BuildTarget.StandaloneWindows64;
+            if (EditorUserBuildSettings.activeBuildTarget != alvo)
+                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, alvo);
+        }
+
         const string Pasta = "Builds/ITMKart_Web";
         const long LimiteItch = 200L * 1024 * 1024;   // o itch.io aceita no máximo 200 MB por ficheiro (500 MB no total)
 
@@ -55,6 +86,7 @@ namespace ITMJogo.Editor
             if (!File.Exists(Path.Combine(Pasta, "index.html")))
             {
                 EditorUtility.DisplayDialog("ITM Kart · Browser", "A build falhou. Vê os erros a vermelho na Consola.", "OK");
+                VoltarAoPC();
                 return;
             }
             // tamanhos (o itch.io recusa ficheiros com mais de 200 MB)
@@ -73,6 +105,8 @@ namespace ITMJogo.Editor
                 "Pronto! Total: " + mb(total) + " · maior ficheiro: " + nomeMaior + " (" + mb(maior) + ")" + aviso +
                 "\n\nAgora: comprime a pasta ITMKart_Web num .zip (botão direito > Comprimir) e envia para o itch.io.", "OK");
             EditorUtility.RevealInFinder(Path.Combine(Pasta, "index.html"));
+            // volta logo ao PC: o editor não pode ficar com as definições do browser
+            VoltarAoPC();
         }
     }
 }

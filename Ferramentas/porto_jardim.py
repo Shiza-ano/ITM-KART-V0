@@ -35,7 +35,9 @@ for k, (zf, ytop) in enumerate(SOC):
         if (x // 6 + k) % 3 == 0:                                   # canteiro de flores
             G('caixa', xc, ytop + 0.12, zf - 1.0, 4.4, 0.35, 0.9, '6b4a2b')
             for f in range(5): G('esf', xc - 1.8 + f * 0.9, ytop + 0.4, zf - 1.0, 0.7, 0.5, 0.7, rng.choice(FLORES))
-        if (x // 6 + k) % 2 == 1 and ytop < 26:
+        arv_livre = not K.invade(xc, zc - 1.2, 0, 4, 4, ytop, ytop + 9, teto=40)
+        if not arv_livre: pass
+        elif (x // 6 + k) % 2 == 1 and ytop < 26:
             m.add('palmeira', (xc + rng.uniform(-1, 1), ytop + 0.1, zc - 1.2), rng.uniform(0, 360), (1.0, rng.uniform(0.9, 1.25), 1.0))
         elif (x // 6 + k) % 4 == 0:
             m.add('arvore', (xc, ytop + 0.1, zc - 1.0), rng.uniform(0, 360), (1, rng.uniform(0.8, 1.0), 1))
@@ -62,6 +64,7 @@ for x in range(X0, X1, 2):
 G('caixa', (X0 + X1) / 2, ytop + 1.1, zf - 0.3, X1 - X0, 0.14, 0.32, 'f2efe6')
 painel('placa_jardim_morro', 36, ytop + 0.1, zf - 4.6, 6, 1.5, 0, 0.08, '24543f', brilha=False)
 for x in (20, 30, 42, 52):
+    if K.invade(x, zf - 3.4, 0, 4, 4, ytop, ytop + 9, teto=40): continue
     m.add('palmeira', (x, ytop + 0.1, zf - 3.4), rng.uniform(0, 360), (1.1, 1.2, 1.1))
 
 # ------------------------------------------------------------------ TELEFÉRICO (oeste da ponte): estação, cabo e cabines

@@ -12,7 +12,7 @@ namespace ITMJogo
         class Peca { public Transform t; public Renderer r; public Vector3 vel; public float vida, dur, tam; public Color cor; }
         readonly List<Peca> pecas = new List<Peca>();
         readonly List<Transform> fixos = new List<Transform>();
-        Transform raiz;
+        Transform raiz, boca;
         float h = 1.8f, prox, t;
         int camada;
 
@@ -26,6 +26,8 @@ namespace ITMJogo
                 h = Mathf.Max(0.3f, b.size.y / Mathf.Max(0.0001f, transform.lossyScale.y));
             }
             camada = gameObject.layer;
+            // v0.7.1: o fogo do Dragão sai da BOCA do modelo (antes saía de um ponto fixo à altura da testa)
+            foreach (var tr in GetComponentsInChildren<Transform>(true)) if (tr.name == "Boca") { boca = tr; break; }
             raiz = new GameObject("EmoteFX").transform;
             raiz.SetParent(transform, false);
             switch (id)
@@ -152,7 +154,18 @@ namespace ITMJogo
                     {
                         float c = t % 2.4f;
                         if (c >= 0.9f && c < 2.1f)
-                            for (int i = 0; i < 3; i++) Emitir(new Vector3(0, h * 0.82f, h * 0.25f), new Vector3(Random.Range(-0.25f, 0.25f) * h, Random.Range(-0.1f, 0.2f) * h, h * 2.8f), h * 0.09f, Random.value < 0.5f ? new Color(0.25f, 0.6f, 1f, 0.85f) : new Color(0.8f, 0.95f, 1f, 0.85f), 0.45f);
+                        {
+                            Vector3 o = new Vector3(0, h * 0.62f, h * 0.3f), dir = Vector3.forward;
+                            if (boca != null)
+                            {
+                                Vector3 f = boca.parent != null ? boca.parent.forward : boca.forward;
+                                o = raiz.InverseTransformPoint(boca.position + f * 0.03f * h);
+                                dir = raiz.InverseTransformDirection(f).normalized;
+                            }
+                            for (int i = 0; i < 3; i++)
+                                Emitir(o, dir * h * 2.8f + new Vector3(Random.Range(-0.25f, 0.25f) * h, Random.Range(-0.12f, 0.12f) * h, 0f), h * 0.09f,
+                                       Random.value < 0.5f ? new Color(0.25f, 0.6f, 1f, 0.85f) : new Color(0.8f, 0.95f, 1f, 0.85f), 0.45f);
+                        }
                         break;
                     }
                     case 27: if (Random.value < 0.3f) Emitir(new Vector3(Random.Range(-0.6f, 0.6f) * h, h * 0.8f, 0), new Vector3(0, -h * 0.3f, 0) + Ao(h * 0.2f), h * 0.05f, Random.value < 0.5f ? Color.white : new Color(0.1f, 0.1f, 0.1f, 1f), 1.5f, PrimitiveType.Cube); break;

@@ -132,8 +132,10 @@ def nuvens():
     P = Pista(pts)
     m = Mapa('ITM_Nuvens', 'nuvens', P, 22)
     m.extra = dict(vazio=True, estrada='metal_chao', estradaCor='e8e0d8', sol='ffd6a8', solInt=2.2, solAlt=18, solRumo=-60,
-                   ambiente='a88c8c', nevoeiroCor='f6c49a', nevIni=280, nevFim=1300, ceuTopo='f08a5a', ceuChao='ffd8a8', ceuExposicao=1.25)
-    P.flags[:] |= SEM_MURO_E | SEM_MURO_D | SEM_PILAR
+                   ambiente='a88c8c', nevoeiroCor='f6c49a', nevIni=280, nevFim=1300, ceuTopo='f08a5a', ceuChao='ffd8a8', ceuExposicao=1.25,
+                   muro='barreira', muroCor='fff4ec')
+    # v0.7.1: muros dos dois lados como nos outros mapas (antes não havia e os bots/jogadores caíam para o vazio)
+    P.flags[:] |= SEM_PILAR
     curvas_lancil(P)
     N = P.N
     # tabuleiro por baixo da estrada (branco com friso dourado) e luzes de presença nas bermas
@@ -145,6 +147,10 @@ def nuvens():
             for lado in (-1, 1):
                 x, z = pos_lado(P, i, lado * (w + 0.4))
                 m.g('esf', x, q[1] - 0.6, z, 0.5, 0.5, 0.5, 'ffb060', flags=BRILHA)
+        # nuvens fofas encostadas por fora dos muros (a barreira parece feita de nuvens)
+        for lado in (-1, 1):
+            x, z = pos_lado(P, i, lado * (w + 2.4))
+            m.g('esf', x, q[1] - 1.4, z, 4.2, 3.0, 5.0, 'fff8f2', r=P.yaw[i])
     # ilhas voadoras debaixo de alguns troços
     def ilha(cx, cy, cz, r):
         m.g('esf', cx, cy - r * 0.7 - 0.6, cz, r * 2, r * 0.7, r * 2, 'b89a78')

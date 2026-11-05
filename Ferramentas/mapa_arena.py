@@ -61,10 +61,14 @@ for k in RELVADO + AQUECIMENTO:
     P.flags[k] = (P.flags[k] & ~INTERIOR) | INTERIOR2
 
 # ------------------------------------------------------------------ terreno: plano (o estádio está todo à mesma cota)
-def base(X, Z): return np.zeros_like(X)
+def base(X, Z):
+    # v0.7.1: debaixo do prédio oeste (salas a -2 m) o terreno fica abaixo do chão das salas — antes a relva do terreno
+    # (a 0 m) aparecia dentro do vestiário e do aquecimento
+    dx = np.clip((-52 - X) / 6.0, 0, 1) * np.clip((Z + 80) / 6.0, 0, 1) * np.clip((28 - Z) / 6.0, 0, 1)
+    return -2.3 * dx
 def cam(ter):
     C = np.zeros(ter.X.shape + (4,))
-    dentro = (np.abs(ter.X) < 50) & (np.abs(ter.Z) < 70)
+    dentro = ((np.abs(ter.X) < 50) & (np.abs(ter.Z) < 70))
     C[..., 1] = 1.0
     C[dentro] = (1, 0, 0, 0)
     return C
@@ -126,15 +130,26 @@ def perto_do_relvado(x, z):
     d, i = P.arvore.query([x, z])
     return d < P.W[i] + 4 and (P.flags[i] & INTERIOR2) != 0
 
+# v0.7.1: no lado oeste a bancada assenta POR CIMA do prédio dos vestiários (como uma bancada principal):
+# antes os degraus e a fachada atravessavam o chão do vestiário e do aquecimento
+PREDIO = (-121, -50, -78, 28)
+TOPO_PREDIO = -2.0 + 6.2 + 0.5
+def no_predio(x, z, folga=4.0):
+    return PREDIO[0] - folga < x < PREDIO[1] + folga and PREDIO[2] - folga < z < PREDIO[3] + folga
 NIVEIS = 14
 for k in range(NIVEIS):
     off = 1.4 + k * 2.8
     h = 1.3 + k * 1.55
     for (x, z, yaw) in ao_longo_anel(off, 6.0):
         if perto_do_relvado(x, z): continue
+        if no_predio(x, z):
+            if h < TOPO_PREDIO + 0.6: continue
+            K.bloco(x, TOPO_PREDIO, z, 2.9, h - TOPO_PREDIO, 6.3, '64666c', yaw, COLIDE, 'bancada')
+            continue
         K.bloco(x, 0, z, 2.9, h, 6.3, '64666c', yaw, COLIDE, 'bancada')
 # parede de fundo (fachada interior, branca) e cobertura em consola com faixa de LED
 for (x, z, yaw) in ao_longo_anel(41.5, 6.0):
+    if no_predio(x, z): K.bloco(x, TOPO_PREDIO, z, 1.2, 38 - TOPO_PREDIO, 6.3, 'eef0f2', yaw, COLIDE); continue
     K.bloco(x, 0, z, 1.2, 38, 6.3, 'eef0f2', yaw, COLIDE, teto=5.6)
 for (x, z, yaw) in ao_longo_anel(18, 6.0):
     m.g('caixa', x, 38, z, 48, 1.4, 6.4, 'f2f4f6', yaw)
@@ -151,7 +166,7 @@ painel('placa_setor_leste', 92, 18, 0, 10, 2.5, 270, 0.1, '161618')
 # ================================================================== TÚNEL DOS JOGADORES
 K.corredor(TUNEL, 4.6, 'f2f2f0', 'tunel_jogadores', cor_teto='1a1a1e')
 i_t = TUNEL[1]
-q = K.lado(i_t, 0, 4.0)
+q = K.lado(i_t, 0, 4.6 - 1.6 - 0.35)
 painel('placa_acesso_campo', q[0], q[1], q[2], 7, 1.6, P.yaw[i_t] + 180, 0.08, 'ececE8'.lower())
 # ================================================================== VESTIÁRIO (sala: x -88..-116, z -18..20, chão a -2)
 VX0, VX1, VZ0, VZ1, VY = -117, -87, -19, 21, -2.0
@@ -163,14 +178,14 @@ K.parede(VX0, VZ0, -103.5, VZ0, VY, 4.8, 0.5, 'ecedf0', 'azulejo_balneario', pas
 K.parede(-96.5, VZ0, VX1, VZ0, VY, 4.8, 0.5, 'ecedf0', 'azulejo_balneario', passo=4)
 for x in np.arange(VX0 + 2.5, VX1, 5):
     for z in np.arange(VZ0 + 2.5, VZ1, 5):
-        m.g('caixa', x, VY + 4.8, z, 5.1, 0.3, 5.1, 'f4f4f0')
+        m.g('caixa', x, VY + 4.8, z, 5.1, 0.3, 5.1, 'f4f4f0', 0, COLIDE)
         if (int(x) + int(z)) % 2 == 0: m.g('caixa', x, VY + 4.62, z, 2.6, 0.08, 1.0, 'fffbe8', 0, BRILHA)
 luz(-100, VY + 3.8, 2, 22, 2.2); luz(-106, VY + 3.8, -10, 18, 1.8)
 # banco do meio (ilha) e marquesa de massagens, quadro tático, bolas e garrafas
 G('caixa', -103, VY, 3, 8, 0.5, 2.2, '8a5a2e', 0, COLIDE)
 G('caixa', -103, VY + 0.5, 3, 7.6, 0.08, 1.8, '1a1a1e')
 G('caixa', -96, VY, -6, 1.0, 0.9, 2.2, 'f2f2f2'); G('caixa', -96, VY + 0.9, -6, 1.0, 0.12, 2.2, '1a1a1e')
-painel('quadro_giz', -116.6, VY + 1.2, 1, 4, 2.4, 90, 0.08, '24543f')
+painel('quadro_tatico', -116.6, VY + 1.2, 1, 4, 2.4, 90, 0.08, 'e8eaee')
 painel('placa_vestiario', -86.8, VY + 3.2, 10.5, 4, 1.0, 90, 0.06, '161618')
 for k in range(6):
     G('esf', -114 + k * 1.1, VY, 18.6, 0.7, 0.7, 0.7, 'f2f2f2')
@@ -191,7 +206,7 @@ K.parede(AX1, AZ1, AX1, -60, VY, 5.4, 0.5, 'f2f2f0', passo=4)
 K.parede(AX0, AZ0, -99, AZ0, VY, 5.4, 0.5, 'f2f2f0', passo=4)
 for x in np.arange(AX0 + 2.5, AX1, 5):
     for z in np.arange(AZ0 + 2.5, AZ1, 5):
-        m.g('caixa', x, VY + 5.4, z, 5.1, 0.3, 5.1, 'f4f4f0')
+        m.g('caixa', x, VY + 5.4, z, 5.1, 0.3, 5.1, 'f4f4f0', 0, COLIDE)
         if (int(x) - int(z)) % 2 == 0: m.g('caixa', x, VY + 5.2, z, 2.6, 0.08, 1.0, 'fffbe8', 0, BRILHA)
 luz(-102, VY + 4.4, -45, 24, 2.2)
 painel('placa_aquecimento', -86.8, VY + 3.4, -40, 4, 1.0, 90, 0.06, '161618')
@@ -203,6 +218,18 @@ for j, (lat, f) in enumerate(((-0.42, 0.15), (0.42, 0.4), (-0.42, 0.65))):
     i = AQUECIMENTO[int(len(AQUECIMENTO) * f)]
     q = K.lado(i, lat * P.W[i])
     m.add('poste', [round(float(v), 3) for v in q], round(float(P.yaw[i]), 2), (1, 0, 0), 0)
+
+# ================================================================== CASCA DO PRÉDIO OESTE (v0.7.1)
+SX0, SX1, SZ0, SZ1, SH = -121, -52, -76, 26, 6.2
+for x in np.arange(SX0 + 4, SX1, 8):
+    for z in np.arange(SZ0 + 4, SZ1, 8):
+        m.g('caixa', x, VY + SH, z, 8.1, 0.5, 8.1, 'b8bcc2', 0, COLIDE)
+K.parede(SX0, SZ0, SX0, SZ1, VY - 0.3, SH + 0.6, 0.8, 'b8bcc2', passo=6)
+K.parede(SX0, SZ1, SX1, SZ1, VY - 0.3, SH + 0.6, 0.8, 'b8bcc2', passo=6)
+K.parede(SX1, SZ1, SX1, SZ0, VY - 0.3, SH + 0.6, 0.8, 'b8bcc2', passo=6)
+K.parede(SX1, SZ0, SX0, SZ0, VY - 0.3, SH + 0.6, 0.8, 'b8bcc2', passo=6)
+# fachada por fora (para quem está no relvado): cor do estádio
+painel('placa_vestiario', SX1 + 0.5, 1.6, -20, 6, 1.4, 90, 0.06, '161618')
 
 # ================================================================== CORREDOR DOS ADEPTOS
 K.corredor(ADEPTOS, 5.6, 'dcdfe3', None, cor_teto='c9ccd0', folga_lado=2.6, cada_luz=3)
@@ -229,7 +256,7 @@ m.add('comboio', [round(float(v), 3) for v in P.P[i_c]], round(float(P.yaw[i_c])
 # ================================================================== VOMITÓRIO
 K.corredor(VOMITORIO[:-6], 5.0, 'dcdfe3', None, cor_teto='c9ccd0')
 i_v = VOMITORIO[len(VOMITORIO) // 3]
-q = K.lado(i_v, 0, 4.2)
+q = K.lado(i_v, 0, 5.0 - 1.4 - 0.35)
 painel('placa_setor_norte', q[0], q[1], q[2], 6, 1.4, P.yaw[i_v] + 180, 0.08, '161618', brilha=True)
 
 # ================================================================== corrida

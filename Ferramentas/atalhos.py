@@ -70,7 +70,7 @@ for nome, a in ATALHOS.items():
         novos.append(o)
     d['objs'] = novos
 
-    yaw0 = math.degrees(math.atan2(*(pts[1][0] - k0)[[0, 2]]))
+    yaw0 = math.degrees(math.atan2(F[i0][0], F[i0][2]))     # v0.7.1: rampa no sentido da pista
     d['objs'].append(dict(t='atalho', p=[round(float(v), 3) for v in k0], r=round(yaw0, 2), s=[1.08, 0, 0], c=0))
     for j, (p, modo) in enumerate(pts[1:]):
         d['objs'].append(dict(t='atalho_pt', p=[round(float(v), 3) for v in p], r=0, s=[1, 1, 1], c=modo))

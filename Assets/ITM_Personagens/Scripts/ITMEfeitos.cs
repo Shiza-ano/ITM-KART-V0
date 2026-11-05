@@ -41,8 +41,9 @@ namespace ITMPersonagens
             if (tipo == Tipo.AuraAzul) r = Color.HSVToRGB(Mathf.Repeat(h - 0.19f, 1f), Mathf.Min(1f, sat * 1.05f), v);
             else
             {
-                bool branco = v > 0.45f ? (pbConta++ % 3 != 0) : false;
-                r = branco ? new Color(0.97f, 0.97f, 0.97f) : new Color(0.05f, 0.05f, 0.06f);
+                // v0.7.1: branco e azul-gelo (como o fundo da carta); o preto parecia "discos" a flutuar
+                bool branco = pbConta++ % 3 != 0;
+                r = branco ? new Color(0.97f, 0.97f, 0.97f) : new Color(0.6f, 0.85f, 1f);
             }
             r.a = c.a;
             return r;
@@ -206,7 +207,14 @@ namespace ITMPersonagens
         void CriarAura()
         {
             var rig = GetComponent<ITMRig>();
-            // brilho à volta do corpo, do tronco e da cabeça
+            // brilho à volta do corpo, do tronco e da cabeça (v0.7.1: só no Espectro; no Dragão e no Gavião as "bolhas"
+            // transparentes à volta do corpo escondiam o modelo)
+            if (tipo == Tipo.Aura) CascasAura(rig);
+            CriarAuraResto();
+        }
+
+        void CascasAura(ITMRig rig)
+        {
             var corpo = Nova(PrimitiveType.Capsule, Tom(new Color(0.55f, 0.15f, 0.95f, 0.12f)));
             corpo.t.localPosition = new Vector3(0f, 0.9f, 0f); corpo.t.localScale = new Vector3(0.95f, 0.98f, 0.7f);
             cascas.Add(corpo);
@@ -222,6 +230,10 @@ namespace ITMPersonagens
                 cb.t.localPosition = new Vector3(0f, 0.38f, 0f); cb.t.localScale = new Vector3(1.0f, 1.05f, 1.0f);
                 cascas.Add(cb);
             }
+        }
+
+        void CriarAuraResto()
+        {
             for (int i = 0; i < 44; i++)
             {
                 var c = Nova(PrimitiveType.Sphere, Color.clear);

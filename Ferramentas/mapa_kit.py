@@ -21,13 +21,13 @@ class Kit:
         return s.P.ponto(i, lat, alto)
 
     # ---- igual ao ITMConstrutorMapa.InvadePista
-    def invade(s, x, z, yaw, sx, sz, y0, y1, folga=0.9):
+    def invade(s, x, z, yaw, sx, sz, y0, y1, folga=0.9, teto=4.5):
         P = s.P
         r = math.radians(yaw); ex = (math.cos(r), -math.sin(r)); ez = (math.sin(r), math.cos(r))
         nu = max(1, min(60, math.ceil(sx / 2))); nv = max(1, min(60, math.ceil(sz / 2)))
         raio = math.hypot(sx, sz) * 0.5
         for i in P.arvore.query_ball_point([x, z], raio + float(P.W.max()) + 2):
-            if y1 < P.P[i, 1] - 0.25 or y0 > P.P[i, 1] + 4.5: continue
+            if y1 < P.P[i, 1] - 0.25 or y0 > P.P[i, 1] + teto: continue
             F = P.F[i]; Dd = P.D[i]
             for a in range(nu + 1):
                 for b in range(nv + 1):
@@ -47,6 +47,9 @@ class Kit:
         if forma != 'luz' and not forcar:
             yy0, yy1 = min(y, y + sy), max(y, y + sy)
             if s.invade(x, z, r, sx, sz, yy0, yy1):
+                s.tirados.append((forma, round(x), round(z))); return False
+            # v0.7.1: lajes grandes soltas por cima da estrada (até 14 m) = "tetos a voar" -> não
+            if sx * sz > 6.0 and s.invade(x, z, r, sx, sz, yy0, yy1, folga=-0.5, teto=14.0):
                 s.tirados.append((forma, round(x), round(z))); return False
         s.m.g(forma, x, y, z, sx, sy, sz, cor, r, flags, tex)
         return True
@@ -81,14 +84,17 @@ class Kit:
             s.m.g('caixa', cx, y, cz, esp, h, L / n + 0.05, cor, yaw, COLIDE if colide else 0, tex)
 
     def corredor(s, ids, alt, cor_parede, tex_parede=None, cor_teto='e8e8e4', luzes=True, folga_lado=2.4, esp=0.5, passo=4.0, cada_luz=4):
-        """paredes dos dois lados + teto (laje) + painéis de luz, ao longo de um troço da pista (como o Setor D)"""
+        """paredes dos dois lados + teto (laje) + painéis de luz, ao longo de um troço da pista (como o Setor D).
+        v0.7.1: paredes descem até ao chão (não se vê lá para fora por baixo), troços sobrepostos nas curvas
+        e teto com colisor (a câmara não o atravessa com o turbo)"""
         P = s.P
         for n_, i in enumerate(s.ao_longo(ids, passo)):
             p = P.P[i]; yaw = float(P.yaw[i]); w = float(P.W[i])
             for sd in (-1, 1):
                 q = s.lado(i, sd * (w + folga_lado))
-                s.m.g('caixa', q[0], p[1] - 0.4, q[2], esp, alt + 0.4, passo + 0.6, cor_parede, yaw, COLIDE, tex_parede)
-            s.m.g('caixa', p[0], p[1] + alt, p[2], 2 * (w + folga_lado + 0.3), 0.35, passo + 0.6, cor_teto, yaw)
+                y0 = min(p[1] - 0.4, s.m.chao(q[0], q[2]) - 0.3)
+                s.m.g('caixa', q[0], y0, q[2], esp, p[1] + alt + 0.2 - y0, passo * 1.6 + 0.6, cor_parede, yaw, COLIDE, tex_parede)
+            s.m.g('caixa', p[0], p[1] + alt, p[2], 2 * (w + folga_lado + 0.6), 0.4, passo * 1.6 + 0.6, cor_teto, yaw, COLIDE)
             if luzes and n_ % 2 == 0:
                 s.m.g('caixa', p[0], p[1] + alt - 0.12, p[2], 3.0, 0.1, 1.0, 'fffbe8', yaw, BRILHA)
             if luzes and n_ % cada_luz == 1:

@@ -10,10 +10,7 @@ namespace ITMJogo
     //  - no fim da corrida repõe a distância das sombras do projeto (para não estragar o ficheiro do URP).
     public class ITMDesempenho : MonoBehaviour
     {
-        const float SombrasAte = 70f;
-        static float sombrasOriginal = -1f, escalaOriginal = -1f;
-        static PropertyInfo propSombras, propEscala;
-        float escala = 1f, janelaT; int janelaFrames;
+        static PropertyInfo propEscala;
         static Object asset;
 
         public static float Distancia(float atual)
@@ -46,20 +43,12 @@ namespace ITMJogo
             Time.maximumDeltaTime = 0.1f;
             Physics.reuseCollisionCallbacks = true;
             gcAntes = System.GC.CollectionCount(0);
-            // distância das sombras do URP (por reflexão: o código do jogo não depende do pacote do URP)
+            // v0.7.1: sem resolução dinâmica nem sombras cortadas (o jogo ficava desfocado/"morto"); se alguma versão
+            // antiga deixou o URP a menos de 100 %, repõe a escala a 1
             asset = GraphicsSettings.currentRenderPipeline;
             if (asset == null) return;
-            propSombras = asset.GetType().GetProperty("shadowDistance", BindingFlags.Instance | BindingFlags.Public);
-            if (propSombras == null || !propSombras.CanWrite) return;
-            float d = (float)propSombras.GetValue(asset, null);
-            if (sombrasOriginal < 0f) sombrasOriginal = d;
-            if (d > SombrasAte) propSombras.SetValue(asset, SombrasAte, null);
             propEscala = asset.GetType().GetProperty("renderScale", BindingFlags.Instance | BindingFlags.Public);
-            if (propEscala != null && propEscala.CanWrite)
-            {
-                if (escalaOriginal < 0f) escalaOriginal = (float)propEscala.GetValue(asset, null);
-                escala = escalaOriginal;
-            }
+            if (propEscala != null && propEscala.CanWrite && (float)propEscala.GetValue(asset, null) < 1f) propEscala.SetValue(asset, 1f, null);
         }
 
         // ------------------------------------------------------------ registo de picos de lag (v0.6.5)
@@ -75,7 +64,6 @@ namespace ITMJogo
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.F3)) mostrar = !mostrar;
-            ResolucaoDinamica();
             var p = ITMPista.Atual;
             if (p == null || !p.Comecou) return;
             float dt = Time.unscaledDeltaTime;
@@ -97,26 +85,10 @@ namespace ITMJogo
             }
         }
 
-        // v0.6.6 RESOLUÇÃO DINÂMICA: em ecrã inteiro a placa gráfica tem de pintar muitos mais píxeis (o tester notava
-        // mais lag em ecrã inteiro). De 2 em 2 s vê a média: abaixo de 50 fps desenha a 90 %, 80 %... (mínimo 70 %)
-        // e depois estica para o ecrã; acima de 68 fps volta a subir até 100 %. Ex.: 1920x1080 a 80 % = 1536x864.
-        void ResolucaoDinamica()
-        {
-            if (propEscala == null || asset == null) return;
-            janelaT += Time.unscaledDeltaTime; janelaFrames++;
-            if (janelaT < 2f) return;
-            float fps = janelaFrames / janelaT;
-            janelaT = 0f; janelaFrames = 0;
-            float nova = escala;
-            if (fps < 50f) nova = Mathf.Max(0.7f, escala - 0.1f);
-            else if (fps > 68f) nova = Mathf.Min(escalaOriginal > 0f ? escalaOriginal : 1f, escala + 0.05f);
-            if (Mathf.Abs(nova - escala) > 0.001f) { escala = nova; propEscala.SetValue(asset, escala, null); }
-        }
-
         string Resumo()
         {
             float fps = tempo > 0f ? frames / tempo : 0f;
-            return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + " · média " + Mathf.RoundToInt(fps) + " fps · resolução " + Mathf.RoundToInt(escala * 100f) + "% · picos > 50 ms: " + picos +
+            return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + " · média " + Mathf.RoundToInt(fps) + " fps · picos > 50 ms: " + picos +
                    " (com GC: " + picosGC + ") · pior: " + Mathf.RoundToInt(pior * 1000f) + " ms";
         }
 
@@ -140,11 +112,6 @@ namespace ITMJogo
         }
         void OnApplicationQuit() { Repor(); }
 
-        static void Repor()
-        {
-            if (asset == null) return;
-            if (propSombras != null && sombrasOriginal >= 0f) propSombras.SetValue(asset, sombrasOriginal, null);
-            if (propEscala != null && escalaOriginal > 0f) propEscala.SetValue(asset, escalaOriginal, null);
-        }
+        static void Repor() { }
     }
 }

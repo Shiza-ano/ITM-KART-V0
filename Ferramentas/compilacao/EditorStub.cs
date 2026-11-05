@@ -257,7 +257,7 @@ public class MeshCombiner : MonoBehaviour { public List<GameObject> combineParen
 
 namespace UnityEditor
 {
-    public enum BuildTarget { StandaloneWindows64 = 19, WebGL = 20 }
+    public enum BuildTarget { StandaloneOSX = 2, StandaloneWindows64 = 19, WebGL = 20 }
     public enum BuildTargetGroup { Standalone = 1, WebGL = 13 }
     [Flags] public enum BuildOptions { None = 0 }
     public enum WebGLCompressionFormat { Brotli, Gzip, Disabled }

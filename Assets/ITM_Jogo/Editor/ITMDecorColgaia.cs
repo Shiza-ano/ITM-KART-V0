@@ -68,7 +68,7 @@ namespace ITMJogo.Editor
         {
             var g = Grupo(raiz, "Atalho", o.x, o.y, o.z, o.yaw);
             ultimoAtalho = g.gameObject.AddComponent<ITMJogo.ITMAtalho>();
-            ultimoAtalho.fatorTurbo = o.sx > 1f ? o.sx : 1.08f;
+            ultimoAtalho.fatorTurbo = 1.03f;   // v0.7.1: um mini-turbo azul já chega
             ultimoAtalho.pontos.Add(new Vector3(o.x, o.y, o.z));
             ultimoAtalho.modos.Add(0);
         }

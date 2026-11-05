@@ -3,8 +3,11 @@ import re, os, sys
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 src = open(os.path.join(RAIZ, 'Assets/ITM_Jogo/Scripts/ITMEmote.cs')).read()
 body = re.search(r'static Pose Calcular\(int e, float t\)\s*\{(.*?)\n        \}\n', src, re.S).group(1)
-js = body
-js = js.replace('var p = new Pose();', 'let p = {};')
+body2 = re.search(r'static Pose Exclusivo\(int id, float t\)\s*\{(.*?)\n        \}\n', src, re.S).group(1)
+nexc = len(re.search(r'NomesExclusivos =\s*\{(.*?)\};', src, re.S).group(1).split('",'))
+body = body.replace('NomesExclusivos.Length', str(nexc)).replace('BaseExclusivo', '100')
+js = body + '\n}\nfunction Exclusivo(id, t){' + body2
+js = js.replace('var p = new Pose();', 'let p = {};').replace('float PI = Mathf.PI;', 'let PI = Math.PI;')
 js = re.sub(r'new Vector3\(', '[', js)
 # fecha os Vector3: troca o ")" que fecha cada "[" (contagem de parênteses)
 out = []; stack = []
@@ -18,8 +21,8 @@ for ch in js:
 js = ''.join(out)
 js = re.sub(r'(\d)f\b', r'\1', js)
 js = re.sub(r'\bfloat (\w+) =', r'let \1 =', js)
-js = js.replace('Mathf.SmoothStep', 'SmoothStep').replace('Mathf.Floor', 'Math.floor').replace('Mathf.Max', 'Math.max').replace('Mathf.PI', 'Math.PI')
-js = re.sub(r'(\w+) % (\d+)', r'mod(\1, \2)', js)
+js = js.replace('Mathf.Sin', 'Math.sin').replace('Mathf.Min', 'Math.min').replace('Mathf.Cos', 'Math.cos').replace('Mathf.Abs', 'Math.abs').replace('Mathf.SmoothStep', 'SmoothStep').replace('Mathf.Floor', 'Math.floor').replace('Mathf.Max', 'Math.max').replace('Mathf.PI', 'Math.PI')
+js = re.sub(r'(\w+) % ([\d.]+)', r'mod(\1, \2)', js)
 pre = '''
 function S(x){return Math.sin(x)} function Pos(x){return Math.max(0,Math.sin(x))} function Abs(x){return Math.abs(Math.sin(x))}
 function mod(a,b){return a-b*Math.floor(a/b)}

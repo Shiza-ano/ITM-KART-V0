@@ -521,7 +521,8 @@ namespace ITMJogo
                     break;
                 }
                 case 20: // BRILHO DA CARECA (Hélder): esfrega a careca, que brilha
-                    p.bD = new Vector3(0, 0, 155); p.aD = new Vector3(0, 30 * S(t * 10f), 95 + 15 * S(t * 10f));
+                    // v0.7.1: a mão fica POR CIMA da careca (antes o braço ia para trás e a mão entrava na cabeça)
+                    p.bD = new Vector3(-35, 0, 152); p.aD = new Vector3(-5, 25 * S(t * 10f), 48 + 8 * S(t * 10f));
                     p.bE = new Vector3(10, 0, -35); p.aE = new Vector3(-70, 0, 40);
                     p.cab = new Vector3(8, 10 * S(t * 5f), -8); p.tr = new Vector3(0, 0, 5);
                     break;
@@ -593,7 +594,8 @@ namespace ITMJogo
                     float flip = c < 0.5f ? Mathf.Sin(c / 0.5f * PI) : 0f;
                     p.cab = new Vector3(-35 * flip, 25 * flip, 0);
                     p.raiz = new Vector3(0, c >= 0.6f && c < 1.4f ? Mathf.SmoothStep(0, 360, (c - 0.6f) / 0.8f) : 0f, 0);
-                    p.bE = new Vector3(10, 0, -35); p.aE = new Vector3(-70, 0, 40);
+                    // v0.7.1: mão na cintura POR CIMA da saia (antes a mão atravessava a saia)
+                    p.bE = new Vector3(5, 0, -48); p.aE = new Vector3(-95, 0, 50);
                     p.bD = c > 1.4f ? new Vector3(0, 0, 150) : new Vector3(-20, 0, 60);
                     p.aD = c > 1.4f ? new Vector3(0, 0, 40) : new Vector3(-40, 0, 0);
                     p.pD = new Vector3(-10, 0, 10); p.cD = new Vector3(20, 0, 0);

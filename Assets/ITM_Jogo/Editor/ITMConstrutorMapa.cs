@@ -291,6 +291,21 @@ namespace ITMJogo.Editor
                 if (muros != null) Objeto(raiz, "Muros " + k, muros, mur, LayerAmbiente, true);
                 a = b;
             }
+            // v0.7.1 SOLEIRAS: onde o chão muda (asfalto -> ladrilho -> relva...) o corte era "do nada". Agora há uma
+            // soleira de metal com faixas amarelas de lado a lado, como à entrada de um edifício, e o corte fica com intenção.
+            var soleira = ITMDecor.Mat("Soleira", new Color(0.62f, 0.64f, 0.68f), null, 0.75f);
+            var faixaAm = ITMDecor.Mat("SoleiraFaixa", new Color(1f, 0.78f, 0.12f), null, 0.3f);
+            for (int i = 0; i < N; i++)
+            {
+                int ant = (i - 1 + N) % N;
+                if ((d.flags[i] & (INTERIOR | INTERIOR2)) == (d.flags[ant] & (INTERIOR | INTERIOR2))) continue;
+                Vector3 c = (P[i] + P[ant]) * 0.5f + Vector3.up * 0.02f;
+                float larg = (W[i] + W[ant]) + 0.4f;
+                var rot = new Vector3(0, Yaw(i), 0);
+                var g = ITMDecor.Prim(PrimitiveType.Cube, raiz, "Soleira", c, rot, new Vector3(larg, 0.03f, 0.9f), soleira);
+                foreach (float o in new[] { -0.75f, 0.75f })
+                    ITMDecor.Prim(PrimitiveType.Cube, raiz, "SoleiraFaixa", c + Frente[i] * o, rot, new Vector3(larg, 0.025f, 0.3f), faixaAm);
+            }
             // pilares debaixo das pontes
             for (int i = 0; i < N; i += 8)
             {

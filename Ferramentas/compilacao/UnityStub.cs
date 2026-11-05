@@ -740,7 +740,7 @@ namespace UnityEngine
         public static bool CanStreamedLevelBeLoaded(int s) { return true; }
         public static void OpenURL(string u) { }
     }
-    public enum RuntimePlatform { WindowsPlayer, OSXPlayer, LinuxPlayer, WebGLPlayer, Android, IPhonePlayer, WindowsEditor }
+    public enum RuntimePlatform { WindowsPlayer, OSXPlayer, LinuxPlayer, WebGLPlayer, Android, IPhonePlayer, WindowsEditor, OSXEditor }
     public static class Screen
     {
         public static int width { get { return 0; } }

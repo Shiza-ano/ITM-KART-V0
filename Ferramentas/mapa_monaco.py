@@ -74,6 +74,8 @@ m.add('mar', ((BACIA[0] + BACIA[2]) / 2, -0.4, (BACIA[1] + BACIA[3]) / 2), 0, (B
 CORES = ['f2d9b0', 'f0c0a0', 'e8b8b8', 'f4e8c8', 'd8b890', 'f6dcc0', 'efe0c8', 'e8c8a8']
 def edificio(x, z, larg, alt, fundo, yaw, cor=None):
     y = m.chao(x, z)
+    # v0.7.1: prédios que tocavam na pista ficavam "pendurados" por cima dela (blocos e janelas a voar): agora não se põem
+    if K.invade(x, z, yaw, larg + 1.6, fundo + 1.6, y - 6, y + alt + 2, folga=1.5, teto=40): return
     if not K.bloco(x, y - 6, z, larg, alt + 6, fundo, cor or rng.choice(CORES), yaw, COLIDE): return
     c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     for k in range(1, int(alt / 3.2)):

@@ -14,7 +14,7 @@ namespace ITMJogo
     [DefaultExecutionOrder(500)]
     public class ITMAtalho : MonoBehaviour
     {
-        public float fatorTurbo = 1.08f;                       // velocidade mínima = velocidade máxima normal x isto
+        public float fatorTurbo = 1.03f;                       // velocidade mínima = velocidade máxima normal x isto
         public List<Vector3> pontos = new List<Vector3>();      // [0] rampa; os outros por onde passa; o último já na pista
         public List<int> modos = new List<int>();               // modo do troço que ACABA em cada ponto: 0 conduzir, 1 voo com turbo, 2 voo livre
 
@@ -62,6 +62,16 @@ namespace ITMJogo
             return false;
         }
 
+        // v0.7.1: a rampa de entrada fica virada para o SENTIDO DA PISTA (o grupo "Atalho" roda com a pista).
+        // Antes apontava para o 1.º ponto do caminho (ex.: na Arena quase de lado): a rampa ficava atravessada na estrada
+        // e quem vinha pela pista nunca passava o teste da direção ("as rampas não fazem nada, nem com turbo").
+        Vector3 DirRampa(int i)
+        {
+            if (i > 0) return DirSeg(i);
+            Vector3 f = transform.forward; f.y = 0f;
+            return f.sqrMagnitude > 0.001f ? f.normalized : DirSeg(0);
+        }
+
         Vector3 DirSeg(int i)
         {
             Vector3 d = pontos[Mathf.Min(i + 1, pontos.Count - 1)] - pontos[i]; d.y = 0f;
@@ -75,8 +85,7 @@ namespace ITMJogo
             for (int i = 0; i + 1 < pontos.Count; i++)
             {
                 int modo = i + 1 < modos.Count ? modos[i + 1] : 0;
-                Vector3 d = DirSeg(i);
-                if (modo == 1 || modo == 2) Rampa(pontos[i], d, modo == 1);
+                if (modo == 1 || modo == 2) Rampa(pontos[i], DirRampa(i), modo == 1);
                 else if (i + 2 < pontos.Count) Terra(pontos[i], pontos[i + 1]);   // o último troço já é pista
             }
         }
@@ -130,19 +139,19 @@ namespace ITMJogo
             {
                 int modo = i + 1 < modos.Count ? modos[i + 1] : 0;
                 if (modo != 1 && modo != 2) continue;
-                Vector3 d = DirSeg(i);
+                Vector3 d = DirRampa(i);
                 var rot = Quaternion.LookRotation(d, Vector3.up);
                 foreach (var k in ITMPowerups.Karts())
                 {
                     if (k == null || k.Rigidbody == null || AVoar(k)) continue;
                     Vector3 l = Quaternion.Inverse(rot) * (k.transform.position - pontos[i]);
-                    if (Mathf.Abs(l.x) > 2.8f || l.z < -2.5f || l.z > 3f || Mathf.Abs(l.y) > 2.5f) continue;
+                    if (Mathf.Abs(l.x) > 3f || l.z < -3f || l.z > 3.5f || Mathf.Abs(l.y) > 3f) continue;
                     var c = k.GetComponent<ITMConducao>();
                     if (c == null || c.bot) continue;                 // os bots seguem a pista
                     float autAte;
                     if (modo == 2 && !(autorizado.TryGetValue(k, out autAte) && Time.time < autAte)) continue;
                     float v = k.Rigidbody.velocity.magnitude;
-                    if (Vector3.Dot(k.Rigidbody.velocity, d) < v * 0.3f) continue;   // tem de ir no sentido da rampa
+                    if (Vector3.Dot(k.Rigidbody.velocity, d) < v * 0.5f) continue;   // tem de ir no sentido da rampa
                     if (modo == 1 && v < c.baseTop * fatorTurbo)
                     {
                         float t;

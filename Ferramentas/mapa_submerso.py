@@ -14,22 +14,24 @@ INTERIOR, INTERIOR2 = 64, 128
 placa('placa_estacao_sub', 'ESTAÇÃO ABISSAL ITM', 'profundidade: 3000 m', (12, 60, 90), (190, 240, 255))
 rng = random.Random(1715)
 PTS = [
+    # v0.7.1: a volta era quase um círculo ("sem graça"): agora tem chicane e um mergulho na fossa do recife,
+    # um S apertado na floresta de algas e uma volta por trás do templo de Atlântida
     # CEMITÉRIO DE NAVIOS (para este) — partida
     (-60, 0, -110, 7.5), (-20, 0, -112, 7.5), (20, 0, -108, 7.5),
     # GALEÃO (por dentro, para nordeste)
     (50, 0.5, -96, 6.5), (74, 1, -76, 6.5),
-    # RECIFE DE CORAL (para norte)
-    (96, 1.5, -46, 7.5), (104, 2, -10, 7.5), (98, 2.5, 26, 7.5),
+    # RECIFE DE CORAL: chicane a descer para a fossa e a subir outra vez
+    (88, 0, -56, 7.5), (108, -2.5, -36, 7.5), (100, -4, -14, 7.5), (112, -2, 6, 7.5), (100, 1.5, 28, 7.5),
     # TÚNEL DE VIDRO (para noroeste)
     (80, 3, 54, 6.5), (52, 3, 76, 6.5), (20, 3, 88, 6.5),
-    # FLORESTA DE ALGAS (curvas)
-    (-12, 2.5, 96, 7.5), (-44, 2, 86, 7.5), (-62, 1.5, 60, 7.5),
-    # ATLÂNTIDA (para sul)
-    (-92, 1, 36, 7.5), (-116, 0.5, 4, 7.5), (-118, 0.5, -34, 7.5),
+    # FLORESTA DE ALGAS (S apertado)
+    (-8, 2.5, 102, 7.5), (-30, 2, 88, 7.5), (-50, 1.5, 100, 7.5), (-70, 1, 80, 7.5), (-74, 1, 56, 7.5),
+    # ATLÂNTIDA: avenida das colunas e volta por trás do templo
+    (-98, 1, 34, 7.5), (-130, 0.5, 26, 7.5), (-168, 0, 8, 7.5), (-172, 0, -26, 7.5), (-146, 0, -44, 7.5), (-118, 0, -48, 7.5),
     # ESQUELETO DE BALEIA e fontes vulcânicas
-    (-104, 0, -68, 7.5), (-86, 0, -96, 7.5),
+    (-104, 0, -70, 7.5), (-86, 0, -96, 7.5),
 ]
-S = 1.4                                      # escala do traçado (a volta tinha só 675 m)
+S = 1.3                                      # escala do traçado
 PTS = [(x * S, y, z * S, w) for (x, y, z, w) in PTS]
 P = Pista(PTS, passo=2.0, suave_y=12)
 N = P.N
