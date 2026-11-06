@@ -48,6 +48,7 @@ Shader "ITM/Toon"
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -109,6 +110,16 @@ Shader "ITM/Toon"
                 float mancha = smoothstep(0.955, 0.975, dot(n, h)) * _Brilho * luz;
                 float borda = smoothstep(0.62, 0.78, 1.0 - saturate(dot(n, v))) * _Borda * (0.35 + 0.65 * luz);
                 cor += mancha + borda * corSol * 0.6;
+            #if defined(_ADDITIONAL_LIGHTS)
+                // luzes extra (candeeiros da garagem): também em 2 tons
+                uint nLuzes = GetAdditionalLightsCount();
+                for (uint li = 0u; li < nLuzes; li++)
+                {
+                    Light lx = GetAdditionalLight(li, i.posWS);
+                    float dx = smoothstep(0.0, 0.12, dot(n, lx.direction));
+                    cor += albedo * lx.color * min(lx.distanceAttenuation, 1.5) * dx * 0.7;
+                }
+            #endif
                 cor += _Emissao.rgb;
                 cor = MixFog(cor, i.nevoeiro);
                 return half4(cor, 1);

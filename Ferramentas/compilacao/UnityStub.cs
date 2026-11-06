@@ -989,6 +989,7 @@ namespace UnityEngine
     public class Mesh : Object
     {
         public Mesh() { }
+        public bool isReadable { get { return true; } }
         public Vector3[] vertices { get; set; }
         public Vector3[] normals { get; set; }
         public Vector2[] uv { get; set; }

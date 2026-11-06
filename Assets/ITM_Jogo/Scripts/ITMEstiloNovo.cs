@@ -10,7 +10,7 @@ namespace ITMJogo
     //     uma peça só, arredondada, com pneus gordos e jantes, em sombreado "toon" com contorno preto;
     //   - o PAULO usa o modelo novo (Ferramentas/estilo_novo/paulo.py), nos mesmos ossos (emotes e sentar funcionam);
     //   - aparece o mapa de teste "VALE DO TESTE" na escolha de mapas.
-    // Tudo o que é deste teste: este ficheiro, ITMMalhaTeste.cs, ITMGaragemTeste.cs (CTRL+SHIFT+ALT+K), Resources/ITM_Teste/, Ferramentas/estilo_novo/,
+    // Tudo o que é deste teste: este ficheiro, ITMMalhaTeste.cs, ITMGaragemTeste.cs (CTRL+SHIFT+ALT+K, os 12 karts em 5 níveis), Resources/ITM_Teste/, Ferramentas/estilo_novo/,
     // o mapa ITM_TesteToon e as 2 linhas que o chamam (ITMElenco.Criar e ITMKartsEspeciais.Aplicar). Para tirar: apagar isso.
     public static class ITMEstiloNovo
     {
@@ -152,11 +152,27 @@ namespace ITMJogo
         // materiais de cada submalha dos karts novos (pintura k = 0..7, a mesma ordem de Pinturas)
         public static System.Func<string, Material> CoresKart(int k, Texture2D emb = null)
         {
-            var p = Pinturas[Mathf.Clamp(k, 0, Pinturas.Length - 1)];
+            return CoresPaleta(Pinturas[Mathf.Clamp(k, 0, Pinturas.Length - 1)], false, emb);
+        }
+
+        // paleta p = corpo, detalhe, escuro, jantes, emblema[, néon]. "ouro" = versão DOURADA (corpo, chapa, madeira... a ouro)
+        public static System.Func<string, Material> CoresPaleta(string[] p, bool ouro, Texture2D emb = null)
+        {
             Color corpo = H(p[0]), det = H(p[1]), esc = H(p[2]), jante = H(p[3]);
+            Color neon = p.Length > 5 ? H(p[5]) : H("40e0ff");
             if (emb == null) emb = Resources.Load<Texture2D>("ITM_KartTex/" + p[4]);
+            Color oiro = H("f0b93a"), oiroEsc = H("9a6a18");
             return nome =>
             {
+                if (ouro)
+                    switch (nome)
+                    {
+                        case "corpo": case "chapa": case "madeira": case "inox": case "louca": case "pao": case "pao_velho": case "cartao":
+                        case "cobre": case "metal": case "jante": case "ouro":
+                            return Toon(oiro, null, 0.05f, 0.012f, 0.95f);
+                        case "madeira_esc": case "escuro": case "ferrugem": case "camo": return Toon(oiroEsc, null, 0f, 0.012f, 0.6f);
+                        case "det": return Toon(H("2a1c0c"), null, 0f, 0.01f, 0.3f);
+                    }
                 switch (nome)
                 {
                     case "corpo": return Toon(corpo, null, 0f, 0.012f, 0.35f);
@@ -175,10 +191,112 @@ namespace ITMJogo
                     case "corda": return Toon(H("c9a46a"), null, 0f, 0.006f, 0f);
                     case "chapa": return Toon(H("9aa1aa"), null, 0f, 0.012f, 0.5f);
                     case "ferrugem": return Toon(H("9a5a32"), null, 0f, 0.008f, 0.1f);
-                    case "neon": return Toon(H("40e0ff"), null, 1.2f, 0.004f);
+                    case "neon": return Toon(neon, null, 1.2f, 0.004f);
+                    // v0.8c: materiais dos 12 karts da garagem (Ferramentas/estilo_novo/karts_garagem.py)
+                    case "cartao": return Toon(H("c8a06a"), null, 0f, 0.01f, 0f);
+                    case "fita": return Toon(H("d9d2bf"), null, 0f, 0.004f, 0.1f);
+                    case "pao": return Toon(H("e0a050"), null, 0f, 0.012f, 0.15f);
+                    case "pao_velho": return Toon(H("a8783c"), null, 0f, 0.012f, 0.05f);
+                    case "salsicha": return Toon(H("c8452c"), null, 0f, 0.012f, 0.45f);
+                    case "mostarda": return Toon(H("ffd21f"), null, 0.1f, 0.006f, 0.4f);
+                    case "ketchup": return Toon(H("d81e1e"), null, 0f, 0.006f, 0.4f);
+                    case "alface": return Toon(H("6cc23a"), null, 0f, 0.006f, 0.1f);
+                    case "caldo": return Toon(H("7fc23a"), null, 0.15f, 0.006f, 0.5f);
+                    case "inox": return Toon(H("b9c2cc"), null, 0f, 0.012f, 0.9f);
+                    case "louca": return Toon(H("f4f6f8"), null, 0f, 0.012f, 0.6f);
+                    case "agua": return Toon(H("7fd8ff"), null, 0.25f, 0.004f, 0.8f);
+                    case "pato": return Toon(H("ffd21f"), null, 0f, 0.008f, 0.3f);
+                    case "bico": return Toon(H("ff8a1f"), null, 0f, 0.004f, 0.2f);
+                    case "bolha": return Toon(H("bff4ff"), null, 0.35f, 0.004f, 0.9f);
+                    case "vidro": return Toon(H("22324a"), null, 0f, 0.01f, 0.9f);
+                    case "chama": return Toon(H("ff7a1f"), null, 1.1f, 0.004f);
+                    case "chama2": return Toon(H("ffe14a"), null, 1.3f, 0f);
+                    case "ouro": return Toon(H("f0b93a"), null, 0.05f, 0.008f, 0.95f);
+                    case "veludo": return Toon(H("a0142a"), null, 0f, 0.01f, 0.1f);
+                    case "branco": return Toon(H("f4f4f2"), null, 0f, 0.008f, 0.2f);
+                    case "cobre": return Toon(H("d0703a"), null, 0f, 0.012f, 0.9f);
+                    case "camo": return Toon(H("3c5a2a"), null, 0f, 0.004f, 0.1f);
+                    case "olho_neon": return Toon(H("ff2020"), null, 1.5f, 0f);
                 }
                 return Toon(Color.magenta);
             };
+        }
+
+        // ------------------------------------------------------------ CONTORNO por cima de modelos antigos (v0.8c)
+        // Põe em cada peça uma "casca" com normais suavizadas e o shader ITM/Contorno: o modelo continua igual
+        // (materiais dele), só ganha o contorno preto. Peças mais pequenas do que "minimo" (olhos, botões) ficam sem.
+        static Shader shContorno;
+        static readonly Dictionary<float, Material> matsContorno = new Dictionary<float, Material>();
+        static readonly Dictionary<Mesh, Mesh> cascas = new Dictionary<Mesh, Mesh>();
+
+        public static void Contornar(GameObject go, float espessura = 0.006f, float minimo = 0.03f)
+        {
+            if (go == null) return;
+            if (shContorno == null)
+            {
+                shContorno = Resources.Load<Shader>("ITM_Teste/ITM_Contorno");
+                if (shContorno == null) shContorno = Shader.Find("ITM/Contorno");
+                if (shContorno == null || !shContorno.isSupported) { shContorno = null; return; }
+            }
+            Material m;
+            if (!matsContorno.TryGetValue(espessura, out m) || m == null)
+            {
+                m = new Material(shContorno) { name = "ITMNovo_Contorno" };
+                m.SetFloat("_Contorno", espessura);
+                matsContorno[espessura] = m;
+            }
+            var lista = go.GetComponentsInChildren<MeshFilter>(true);
+            foreach (var mf in lista)
+            {
+                if (mf.sharedMesh == null || mf.name.StartsWith("Contorno_")) continue;
+                var mr = mf.GetComponent<MeshRenderer>();
+                if (mr == null || !mr.enabled) continue;
+                var tam = mr.bounds.size;
+                if (Mathf.Max(tam.x, Mathf.Max(tam.y, tam.z)) < minimo) continue;
+                var casca = Casca(mf.sharedMesh);
+                if (casca == null) continue;
+                var c = new GameObject("Contorno_" + mf.name);
+                c.layer = mf.gameObject.layer;
+                c.transform.SetParent(mf.transform, false);
+                c.AddComponent<MeshFilter>().sharedMesh = casca;
+                var r = c.AddComponent<MeshRenderer>();
+                r.sharedMaterial = m;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+        }
+
+        static Mesh Casca(Mesh m)
+        {
+            Mesh c;
+            if (cascas.TryGetValue(m, out c)) return c;
+            c = null;
+            if (m.isReadable)
+            {
+                var v = m.vertices; var n = m.normals;
+                if (v.Length > 0 && n.Length == v.Length)
+                {
+                    // normais médias por posição: nos cantos dos cubos a casca fica fechada
+                    var soma = new Dictionary<Vector3, Vector3>();
+                    var chave = new Vector3[v.Length];
+                    for (int i = 0; i < v.Length; i++)
+                    {
+                        var k = new Vector3(Mathf.Round(v[i].x * 2000f), Mathf.Round(v[i].y * 2000f), Mathf.Round(v[i].z * 2000f));
+                        chave[i] = k;
+                        Vector3 a; soma.TryGetValue(k, out a); soma[k] = a + n[i];
+                    }
+                    var nn = new Vector3[v.Length];
+                    for (int i = 0; i < v.Length; i++) { var s = soma[chave[i]]; nn[i] = s.sqrMagnitude > 1e-8f ? s.normalized : n[i]; }
+                    var tris = new List<int>();
+                    for (int s = 0; s < m.subMeshCount; s++) tris.AddRange(m.GetTriangles(s));
+                    c = new Mesh { name = "Casca_" + m.name };
+                    if (v.Length > 65000) c.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                    c.vertices = v; c.normals = nn; c.triangles = tris.ToArray();
+                    c.RecalculateBounds();
+                }
+            }
+            cascas[m] = c;
+            return c;
         }
 
         public static void DepoisDoKart(GameObject kart, int n, Transform kit)
@@ -203,9 +321,12 @@ namespace ITMJogo
         // ------------------------------------------------------------ PERSONAGEM (Paulo)
         static readonly string[] Ossos = { "Tronco", "PernaE", "CanelaE", "PernaD", "CanelaD", "BracoE", "AntebracoE", "BracoD", "AntebracoD", "Cabeca" };
 
+        // a garagem de teste usa o Paulo ORIGINAL (só com contorno) mesmo com o estilo novo ligado
+        public static bool SemPauloNovo;
+
         public static void DepoisDeCriar(GameObject go, int id, bool forcar = false)
         {
-            if ((!Ativo && !forcar) || go == null || id != 0) return;
+            if ((!Ativo && !forcar) || SemPauloNovo || go == null || id != 0) return;
             if (Malha("paulo_Cabeca") == null) return;
             // 1) encontrar os ossos (grupos sem malha) antes de apagar as peças antigas
             var ossos = new Dictionary<string, Transform>();

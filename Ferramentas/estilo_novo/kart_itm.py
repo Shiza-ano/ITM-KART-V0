@@ -46,7 +46,7 @@ for s in (1, -1):
 # chão / chassis
 ch = cubo((0, -4, 7.5), (62, 196, 5), nome='chassis'); bevel(ch, 2.4, 3); P(ch, PRETO)
 
-# emblema no nariz: crachá abaulado deitado no nariz + decalque (a imagem lê-se de trás, como o jogador o vê)
+# emblema no nariz: crachá abaulado deitado no nariz + decalque (v0.8c: lê-se de FRENTE; antes ficava espelhado)
 pl = esfera((0, 86, 39.2), (15, 11.5, 2.6), 32, 12, rot=(-24, 0, 0), nome='placa'); P(pl, ESC)
 aro = toro((0, 86, 39.4), 14.6, 0.9, rot=(-24, 0, 0), seg=40, mseg=8, nome='aroPlaca'); aro.scale = (1, 11.5 / 14.6, 1); P(aro, DET)
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 86.5, 41.85), rotation=(math.radians(-24), 0, 0))
@@ -55,7 +55,7 @@ dec.data.uv_layers.new()
 for poly in dec.data.polygons:
     for li in poly.loop_indices:
         v = dec.data.vertices[dec.data.loops[li].vertex_index].co
-        dec.data.uv_layers.active.data[li].uv = (v.x / 22 + 0.5, 0.5 - (v.y / math.cos(math.radians(24))) / 15)
+        dec.data.uv_layers.active.data[li].uv = (0.5 - v.x / 22, 0.5 - (v.y / math.cos(math.radians(24))) / 15)
 dar(dec, EMB); pecas.append(dec)
 
 # faróis com aro cromado

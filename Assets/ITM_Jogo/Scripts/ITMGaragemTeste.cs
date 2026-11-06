@@ -8,9 +8,11 @@ namespace ITMJogo
 {
     // v0.8 TESTE · GARAGEM (CTRL+SHIFT+ALT+K no menu principal). Não se corre: só se vê o kart a evoluir.
     // Ecrã ao estilo dos jogos de karts: tábua de madeira com 4 colunas de melhoria (velocidade máxima, aceleração,
-    // manobra e força), o KART ITM novo numa plataforma giratória de madeira (arrasta para rodar) e o Paulo novo atrás.
+    // manobra e força) e, à direita, uma OFICINA SUBTERRÂNEA com o kart numa plataforma giratória (arrasta para rodar)
+    // e o Paulo original (com contorno preto) atrás. As setas da placa escolhem um dos 12 karts.
     // Cada vez que uma coluna chega ao fim (10/10) o kart SOBE DE NÍVEL e muda de modelo: L1 SUCATA -> L2 REMENDOS ->
-    // L3 PINTADO -> L4 TURBO -> L5 LENDA (4 melhorias). Modelos: Ferramentas/estilo_novo/kart_niveis.py.
+    // L3 PINTADO -> L4 TURBO -> L5 LENDA (4 melhorias). Modelos: Ferramentas/estilo_novo/karts_garagem.py (kg_<kart>_<nível>).
+    // COR: no Kart ITM troca a pintura (7 cores + dourado); nos outros liga/desliga o DOURADO.
     // O 3D tem câmara própria (longe de tudo, a 1 km abaixo) que desenha por cima do menu enquanto a garagem está aberta.
     public class ITMGaragemTeste : MonoBehaviour
     {
@@ -19,17 +21,43 @@ namespace ITMJogo
         const int Segmentos = 10;
         static readonly Vector3 Origem = new Vector3(0f, -1000f, 0f);
 
+        // os 12 karts: nome, modelo, pintura (corpo, detalhe, escuro, jantes, emblema, néon; null = pinturas do Kart ITM), rodas por nível
+        class KartG
+        {
+            public string nome, id; public string[] cor; public string[] rodas;
+            public KartG(string n, string i, string[] c, string r = "velha,media,gorda,gorda,gorda") { nome = n; id = i; cor = c; rodas = r.Split(','); }
+        }
+        static readonly KartG[] Karts =
+        {
+            new KartG("KART ITM", "itm", null),
+            new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "coroa", "ffc93c" }),
+            new KartG("FÚRIA", "furia", new[] { "ff8a1f", "16161a", "2a2a30", "2b2e36", "raio", "ffb040" }),
+            new KartG("TACHO", "tacho", new[] { "2b6fd8", "ffc93c", "2a2c33", "d8dde5", "coroa", "7fff5a" }),
+            new KartG("FOGUETE", "foguete", new[] { "2340d8", "ffc93c", "141a4a", "d8dde5", "estrela", "40e0ff" }),
+            new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "raio", "ff3060" }),
+            new KartG("CACHORRO-QUENTE", "hotdog", new[] { "d81e1e", "ffd21f", "5a2a10", "ffd21f", "chama", "ffb040" }),
+            new KartG("FUSCA AZUL", "fusca", new[] { "5aa8f0", "ffffff", "1f4a8a", "d8dde5", "estrela", "80e0ff" }),
+            new KartG("BOLHA", "bolha", new[] { "7fd8ff", "ff7ad0", "2a2c33", "d8dde5", "estrela", "bff4ff" }),
+            new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
+            new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
+            new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "olhos", "ff2020" }),
+        };
+
         GameObject estudio;
         Camera cam;
         readonly List<Canvas> escondidos = new List<Canvas>();
         Transform prato, kartRaiz, paulo;
-        readonly int[] valor = new int[4];
+        readonly int[,] valores = new int[12, 4];
+        readonly int[] niveis = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+        readonly bool[] dourado = new bool[12];
         readonly List<Image>[] barras = { new List<Image>(), new List<Image>(), new List<Image>(), new List<Image>() };
-        Text tNome, tCC, tNivel, tAviso;
+        Text tNome, tCC, tNivel, tAviso, tCor;
         readonly List<Image> estrelas = new List<Image>();
-        int nivel = 1, pintura = 5;
+        int atual, pintura = 5;
         float rodar = 18f, ultimoToque = -10f, pulo, avisoT;
         Color ambAntes; UnityEngine.Rendering.AmbientMode modoAntes; bool fogAntes;
+
+        int nivel { get { return niveis[atual]; } set { niveis[atual] = value; } }
 
         public static RectTransform Abrir()
         {
@@ -45,56 +73,55 @@ namespace ITMJogo
         {
             ambAntes = RenderSettings.ambientLight; modoAntes = RenderSettings.ambientMode; fogAntes = RenderSettings.fog;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.62f, 0.66f, 0.74f);
+            RenderSettings.ambientLight = new Color(0.46f, 0.44f, 0.5f);   // cave: luz ambiente mais baixa e morna
             RenderSettings.fog = false;
 
             estudio = new GameObject("Garagem Teste (3D)");
             estudio.transform.position = Origem;
             var t = estudio.transform;
-            // chão de relva, colinas ao fundo e a plataforma giratória de madeira
-            Forma(PrimitiveType.Cylinder, t, new Vector3(0, -0.05f, 0), new Vector3(40, 0.05f, 40), ITMUI.Hex("7cc44a"), 0f);
-            for (int k = 0; k < 7; k++)
-            {
-                float a = (k - 3) * 0.32f;
-                Forma(PrimitiveType.Sphere, t, new Vector3(Mathf.Sin(a) * 26f, -3f, Mathf.Cos(a) * -26f), new Vector3(14 + k % 3 * 4, 10 + k % 2 * 4, 10), ITMUI.Hex(k % 2 == 0 ? "5fae3a" : "4f9a30"), 0.04f);
-            }
+            Oficina(t);
+            // plataforma giratória de metal com a orla às riscas amarelas e pretas
             prato = new GameObject("Prato").transform; prato.SetParent(t, false);
-            Forma(PrimitiveType.Cylinder, prato, new Vector3(0, 0.06f, 0), new Vector3(3.4f, 0.06f, 3.4f), ITMUI.Hex("c08a52"), 0.02f);
-            Forma(PrimitiveType.Cylinder, prato, new Vector3(0, 0.1f, 0), new Vector3(3.0f, 0.04f, 3.0f), ITMUI.Hex("d9a564"), 0.01f);
-            for (int k = 0; k < 6; k++)   // tábuas do prato
-                Forma(PrimitiveType.Cube, prato, new Vector3(0, 0.145f, -1.25f + k * 0.5f), new Vector3(2.9f - Mathf.Abs(k - 2.5f) * 0.35f, 0.012f, 0.035f), ITMUI.Hex("8a5a34"), 0f);
+            Forma(PrimitiveType.Cylinder, prato, new Vector3(0, 0.05f, 0), new Vector3(3.4f, 0.05f, 3.4f), ITMUI.Hex("3c3f47"), 0.02f);
+            Forma(PrimitiveType.Cylinder, prato, new Vector3(0, 0.1f, 0), new Vector3(3.05f, 0.04f, 3.05f), ITMUI.Hex("8d939c"), 0.01f);
+            for (int k = 0; k < 24; k++)
+            {
+                float a = k * Mathf.PI * 2f / 24f;
+                var r = Forma(PrimitiveType.Cube, prato, new Vector3(Mathf.Sin(a) * 1.6f, 0.1f, Mathf.Cos(a) * 1.6f), new Vector3(0.36f, 0.035f, 0.2f), ITMUI.Hex(k % 2 == 0 ? "ffc21f" : "1b1c22"), 0f);
+                r.transform.localRotation = Quaternion.Euler(0, a * Mathf.Rad2Deg, 0);
+            }
+            for (int k = 0; k < 7; k++)   // chapa de pontas (losangos em relevo)
+                for (int j = 0; j < 7; j++)
+                {
+                    float x = (k - 3) * 0.38f, z = (j - 3) * 0.38f;
+                    if (x * x + z * z > 1.3f * 1.3f) continue;
+                    var d = Forma(PrimitiveType.Cube, prato, new Vector3(x, 0.125f, z), new Vector3(0.16f, 0.012f, 0.05f), ITMUI.Hex("a9afb8"), 0f);
+                    d.transform.localRotation = Quaternion.Euler(0, (k + j) % 2 == 0 ? 45f : -45f, 0);
+                }
             kartRaiz = new GameObject("Kart").transform; kartRaiz.SetParent(prato, false);
-            kartRaiz.localPosition = new Vector3(0, 0.16f, 0);
+            kartRaiz.localPosition = new Vector3(0, 0.14f, 0);
             kartRaiz.localScale = Vector3.one * 0.01f;      // modelos em cm
-            // cenário de oficina (peças do Blender do mapa de teste)
-            Peca(t, "arvore_toon", new Vector3(-6.5f, 0, -5f), 30f, 1.2f);
-            Peca(t, "arvore_toon2", new Vector3(5.5f, 0, -6.5f), 80f, 1.1f);
-            Peca(t, "pneus", new Vector3(2.6f, 0, -1.8f), 0f, 0.9f);
-            Peca(t, "pneus", new Vector3(3.3f, 0, -1.2f), 40f, 0.8f);
-            Peca(t, "barril", new Vector3(-2.7f, 0, -2.0f), 15f, 0.9f);
-            Peca(t, "caixote", new Vector3(-3.3f, 0, -1.2f), 25f, 0.9f);
-            Peca(t, "caixote", new Vector3(-3.1f, 0.9f, -1.3f), 60f, 0.7f);
-            Peca(t, "vedacao", new Vector3(-1.5f, 0, -4.2f), 0f, 1f);
-            Peca(t, "vedacao", new Vector3(2.7f, 0, -4.2f), 0f, 1f);
-            Peca(t, "torre", new Vector3(9f, 0, -12f), -20f, 1f);
-            // o Paulo novo, de pé atrás do kart, virado para a câmara
-            var p = ITMElenco.Criar(0);
-            ITMEstiloNovo.DepoisDeCriar(p, 0, true);
+            // o Paulo ORIGINAL (só com o contorno preto, para não ficar fora de tom), de pé atrás do kart, virado para a câmara
+            ITMEstiloNovo.SemPauloNovo = true;
+            GameObject p;
+            try { p = ITMElenco.Criar(0); }
+            finally { ITMEstiloNovo.SemPauloNovo = false; }
             p.transform.SetParent(t, false);
             p.transform.localPosition = new Vector3(-0.35f, 0f, -1.75f);
             p.transform.localRotation = Quaternion.Euler(0, 12f, 0);   // de frente para a câmara (que está em +z)
             p.transform.localScale = Vector3.one * 1.15f;
+            ITMEstiloNovo.Contornar(p, 0.006f);
             paulo = p.transform;
-            // luz e câmara
-            var lg = new GameObject("Sol"); lg.transform.SetParent(t, false);
-            lg.transform.rotation = Quaternion.Euler(48f, 150f, 0f);   // sol vindo de trás da câmara: ilumina a frente do Paulo e do kart
-            var luz = lg.AddComponent<Light>(); luz.type = LightType.Directional; luz.intensity = 1.25f; luz.color = ITMUI.Hex("fff2d6"); luz.shadows = LightShadows.Soft;
+            // luz: "sol" morno vindo de cima (candeeiros) e duas luzes pontuais dos candeeiros pendurados
+            var lg = new GameObject("Luz Oficina"); lg.transform.SetParent(t, false);
+            lg.transform.rotation = Quaternion.Euler(58f, 165f, 0f);
+            var luz = lg.AddComponent<Light>(); luz.type = LightType.Directional; luz.intensity = 1.05f; luz.color = ITMUI.Hex("ffe6bf"); luz.shadows = LightShadows.Soft;
             var cg = new GameObject("Camara Garagem"); cg.transform.SetParent(t, false);
             cg.transform.localPosition = new Vector3(1.3f, 2.6f, 7.4f);
             cg.transform.LookAt(t.position + new Vector3(1.8f, 0.6f, -0.3f));   // no ecrã, +x do mundo fica à esquerda: o prato aparece à direita da tábua
             cam = cg.AddComponent<Camera>();
-            cam.fieldOfView = 30f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 120f;
-            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = ITMUI.Hex("8fd3ff");
+            cam.fieldOfView = 30f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 60f;
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = ITMUI.Hex("1d1b20");
             // v0.8b: desenha DIRETAMENTE no ecrã, por cima da câmara do menu (antes ia para uma textura com antialiasing
             // e no URP os objetos perto da câmara ficavam só com a silhueta da cor do céu)
             cam.depth = 100f;
@@ -141,6 +168,11 @@ namespace ITMJogo
             ITMUI.PosC(placa.rectTransform, 1180, 70, 560, 110);
             tNome = ITMUI.Txt(placa.transform, "Nome", "", 34, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tNome.rectTransform, 0, 22, 520, 44);
             tCC = ITMUI.Txt(placa.transform, "CC", "", 46, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Local(tCC.rectTransform, 0, -22, 520, 56);
+            // setas: kart anterior / seguinte (os 12 karts)
+            var esq = ITMUI.Botao(palco, "Anterior", "Sprites/seta_esq", Color.white, "", 0, Color.white, () => Trocar(-1));
+            ITMUI.PosC((RectTransform)esq.transform, 850, 70, 84, 84);
+            var dir = ITMUI.Botao(palco, "Seguinte", "Sprites/seta_dir", Color.white, "", 0, Color.white, () => Trocar(1));
+            ITMUI.PosC((RectTransform)dir.transform, 1510, 70, 84, 84);
             for (int k = 0; k < 5; k++)
             {
                 var e = ITMUI.Img(palco, "Nivel" + k, "Sprites/circulo", ITMUI.Hex("3a3d44"));
@@ -153,15 +185,16 @@ namespace ITMJogo
             tAviso = ITMUI.Txt(palco, "Aviso", "", 72, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tAviso.rectTransform, 1180, 760, 1100, 120);
             ITMUI.Contorno(tAviso, ITMUI.AzulEscuro, 4f);
-            var dica = ITMUI.Txt(palco, "Dica", "arrasta para rodar o kart", 26, Color.white, TextAnchor.MiddleCenter);
+            var dica = ITMUI.Txt(palco, "Dica", "arrasta para rodar o kart · setas para trocar de kart", 26, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(dica.rectTransform, 1180, 905, 700, 40); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 2f);
 
             // botões de baixo: voltar, cor, repor
             var raiz = cv.gameObject;
             var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "VOLTAR", 34, ITMUI.AzulEscuro, () => Destroy(raiz));
             ITMUI.PosC((RectTransform)voltar.transform, 190, 990, 300, 100);
-            var corB = ITMUI.Botao(palco, "Cor", "Sprites/hexagono", ITMUI.Azul, "COR", 34, Color.white, () => { pintura = (pintura + 1) % ITMEstiloNovo.Pinturas.Length; PorKart(false); });
-            ITMUI.PosC((RectTransform)corB.transform, 960, 990, 240, 100);
+            var corB = ITMUI.Botao(palco, "Cor", "Sprites/hexagono", ITMUI.Azul, "COR", 34, Color.white, Cor);
+            ITMUI.PosC((RectTransform)corB.transform, 960, 990, 280, 100);
+            tCor = corB.GetComponentInChildren<Text>();
             var repor = ITMUI.Botao(palco, "Repor", "Sprites/hexagono", ITMUI.Azul, "REPOR", 34, Color.white, Repor);
             ITMUI.PosC((RectTransform)repor.transform, 1730, 990, 260, 100);
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
@@ -179,6 +212,121 @@ namespace ITMJogo
             return g;
         }
 
+        static GameObject Cubo(Transform pai, float x, float y, float z, float sx, float sy, float sz, string cor, float contorno = 0.01f, float yaw = 0f)
+        {
+            var g = Forma(PrimitiveType.Cube, pai, new Vector3(x, y, z), new Vector3(sx, sy, sz), ITMUI.Hex(cor), contorno);
+            if (yaw != 0f) g.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            return g;
+        }
+
+        static GameObject Brilho(Transform pai, PrimitiveType tipo, Vector3 pos, Vector3 esc, string cor, float emissao)
+        {
+            var g = GameObject.CreatePrimitive(tipo);
+            var c = g.GetComponent<Collider>(); if (c != null) Destroy(c);
+            g.transform.SetParent(pai, false); g.transform.localPosition = pos; g.transform.localScale = esc;
+            var r = g.GetComponent<Renderer>();
+            r.sharedMaterial = ITMEstiloNovo.Toon(ITMUI.Hex(cor), null, emissao, 0f, 0f);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return g;
+        }
+
+        // ------------------------------------------------------------ OFICINA SUBTERRÂNEA (v0.8c)
+        // A câmara olha para -z; no ecrã a direita é -x. A tábua tapa a parte da esquerda (x > ~3 ao fundo).
+        static void Oficina(Transform t)
+        {
+            // chão de betão com juntas, manchas de óleo, a mancha de luz debaixo do prato e o círculo de segurança
+            Cubo(t, 0, -0.06f, -2f, 30f, 0.12f, 26f, "77726a", 0f);
+            for (int k = -6; k <= 6; k++)
+            {
+                Cubo(t, k * 2f, 0.002f, -2f, 0.04f, 0.01f, 26f, "5f5b55", 0f);
+                Cubo(t, 0, 0.002f, -2f + k * 2f, 30f, 0.01f, 0.04f, "5f5b55", 0f);
+            }
+            Forma(PrimitiveType.Cylinder, t, new Vector3(0, 0.003f, 0), new Vector3(5.6f, 0.003f, 5.6f), ITMUI.Hex("958f84"), 0f);
+            foreach (var m in new[] { new Vector4(-2.3f, -2.9f, 0.9f, 0.5f), new Vector4(1.7f, -3.6f, 0.6f, 0.35f), new Vector4(-1.4f, 2.2f, 0.7f, 0.4f) })
+                Forma(PrimitiveType.Cylinder, t, new Vector3(m.x, 0.006f, m.y), new Vector3(m.z, 0.002f, m.w), ITMUI.Hex("3e3a36"), 0f);
+            for (int k = 0; k < 40; k++)   // círculo amarelo pintado no chão à volta do prato
+            {
+                float a = k * Mathf.PI * 2f / 40f;
+                Cubo(t, Mathf.Sin(a) * 2.25f, 0.008f, Mathf.Cos(a) * 2.25f, 0.3f, 0.01f, 0.07f, "e8b422", 0f, a * Mathf.Rad2Deg);
+            }
+
+            // parede do fundo (betão), faixa escura em baixo, pilares, rocha à mostra nos cantos
+            Cubo(t, 0, 2.2f, -6.2f, 30f, 4.4f, 0.4f, "6a665f", 0.012f);
+            Cubo(t, 0, 0.4f, -5.98f, 30f, 0.8f, 0.06f, "4c4944", 0f);
+            Cubo(t, 0, 0.82f, -5.95f, 30f, 0.06f, 0.06f, "e8b422", 0f);
+            foreach (float x in new[] { -5.4f, -0.8f, 3.6f })
+                Cubo(t, x, 2.2f, -5.85f, 0.7f, 4.4f, 0.4f, "7b776f", 0.012f);
+            foreach (var r in new[] { new Vector4(-5.2f, 2.9f, 1.4f, 0), new Vector4(-4.4f, 3.4f, 1.0f, 1), new Vector4(3.0f, 3.2f, 1.2f, 0), new Vector4(-1.8f, 3.6f, 0.9f, 1) })
+                Forma(PrimitiveType.Sphere, t, new Vector3(r.x, r.y, -6.0f), new Vector3(r.z * 1.4f, r.z, 0.6f), ITMUI.Hex(r.w > 0 ? "5a5048" : "665a4e"), 0.01f);
+            // parede da direita com o portão de enrolar e as escadas para a rua
+            Cubo(t, -6.2f, 2.2f, -1f, 0.4f, 4.4f, 14f, "625e57", 0.012f);
+            // canos ao longo da parede, com uma válvula vermelha
+            foreach (var c in new[] { new Vector3(2.45f, 0.09f, 0), new Vector3(2.62f, 0.06f, 1) })
+            {
+                var cano = Forma(PrimitiveType.Cylinder, t, new Vector3(0, c.x, -5.85f), new Vector3(c.y * 2f, 15f, c.y * 2f), ITMUI.Hex(c.z > 0 ? "a35a32" : "8d939c"), 0.008f);
+                cano.transform.localRotation = Quaternion.Euler(0, 0, 90f);
+            }
+            var val = Forma(PrimitiveType.Cylinder, t, new Vector3(1.4f, 2.45f, -5.68f), new Vector3(0.26f, 0.02f, 0.26f), ITMUI.Hex("d02a2a"), 0.008f);
+            val.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+
+            // bancada com morsa e o painel de ferramentas por cima (à direita, atrás do Paulo)
+            Cubo(t, -1.85f, 0.92f, -5.45f, 1.6f, 0.1f, 0.8f, "b8763c", 0.01f);
+            Cubo(t, -1.85f, 0.45f, -5.45f, 1.5f, 0.8f, 0.7f, "4a4d55", 0.01f);
+            for (int k = 0; k < 2; k++) Cubo(t, -2.2f + k * 0.7f, 0.55f, -5.08f, 0.6f, 0.18f, 0.04f, "6d727b", 0.004f);
+            Cubo(t, -1.25f, 1.05f, -5.4f, 0.22f, 0.16f, 0.2f, "3a5fa8", 0.006f);
+            Cubo(t, -1.85f, 1.75f, -5.98f, 1.6f, 1.1f, 0.04f, "c98a3a", 0.008f);
+            for (int k = 0; k < 4; k++)   // ferramentas penduradas
+            {
+                float x = -2.4f + k * 0.36f;
+                Cubo(t, x, 1.78f - (k % 2) * 0.08f, -5.95f, 0.06f, 0.55f - (k % 3) * 0.12f, 0.03f, k % 3 == 0 ? "d02a2a" : k % 3 == 1 ? "c9ced6" : "2b2f8f", 0.004f);
+                Cubo(t, x, 2.05f - (k % 2) * 0.08f, -5.94f, 0.16f, 0.07f, 0.03f, "c9ced6", 0.004f);
+            }
+            // pneus, barril e caixotes (peças do Blender)
+            Peca(t, "pneus", new Vector3(-2.3f, 0, -3.5f), 10f, 0.8f);
+            Peca(t, "barril", new Vector3(-0.2f, 0, -4.9f), 15f, 0.85f);
+            Peca(t, "caixote", new Vector3(2.0f, 0, -4.6f), 25f, 0.85f);
+            Peca(t, "caixote", new Vector3(2.1f, 0.85f, -4.7f), 60f, 0.65f);
+            Peca(t, "pneus", new Vector3(2.7f, 0, -3.0f), 40f, 0.75f);
+            // prateleira com latas de tinta (à esquerda)
+            Cubo(t, 1.2f, 1.25f, -5.75f, 1.6f, 0.05f, 0.5f, "8a5a34", 0.008f);
+            Cubo(t, 1.2f, 1.95f, -5.75f, 1.6f, 0.05f, 0.5f, "8a5a34", 0.008f);
+            string[] tintas = { "d02a2a", "2b6fd8", "ffc21f", "1fa34a", "ed5c94", "f2f2f2" };
+            for (int k = 0; k < 6; k++)
+                Forma(PrimitiveType.Cylinder, t, new Vector3(0.62f + k * 0.23f, k < 3 ? 1.39f : 2.09f, -5.7f), new Vector3(0.18f, 0.12f, 0.18f), ITMUI.Hex(tintas[k]), 0.006f);
+            // letreiro ITM luminoso por cima da prateleira
+            Cubo(t, 1.2f, 2.45f, -5.95f, 1.3f, 0.5f, 0.06f, "1b1c22", 0.008f);
+            var logo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            var lc = logo.GetComponent<Collider>(); if (lc != null) Destroy(lc);
+            logo.transform.SetParent(t, false); logo.transform.localPosition = new Vector3(1.2f, 2.45f, -5.9f);
+            logo.transform.localRotation = Quaternion.Euler(0, 180f, 0);   // o quad olha para -z: rodado para a câmara
+            logo.transform.localScale = new Vector3(0.62f, 0.42f, 1f);
+            logo.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(Color.white, Resources.Load<Texture2D>("ITM_KartTex/itm"), 0.6f, 0f, 0f);
+            // candeeiros pendurados (fio a subir para o teto, que fica fora do ecrã) com luz pontual
+            foreach (var x in new[] { -2.2f, 1.6f })
+            {
+                Forma(PrimitiveType.Cylinder, t, new Vector3(x, 3.5f, -4.4f), new Vector3(0.02f, 1.1f, 0.02f), ITMUI.Hex("1b1c22"), 0f);
+                Forma(PrimitiveType.Sphere, t, new Vector3(x, 2.4f, -4.4f), new Vector3(0.7f, 0.32f, 0.7f), ITMUI.Hex("2f5a3a"), 0.008f);
+                Brilho(t, PrimitiveType.Sphere, new Vector3(x, 2.3f, -4.4f), new Vector3(0.36f, 0.2f, 0.36f), "fff2c0", 1.2f);
+                var lp = new GameObject("Candeeiro"); lp.transform.SetParent(t, false); lp.transform.localPosition = new Vector3(x, 2.1f, -4.2f);
+                var l = lp.AddComponent<Light>(); l.type = LightType.Point; l.range = 6f; l.intensity = 1.6f; l.color = ITMUI.Hex("ffd9a0");
+            }
+            // escadas para a rua encostadas à parede do fundo (sobem para a direita), com a porta de luz do dia lá em cima
+            for (int k = 0; k < 6; k++)
+            {
+                Cubo(t, -3.1f - k * 0.28f, (k + 1) * 0.15f, -5.5f, 0.28f, (k + 1) * 0.3f, 0.9f, "8a857c", 0.008f);
+                Cubo(t, -2.97f - k * 0.28f, (k + 1) * 0.3f + 0.01f, -5.5f, 0.05f, 0.02f, 0.9f, "e8b422", 0f);
+            }
+            Cubo(t, -4.6f, 0.9f, -5.5f, 0.6f, 1.8f, 0.9f, "8a857c", 0.008f);                                  // patamar
+            var corr = Cubo(t, -3.7f, 1.95f, -5.02f, 2.05f, 0.05f, 0.05f, "e8b422", 0.004f);                 // corrimão
+            corr.transform.localRotation = Quaternion.Euler(0, 0, -47f);
+            foreach (float x in new[] { -3.0f, -4.4f }) Cubo(t, x, x < -4f ? 2.25f : 0.75f, -5.02f, 0.05f, 0.9f, 0.05f, "e8b422", 0.004f);
+            Cubo(t, -4.6f, 2.75f, -5.99f, 1.2f, 2.0f, 0.06f, "3a3a40", 0.01f);                                // aro da porta
+            Brilho(t, PrimitiveType.Cube, new Vector3(-4.6f, 2.75f, -5.95f), new Vector3(1.0f, 1.85f, 0.04f), "fff6d8", 1.4f);
+            var sol = new GameObject("Luz Rua"); sol.transform.SetParent(t, false); sol.transform.localPosition = new Vector3(-4.4f, 2.6f, -5.0f);
+            var ls = sol.AddComponent<Light>(); ls.type = LightType.Point; ls.range = 4f; ls.intensity = 1.2f; ls.color = ITMUI.Hex("dff0ff");
+            Brilho(t, PrimitiveType.Cube, new Vector3(-3.4f, 2.45f, -5.96f), new Vector3(0.5f, 0.2f, 0.04f), "2fd36a", 0.9f);              // placa de saída
+        }
+
         static void Peca(Transform pai, string nome, Vector3 pos, float yaw, float esc)
         {
             var g = new GameObject("Peca_" + nome);
@@ -188,37 +336,72 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ kart do nível atual
+        System.Func<string, Material> Cores()
+        {
+            var k = Karts[atual];
+            if (k.cor == null)   // Kart ITM: as pinturas dele (1..7; a 0 é a do Kart ITM Coroa) e o dourado
+            {
+                var pt = ITMEstiloNovo.Pinturas[pintura];
+                return ITMEstiloNovo.CoresPaleta(new[] { pt[0], pt[1], pt[2], pt[3], pt[4], "40e0ff" }, dourado[atual]);
+            }
+            return ITMEstiloNovo.CoresPaleta(k.cor, dourado[atual]);
+        }
+
         void PorKart(bool festa)
         {
             for (int i = kartRaiz.childCount - 1; i >= 0; i--) Destroy(kartRaiz.GetChild(i).gameObject);
-            var cor = ITMEstiloNovo.CoresKart(pintura);
-            if (nivel == 5)
+            var k = Karts[atual];
+            var cor = Cores();
+            if (nivel == 5 && !dourado[atual])
             {
-                // LENDA: jantes douradas da cor de detalhe
-                var baseCor = cor; var det = ITMUI.Hex(ITMEstiloNovo.Pinturas[pintura][1]);
-                cor = n => n == "jante" ? ITMEstiloNovo.Toon(det, null, 0f, 0.008f, 0.9f) : baseCor(n);
+                // LENDA: jantes douradas
+                var baseCor = cor;
+                cor = n => n == "jante" ? ITMEstiloNovo.Toon(ITMUI.Hex("f0b93a"), null, 0f, 0.008f, 0.9f) : baseCor(n);
             }
-            ITMEstiloNovo.Por(kartRaiz, "kart_L" + nivel, cor, 0);
-            string roda = nivel == 1 ? "velha" : nivel == 2 ? "media" : "gorda";
-            // pivôs das rodas (cm): frente z 58,6 · trás z -68,1
-            foreach (var r in new[] { new Vector4(40.4f, 13.35f, 58.6f, 1), new Vector4(40.35f, 15.9f, -68.1f, 0) })
-                foreach (float s in new[] { 1f, -1f })
-                {
-                    var go = ITMEstiloNovo.Por(kartRaiz, "roda_" + roda + "_" + (r.w > 0 ? "f" : "t"), cor, 0);
-                    if (go == null) continue;
-                    go.transform.localPosition = new Vector3(s * r.x, r.y, r.z);
-                    if (s < 0) go.transform.localScale = new Vector3(-1, 1, 1);
-                }
+            if (ITMEstiloNovo.Por(kartRaiz, "kg_" + k.id + "_" + nivel, cor, 0) == null)
+                ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
+            string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
+            // pivôs das rodas (cm): frente z 58,6 · trás z -68,1 (o Tanque usa lagartas do nível 2 em diante)
+            if (!string.IsNullOrEmpty(roda))
+                foreach (var r in new[] { new Vector4(40.4f, 13.35f, 58.6f, 1), new Vector4(40.35f, 15.9f, -68.1f, 0) })
+                    foreach (float s in new[] { 1f, -1f })
+                    {
+                        var go = ITMEstiloNovo.Por(kartRaiz, "roda_" + roda + "_" + (r.w > 0 ? "f" : "t"), cor, 0);
+                        if (go == null) continue;
+                        go.transform.localPosition = new Vector3(s * r.x, r.y, r.z);
+                        if (s < 0) go.transform.localScale = new Vector3(-1, 1, 1);
+                    }
             if (festa) { pulo = 1f; Confetis(); }
+        }
+
+        void Trocar(int d)
+        {
+            atual = (atual + d + Karts.Length) % Karts.Length;
+            PorKart(false);
+            AtualizarUI();
+        }
+
+        void Cor()
+        {
+            if (Karts[atual].cor == null)
+            {
+                // Kart ITM: pinturas 1..7 e depois o dourado
+                if (dourado[atual]) { dourado[atual] = false; pintura = 1; }
+                else if (pintura >= ITMEstiloNovo.Pinturas.Length - 1) dourado[atual] = true;
+                else pintura++;
+            }
+            else dourado[atual] = !dourado[atual];
+            PorKart(false);
+            AtualizarUI();
         }
 
         void Melhorar(int s)
         {
-            if (valor[s] >= Segmentos) { ITMSons.Erro(); return; }
-            valor[s]++;
-            var seg = barras[s][valor[s] - 1];
+            if (valores[atual, s] >= Segmentos) { ITMSons.Erro(); return; }
+            valores[atual, s]++;
+            var seg = barras[s][valores[atual, s] - 1];
             seg.rectTransform.localScale = Vector3.one * 1.5f;
-            if (valor[s] == Segmentos && nivel < 5)
+            if (valores[atual, s] == Segmentos && nivel < 5)
             {
                 nivel++;
                 ITMSons.Fanfarra();
@@ -230,8 +413,8 @@ namespace ITMJogo
 
         void Repor()
         {
-            for (int s = 0; s < 4; s++) valor[s] = 0;
-            nivel = 1; PorKart(false); AtualizarUI();
+            for (int s = 0; s < 4; s++) valores[atual, s] = 0;
+            nivel = 1; dourado[atual] = false; PorKart(false); AtualizarUI();
         }
 
         void AtualizarUI()
@@ -239,11 +422,13 @@ namespace ITMJogo
             int total = 0;
             for (int s = 0; s < 4; s++)
             {
-                total += valor[s];
+                int v = valores[atual, s];
+                total += v;
                 for (int k = 0; k < Segmentos; k++)
-                    barras[s][k].color = k < valor[s] ? (valor[s] == Segmentos ? ITMUI.Hex("ffd23f") : ITMUI.Hex("ffe680")) : ITMUI.Hex("6b4a2b");
+                    barras[s][k].color = k < v ? (v == Segmentos ? ITMUI.Hex("ffd23f") : ITMUI.Hex("ffe680")) : ITMUI.Hex("6b4a2b");
             }
-            tNome.text = "KART ITM  L" + nivel;
+            tNome.text = Karts[atual].nome + "  L" + nivel + "  <size=22>(" + (atual + 1) + "/" + Karts.Length + ")</size>";
+            if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : "DOURADO");
             tCC.text = (100 + total * 20) + " cc";
             tNivel.text = "NÍVEL " + nivel + " · " + NomesNivel[nivel - 1];
             for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < nivel ? ITMUI.Amarelo : ITMUI.Hex("3a3d44");
@@ -279,7 +464,7 @@ namespace ITMJogo
             {
                 pulo = Mathf.Max(0f, pulo - dt * 1.4f);
                 float k = Mathf.Sin((1f - pulo) * Mathf.PI);
-                kartRaiz.localPosition = new Vector3(0, 0.16f + k * 0.35f, 0);
+                kartRaiz.localPosition = new Vector3(0, 0.14f + k * 0.35f, 0);
                 kartRaiz.localScale = Vector3.one * 0.01f * (1f + Mathf.Sin((1f - pulo) * Mathf.PI * 3f) * 0.08f * pulo);
             }
             // o Paulo respira e salta de alegria nas melhorias
