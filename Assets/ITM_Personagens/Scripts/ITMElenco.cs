@@ -12,6 +12,13 @@ namespace ITMPersonagens
 
         public static GameObject Criar(int id)
         {
+            var go = CriarBase(id);
+            ITMJogo.ITMEstiloNovo.DepoisDeCriar(go, id);   // v0.8 teste do estilo novo (CTRL+SHIFT+ALT+G)
+            return go;
+        }
+
+        static GameObject CriarBase(int id)
+        {
             switch (id)
             {
                 case 0: return C0_Paulo();

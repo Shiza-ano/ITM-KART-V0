@@ -12,6 +12,7 @@ namespace ITMJogo.Editor
 
         static bool ObjetoComum(Transform raiz, Juntador j, O o)
         {
+            if (o.t.StartsWith("malha:")) { MalhaTeste(raiz, o, o.t.Substring(6)); return true; }
             switch (o.t)
             {
                 case "arvore": Arvore(j, o); return true;
@@ -19,6 +20,20 @@ namespace ITMJogo.Editor
                 case "banco": Banco(j, o); return true;
             }
             return false;
+        }
+
+        // v0.8 TESTE (estilo novo): peça feita no Blender (Resources/ITM_Teste/<nome>.bytes), carregada ao arrancar
+        // pelo ITMMalhaTeste. cor: bits 0-23 = tinta (0 = sem tinta), bit 25 = com colisor.
+        static void MalhaTeste(Transform raiz, O o, string nome)
+        {
+            var g = Grupo(raiz, "Malha_" + nome, o.x, o.y, o.z, o.yaw);
+            g.localScale = new Vector3(o.sx == 0 ? 1 : o.sx, o.sy == 0 ? 1 : o.sy, o.sz == 0 ? 1 : o.sz);
+            g.gameObject.layer = LayerAmbiente;
+            var mt = g.gameObject.AddComponent<ITMJogo.ITMMalhaTeste>();
+            mt.nome = nome;
+            mt.colide = (o.cor & (1 << 25)) != 0;
+            int rgb = o.cor & 0xFFFFFF;
+            if (rgb != 0) mt.tinta = new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
         }
 
         // ------------------------------------------------------------ peças base

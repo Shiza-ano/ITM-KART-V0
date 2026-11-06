@@ -12,7 +12,19 @@ namespace ITMJogo
             public bool Disponivel { get { return !emBreve && !string.IsNullOrEmpty(cena) && Application.CanStreamedLevelBeLoaded(cena); } }
         }
 
-        public static readonly Mapa[] Lista =
+        // v0.8 teste: com o estilo novo ligado (CTRL+SHIFT+ALT+G) aparece também o mapa VALE DO TESTE
+        static Mapa[] comTeste;
+        public static Mapa[] Lista
+        {
+            get
+            {
+                if (!ITMEstiloNovo.Ativo) return Base;
+                if (comTeste == null) { comTeste = new Mapa[Base.Length + 1]; Base.CopyTo(comTeste, 0); comTeste[Base.Length] = ITMEstiloNovo.MapaTeste(); }
+                return comTeste;
+            }
+        }
+
+        static readonly Mapa[] Base =
         {
             new Mapa { cena = "ITM_Favela", nome = "RIO DE JANEIRO", foto = "Mapas/favela",
                        descricao = "A favela de um lado, Copacabana do outro: morro, calçadão e praia.\n<size=22>3 voltas · 4 bots · turbos</size>" },

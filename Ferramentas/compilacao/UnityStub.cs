@@ -847,6 +847,7 @@ namespace UnityEngine
     public class Shader : Object
     {
         public static Shader Find(string n) { return null; }
+        public bool isSupported { get { return true; } }
         public static int PropertyToID(string n) { return 0; }
         public static void SetGlobalColor(string n, Color c) { }
         public static void SetGlobalFloat(string n, float f) { }
