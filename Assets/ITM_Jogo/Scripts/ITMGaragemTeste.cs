@@ -391,6 +391,7 @@ namespace ITMJogo
         // ------------------------------------------------------------ PILOTO (v0.8d): qualquer personagem atrás do kart
         int pilotoAtual;
         GameObject painelPilotos;
+        readonly List<GameObject> escondidosPilotos = new List<GameObject>();
 
         void PorPiloto(int id)
         {
@@ -415,7 +416,11 @@ namespace ITMJogo
         void AbrirPilotos(RectTransform palco)
         {
             if (painelPilotos != null) return;
-            var fundo = ITMUI.Img(palco, "Pilotos", null, new Color(0f, 0f, 0f, 0.62f));
+            // esconde a tábua, a placa e os botões enquanto a grelha está aberta (senão espreitavam por entre as cartas)
+            escondidosPilotos.Clear();
+            foreach (Transform f in palco)
+                if (f.gameObject.activeSelf) { f.gameObject.SetActive(false); escondidosPilotos.Add(f.gameObject); }
+            var fundo = ITMUI.Img(palco, "Pilotos", null, new Color(0f, 0f, 0f, 0.6f));
             fundo.raycastTarget = true;      // tapa os botões de trás
             ITMUI.Encher(fundo.rectTransform);
             fundo.transform.SetAsLastSibling();
@@ -426,9 +431,10 @@ namespace ITMJogo
             const float w = 156f, h = 190f, passoX = 170f, passoY = 206f;   // as cartas já trazem o nome
             int linhas = (n + colunas - 1) / colunas;
             float x0 = 960f - (colunas - 1) * passoX / 2f, y0 = 540f - (linhas - 1) * passoY / 2f + 10f;
+            var ordem = ITMClasses.Ordem;     // pela ordem das cartas (1. Paulo, 2. Mourão, ...), como na escolha de personagem
             for (int i = 0; i < n; i++)
             {
-                int id = i;
+                int id = ordem[i];
                 float x = x0 + (i % colunas) * passoX, y = y0 + (i / colunas) * passoY;
                 if (id == pilotoAtual)
                 {
@@ -451,6 +457,8 @@ namespace ITMJogo
         {
             if (painelPilotos != null) Destroy(painelPilotos);
             painelPilotos = null;
+            foreach (var g in escondidosPilotos) if (g != null) g.SetActive(true);
+            escondidosPilotos.Clear();
         }
 
         void Melhorar(int s)

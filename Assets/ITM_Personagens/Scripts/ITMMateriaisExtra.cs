@@ -144,6 +144,13 @@ namespace ITMPersonagens
             { "pa_brinco", new DefMaterial("#f2c230", 0.9f, 0.9f, null, 0f, null, false) },
             { "pa_unha", new DefMaterial("#e8306e", 0.8f, 0f, null, 0f, null, false) },
             { "pa_saia", new DefMaterial("#2b4a88", 0.3f, 0f, null, 0f, null, false) },
+            { "mg_rocha", new DefMaterial("#5c2c20", 0.2f, 0f, null, 0f, null, false) },
+            { "mg_rocha_esc", new DefMaterial("#3a1a13", 0.15f, 0f, null, 0f, null, false) },
+            { "mg_rocha_luz", new DefMaterial("#7c4130", 0.25f, 0f, null, 0f, null, false) },
+            { "mg_lava", new DefMaterial("#ff9a2a", 0.85f, 0f, "#ff7a10", 2.2f, null, false) },
+            { "mg_lava_fundo", new DefMaterial("#ff5a12", 0.8f, 0f, "#ff4a0a", 1.4f, null, false) },
+            { "mg_espinho", new DefMaterial("#f6f0e4", 0.55f, 0f, null, 0f, null, false) },
+            { "mg_ponto", new DefMaterial("#fbf7ee", 0.6f, 0f, null, 0f, null, false) },
         };
     }
 }
