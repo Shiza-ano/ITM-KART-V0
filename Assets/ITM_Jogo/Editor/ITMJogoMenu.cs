@@ -85,7 +85,7 @@ namespace ITMJogo.Editor
             {
                 var m = new GameObject("MusicaMenu");
                 var a = m.AddComponent<AudioSource>();
-                a.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Karting/Audio/Music.mp3");
+                a.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/ITM_Jogo/Resources/ITM_Musica/go_theme.mp3");   // v0.8: a música original do Karting foi apagada
                 a.loop = true;
                 a.playOnAwake = true;
                 a.volume = 0.45f;
