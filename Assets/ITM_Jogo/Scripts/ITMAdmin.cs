@@ -12,6 +12,7 @@ namespace ITMJogo
     //   CTRL+SHIFT+ALT+M  mudar o número de moedas
     //   CTRL+SHIFT+ALT+T  título de admin brilhante (só para o jogador 1)
     //   CTRL+SHIFT+ALT+G  liga/desliga o TESTE do estilo novo (ITMEstiloNovo)
+    //   CTRL+SHIFT+ALT+K  GARAGEM de teste: o kart novo a evoluir em 5 níveis (ITMGaragemTeste)
     // Não aparecem em lado nenhum do jogo.
     public static class ITMAdmin
     {
@@ -34,6 +35,7 @@ namespace ITMJogo
             if (Input.GetKeyDown(KeyCode.J)) return (RectTransform)ITMAdminPainel.Abrir().transform;
             if (Input.GetKeyDown(KeyCode.T)) { TituloAdmin(); return null; }
             if (Input.GetKeyDown(KeyCode.M)) return PainelMoedas();
+            if (Input.GetKeyDown(KeyCode.K)) return ITMGaragemTeste.Abrir();   // v0.8 teste: garagem com o kart a evoluir
             if (Input.GetKeyDown(KeyCode.G))
             {
                 // v0.8 teste: estilo novo (kart ITM e Paulo remodelados, toon com contorno, mapa VALE DO TESTE)

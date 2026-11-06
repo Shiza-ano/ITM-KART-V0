@@ -10,7 +10,7 @@ namespace ITMJogo
     //     uma peça só, arredondada, com pneus gordos e jantes, em sombreado "toon" com contorno preto;
     //   - o PAULO usa o modelo novo (Ferramentas/estilo_novo/paulo.py), nos mesmos ossos (emotes e sentar funcionam);
     //   - aparece o mapa de teste "VALE DO TESTE" na escolha de mapas.
-    // Tudo o que é deste teste: este ficheiro, ITMMalhaTeste.cs, Resources/ITM_Teste/, Ferramentas/estilo_novo/,
+    // Tudo o que é deste teste: este ficheiro, ITMMalhaTeste.cs, ITMGaragemTeste.cs (CTRL+SHIFT+ALT+K), Resources/ITM_Teste/, Ferramentas/estilo_novo/,
     // o mapa ITM_TesteToon e as 2 linhas que o chamam (ITMElenco.Criar e ITMKartsEspeciais.Aplicar). Para tirar: apagar isso.
     public static class ITMEstiloNovo
     {
@@ -137,7 +137,7 @@ namespace ITMJogo
 
         // ------------------------------------------------------------ KART ITM
         // as 8 pinturas dos karts ITM (mesma ordem de Ferramentas/carros_itm.py CORES): corpo, detalhe, escuro, jantes, emblema
-        static readonly string[][] Pinturas =
+        public static readonly string[][] Pinturas =
         {
             new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "coroa" },
             new[] { "1f4fd8", "ffffff", "16245e", "d8dde5", "estrela" },
@@ -149,17 +149,13 @@ namespace ITMJogo
             new[] { "1fa34a", "ffd23f", "12164a", "d8dde5", "estrela" },
         };
 
-        public static void DepoisDoKart(GameObject kart, int n, Transform kit)
+        // materiais de cada submalha dos karts novos (pintura k = 0..7, a mesma ordem de Pinturas)
+        public static System.Func<string, Material> CoresKart(int k, Texture2D emb = null)
         {
-            if (!Ativo || kart == null || kit == null) return;
-            int k = n - ITMKartsEspeciais.BaseITM;
-            if (k < 0 || k >= Pinturas.Length) return;
-            var p = Pinturas[k];
+            var p = Pinturas[Mathf.Clamp(k, 0, Pinturas.Length - 1)];
             Color corpo = H(p[0]), det = H(p[1]), esc = H(p[2]), jante = H(p[3]);
-            var emb = Resources.Load<Texture2D>("ITM_KartTex/" + p[4]);
-            int camada = kit.gameObject.layer;
-            foreach (var r in kit.GetComponentsInChildren<Renderer>(true)) r.enabled = false;   // esconde o modelo antigo
-            System.Func<string, Material> cor = nome =>
+            if (emb == null) emb = Resources.Load<Texture2D>("ITM_KartTex/" + p[4]);
+            return nome =>
             {
                 switch (nome)
                 {
@@ -174,9 +170,26 @@ namespace ITMJogo
                     case "emblema": return Toon(Color.white, emb, 0f, 0f, 0f);
                     case "pneu": return Toon(H("26262b"), null, 0f, 0.012f, 0.05f);
                     case "jante": return Toon(jante, null, 0f, 0.008f, 0.7f);
+                    case "madeira": return Toon(H("b8763c"), null, 0f, 0.01f, 0.05f);
+                    case "madeira_esc": return Toon(H("7a4a26"), null, 0f, 0.01f, 0.05f);
+                    case "corda": return Toon(H("c9a46a"), null, 0f, 0.006f, 0f);
+                    case "chapa": return Toon(H("9aa1aa"), null, 0f, 0.012f, 0.5f);
+                    case "ferrugem": return Toon(H("9a5a32"), null, 0f, 0.008f, 0.1f);
+                    case "neon": return Toon(H("40e0ff"), null, 1.2f, 0.004f);
                 }
                 return Toon(Color.magenta);
             };
+        }
+
+        public static void DepoisDoKart(GameObject kart, int n, Transform kit)
+        {
+            if (!Ativo || kart == null || kit == null) return;
+            int k = n - ITMKartsEspeciais.BaseITM;
+            if (k < 0 || k >= Pinturas.Length) return;
+            var emb = Resources.Load<Texture2D>("ITM_KartTex/" + Pinturas[k][4]);
+            int camada = kit.gameObject.layer;
+            foreach (var r in kit.GetComponentsInChildren<Renderer>(true)) r.enabled = false;   // esconde o modelo antigo
+            var cor = CoresKart(k, emb);
             Por(kit, "kart_itm", cor, camada);
             // pneus novos nos pivôs que já rodam e viram (RodaITM)
             foreach (Transform t in kit.GetComponentsInChildren<Transform>(true))
@@ -190,9 +203,9 @@ namespace ITMJogo
         // ------------------------------------------------------------ PERSONAGEM (Paulo)
         static readonly string[] Ossos = { "Tronco", "PernaE", "CanelaE", "PernaD", "CanelaD", "BracoE", "AntebracoE", "BracoD", "AntebracoD", "Cabeca" };
 
-        public static void DepoisDeCriar(GameObject go, int id)
+        public static void DepoisDeCriar(GameObject go, int id, bool forcar = false)
         {
-            if (!Ativo || go == null || id != 0) return;
+            if ((!Ativo && !forcar) || go == null || id != 0) return;
             if (Malha("paulo_Cabeca") == null) return;
             // 1) encontrar os ossos (grupos sem malha) antes de apagar as peças antigas
             var ossos = new Dictionary<string, Transform>();
