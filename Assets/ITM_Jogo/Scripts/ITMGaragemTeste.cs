@@ -82,16 +82,16 @@ namespace ITMJogo
             ITMEstiloNovo.DepoisDeCriar(p, 0, true);
             p.transform.SetParent(t, false);
             p.transform.localPosition = new Vector3(-0.35f, 0f, -1.75f);
-            p.transform.localRotation = Quaternion.Euler(0, 160f, 0);
+            p.transform.localRotation = Quaternion.Euler(0, 12f, 0);   // de frente para a câmara (que está em +z)
             p.transform.localScale = Vector3.one * 1.15f;
             paulo = p.transform;
             // luz e câmara
             var lg = new GameObject("Sol"); lg.transform.SetParent(t, false);
-            lg.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
+            lg.transform.rotation = Quaternion.Euler(48f, 150f, 0f);   // sol vindo de trás da câmara: ilumina a frente do Paulo e do kart
             var luz = lg.AddComponent<Light>(); luz.type = LightType.Directional; luz.intensity = 1.25f; luz.color = ITMUI.Hex("fff2d6"); luz.shadows = LightShadows.Soft;
             var cg = new GameObject("Camara Garagem"); cg.transform.SetParent(t, false);
-            cg.transform.localPosition = new Vector3(-3.4f, 2.7f, 7.2f);
-            cg.transform.LookAt(t.position + new Vector3(-1.55f, 0.55f, -0.4f));
+            cg.transform.localPosition = new Vector3(1.3f, 2.6f, 7.4f);
+            cg.transform.LookAt(t.position + new Vector3(1.8f, 0.6f, -0.3f));   // no ecrã, +x do mundo fica à esquerda: o prato aparece à direita da tábua
             cam = cg.AddComponent<Camera>();
             cam.fieldOfView = 30f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 120f;
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = ITMUI.Hex("8fd3ff");
