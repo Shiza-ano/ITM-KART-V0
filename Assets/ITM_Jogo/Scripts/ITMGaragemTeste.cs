@@ -11,7 +11,7 @@ namespace ITMJogo
     // manobra e força), o KART ITM novo numa plataforma giratória de madeira (arrasta para rodar) e o Paulo novo atrás.
     // Cada vez que uma coluna chega ao fim (10/10) o kart SOBE DE NÍVEL e muda de modelo: L1 SUCATA -> L2 REMENDOS ->
     // L3 PINTADO -> L4 TURBO -> L5 LENDA (4 melhorias). Modelos: Ferramentas/estilo_novo/kart_niveis.py.
-    // O 3D é desenhado para uma textura (câmara própria, longe de tudo) e mostrado por trás da interface.
+    // O 3D tem câmara própria (longe de tudo, a 1 km abaixo) que desenha por cima do menu enquanto a garagem está aberta.
     public class ITMGaragemTeste : MonoBehaviour
     {
         public static readonly string[] NomesNivel = { "SUCATA", "REMENDOS", "PINTADO", "TURBO", "LENDA" };
@@ -21,7 +21,7 @@ namespace ITMJogo
 
         GameObject estudio;
         Camera cam;
-        RenderTexture rt;
+        readonly List<Canvas> escondidos = new List<Canvas>();
         Transform prato, kartRaiz, paulo;
         readonly int[] valor = new int[4];
         readonly List<Image>[] barras = { new List<Image>(), new List<Image>(), new List<Image>(), new List<Image>() };
@@ -90,18 +90,21 @@ namespace ITMJogo
             lg.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
             var luz = lg.AddComponent<Light>(); luz.type = LightType.Directional; luz.intensity = 1.25f; luz.color = ITMUI.Hex("fff2d6"); luz.shadows = LightShadows.Soft;
             var cg = new GameObject("Camara Garagem"); cg.transform.SetParent(t, false);
-            cg.transform.localPosition = new Vector3(-2.3f, 2.0f, 4.6f);
-            cg.transform.LookAt(t.position + new Vector3(-1.05f, 0.55f, 0f));
+            cg.transform.localPosition = new Vector3(-3.4f, 2.7f, 7.2f);
+            cg.transform.LookAt(t.position + new Vector3(-1.55f, 0.55f, -0.4f));
             cam = cg.AddComponent<Camera>();
-            cam.fieldOfView = 34f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 120f;
+            cam.fieldOfView = 30f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 120f;
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = ITMUI.Hex("8fd3ff");
-            rt = new RenderTexture(Mathf.Max(640, Screen.width), Mathf.Max(360, Screen.height), 24) { antiAliasing = 4 };
-            cam.targetTexture = rt;
+            // v0.8b: desenha DIRETAMENTE no ecrã, por cima da câmara do menu (antes ia para uma textura com antialiasing
+            // e no URP os objetos perto da câmara ficavam só com a silhueta da cor do céu)
+            cam.depth = 100f;
+            foreach (var c in FindObjectsOfType<Canvas>())
+                if (c != cv && c.enabled && c.isRootCanvas) { c.enabled = false; escondidos.Add(c); }
 
             // ------------------------------------------------------------ interface
-            // o 3D por trás de tudo (e recebe o arrastar)
-            var fundo = ITMUI.Novo(cv.transform, "Fundo3D"); ITMUI.Encher(fundo); fundo.SetAsFirstSibling();
-            var img = fundo.gameObject.AddComponent<RawImage>(); img.texture = rt; img.raycastTarget = true;
+            // área invisível por trás da interface que recebe o arrastar (para rodar o kart)
+            var fundo = ITMUI.Novo(cv.transform, "Arrastar"); ITMUI.Encher(fundo); fundo.SetAsFirstSibling();
+            var img = fundo.gameObject.AddComponent<Image>(); img.color = new Color(0, 0, 0, 0); img.raycastTarget = true;
             var arr = fundo.gameObject.AddComponent<ITMGaragemArrastar>(); arr.garagem = this;
 
             // tábua de madeira com as 4 colunas
@@ -256,10 +259,10 @@ namespace ITMJogo
             Color[] cs = { ITMUI.Amarelo, ITMUI.Laranja, ITMUI.AzulTurbo, ITMUI.Vermelho, ITMUI.Hex("7cc44a"), Color.white };
             for (int i = 0; i < 70; i++)
             {
-                var g = Forma(PrimitiveType.Cube, estudio.transform, new Vector3(Random.Range(-0.6f, 0.6f), 0.8f, Random.Range(-0.6f, 0.6f)), Vector3.one * Random.Range(0.05f, 0.1f), cs[i % cs.Length], 0f);
+                var g = Forma(PrimitiveType.Cube, estudio.transform, new Vector3(Random.Range(-0.8f, 0.8f), 1.2f, Random.Range(-0.8f, 0.8f)), new Vector3(0.07f, 0.012f, 0.05f), cs[i % cs.Length], 0f);
                 g.transform.rotation = Random.rotation;
                 conf.Add(g.transform);
-                confV.Add(new Vector3(Random.Range(-2.5f, 2.5f), Random.Range(3.5f, 6.5f), Random.Range(-2.5f, 2.5f)));
+                confV.Add(new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(2.5f, 4.2f), Random.Range(-1.2f, 0.6f)));
             }
         }
 
@@ -284,9 +287,9 @@ namespace ITMJogo
                 paulo.localPosition = new Vector3(-0.35f, Mathf.Abs(Mathf.Sin(Time.unscaledTime * 2.2f)) * 0.02f + (pulo > 0f ? Mathf.Sin((1f - pulo) * Mathf.PI * 2f) * 0.18f * pulo : 0f), -1.75f);
             for (int i = conf.Count - 1; i >= 0; i--)
             {
-                var v = confV[i]; v.y -= 9.8f * dt; confV[i] = v;
+                var v = confV[i]; v.y = Mathf.Max(v.y - 7f * dt, -1.2f); v.x *= 1f - dt * 0.8f; v.z *= 1f - dt * 0.8f; confV[i] = v;   // caem devagar, como papelinhos
                 conf[i].position += v * dt; conf[i].Rotate(300f * dt, 200f * dt, 0f);
-                if (conf[i].position.y < Origem.y - 0.5f) { Destroy(conf[i].gameObject); conf.RemoveAt(i); confV.RemoveAt(i); }
+                if (conf[i].position.y < Origem.y + 0.02f) { Destroy(conf[i].gameObject); conf.RemoveAt(i); confV.RemoveAt(i); }
             }
             // barras a voltar ao tamanho e o aviso a crescer/desaparecer
             for (int s = 0; s < 4; s++) foreach (var b in barras[s]) b.rectTransform.localScale = Vector3.Lerp(b.rectTransform.localScale, Vector3.one, dt * 10f);
@@ -301,8 +304,7 @@ namespace ITMJogo
         void OnDestroy()
         {
             if (estudio != null) Destroy(estudio);
-            if (cam != null) cam.targetTexture = null;
-            if (rt != null) { rt.Release(); Destroy(rt); }
+            foreach (var c in escondidos) if (c != null) c.enabled = true;
             RenderSettings.ambientLight = ambAntes; RenderSettings.ambientMode = modoAntes; RenderSettings.fog = fogAntes;
         }
     }
