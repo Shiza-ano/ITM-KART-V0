@@ -95,7 +95,7 @@ def coroa(M, P, loc, r, h, m=None, pontas=5, rot=(0, 0, 0)):
 
 def chama(M, P, loc, comp, raio, dirv=(0, -1, 0)):
     d = Vector(dirv).normalized(); p = Vector(loc)
-    q = Vector((0, 0, -1)).rotation_difference(d)
+    q = Vector((0, 0, 1)).rotation_difference(d)   # a ponta do cone (+Z) vai para longe
     for (k, mm, rr, cc) in ((0, M['CHAMA'], raio, comp), (1, M['CHAMA2'], raio * 0.55, comp * 0.6)):
         o = cil(p + d * cc / 2, rr, cc, v=16, r2=0.2); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = q
         P(o, mm, 30)
@@ -383,56 +383,81 @@ def k_tacho(N, M, P):
     coroa(M, P, (0, -60, 66), 8, 8, M['OURO'])
     return 'gorda'
 
-# ================================================================== 5. FOGUETE
+# ================================================================== 5. FOGUETE (o descapotável azul com tubeira de foguete atrás)
+# Segue o Foguete do jogo: carroçaria larga e baixa com nariz redondo e para-choques de borracha preta, riscas amarelas
+# e entradas de ar no capô, risca amarela de lado, santo-antónio quadrado, asa preta com pontas amarelas e, na traseira
+# preta, a TUBEIRA (aro cromado com o brilho amarelo) entre os farolins vermelhos.
+def foguete_casco(M, P, pele, N):
+    c = caixa((0, -4, 23), (84, 200, 24), 10, seg=5, nome='casco'); aplicar(c)
+    boole(c, esfera((0, 66, 21), (42, 40, 15), 40, 18), 'UNION')                     # nariz redondo
+    for (y, R) in ((58.6, 16), (-68.1, 18.5)):                                         # guarda-lamas abaulados
+        for s_ in (1, -1): boole(c, esfera((s_ * 36, y, 24), (10, R * 1.5, 13), 28, 14), 'UNION')
+    boole(c, caixa((0, -26, 40), (54, 74, 30), 9, seg=4), 'DIFFERENCE')              # habitáculo aberto
+    arcos(c, 3)
+    P(c, pele, 40)
+
 def k_foguete(N, M, P):
     if N == 1:
         tabuas_base(M, P)
-        t = cil((0, 20, 26), 16, 110, rot=(90, 0, 0), v=32); P(t, M['CART'])               # tubo de cartão
-        P(cil((0, 86, 26), 16, 22, rot=(-90, 0, 0), v=32, r2=1), M['CART'])
-        for y in (-10, 30, 60): P(toro((0, y, 26), 16.2, 0.8, rot=(90, 0, 0), seg=32, mseg=6), M['FITA'])
-        for s in (1, -1): P(cubo((s * 22, -32, 30), (14, 22, 1), rot=(0, s * 20, 0)), M['CART'])
-        P(cubo((0, -32, 48), (1, 22, 14)), M['CART'])
-        sucata_comum(M, P, banco_y=-60, farol=False, motor=False)
-        P(cil((0, -100, 22), 9, 14, rot=(90, 0, 0), v=20), M['FERR'])
+        cx = caixa((0, 40, 24), (66, 70, 18), 1.5, seg=2); P(cx, M['CART'])           # capô de cartão com riscas de fita
+        for s_ in (1, -1): P(cubo((s_ * 9, 46, 33.2), (6, 50, 0.4)), M['FITA'])
+        P(caixa((0, -86, 26), (60, 34, 20), 1.5, seg=2), M['CART'])
+        P(cil((0, -104, 28), 9, 12, rot=(90, 0, 0), v=20), M['FERR']); P(cil((0, -110.2, 28), 7.5, 0.6, rot=(90, 0, 0), v=20), M['MOST'])   # lata = tubeira
+        for s_ in (1, -1): P(tabua((s_ * 20, -62, 12), (s_ * 20, -62, 58), 3, 3, M['MADE']), M['MADE'])
+        P(tabua((-20, -62, 58), (20, -62, 58), 3, 3, M['MADE']), M['MADE'])
+        P(cubo((0, -96, 46), (56, 10, 1.2)), M['CART'])                                 # asa de cartão
+        sucata_comum(M, P, banco_y=-30, farol=False, motor=False)
+        for s_ in (1, -1): P(cil((s_ * 18, 76, 26), 4, 5, rot=(90, 0, 0), v=16), M['CHAPA']); P(cil((s_ * 18, 78.6, 26), 3.3, 0.5, rot=(90, 0, 0), v=16), M['LUZ'])
         return 'velha'
     pele = M['CHAPA'] if N == 2 else M['CORPO']
-    chassis_preto(M, P)
-    f = cil((0, -6, 26), 21, 150, rot=(90, 0, 0), v=40); bevel(f, 2, 2, 40)
-    boole(f, cil((0, 69, 26), 21, 34, rot=(-90, 0, 0), v=40, r2=2), 'UNION')
-    boole(f, caixa((0, -22, 44), (30, 50, 30), 8), 'DIFFERENCE')
-    P(f, pele, 35)
-    P(cil((0, -86, 26), 15, 16, rot=(90, 0, 0), v=32, r2=19), M['METAL'] if N > 2 else M['FERR'])  # tubeira
-    P(cil((0, -93.6, 26), 14.5, 1, rot=(90, 0, 0), v=32), M['PRETO'])
-    for s in (1, -1):
-        al = cubo((s * 28, -58, 26), (22, 30, 2.2)); bevel(al, 0.8, 2); P(al, M['DET'] if N > 2 else M['CHAPA'])
-    al = cubo((0, -62, 52), (2.2, 28, 30), rot=(-20, 0, 0)); bevel(al, 0.8, 2); P(al, M['DET'] if N > 2 else M['CHAPA'])
+    foguete_casco(M, P, pele, N)
+    chassis_preto(M, P, 200)
+    # traseira preta com a tubeira
+    P(caixa((0, -103, 24), (80, 4, 22), 1.5, seg=2), M['PRETO'] if N > 2 else M['FERR'])
+    P(toro((0, -106, 24), 9, 2.6, rot=(90, 0, 0), seg=40, mseg=12), M['METAL'] if N > 2 else M['FERR'])
+    P(esfera((0, -107, 24), (8, 5, 8), 24, 12), M['MOST'] if N > 2 else M['FERR'])
+    # santo-antónio quadrado
+    arco = M['PRETO']
+    for s_ in (1, -1): P(tabua((s_ * 22, -64, 30), (s_ * 22, -64, 64), 3.4, 3.4, arco), arco)
+    P(tabua((-22, -64, 64), (22, -64, 64), 3.4, 3.4, arco), arco)
     if N == 2:
-        remendos(M, P, ((14, 30, 44, 14, 18, 0, 30), (-16, 10, 43, 12, 14, 0, -30), (0, 56, 46.6, 10, 10)))
-        pc_tabua(M, P, 108, -104)
-        P(caixa((0, -24, 24), (26, 26, 6), 2), M['BANCO']); P(caixa((0, -42, 38), (26, 6, 26), 2, rot=(-12, 0, 0)), M['BANCO'])
-        P(cil((0, 4, 42), 1.8, 14, rot=(60, 0, 0), v=12), M['PRETO']); P(toro((0, 0, 46), 8, 1.6, rot=(60, 0, 0), seg=24, mseg=8), M['PRETO'])
+        remendos(M, P, ((22, 50, 35.6, 16, 18), (-26, -60, 35.2, 12, 14), (42.4, -10, 24, 18, 10, 0, 90)))
+        pc_tabua(M, P, 106, -112)
+        P(caixa((0, -36, 21.5), (38, 32, 6), 2, seg=3), M['BANCO']); P(caixa((0, -54, 40), (38, 7, 34), 2.5, rot=(-12, 0, 0), seg=3), M['BANCO'])
+        volante(M, P, 6, 46)
+        for s_ in (1, -1): P(cil((s_ * 22, 98, 24), 4.6, 5, rot=(90, 0, 0), v=20), M['CHAPA'])
         return 'media'
-    for y in (-30, 34): P(toro((0, y, 26), 21.2, 1.2, rot=(90, 0, 0), seg=40, mseg=8), M['DET'])
-    for s in (1, -1):
-        P(esfera((s * 15, 40, 40), (5, 5, 5), 20, 10), M['VIDRO']); P(toro((s * 15, 40, 40), 5, 0.8, rot=(0, 90 * s, 0), seg=24, mseg=6), M['METAL'])
-    decal_lado(M, P, 21.3, 10, 26, 16, 11, 1); decal_lado(M, P, -21.3, 10, 26, 16, 11, -1)
-    banco(M, P, -24, 22, larg=26, abas=False)
-    volante(M, P, 2, 48)
-    P(esfera((0, 18, 46), (13, 12, 8), 24, 12), M['VIDRO'])
-    farois(M, P, 86, 26, 0.01, 4)
+    # PINTADO
+    P(esfera((0, 102, 11), (40, 7, 6.5), 32, 12), M['PRETO'])                         # para-choques de borracha
+    for s_ in (1, -1):
+        P(esfera((s_ * 25, 98, 26), (3.6, 2, 2.6), 16, 8), M['LUZ'])                  # faróis
+        P(cubo((s_ * 9, 44, 35.4), (5, 54, 0.6), rot=(-3, 0, s_ * -6)), M['DET'])     # riscas do capô
+        P(caixa((s_ * 22, 36, 35.2), (12, 10, 1.6), 0.6, seg=2), M['PRETO'])          # entradas de ar
+        P(caixa((s_ * 44.2, -6, 21), (1.4, 92, 3.2), 0.5, seg=2), M['DET'])           # risca de lado
+        P(caixa((s_ * 26, -104.6, 28), (12, 1.6, 3.6), 0.6, seg=2), M['FAROLIN'])
+        decal_lado(M, P, s_ * 44.3, -16, 28, 16, 11, s_)
+    banco(M, P, -40, 20)
+    volante(M, P, 4, 47)
+    asa(M, P, -92, 52, 74, M['PRETO'], M['PRETO'], -4)
     if N == 3: return 'gorda'
-    for s in (1, -1):                                                                        # foguetes laterais
-        b = cil((s * 30, -40, 34), 7, 50, rot=(90, 0, 0), v=24); P(b, M['CORPO'])
-        P(cil((s * 30, -6, 34), 7, 14, rot=(-90, 0, 0), v=24, r2=0.5), M['DET'])
-        P(cil((s * 30, -68, 34), 5.5, 8, rot=(90, 0, 0), v=20, r2=7), M['METAL'])
-        P(caixa((s * 22, -40, 30), (10, 10, 4), 1.5), M['PRETO'])
-    chama(M, P, (0, -94, 26), 26, 11)
-    farolins(M, P, -78, 12, 22)
+    # TURBO: chama na tubeira, escapes, splitter e tomadas de ar laterais
+    chama(M, P, (0, -110, 24), 26, 7.5)
+    escapes_tras(M, P, -106, 12, 30, 3)
+    P(caixa((0, 104, 6), (76, 10, 2.4), 1, seg=2), M['PRETO'])
+    for s_ in (1, -1): P(caixa((s_ * 43, -48, 28), (4, 18, 8), 2, rot=(0, 0, s_ * 10)), M['PRETO'])
+    P(caixa((0, 58, 36), (16, 22, 6), 3, rot=(-4, 0, 0)), M['PRETO'])                  # tomada de ar no capô
     if N == 4: return 'gorda'
-    nitro(M, P, 46, 0, 22, 26); neon_baixo(M, P, 28)
-    for s in (1, -1): chama(M, P, (s * 30, -72, 34), 20, 5.5)
-    for k in range(5): estrela(M, P, (math.cos(k * 1.26) * 21.4, -6 + k * 9, 26 + math.sin(k * 1.26) * 21.4), 3.2, M['DET'], rot=(0, math.degrees(math.atan2(math.sin(k * 1.26), math.cos(k * 1.26))) + 90, 0))
-    P(cil((0, 86, 26), 2, 18, rot=(-90, 0, 0), v=12, r2=0.3), M['OURO'])
+    # LENDA: foguetes laterais com chamas, riscas douradas, nitro, néon e asa maior
+    for s_ in (1, -1):
+        P(cil((s_ * 48, -60, 34), 6, 40, rot=(90, 0, 0), v=24), M['CORPO'])
+        P(cil((s_ * 48, -34, 34), 6, 12, rot=(-90, 0, 0), v=24, r2=0.4), M['DET'])
+        P(cil((s_ * 48, -84, 34), 4.5, 7, rot=(90, 0, 0), v=20, r2=6.2), M['METAL'])
+        P(caixa((s_ * 44, -60, 30), (6, 12, 4), 1.5), M['PRETO'])
+        chama(M, P, (s_ * 48, -88, 34), 16, 4.6)
+        chamas_laterais(M, P, 44.6, 50, 26, s_, 3)
+    neon_baixo(M, P, 32)
+    asa(M, P, -100, 66, 86, M['DET'], M['PRETO'], -6)
+    estrela(M, P, (0, 76, 33.4), 7, M['DET'], rot=(-8, 0, 0))
     return 'gorda'
 
 # ================================================================== 6. JDM 09 (sedan rebaixado)
@@ -837,7 +862,7 @@ def prever(pasta, kart, N, tipo):
     sh = sc.display.shading; sh.light = 'STUDIO'; sh.color_type = 'MATERIAL'; sh.show_object_outline = True; sh.show_shadows = True
     sc.render.resolution_x, sc.render.resolution_y = 520, 360
     w = bpy.data.worlds.new('w'); sc.world = w
-    bpy.ops.object.camera_add(location=(-300, 300, 180)); c = bpy.context.object; sc.camera = c; c.data.lens = 72
+    bpy.ops.object.camera_add(location=tuple(float(v) for v in os.environ.get('KG_CAM', '-300,300,180').split(','))); c = bpy.context.object; sc.camera = c; c.data.lens = 72
     d = Vector((0, -6, 30)) - Vector(c.location); c.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     pt = dict(zip(('corpo', 'det', 'escuro', 'jante', 'neon'), PINTURAS[kart]))
     for m in bpy.data.materials:

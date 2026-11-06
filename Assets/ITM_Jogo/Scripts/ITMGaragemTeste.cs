@@ -101,17 +101,8 @@ namespace ITMJogo
             kartRaiz = new GameObject("Kart").transform; kartRaiz.SetParent(prato, false);
             kartRaiz.localPosition = new Vector3(0, 0.14f, 0);
             kartRaiz.localScale = Vector3.one * 0.01f;      // modelos em cm
-            // o Paulo ORIGINAL (só com o contorno preto, para não ficar fora de tom), de pé atrás do kart, virado para a câmara
-            ITMEstiloNovo.SemPauloNovo = true;
-            GameObject p;
-            try { p = ITMElenco.Criar(0); }
-            finally { ITMEstiloNovo.SemPauloNovo = false; }
-            p.transform.SetParent(t, false);
-            p.transform.localPosition = new Vector3(-0.35f, 0f, -1.75f);
-            p.transform.localRotation = Quaternion.Euler(0, 12f, 0);   // de frente para a câmara (que está em +z)
-            p.transform.localScale = Vector3.one * 1.15f;
-            ITMEstiloNovo.Contornar(p, 0.006f);
-            paulo = p.transform;
+            // o piloto (começa no Paulo ORIGINAL, só com o contorno preto), de pé atrás do kart
+            PorPiloto(0);
             // luz: "sol" morno vindo de cima (candeeiros) e duas luzes pontuais dos candeeiros pendurados
             var lg = new GameObject("Luz Oficina"); lg.transform.SetParent(t, false);
             lg.transform.rotation = Quaternion.Euler(58f, 165f, 0f);
@@ -195,6 +186,8 @@ namespace ITMJogo
             var corB = ITMUI.Botao(palco, "Cor", "Sprites/hexagono", ITMUI.Azul, "COR", 34, Color.white, Cor);
             ITMUI.PosC((RectTransform)corB.transform, 960, 990, 280, 100);
             tCor = corB.GetComponentInChildren<Text>();
+            var piloto = ITMUI.Botao(palco, "Piloto", "Sprites/hexagono", ITMUI.Azul, "PILOTO", 34, Color.white, () => AbrirPilotos(palco));
+            ITMUI.PosC((RectTransform)piloto.transform, 1345, 990, 280, 100);
             var repor = ITMUI.Botao(palco, "Repor", "Sprites/hexagono", ITMUI.Azul, "REPOR", 34, Color.white, Repor);
             ITMUI.PosC((RectTransform)repor.transform, 1730, 990, 260, 100);
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
@@ -393,6 +386,71 @@ namespace ITMJogo
             else dourado[atual] = !dourado[atual];
             PorKart(false);
             AtualizarUI();
+        }
+
+        // ------------------------------------------------------------ PILOTO (v0.8d): qualquer personagem atrás do kart
+        int pilotoAtual;
+        GameObject painelPilotos;
+
+        void PorPiloto(int id)
+        {
+            if (paulo != null) Destroy(paulo.gameObject);
+            pilotoAtual = id;
+            // personagens ORIGINAIS (o Paulo novo do estilo novo fica desligado aqui), só com o contorno preto
+            ITMEstiloNovo.SemPauloNovo = true;
+            GameObject p;
+            try { p = ITMElenco.Criar(id); }
+            finally { ITMEstiloNovo.SemPauloNovo = false; }
+            if (p == null) return;
+            p.transform.SetParent(estudio.transform, false);
+            p.transform.localPosition = new Vector3(-0.35f, 0f, -1.75f);
+            p.transform.localRotation = Quaternion.Euler(0, 12f, 0);   // de frente para a câmara (que está em +z)
+            p.transform.localScale = Vector3.one * 1.15f;
+            foreach (var c in p.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            ITMEstiloNovo.Contornar(p, 0.006f);
+            paulo = p.transform;
+        }
+
+        // grelha com as cartas das 30 personagens por cima da garagem (o 3D continua a ver-se, mais escuro)
+        void AbrirPilotos(RectTransform palco)
+        {
+            if (painelPilotos != null) return;
+            var fundo = ITMUI.Img(palco, "Pilotos", null, new Color(0f, 0f, 0f, 0.62f));
+            fundo.raycastTarget = true;      // tapa os botões de trás
+            ITMUI.Encher(fundo.rectTransform);
+            fundo.transform.SetAsLastSibling();
+            painelPilotos = fundo.gameObject;
+            var tit = ITMUI.Txt(fundo.transform, "T", "ESCOLHE O PILOTO", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tit.rectTransform, 960, 110, 1200, 70); ITMUI.Contorno(tit, ITMUI.AzulEscuro, 3f);
+            int n = ITMElenco.Total, colunas = 10;
+            const float w = 156f, h = 190f, passoX = 170f, passoY = 206f;   // as cartas já trazem o nome
+            int linhas = (n + colunas - 1) / colunas;
+            float x0 = 960f - (colunas - 1) * passoX / 2f, y0 = 540f - (linhas - 1) * passoY / 2f + 10f;
+            for (int i = 0; i < n; i++)
+            {
+                int id = i;
+                float x = x0 + (i % colunas) * passoX, y = y0 + (i / colunas) * passoY;
+                if (id == pilotoAtual)
+                {
+                    var sel = ITMUI.Img(fundo.transform, "Sel", "Sprites/painel", ITMUI.Amarelo);
+                    ITMUI.PosC(sel.rectTransform, x, y, w + 16, h + 16);
+                }
+                var b = ITMUI.Botao(fundo.transform, "Carta" + id, "Cartas/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id], Color.white, "", 0, Color.white, () =>
+                {
+                    PorPiloto(id);
+                    FecharPilotos();
+                    Aviso(ITMElenco.Nomes[id].ToUpper());
+                });
+                ITMUI.PosC((RectTransform)b.transform, x, y, w, h);
+            }
+            var fechar = ITMUI.Botao(fundo.transform, "Fechar", "Sprites/hexagono", ITMUI.Laranja, "FECHAR", 34, ITMUI.AzulEscuro, FecharPilotos);
+            ITMUI.PosC((RectTransform)fechar.transform, 960, 990, 300, 100);
+        }
+
+        void FecharPilotos()
+        {
+            if (painelPilotos != null) Destroy(painelPilotos);
+            painelPilotos = null;
         }
 
         void Melhorar(int s)
