@@ -436,11 +436,6 @@ namespace ITMJogo
             {
                 int id = ordem[i];
                 float x = x0 + (i % colunas) * passoX, y = y0 + (i / colunas) * passoY;
-                if (id == pilotoAtual)
-                {
-                    var sel = ITMUI.Img(fundo.transform, "Sel", "Sprites/painel", ITMUI.Amarelo);
-                    ITMUI.PosC(sel.rectTransform, x, y, w + 16, h + 16);
-                }
                 var b = ITMUI.Botao(fundo.transform, "Carta" + id, "Cartas/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id], Color.white, "", 0, Color.white, () =>
                 {
                     PorPiloto(id);
@@ -448,6 +443,16 @@ namespace ITMJogo
                     Aviso(ITMElenco.Nomes[id].ToUpper());
                 });
                 ITMUI.PosC((RectTransform)b.transform, x, y, w, h);
+                // o Botao põe uma sombra por baixo (efeito "3D"): nas cartas parecia uma segunda carta atrás
+                foreach (var sh in b.GetComponents<Shadow>()) Destroy(sh);
+                if (id == pilotoAtual)
+                {
+                    // escolhido: contorno amarelo com a forma da própria carta, um pouco maior
+                    var ol = b.gameObject.AddComponent<Outline>();
+                    ol.effectColor = ITMUI.Amarelo; ol.effectDistance = new Vector2(6f, -6f); ol.useGraphicAlpha = true;
+                    b.transform.localScale = Vector3.one * 1.06f;
+                    b.transform.SetAsLastSibling();
+                }
             }
             var fechar = ITMUI.Botao(fundo.transform, "Fechar", "Sprites/hexagono", ITMUI.Laranja, "FECHAR", 34, ITMUI.AzulEscuro, FecharPilotos);
             ITMUI.PosC((RectTransform)fechar.transform, 960, 990, 300, 100);
