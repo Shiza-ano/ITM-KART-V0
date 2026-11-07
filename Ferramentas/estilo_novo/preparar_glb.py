@@ -1,41 +1,97 @@
-# Uso: python3 Ferramentas/estilo_novo/preparar_glb.py -- <ficheiro.glb> <kart> <rodar graus: 0 ou 180 conforme a frente> <previsualizacao.png>
-# prepara um GLB da IA para o jogo: tira a textura de cor, alivia, escala para ~210 cm, assenta no chão e exporta .bytes
-import bpy, sys, os, math
-sys.path.insert(0, '/home/claude/itm-kart-v0/Ferramentas/estilo_novo')
+# Prepara um kart gerado por IA (GLB do TRELLIS/Hunyuan3D) para a garagem de teste:
+#   1. tira a textura de cor (tex_<kart>.png), vira a frente para +Y, escala para 210 cm e assenta no chão
+#   2. LIMPEZA: apaga pedacinhos soltos a flutuar
+#   3. SIMETRIA: fica com o lado ESQUERDO (o que se vê na imagem de conceito, em 3/4 de frente) e espelha-o
+#   4. RODAS A SÉRIO: encontra as rodas da IA (onde o modelo toca no chão), apaga-as e escreve onde pôr as nossas
+#   5. ALISAR: suavização leve (laplaciana, mantém o volume) para tirar as "bolhas"; aliviado para ~60 mil triângulos
+# Sai Assets/ITM_Jogo/Resources/ITM_Teste/kg_ia_<kart>.bytes e uma linha RODAS com os pivôs para ITMGaragemTeste.cs.
+# Uso: python3 Ferramentas/estilo_novo/preparar_glb.py -- <ficheiro.glb> <kart> <rodar: 0 ou 180> <prev.png>
+import bpy, bmesh, sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blender_comum as bc
 from mathutils import Vector, Matrix
 a = sys.argv[sys.argv.index('--') + 1:]
 f, nome, rodar, prev = a[0], a[1], float(a[2]), a[3]
+RODAS_ARG = a[4] if len(a) > 4 else ''   # 'yF,raioF,xForaF,larguraF;yT,raioT,xForaT,larguraT' (cm, lado esquerdo: x negativo)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=f)
 o = [x for x in bpy.data.objects if x.type == 'MESH'][0]
-bc.ativo(o); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-o.parent = None; o.matrix_world = Matrix.Identity(4) @ o.matrix_world
-o.data.transform(Matrix.Rotation(math.radians(rodar), 4, 'Z')); o.data.update()
-# textura de cor (a ligada ao Base Color)
-m = o.material_slots[0].material; bsdf = m.node_tree.nodes.get('Principled BSDF')
-img = None
+mw = o.matrix_world.copy(); o.parent = None; o.data.transform(mw); o.matrix_world = Matrix.Identity(4)
+o.data.transform(Matrix.Rotation(math.radians(rodar), 4, 'Z'))
+m = o.material_slots[0].material; bsdf = m.node_tree.nodes.get('Principled BSDF'); img = None
 for l in m.node_tree.links:
     if l.to_node == bsdf and l.to_socket.name == 'Base Color': img = l.from_node.image
-img = img or [n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE'][0]
-img.filepath_raw = '/home/claude/itm-kart-v0/Assets/ITM_Jogo/Resources/ITM_Teste/tex_%s.png' % nome
-img.file_format = 'PNG'; img.save()
+img.filepath_raw = os.path.join(bc.PASTA, 'tex_%s.png' % nome); img.file_format = 'PNG'; img.save()
 m.name = nome
-# aliviar para ~60 mil triângulos
-d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, 60000 / len(o.data.polygons)); bc.aplicar(o)
-# escala: comprimento (Y) = 210 cm; chão em z = 0
-pts = [Vector(c) for c in o.bound_box]
-comp = max(p.y for p in pts) - min(p.y for p in pts); k = 210 / comp
-o.scale = (k, k, k); bpy.ops.object.transform_apply(scale=True)
-pts = [Vector(c) for c in o.bound_box]
-cx = (max(p.x for p in pts) + min(p.x for p in pts)) / 2; cy = (max(p.y for p in pts) + min(p.y for p in pts)) / 2; z0 = min(p.z for p in pts)
-o.location = (-cx, -cy, -z0); bpy.ops.object.transform_apply(location=True)
-pts = [Vector(c) for c in o.bound_box]
-print('TAM', [round(max(p[i] for p in pts) - min(p[i] for p in pts), 1) for i in range(3)], 'tris', len(o.data.polygons))
+def caixa_lim():
+    vs = [v.co for v in o.data.vertices]; return [min(v[i] for v in vs) for i in range(3)], [max(v[i] for v in vs) for i in range(3)]
+mn, mx = caixa_lim(); k = 210 / (mx[1] - mn[1])
+o.data.transform(Matrix.Scale(k, 4)); mn, mx = caixa_lim()
+o.data.transform(Matrix.Translation((-(mn[0] + mx[0]) / 2, -(mn[1] + mx[1]) / 2, -mn[2])))
+bc.ativo(o)
+# 2. limpeza: só migalhas (ilhas com menos de 2 cm e poucos vértices); o TRELLIS faz muitas peças soltas que são a sério
+bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
+vistos = set(); apagar = []
+for v0 in bm.verts:
+    if v0.index in vistos: continue
+    ilha = []; pilha = [v0]; vistos.add(v0.index)
+    while pilha:
+        v = pilha.pop(); ilha.append(v)
+        for e in v.link_edges:
+            w = e.other_vert(v)
+            if w.index not in vistos: vistos.add(w.index); pilha.append(w)
+    tam = max(max(v.co[i] for v in ilha) - min(v.co[i] for v in ilha) for i in range(3))
+    if len(ilha) < 60 and tam < 2: apagar += ilha
+bmesh.ops.delete(bm, geom=apagar, context='VERTS'); print('limpeza: apagados', len(apagar), 'vértices soltos')
+# 3. simetria: corta em x = 0, fica com x < 0 e espelha
+bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(1, 0, 0), clear_outer=True)
+bm.to_mesh(o.data); bm.free()
+md = o.modifiers.new('esp', 'MIRROR'); md.use_axis[0] = True; md.use_clip = True; md.use_mirror_merge = True; md.merge_threshold = 0.3
+bc.aplicar(o)
+# 4. rodas: medidas à mão na vista de lado (a deteção automática enganava-se com guarda-lamas e peças baixas)
+rodas = []
+for parte in [p_ for p_ in RODAS_ARG.split(';') if p_]:
+    yc, R, xo, W = [float(x) for x in parte.split(',')]
+    rodas.append((xo, xo + W, yc, R, W))
+bm = bmesh.new(); bm.from_mesh(o.data)
+fora = []
+for r in rodas:
+    if not r: continue
+    xo, xi, yc, R, W = r
+    for v in bm.verts:
+        if xo - 1 <= -abs(v.co.x) <= xo + W + 1 and (v.co.y - yc) ** 2 + (v.co.z - R) ** 2 < (R * 1.06) ** 2: fora.append(v)
+bmesh.ops.delete(bm, geom=list(set(fora)), context='VERTS'); bm.to_mesh(o.data); bm.free()
+print('rodas da IA apagadas:', len(set(fora)), 'vértices')
+# 5. alisar (leve) e aliviar
+md = o.modifiers.new('lis', 'LAPLACIANSMOOTH'); md.iterations = 2; md.lambda_factor = 0.4; md.use_volume_preserve = True; bc.aplicar(o)
+d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, 60000 / max(1, len(o.data.polygons))); bc.aplicar(o)
 bc.exportar([o], 'kg_ia_' + nome, sujidade=False)
-# pré-visualização com a textura, de frente-esquerda (+Y é a frente)
-sc = bpy.context.scene; sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading; sh.light = 'FLAT'; sh.color_type = 'TEXTURE'
+# pivôs para o Unity (x = lado, y = altura, z = frente; cm) e escala das rodas "gorda" (raio 13,75/16,3, largura 21,6/27,5)
+txt = []
+for r, (R0, W0) in zip(rodas, ((13.75, 21.6), (16.3, 27.5))):
+    if r: xo, xi, yc, R, W = r; txt += ['%.1ff' % -(xo + W / 2), '%.1ff' % R, '%.1ff' % yc, '%.3ff' % (R / R0), '%.3ff' % (W / W0)]
+print('RODAS', ', '.join(txt))
+# pré-visualização com as nossas rodas no sítio
+sc = bpy.context.scene
+for r, lado in zip(rodas, ('f', 't')):
+    if not r: continue
+    xo, xi, yc, R, W = r
+    for s in (1, -1):
+        c = bpy.data.objects.new('roda', bpy.data.meshes.new('r')); bpy.context.collection.objects.link(c)
+        bpy.ops.mesh.primitive_cylinder_add(radius=R, depth=W, location=(s * -(xo + W / 2), yc, R), rotation=(0, math.radians(90), 0))
+        bpy.context.object.data.materials.append(bpy.data.materials.new('pneu'))
+sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading; sh.light = 'STUDIO'; sh.color_type = 'TEXTURE'; sh.show_object_outline = True
 sc.render.resolution_x, sc.render.resolution_y = 700, 460; w = bpy.data.worlds.new('w'); sc.world = w; w.color = (1, 1, 1)
 bpy.ops.object.camera_add(location=(-300, 300, 180)); c = bpy.context.object; sc.camera = c; c.data.lens = 50
 dd = Vector((0, 0, 30)) - c.location; c.rotation_euler = dd.to_track_quat('-Z', 'Y').to_euler()
 sc.render.filepath = prev; bpy.ops.render.render(write_still=True)
+# vistas de lado (esquerdo) e de frente, ortográficas, para medir as rodas (1 px = 0,5 cm; grelha de 10 cm)
+for g in range(-12, 13):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(-80, g * 10, 60)); q = bpy.context.object; q.scale = (0.1, 0.25 if g % 5 else 0.6, 140)
+for g in range(0, 13):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(-80, 0, g * 10)); q = bpy.context.object; q.scale = (0.1, 240, 0.25 if g % 5 else 0.6)
+c.data.type = 'ORTHO'; c.data.ortho_scale = 260; sc.render.resolution_x, sc.render.resolution_y = 520, 260
+c.location = (-400, 0, 60); c.rotation_euler = (Vector((0, 0, 60)) - c.location).to_track_quat('-Z', 'Y').to_euler()
+sc.render.filepath = prev.replace('.png', '_lado.png'); bpy.ops.render.render(write_still=True)
+c.location = (0, 400, 60); c.rotation_euler = (Vector((0, 0, 60)) - c.location).to_track_quat('-Z', 'Y').to_euler(); c.data.ortho_scale = 260
+sc.render.filepath = prev.replace('.png', '_frente.png'); bpy.ops.render.render(write_still=True)

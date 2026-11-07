@@ -26,6 +26,7 @@ namespace ITMJogo
         class KartG
         {
             public string nome, id; public string[] cor; public string[] rodas; public bool soLenda, ia;
+            public string rodaIA = "gorda"; public float[] pivosIA;   // karts da IA: estilo da roda e x, altura, z, escala raio, escala largura (frente, trás)
             public KartG(string n, string i, string[] c, string r = "velha,media,gorda,gorda,gorda", bool so = false) { nome = n; id = i; cor = c; rodas = r.Split(','); soLenda = so; }
         }
         // v0.9: os 15 karts dos conceitos do Augusto. Os 5 que já existiam mantêm os níveis 1-4 e têm o LENDA novo;
@@ -34,10 +35,12 @@ namespace ITMJogo
         {
             new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "coroa", "ffc93c" }),
             new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "chama", "ffb040" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "chama", "ff8a1f" }, ",,,,", true) { ia = true },
+            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "chama", "ff8a1f" }, ",,,,", true)
+                { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
             new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "chama", "ffb040" }, "gorda,gorda,gorda,gorda,gorda", true),
             new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "estrela", "b040ff" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "estrela", "ffd21f" }, ",,,,", true) { ia = true },
+            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "estrela", "ffd21f" }, ",,,,", true)
+                { ia = true, rodaIA = "velha", pivosIA = new[] { 43.5f, 26.0f, 26.5f, 1.891f, 0.972f, 43.0f, 29.0f, -62.5f, 1.779f, 0.873f } },
             new KartG("CIBER", "ciber", new[] { "eef2f6", "b9c2cc", "1a1c22", "2b2e36", "raio", "30e8ff" }, "gorda,gorda,gorda,gorda,gorda", true),
             new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "estrela", "ffd21f" }, "gorda,gorda,gorda,gorda,gorda", true),
             new KartG("NUVEM", "nuvem", new[] { "f4f6f8", "ffd84a", "2b6fd8", "f0b93a", "estrela", "bff4ff" }, "gorda,gorda,gorda,gorda,gorda", true),
@@ -66,7 +69,6 @@ namespace ITMJogo
         int atual, pintura = 5;
         float rodar = 18f, ultimoToque = -10f, pulo, avisoT;
         UnityEngine.Rendering.VolumeProfile perfilBrilho;
-        readonly Dictionary<string, Material> matsIA = new Dictionary<string, Material>();
         float alturaKart = 0.14f;
         Color ambAntes; UnityEngine.Rendering.AmbientMode modoAntes; bool fogAntes;
 
@@ -399,27 +401,28 @@ namespace ITMJogo
             }
             // v0.9b: karts gerados por IA (TRELLIS) a partir dos conceitos: uma malha só, com a textura de cor dela
             // (Ferramentas/estilo_novo/preparar_glb.py → kg_ia_<kart>.bytes + tex_<kart>.png); as rodas já vêm no modelo
+            // karts da IA (preparar_glb.py: simetria, limpeza, rodas da IA cortadas, alisado): toon com a textura deles
+            // (contorno incluído); as rodas são as nossas, nos pivôs medidos, com a paleta do kart (jantes de ouro)
+            var corRodas = cor;
             if (k.ia)
             {
-                // sem o toon: o modelo já vem pintado no estilo certo; material Lit normal com a textura dele
-                // (pouco metal e brilho médio: o mapa de metal da IA marca quase tudo como metal e ficava escuro)
-                var chave = "ia_" + k.id + (dourado[atual] ? "_ouro" : "");
-                Material m;
-                if (!matsIA.TryGetValue(chave, out m) || m == null)
-                {
-                    m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "ITMNovo_IA_" + k.id };
-                    m.SetTexture("_BaseMap", Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id));
-                    m.SetColor("_BaseColor", dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white);
-                    m.SetFloat("_Metallic", dourado[atual] ? 0.6f : 0.15f);
-                    m.SetFloat("_Smoothness", dourado[atual] ? 0.7f : 0.45f);
-                    matsIA[chave] = m;
-                }
+                var m = ITMEstiloNovo.Toon(dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white, Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id), 0f, 0.006f, 0.2f, 0.3f, dourado[atual] ? 0.6f : 0f);
                 cor = n => m;
             }
             var modelo = ITMEstiloNovo.Por(kartRaiz, (k.ia ? "kg_ia_" + k.id : "kg_" + k.id + "_" + nivel), cor, 0);
-            if (modelo != null && k.ia) ITMEstiloNovo.Contornar(modelo, 0.006f);      // só a linha preta por cima
             if (modelo == null)
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
+            if (k.ia && k.pivosIA != null)
+                for (int r = 0; r < 2; r++)
+                    foreach (float s in new[] { 1f, -1f })
+                    {
+                        var p = k.pivosIA; int i = r * 5;
+                        var go = ITMEstiloNovo.Por(kartRaiz, "roda_" + k.rodaIA + "_" + (r == 0 ? "f" : "t"), corRodas, 0);
+                        if (go == null) continue;
+                        go.transform.localPosition = new Vector3(s * p[i], p[i + 1], p[i + 2]);
+                        float kr = p[i + 3] / (k.rodaIA == "velha" ? 0.86f : 0.93f);   // o pneu dos nossos modelos tem 0,86/0,93 do raio do pivô
+                        go.transform.localScale = new Vector3(s * p[i + 4], kr, kr);
+                    }
             string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             // v0.8f: o ITM Coroa LENDA tem rodas 20% maiores (ar de brinquedo); o kart sobe para as rodas tocarem no prato
             float escRoda = nivel == 5 && !k.ia ? 1.2f : 1f;      // v0.9: todos os LENDA com rodas grandes (os da IA já trazem as rodas)
