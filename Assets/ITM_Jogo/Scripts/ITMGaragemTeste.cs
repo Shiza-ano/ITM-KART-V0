@@ -66,6 +66,7 @@ namespace ITMJogo
         int atual, pintura = 5;
         float rodar = 18f, ultimoToque = -10f, pulo, avisoT;
         UnityEngine.Rendering.VolumeProfile perfilBrilho;
+        readonly Dictionary<string, Material> matsIA = new Dictionary<string, Material>();
         float alturaKart = 0.14f;
         Color ambAntes; UnityEngine.Rendering.AmbientMode modoAntes; bool fogAntes;
 
@@ -400,11 +401,24 @@ namespace ITMJogo
             // (Ferramentas/estilo_novo/preparar_glb.py → kg_ia_<kart>.bytes + tex_<kart>.png); as rodas já vêm no modelo
             if (k.ia)
             {
-                var tex = Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id);
-                var m = ITMEstiloNovo.Toon(dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white, tex, 0f, 0.006f, 0.2f);
+                // sem o toon: o modelo já vem pintado no estilo certo; material Lit normal com a textura dele
+                // (pouco metal e brilho médio: o mapa de metal da IA marca quase tudo como metal e ficava escuro)
+                var chave = "ia_" + k.id + (dourado[atual] ? "_ouro" : "");
+                Material m;
+                if (!matsIA.TryGetValue(chave, out m) || m == null)
+                {
+                    m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "ITMNovo_IA_" + k.id };
+                    m.SetTexture("_BaseMap", Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id));
+                    m.SetColor("_BaseColor", dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white);
+                    m.SetFloat("_Metallic", dourado[atual] ? 0.6f : 0.15f);
+                    m.SetFloat("_Smoothness", dourado[atual] ? 0.7f : 0.45f);
+                    matsIA[chave] = m;
+                }
                 cor = n => m;
             }
-            if (ITMEstiloNovo.Por(kartRaiz, (k.ia ? "kg_ia_" + k.id : "kg_" + k.id + "_" + nivel), cor, 0) == null)
+            var modelo = ITMEstiloNovo.Por(kartRaiz, (k.ia ? "kg_ia_" + k.id : "kg_" + k.id + "_" + nivel), cor, 0);
+            if (modelo != null && k.ia) ITMEstiloNovo.Contornar(modelo, 0.006f);      // só a linha preta por cima
+            if (modelo == null)
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
             string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             // v0.8f: o ITM Coroa LENDA tem rodas 20% maiores (ar de brinquedo); o kart sobe para as rodas tocarem no prato
