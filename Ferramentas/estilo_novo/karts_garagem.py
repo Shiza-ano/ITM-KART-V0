@@ -14,13 +14,19 @@ from blender_comum import *
 from mathutils import Euler
 
 KARTS = ['itm', 'coroa', 'furia', 'tacho', 'foguete', 'jdm', 'hotdog', 'fusca', 'bolha', 'chuveiro', 'tanque', 'pesadelo']
+NOVOS = ['taco', 'dragao', 'pizza', 'ninja', 'brinquedo', 'ciber', 'banana', 'nuvem', 'trono', 'broca']   # v0.9: só LENDA
 # pinturas (corpo, det, escuro, jante, néon, emblema) — as mesmas de ITMGaragemTeste.cs; aqui só para as pré-visualizações
 PINTURAS = dict(itm=('2b2f8f', 'ffc93c', '12164a', 'ffc93c', '40e0ff'), coroa=('121214', 'ffc93c', '1c1c20', 'e8b43a', 'ffc93c'),
     furia=('ff8a1f', '16161a', '2a2a30', '2b2e36', 'ffb040'), tacho=('2b6fd8', 'ffc93c', '2a2c33', 'd8dde5', '7fff5a'),
     foguete=('2340d8', 'ffc93c', '141a4a', 'd8dde5', '40e0ff'), jdm=('d8202a', 'f2f2f2', '2a0e10', 'd8dde5', 'ff3060'),
     hotdog=('d81e1e', 'ffd21f', '5a2a10', 'ffd21f', 'ffb040'), fusca=('5aa8f0', 'ffffff', '1f4a8a', 'd8dde5', '80e0ff'),
     bolha=('7fd8ff', 'ff7ad0', '2a2c33', 'd8dde5', 'bff4ff'), chuveiro=('2b6fd8', 'ffc93c', '2a2c33', 'e8b43a', '40e0ff'),
-    tanque=('5a7a3a', 'ffc93c', '2e3e22', '5a5f66', '7fff5a'), pesadelo=('18181c', 'ff2020', '0a0a0c', '2b2e36', 'ff2020'))
+    tanque=('5a7a3a', 'ffc93c', '2e3e22', '5a5f66', '7fff5a'), pesadelo=('18181c', 'ff2020', '0a0a0c', '2b2e36', 'ff2020'),
+    taco=('c8102e', 'ffc93c', '5a2a10', 'f0b93a', 'ffb040'), dragao=('d01a1a', 'ffc93c', '6a0a0a', 'f0b93a', 'ff8a1f'),
+    pizza=('c8102e', 'ffc93c', '5a2a10', 'f0b93a', 'ffb040'), ninja=('6a2ad8', 'c9a0ff', '1a1030', '2b2e36', 'b040ff'),
+    brinquedo=('c8102e', 'ffc93c', '2b6fd8', 'f0b93a', 'ffd21f'), ciber=('eef2f6', 'b9c2cc', '1a1c22', '2b2e36', '30e8ff'),
+    banana=('ffd21f', '7a3e1e', '5a3a10', 'f0b93a', 'ffd21f'), nuvem=('f4f6f8', 'ffd84a', '2b6fd8', 'f0b93a', 'bff4ff'),
+    trono=('c8102e', 'ffc93c', '5a0a14', 'f0b93a', 'ffc93c'), broca=('ff8a1f', 'ff6fb0', '3a1a10', '2b2e36', 'ff6fb0'))
 RODAS = (('f', 58.6, 13.75, 21.6, 40.4, 13.35), ('t', -68.1, 16.3, 27.5, 40.35, 15.9))   # lado, y, raio, largura, x, z
 
 def materiais():
@@ -38,7 +44,12 @@ def materiais():
         CHAMA=mat('chama', hexc('ff7a1f'), emis=4), CHAMA2=mat('chama2', hexc('ffe14a'), emis=4), OURO=mat('ouro', hexc('f0b93a'), 1, 0.3),
         VEL=mat('veludo', hexc('a0142a')), BRANCO=mat('branco', hexc('f4f4f2')), COBRE=mat('cobre', hexc('d0703a'), 1, 0.3),
         CAMO=mat('camo', hexc('3c5a2a')), OLHO=mat('olho_neon', hexc('ff2020'), emis=5),
-        LACA=mat('laca', hexc('121214'), 0.3, 0.15), CARB=mat('carbono', hexc('26272d'), 0.2, 0.4))
+        LACA=mat('laca', hexc('121214'), 0.3, 0.15), CARB=mat('carbono', hexc('26272d'), 0.2, 0.4),
+        VERM=mat('vermelho', hexc('c8102e')), TORT=mat('tortilha', hexc('e8b04a')), TORT_ESC=mat('tortilha_esc', hexc('b8742a')),
+        CARNE=mat('carne', hexc('7a3e1e')), PALHA=mat('palha', hexc('e8c46a')), PIMENTO=mat('pimento', hexc('3aa83a')),
+        MEMB=mat('membrana', hexc('ff9a3a')), OLHO_AM=mat('olho_amarelo', hexc('ffd21f'), emis=4), AZUL=mat('azul', hexc('2b6fd8')),
+        ROSA=mat('rosa', hexc('ff6fb0')), LARANJA=mat('laranja', hexc('ff8a1f')), LARANJA_ESC=mat('laranja_esc', hexc('d0601a')),
+        AUREOLA=mat('aureola', hexc('ffd84a'), emis=3), GEMA=mat('gema', hexc('d0103a'), 0.3, 0.1))
 
 # ------------------------------------------------------------------ ajudas
 def tabua(a, b, larg, esp, m):
@@ -888,6 +899,398 @@ def k_pesadelo(N, M, P):
         P(esfera((s * 9, 106, 31), (3, 1.2, 3), 12, 6), M['OLHO'])
     return 'gorda'
 
+# ================================================================== v0.9 · OS 15 KARTS NOVOS (só o nível LENDA por agora)
+# Feitos a partir dos conceitos do Augusto: Coroa, Taco, Dragão, Pizza, Ninja, Brinquedo, Ciber, Banana, Nuvem, Trono,
+# JDM 09, Tanque, Chuveiro, Broca e Pesadelo. Rodas 20% maiores (ITMGaragemTeste) e jantes de ouro.
+def base_lenda(M, P, banco_y=-36, banco_z=21.5, volante_y=17, volante_z=55, banco_m=None, volante_m=None, chassis=True):
+    if chassis: chassis_preto(M, P)
+    banco(M, P, banco_y, banco_z, m=banco_m)
+    volante(M, P, volante_y, volante_z, m=volante_m)
+
+def casco_baixo(M, P, pele, larg=54, nariz=True, pontoes=True, cava=True):
+    """casco arredondado de kart (o do Kart ITM), usado como base em vários"""
+    c = caixa((0, 4, 20), (larg, 150, 22), 10, seg=6, nome='casco'); aplicar(c)
+    if nariz: boole(c, esfera((0, 80, 22), (larg * 0.61, 31, 17), 36, 18), 'UNION')
+    if pontoes:
+        for s in (1, -1): boole(c, esfera((s * 37, -8, 18), (14, 46, 12.5), 32, 16), 'UNION')
+    if cava:
+        cv = caixa((0, -14, 36), (40, 92, 30), 9, seg=5); aplicar(cv); boole(c, cv, 'DIFFERENCE')
+    P(c, pele, 50); return c
+
+def asa_alta(M, P, y=-104, z=70, larg=80, m=None, apoio=None, borda=None, inc=-8, prof=18):
+    m = m or M['PRETO']
+    P(caixa((0, y, z), (larg, prof, 2.8), 1.2, rot=(inc, 0, 0), seg=3), m)
+    for s in (1, -1):
+        P(caixa((s * (larg / 2 + 0.6), y, z - 4), (2.2, prof + 4, 14), 0.8, seg=2), borda or M['DET'])
+        P(tubo([(s * 15, y + 12, 32), (s * 15, y + 6, z - 18), (s * 15, y, z - 1)], 1.6, 'apoio'), apoio or M['PRETO'])
+    if borda: P(tubo([(-larg / 2, y + prof / 2 + 0.5, z + 1.3), (larg / 2, y + prof / 2 + 0.5, z + 1.3)], 0.7, 'borda'), borda)
+
+def k_coroa_v9(M, P):
+    # o Coroa da imagem: preto com painéis vermelhos e ouro, splitter dourado largo, asa alta com coroa
+    k_coroa_lenda(M, P)
+    for s in (1, -1):
+        g = esfera((s * 41, -8, 19), (12.5, 44, 11.5), 32, 16); P(g, M['VERM'], 40)               # pontões vermelhos
+        ext = cil((s * 40.4, 58.6, 15), 21.5, 23, rot=(0, 90, 0), v=48); inn = cil((s * 40.4, 58.6, 15), 20.4, 26, rot=(0, 90, 0), v=48)
+        boole(ext, inn, 'DIFFERENCE'); boole(ext, cubo((s * 40.4, 60, 31), (30, 50, 30)), 'INTERSECT'); P(ext, M['VERM'], 35)
+    P(caixa((0, 113, 7.5), (92, 14, 2.4), 1, seg=2), M['OURO'])
+    for s in (1, -1): P(caixa((s * 46, 110, 11), (3, 18, 9), 1, seg=2), M['OURO'])
+    return 'gorda'
+
+def k_taco(M, P):
+    # concha de taco (tortilha dobrada em U) cheia de recheio, sombreiro, asa vermelha com pimentos
+    base_lenda(M, P, -40, 20, 6, 48)
+    # concha: meio disco com a curva para BAIXO e a abertura em CIMA, oca entre as duas paredes da tortilha
+    ext = cil((0, 18, 54), 66, 64, rot=(0, 90, 0), v=72); ext.scale = (1, 1.0, 0.66); aplicar(ext)
+    inn = cil((0, 18, 56), 62, 46, rot=(0, 90, 0), v=72); inn.scale = (1, 1.0, 0.66); aplicar(inn)
+    boole(ext, inn, 'DIFFERENCE'); boole(ext, cubo((0, 18, 104), (200, 200, 100)), 'DIFFERENCE')
+    boole(ext, caixa((0, -40, 40), (70, 50, 70), 6), 'DIFFERENCE')                                   # lugar do piloto
+    bevel(ext, 1.2, 2, 40); P(ext, M['TORT'], 35)
+    import random; random.seed(7)
+    for k in range(70):                                                                                  # recheio a sair por cima
+        y = random.uniform(-8, 80); x = random.uniform(-19, 19)
+        prof = math.sqrt(max(0.0, 1 - ((y - 18) / 66.0) ** 2)) * 66 * 0.66
+        z = 54 - prof * 0.25 + random.uniform(0, 6)
+        t = random.random()
+        m = M['ALF'] if t < 0.35 else M['KET'] if t < 0.55 else M['CARNE'] if t < 0.8 else M['MOST']
+        P(esfera((x, y, z), (random.uniform(4, 7),) * 2 + (random.uniform(3, 5),), 10, 6), m, 30)
+    for k in range(12): P(esfera((random.uniform(-16, 16), random.uniform(0, 74), random.uniform(56, 60)), (1.2, 7, 1.2), 8, 6, rot=(0, 0, random.uniform(0, 180))), M['MOST'])
+    for s in (1, -1):
+        for k in range(5): P(esfera((s * 32.6, 66 - k * 16, 34 + (k % 2) * 5), (1.6, 3.2, 3.2), 10, 6), M['TORT_ESC'])   # pintas tostadas
+    # sombreiro
+    P(cil((0, 30, 70), 30, 2.4, v=48, rot=(-8, 0, 0)), M['PALHA']); P(toro((0, 30, 71), 30, 2.6, rot=(-8, 0, 0), seg=48, mseg=8), M['PALHA'])
+    P(cil((0, 30.6, 78), 11, 14, v=32, r2=6, rot=(-8, 0, 0)), M['PALHA']); P(cil((0, 30.4, 73.8), 11.3, 3, v=32, rot=(-8, 0, 0)), M['VERM'])
+    for s in (1, -1): P(cil((s * 8, 30, 64), 0.8, 12, v=6), M['PALHA'])
+    asa_alta(M, P, -96, 62, 74, M['VERM'], M['VERM'], M['OURO'])
+    for (x, m) in ((-22, M['VERM']), (-8, M['PIMENTO']), (8, M['VERM']), (22, M['PIMENTO'])):
+        P(esfera((x, -96, 65.5), (3, 7, 2.6), 12, 8, rot=(0, 0, 20)), m); P(cil((x - 1, -88.5, 65.5), 0.8, 3, rot=(90, 0, 0), v=8), M['PIMENTO'])
+    P(caixa((0, -86, 26), (40, 30, 14), 4), M['VERM']); escapes_tras(M, P, -100, 18, 12, 3.2, M['OURO'])
+    for s in (1, -1): P(caixa((s * 30, 96, 12), (14, 10, 6), 2), M['OURO'])
+    farois(M, P, 94, 16, 26, 4)
+    return 'gorda'
+
+def k_dragao(M, P):
+    # cabeça de dragão no nariz (cornos, olhos amarelos, dentes), escamas, asas de morcego atrás
+    V, E = M['CORPO'], M['ESC']
+    casco_baixo(M, P, V)
+    base_lenda(M, P, volante_m=M['PRETO'])
+    cab = caixa((0, 98, 22), (40, 34, 20), 8); boole(cab, cubo((0, 118, 34), (60, 40, 30), rot=(-25, 0, 0)), 'DIFFERENCE'); P(cab, V, 40)
+    P(caixa((0, 106, 11), (34, 22, 6), 3), E)                                                            # maxila
+    for k in range(6):
+        x = -12.5 + k * 5; P(cil((x, 116, 14), 1.4, 5, v=8, r2=0.2, rot=(180, 0, 0)), M['BRANCO'])       # dentes
+    for s in (1, -1):
+        P(esfera((s * 12, 108, 28.5), (6, 3, 3), 16, 8, rot=(0, 0, s * -20)), M['OLHO_AM'])
+        P(caixa((s * 12, 107, 32), (12, 3, 2), 1, rot=(0, 0, s * -22), seg=2), E)                        # sobrolho zangado
+        P(tubo([(s * 15, 92, 32), (s * 22, 84, 42), (s * 26, 74, 52), (s * 24, 66, 58)], 2.4, 'corno'), M['PRETO'])
+        P(cil((s * 24, 64, 59), 2.4, 6, v=10, r2=0.3, rot=(-60, 0, 0)), M['PRETO'])
+        P(esfera((s * 6, 116.5, 25), (2, 1.2, 1.4), 8, 6), E)                                            # narinas
+        for k in range(5): P(cil((s * 30, 40 - k * 16, 31), 2.8, 8, v=6, r2=0.2, rot=(0, s * 20, 0)), M['PRETO'])   # espinhos
+        # asa: ossos vermelhos e membrana laranja
+        base = Vector((s * 22, -66, 40))
+        pts = [Vector((s * 62, -96, 82)), Vector((s * 66, -112, 70)), Vector((s * 56, -122, 56)), Vector((s * 40, -118, 44))]
+        for q in pts: P(tubo([tuple(base), tuple((base + q) / 2 + Vector((0, 0, 6))), tuple(q)], 1.8, 'osso'), V)
+        for i in range(3):
+            me = bpy.data.meshes.new('memb'); me.from_pydata([tuple(base), tuple(pts[i]), tuple(pts[i + 1])], [], [[0, 1, 2]])
+            o = bpy.data.objects.new('memb', me); bpy.context.collection.objects.link(o)
+            md = o.modifiers.new('sol', 'SOLIDIFY'); md.thickness = 1.2; aplicar(o); P(o, M['MEMB'], 20)
+        P(cil(tuple(pts[0] + Vector((0, 0, 3))), 2, 7, v=8, r2=0.2), M['PRETO'])
+    for k in range(5): P(caixa((0, -20 - k * 16, 34 - k), (8, 10, 2), 2, rot=(-10, 0, 0)), E)            # escamas no dorso
+    escapes_tras(M, P, -112, 16, 14, 3.4, M['OURO'])
+    for s in (1, -1): chama(M, P, (s * 14, -119, 16), 16, 3.4)
+    neon_baixo(M, P, 30)
+    return 'gorda'
+
+def k_pizza(M, P):
+    # fatia de pizza (bico à frente, borda atrás), queijo a pingar, pepperoni, toalha aos quadrados, caixa como asa
+    base_lenda(M, P, -44, 22, 4, 48)
+    fat = bpy.data.meshes.new('fatia')
+    vs = [(0, 118, 0), (-46, 20, 0), (46, 20, 0), (0, 118, 9), (-46, 20, 9), (46, 20, 9)]
+    fat.from_pydata(vs, [], [[0, 2, 1], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]])
+    o = bpy.data.objects.new('fatia', fat); bpy.context.collection.objects.link(o); o.location = (0, 0, 16)
+    ativo(o); bpy.ops.object.transform_apply(location=True); bevel(o, 2.5, 3, 50); P(o, M['MOST'], 40)
+    P(cil((0, 20, 26), 7, 96, rot=(0, 90, 0), v=24), M['TORT'])                                          # borda
+    for s in (1, -1): P(esfera((s * 48, 20, 26), (7, 7, 7), 16, 8), M['TORT'])
+    for (x, y) in ((0, 92), (-14, 66), (14, 62), (0, 42), (-28, 34), (26, 34)):
+        P(cil((x, y, 25.6), 7, 1.4, v=24), M['KET']); P(cil((x + 1.5, y + 1.5, 26.3), 2, 0.4, v=12), M['SALS'])
+    for k in range(9):                                                                                   # queijo a pingar
+        t = (k + 0.5) / 9; y = 118 - t * 98; x = 46 * t
+        for s in (1, -1): P(esfera((s * (x + 1), y, 18 - (k % 3) * 2), (2.4, 3, 5 + (k % 3) * 2), 10, 8), M['MOST'])
+    for s in (1, -1):                                                                                    # toalha aos quadrados
+        for i in range(5):
+            for j in range(2):
+                P(cubo((s * 31.2, -10 - i * 12, 14 + j * 8), (1, 12, 8)), M['VERM'] if (i + j) % 2 == 0 else M['BRANCO'])
+    P(caixa((0, -40, 16), (60, 76, 10), 3), M['VERM'])
+    P(caixa((0, -108, 70), (60, 4, 52), 1.5, rot=(-14, 0, 0), seg=2), M['CART'])                        # tampa da caixa
+    decal_lado(M, P, 0, -110.6, 70, 26, 26, 1) if False else None
+    for s in (1, -1): P(tubo([(s * 18, -78, 26), (s * 18, -92, 44), (s * 18, -103, 54)], 1.6, 'apoio'), M['PRETO'])
+    tri = bpy.data.meshes.new('icone'); tri.from_pydata([(0, -110.8, 82), (-10, -112.2, 62), (10, -112.2, 62)], [], [[0, 1, 2]])
+    o = bpy.data.objects.new('icone', tri); bpy.context.collection.objects.link(o); md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = 0.6; aplicar(o); P(o, M['MOST'], 20)
+    P(cil((0, -112.4, 66), 2.2, 0.8, rot=(76, 0, 0), v=12), M['KET'])
+    escapes_tras(M, P, -82, 14, 22, 3, M['OURO'])
+    return 'gorda'
+
+def k_ninja(M, P):
+    # roxo e preto em cunha, néon violeta, 2 katanas cruzadas atrás, estrela ninja no nariz
+    R = M['CORPO']
+    c = caixa((0, 0, 20), (70, 196, 22), 6, seg=3, nome='casco'); aplicar(c)
+    boole(c, cubo((0, 76, 42), (140, 130, 40), rot=(-13, 0, 0)), 'DIFFERENCE')
+    boole(c, caixa((0, -22, 38), (44, 74, 30), 6, seg=3), 'DIFFERENCE'); arcos(c, 3); P(c, R, 30)
+    chassis_preto(M, P)
+    base_lenda(M, P, -40, 18, 6, 46, chassis=False)
+    for s in (1, -1):
+        P(caixa((s * 36, -20, 22), (4, 80, 10), 1.5, seg=2), M['PRETO'])
+        P(tubo([(s * 34, 98, 13), (s * 40, 60, 22), (s * 37, -60, 26), (s * 33, -98, 22)], 0.7, 'neon'), M['NEON'])
+        P(caixa((s * 22, 100, 18), (16, 4, 2.4), 1, rot=(0, 0, s * -12), seg=2), M['NEON'])            # olhos de néon
+    P(caixa((0, 108, 8), (72, 12, 2.4), 1, seg=2), M['PRETO']); P(cubo((0, 114, 8), (70, 1, 1.2)), M['NEON'])
+    estrela(M, P, (0, 74, 28.4), 8, M['METAL'], rot=(-13, 0, 0))
+    asa_alta(M, P, -100, 58, 70, M['PRETO'], M['PRETO'], M['NEON'])
+    for s in (1, -1):                                                                                    # katanas
+        a = Vector((s * 8, -70, 34)); d = Vector((s * 0.3, -0.25, 1)).normalized()
+        def ao_longo(t): return tuple(a + d * t)
+        P(tubo([ao_longo(0), ao_longo(22)], 1.8, 'cabo'), M['CORPO'])
+        for k in range(5): P(toro(ao_longo(3 + k * 4), 2.0, 0.5, seg=12, mseg=4), M['PRETO'])
+        g = cil(ao_longo(23), 5, 1.2, v=8); g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d); P(g, M['OURO'])
+        lam = cubo(ao_longo(48), (1.0, 3.6, 48)); lam.rotation_mode = 'QUATERNION'; lam.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d); P(lam, M['METAL'])
+    escapes_tras(M, P, -100, 14, 14, 3, M['METAL'])
+    neon_baixo(M, P, 30, 180)
+    return 'gorda'
+
+def k_brinquedo(M, P):
+    # brinquedo de corda: cabeça de pássaro amarela no nariz, blocos vermelhos e azuis, engrenagens de ouro, chave de corda
+    chassis_preto(M, P)
+    P(caixa((0, -10, 22), (56, 120, 20), 4), M['VERM'])
+    P(caixa((0, 40, 26), (50, 40, 22), 4), M['AZUL'])
+    cab = esfera((0, 86, 34), (24, 26, 22), 32, 16); P(cab, M['MOST'], 40)
+    P(tubo([(0, 108, 36), (0, 118, 30), (0, 120, 20), (0, 114, 14)], 6, 'bico'), M['METAL'])
+    for s in (1, -1):
+        P(esfera((s * 15, 100, 42), (6, 3, 7), 16, 8), M['BRANCO']); P(esfera((s * 15.5, 102.4, 42), (3, 1.4, 3.6), 12, 6), M['PRETO'])
+        P(caixa((s * 14, 99, 50), (12, 3, 2.6), 1, rot=(0, 0, s * 15), seg=2), M['VERM'])
+        P(cil((s * 22, 78, 46), 6, 2, v=6, rot=(0, 90 * s, 0), r2=0.5), M['MOST'])                       # orelhas
+    P(esfera((0, 104, 52), (3.6, 2, 3.6), 12, 6), M['ROSA'])
+    for (x, y, z, r) in ((31, -30, 26, 14), (31, 10, 30, 10), (-31, -30, 26, 14), (-31, 10, 30, 10), (0, -58, 40, 12)):
+        rot = (0, 90, 0) if x else (90, 0, 0)
+        P(cil((x, y, z), r * 0.75, 3, rot=rot, v=32), M['OURO'])
+        for k in range(10):
+            a = k * math.pi / 5
+            off = Vector((0, math.cos(a) * r * 0.85, math.sin(a) * r * 0.85)) if x else Vector((math.cos(a) * r * 0.85, 0, math.sin(a) * r * 0.85))
+            P(cubo(Vector((x, y, z)) + off, (3, 3, 3) if x else (3, 3, 3)), M['OURO'])
+        P(cil((x, y, z), r * 0.25, 4, rot=rot, v=16), M['VERM'])
+    P(cil((0, -78, 46), 2, 16, rot=(90, 0, 0), v=12), M['OURO'])                                          # chave de corda
+    for s in (1, -1): P(toro((s * 7, -86, 46), 6, 1.6, rot=(0, 90, 0), seg=24, mseg=8), M['OURO'])
+    banco(M, P, -40, 32, m=M['AZUL'], larg=34); volante(M, P, 10, 56, m=M['VERM'])
+    for k in range(4): P(tubo([(-20 + k * 13, -70, 32), (-20 + k * 13, -80, 44), (-18 + k * 12, -90, 46)], 1.4, 'cano'), M['OURO'])
+    for (x, y, m) in ((-18, 20, M['AZUL']), (18, -30, M['MOST']), (-14, -50, M['ROSA']), (20, 50, M['VERM'])):
+        P(caixa((x, y, 34), (10, 10, 8), 2), m)
+    return 'gorda'
+
+def k_ciber(M, P):
+    # futurista branco e prata com riscas de néon ciano, nariz em lâmina, asa grande inclinada
+    B = M['CORPO']
+    c = caixa((0, -4, 19), (60, 190, 18), 6, seg=3, nome='casco'); aplicar(c)
+    boole(c, cubo((0, 80, 38), (140, 120, 36), rot=(-10, 0, 0)), 'DIFFERENCE')
+    boole(c, caixa((0, -22, 34), (40, 70, 30), 8, seg=3), 'DIFFERENCE'); P(c, B, 30)
+    chassis_preto(M, P)
+    base_lenda(M, P, -40, 18, 6, 46, chassis=False, banco_m=M['PRETO'])
+    for s in (1, -1):
+        P(caixa((s * 40, -8, 18), (16, 90, 14), 5, rot=(0, 0, s * 6)), M['DET'])                        # pontões prata
+        P(tubo([(s * 30, 96, 14), (s * 33, 40, 24), (s * 47, -20, 24), (s * 46, -60, 20)], 0.8, 'neon'), M['NEON'])
+        P(caixa((s * 34, 112, 9), (40, 14, 2), 0.8, rot=(0, s * -4, 0), seg=2), M['PRETO'])             # asa da frente
+        P(cubo((s * 34, 119, 9), (40, 1, 1)), M['NEON'])
+        P(caixa((s * 54, 112, 12), (2, 14, 8), 0.6, seg=2), M['PRETO'])
+    P(caixa((0, 98, 14), (14, 30, 6), 2.5, rot=(-6, 0, 0)), M['PRETO'])
+    P(caixa((0, 106, 10), (22, 26, 5), 2, seg=2), M['CORPO'])
+    asa = caixa((0, -102, 74), (90, 26, 3), 1.2, rot=(-22, 0, 0), seg=2); P(asa, M['PRETO'])
+    P(tubo([(-45, -91, 79), (45, -91, 79)], 0.8, 'n'), M['NEON'])
+    for s in (1, -1):
+        P(caixa((s * 46, -102, 68), (2, 30, 18), 0.6, rot=(-22, 0, 0), seg=2), M['NEON'])
+        P(caixa((s * 12, -86, 46), (3, 10, 44), 1, rot=(-30, 0, 0), seg=2), M['PRETO'])
+    neon_baixo(M, P, 30, 170)
+    escapes_tras(M, P, -98, 14, 8, 2.6, M['NEON'])
+    return 'gorda'
+
+def k_banana(M, P):
+    # banana curva com cara sorridente, pé castanho à frente, folhas verdes atrás do banco, asa amarela
+    base_lenda(M, P, -44, 24, 10, 52)
+    ban = tubo([(0, 108, 26), (0, 80, 32), (0, 40, 34), (0, 0, 30), (0, -40, 30), (0, -70, 36)], 22, 'banana', res=16,
+               raios=[0.28, 0.75, 1.0, 1.0, 0.85, 0.45])
+    ban.scale = (1.25, 1, 0.85); aplicar(ban); P(ban, M['MOST'], 40)
+    for s in (1, -1): P(tubo([(s * 26.5, 70, 26), (s * 27.5, 20, 30), (s * 26, -30, 28)], 0.9, 'aresta'), M['TORT_ESC'])
+    P(cil((0, 116, 25), 3.6, 10, rot=(-80, 0, 0), v=12), M['CARNE'])                                    # pé da banana
+    for s in (1, -1):
+        P(esfera((s * 9, 92, 38), (3.4, 2, 4.4), 12, 8), M['PRETO']); P(esfera((s * 9 - 1, 93.6, 39.6), (1, 0.6, 1.2), 8, 6), M['BRANCO'])
+        for k in range(4): P(esfera((s * 26, 40 - k * 24, 30), (1.4, 6, 1.4), 8, 6), M['CARNE'])         # riscas castanhas
+    P(tubo([(-10, 92, 30), (-4, 90, 27.6), (4, 90, 27.6), (10, 92, 30)], 1.0, 'sorriso'), M['PRETO'])
+    for k in range(7):                                                                                   # folhas
+        a = math.radians(-60 + k * 20)
+        f = cil((math.sin(a) * 6, -62, 52), 6, 30, v=4, r2=0.4, rot=(-20 + abs(k - 3) * 6, 0, math.degrees(-a) * 0.8)); P(f, M['ALF'], 10)
+    asa_alta(M, P, -104, 58, 70, M['MOST'], M['CARNE'], M['CARNE'])
+    P(cil((0, -110, 64), 3, 10, rot=(0, 90, 0), v=12), M['CARNE'])
+    escapes_tras(M, P, -88, 14, 16, 3, M['OURO'])
+    return 'gorda'
+
+def k_nuvem(M, P):
+    # nuvem fofa à frente com cara querida, auréola de ouro a brilhar, asas de anjo atrás, chassis azul e ouro
+    chassis_preto(M, P)
+    P(caixa((0, -30, 16), (56, 110, 10), 4), M['AZUL'])
+    for (x, y, z, r) in ((0, 70, 26, 26), (-26, 66, 22, 18), (26, 66, 22, 18), (-18, 90, 30, 18), (18, 90, 30, 18), (0, 94, 40, 20),
+                         (-36, 40, 22, 16), (36, 40, 22, 16), (-14, 48, 42, 18), (14, 48, 42, 18), (0, 108, 24, 16), (-34, 86, 18, 13), (34, 86, 18, 13)):
+        P(esfera((x, y, z), (r, r, r * 0.92), 24, 12), M['BRANCO'], 60)
+    for s in (1, -1):
+        P(esfera((s * 10, 110, 40), (3, 1.6, 4.4), 12, 8), M['PRETO']); P(esfera((s * 10 - 1, 111.3, 41.6), (1, 0.6, 1.2), 8, 6), M['BRANCO'])
+        P(esfera((s * 21, 106, 34), (5, 2, 3), 12, 8), M['ROSA'])
+    P(tubo([(-8, 113, 33), (-3, 115.4, 30), (3, 115.4, 30), (8, 113, 33)], 1.0, 'sorriso'), M['PRETO'])
+    banco(M, P, -40, 22, larg=36); volante(M, P, 18, 54, m=M['OURO'])
+    P(toro((0, -58, 92), 14, 2.2, seg=40, mseg=10), M['AUREOLA'])
+    P(cil((0, -58, 76), 0.6, 30, v=6), M['OURO'])
+    for s in (1, -1):                                                                                    # asas de anjo
+        for k in range(6):
+            P(esfera((s * (36 + k * 6), -80 - k * 2, 44 + k * 5 - (k * k) * 0.6), (5, 3.2, 14 - k), 12, 8, rot=(0, s * (-25 - k * 8), 0)), M['BRANCO'], 50)
+        P(esfera((s * 34, -78, 40), (8, 6, 9), 16, 8), M['BRANCO'])
+    for k in range(3): P(caixa((-14 + k * 14, -90, 22), (8, 12, 6), 2), M['OURO'])
+    pc_tubo(M, P, -104, 14, 40, s=-1, m=M['OURO'])
+    return 'gorda'
+
+def k_trono(M, P):
+    # trono real: carroçaria vermelha com molduras e volutas de ouro, gemas, trono acolchoado alto com coroa
+    O = M['OURO']
+    casco_baixo(M, P, M['VERM'])
+    chassis_preto(M, P)
+    P(tubo([(-30, 104, 18), (-46, 90, 18), (-50, 40, 20), (-50, -60, 20), (-40, -104, 20)], 1.6, 'moldura'), O)
+    P(tubo([(30, 104, 18), (46, 90, 18), (50, 40, 20), (50, -60, 20), (40, -104, 20)], 1.6, 'moldura'), O)
+    P(tubo([(-30, 104, 18), (0, 116, 16), (30, 104, 18)], 2.4, 'pc'), O)
+    for s in (1, -1):
+        for k in range(3): P(toro((s * 48, 30 - k * 36, 22), 5, 1.2, rot=(0, 90, 0), seg=20, mseg=6), O)   # volutas
+        P(esfera((s * 50, 60, 22), (2, 4, 4), 12, 8), M['GEMA']); P(esfera((s * 50, -80, 22), (2, 4, 4), 12, 8), M['GEMA'])
+        ext = cil((s * 40.4, 58.6, 15), 21, 22, rot=(0, 90, 0), v=48); inn = cil((s * 40.4, 58.6, 15), 18, 26, rot=(0, 90, 0), v=48)
+        boole(ext, inn, 'DIFFERENCE'); boole(ext, cubo((s * 40.4, 60, 31), (30, 50, 30)), 'INTERSECT'); P(ext, O, 35)
+    P(esfera((0, 100, 30), (6, 3, 7), 16, 8), M['GEMA']); P(toro((0, 99, 30), 6.6, 1, rot=(90, 0, 0), seg=24, mseg=6), O)
+    # trono
+    P(caixa((0, -36, 24), (42, 36, 9), 3), M['VEL'])
+    tr = caixa((0, -58, 58), (44, 9, 66), 4); P(tr, M['VEL'])
+    for i in range(3):
+        for j in range(5): P(esfera(((i - 1) * 12, -62.8, 34 + j * 11), (1.2, 1.2, 1.2), 8, 6), O)
+    P(tubo([(-24, -56, 22), (-24, -58, 92), (-12, -58, 98), (0, -58, 96), (12, -58, 98), (24, -58, 92), (24, -56, 22)], 2, 'molduraTrono'), O)
+    for s in (1, -1):
+        P(caixa((s * 24, -36, 38), (6, 34, 5), 2), O); P(esfera((s * 24, -20, 40), (4, 4, 4), 12, 8), O)    # braços do trono
+        P(esfera((s * 24, -58, 93), (3.4, 3.4, 3.4), 12, 8), M['GEMA'])
+    coroa(M, P, (0, -58, 101), 10, 11, O, pontas=5)
+    volante(M, P, 14, 52, m=O)
+    for s in (1, -1): P(caixa((s * 32, -96, 40), (16, 14, 12), 3), O); P(esfera((s * 32, -96, 50), (4, 4, 4), 12, 8), M['GEMA'])
+    return 'gorda'
+
+def k_jdm_v9(M, P):
+    # o JDM da imagem: vermelho, guarda-lamas alargados, capô com tomada, asa preta GT, coroa dourada no capô e portas
+    z = jdm_casco(M, P, M['CORPO'], 5, 4)
+    chassis_preto(M, P, 200)
+    for s in (1, -1):
+        P(caixa((s * 27, 101.5, z + 4), (20, 5, 6), 1.5, rot=(0, 0, s * -6), seg=2), M['LUZ'])
+        P(caixa((s * 30, -104.4, z + 6), (20, 2, 6), 1.2, seg=2), M['FAROLIN'])
+        P(caixa((s * 43.6, -14, z - 2), (1.4, 120, 2), 0.5, seg=2), M['DET'])
+        for y in (58.6, -68.1):                                                                          # alargadores
+            f = cil((s * 44, y, 15), 21, 10, rot=(0, 90, 0), v=40); boole(f, cil((s * 44, y, 15), 18.5, 14, rot=(0, 90, 0), v=40), 'DIFFERENCE')
+            boole(f, cubo((s * 44, y, 30), (20, 50, 30)), 'INTERSECT'); P(f, M['CORPO'], 35)
+        coroa(M, P, (s * 44.2, -14, z + 6), 3.4, 3.4, M['OURO'], pontas=4, rot=(0, s * 90, 0))
+        P(caixa((s * 44, -8, 10), (4, 110, 6), 2, seg=2), M['PRETO'])
+    P(caixa((0, 104, z - 5), (40, 3, 8), 1, seg=2), M['PRETO']); P(caixa((0, 106, 9), (84, 8, 3), 1, seg=2), M['PRETO'])
+    P(caixa((0, 40, z + 14.6), (26, 24, 5), 3, rot=(-6, 0, 0)), M['PRETO'])
+    coroa(M, P, (0, 76, z + 14), 5, 5, M['OURO'], pontas=5)
+    asa_alta(M, P, -96, z + 48, 94, M['PRETO'], M['PRETO'], M['VERM'], -6)
+    escapes_tras(M, P, -106, 12, 26, 4, M['OURO'])
+    return 'gorda'
+
+def k_tanque_v9(M, P):
+    # o Tanque da imagem: verde, um canhão comprido com aros de ouro, coroa na torre, bandeira amarela
+    k_tanque(4, M, P) if False else None
+    pele = M['CORPO']
+    chassis_preto(M, P, 190); lagartas(M, P, pele)
+    c = caixa((0, -6, 28), (62, 186, 20), 4, seg=3); aplicar(c); boole(c, cubo((0, 104, 44), (100, 50, 40), rot=(-28, 0, 0)), 'DIFFERENCE'); P(c, pele, 35)
+    for s in (1, -1): P(caixa((s * 51.5, -4, 22), (3, 150, 12), 1, seg=2), pele)
+    t = cil((0, -14, 46), 24, 16, v=40); bevel(t, 3, 3, 40); P(t, pele, 35)
+    P(cil((0, 44, 47), 4.5, 100, rot=(-90, 0, 0), v=24), M['ESC'])
+    for y in (20, 60, 92): P(toro((0, y, 47), 4.8, 1.0, rot=(90, 0, 0), seg=24, mseg=6), M['OURO'])
+    P(cil((0, 96, 47), 6, 10, rot=(-90, 0, 0), v=24), M['OURO'])
+    coroa(M, P, (0, -14, 56), 7, 7, M['OURO'])
+    P(cil((-16, -30, 80), 0.6, 54, v=6), M['METAL']); P(cubo((-9, -30, 102), (14, 0.6, 9)), M['DET'])
+    estrela(M, P, (0, 30, 38.8), 8, M['OURO'])
+    decal_lado(M, P, 24.4, -14, 46, 14, 9.5, 1); decal_lado(M, P, -24.4, -14, 46, 14, 9.5, -1)
+    farois(M, P, 98, 32, 22, 4); farolins(M, P, -99, 30, 22)
+    for s in (1, -1):
+        for k in range(3): P(cil((s * 22, -26 + k * 6, 54), 2, 8, rot=(-30, s * 50, 0), v=12), M['ESC'])
+    return ''
+
+def k_chuveiro_v9(M, P):
+    # banheira de ouro com água azul, chuveiro com gotas, para-choques cromado, chassis preto
+    chassis_preto(M, P)
+    top = banheira(M, P, M['OURO'])
+    for (x, y) in ((22, 50), (-22, 50), (22, -62), (-22, -62)): P(esfera((x, y, 13), (5, 5, 5), 16, 8), M['OURO'])
+    P(tubo([(0, -76, 30), (0, -80, 74), (0, -78, 88), (0, -60, 94), (0, -50, 90)], 1.8, 'chuveiro'), M['METAL'])
+    P(cil((0, -50, 88), 8, 3, v=24, r2=5.5), M['METAL'])
+    for k in range(9): P(esfera((-12 + (k % 3) * 12, -54 + (k // 3) * 6, 78 - (k % 4) * 9), (1.6, 1.6, 2.6), 10, 6), M['AGUA'])
+    for (x, y, r) in ((-14, -30, 5), (-6, -36, 4), (12, 40, 4.5), (18, 30, 3.5)): P(esfera((x, y, top - 5), (r, r, r * 0.7), 16, 8), M['BRANCO'])
+    pato(M, P, (16, 52, top - 5), 1.2)
+    for s in (1, -1): P(tubo([(s * 8, -74, top - 2), (s * 8, -72, top + 6), (s * 8, -66, top + 6)], 1.2, 'torneira'), M['METAL'])
+    P(tubo([(-40, 76, 14), (-30, 90, 14), (0, 94, 14), (30, 90, 14), (40, 76, 14)], 3, 'pc'), M['METAL'])
+    farois(M, P, 70, 22, 14, 4.5); P(caixa((0, 62, 15), (30, 20, 8), 3), M['PRETO'])
+    escapes_tras(M, P, -84, 18, 16, 3.2, M['METAL']); farolins(M, P, -81.6, 24, 20)
+    return 'gorda'
+
+def k_broca(M, P):
+    # broca cor de laranja à frente (com ITM), esquis cor-de-rosa, banco alto rosa, lagartas atrás
+    L, R = M['LARANJA'], M['ROSA']
+    P(caixa((0, -50, 22), (54, 70, 22), 6), L)
+    for k in range(8):
+        y = 40 + k * 9; r = 22 - k * 2.6
+        P(cil((0, y, 30), r, 9, rot=(-90, 0, 0), v=32, r2=max(r - 2.6, 1)), L if k % 2 == 0 else M['LARANJA_ESC'])
+        P(toro((0, y + 4.5, 30), r - 1.3, 1.1, rot=(90, 0, 0), seg=32, mseg=6), M['LARANJA_ESC'])
+    P(cil((0, 116, 30), 3, 8, rot=(-90, 0, 0), v=12, r2=0.2), M['METAL'])
+    P(cil((0, 30, 30), 23, 12, rot=(-90, 0, 0), v=32), M['METAL'])
+    for s in (1, -1): decal_lado(M, P, s * 20.4, 58, 34, 16, 10, s)
+    for s in (1, -1):                                                                                    # esquis
+        P(caixa((s * 30, 70, 4), (12, 80, 3), 1.4, seg=2), R)
+        P(tubo([(s * 30, 108, 4), (s * 30, 116, 8), (s * 30, 118, 14)], 1.6, 'ponta'), R)
+        P(cil((s * 30, 64, 12), 2, 14, v=12), M['METAL'])
+    P(tubo([(-30, 116, 14), (0, 120, 14), (30, 116, 14)], 2.4, 'pc'), R)
+    P(cil((0, 120, 14), 3, 4, rot=(90, 0, 0), v=12), M['METAL'])
+    for s in (1, -1):                                                                                    # lagartas atrás
+        P(caixa((s * 38, -60, 15), (18, 64, 26), 11, seg=6), M['PNEU'])
+        for k in range(3): P(cil((s * 47.6, -82 + k * 22, 14), 7, 3, rot=(0, 90, 0), v=24), M['METAL'])
+        P(caixa((s * 38, -60, 29), (22, 66, 3), 1, seg=2), L)
+    P(caixa((0, -2, 18), (36, 70, 10), 3), M['PRETO'])
+    banco(M, P, -34, 28, m=R, larg=38)
+    P(caixa((0, -55, 64), (40, 6, 30), 3, rot=(-14, 0, 0)), R)                                          # encosto alto
+    volante(M, P, 14, 54)
+    escapes_tras(M, P, -88, 26, 14, 3.4, M['METAL'])
+    return ''
+
+def k_pesadelo_v9(M, P):
+    # o Pesadelo da imagem: batmóvel preto, turbina à frente com aro vermelho, barbatanas de morcego, néon vermelho
+    pele = M['CORPO']
+    chassis_preto(M, P)
+    c = esfera((0, -4, 20), (38, 106, 18), 40, 18); boole(c, cubo((0, 0, -8), (100, 260, 30)), 'DIFFERENCE')
+    boole(c, caixa((0, -30, 40), (36, 56, 30), 8), 'DIFFERENCE'); arcos(c, 3); P(c, pele, 40)
+    tb = cil((0, 92, 24), 18, 26, rot=(90, 0, 0), v=40); boole(tb, cil((0, 92, 24), 15, 30, rot=(90, 0, 0), v=40), 'DIFFERENCE'); P(tb, pele, 35)
+    P(toro((0, 105.4, 24), 16.5, 1.4, rot=(90, 0, 0), seg=40, mseg=8), M['NEON'])
+    P(cil((0, 88, 24), 4, 18, rot=(90, 0, 0), v=20), M['METAL'])
+    for k in range(8):
+        a = k * math.pi / 4; P(cubo((math.cos(a) * 8, 90, 24 + math.sin(a) * 8), (3.4, 1, 13), rot=(30, math.degrees(a), 0)), M['METAL'])
+    for s in (1, -1):
+        P(tubo([(s * 32, 70, 22), (s * 38, 20, 27), (s * 37, -40, 27), (s * 31, -90, 22)], 0.7, 'neon'), M['NEON'])
+        P(caixa((s * 18, 101, 27), (8, 2, 3), 0.8, rot=(0, 0, s * 25), seg=2), M['NEON'])
+        # barbatanas de morcego: placa com recortes redondos em baixo, aresta de néon
+        for (x, y, h, comp, inc) in ((26, -76, 60, 44, -30), (44, -64, 44, 36, -40)):
+            w = cubo((s * x, y, 30 + h / 2), (3, comp, h), rot=(inc, s * 10, 0))
+            boole(w, cubo((s * x, y + comp * 0.3, 30 + h), (20, comp, h), rot=(inc + 45, 0, 0)), 'DIFFERENCE')
+            for k in range(2): boole(w, cil((s * x, y - comp * 0.3 + k * comp * 0.35, 28 + h * 0.1), comp * 0.2, 20, rot=(0, 90, 0), v=24), 'DIFFERENCE')
+            bevel(w, 0.6, 2); P(w, pele, 30)
+    banco(M, P, -36, 18, larg=34); volante(M, P, 10, 44)
+    P(caixa((0, -6, 34), (30, 18, 8), 3, rot=(-30, 0, 0)), M['VIDRO'])
+    escapes_tras(M, P, -106, 16, 12, 3.6); farolins(M, P, -106, 22, 22)
+    for s in (1, -1): chama(M, P, (s * 12, -113, 16), 16, 3.6)
+    neon_baixo(M, P, 30)
+    return 'gorda'
+
+LENDAS = dict(coroa=k_coroa_v9, taco=k_taco, dragao=k_dragao, pizza=k_pizza, ninja=k_ninja, brinquedo=k_brinquedo, ciber=k_ciber,
+              banana=k_banana, nuvem=k_nuvem, trono=k_trono, jdm=k_jdm_v9, tanque=k_tanque_v9, chuveiro=k_chuveiro_v9, broca=k_broca, pesadelo=k_pesadelo_v9)
+
 CONSTR = dict(itm=lambda N, M, P: k_itm(N, M, P), coroa=lambda N, M, P: k_itm(N, M, P, True), furia=k_furia, tacho=k_tacho,
               foguete=k_foguete, jdm=k_jdm, hotdog=k_hotdog, fusca=k_fusca, bolha=k_bolha, chuveiro=k_chuveiro, tanque=k_tanque, pesadelo=k_pesadelo)
 
@@ -898,7 +1301,7 @@ def construir(kart, N):
         dar(o, m); suave(o, ang)
         if o not in pecas: pecas.append(o)
         return o
-    roda = CONSTR[kart](N, M, P)
+    roda = LENDAS[kart](M, P) if (N == 5 and kart in LENDAS) else CONSTR[kart](N, M, P)
     return pecas, roda
 
 # ------------------------------------------------------------------ rodas (velha, média, gorda; partilhadas por todos os karts)
@@ -963,6 +1366,12 @@ if __name__ == '__main__':
     args = sys.argv[1:]; pasta = None
     if '--prev' in args:
         i = args.index('--prev'); pasta = args[i + 1]; args = args[:i] + args[i + 2:]
+    if args == ['lendas']:
+        for k in KARTS + NOVOS:
+            if k not in LENDAS: continue
+            pecas, tipo = construir(k, 5); exportar(pecas, 'kg_%s_5' % k)
+            if pasta: prever(pasta, k, 5, tipo)
+        sys.exit(0)
     lista = args or KARTS
     tipos = {}
     for k in lista:

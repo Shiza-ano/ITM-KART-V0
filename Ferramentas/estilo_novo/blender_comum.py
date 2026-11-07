@@ -83,12 +83,13 @@ def toro(loc, R, r, rot=(0, 0, 0), seg=48, mseg=16, nome='t'):
     bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=seg, minor_segments=mseg, location=loc, rotation=[math.radians(x) for x in rot])
     o = bpy.context.object; o.name = nome; return o
 
-def tubo(pontos, raio, nome='tubo', fecho=True, res=12):
+def tubo(pontos, raio, nome='tubo', fecho=True, res=12, raios=None):
     cu = bpy.data.curves.new(nome, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = raio; cu.bevel_resolution = 4
     cu.use_fill_caps = fecho; cu.resolution_u = res
     sp = cu.splines.new('BEZIER'); sp.bezier_points.add(len(pontos) - 1)
-    for p, q in zip(sp.bezier_points, pontos):
+    for i, (p, q) in enumerate(zip(sp.bezier_points, pontos)):
         p.co = q; p.handle_left_type = p.handle_right_type = 'AUTO'
+        if raios: p.radius = raios[i]
     o = bpy.data.objects.new(nome, cu); bpy.context.collection.objects.link(o)
     ativo(o); bpy.ops.object.convert(target='MESH'); return bpy.context.object
 

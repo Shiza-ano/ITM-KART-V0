@@ -25,22 +25,27 @@ namespace ITMJogo
         // os 12 karts: nome, modelo, pintura (corpo, detalhe, escuro, jantes, emblema, néon; null = pinturas do Kart ITM), rodas por nível
         class KartG
         {
-            public string nome, id; public string[] cor; public string[] rodas;
-            public KartG(string n, string i, string[] c, string r = "velha,media,gorda,gorda,gorda") { nome = n; id = i; cor = c; rodas = r.Split(','); }
+            public string nome, id; public string[] cor; public string[] rodas; public bool soLenda;
+            public KartG(string n, string i, string[] c, string r = "velha,media,gorda,gorda,gorda", bool so = false) { nome = n; id = i; cor = c; rodas = r.Split(','); soLenda = so; }
         }
+        // v0.9: os 15 karts dos conceitos do Augusto. Os 5 que já existiam mantêm os níveis 1-4 e têm o LENDA novo;
+        // os 10 novos só têm, por agora, o modelo LENDA (soLenda).
         static readonly KartG[] Karts =
         {
-            new KartG("KART ITM", "itm", null),
             new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "coroa", "ffc93c" }),
-            new KartG("FÚRIA", "furia", new[] { "ff8a1f", "16161a", "2a2a30", "2b2e36", "raio", "ffb040" }),
-            new KartG("TACHO", "tacho", new[] { "2b6fd8", "ffc93c", "2a2c33", "d8dde5", "coroa", "7fff5a" }),
-            new KartG("FOGUETE", "foguete", new[] { "2340d8", "ffc93c", "141a4a", "d8dde5", "estrela", "40e0ff" }),
+            new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "chama", "ffb040" }, "gorda,gorda,gorda,gorda,gorda", true),
+            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "chama", "ff8a1f" }, "gorda,gorda,gorda,gorda,gorda", true),
+            new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "chama", "ffb040" }, "gorda,gorda,gorda,gorda,gorda", true),
+            new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "estrela", "b040ff" }, "gorda,gorda,gorda,gorda,gorda", true),
+            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "estrela", "ffd21f" }, "gorda,gorda,gorda,gorda,gorda", true),
+            new KartG("CIBER", "ciber", new[] { "eef2f6", "b9c2cc", "1a1c22", "2b2e36", "raio", "30e8ff" }, "gorda,gorda,gorda,gorda,gorda", true),
+            new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "estrela", "ffd21f" }, "gorda,gorda,gorda,gorda,gorda", true),
+            new KartG("NUVEM", "nuvem", new[] { "f4f6f8", "ffd84a", "2b6fd8", "f0b93a", "estrela", "bff4ff" }, "gorda,gorda,gorda,gorda,gorda", true),
+            new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "coroa", "ffc93c" }, "gorda,gorda,gorda,gorda,gorda", true),
             new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "raio", "ff3060" }),
-            new KartG("CACHORRO-QUENTE", "hotdog", new[] { "d81e1e", "ffd21f", "5a2a10", "ffd21f", "chama", "ffb040" }),
-            new KartG("FUSCA AZUL", "fusca", new[] { "5aa8f0", "ffffff", "1f4a8a", "d8dde5", "estrela", "80e0ff" }),
-            new KartG("BOLHA", "bolha", new[] { "7fd8ff", "ff7ad0", "2a2c33", "d8dde5", "estrela", "bff4ff" }),
-            new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
             new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
+            new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
+            new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,", true),
             new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "olhos", "ff2020" }),
         };
 
@@ -48,9 +53,9 @@ namespace ITMJogo
         Camera cam;
         readonly List<Canvas> escondidos = new List<Canvas>();
         Transform prato, kartRaiz, paulo;
-        readonly int[,] valores = new int[12, 4];
-        readonly int[] niveis = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
-        readonly bool[] dourado = new bool[12];
+        readonly int[,] valores = new int[15, 4];
+        readonly int[] niveis = { 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 5, 1 };   // os só-LENDA começam (e ficam) no 5
+        readonly bool[] dourado = new bool[15];
         readonly List<Image>[] barras = { new List<Image>(), new List<Image>(), new List<Image>(), new List<Image>() };
         Text tNome, tCC, tNivel, tAviso, tCor, tMais, tCarteira;
         readonly List<RectTransform> botoesMais = new List<RectTransform>();
@@ -372,7 +377,7 @@ namespace ITMJogo
         System.Func<string, Material> Cores()
         {
             var k = Karts[atual];
-            if (k.cor == null)   // Kart ITM: as pinturas dele (1..7; a 0 é a do Kart ITM Coroa) e o dourado
+            if (k.cor == null)   // Kart ITM (já não está na lista da v0.9, mas fica o caminho): as pinturas dele (1..7; a 0 é a do Kart ITM Coroa) e o dourado
             {
                 var pt = ITMEstiloNovo.Pinturas[pintura];
                 return ITMEstiloNovo.CoresPaleta(new[] { pt[0], pt[1], pt[2], pt[3], pt[4], "40e0ff" }, dourado[atual]);
@@ -395,7 +400,7 @@ namespace ITMJogo
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
             string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             // v0.8f: o ITM Coroa LENDA tem rodas 20% maiores (ar de brinquedo); o kart sobe para as rodas tocarem no prato
-            float escRoda = k.id == "coroa" && nivel == 5 ? 1.2f : 1f;
+            float escRoda = nivel == 5 ? 1.2f : 1f;      // v0.9: todos os LENDA com rodas grandes
             alturaKart = 0.14f + (escRoda - 1f) * 0.165f;
             kartRaiz.localPosition = new Vector3(0, alturaKart, 0);
             // pivôs das rodas (cm): frente z 58,6 · trás z -68,1 (o Tanque usa lagartas do nível 2 em diante)
@@ -554,7 +559,7 @@ namespace ITMJogo
         {
             for (int s = 0; s < 4; s++) valores[atual, s] = 0;
             selecionada = -1;
-            nivel = 1; dourado[atual] = false; PorKart(false); AtualizarUI();
+            nivel = Karts[atual].soLenda ? 5 : 1; dourado[atual] = false; PorKart(false); AtualizarUI();
         }
 
         void AtualizarUI()

@@ -219,6 +219,21 @@ namespace ITMJogo
                     case "camo": return Toon(H("3c5a2a"), null, 0f, 0.004f, 0.1f);
                     case "laca": return Toon(corpo, null, 0f, 0.012f, 0.9f, 0f, 0.35f);          // pintura de laca com reflexo
                     case "carbono": return Toon(H("26272d"), null, 0f, 0.01f, 0.6f, 0f, 0.25f);
+                    // v0.9: materiais dos 10 karts novos
+                    case "vermelho": return Toon(H("c8102e"), null, 0f, 0.012f, 0.5f, 0f, 0.2f);
+                    case "tortilha": return Toon(H("e8b04a"), null, 0f, 0.012f, 0.15f);
+                    case "tortilha_esc": return Toon(H("b8742a"), null, 0f, 0.004f, 0f);
+                    case "carne": return Toon(H("7a3e1e"), null, 0f, 0.006f, 0.1f);
+                    case "palha": return Toon(H("e8c46a"), null, 0f, 0.01f, 0.05f);
+                    case "pimento": return Toon(H("3aa83a"), null, 0f, 0.006f, 0.5f);
+                    case "membrana": return Toon(H("ff9a3a"), null, 0.1f, 0.006f, 0.1f);
+                    case "olho_amarelo": return Toon(H("ffd21f"), null, 1.4f, 0.004f);
+                    case "azul": return Toon(H("2b6fd8"), null, 0f, 0.012f, 0.5f, 0f, 0.2f);
+                    case "rosa": return Toon(H("ff6fb0"), null, 0f, 0.012f, 0.4f, 0f, 0.15f);
+                    case "laranja": return Toon(H("ff8a1f"), null, 0f, 0.012f, 0.5f, 0f, 0.2f);
+                    case "laranja_esc": return Toon(H("d0601a"), null, 0f, 0.008f, 0.3f);
+                    case "aureola": return Toon(H("ffd84a"), null, 1.3f, 0.006f, 0.9f);
+                    case "gema": return Toon(H("d0103a"), null, 0.3f, 0.006f, 0.95f, 0f, 0.6f);
                     case "olho_neon": return Toon(H("ff2020"), null, 1.5f, 0f);
                 }
                 return Toon(Color.magenta);
