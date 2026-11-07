@@ -17,7 +17,7 @@ namespace ITMJogo
     public class ITMGaragemTeste : MonoBehaviour
     {
         public static readonly string[] NomesNivel = { "SUCATA", "REMENDOS", "PINTADO", "TURBO", "LENDA" };
-        static readonly string[] Stats = { "VELOCIDADE", "ACELERAÇÃO", "MANOBRA", "FORÇA" };
+        static readonly string[] Stats = { "Velocidade", "Aceleração", "Manobra", "Força" };
         const int Segmentos = 10;
         static readonly Vector3 Origem = new Vector3(0f, -1000f, 0f);
 
@@ -51,7 +51,11 @@ namespace ITMJogo
         readonly int[] niveis = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
         readonly bool[] dourado = new bool[12];
         readonly List<Image>[] barras = { new List<Image>(), new List<Image>(), new List<Image>(), new List<Image>() };
-        Text tNome, tCC, tNivel, tAviso, tCor;
+        Text tNome, tCC, tNivel, tAviso, tCor, tMais, tCarteira;
+        readonly List<RectTransform> botoesMais = new List<RectTransform>();
+        readonly List<Text> textosMais = new List<Text>();
+        Image iconePiloto;
+        int carteira = 9999999, selecionada = -1;
         readonly List<Image> estrelas = new List<Image>();
         int atual, pintura = 5;
         float rodar = 18f, ultimoToque = -10f, pulo, avisoT;
@@ -125,53 +129,71 @@ namespace ITMJogo
             var img = fundo.gameObject.AddComponent<Image>(); img.color = new Color(0, 0, 0, 0); img.raycastTarget = true;
             var arr = fundo.gameObject.AddComponent<ITMGaragemArrastar>(); arr.garagem = this;
 
-            // tábua de madeira com as 4 colunas
-            var tabua = ITMUI.Img(palco, "Tabua", "Sprites/painel", ITMUI.Hex("d9a564"));
-            ITMUI.PosC(tabua.rectTransform, 400, 520, 640, 640);
-            ITMUI.Sombra(tabua, ITMUI.Hex("7a4a26"), 10f);
-            var moldura = ITMUI.Img(tabua.transform, "Moldura", "Sprites/moldura", ITMUI.Hex("8a5a34"));
-            ITMUI.Encher(moldura.rectTransform);
-            var tit = ITMUI.Txt(tabua.transform, "T", "MELHORIAS", 44, ITMUI.Hex("5a3418"), TextAnchor.MiddleCenter);
-            ITMUI.Local(tit.rectTransform, 0, 262, 560, 60);
+            // v0.8e: interface nova (ideia do Augusto): carteira em cima, cartão branco com ícones, botão verde
+            // que cresce e mostra o preço (2.º clique compra), placa em escudo com o nível de poder (VL)
+            // carteira de TESTE (não mexe nas moedas do jogo)
+            var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.Hex("1e1f24"));
+            ITMUI.PosC(cart.rectTransform, 205, 92, 330, 74);
+            var moeda = ITMUI.Img(palco, "Moeda", "Sprites/moeda", Color.white); moeda.preserveAspect = true;
+            ITMUI.PosC(moeda.rectTransform, 62, 92, 96, 96);
+            tCarteira = ITMUI.Txt(cart.transform, "Valor", "", 40, ITMUI.Hex("ffb43a"), TextAnchor.MiddleLeft);
+            ITMUI.Local(tCarteira.rectTransform, 30, 0, 250, 60);
+
+            // cartão branco com as 4 melhorias
+            var tabua = ITMUI.Img(palco, "Tabua", "Sprites/painel", ITMUI.Hex("f3f2ec"));
+            ITMUI.PosC(tabua.rectTransform, 400, 530, 600, 690);
+            ITMUI.Sombra(tabua, ITMUI.Hex("2a2c33"), 10f);
+            string[] icones = { "garagem_velocidade", "garagem_aceleracao", "garagem_manobra", "garagem_forca" };
             for (int s = 0; s < 4; s++)
             {
                 int ss = s;
-                float y = 160 - s * 120;
-                var ic = ITMUI.Img(tabua.transform, "Ic" + s, "Sprites/circulo", ITMUI.Hex("8a5a34"));
-                ITMUI.Local(ic.rectTransform, -262, y, 56, 56);
-                var icT = ITMUI.Txt(ic.transform, "N", (s + 1).ToString(), 34, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(icT.rectTransform);
-                var nm = ITMUI.Txt(tabua.transform, "Nome" + s, Stats[s], 34, ITMUI.Hex("3a2210"), TextAnchor.MiddleLeft);
-                ITMUI.Local(nm.rectTransform, -50, y + 26, 380, 44);
+                float y = 240 - s * 158;
+                var ic = ITMUI.Img(tabua.transform, "Ic" + s, "Sprites/" + icones[s], Color.white); ic.preserveAspect = true;
+                ITMUI.Local(ic.rectTransform, -230, y + 22, 78, 78);
+                var nm = ITMUI.Txt(tabua.transform, "Nome" + s, Stats[s], 34, ITMUI.Hex("2a2c33"), TextAnchor.MiddleLeft);
+                ITMUI.Local(nm.rectTransform, -2, y + 28, 380, 46);
+                var trilho = ITMUI.Img(tabua.transform, "Trilho" + s, "Sprites/pilula", ITMUI.Hex("deddd5"));
+                ITMUI.Local(trilho.rectTransform, -42, y - 40, 400, 50);
                 for (int k = 0; k < Segmentos; k++)
                 {
-                    var seg = ITMUI.Img(tabua.transform, "Seg" + s + "_" + k, "Sprites/pilula", ITMUI.Hex("6b4a2b"));
-                    ITMUI.Local(seg.rectTransform, -205 + k * 34, y - 22, 26, 40);
+                    var seg = ITMUI.Img(tabua.transform, "Seg" + s + "_" + k, "Sprites/pilula", ITMUI.Hex("a99d82"));
+                    ITMUI.Local(seg.rectTransform, -200 + k * 32, y - 40, 22, 46);
+                    seg.rectTransform.localRotation = Quaternion.Euler(0, 0, -10f);
                     barras[s].Add(seg);
                 }
-                var b = ITMUI.Botao(tabua.transform, "Mais" + s, "Sprites/hexagono", ITMUI.Laranja, "+", 54, ITMUI.AzulEscuro, () => Melhorar(ss));
-                ITMUI.Local((RectTransform)b.transform, 240, y - 6, 96, 86);
+                var b = ITMUI.Botao(tabua.transform, "Mais" + s, "Sprites/hexagono", ITMUI.Hex("3cc43a"), "+", 60, Color.white, () => Carregar(ss));
+                botoesMais.Add((RectTransform)b.transform);
+                var tb = b.GetComponentInChildren<Text>(); ITMUI.Contorno(tb, ITMUI.Hex("1d6a1c"), 3f);
+                textosMais.Add(tb);
             }
-            var nota = ITMUI.Txt(tabua.transform, "Nota", "TESTE · sem custo · coluna cheia = kart melhorado", 22, ITMUI.Hex("5a3418"), TextAnchor.MiddleCenter);
-            ITMUI.Local(nota.rectTransform, 0, -280, 600, 34);
+            var nota = ITMUI.Txt(tabua.transform, "Nota", "TESTE · carteira de teste (não mexe nas tuas moedas)", 20, ITMUI.Hex("8a8a90"), TextAnchor.MiddleCenter);
+            ITMUI.Local(nota.rectTransform, 0, -318, 580, 30);
 
-            // placa do nome e da cilindrada (em cima)
-            var placa = ITMUI.Img(palco, "Placa", "Sprites/pilula", ITMUI.Hex("2a2c33"));
-            ITMUI.PosC(placa.rectTransform, 1180, 70, 560, 110);
-            tNome = ITMUI.Txt(placa.transform, "Nome", "", 34, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tNome.rectTransform, 0, 22, 520, 44);
-            tCC = ITMUI.Txt(placa.transform, "CC", "", 46, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Local(tCC.rectTransform, 0, -22, 520, 56);
+            // placa em escudo com o nome (aba laranja) e o nível de poder
+            var placa = ITMUI.Img(palco, "Placa", "Sprites/garagem_escudo", Color.white);
+            ITMUI.PosC(placa.rectTransform, 1180, 140, 470, 200);
+            var aba = ITMUI.Img(palco, "Aba", "Sprites/painel", ITMUI.Hex("ff8a1f"));
+            ITMUI.PosC(aba.rectTransform, 1180, 74, 420, 74);
+            ITMUI.Sombra(aba, ITMUI.Hex("b8500a"), 5f);
+            tNome = ITMUI.Txt(aba.transform, "Nome", "", 38, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tNome.rectTransform);
+            tNome.resizeTextForBestFit = true; tNome.resizeTextMinSize = 20; tNome.resizeTextMaxSize = 38;
+            ITMUI.Contorno(tNome, ITMUI.Hex("8a3a06"), 2f);
+            tCC = ITMUI.Txt(placa.transform, "VL", "", 54, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tCC.rectTransform, -10, 2, 300, 70);
+            tMais = ITMUI.Txt(placa.transform, "Mais", "", 40, ITMUI.Hex("4fe04a"), TextAnchor.MiddleLeft); ITMUI.Local(tMais.rectTransform, 160, 20, 120, 54);
+            ITMUI.Contorno(tMais, ITMUI.Hex("10301a"), 2f);
             // setas: kart anterior / seguinte (os 12 karts)
             var esq = ITMUI.Botao(palco, "Anterior", "Sprites/seta_esq", Color.white, "", 0, Color.white, () => Trocar(-1));
-            ITMUI.PosC((RectTransform)esq.transform, 850, 70, 84, 84);
+            ITMUI.PosC((RectTransform)esq.transform, 870, 120, 84, 84);
             var dir = ITMUI.Botao(palco, "Seguinte", "Sprites/seta_dir", Color.white, "", 0, Color.white, () => Trocar(1));
-            ITMUI.PosC((RectTransform)dir.transform, 1510, 70, 84, 84);
+            ITMUI.PosC((RectTransform)dir.transform, 1490, 120, 84, 84);
             for (int k = 0; k < 5; k++)
             {
                 var e = ITMUI.Img(palco, "Nivel" + k, "Sprites/circulo", ITMUI.Hex("3a3d44"));
-                ITMUI.PosC(e.rectTransform, 1060 + k * 60, 160, 44, 44);
+                ITMUI.PosC(e.rectTransform, 1100 + k * 40, 262, 30, 30);
                 estrelas.Add(e);
             }
-            tNivel = ITMUI.Txt(palco, "TNivel", "", 30, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(tNivel.rectTransform, 1180, 210, 600, 44);
+            tNivel = ITMUI.Txt(palco, "TNivel", "", 26, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tNivel.rectTransform, 1180, 300, 600, 40);
             ITMUI.Contorno(tNivel, ITMUI.AzulEscuro, 2f);
             tAviso = ITMUI.Txt(palco, "Aviso", "", 72, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tAviso.rectTransform, 1180, 760, 1100, 120);
@@ -179,17 +201,22 @@ namespace ITMJogo
             var dica = ITMUI.Txt(palco, "Dica", "arrasta para rodar o kart · setas para trocar de kart", 26, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(dica.rectTransform, 1180, 905, 700, 40); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 2f);
 
-            // botões de baixo: voltar, cor, repor
+            // botões de baixo: voltar (seta), dourado/cor, piloto (com a carta dele), repor
             var raiz = cv.gameObject;
-            var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "VOLTAR", 34, ITMUI.AzulEscuro, () => Destroy(raiz));
-            ITMUI.PosC((RectTransform)voltar.transform, 190, 990, 300, 100);
+            var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "", 0, ITMUI.AzulEscuro, () => Destroy(raiz));
+            ITMUI.PosC((RectTransform)voltar.transform, 170, 990, 230, 100);
+            var seta = ITMUI.Img(voltar.transform, "Seta", "Sprites/icone_voltar", Color.white); seta.preserveAspect = true;
+            ITMUI.Local(seta.rectTransform, 0, 0, 74, 74); ITMUI.Contorno(seta, ITMUI.Hex("8a3a06"), 3f);
             var corB = ITMUI.Botao(palco, "Cor", "Sprites/hexagono", ITMUI.Azul, "COR", 34, Color.white, Cor);
             ITMUI.PosC((RectTransform)corB.transform, 960, 990, 280, 100);
             tCor = corB.GetComponentInChildren<Text>();
-            var piloto = ITMUI.Botao(palco, "Piloto", "Sprites/hexagono", ITMUI.Azul, "PILOTO", 34, Color.white, () => AbrirPilotos(palco));
-            ITMUI.PosC((RectTransform)piloto.transform, 1345, 990, 280, 100);
+            var piloto = ITMUI.Botao(palco, "Piloto", "Sprites/hexagono", ITMUI.Azul, "", 0, Color.white, () => AbrirPilotos(palco));
+            ITMUI.PosC((RectTransform)piloto.transform, 1345, 990, 230, 100);
+            iconePiloto = ITMUI.Img(piloto.transform, "Carta", null, Color.white); iconePiloto.preserveAspect = true;
+            ITMUI.Local(iconePiloto.rectTransform, 0, 8, 96, 118);
             var repor = ITMUI.Botao(palco, "Repor", "Sprites/hexagono", ITMUI.Azul, "REPOR", 34, Color.white, Repor);
             ITMUI.PosC((RectTransform)repor.transform, 1730, 990, 260, 100);
+            AtualizarPilotoIcone();
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
 
             PorKart(false);
@@ -370,6 +397,7 @@ namespace ITMJogo
         void Trocar(int d)
         {
             atual = (atual + d + Karts.Length) % Karts.Length;
+            selecionada = -1;
             PorKart(false);
             AtualizarUI();
         }
@@ -410,6 +438,7 @@ namespace ITMJogo
             foreach (var c in p.GetComponentsInChildren<Collider>(true)) Destroy(c);
             ITMEstiloNovo.Contornar(p, 0.006f);
             paulo = p.transform;
+            AtualizarPilotoIcone();
         }
 
         // grelha com as cartas das 30 personagens por cima da garagem (o 3D continua a ver-se, mais escuro)
@@ -466,6 +495,28 @@ namespace ITMJogo
             escondidosPilotos.Clear();
         }
 
+        // preço de mais um gomo na coluna s (sobe com os gomos já comprados e com o nível do kart)
+        int Preco(int s) { return 60 + 30 * valores[atual, s] + 40 * (nivel - 1); }
+
+        // 1.º clique: escolhe a melhoria (o botão cresce e mostra o preço, a barra mostra o gomo verde); 2.º clique: compra
+        void Carregar(int s)
+        {
+            if (valores[atual, s] >= Segmentos) { ITMSons.Erro(); return; }
+            if (selecionada != s) { selecionada = s; AtualizarUI(); return; }
+            int preco = Preco(s);
+            if (carteira < preco) { ITMSons.Erro(); Aviso("SEM MOEDAS"); return; }
+            carteira -= preco;
+            Melhorar(s);
+            if (valores[atual, s] >= Segmentos) selecionada = -1;
+            AtualizarUI();
+        }
+
+        void AtualizarPilotoIcone()
+        {
+            if (iconePiloto == null) return;
+            iconePiloto.sprite = ITMUI.Spr("Cartas/" + pilotoAtual.ToString("00") + "_" + ITMElenco.Ficheiros[pilotoAtual]);
+        }
+
         void Melhorar(int s)
         {
             if (valores[atual, s] >= Segmentos) { ITMSons.Erro(); return; }
@@ -485,6 +536,7 @@ namespace ITMJogo
         void Repor()
         {
             for (int s = 0; s < 4; s++) valores[atual, s] = 0;
+            selecionada = -1;
             nivel = 1; dourado[atual] = false; PorKart(false); AtualizarUI();
         }
 
@@ -496,11 +548,20 @@ namespace ITMJogo
                 int v = valores[atual, s];
                 total += v;
                 for (int k = 0; k < Segmentos; k++)
-                    barras[s][k].color = k < v ? (v == Segmentos ? ITMUI.Hex("ffd23f") : ITMUI.Hex("ffe680")) : ITMUI.Hex("6b4a2b");
+                    barras[s][k].color = k < v ? (v == Segmentos ? ITMUI.Hex("ffb000") : ITMUI.Hex("ffc21f"))
+                                       : (s == selecionada && k == v) ? ITMUI.Hex("4fd14a") : ITMUI.Hex("b3a88c");
+                // botão: pequeno "+" · escolhido = largo com o preço · coluna cheia = MÁX cinzento
+                float y = 240 - s * 158;
+                var rt = botoesMais[s]; var im = rt.GetComponent<Image>(); var t = textosMais[s];
+                if (v >= Segmentos) { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Hex("9a9aa0"); t.text = "MÁX"; t.fontSize = 28; }
+                else if (s == selecionada) { ITMUI.Local(rt, 300, y - 6, 250, 112); im.color = ITMUI.Hex("3cc43a"); t.text = Preco(s).ToString(); t.fontSize = 58; }
+                else { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Hex("3cc43a"); t.text = "+"; t.fontSize = 60; }
             }
-            tNome.text = Karts[atual].nome + "  L" + nivel + "  <size=22>(" + (atual + 1) + "/" + Karts.Length + ")</size>";
+            tNome.text = Karts[atual].nome + "  <size=24>L" + nivel + " · " + (atual + 1) + "/" + Karts.Length + "</size>";
             if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : "DOURADO");
-            tCC.text = (100 + total * 20) + " cc";
+            tCC.text = (10 + total * 3) + " VL";
+            tMais.text = selecionada >= 0 ? "+3" : "";
+            tCarteira.text = carteira.ToString("#,0").Replace(",", " ");
             tNivel.text = "NÍVEL " + nivel + " · " + NomesNivel[nivel - 1];
             for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < nivel ? ITMUI.Amarelo : ITMUI.Hex("3a3d44");
         }
