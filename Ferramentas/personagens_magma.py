@@ -39,30 +39,30 @@ def magma():
         for k in range(3):
             c.p('canela' + lado, 'Dedo%d' % k + lado, 'Esfera', ((k - 1) * 0.09, -0.17, 0.23), (0, 0, 0), (0.1, 0.09, 0.08), RL)
         fenda('perna' + lado, 'FendaCoxa' + lado, s * 0.05, -0.08, 0.16, s * 25, 0.1)
-    c.p('raiz', 'Anca', 'Esfera', (0, 0.44, 0), (0, 0, 0), (0.7, 0.34, 0.56), R)
+    c.p('raiz', 'Anca', 'CaixaRedonda', (0, 0.44, 0), (0, 0, 0), (0.64, 0.3, 0.46), RE, 0.55)
 
-    # --------------------------------------------------------------- corpo gordinho: barriga redonda em pera
-    c.p('tronco', 'Corpo', 'Esfera', (0, 0.14, 0), (0, 0, 0), (0.86, 0.8, 0.7), R)
-    c.p('tronco', 'Barriga', 'Esfera', (0, -0.02, 0.04), (0, 0, 0), (0.9, 0.6, 0.72), R)
-    c.p('tronco', 'Peito', 'Esfera', (0, 0.3, 0.06), (0, 0, 0), (0.62, 0.36, 0.52), R)
-    y_fenda('tronco', 'FendaBarriga', 0.0, 0.06, 0.372, 1.6, 180)
+    # --------------------------------------------------------------- corpo PODEROSO (v0.8f: meio-termo): peito largo
+    # e forte, barriga firme (nem gordo nem "maromba"), ombros de pedra, braços grossos
+    c.p('tronco', 'Corpo', 'CaixaRedonda', (0, 0.15, 0), (0, 0, 0), (0.82, 0.66, 0.56), R, 0.62)
+    c.p('tronco', 'Peito', 'CaixaRedonda', (0, 0.3, 0.1), (0, 0, 0), (0.7, 0.3, 0.44), R, 0.6)
+    c.p('tronco', 'Barriga', 'Esfera', (0, 0.02, 0.08), (0, 0, 0), (0.66, 0.46, 0.5), R)
+    y_fenda('tronco', 'FendaBarriga', 0.0, 0.07, 0.325, 1.4, 180)
     for lado, s in (('E', -1), ('D', 1)):
-        y_fenda('tronco', 'FendaPeito' + lado, s * 0.16, 0.27, 0.31, 1.3, s * -15, ry=s * -25)
-        fenda('tronco', 'FendaLado' + lado, s * 0.3, 0.12, 0.3, s * -35, 0.16, ry=s * -40, grossa=0.036)
-        fenda('tronco', 'FendaFlanco' + lado, s * 0.39, 0.02, 0.14, s * 55, 0.13, ry=s * 60)
-        fenda('tronco', 'FendaCostas' + lado, s * 0.16, 0.16, -0.33, s * 30, 0.14)
-    for k, (x, y, rz) in enumerate(((-0.12, 0.34, 30), (0.15, 0.3, -20), (0.0, 0.06, 10), (-0.24, -0.04, -40), (0.24, -0.02, 35))):
-        c.p('tronco', 'PedraCostas%d' % k, 'CaixaRedonda', (x, y, -0.31), (20, 0, rz), (0.18, 0.14, 0.1), RE, 0.5)
+        y_fenda('tronco', 'FendaPeito' + lado, s * 0.17, 0.3, 0.325, 1.2, s * -15)
+        fenda('tronco', 'FendaFlanco' + lado, s * 0.41, 0.1, 0.12, s * 55, 0.13, ry=s * 60)
+        fenda('tronco', 'FendaCostas' + lado, s * 0.16, 0.2, -0.285, s * 30, 0.14)
+    for k, (x, y, rz) in enumerate(((-0.12, 0.36, 30), (0.15, 0.32, -20), (0.0, 0.1, 10), (-0.24, 0.0, -40), (0.24, 0.02, 35))):
+        c.p('tronco', 'PedraCostas%d' % k, 'CaixaRedonda', (x, y, -0.27), (20, 0, rz), (0.18, 0.14, 0.1), RE, 0.5)
 
-    # --------------------------------------------------------------- braços curtos e roliços, punhos grandes
+    # --------------------------------------------------------------- braços fortes: ombro de pedra, antebraço grosso, punho grande
     for lado, s in (('E', -1), ('D', 1)):
-        c.p('braco' + lado, 'Ombro' + lado, 'Esfera', (0, -0.01, 0), (0, 0, 0), (0.27, 0.27, 0.27), R)
+        c.p('braco' + lado, 'Ombro' + lado, 'Esfera', (0, 0.0, 0), (0, 0, 0), (0.31, 0.29, 0.31), RL)
         c.p('braco' + lado, 'Braco' + lado, 'Capsula', (0, -0.08, 0), (0, 0, 0), (0.25, 0.12, 0.25), R)
-        c.p('antebraco' + lado, 'Antebraco' + lado, 'Capsula', (0, -0.05, 0), (0, 0, 0), (0.26, 0.09, 0.26), R)
+        c.p('antebraco' + lado, 'Antebraco' + lado, 'Capsula', (0, -0.05, 0), (0, 0, 0), (0.27, 0.09, 0.27), R)
         c.p('antebraco' + lado, 'Punho' + lado, 'Esfera', (0, -0.15, 0.02), (0, 0, 0), (0.28, 0.26, 0.28), RL)
         for k in range(3):
             c.p('antebraco' + lado, 'Nodulo%d' % k + lado, 'Esfera', ((k - 1) * 0.07, -0.18, 0.13), (0, 0, 0), (0.08, 0.07, 0.06), R)
-        fenda('braco' + lado, 'FendaBraco' + lado, s * 0.03, -0.07, 0.125, s * 30, 0.1)
+        fenda('braco' + lado, 'FendaOmbro' + lado, s * 0.04, 0.0, 0.15, s * 40, 0.1)
         y_fenda('antebraco' + lado, 'FendaAntebraco' + lado, s * 0.02, -0.05, 0.13, 0.7, s * 15)
 
     # --------------------------------------------------------------- cabeça larga e quadrada assente no corpo, focinho chato
