@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ITMPersonagens;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace ITMJogo
@@ -59,6 +60,8 @@ namespace ITMJogo
         readonly List<Image> estrelas = new List<Image>();
         int atual, pintura = 5;
         float rodar = 18f, ultimoToque = -10f, pulo, avisoT;
+        UnityEngine.Rendering.VolumeProfile perfilBrilho;
+        float alturaKart = 0.14f;
         Color ambAntes; UnityEngine.Rendering.AmbientMode modoAntes; bool fogAntes;
 
         int nivel { get { return niveis[atual]; } set { niveis[atual] = value; } }
@@ -120,6 +123,16 @@ namespace ITMJogo
             // v0.8b: desenha DIRETAMENTE no ecrã, por cima da câmara do menu (antes ia para uma textura com antialiasing
             // e no URP os objetos perto da câmara ficavam só com a silhueta da cor do céu)
             cam.depth = 100f;
+            // v0.8f: bloom só nesta câmara (faróis, néon, chamas e os brilhos do ouro "acendem" à volta)
+            var dadosCam = cam.GetUniversalAdditionalCameraData();
+            if (dadosCam != null) dadosCam.renderPostProcessing = true;
+            var vg = new GameObject("Brilho (bloom)"); vg.transform.SetParent(t, false);
+            var vol = vg.AddComponent<UnityEngine.Rendering.Volume>();
+            vol.isGlobal = true; vol.priority = 50f; vol.weight = 1f;
+            perfilBrilho = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>();
+            var bl = perfilBrilho.Add<Bloom>(true);
+            if (bl != null) { bl.threshold.Override(1.0f); bl.intensity.Override(0.75f); bl.scatter.Override(0.6f); }
+            vol.sharedProfile = perfilBrilho;
             foreach (var c in FindObjectsOfType<Canvas>())
                 if (c != cv && c.enabled && c.isRootCanvas) { c.enabled = false; escondidos.Add(c); }
 
@@ -381,6 +394,10 @@ namespace ITMJogo
             if (ITMEstiloNovo.Por(kartRaiz, "kg_" + k.id + "_" + nivel, cor, 0) == null)
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
             string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
+            // v0.8f: o ITM Coroa LENDA tem rodas 20% maiores (ar de brinquedo); o kart sobe para as rodas tocarem no prato
+            float escRoda = k.id == "coroa" && nivel == 5 ? 1.2f : 1f;
+            alturaKart = 0.14f + (escRoda - 1f) * 0.165f;
+            kartRaiz.localPosition = new Vector3(0, alturaKart, 0);
             // pivôs das rodas (cm): frente z 58,6 · trás z -68,1 (o Tanque usa lagartas do nível 2 em diante)
             if (!string.IsNullOrEmpty(roda))
                 foreach (var r in new[] { new Vector4(40.4f, 13.35f, 58.6f, 1), new Vector4(40.35f, 15.9f, -68.1f, 0) })
@@ -389,7 +406,7 @@ namespace ITMJogo
                         var go = ITMEstiloNovo.Por(kartRaiz, "roda_" + roda + "_" + (r.w > 0 ? "f" : "t"), cor, 0);
                         if (go == null) continue;
                         go.transform.localPosition = new Vector3(s * r.x, r.y, r.z);
-                        if (s < 0) go.transform.localScale = new Vector3(-1, 1, 1);
+                        go.transform.localScale = new Vector3(s < 0 ? -escRoda : escRoda, escRoda, escRoda);
                     }
             if (festa) { pulo = 1f; Confetis(); }
         }
@@ -596,7 +613,7 @@ namespace ITMJogo
             {
                 pulo = Mathf.Max(0f, pulo - dt * 1.4f);
                 float k = Mathf.Sin((1f - pulo) * Mathf.PI);
-                kartRaiz.localPosition = new Vector3(0, 0.14f + k * 0.35f, 0);
+                kartRaiz.localPosition = new Vector3(0, alturaKart + k * 0.35f, 0);
                 kartRaiz.localScale = Vector3.one * 0.01f * (1f + Mathf.Sin((1f - pulo) * Mathf.PI * 3f) * 0.08f * pulo);
             }
             // o Paulo respira e salta de alegria nas melhorias
@@ -621,6 +638,7 @@ namespace ITMJogo
         void OnDestroy()
         {
             if (estudio != null) Destroy(estudio);
+            if (perfilBrilho != null) Destroy(perfilBrilho);
             foreach (var c in escondidos) if (c != null) c.enabled = true;
             RenderSettings.ambientLight = ambAntes; RenderSettings.ambientMode = modoAntes; RenderSettings.fog = fogAntes;
         }

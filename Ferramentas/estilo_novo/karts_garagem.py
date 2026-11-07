@@ -37,7 +37,8 @@ def materiais():
         PATO=mat('pato', hexc('ffd21f')), BICO=mat('bico', hexc('ff8a1f')), BOLHA=mat('bolha', hexc('bff4ff'), emis=0.5), VIDRO=mat('vidro', hexc('22324a'), 0.3, 0.1),
         CHAMA=mat('chama', hexc('ff7a1f'), emis=4), CHAMA2=mat('chama2', hexc('ffe14a'), emis=4), OURO=mat('ouro', hexc('f0b93a'), 1, 0.3),
         VEL=mat('veludo', hexc('a0142a')), BRANCO=mat('branco', hexc('f4f4f2')), COBRE=mat('cobre', hexc('d0703a'), 1, 0.3),
-        CAMO=mat('camo', hexc('3c5a2a')), OLHO=mat('olho_neon', hexc('ff2020'), emis=5))
+        CAMO=mat('camo', hexc('3c5a2a')), OLHO=mat('olho_neon', hexc('ff2020'), emis=5),
+        LACA=mat('laca', hexc('121214'), 0.3, 0.15), CARB=mat('carbono', hexc('26272d'), 0.2, 0.4))
 
 # ------------------------------------------------------------------ ajudas
 def tabua(a, b, larg, esp, m):
@@ -215,6 +216,7 @@ def estrela(M, P, loc, r, m, rot=(0, 0, 0)):
 
 # ================================================================== 1-2. KART ITM (e a versão COROA)
 def k_itm(N, M, P, coroa_=False):
+    if coroa_ and N == 5: return k_coroa_lenda(M, P)
     if N == 1:
         tabuas_base(M, P)
         P(caixa((0, 86, 20), (46, 26, 18), 1.5, seg=2), M['MAD'])
@@ -271,6 +273,90 @@ def k_itm(N, M, P, coroa_=False):
     if coroa_:
         coroa(M, P, (0, -110, 70), 13, 13, M['DET'], pontas=7)                       # a grande coroa na asa
         P(caixa((0, -64, 30), (44, 2, 26), 1, rot=(-8, 0, 0)), M['VEL'])            # capa de veludo nas costas
+    return 'gorda'
+
+# ================================================================== 2b. KART ITM COROA · LENDA "ULTRA" (v0.8f)
+# A versão máxima do preto e dourado: laca preta com reflexo, frisos de ouro a contornar tudo, "cara" de rei zangado
+# (faróis com pálpebras e grelha dourada em sorriso), compressor cromado com cornetas, 4 escapes laterais com chamas,
+# banco de veludo acolchoado com botões de ouro, capa de veludo, asa em pescoço de cisne com coroas nas pontas.
+def k_coroa_lenda(M, P):
+    L, D, O = M['LACA'], M['DET'], M['OURO']
+    casco = caixa((0, 4, 20), (54, 150, 22), 10, seg=6, nome='casco'); aplicar(casco)
+    boole(casco, esfera((0, 80, 22), (33, 31, 17), 36, 18), 'UNION')
+    for s in (1, -1):
+        boole(casco, esfera((s * 37, -8, 18), (14, 46, 12.5), 32, 16), 'UNION')
+        boole(casco, esfera((s * 37, 38, 19), (8, 6, 6), 24, 12), 'DIFFERENCE')
+    cava = caixa((0, -14, 36), (40, 92, 30), 9, seg=5); aplicar(cava); boole(casco, cava, 'DIFFERENCE')
+    P(casco, L, 50)
+    chassis_preto(M, P)
+    P(caixa((0, -4, 4.6), (64, 198, 1.2), 0.5, seg=2), M['NEON'])                       # néon dourado por baixo
+    # frisos de ouro: cava, pontões e nariz
+    P(tubo([(-21, 32, 33), (-22, -30, 33), (-17, -58, 33), (0, -60, 33), (17, -58, 33), (22, -30, 33), (21, 32, 33), (0, 33, 33), (-21, 32, 33)], 1.1, 'friso'), D)
+    for s in (1, -1):
+        P(tubo([(s * 37, 34, 29.5), (s * 45, 10, 29.8), (s * 47, -20, 29.6), (s * 44, -46, 28.5), (s * 36, -54, 26)], 0.9, 'frisoPontao'), D)
+        P(tubo([(s * 49.5, 26, 16), (s * 51.4, -8, 17), (s * 49.5, -44, 16)], 0.8, 'frisoLado'), D)
+        decal_lado(M, P, s * 51.4, -6, 22, 14, 9.5, s)                                     # coroa nos pontões
+    P(tubo([(-30, 92, 22), (-18, 106, 26), (0, 110, 27), (18, 106, 26), (30, 92, 22)], 1.0, 'frisoNariz'), D)
+    emblema(M, P, (0, 84.5, 42.6), -24, 20, 14)
+    coroa(M, P, (0, 96, 37.5), 5.2, 6, O, pontas=5, rot=(-24, 0, 0))                       # coroa no bico
+    # cara: faróis com pálpebras zangadas e grelha dourada em sorriso
+    farois(M, P, 104.5, 23)
+    for s in (1, -1):
+        p_ = esfera((s * 19, 104.6, 27), (7.6, 4.2, 4.4), 24, 12, rot=(0, 0, s * -16)); boole(p_, cubo((s * 19, 104.6, 21), (20, 12, 10), rot=(0, 0, s * -16)), 'DIFFERENCE'); P(p_, L, 30)
+        P(cubo((s * 19, 107.6, 27.6), (13, 1.2, 1.4), rot=(0, 0, s * -16)), D)
+    P(caixa((0, 108.6, 14.5), (26, 3, 7), 2.5, seg=3), M['PRETO'])
+    for k in range(7): P(caixa((-10.5 + k * 3.5, 110.2, 14.5 - abs(k - 3) * 0.5), (1.4, 1.4, 5 - abs(k - 3) * 0.6), 0.5, seg=2), O)
+    # splitter de carbono com lábio de ouro e para-choques
+    P(caixa((0, 112, 8), (74, 10, 2.2), 1, seg=2), M['CARB'])
+    P(tubo([(-37, 116.5, 8), (0, 118.2, 8), (37, 116.5, 8)], 0.8, 'labio'), D)
+    for s in (1, -1): P(caixa((s * 38, 108, 11), (2, 12, 8), 0.6, seg=2), D)
+    # guarda-lamas da frente em laca com aro de ouro
+    for s in (1, -1):
+        ext = cil((s * 40.4, 58.6, 15), 20.5, 22, rot=(0, 90, 0), v=48); inn = cil((s * 40.4, 58.6, 15), 17.6, 26, rot=(0, 90, 0), v=48)
+        boole(ext, inn, 'DIFFERENCE'); boole(ext, cubo((s * 40.4, 60, 31), (30, 50, 30)), 'INTERSECT'); bevel(ext, 0.8, 2, 40); P(ext, L, 35)
+    # banco de veludo acolchoado com botões de ouro e coroa no encosto; volante de ouro
+    banco(M, P, m=M['VEL'])
+    for i in range(3):
+        for j in range(4):
+            P(esfera(((i - 1) * 11, -59.6 - j * 0.85 * 0.21, 30 + j * 8.2), (1.1, 1.1, 1.1), 10, 6), O)
+    coroa(M, P, (0, -63.5, 68), 6, 6, O, pontas=5)
+    volante(M, P, m=O)
+    P(caixa((0, 30, 38), (36, 10, 9), 3, rot=(-24, 0, 0)), M['CARB'])
+    for s in (-1, 1):
+        P(cil((s * 8, 26.5, 41.5), 3.4, 1.6, rot=(66, 0, 0), v=24), O); P(cil((s * 8, 26.0, 41.9), 2.6, 1.6, rot=(66, 0, 0), v=24), M['LUZ'])
+    # compressor cromado com tampa de ouro e 2 cornetas a sair por cima
+    P(caixa((0, -84, 30), (34, 26, 18), 3), M['METAL'])
+    for k in range(4): P(caixa((0, -73 - k * 6, 30), (36, 1.2, 14), 0.4, seg=2), O)
+    P(caixa((0, -84, 42), (24, 16, 6), 2), M['METAL'])
+    P(caixa((0, -84, 45.6), (25, 17, 1.6), 0.6, seg=2), O)
+    for x in (-6.5, 6.5):
+        P(cil((x, -84, 52), 4.0, 10, v=24, r2=5.2), M['METAL']); P(toro((x, -84, 57), 5.2, 0.7, seg=24, mseg=6), O)
+        P(cil((x, -84, 56.8), 4.2, 0.4, v=24), M['PRETO'])
+    # 4 escapes laterais cromados com chamas
+    for s in (1, -1):
+        for k in range(2):
+            y = -92 - k * 7
+            P(tubo([(s * 18, y, 26 - k * 3), (s * 34, y - 2, 24 - k * 3), (s * 50, y - 4, 22 - k * 3)], 2.2, 'escape'), M['METAL'])
+            P(cil((s * 52, y - 4, 22 - k * 3), 2.9, 4, rot=(0, 90, 0), v=20), O)
+            chama(M, P, (s * 54, y - 4, 22 - k * 3), 13, 2.6, (s, -0.2, 0.1))
+    farolins(M, P, -116.6, 16)
+    pc_tubo(M, P, -110, 15, 48, s=-1, m=O)
+    # nitro dourado, chamas nos pontões
+    nitro(M, P, 46, -14, 24, 34)
+    for s in (1, -1): chamas_laterais(M, P, 50.6, 30, 19, s, 3, O)
+    # capa de veludo a cair pelas costas
+    P(caixa((0, -66, 40), (46, 2, 22), 1, rot=(-25, 0, 0), seg=2), M['VEL'])
+    P(caixa((0, -74, 27), (50, 2, 12), 1, rot=(-60, 0, 0), seg=2), M['VEL'])
+    P(tubo([(-24, -66, 51), (0, -66.6, 52), (24, -66, 51)], 0.9, 'fecho'), O)
+    # asa em pescoço de cisne: laca preta, borda de ouro, coroas nas pontas e a coroa grande no meio
+    P(caixa((0, -112, 72), (80, 18, 2.8), 1.2, rot=(-8, 0, 0), seg=3), L)
+    P(tubo([(-40, -103.5, 72.8), (0, -103.2, 73.2), (40, -103.5, 72.8)], 0.8, 'bordaAsa'), D)
+    for s in (1, -1):
+        P(caixa((s * 40.5, -112, 68), (2.2, 22, 14), 0.8, seg=2), L)
+        coroa(M, P, (s * 40.5, -112, 76.5), 4.2, 4.2, O, pontas=4)
+        P(tubo([(s * 14, -96, 34), (s * 14, -104, 54), (s * 14, -110, 70.5)], 1.6, 'pescoco'), O)
+    coroa(M, P, (0, -112, 75.5), 10, 10, O, pontas=7)
+    P(tubo([(-24, -60, 22), (-22, -64, 60), (0, -66, 66), (22, -64, 60), (24, -60, 22)], 2.2, 'santo'), O)
     return 'gorda'
 
 # ================================================================== 3. FÚRIA (superdesportivo em cunha)

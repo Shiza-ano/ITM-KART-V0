@@ -14,6 +14,7 @@ Shader "ITM/Toon"
         _Brilho ("Brilho (mancha)", Range(0, 1)) = 0.25
         _Borda ("Luz de borda", Range(0, 1)) = 0.35
         _Emissao ("Emissão", Color) = (0, 0, 0, 0)
+        _Reflexo ("Reflexo (metal, ouro, cromado)", Range(0, 1)) = 0
         _ContornoCor ("Cor do contorno", Color) = (0.07, 0.05, 0.06, 1)
         _Contorno ("Espessura do contorno (m)", Range(0, 0.1)) = 0.012
     }
@@ -33,6 +34,7 @@ Shader "ITM/Toon"
             float _Brilho;
             float _Borda;
             float4 _Emissao;
+            float _Reflexo;
             float4 _ContornoCor;
             float _Contorno;
         CBUFFER_END
@@ -120,6 +122,16 @@ Shader "ITM/Toon"
                     cor += albedo * lx.color * min(lx.distanceAttenuation, 1.5) * dx * 0.7;
                 }
             #endif
+                // v0.8f: reflexo de metal sem texturas: o "céu" claro em cima, o chão escuro em baixo e uma faixa de
+                // brilho (como uma janela) — o ouro e o cromado passam a brilhar em vez de ficarem cor de mostarda/cinzentos
+                if (_Reflexo > 0.001)
+                {
+                    float3 r = reflect(-v, n);
+                    half3 ceu = lerp(half3(0.16, 0.13, 0.12), half3(1.05, 1.0, 0.92), smoothstep(-0.2, 0.3, r.y));
+                    float faixa = smoothstep(0.5, 0.56, r.y) * smoothstep(0.82, 0.74, r.y);
+                    half3 refl = albedo * ceu * 1.35 + faixa * 0.9 * lerp(half3(1, 1, 1), albedo, 0.35);
+                    cor = lerp(cor, refl * (0.55 + 0.45 * luz) + mancha * 1.5, _Reflexo);
+                }
                 cor += _Emissao.rgb;
                 cor = MixFog(cor, i.nevoeiro);
                 return half4(cor, 1);

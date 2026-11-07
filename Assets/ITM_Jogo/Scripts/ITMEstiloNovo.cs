@@ -79,9 +79,9 @@ namespace ITMJogo
         static bool procurouShader;
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
 
-        public static Material Toon(Color cor, Texture tex = null, float emissao = 0f, float contorno = 0.012f, float brilho = 0.25f, float sombraClara = 0f)
+        public static Material Toon(Color cor, Texture tex = null, float emissao = 0f, float contorno = 0.012f, float brilho = 0.25f, float sombraClara = 0f, float reflexo = 0f)
         {
-            string k = cor.ToString() + (tex != null ? tex.name : "") + emissao + "_" + contorno + "_" + brilho + "_" + sombraClara;
+            string k = cor.ToString() + (tex != null ? tex.name : "") + emissao + "_" + contorno + "_" + brilho + "_" + sombraClara + "_" + reflexo;
             Material m;
             if (mats.TryGetValue(k, out m) && m != null) return m;
             if (!procurouShader)
@@ -99,6 +99,7 @@ namespace ITMJogo
                 m.SetColor("_Emissao", cor * emissao);
                 m.SetFloat("_Contorno", contorno);
                 m.SetFloat("_Brilho", brilho);
+                m.SetFloat("_Reflexo", reflexo);
                 // pele e caras: sombra mais clara e corte mais suave (senão a sombra da cara parecia barba)
                 if (sombraClara > 0f)
                 {
@@ -167,9 +168,9 @@ namespace ITMJogo
                 if (ouro)
                     switch (nome)
                     {
-                        case "corpo": case "chapa": case "madeira": case "inox": case "louca": case "pao": case "pao_velho": case "cartao":
+                        case "corpo": case "laca": case "chapa": case "madeira": case "inox": case "louca": case "pao": case "pao_velho": case "cartao":
                         case "cobre": case "metal": case "jante": case "ouro":
-                            return Toon(oiro, null, 0.05f, 0.012f, 0.95f);
+                            return Toon(oiro, null, 0.05f, 0.012f, 0.95f, 0f, 0.85f);
                         case "madeira_esc": case "escuro": case "ferrugem": case "camo": return Toon(oiroEsc, null, 0f, 0.012f, 0.6f);
                         case "det": return Toon(H("2a1c0c"), null, 0f, 0.01f, 0.3f);
                     }
@@ -179,13 +180,13 @@ namespace ITMJogo
                     case "det": return Toon(det);
                     case "escuro": return Toon(esc);
                     case "preto": return Toon(H("1b1c22"), null, 0f, 0.012f, 0.1f);
-                    case "metal": return Toon(H("c9ced6"), null, 0f, 0.008f, 0.8f);
+                    case "metal": return Toon(H("c9ced6"), null, 0f, 0.008f, 0.8f, 0f, 0.8f);
                     case "banco": return Toon(H("2a2c33"), null, 0f, 0.012f, 0.05f);
                     case "luz": return Toon(H("fff4d6"), null, 0.9f, 0.006f);
                     case "farolin": return Toon(H("ff3030"), null, 0.9f, 0.006f);
                     case "emblema": return Toon(Color.white, emb, 0f, 0f, 0f);
                     case "pneu": return Toon(H("26262b"), null, 0f, 0.012f, 0.05f);
-                    case "jante": return Toon(jante, null, 0f, 0.008f, 0.7f);
+                    case "jante": return Toon(jante, null, 0f, 0.008f, 0.7f, 0f, 0.65f);
                     case "madeira": return Toon(H("b8763c"), null, 0f, 0.01f, 0.05f);
                     case "madeira_esc": return Toon(H("7a4a26"), null, 0f, 0.01f, 0.05f);
                     case "corda": return Toon(H("c9a46a"), null, 0f, 0.006f, 0f);
@@ -202,20 +203,22 @@ namespace ITMJogo
                     case "ketchup": return Toon(H("d81e1e"), null, 0f, 0.006f, 0.4f);
                     case "alface": return Toon(H("6cc23a"), null, 0f, 0.006f, 0.1f);
                     case "caldo": return Toon(H("7fc23a"), null, 0.15f, 0.006f, 0.5f);
-                    case "inox": return Toon(H("b9c2cc"), null, 0f, 0.012f, 0.9f);
+                    case "inox": return Toon(H("b9c2cc"), null, 0f, 0.012f, 0.9f, 0f, 0.8f);
                     case "louca": return Toon(H("f4f6f8"), null, 0f, 0.012f, 0.6f);
                     case "agua": return Toon(H("7fd8ff"), null, 0.25f, 0.004f, 0.8f);
                     case "pato": return Toon(H("ffd21f"), null, 0f, 0.008f, 0.3f);
                     case "bico": return Toon(H("ff8a1f"), null, 0f, 0.004f, 0.2f);
                     case "bolha": return Toon(H("bff4ff"), null, 0.35f, 0.004f, 0.9f);
-                    case "vidro": return Toon(H("22324a"), null, 0f, 0.01f, 0.9f);
+                    case "vidro": return Toon(H("22324a"), null, 0f, 0.01f, 0.9f, 0f, 0.5f);
                     case "chama": return Toon(H("ff7a1f"), null, 1.1f, 0.004f);
                     case "chama2": return Toon(H("ffe14a"), null, 1.3f, 0f);
-                    case "ouro": return Toon(H("f0b93a"), null, 0.05f, 0.008f, 0.95f);
+                    case "ouro": return Toon(H("f0b93a"), null, 0.05f, 0.008f, 0.95f, 0f, 0.85f);
                     case "veludo": return Toon(H("a0142a"), null, 0f, 0.01f, 0.1f);
                     case "branco": return Toon(H("f4f4f2"), null, 0f, 0.008f, 0.2f);
-                    case "cobre": return Toon(H("d0703a"), null, 0f, 0.012f, 0.9f);
+                    case "cobre": return Toon(H("d0703a"), null, 0f, 0.012f, 0.9f, 0f, 0.75f);
                     case "camo": return Toon(H("3c5a2a"), null, 0f, 0.004f, 0.1f);
+                    case "laca": return Toon(corpo, null, 0f, 0.012f, 0.9f, 0f, 0.35f);          // pintura de laca com reflexo
+                    case "carbono": return Toon(H("26272d"), null, 0f, 0.01f, 0.6f, 0f, 0.25f);
                     case "olho_neon": return Toon(H("ff2020"), null, 1.5f, 0f);
                 }
                 return Toon(Color.magenta);

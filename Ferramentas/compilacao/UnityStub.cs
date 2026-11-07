@@ -1727,3 +1727,22 @@ namespace UnityEngine.Playables
     }
     public enum PlayState { Paused, Playing }
 }
+
+// v0.8f: volumes de pós-processamento do URP (bloom da garagem de teste)
+namespace UnityEngine.Rendering
+{
+    public class VolumeParameter<T> { public T value; public void Override(T v) { value = v; } }
+    public class FloatParameter : VolumeParameter<float> { }
+    public class MinFloatParameter : FloatParameter { }
+    public class ClampedFloatParameter : FloatParameter { }
+    public class ColorParameter : VolumeParameter<Color> { }
+    public class VolumeComponent : ScriptableObject { public bool active; }
+    public class VolumeProfile : ScriptableObject { public T Add<T>(bool overrides = false) where T : VolumeComponent { return null; } }
+    public class Volume : MonoBehaviour { public bool isGlobal; public float priority; public float weight; public VolumeProfile profile; public VolumeProfile sharedProfile; }
+}
+namespace UnityEngine.Rendering.Universal
+{
+    public class Bloom : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.MinFloatParameter threshold; public UnityEngine.Rendering.MinFloatParameter intensity; public UnityEngine.Rendering.ClampedFloatParameter scatter; public UnityEngine.Rendering.ColorParameter tint; }
+    public class UniversalAdditionalCameraData : MonoBehaviour { public bool renderPostProcessing { get; set; } }
+    public static class CameraExtensions { public static UniversalAdditionalCameraData GetUniversalAdditionalCameraData(this Camera c) { return null; } }
+}
