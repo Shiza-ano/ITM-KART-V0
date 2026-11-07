@@ -25,7 +25,7 @@ namespace ITMJogo
         // os 12 karts: nome, modelo, pintura (corpo, detalhe, escuro, jantes, emblema, néon; null = pinturas do Kart ITM), rodas por nível
         class KartG
         {
-            public string nome, id; public string[] cor; public string[] rodas; public bool soLenda;
+            public string nome, id; public string[] cor; public string[] rodas; public bool soLenda, ia;
             public KartG(string n, string i, string[] c, string r = "velha,media,gorda,gorda,gorda", bool so = false) { nome = n; id = i; cor = c; rodas = r.Split(','); soLenda = so; }
         }
         // v0.9: os 15 karts dos conceitos do Augusto. Os 5 que já existiam mantêm os níveis 1-4 e têm o LENDA novo;
@@ -34,10 +34,10 @@ namespace ITMJogo
         {
             new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "coroa", "ffc93c" }),
             new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "chama", "ffb040" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "chama", "ff8a1f" }, "gorda,gorda,gorda,gorda,gorda", true),
+            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "chama", "ff8a1f" }, ",,,,", true) { ia = true },
             new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "chama", "ffb040" }, "gorda,gorda,gorda,gorda,gorda", true),
             new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "estrela", "b040ff" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "estrela", "ffd21f" }, "gorda,gorda,gorda,gorda,gorda", true),
+            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "estrela", "ffd21f" }, ",,,,", true) { ia = true },
             new KartG("CIBER", "ciber", new[] { "eef2f6", "b9c2cc", "1a1c22", "2b2e36", "raio", "30e8ff" }, "gorda,gorda,gorda,gorda,gorda", true),
             new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "estrela", "ffd21f" }, "gorda,gorda,gorda,gorda,gorda", true),
             new KartG("NUVEM", "nuvem", new[] { "f4f6f8", "ffd84a", "2b6fd8", "f0b93a", "estrela", "bff4ff" }, "gorda,gorda,gorda,gorda,gorda", true),
@@ -396,11 +396,19 @@ namespace ITMJogo
                 var baseCor = cor;
                 cor = n => n == "jante" ? ITMEstiloNovo.Toon(ITMUI.Hex("f0b93a"), null, 0f, 0.008f, 0.9f) : baseCor(n);
             }
-            if (ITMEstiloNovo.Por(kartRaiz, "kg_" + k.id + "_" + nivel, cor, 0) == null)
+            // v0.9b: karts gerados por IA (TRELLIS) a partir dos conceitos: uma malha só, com a textura de cor dela
+            // (Ferramentas/estilo_novo/preparar_glb.py → kg_ia_<kart>.bytes + tex_<kart>.png); as rodas já vêm no modelo
+            if (k.ia)
+            {
+                var tex = Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id);
+                var m = ITMEstiloNovo.Toon(dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white, tex, 0f, 0.006f, 0.2f);
+                cor = n => m;
+            }
+            if (ITMEstiloNovo.Por(kartRaiz, (k.ia ? "kg_ia_" + k.id : "kg_" + k.id + "_" + nivel), cor, 0) == null)
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
             string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             // v0.8f: o ITM Coroa LENDA tem rodas 20% maiores (ar de brinquedo); o kart sobe para as rodas tocarem no prato
-            float escRoda = nivel == 5 ? 1.2f : 1f;      // v0.9: todos os LENDA com rodas grandes
+            float escRoda = nivel == 5 && !k.ia ? 1.2f : 1f;      // v0.9: todos os LENDA com rodas grandes (os da IA já trazem as rodas)
             alturaKart = 0.14f + (escRoda - 1f) * 0.165f;
             kartRaiz.localPosition = new Vector3(0, alturaKart, 0);
             // pivôs das rodas (cm): frente z 58,6 · trás z -68,1 (o Tanque usa lagartas do nível 2 em diante)
