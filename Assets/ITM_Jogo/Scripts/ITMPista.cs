@@ -19,6 +19,8 @@ namespace ITMJogo
         [Tooltip("Distância ao centro a partir da qual um bot é considerado fora da pista")]
         public float foraDaPista = 15f;
         public int voltas = 3;
+        [Tooltip("Corrida de ponto A a ponto B: amostra onde fica a meta (>0). Com isto a corrida tem 1 volta e acaba aqui.")]
+        public int fimIdx = -1;
 
         public static ITMPista Atual { get; private set; }
         public static int Moedas { get; private set; }
@@ -274,6 +276,12 @@ namespace ITMJogo
                     if (c.voltas >= voltas && c.tempoFim < 0f && Comecou) c.tempoFim = TempoCorrida;
                 }
                 else if (c.idx < n / 4 && novo > n * 3 / 4) c.voltas--;
+                // ponto A -> ponto B: chegar à meta (fimIdx) acaba a corrida
+                if (fimIdx > 0 && c.voltas == 0 && c.idx < fimIdx && novo >= fimIdx && novo < fimIdx + 60)
+                {
+                    c.voltas = voltas;
+                    if (Comecou) { c.temposVolta.Add(TempoCorrida - c.inicioVolta); if (c.tempoFim < 0f) c.tempoFim = TempoCorrida; }
+                }
                 c.idx = novo;
 
                 // contramão ou kart virado: conta uns segundos e volta a pôr o kart na pista

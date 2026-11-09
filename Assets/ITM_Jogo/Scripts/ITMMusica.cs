@@ -31,6 +31,7 @@ namespace ITMJogo
                 case "ITM_Escritorio": return "go_theme";
                 case "ITM_Nuvens": return "breeze_away";
                 case "ITM_TesteToon": return "songbird";
+                case "ITM_Descida": return "songbird";
             }
             return null;
         }

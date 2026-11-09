@@ -13,13 +13,20 @@ namespace ITMJogo
         }
 
         // v0.8 teste: com o estilo novo ligado (CTRL+SHIFT+ALT+G) aparece também o mapa VALE DO TESTE
-        static Mapa[] comTeste;
+        // v0.9h fase de teste: a DESCIDA DO TESTE (ponto A -> B, 3 km) aparece sempre, em primeiro
+        static Mapa[] comTeste, comDescida;
+        static readonly Mapa Descida = new Mapa
+        {
+            cena = "ITM_Descida", nome = "DESCIDA DO TESTE", foto = "Mapas/teste_toon",
+            descricao = "TESTE · de ponto A a ponto B: 3,5 km sempre a descer a montanha, estrada enorme e saltos.\n<size=22>1 volta · meta lá em baixo</size>"
+        };
         public static Mapa[] Lista
         {
             get
             {
-                if (!ITMEstiloNovo.Ativo) return Base;
-                if (comTeste == null) { comTeste = new Mapa[Base.Length + 1]; Base.CopyTo(comTeste, 0); comTeste[Base.Length] = ITMEstiloNovo.MapaTeste(); }
+                if (comDescida == null) { comDescida = new Mapa[Base.Length + 1]; comDescida[0] = Descida; Base.CopyTo(comDescida, 1); }
+                if (!ITMEstiloNovo.Ativo) return comDescida;
+                if (comTeste == null) { comTeste = new Mapa[comDescida.Length + 1]; comDescida.CopyTo(comTeste, 0); comTeste[comDescida.Length] = ITMEstiloNovo.MapaTeste(); }
                 return comTeste;
             }
         }

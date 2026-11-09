@@ -35,6 +35,7 @@ namespace ITMJogo.Editor
         public float[] amostras;   // x, y, z, meia-largura
         public int[] flags;
         public int[] ia, voltas;
+        public int fim = -1;       // corrida de ponto A a ponto B: amostra da meta
         public float[] grelha;     // 5 x (x, y, z, yaw)
         public ObjMapa[] objs;
         public TerrenoMapa terreno;
@@ -565,7 +566,12 @@ namespace ITMJogo.Editor
             var objVoltas = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabVoltas));
             objVoltas.transform.position = Vector3.zero;
             var ocl = objVoltas.GetComponent<ObjectiveCompleteLaps>();
-            if (ocl != null) { ocl.lapsToComplete = 3; ocl.title = "Completa as 3 voltas!"; EditorUtility.SetDirty(ocl); }
+            if (ocl != null)
+            {
+                ocl.lapsToComplete = d.fim > 0 ? 1 : 3;
+                ocl.title = d.fim > 0 ? "Chega à meta lá em baixo!" : "Completa as 3 voltas!";
+                EditorUtility.SetDirty(ocl);
+            }
 
             var raizVoltas = new GameObject("ITM_CheckpointsVolta").transform;
             var pfCv = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabCheckpointVolta);
@@ -627,7 +633,8 @@ namespace ITMJogo.Editor
             var pista = gp.AddComponent<ITMPista>();
             pista.pontos = (Vector3[])P.Clone();
             pista.larguras = (float[])W.Clone();
-            pista.voltas = 3;
+            pista.voltas = d.fim > 0 ? 1 : 3;
+            pista.fimIdx = d.fim;
             pista.foraDaPista = 16f;
         }
 

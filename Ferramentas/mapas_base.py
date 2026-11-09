@@ -192,7 +192,9 @@ class Mapa:
             am += [round(float(P.P[i, 0]), 3), round(float(P.P[i, 1]), 3), round(float(P.P[i, 2]), 3), round(float(P.W[i]), 3)]
         ia = list(range(3, N, 12))
         voltas = [int(N * f) for f in (0.25, 0.5, 0.75)]
-        d = dict(nome=s.nome, tema=s.tema, amostras=am, flags=[int(f) for f in P.flags], ia=ia, voltas=voltas, grelha=grelha,
+        fim = getattr(s, 'fim', -1)
+        if fim > 0: voltas = [int(fim * f) for f in (0.3, 0.6, 0.9)]     # ponto A -> B: os controlos ficam antes da meta
+        d = dict(nome=s.nome, tema=s.tema, amostras=am, flags=[int(f) for f in P.flags], ia=ia, voltas=voltas, grelha=grelha, fim=int(fim),
                  objs=s.objs, extra=json.dumps(s.extra, ensure_ascii=False),
                  terreno=s.ter.json() if s.ter else dict(x0=0, z0=0, tam=0, res=0, hmin=0, hmax=0))
         caminho = os.path.join(PASTA, s.nome + '.json')
