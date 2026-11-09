@@ -8,7 +8,7 @@ namespace ITMJogo
     // Com ele ligado:
     //   - o KART ITM (todas as cores) usa a carroçaria nova feita no Blender (Ferramentas/estilo_novo/kart_itm.py):
     //     uma peça só, arredondada, com pneus gordos e jantes, em sombreado "toon" com contorno preto;
-    //   - o PAULO usa o modelo novo (Ferramentas/estilo_novo/paulo.py), nos mesmos ossos (emotes e sentar funcionam);
+    //   - (o Paulo toon foi apagado na v0.9j: fica o Paulo original)
     //   - aparece o mapa de teste "VALE DO TESTE" na escolha de mapas.
     // Tudo o que é deste teste: este ficheiro, ITMMalhaTeste.cs, ITMGaragemTeste.cs (CTRL+SHIFT+ALT+K, os 12 karts em 5 níveis), Resources/ITM_Teste/, Ferramentas/estilo_novo/,
     // o mapa ITM_TesteToon e as 2 linhas que o chamam (ITMElenco.Criar e ITMKartsEspeciais.Aplicar). Para tirar: apagar isso.
