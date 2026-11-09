@@ -12,7 +12,8 @@ import blender_comum as bc
 from mathutils import Vector, Matrix
 a = sys.argv[sys.argv.index('--') + 1:]
 f, nome, rodar, prev = a[0], a[1], float(a[2]), a[3]
-RODAS_ARG = a[4] if len(a) > 4 else ''   # 'yF,raioF,xForaF,larguraF;yT,raioT,xForaT,larguraT' (cm, lado esquerdo: x negativo)
+RODAS_ARG = a[4] if len(a) > 4 else ''
+EMB_ARG = a[5] if len(a) > 5 else ''      # 'y,z,tamanho' (cm): emblema ITM dos dois lados, colado à carroçaria   # 'yF,raioF,xForaF,larguraF;yT,raioT,xForaT,larguraT' (cm, lado esquerdo: x negativo)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=f)
 o = [x for x in bpy.data.objects if x.type == 'MESH'][0]
@@ -65,7 +66,30 @@ print('rodas da IA apagadas:', len(set(fora)), 'vértices')
 # 5. alisar (leve) e aliviar
 md = o.modifiers.new('lis', 'LAPLACIANSMOOTH'); md.iterations = 2; md.lambda_factor = 0.4; md.use_volume_preserve = True; bc.aplicar(o)
 d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, 60000 / max(1, len(o.data.polygons))); bc.aplicar(o)
-bc.exportar([o], 'kg_ia_' + nome, sujidade=False)
+pecas = [o]
+if EMB_ARG:
+    # emblema ITM nos dois lados (como nos nossos karts): procura a carroçaria com um raio vindo de fora
+    from mathutils.bvhtree import BVHTree
+    ye, ze, te = [float(x) for x in EMB_ARG.split(',')]
+    arv = BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get())
+    me_ = bpy.data.materials.new('emblema')
+    for s_ in (1, -1):
+        hit = arv.ray_cast(Vector((s_ * 150, ye, ze)), Vector((-s_, 0, 0)))
+        if hit[0] is None: print('emblema: não acertei na carroçaria'); continue
+        p_, n_ = hit[0], hit[1]
+        bpy.ops.mesh.primitive_plane_add(size=1, location=p_ + n_ * 0.4)
+        q = bpy.context.object; q.scale = (te, te * 0.68, 1)
+        q.rotation_mode = 'QUATERNION'; q.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(n_)
+        bc.ativo(q); bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        q.data.uv_layers.new(); uvl = q.data.uv_layers.active.data
+        # u ao longo da frente (+y no lado esquerdo lê-se da frente para trás vista de fora)
+        for poly in q.data.polygons:
+            for li in poly.loop_indices:
+                v = q.data.vertices[q.data.loops[li].vertex_index].co
+                uvl[li].uv = (0.5 + (v.y if s_ < 0 else -v.y) / te, 0.5 + v.z / (te * 0.68))
+        q.data.materials.append(me_); pecas.append(q)
+        print('emblema em', tuple(round(x, 1) for x in p_))
+bc.exportar(pecas, 'kg_ia_' + nome, sujidade=False)
 # pivôs para o Unity (x = lado, y = altura, z = frente; cm) e escala das rodas "gorda" (raio 13,75/16,3, largura 21,6/27,5)
 txt = []
 for r, (R0, W0) in zip(rodas, ((13.75, 21.6), (16.3, 27.5))):

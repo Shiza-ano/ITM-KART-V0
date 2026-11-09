@@ -35,7 +35,7 @@ namespace ITMJogo
         {
             new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "coroa", "ffc93c" }),
             new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "chama", "ffb040" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "chama", "ff8a1f" }, ",,,,", true)
+            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }, ",,,,", true)
                 { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
             new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "chama", "ffb040" }, "gorda,gorda,gorda,gorda,gorda", true),
             new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "estrela", "b040ff" }, "gorda,gorda,gorda,gorda,gorda", true),
@@ -406,8 +406,8 @@ namespace ITMJogo
             var corRodas = cor;
             if (k.ia)
             {
-                var m = ITMEstiloNovo.Toon(dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white, Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id), 0f, 0.006f, 0.2f, 0.3f, dourado[atual] ? 0.6f : 0f);
-                cor = n => m;
+                var m = ITMEstiloNovo.Toon(dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white, Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id), 0f, 0.008f, 0.3f, 0f, dourado[atual] ? 0.6f : 0f);   // v0.9c: textura já chapada -> toon "a sério" (2 tons, como os outros)
+                cor = n => n == "emblema" ? corRodas(n) : m;     // o emblema ITM dos lados usa a imagem da paleta
             }
             var modelo = ITMEstiloNovo.Por(kartRaiz, (k.ia ? "kg_ia_" + k.id : "kg_" + k.id + "_" + nivel), cor, 0);
             if (modelo == null)
