@@ -25,7 +25,8 @@ CONFIG = {
     'trono': dict(glb='trono.glb', rodar=-108, simetria=False, rodas=[(40, 22, -67, 22), (-67.5, 25, -68, 26)], **vol(27.5, 75)),
     'jdm': dict(glb='sample2.glb', rodar=180, chao=True, rodas=[(52.5, 21, -51, 21), (-62.5, 21, -51, 22)],
                 cortes=[(48, -58, 34, 47, 95)],          # sem a cabine (não havia onde sentar): descapotável com banco e volante nossos
-                pecas=lambda kg, M, P: (kg.banco(M, P, -22, 50, larg=40), kg.volante(M, P, 14, 66))),
+                pecas=lambda kg, M, P: (P(kg.caixa((0, -12, 40), (82, 92, 4), 1.5), M['PRETO']),     # chão do habitáculo (fecha o corte)
+                                        kg.banco(M, P, -24, 45.5, larg=40), kg.volante(M, P, 12, 62))),
     'broca': dict(glb='broca.glb', rodar=180),                       # esquis à frente e lagartas atrás: sem rodas nossas
     'pesadelo': dict(glb='pesadelo.glb', rodar=180, rodas=[(55, 18, -45, 20), (-60, 19.5, -46, 21)]),
 }

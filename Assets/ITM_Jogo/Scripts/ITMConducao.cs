@@ -105,6 +105,8 @@ namespace ITMJogo
             float kmh = p.kmh * (bot ? ITMDificuldade.FatorBots : 1f) - (bot ? 0f : ITMModo.PenalizacaoHandicap(jog));
             // pintura dourada: +10 km/h (igual para todos os karts)
             if (!bot && ITMVariantes.VarianteKart(jog) == 1) kmh += ITMVariantes.BonusDourado;
+            // v0.9i FASE DE TESTE: com os karts da garagem, todos (jogador e bots) a 120 km/h no máximo
+            if (ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo) kmh = 120f;
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —

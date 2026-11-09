@@ -64,6 +64,7 @@ namespace ITMJogo
         public float escudoT, giroT, lendaT;
         public int cargas;
         float usarEm;
+        float proximoPoder = 3f;   // v0.9i: poder único (mapas de ponto A a B)
         GameObject bolha;
 
         public bool Ocupado { get { return item != Item.Nada; } }
@@ -136,6 +137,12 @@ namespace ITMJogo
                 }
             }
 
+            if (item == Item.Nada && ITMPoderes.Ativo && ITMPista.TempoCorrida > 0f && ITMPista.TempoCorrida >= proximoPoder)
+            {
+                Receber(ITMPoderes.Para(this));
+                proximoPoder = float.MaxValue;
+                Msg("PODER PRONTO: " + Nome(item));
+            }
             if (item == Item.Nada || giroT > 0f) return;
             if (!bot)
             {
@@ -165,6 +172,7 @@ namespace ITMJogo
             }
             cargas--;
             if (cargas <= 0) item = Item.Nada;
+            if (cargas <= 0 && ITMPoderes.Ativo) proximoPoder = ITMPista.TempoCorrida + ITMPoderes.Recarga(i);
             else usarEm = Time.time + Random.Range(0.6f, 1.5f);
             switch (i)
             {

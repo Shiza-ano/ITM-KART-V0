@@ -164,6 +164,20 @@ def construir(funcao):
 
 # peças nossas do LENDA (banco, volante...)
 nossas = construir(lambda P: C['pecas'](kg, M, P)) if 'pecas' in C else []
+if C.get('assentar') and nossas:
+    # v0.9i: banco e volante descem juntos até o fundo do banco tocar no chão do habitáculo (no JDM ficavam a voar)
+    from mathutils.bvhtree import BVHTree as _B
+    arv_ = _B.FromObject(o, bpy.context.evaluated_depsgraph_get())
+    ys, zs = C['assentar']
+    hit = arv_.ray_cast(Vector((0, ys, zs)), Vector((0, 0, -1)))
+    for xx in (0, 10, -10, 18, -18):          # ao meio pode haver um buraco: procura ao lado
+        if hit[0] is not None: break
+        hit = arv_.ray_cast(Vector((xx, ys, zs)), Vector((0, 0, -1)))
+    print('assentar: chão em', None if hit[0] is None else round(hit[0].z, 1))
+    if hit[0] is not None:
+        desce = zs - hit[0].z - 1.0
+        for ob in nossas: ob.location.z -= desce
+        print('assentar: banco e volante descem', round(desce, 1), 'cm')
 # 7. emblema ITM dos dois lados
 emb = []
 if C.get('emb', True):

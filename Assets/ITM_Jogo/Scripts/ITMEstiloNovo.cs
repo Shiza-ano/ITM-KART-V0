@@ -121,6 +121,21 @@ namespace ITMJogo
         static Color H(string h) { return ITMUI.Hex(h); }
 
         // põe uma malha nova como filha de "pai", com um material por submalha (cores pela tabela "cores")
+        // v0.9i fase de teste: sem os emblemas ITM nos karts novos (a submalha "emblema" fica vazia)
+        public static bool SemEmblema = true;
+        static readonly Dictionary<Mesh, Mesh> semEmb = new Dictionary<Mesh, Mesh>();
+        static Mesh TirarEmblema(Dados d)
+        {
+            int e = System.Array.IndexOf(d.materiais, "emblema");
+            if (e < 0) return d.malha;
+            Mesh m;
+            if (semEmb.TryGetValue(d.malha, out m) && m != null) return m;
+            m = Object.Instantiate(d.malha); m.name = d.malha.name + "_SemEmblema";
+            m.SetTriangles(new int[0], e);
+            semEmb[d.malha] = m;
+            return m;
+        }
+
         public static GameObject Por(Transform pai, string nome, System.Func<string, Material> material, int camada)
         {
             var d = Malha(nome);
@@ -128,7 +143,7 @@ namespace ITMJogo
             var go = new GameObject("EstiloNovo_" + nome);
             go.layer = camada;
             go.transform.SetParent(pai, false);
-            go.AddComponent<MeshFilter>().sharedMesh = d.malha;
+            go.AddComponent<MeshFilter>().sharedMesh = SemEmblema && nome.StartsWith("kg_") ? TirarEmblema(d) : d.malha;
             var mr = go.AddComponent<MeshRenderer>();
             var ms = new Material[d.materiais.Length];
             for (int i = 0; i < ms.Length; i++) ms[i] = material(d.materiais[i]);
