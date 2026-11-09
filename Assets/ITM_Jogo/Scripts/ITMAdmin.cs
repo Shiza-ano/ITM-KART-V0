@@ -35,7 +35,7 @@ namespace ITMJogo
             if (Input.GetKeyDown(KeyCode.J)) return (RectTransform)ITMAdminPainel.Abrir().transform;
             if (Input.GetKeyDown(KeyCode.T)) { TituloAdmin(); return null; }
             if (Input.GetKeyDown(KeyCode.M)) return PainelMoedas();
-            if (Input.GetKeyDown(KeyCode.K)) return ITMGaragemTeste.Abrir();   // v0.8 teste: garagem com o kart a evoluir
+            if (Input.GetKeyDown(KeyCode.K)) return ITMGaragemTeste.Abrir(null);   // v0.8 teste: garagem com o kart a evoluir
             if (Input.GetKeyDown(KeyCode.G))
             {
                 // v0.8 teste: estilo novo (kart ITM e Paulo remodelados, toon com contorno, mapa VALE DO TESTE)

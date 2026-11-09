@@ -148,7 +148,17 @@ namespace ITMJogo
             CriarUI();
             bool partida = ComecarNaPartida && !DoisJogadores;
             ComecarNaPartida = false;
-            MudarPasso(partida ? Passo.Mapa : Passo.Piloto);
+            if (DoisJogadores) { PlayerPrefs.SetInt(ITMGaragemTeste.ChaveAtivo, 0); MudarPasso(Passo.Piloto); return; }
+            // v0.9g FASE DE TESTE: no singleplayer, a garagem escolhe o piloto e o kart; depois seguem os mapas
+            MudarPasso(Passo.Mapa);
+            if (!partida)
+                ITMGaragemTeste.Abrir(p =>
+                {
+                    piloto = Mathf.Clamp(p, 0, total - 1);
+                    if (karts.Count > 0) kart = IndiceKart(ITMLoja.KartGratis);
+                    GuardarEscolhas();
+                    MudarPasso(Passo.Mapa);
+                });
         }
 
         int IndiceKart(string chave)
@@ -817,6 +827,11 @@ namespace ITMJogo
 
         void Voltar()
         {
+            if (passo == Passo.Mapa && !DoisJogadores)   // fase de teste: volta à garagem
+            {
+                ITMGaragemTeste.Abrir(p => { piloto = Mathf.Clamp(p, 0, total - 1); if (karts.Count > 0) kart = IndiceKart(ITMLoja.KartGratis); GuardarEscolhas(); MudarPasso(Passo.Mapa); });
+                return;
+            }
             if (passo == Passo.Mapa) { MudarPasso(karts.Count > 0 ? Passo.Kart : Passo.Piloto); return; }
             if (passo == Passo.Piloto && jog == 2) { jog = 1; piloto = piloto1; kart = kart1; varKart = ITMVariantes.VarianteKart(1); MudarPasso(Passo.Kart); return; }
             if (passo == Passo.Kart) { MudarPasso(Passo.Piloto); return; }

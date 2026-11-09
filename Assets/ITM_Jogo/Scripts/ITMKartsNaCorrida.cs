@@ -37,6 +37,8 @@ namespace ITMJogo
 
             // bots: cores ITM diferentes da do jogador
             var op = opcoes[ITMKarts.IndiceEscolhido()];
+            if (ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo)   // fase de teste: chassis do Kart ITM para todos
+                foreach (var o in opcoes) if (o.chave == ITMLoja.KartGratis) { op = o; break; }
             if (!ITMLoja.KartDesbloqueado(op.chave))
                 foreach (var o in opcoes) if (o.chave == ITMLoja.KartGratis) { op = o; break; }
             var livres = new List<int>();
@@ -58,6 +60,7 @@ namespace ITMJogo
             if (!mesmoModelo) kart = Trocar(cena, jogador.gameObject, op.prefab);
             if (skinJ >= 0) ITMKarts.AplicarSkin(kart, skinJ);
             ITMVariantes.AplicarKart(kart, ITMVariantes.VarianteKart(1));
+            if (!ITMMultijogador.Ativo) ITMGaragemTeste.NaCorrida(kart);   // v0.9g: o kart da garagem
 
             // multijogador local: o jogador 2 fica no lugar de um bot, com o kart que escolheu
             ITMConducao.PerfilJogador2 = "";

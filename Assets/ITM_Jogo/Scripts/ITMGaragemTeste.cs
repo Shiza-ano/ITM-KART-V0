@@ -75,6 +75,17 @@ namespace ITMJogo
 
         int nivel { get { return niveis[atual]; } set { niveis[atual] = value; } }
 
+        // v0.9g FASE DE TESTE: no singleplayer a garagem substitui a escolha de piloto e kart. AoJogar(piloto) segue para os mapas.
+        public static System.Action<int> AoJogar;
+        public const string ChaveAtivo = "ITM_GaragemAtivo", ChaveKart = "ITM_GaragemKart", ChaveNivel = "ITM_GaragemNivel", ChaveOuro = "ITM_GaragemOuro", ChavePintura = "ITM_GaragemPintura";
+        public static bool AtivoNaCorrida { get { return PlayerPrefs.GetInt(ChaveAtivo, 0) == 1; } }
+
+        public static RectTransform Abrir(System.Action<int> aoJogar)
+        {
+            AoJogar = aoJogar;
+            return Abrir();
+        }
+
         public static RectTransform Abrir()
         {
             Canvas cv;
@@ -225,7 +236,18 @@ namespace ITMJogo
 
             // botões de baixo: voltar (seta), dourado/cor, piloto (com a carta dele), repor
             var raiz = cv.gameObject;
-            var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "", 0, ITMUI.AzulEscuro, () => Destroy(raiz));
+            bool modoJogo = AoJogar != null;
+            var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "", 0, ITMUI.AzulEscuro, () =>
+            {
+                if (modoJogo) { AoJogar = null; UnityEngine.SceneManagement.SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
+                Destroy(raiz);
+            });
+            if (modoJogo)
+            {
+                var jogar = ITMUI.Botao(palco, "Jogar", "Sprites/hexagono", ITMUI.Hex("3cc43a"), "JOGAR", 44, Color.white, Jogar);
+                ITMUI.PosC((RectTransform)jogar.transform, 1730, 860, 300, 110);
+                ITMUI.Contorno(jogar.GetComponentInChildren<Text>(), ITMUI.Hex("1d6a1c"), 3f);
+            }
             ITMUI.PosC((RectTransform)voltar.transform, 170, 990, 230, 100);
             var seta = ITMUI.Img(voltar.transform, "Seta", "Sprites/icone_voltar", Color.white); seta.preserveAspect = true;
             ITMUI.Local(seta.rectTransform, 0, 0, 74, 74); ITMUI.Contorno(seta, ITMUI.Hex("8a3a06"), 3f);
@@ -241,6 +263,7 @@ namespace ITMJogo
             AtualizarPilotoIcone();
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
 
+            Carregar();
             PorKart(false);
             AtualizarUI();
         }
@@ -448,12 +471,105 @@ namespace ITMJogo
             if (festa) { pulo = 1f; Confetis(); }
         }
 
+        // ------------------------------------------------------------ NA CORRIDA (fase de teste)
+        // O jogador corre sempre com o chassis do Kart ITM (mesma velocidade para todos); por cima vai o modelo da garagem
+        // no nível escolhido, com as nossas rodas nos pivôs que viram (RodaITM) ou, no LENDA da IA, nos pivôs medidos.
+        public static void NaCorrida(GameObject kart)
+        {
+            if (!AtivoNaCorrida || kart == null) return;
+            Transform kit = null;
+            foreach (var t in kart.GetComponentsInChildren<Transform>(true)) if (t.name == "ITM_Carenagem") { kit = t; break; }
+            if (kit == null) { Debug.LogWarning("ITM garagem: o kart não tem ITM_Carenagem"); return; }
+            var k = Karts[Mathf.Clamp(PlayerPrefs.GetInt(ChaveKart, 0), 0, Karts.Length - 1)];
+            int nivel = Mathf.Clamp(PlayerPrefs.GetInt(ChaveNivel, 1), 1, 5);
+            bool ouro = PlayerPrefs.GetInt(ChaveOuro, 0) == 1;
+            int camada = kit.gameObject.layer;
+            foreach (var r in kit.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            for (int i = kit.childCount - 1; i >= 0; i--) if (kit.GetChild(i).name.StartsWith("EstiloNovo_")) Destroy(kit.GetChild(i).gameObject);
+            System.Func<string, Material> cor = k.cor == null
+                ? ITMEstiloNovo.CoresPaleta(ITMEstiloNovo.Pinturas[Mathf.Clamp(PlayerPrefs.GetInt(ChavePintura, 5), 0, ITMEstiloNovo.Pinturas.Length - 1)], ouro)
+                : ITMEstiloNovo.CoresPaleta(k.cor, ouro);
+            if (nivel == 5 && !ouro)
+            {
+                var b0 = cor;
+                cor = n => n == "jante" ? ITMEstiloNovo.Toon(ITMUI.Hex("f0b93a"), null, 0f, 0.008f, 0.9f) : b0(n);
+            }
+            if (nivel == 5 && k.id != "tanque" && k.id != "chuveiro") { var c0 = cor; cor = n => ITMEstiloNovo.SemLinha(c0(n)); }
+            bool lendaIA = k.ia && nivel == 5;
+            if (ITMEstiloNovo.Por(kit, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, camada) == null) return;
+            string roda = lendaIA ? k.rodaIA : k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
+            if (string.IsNullOrEmpty(roda)) return;
+            if (lendaIA && k.pivosIA != null)
+            {
+                for (int r = 0; r < 2; r++)
+                    foreach (float s in new[] { 1f, -1f })
+                    {
+                        var p = k.pivosIA; int i = r * 5;
+                        var go = ITMEstiloNovo.Por(kit, "roda_" + roda + "_" + (r == 0 ? "f" : "t"), cor, camada);
+                        if (go == null) continue;
+                        go.transform.localPosition = new Vector3(s * p[i], p[i + 1], p[i + 2]);
+                        float kr = p[i + 3] / (roda == "velha" ? 0.86f : roda == "media" ? 0.9f : 0.93f);
+                        go.transform.localScale = new Vector3(s * p[i + 4], kr, kr);
+                    }
+                return;
+            }
+            float esc = nivel == 5 ? 1.2f : 1f;
+            foreach (Transform t in kit.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name != "RodaITM") continue;
+                var go = ITMEstiloNovo.Por(t, "roda_" + roda + "_" + (t.localPosition.z > 0f ? "f" : "t"), cor, camada);
+                if (go != null) go.transform.localScale = new Vector3(t.localPosition.x < 0f ? -esc : esc, esc, esc);
+            }
+        }
+
         void Trocar(int d)
         {
             atual = (atual + d + Karts.Length) % Karts.Length;
             selecionada = -1;
             PorKart(false);
             AtualizarUI();
+        }
+
+        void Jogar()
+        {
+            PlayerPrefs.SetInt(ChaveAtivo, 1);
+            PlayerPrefs.SetInt(ChaveKart, atual);
+            PlayerPrefs.SetInt(ChaveNivel, nivel);
+            PlayerPrefs.SetInt(ChaveOuro, dourado[atual] ? 1 : 0);
+            PlayerPrefs.SetInt(ChavePintura, pintura);
+            PlayerPrefs.SetInt("ITM_Piloto", pilotoAtual);
+            Guardar();
+            PlayerPrefs.Save();
+            var a = AoJogar; AoJogar = null;
+            Destroy(gameObject);
+            if (a != null) a(pilotoAtual);
+        }
+
+        // níveis e gomos de cada kart ficam guardados (fase de teste: as moedas são as da carteira de teste)
+        void Guardar()
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < Karts.Length; i++)
+            {
+                sb.Append(niveis[i]);
+                for (int c = 0; c < 4; c++) sb.Append(',').Append(valores[i, c]);
+                sb.Append(dourado[i] ? ",1" : ",0").Append(';');
+            }
+            PlayerPrefs.SetString("ITM_GaragemProgresso", sb.ToString());
+        }
+
+        void Carregar()
+        {
+            var t = PlayerPrefs.GetString("ITM_GaragemProgresso", "").Split(';');
+            for (int i = 0; i < Karts.Length && i < t.Length; i++)
+            {
+                var p = t[i].Split(',');
+                if (p.Length < 6) continue;
+                int v; if (int.TryParse(p[0], out v)) niveis[i] = Mathf.Clamp(v, 1, 5);
+                for (int c = 0; c < 4; c++) if (int.TryParse(p[c + 1], out v)) valores[i, c] = Mathf.Clamp(v, 0, Segmentos);
+                dourado[i] = p[5] == "1";
+            }
+            atual = Mathf.Clamp(PlayerPrefs.GetInt(ChaveKart, 0), 0, Karts.Length - 1);
         }
 
         void Cor()
@@ -674,6 +790,7 @@ namespace ITMJogo
 
         void OnDestroy()
         {
+            Guardar(); PlayerPrefs.Save();
             if (estudio != null) Destroy(estudio);
             if (perfilBrilho != null) Destroy(perfilBrilho);
             foreach (var c in escondidos) if (c != null) c.enabled = true;
