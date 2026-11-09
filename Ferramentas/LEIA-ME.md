@@ -15,3 +15,9 @@ Scripts Python que geram código C# do jogo. O Unity ignora esta pasta.
 `bash Ferramentas/compilacao/compilar.sh` compila todos os scripts de jogo (ITM_Jogo e ITM_Personagens, sem os de Editor)
 contra uma versão mínima da API do Unity (`UnityStub.cs`) com o `mcs`. Se não aparecer nenhuma linha `error`, compila.
 Se um script novo usar uma parte do Unity que ainda não está no stub, acrescenta-se lá (só a assinatura).
+
+## v0.9n
+- `estilo_novo/mapas_ab.py` (+ `ab_comum.py`) → os 4 mapas de ponto A a B novos (PortoAB, RioAB, MonacoAB, CanyonAB): 3,5 km a descer,
+  mesmos obstáculos da DESCIDA (agora MONTES VERDES). `python3 Ferramentas/estilo_novo/mapas_ab.py porto` refaz só um.
+  No Unity: ITM > Jogo > 2b (só os mapas novos ou alterados).
+- `personagens_hd.py` → `ITMElencoHD.cs` + `ITMMateriaisHD.cs` (personagens HD; ligam com CTRL+SHIFT+ALT+H ou ADMIN > EXTRAS).
