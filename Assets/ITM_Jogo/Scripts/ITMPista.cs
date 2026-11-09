@@ -60,6 +60,7 @@ namespace ITMJogo
         public void Comecar()
         {
             inicio = Time.time;
+            if (fimIdx > 0) ITMEfeitoVelocidade.Criar();   // v0.9j: riscas de velocidade nos mapas de ponto A a B
             foreach (var c in corredores) { c.inicioVolta = 0f; if (c.kart != null) c.kart.SetCanMove(true); }
             foreach (var tm in FindObjectsOfType<TimeManager>()) tm.StartRace();
         }

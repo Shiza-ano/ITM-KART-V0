@@ -379,47 +379,8 @@ namespace ITMJogo
         // a garagem de teste usa o Paulo ORIGINAL (só com contorno) mesmo com o estilo novo ligado
         public static bool SemPauloNovo;
 
-        public static void DepoisDeCriar(GameObject go, int id, bool forcar = false)
-        {
-            if ((!Ativo && !forcar) || SemPauloNovo || go == null || id != 0) return;
-            if (Malha("paulo_Cabeca") == null) return;
-            // 1) encontrar os ossos (grupos sem malha) antes de apagar as peças antigas
-            var ossos = new Dictionary<string, Transform>();
-            foreach (var t in go.GetComponentsInChildren<Transform>(true))
-            {
-                if (t == go.transform || t.GetComponent<MeshFilter>() != null) continue;
-                foreach (var o in Ossos)
-                    if (!ossos.ContainsKey(o) && (t.name == o || t.name.StartsWith(o + "_"))) ossos[o] = t;
-            }
-            // 2) apagar as peças antigas já (o Sentar mede o tamanho logo a seguir, no mesmo frame)
-            var velhas = new List<GameObject>();
-            foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true)) velhas.Add(mf.gameObject);
-            foreach (var v in velhas) Object.DestroyImmediate(v);
-            var estampa = Resources.Load<Texture2D>("ITM_Decals/estampa_baiano");
-            System.Func<string, Material> cor = nome =>
-            {
-                switch (nome)
-                {
-                    case "pele": return Toon(H("a86c45"), null, 0f, 0.006f, 0.15f, 0.7f);
-                    case "pele_esc": return Toon(H("8a5536"), null, 0f, 0.004f, 0f, 0.7f);
-                    case "cabelo": return Toon(H("1d1612"), null, 0f, 0.007f, 0.2f);
-                    case "tshirt": return Toon(H("12a191"), null, 0f, 0.006f, 0.1f);
-                    case "ganga": return Toon(H("2f4a86"), null, 0f, 0.006f, 0.1f);
-                    case "branco": return Toon(H("f4f4f2"), null, 0f, 0.006f, 0.2f);
-                    case "sola": return Toon(H("2b2b30"), null, 0f, 0.005f, 0f);
-                    case "olho": return Toon(H("0b0b0e"), null, 0f, 0f, 0.6f);
-                    case "brilho": return Toon(Color.white, null, 0.6f, 0f, 0f);
-                    case "boca": return Toon(H("5a1a1a"), null, 0f, 0.003f, 0f);
-                    case "lingua": return Toon(H("d0605a"), null, 0f, 0f, 0.2f);
-                    case "dente": return Toon(H("f6f3ec"), null, 0f, 0.002f, 0.1f);
-                    case "estampa": return Toon(Color.white, estampa, 0f, 0f, 0f);
-                }
-                return Toon(Color.magenta);
-            };
-            int camada = go.layer;
-            Por(go.transform, "paulo_Raiz", cor, camada);
-            foreach (var kv in ossos) Por(kv.Value, "paulo_" + kv.Key, cor, camada);
-        }
+        // v0.9j: o Paulo toon foi apagado (o Augusto prefere o original); fica só a chamada vazia em ITMElenco.Criar
+        public static void DepoisDeCriar(GameObject go, int id, bool forcar = false) { }
 
         // ------------------------------------------------------------ mapa de teste na lista
         public static ITMMapas.Mapa MapaTeste()

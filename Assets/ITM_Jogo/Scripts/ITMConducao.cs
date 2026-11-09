@@ -106,13 +106,16 @@ namespace ITMJogo
             // pintura dourada: +10 km/h (igual para todos os karts)
             if (!bot && ITMVariantes.VarianteKart(jog) == 1) kmh += ITMVariantes.BonusDourado;
             // v0.9i FASE DE TESTE: com os karts da garagem, todos (jogador e bots) a 120 km/h no máximo
-            if (ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo) kmh = 120f;
+            bool teste120 = ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo;
+            if (teste120) kmh = 120f;
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —
             // quanto mais raro, mais depressa acelera (Comum ~5,5 s até ao máximo, Celestial ~3 s)
             s.Acceleration = bot ? AcelPorRaridade(ChaveBot) * ITMDificuldade.FatorAcelBots : AcelPorRaridade(j2 ? PerfilJogador2 : PerfilJogador);
             s.AccelerationCurve = 0.5f;
+            // v0.9j fase de teste: aceleração forte para chegar MESMO aos 120 (só com a aceleração da raridade ficava nos 90 e tal)
+            if (teste120) { s.Acceleration = Mathf.Max(s.Acceleration, 9f); s.AccelerationCurve = 1f; }
             s.Steer = p.viragem;
             s.Grip = p.aderencia;
             s.Braking = Mathf.Max(s.Braking, 20f);
@@ -120,6 +123,7 @@ namespace ITMJogo
             s.ReverseAcceleration = Mathf.Max(s.ReverseAcceleration, 5f);
             s.CoastingDrag = 3f;
             k.baseStats = s;
+            if (teste120 && !bot) Debug.Log("ITM teste: velocidade máxima do jogador " + Mathf.RoundToInt(s.TopSpeed * 3.6f) + " km/h, aceleração " + s.Acceleration);
             k.DriftSoBotao = true;
             k.SuavizarViragem = !bot;
             // drift mais controlado (virava demais para o tamanho das pistas) e que começa logo
@@ -201,7 +205,7 @@ namespace ITMJogo
             pesoFeito = true;
             int p = (int)ITMClasses.PesoDe(id);
             var s = kart.baseStats;
-            s.TopSpeed *= ITMClasses.PesoVelocidade[p];
+            if (!(ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo)) s.TopSpeed *= ITMClasses.PesoVelocidade[p];   // fase de teste: 120 para todos
             s.Acceleration *= ITMClasses.PesoAceleracao[p];
             s.Steer *= ITMClasses.PesoViragem[p];
             kart.baseStats = s;
