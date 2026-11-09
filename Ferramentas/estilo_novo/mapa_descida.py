@@ -101,26 +101,38 @@ m.corrida(rampas=tuple((FD * f, 10.0) for f in saltos),
 # OBSTÁCULOS (v0.9i): muitos, para a descida não ser fácil — pedregulhos a rolar de lado a lado, chicanes de pneus,
 # meteoros com contagem e esmagadores, alternados, de 130 em 130 m mais ou menos (longe dos saltos e da partida)
 evitar = [int(f * fim) for f in saltos]
-tipos = ['bola', 'postes', 'bomba', 'bola', 'esmag', 'postes', 'bomba', 'bola']
+# v0.9l: MAIS DIFÍCIL — grupos em vez de peças soltas e mais juntos (~90 m): 2-3 pedregulhos desencontrados,
+# chicanes de 10 pneus a ocupar 60 % da estrada, chuva de 3 meteoros, esmagadores duplos, e combinações
+tipos = ['bolas', 'postes', 'meteoros', 'esmag', 'combo', 'bolas', 'postes', 'meteoros', 'combo']
+def bola(i_, fase, vel):
+    w_ = float(P.W[i_]); diam = 5.2
+    m.objs.append(dict(t='bola_gigante', p=[round(float(v), 3) for v in P.P[i_]], r=round(float(P.yaw[i_]), 2),
+                       s=[diam, round(w_ - diam * 0.5 - 0.3, 2), round(vel, 2)], c=7 | ((int(fase * 255) & 255) << 8)))
+def postes(i_, n=10):
+    for j in range(n):
+        q = i_ + 1 + j * 4
+        pos = P.P[q] + P.D[q] * ((-1 if j % 2 == 0 else 1) * P.W[q] * 0.38)
+        m.objs.append(dict(t='poste', p=[round(float(v), 3) for v in pos], r=round(float(P.yaw[q]), 2), s=[1.6, 0, 0], c=1))
+def bomba(i_, fase):
+    m.objs.append(dict(t='bomba', p=[round(float(v), 3) for v in P.P[i_]], r=round(float(P.yaw[i_]), 2), s=[round(float(P.W[i_]), 2), 4.0, round(fase, 2)], c=2))
+def esmag(i_, fase):
+    m.objs.append(dict(t='esmagador', p=[round(float(v), 3) for v in P.P[i_]], r=round(float(P.yaw[i_]), 2), s=[round(float(P.W[i_]), 2), 4.0, round(fase, 2)], c=0))
 k = 0
-i = 90
+i = 70
 while i < fim - 60:
-    if abs(P.curva[i]) > 0.5 or any(abs(i - e) < 18 for e in evitar): i += 6; continue
-    t = tipos[k % len(tipos)]; w = float(P.W[i]); p = [round(float(v), 3) for v in P.P[i]]; r = round(float(P.yaw[i]), 2)
-    if t == 'bola':
-        diam = 4.6
-        m.objs.append(dict(t='bola_gigante', p=p, r=r, s=[diam, round(w - diam * 0.5 - 0.4, 2), round(3.6 + (k % 3) * 0.7, 2)], c=7 | ((k * 37) << 8)))
+    if abs(P.curva[i]) > 0.6 or any(abs(i - e) < 14 for e in evitar): i += 5; continue
+    t = tipos[k % len(tipos)]
+    if t == 'bolas':
+        for j, (fase, vel) in enumerate(((0.0, 3.0), (0.5, 3.6), (0.25, 4.2))): bola(i + j * 9, fase, vel)
+    elif t == 'postes': postes(i, 10)
+    elif t == 'meteoros':
+        for j in range(3): bomba(i + j * 8, j * 0.33)
     elif t == 'esmag':
-        m.objs.append(dict(t='esmagador', p=p, r=r, s=[round(w, 2), 3.6 + 0.2 * (k % 3), round(0.37 * k % 1, 2)], c=0))
-    elif t == 'bomba':
-        m.objs.append(dict(t='bomba', p=p, r=r, s=[round(w, 2), 6.0 + (k % 3), round(0.5 * k % 1, 2)], c=2))
-    else:
-        for j in range(6):
-            q = i + 1 + j * 5
-            pos = P.P[q] + P.D[q] * ((-1 if j % 2 == 0 else 1) * P.W[q] * 0.45)
-            m.objs.append(dict(t='poste', p=[round(float(v), 3) for v in pos], r=round(float(P.yaw[q]), 2), s=[1, 0, 0], c=1))
+        esmag(i, 0.0); esmag(i + 10, 0.5)
+    else:   # combo: chicane com uma bola a rolar no meio, depois um meteoro
+        postes(i, 6); bola(i + 12, 0.3, 3.4); bomba(i + 28, 0.6)
     k += 1
-    i += 65
+    i += 45
 print('obstáculos:', k)
 m.gravar()
 print('DESCIDA: %.0f m de descida (%d amostras, meta na %d), desnível %.0f m' % (fim * 2, N, fim, P.P[0, 1] - P.P[fim, 1]))
