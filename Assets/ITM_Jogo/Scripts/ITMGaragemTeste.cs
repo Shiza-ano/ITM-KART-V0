@@ -39,8 +39,8 @@ namespace ITMJogo
             new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
             new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }) { ia = true, pivosIA = new[] { 35.0f, 17.0f, 42.5f, 1.236f, 0.926f, 35.0f, 19.5f, -52.5f, 1.196f, 0.800f } },
             new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }) { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } },
-            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "itm", "ffd21f" }),
-            new KartG("CIBER", "ciber", new[] { "eef2f6", "b9c2cc", "1a1c22", "2b2e36", "itm", "30e8ff" }) { ia = true, pivosIA = new[] { 37.7f, 17.7f, 59.5f, 1.288f, 0.846f, 37.7f, 18.3f, -43.3f, 1.122f, 0.748f } },
+            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "itm", "ffd21f" }) { ia = true, rodaIA = "velha", pivosIA = new[] { 43.5f, 26.0f, 26.5f, 1.891f, 0.972f, 43.0f, 29.0f, -62.5f, 1.779f, 0.873f } },
+            new KartG("CIBER", "ciber", new[] { "eef2f6", "b9c2cc", "1a1c22", "2b2e36", "itm", "30e8ff" }) { ia = true, pivosIA = new[] { 39.0f, 18.3f, 59.8f, 1.334f, 0.876f, 39.0f, 18.9f, -46.7f, 1.161f, 0.774f } },
             new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
             new KartG("NUVEM", "nuvem", new[] { "f4f6f8", "ffd84a", "2b6fd8", "f0b93a", "itm", "bff4ff" }),
             new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 56.0f, 22.0f, 40.0f, 1.600f, 1.019f, 55.0f, 25.0f, -67.5f, 1.534f, 0.945f } },
@@ -127,7 +127,7 @@ namespace ITMJogo
                 }
             kartRaiz = new GameObject("Kart").transform; kartRaiz.SetParent(prato, false);
             kartRaiz.localPosition = new Vector3(0, 0.14f, 0);
-            kartRaiz.localScale = Vector3.one * 0.01f;      // modelos em cm
+            kartRaiz.localScale = Vector3.one * 0.01f * EscalaKart;      // modelos em cm (maior do que o piloto)
             // o piloto (começa no Paulo ORIGINAL, só com o contorno preto), de pé atrás do kart
             PorPiloto(0);
             // luz: "sol" morno vindo de cima (candeeiros) e duas luzes pontuais dos candeeiros pendurados
@@ -436,6 +436,7 @@ namespace ITMJogo
                 cor = n => ITMEstiloNovo.SemLinha(c0(n));
                 corRodas = n => ITMEstiloNovo.SemLinha(r0(n));
             }
+            if (lendaIA) cor = ComTexturaIA(k, dourado[atual], cor);
             var modelo = ITMEstiloNovo.Por(kartRaiz, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, 0);
             if (modelo == null)
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
@@ -456,7 +457,7 @@ namespace ITMJogo
             string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             // v0.8f: o ITM Coroa LENDA tem rodas 20% maiores (ar de brinquedo); o kart sobe para as rodas tocarem no prato
             float escRoda = nivel == 5 && !k.ia ? 1.2f : 1f;   // (no LENDA da IA as rodas vão nos pivôs medidos)      // v0.9: todos os LENDA com rodas grandes (os da IA já trazem as rodas)
-            alturaKart = 0.14f + (escRoda - 1f) * 0.165f;
+            alturaKart = 0.14f + (escRoda - 1f) * 0.165f * EscalaKart;
             kartRaiz.localPosition = new Vector3(0, alturaKart, 0);
             // pivôs das rodas (cm): frente z 58,6 · trás z -68,1 (o Tanque usa lagartas do nível 2 em diante)
             if (!string.IsNullOrEmpty(roda) && !lendaIA)
@@ -470,6 +471,17 @@ namespace ITMJogo
                     }
             if (festa) { pulo = 1f; Confetis(); }
         }
+
+        // v0.9h: o LENDA da IA usa a textura dele (estilizada em cores chapadas) com sombreado toon e sem linha
+        static System.Func<string, Material> ComTexturaIA(KartG k, bool ouro, System.Func<string, Material> resto)
+        {
+            var tex = Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id);
+            var m = ITMEstiloNovo.Toon(ouro ? ITMUI.Hex("ffd36a") : Color.white, tex, 0f, 0f, 0.3f, 0f, ouro ? 0.6f : 0f);
+            var id = k.id;
+            return n => n == id ? m : resto(n);
+        }
+        // o kart fica maior em relação ao piloto (como nos jogos de karts): garagem e corrida
+        public const float EscalaKart = 1.35f;
 
         // ------------------------------------------------------------ NA CORRIDA (fase de teste)
         // O jogador corre sempre com o chassis do Kart ITM (mesma velocidade para todos); por cima vai o modelo da garagem
@@ -496,6 +508,8 @@ namespace ITMJogo
             }
             if (nivel == 5 && k.id != "tanque" && k.id != "chuveiro") { var c0 = cor; cor = n => ITMEstiloNovo.SemLinha(c0(n)); }
             bool lendaIA = k.ia && nivel == 5;
+            if (lendaIA) cor = ComTexturaIA(k, ouro, cor);
+            kit.localScale *= EscalaKart;     // a origem do kit é o chão: as rodas continuam a tocar no chão
             if (ITMEstiloNovo.Por(kit, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, camada) == null) return;
             string roda = lendaIA ? k.rodaIA : k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             if (string.IsNullOrEmpty(roda)) return;
@@ -602,7 +616,7 @@ namespace ITMJogo
             finally { ITMEstiloNovo.SemPauloNovo = false; }
             if (p == null) return;
             p.transform.SetParent(estudio.transform, false);
-            p.transform.localPosition = new Vector3(-0.35f, 0f, -1.75f);
+            p.transform.localPosition = new Vector3(-0.35f, 0f, -2.15f);
             p.transform.localRotation = Quaternion.Euler(0, 12f, 0);   // de frente para a câmara (que está em +z)
             p.transform.localScale = Vector3.one * 1.15f;
             foreach (var c in p.GetComponentsInChildren<Collider>(true)) Destroy(c);
@@ -767,11 +781,11 @@ namespace ITMJogo
                 pulo = Mathf.Max(0f, pulo - dt * 1.4f);
                 float k = Mathf.Sin((1f - pulo) * Mathf.PI);
                 kartRaiz.localPosition = new Vector3(0, alturaKart + k * 0.35f, 0);
-                kartRaiz.localScale = Vector3.one * 0.01f * (1f + Mathf.Sin((1f - pulo) * Mathf.PI * 3f) * 0.08f * pulo);
+                kartRaiz.localScale = Vector3.one * 0.01f * EscalaKart * (1f + Mathf.Sin((1f - pulo) * Mathf.PI * 3f) * 0.08f * pulo);
             }
             // o Paulo respira e salta de alegria nas melhorias
             if (paulo != null)
-                paulo.localPosition = new Vector3(-0.35f, Mathf.Abs(Mathf.Sin(Time.unscaledTime * 2.2f)) * 0.02f + (pulo > 0f ? Mathf.Sin((1f - pulo) * Mathf.PI * 2f) * 0.18f * pulo : 0f), -1.75f);
+                paulo.localPosition = new Vector3(-0.35f, Mathf.Abs(Mathf.Sin(Time.unscaledTime * 2.2f)) * 0.02f + (pulo > 0f ? Mathf.Sin((1f - pulo) * Mathf.PI * 2f) * 0.18f * pulo : 0f), -2.15f);
             for (int i = conf.Count - 1; i >= 0; i--)
             {
                 var v = confV[i]; v.y = Mathf.Max(v.y - 7f * dt, -1.2f); v.x *= 1f - dt * 0.8f; v.z *= 1f - dt * 0.8f; confV[i] = v;   // caem devagar, como papelinhos

@@ -18,7 +18,7 @@ d = ((lab.reshape(-1, 1, 3) - cen.reshape(1, K, 3)) ** 2).sum(-1) if lab.size < 
 flat = lab.reshape(-1, 3); rot = np.empty(len(flat), np.int32)
 for i in range(0, len(flat), 1 << 20):
     b = flat[i:i + (1 << 20)]; rot[i:i + len(b)] = ((b[:, None, :] - cen[None]) ** 2).sum(-1).argmin(1)
-rot = cv2.medianBlur(rot.reshape(lab.shape[:2]).astype(np.uint8), 3)
+rot = cv2.medianBlur(rot.reshape(lab.shape[:2]).astype(np.uint8), 7)   # fronteiras limpas (sem salpicos)
 # cor de cada grupo: média do grupo em RGB, depois "chapada" ao estilo dos nossos karts
 cores = []
 for k in range(K):
@@ -26,10 +26,10 @@ for k in range(K):
     c = m.mean(0) if len(m) else np.zeros(3)
     h, s, v = colorsys.rgb_to_hsv(*c)
     vermelho = (h < 0.035 or h > 0.95) and s > 0.45
-    if v < 0.16: v, s = 0.11, min(s, 0.15)                 # pretos: preto do jogo (1b1c22)
+    if v < 0.16: v, s = 0.17, min(s, 0.15)                 # pretos: preto do jogo, um pouco aberto (via-se mal)
     elif vermelho:                                          # vermelhos: só 3 tons (escuro, base, claro), como na pintura dos nossos karts
         h, s, v = 0.995, 0.86, (0.5 if v < 0.28 else 0.8)     # só 2 tons: os brilhos pintados pela IA desaparecem
-    elif s < 0.18 and v < 0.38: v, s = 0.11, min(s, 0.15)   # cinzentos escuros = brilhos pintados em cima do preto -> preto
+    elif s < 0.18 and v < 0.38: v, s = 0.17, min(s, 0.15)   # cinzentos escuros = brilhos pintados em cima do preto -> preto
     elif s < 0.18: v = 0.3 + v * 0.6                        # cinzentos/metal: mais claros e limpos
     else: s = min(1.0, s * 1.25 + 0.05); v = 0.42 + v * 0.58   # cores: mais vivas, sem a sombra pintada
     cores.append(colorsys.hsv_to_rgb(h, s, v))

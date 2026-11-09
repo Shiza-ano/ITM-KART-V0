@@ -130,70 +130,24 @@ for (cx, y0, y1, z0, z1) in C.get('cortes', []):
         if abs(v.co.x) <= cx and y0 <= v.co.y <= y1 and z0 <= v.co.z <= z1: fora.add(v)
 bmesh.ops.delete(bm, geom=list(fora), context='VERTS'); bm.to_mesh(o.data); bm.free()
 print('rodas e peças da IA apagadas:', len(fora), 'vértices')
-# 6. CARROÇARIA REFEITA (v0.9e): a superfície da IA ("derretida", com a cor borrada na textura) é refeita como uma
-#    peça contínua e limpa (remesh em voxels de VOXEL cm + alisar), e cada face fica com UMA cor lisa da paleta do kart
-#    (lida da textura já estilizada no sítio mais próximo do modelo original). As cores passam a ser materiais
-#    "cor_rrggbb" (sem textura), como nos nossos karts; um filtro de vizinhança tira os salpicos.
+# 6. (v0.9h) a forma da IA fica (alisar só um pouco: alisar muito é que a "derretia") e as cores vêm da TEXTURA da IA
+#    estilizada: 12 cores chapadas com as fronteiras limpas (estilizar_textura.py, filtro de mediana grande). Assim os
+#    pormenores pintados (caras, olhos, riscas) ficam - com cores por face perdiam-se e as manchas pareciam derretidas.
 import numpy as np
-from PIL import Image
-from mathutils.bvhtree import BVHTree
-subprocess.run(['python3', os.path.join(AQUI, 'estilizar_textura.py'), TEXF, '12'], check=False)
-tex = np.array(Image.open(TEXF).convert('RGB'))
-th, tw = tex.shape[:2]
-orig = o.copy(); orig.data = o.data.copy(); bpy.context.collection.objects.link(orig)
-bm0 = bmesh.new(); bm0.from_mesh(orig.data); bmesh.ops.triangulate(bm0, faces=bm0.faces[:]); bm0.faces.ensure_lookup_table()
-uvl0 = bm0.loops.layers.uv.active
-arv0 = BVHTree.FromBMesh(bm0)
-# (o remesh em voxels fechava as formas finas - asas, cornos - por isso a malha fica a da IA, só alisada)
-md = o.modifiers.new('lis', 'LAPLACIANSMOOTH'); md.iterations = C.get('alisar', 6); md.lambda_factor = 0.45; md.use_volume_preserve = True; bc.aplicar(o)
-d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, 50000 / max(1, len(o.data.polygons))); bc.aplicar(o)
-bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
-from mathutils.geometry import barycentric_transform
-cor_face = []
-for f_ in bm.faces:
-    c_ = f_.calc_center_median()
-    loc, nrm, idx, dist = arv0.find_nearest(c_)
-    t = bm0.faces[idx]; ls = t.loops
-    uv = barycentric_transform(loc, ls[0].vert.co, ls[1].vert.co, ls[2].vert.co,
-                               ls[0][uvl0].uv.to_3d(), ls[1][uvl0].uv.to_3d(), ls[2][uvl0].uv.to_3d())
-    px = tex[min(th - 1, max(0, int((1 - uv.y) * th))), min(tw - 1, max(0, int(uv.x * tw)))]
-    cor_face.append('%02x%02x%02x' % tuple(int(x) for x in px))
-for _ in range(4):                                     # tirar salpicos: cada face fica com a cor mais comum à volta
-    novo = list(cor_face)
-    for f_ in bm.faces:
-        viz = [cor_face[g.index] for e in f_.edges for g in e.link_faces if g is not f_]
-        if viz:
-            mais = max(set(viz), key=viz.count)
-            if viz.count(mais) >= 2 and mais != cor_face[f_.index]: novo[f_.index] = mais
-    cor_face = novo
-# manchas pequenas (< 60 faces da mesma cor ligadas) passam para a cor vizinha mais comum: sem salpicos nem "derretido"
-for _ in range(3):
-    visto = [False] * len(bm.faces)
-    for f0 in bm.faces:
-        if visto[f0.index]: continue
-        c0 = cor_face[f0.index]; reg = [f0]; visto[f0.index] = True; i_ = 0
-        while i_ < len(reg):
-            for e in reg[i_].edges:
-                for g in e.link_faces:
-                    if not visto[g.index] and cor_face[g.index] == c0: visto[g.index] = True; reg.append(g)
-            i_ += 1
-        if len(reg) < 60:
-            viz = [cor_face[g.index] for f_ in reg for e in f_.edges for g in e.link_faces if cor_face[g.index] != c0]
-            if viz:
-                novo_c = max(set(viz), key=viz.count)
-                for f_ in reg: cor_face[f_.index] = novo_c
-cores_usadas = sorted(set(cor_face))
-o.data.materials.clear()
-for c_ in cores_usadas:
-    mt = bpy.data.materials.get('cor_' + c_) or bpy.data.materials.new('cor_' + c_)
-    mt.diffuse_color = tuple(int(c_[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,); o.data.materials.append(mt)
-for f_ in bm.faces: f_.material_index = cores_usadas.index(cor_face[f_.index])
-bm.to_mesh(o.data); bm.free(); bm0.free(); bpy.data.objects.remove(orig, do_unlink=True)
+md = o.modifiers.new('lis', 'LAPLACIANSMOOTH'); md.iterations = C.get('alisar', 2); md.lambda_factor = 0.35; md.use_volume_preserve = True; bc.aplicar(o)
+d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, 70000 / max(1, len(o.data.polygons))); bc.aplicar(o)
 bc.ativo(o)
 try: bpy.ops.mesh.customdata_custom_splitnormals_clear()
 except Exception: pass
-bc.suave(o, 55)
-print('carroçaria refeita:', len(o.data.polygons), 'faces,', len(cores_usadas), 'cores lisas')
+bc.suave(o, 50)
+TEXJ = os.path.join(bc.PASTA, 'tex_%s.png' % nome)
+import shutil; shutil.copy(TEXF, TEXJ)
+subprocess.run(['python3', os.path.join(AQUI, 'estilizar_textura.py'), TEXJ, '12'], check=False)
+for f_ in ('_meio',):
+    if os.path.exists(TEXJ.replace('.png', f_ + '.png')): os.remove(TEXJ.replace('.png', f_ + '.png'))
+# (o .meta da textura fica a cargo do Unity, com as definições por omissão)
+o.data.materials.clear(); o.data.materials.append(bpy.data.materials.get(nome) or bpy.data.materials.new(nome))
+print('carroçaria:', len(o.data.polygons), 'faces, textura estilizada')
 mn, mx = caixa_lim(); ALT = mx[2]
 
 import karts_garagem as kg
@@ -216,20 +170,33 @@ if C.get('emb', True):
     from mathutils.bvhtree import BVHTree
     ye, ze, te = C['emb'] if isinstance(C.get('emb'), tuple) else (-5, ALT * 0.35, 16)
     arv = BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get())
+    import numpy as np
     me_ = bpy.data.materials.get('emblema') or bpy.data.materials.new('emblema')
-    for s_ in (1, -1):
-        hit = arv.ray_cast(Vector((s_ * 150, ye, ze)), Vector((-s_, 0, 0)))
-        if hit[0] is None: print('emblema: não acertei na carroçaria'); continue
-        p_, n_ = hit[0], hit[1]
-        bpy.ops.mesh.primitive_plane_add(size=1, location=p_ + n_ * 0.4)
+    # procura, no lado esquerdo, o sítio mais "de lado" e mais liso perto de (ye, ze); o direito é o espelho
+    melhor = None
+    for yy in np.linspace(ye - 45, ye + 45, 19):
+        for zz in np.linspace(ALT * 0.18, ALT * 0.55, 8):
+            hit = arv.ray_cast(Vector((-150, yy, zz)), Vector((1, 0, 0)))
+            if hit[0] is None or hit[1].x > -0.75: continue
+            viz = [arv.ray_cast(Vector((-150, yy + dy, zz + dz)), Vector((1, 0, 0))) for dy, dz in ((-te / 2, 0), (te / 2, 0), (0, -te * 0.34), (0, te * 0.34))]
+            if any(h[0] is None or abs(h[0].x - hit[0].x) > 2.5 for h in viz): continue      # tem de ser liso no tamanho do emblema
+            nota = -hit[1].x * 10 - abs(yy - ye) * 0.02 - abs(zz - ze) * 0.03
+            if melhor is None or nota > melhor[0]: melhor = (nota, hit[0], hit[1])
+    if melhor is None: print('emblema: sem sítio liso, fica sem')
+    for s_ in ((1, -1) if melhor else ()):
+        p_ = Vector((-melhor[1].x * s_, melhor[1].y, melhor[1].z)); n_ = Vector((-melhor[2].x * s_, melhor[2].y, melhor[2].z))
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=8, y_subdivisions=6, size=1, location=p_ + n_ * 0.5)
         q = bpy.context.object; q.scale = (te, te * 0.68, 1)
         q.rotation_mode = 'QUATERNION'; q.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(n_)
         bc.ativo(q); bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
         q.data.uv_layers.new(); uvl = q.data.uv_layers.active.data
+        c0 = q.matrix_world.translation.copy()
         for poly in q.data.polygons:
             for li in poly.loop_indices:
-                v = q.data.vertices[q.data.loops[li].vertex_index].co
-                uvl[li].uv = (0.5 + (-v.y if s_ < 0 else v.y) / te, 0.5 + v.z / (te * 0.68))   # lê-se ITM de fora (antes MTI)
+                v = q.matrix_world @ q.data.vertices[q.data.loops[li].vertex_index].co - c0
+                uvl[li].uv = (0.5 + (-v.y if s_ < 0 else v.y) / te, 0.5 + v.z / (te * 0.68))   # lê-se ITM de fora
+        sw = q.modifiers.new('cola', 'SHRINKWRAP'); sw.target = o; sw.wrap_method = 'NEAREST_SURFACEPOINT'; sw.offset = 0.5
+        bc.aplicar(q)
         q.data.materials.append(me_); emb.append(q)
 # 7b. ENCOLHER (ex.: asa enorme do Ciber): vértices dentro da caixa encolhem à volta da âncora; depois o kart todo volta a 210 cm
 if C.get('encolher'):
@@ -250,7 +217,8 @@ bc.exportar([o] + nossas + emb, 'kg_ia_%s_5' % nome, sujidade=False)
 if os.environ.get('PREV'):
     # pré-visualização com cilindros cinzentos no lugar das nossas rodas
     sc = bpy.context.scene; sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading
-    sh.light = 'STUDIO'; sh.color_type = 'MATERIAL'; sh.show_object_outline = True
+    sh.light = 'STUDIO'; sh.color_type = 'TEXTURE'; sh.show_object_outline = False
+    img.filepath = TEXJ; img.reload()
     w = bpy.data.worlds.new('w'); sc.world = w; w.color = (1, 1, 1); temp = []
     for mt in bpy.data.materials:
         if mt.name.startswith('cor_') is False and mt.use_nodes and mt.node_tree.nodes.get('Principled BSDF'):
