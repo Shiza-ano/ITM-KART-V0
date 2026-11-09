@@ -91,11 +91,36 @@ p = P.P[fim]; peca('tenda', p[0] - 30, p[2] + 10, 90, 1.2); peca('tenda', p[0] -
 m.add('arco', P.ponto(fim), float(P.yaw[fim]))                       # meta
 m.add('malha:arco_partida', (P.P[4, 0], P.P[4, 1], P.P[4, 2]), float(P.yaw[4]), (2.4, 2.4, 2.4), 0)
 
-# saltos nas retas, muitas linhas de moedas e caixas (só na descida)
+# saltos nas retas e muitas linhas de moedas; SEM caixas (neste mapa cada piloto tem o seu poder, que recarrega)
 retas = [f for f in np.linspace(0.06, 0.94, 30) if abs(P.curva[int(f * fim)]) < 0.15]
-m.corrida(rampas=tuple((FD * f, 10.0) for f in retas[::3]),
+saltos = retas[::3]
+m.corrida(rampas=tuple((FD * f, 10.0) for f in saltos),
           moedas=tuple(FD * f for f in np.linspace(0.03, 0.97, 16)),
-          caixas=tuple(FD * f for f in np.linspace(0.08, 0.92, 7)),
-          arco=True, dirigivel=False, chevrons=True)
+          caixas=(), arco=True, dirigivel=False, chevrons=True)
+
+# OBSTÁCULOS (v0.9i): muitos, para a descida não ser fácil — pedregulhos a rolar de lado a lado, chicanes de pneus,
+# meteoros com contagem e esmagadores, alternados, de 130 em 130 m mais ou menos (longe dos saltos e da partida)
+evitar = [int(f * fim) for f in saltos]
+tipos = ['bola', 'postes', 'bomba', 'bola', 'esmag', 'postes', 'bomba', 'bola']
+k = 0
+i = 90
+while i < fim - 60:
+    if abs(P.curva[i]) > 0.5 or any(abs(i - e) < 18 for e in evitar): i += 6; continue
+    t = tipos[k % len(tipos)]; w = float(P.W[i]); p = [round(float(v), 3) for v in P.P[i]]; r = round(float(P.yaw[i]), 2)
+    if t == 'bola':
+        diam = 4.6
+        m.objs.append(dict(t='bola_gigante', p=p, r=r, s=[diam, round(w - diam * 0.5 - 0.4, 2), round(3.6 + (k % 3) * 0.7, 2)], c=7 | ((k * 37) << 8)))
+    elif t == 'esmag':
+        m.objs.append(dict(t='esmagador', p=p, r=r, s=[round(w, 2), 3.6 + 0.2 * (k % 3), round(0.37 * k % 1, 2)], c=0))
+    elif t == 'bomba':
+        m.objs.append(dict(t='bomba', p=p, r=r, s=[round(w, 2), 6.0 + (k % 3), round(0.5 * k % 1, 2)], c=2))
+    else:
+        for j in range(6):
+            q = i + 1 + j * 5
+            pos = P.P[q] + P.D[q] * ((-1 if j % 2 == 0 else 1) * P.W[q] * 0.45)
+            m.objs.append(dict(t='poste', p=[round(float(v), 3) for v in pos], r=round(float(P.yaw[q]), 2), s=[1, 0, 0], c=1))
+    k += 1
+    i += 65
+print('obstáculos:', k)
 m.gravar()
 print('DESCIDA: %.0f m de descida (%d amostras, meta na %d), desnível %.0f m' % (fim * 2, N, fim, P.P[0, 1] - P.P[fim, 1]))
