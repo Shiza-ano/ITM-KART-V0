@@ -29,35 +29,36 @@ namespace ITMJogo
             public string rodaIA = "gorda"; public float[] pivosIA;   // karts da IA: estilo da roda e x, altura, z, escala raio, escala largura (frente, trás)
             public KartG(string n, string i, string[] c, string r = "velha,media,gorda,gorda,gorda", bool so = false) { nome = n; id = i; cor = c; rodas = r.Split(','); soLenda = so; }
         }
-        // v0.9: os 15 karts dos conceitos do Augusto. Os 5 que já existiam mantêm os níveis 1-4 e têm o LENDA novo;
-        // os 10 novos só têm, por agora, o modelo LENDA (soLenda).
+        // v0.9d: os 15 karts dos conceitos do Augusto. 13 vêm dos modelos 3D gerados por IA (preparar_glb.py + ia_karts.py),
+        // com 5 níveis: ESQUELETO (tábuas e tubos) -> CARROÇARIA (metade de baixo, em primário) -> PRIMÁRIO (todo, cinzento)
+        // -> PINTURA (cores a meio) -> LENDA (cores chapadas, emblema ITM, jantes de ouro). Tanque e Chuveiro são os nossos.
         static readonly KartG[] Karts =
         {
-            new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "coroa", "ffc93c" }),
-            new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "chama", "ffb040" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }, ",,,,", true)
-                { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
-            new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "chama", "ffb040" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "estrela", "b040ff" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "estrela", "ffd21f" }, ",,,,", true)
-                { ia = true, rodaIA = "velha", pivosIA = new[] { 43.5f, 26.0f, 26.5f, 1.891f, 0.972f, 43.0f, 29.0f, -62.5f, 1.779f, 0.873f } },
-            new KartG("CIBER", "ciber", new[] { "eef2f6", "b9c2cc", "1a1c22", "2b2e36", "raio", "30e8ff" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "estrela", "ffd21f" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("NUVEM", "nuvem", new[] { "f4f6f8", "ffd84a", "2b6fd8", "f0b93a", "estrela", "bff4ff" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "coroa", "ffc93c" }, "gorda,gorda,gorda,gorda,gorda", true),
-            new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "raio", "ff3060" }),
+            new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 40.5f, 19.0f, 52.5f, 1.382f, 0.972f, 40.0f, 21.0f, -55.0f, 1.288f, 0.873f } },
+            new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }) { ia = true, pivosIA = new[] { 40.0f, 18.5f, 60.0f, 1.345f, 0.926f, 40.0f, 21.0f, -50.0f, 1.288f, 0.800f } },
+            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
+            new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }) { ia = true, pivosIA = new[] { 35.0f, 17.0f, 42.5f, 1.236f, 0.926f, 35.0f, 19.5f, -52.5f, 1.196f, 0.800f } },
+            new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }) { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } },
+            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 43.5f, 26.0f, 26.5f, 1.891f, 0.972f, 43.0f, 29.0f, -62.5f, 1.779f, 0.873f }, rodaIA = "velha" },
+            new KartG("CIBER", "ciber", new[] { "eef2f6", "b9c2cc", "1a1c22", "2b2e36", "itm", "30e8ff" }) { ia = true, pivosIA = new[] { 33.0f, 15.5f, 67.5f, 1.127f, 0.741f, 33.0f, 16.0f, -22.5f, 0.982f, 0.655f } },
+            new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
+            new KartG("NUVEM", "nuvem", new[] { "f4f6f8", "ffd84a", "2b6fd8", "f0b93a", "itm", "bff4ff" }) { ia = true, pivosIA = new[] { 31.5f, 16.0f, 45.0f, 1.164f, 0.694f, 31.5f, 19.0f, -47.5f, 1.166f, 0.618f } },
+            new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 56.0f, 22.0f, 40.0f, 1.600f, 1.019f, 55.0f, 25.0f, -67.5f, 1.534f, 0.945f } },
+            new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }) { ia = true, pivosIA = new[] { 40.5f, 21.0f, 52.5f, 1.527f, 0.972f, 40.0f, 21.0f, -62.5f, 1.288f, 0.800f } },
             new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
             new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
-            new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,", true),
-            new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "olhos", "ff2020" }),
+            new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }) { ia = true },
+            new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }) { ia = true, pivosIA = new[] { 35.0f, 18.0f, 55.0f, 1.309f, 0.926f, 35.5f, 19.5f, -60.0f, 1.196f, 0.764f } },
         };
+        public static readonly string[] NomesNivelIA = { "ESQUELETO", "CARROÇARIA", "PRIMÁRIO", "PINTURA", "LENDA" };
+        string NomeNivel(int n) { return (Karts[atual].ia ? NomesNivelIA : NomesNivel)[n - 1]; }
 
         GameObject estudio;
         Camera cam;
         readonly List<Canvas> escondidos = new List<Canvas>();
         Transform prato, kartRaiz, paulo;
         readonly int[,] valores = new int[15, 4];
-        readonly int[] niveis = { 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 5, 1 };   // os só-LENDA começam (e ficam) no 5
+        readonly int[] niveis = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
         readonly bool[] dourado = new bool[15];
         readonly List<Image>[] barras = { new List<Image>(), new List<Image>(), new List<Image>(), new List<Image>() };
         Text tNome, tCC, tNivel, tAviso, tCor, tMais, tCarteira;
@@ -401,36 +402,43 @@ namespace ITMJogo
             }
             // v0.9b: karts gerados por IA (TRELLIS) a partir dos conceitos: uma malha só, com a textura de cor dela
             // (Ferramentas/estilo_novo/preparar_glb.py → kg_ia_<kart>.bytes + tex_<kart>.png); as rodas já vêm no modelo
-            // karts da IA (preparar_glb.py: simetria, limpeza, rodas da IA cortadas, alisado): toon com a textura deles
-            // (contorno incluído); as rodas são as nossas, nos pivôs medidos, com a paleta do kart (jantes de ouro)
+            // karts da IA: a malha do kart usa a textura (LENDA), a textura meio desbotada (PINTURA) ou primário cinzento
+            // (CARROÇARIA e PRIMÁRIO); o ESQUELETO é todo nosso. Banco, volante e emblema usam a paleta do kart.
             var corRodas = cor;
             if (k.ia)
             {
-                var m = ITMEstiloNovo.Toon(dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white, Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id), 0f, 0.008f, 0.3f, 0f, dourado[atual] ? 0.6f : 0f);   // v0.9c: textura já chapada -> toon "a sério" (2 tons, como os outros)
-                var idTex = k.id;
-                cor = n => n == idTex ? m : corRodas(n);     // a textura da IA na malha dela; emblema, banco e volante nossos com a paleta
+                var primario = ITMEstiloNovo.Toon(ITMUI.Hex("a4abb4"), null, 0f, 0.008f, 0.35f);
+                Material m = primario;
+                if (nivel >= 4)
+                    m = ITMEstiloNovo.Toon(dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white, Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id + (nivel == 4 ? "_meio" : "")),
+                                           0f, 0.008f, 0.3f, 0f, dourado[atual] ? 0.6f : 0f);
+                var idTex = k.id; var mm = m; bool comEmblema = nivel == 5;
+                cor = n => n == idTex ? mm : (n == "emblema" && !comEmblema) ? primario : corRodas(n);
             }
-            var modelo = ITMEstiloNovo.Por(kartRaiz, (k.ia ? "kg_ia_" + k.id : "kg_" + k.id + "_" + nivel), cor, 0);
+            var modelo = ITMEstiloNovo.Por(kartRaiz, k.ia ? "kg_ia_" + k.id + "_" + (nivel >= 3 ? 5 : nivel) : "kg_" + k.id + "_" + nivel, cor, 0);
             if (modelo == null)
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
             if (k.ia && k.pivosIA != null)
+            {
+                string estilo = nivel == 1 ? "velha" : nivel == 2 ? "media" : k.rodaIA;
                 for (int r = 0; r < 2; r++)
                     foreach (float s in new[] { 1f, -1f })
                     {
                         var p = k.pivosIA; int i = r * 5;
-                        var go = ITMEstiloNovo.Por(kartRaiz, "roda_" + k.rodaIA + "_" + (r == 0 ? "f" : "t"), corRodas, 0);
+                        var go = ITMEstiloNovo.Por(kartRaiz, "roda_" + estilo + "_" + (r == 0 ? "f" : "t"), corRodas, 0);
                         if (go == null) continue;
                         go.transform.localPosition = new Vector3(s * p[i], p[i + 1], p[i + 2]);
-                        float kr = p[i + 3] / (k.rodaIA == "velha" ? 0.86f : 0.93f);   // o pneu dos nossos modelos tem 0,86/0,93 do raio do pivô
+                        float kr = p[i + 3] / (estilo == "velha" ? 0.86f : estilo == "media" ? 0.9f : 0.93f);   // o pneu dos nossos modelos tem 0,86-0,93 do raio do pivô
                         go.transform.localScale = new Vector3(s * p[i + 4], kr, kr);
                     }
+            }
             string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             // v0.8f: o ITM Coroa LENDA tem rodas 20% maiores (ar de brinquedo); o kart sobe para as rodas tocarem no prato
             float escRoda = nivel == 5 && !k.ia ? 1.2f : 1f;      // v0.9: todos os LENDA com rodas grandes (os da IA já trazem as rodas)
             alturaKart = 0.14f + (escRoda - 1f) * 0.165f;
             kartRaiz.localPosition = new Vector3(0, alturaKart, 0);
             // pivôs das rodas (cm): frente z 58,6 · trás z -68,1 (o Tanque usa lagartas do nível 2 em diante)
-            if (!string.IsNullOrEmpty(roda))
+            if (!string.IsNullOrEmpty(roda) && !k.ia)
                 foreach (var r in new[] { new Vector4(40.4f, 13.35f, 58.6f, 1), new Vector4(40.35f, 15.9f, -68.1f, 0) })
                     foreach (float s in new[] { 1f, -1f })
                     {
@@ -576,7 +584,7 @@ namespace ITMJogo
                 nivel++;
                 ITMSons.Fanfarra();
                 PorKart(true);
-                Aviso("KART MELHORADO!\n<size=44>NÍVEL " + nivel + " · " + NomesNivel[nivel - 1] + "</size>");
+                Aviso("KART MELHORADO!\n<size=44>NÍVEL " + nivel + " · " + NomeNivel(nivel) + "</size>");
             }
             AtualizarUI();
         }
@@ -610,7 +618,7 @@ namespace ITMJogo
             tCC.text = (10 + total * 3) + " VL";
             tMais.text = selecionada >= 0 ? "+3" : "";
             tCarteira.text = carteira.ToString("#,0").Replace(",", " ");
-            tNivel.text = "NÍVEL " + nivel + " · " + NomesNivel[nivel - 1];
+            tNivel.text = "NÍVEL " + nivel + " · " + NomeNivel(nivel);
             for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < nivel ? ITMUI.Amarelo : ITMUI.Hex("3a3d44");
         }
 

@@ -36,5 +36,9 @@ for k in range(K):
     print('grupo %2d  %6d px  #%02x%02x%02x -> #%02x%02x%02x' % ((k, len(m)) + tuple(int(x * 255) for x in c) + tuple(int(x * 255) for x in cores[-1])))
 out = np.array(cores, np.float32)[rot]
 res = np.concatenate([out, im[..., 3:]], -1)
-Image.fromarray((res * 255).clip(0, 255).astype(np.uint8)).save(f)
+Image.fromarray((res * 255).clip(0, 255).astype(np.uint8)).resize((1024, 1024), Image.NEAREST).save(f, optimize=True)   # cores chapadas: 1024 chega
 print('ok', f)
+# nível 4 (PINTURA a meio): as mesmas cores, meio desbotadas para o cinzento do primário
+cinza = np.full_like(out, 0.62)
+meio = out * 0.5 + cinza * 0.5
+Image.fromarray((np.concatenate([meio, im[..., 3:]], -1) * 255).clip(0, 255).astype(np.uint8)).resize((512, 512), Image.NEAREST).save(f.replace('.png', '_meio.png'), optimize=True)
