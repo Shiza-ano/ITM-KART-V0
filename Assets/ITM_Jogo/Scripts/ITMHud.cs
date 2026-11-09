@@ -29,7 +29,7 @@ namespace ITMJogo
         // velocímetro
         Image arco; Text tVel;
         // item
-        Image icoItem, caixaItem; Text tItem;
+        Image icoItem, caixaItem, enchItem; Text tItem;
         ITMItens.Item itemMostrado = (ITMItens.Item)(-1);
         int cargasMostradas = -1;
         // música
@@ -318,6 +318,11 @@ namespace ITMJogo
             var r = Canto(caixaItem.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(130, 130));
             var mold = ITMUI.Img(r, "Moldura", "Sprites/moldura", ITMUI.Laranja);
             ITMUI.Encher(mold.rectTransform);
+            // v0.9n: a caixa enche-se (de baixo para cima) enquanto o poder único recarrega
+            enchItem = ITMUI.Img(r, "Recarga", "Sprites/painel", new Color(1f, 0.82f, 0.25f, 0.35f));
+            ITMUI.Local(enchItem.rectTransform, 0, 0, 118, 118);
+            enchItem.type = Image.Type.Filled; enchItem.fillMethod = Image.FillMethod.Vertical; enchItem.fillAmount = 0f;
+            enchItem.enabled = false;
             icoItem = ITMUI.Img(r, "Icone", null, Color.white);
             ITMUI.Local(icoItem.rectTransform, 0, 0, 96, 96);
             icoItem.preserveAspect = true;
@@ -343,6 +348,12 @@ namespace ITMJogo
                 caixaItem.rectTransform.localScale = Vector3.one * 1.25f;
             }
             caixaItem.rectTransform.localScale = Vector3.Lerp(caixaItem.rectTransform.localScale, Vector3.one, Time.deltaTime * 8f);
+            if (enchItem != null)
+            {
+                bool mostra = it != null && ITMPoderes.Ativo && atual == ITMItens.Item.Nada;
+                enchItem.enabled = mostra;
+                if (mostra) enchItem.fillAmount = it.CargaPoder;
+            }
             if (atual != ITMItens.Item.Nada) icoItem.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 6f) * 8f);
         }
 

@@ -36,6 +36,16 @@ namespace ITMJogo
             if (Input.GetKeyDown(KeyCode.T)) { TituloAdmin(); return null; }
             if (Input.GetKeyDown(KeyCode.M)) return PainelMoedas();
             if (Input.GetKeyDown(KeyCode.K)) return ITMGaragemTeste.Abrir(null);   // v0.8 teste: garagem com o kart a evoluir
+            if (Input.GetKeyDown(KeyCode.H))
+            {
+                // v0.9n: personagens HD (versões novas, mais detalhadas)
+                if (ITMProgresso.Flag("adm_hd")) ITMProgresso.Desmarcar("adm_hd"); else ITMProgresso.Marcar("adm_hd");
+                PlayerPrefs.Save();
+                bool hd = ITMProgresso.Flag("adm_hd");
+                ITMAvisos.Mostrar(hd ? "PERSONAGENS HD LIGADAS" : "PERSONAGENS HD DESLIGADAS",
+                    hd ? "As 30 personagens com mais detalhe e contorno preto (aparecem na próxima corrida ou ecrã)." : "Voltaram as personagens de sempre.", ITMUI.Amarelo);
+                return null;
+            }
             if (Input.GetKeyDown(KeyCode.G))
             {
                 // v0.8 teste: estilo novo (kart ITM e Paulo remodelados, toon com contorno, mapa VALE DO TESTE)
@@ -109,6 +119,8 @@ namespace ITMJogo
             { "KART PESADELO montado (marca)", "pesadelo_kart" },
             { "JOÃO O LIMPO: ganhou com o Sujo no Chuveiro", "limpo_ok" },
             { "TUTORIAL já perguntado (bloquear = volta a perguntar)", "@tut" },
+            { "PERSONAGENS HD (versões novas e detalhadas; atalho CTRL+SHIFT+ALT+H)", "adm_hd" },
+            { "TAÇAS A-B todas abertas (sem vencer os bosses)", "adm_tacas" },
         };
         const int PorPagina = 24, Cols = 6;
         int aba, pagina, sel;

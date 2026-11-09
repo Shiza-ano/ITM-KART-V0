@@ -22,15 +22,17 @@ namespace ITMJogo
 
         public static ITMItens.Item De(int piloto) { return porPiloto[Mathf.Abs(piloto) % porPiloto.Length]; }
 
-        // segundos até voltar a ter o poder (os mais fortes demoram mais)
+        // segundos até voltar a ter o poder. v0.9n: como no Angry Birds Go, 1 a 2 poderes por corrida — o primeiro chega
+        // aos 18 s e o seguinte quase um minuto depois de o usar (uma descida de 3,5 km demora ~1:50)
+        public const float Primeiro = 18f;
         public static float Recarga(ITMItens.Item i)
         {
             switch (i)
             {
-                case ITMItens.Item.Lenda: case ITMItens.Item.Trovoada: return 22f;
-                case ITMItens.Item.TriploTurbo: case ITMItens.Item.SuperSaco: return 14f;
-                case ITMItens.Item.Turbo: return 7f;
-                default: return 10f;
+                case ITMItens.Item.Lenda: case ITMItens.Item.Trovoada: return 75f;
+                case ITMItens.Item.TriploTurbo: case ITMItens.Item.SuperSaco: return 62f;
+                case ITMItens.Item.Turbo: return 45f;
+                default: return 55f;
             }
         }
 

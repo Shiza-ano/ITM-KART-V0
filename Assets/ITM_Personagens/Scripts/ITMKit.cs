@@ -241,7 +241,7 @@ namespace ITMPersonagens
             Material m;
             if (mats.TryGetValue(chave, out m) && m != null) return m;
             DefMaterial d;
-            if (!ITMMateriais.Defs.TryGetValue(chave, out d) && !ITMMateriaisExtra.Defs.TryGetValue(chave, out d))
+            if (!ITMMateriais.Defs.TryGetValue(chave, out d) && !ITMMateriaisExtra.Defs.TryGetValue(chave, out d) && !ITMMateriaisHD.Defs.TryGetValue(chave, out d))
                 d = new DefMaterial("#ff00ff", 0.3f, 0f, null, 0f, null, false);
             bool urp = GraphicsSettings.currentRenderPipeline != null;
             Shader sh = Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard");

@@ -61,12 +61,14 @@ namespace ITMJogo
         {
             inicio = Time.time;
             if (fimIdx > 0) { ITMEfeitoVelocidade.Criar(); ITMBarraProgresso.Criar(); }   // v0.9j: riscas de velocidade nos mapas de ponto A a B
+            if (ITMTacasAB.EmBoss) Mensagem("BOSS: " + ITMTacasAB.Ativa.boss + "!\n<size=40>VENCE-O ATÉ À META</size>");
             foreach (var c in corredores) { c.inicioVolta = 0f; if (c.kart != null) c.kart.SetCanMove(true); }
             foreach (var tm in FindObjectsOfType<TimeManager>()) tm.StartRace();
         }
 
         IEnumerator Start()
         {
+            if (ITMModo.Fruta && fimIdx > 0) ITMFruta.Criar(this);   // v0.9n: apanha-fruta
             foreach (var k in FindObjectsOfType<ArcadeKart>())
             {
                 var c = new Corredor { kart = k, bot = TemComponente(k.gameObject, "KartAgent") };

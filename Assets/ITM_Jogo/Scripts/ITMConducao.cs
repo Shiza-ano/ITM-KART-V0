@@ -107,7 +107,14 @@ namespace ITMJogo
             if (!bot && ITMVariantes.VarianteKart(jog) == 1) kmh += ITMVariantes.BonusDourado;
             // v0.9i FASE DE TESTE: com os karts da garagem, todos (jogador e bots) a 120 km/h no máximo
             bool teste120 = ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo;
-            if (teste120) kmh = ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0 ? 130f : 120f;   // mapas A-B: 130
+            // v0.9n: cada kart da garagem tem a sua velocidade (raridade + gomos de velocidade): mín. 110 km/h nos mapas
+            // A-B e 90 nos de 3 voltas. Os bots andam perto da velocidade do jogador (conforme a dificuldade); o BOSS da taça
+            // anda quase ao máximo de um kart LENDA da raridade pedida.
+            bool ab = ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0;
+            int kartG = PlayerPrefs.GetInt(ITMGaragemTeste.ChaveKart, 0);
+            int[] gomos = ITMGaragemTeste.GomosEscolhidos();
+            float kmhJog = ITMGaragemTeste.Kmh(kartG, gomos[0], ab);
+            if (teste120) kmh = bot ? (ITMTacasAB.EmBoss ? ITMTacasAB.KmhBoss() : Mathf.Max(ab ? 110f : 90f, kmhJog * ITMDificuldade.FatorBots)) : kmhJog;
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —
@@ -115,7 +122,13 @@ namespace ITMJogo
             s.Acceleration = bot ? AcelPorRaridade(ChaveBot) * ITMDificuldade.FatorAcelBots : AcelPorRaridade(j2 ? PerfilJogador2 : PerfilJogador);
             s.AccelerationCurve = 0.5f;
             // v0.9j fase de teste: aceleração forte para chegar MESMO aos 120 (só com a aceleração da raridade ficava nos 90 e tal)
-            if (teste120) { s.Acceleration = Mathf.Max(s.Acceleration, kmh > 130f ? 11f : 9f); s.AccelerationCurve = 1f; }
+            if (teste120)
+            {
+                s.Acceleration = bot ? (ITMTacasAB.EmBoss ? 15f : ITMGaragemTeste.Acel(kartG, gomos[1]) * ITMDificuldade.FatorAcelBots) : ITMGaragemTeste.Acel(kartG, gomos[1]);
+                s.AccelerationCurve = 1f;
+                if (!bot) p.viragem = ITMGaragemTeste.Viragem(kartG, gomos[2]);
+                else if (ITMTacasAB.EmBoss) p.viragem = 4.9f;
+            }
             s.Steer = p.viragem;
             s.Grip = p.aderencia;
             s.Braking = Mathf.Max(s.Braking, 20f);
@@ -145,6 +158,7 @@ namespace ITMJogo
             c.baseTop = s.TopSpeed;
             c.taxaMiniTurbo = bot ? 0.8f : p.miniTurbo;
             c.pesoFeito = false;    // o peso da personagem aplica-se quando ela estiver sentada (ver AplicarPeso)
+            c.forcaKart = teste120 && !bot ? ITMGaragemTeste.Forca(kartG, gomos[3]) : 1f;
         }
 
         void OnEnable() { if (!todos.Contains(this)) todos.Add(this); }
@@ -195,6 +209,7 @@ namespace ITMJogo
         public float taxaMiniTurbo = 0.78f;   // rapidez a carregar o mini-turbo (stat do kart)
         public bool pesoFeito;
         public float massa = 1f;   // peso da personagem nos choques (leve 0,7 · médio 1 · pesado 1,4)
+        public float forcaKart = 1f;   // v0.9n: coluna FORÇA da garagem (empurra mais e é menos empurrado)
 
         // A personagem só se senta no kart depois de o perfil do kart ser aplicado: quando aparecer, soma o peso dela.
         void AplicarPeso()
@@ -210,7 +225,7 @@ namespace ITMJogo
             s.Steer *= ITMClasses.PesoViragem[p];
             kart.baseStats = s;
             baseTop = s.TopSpeed;
-            massa = ITMClasses.PesoMassa[p];
+            massa = ITMClasses.PesoMassa[p] * forcaKart;
         }
         ITMItens itens;
         float pausaMiniTurbo;

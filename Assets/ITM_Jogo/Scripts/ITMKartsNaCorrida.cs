@@ -29,10 +29,15 @@ namespace ITMJogo
             if (jogador == null) return;
 
             // contra-relógio: sozinho na pista (os bots saem antes de começarem)
-            if (ITMModo.ContraRelogio)
+            if (ITMModo.Sozinho)
             {
                 foreach (var b in bots) { b.gameObject.SetActive(false); Object.Destroy(b.gameObject); }
                 bots.Clear();
+            }
+            // v0.9n TAÇAS: no evento do BOSS fica só um bot (o boss)
+            if (ITMTacasAB.EmBoss && bots.Count > 1)
+            {
+                for (int i = bots.Count - 1; i >= 1; i--) { bots[i].gameObject.SetActive(false); Object.Destroy(bots[i].gameObject); bots.RemoveAt(i); }
             }
 
             // bots: cores ITM diferentes da do jogador

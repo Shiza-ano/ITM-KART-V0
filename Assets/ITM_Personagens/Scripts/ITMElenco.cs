@@ -10,8 +10,16 @@ namespace ITMPersonagens
         public static readonly string[] Ficheiros = { "Paulo", "PauloJudo", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride", "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy", "MJC", "Francesinha", "JoaoSujo", "Vicente", "SantosGym", "Helder", "Espectro", "CriaRio", "GunaPorto", "JoaoLimpo", "Mentelisa", "Dragao", "Gaviao", "Coxinha", "Paula" };
         public static int Total { get { return Nomes.Length; } }
 
+        // v0.9n: PERSONAGENS HD (mais detalhadas, com contorno preto) — ligam-se com o comando de ADM (CTRL+SHIFT+ALT+H)
+        public static bool HD { get { return ITMJogo.ITMProgresso.Flag("adm_hd"); } }
+
         public static GameObject Criar(int id)
         {
+            if (HD)
+            {
+                var hd = CriarHD(id);
+                if (hd != null) { ITMJogo.ITMEstiloNovo.Contornar(hd, 0.006f); return hd; }
+            }
             var go = CriarBase(id);
             ITMJogo.ITMEstiloNovo.DepoisDeCriar(go, id);   // v0.8 teste do estilo novo (CTRL+SHIFT+ALT+G)
             return go;

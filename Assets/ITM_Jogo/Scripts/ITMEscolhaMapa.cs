@@ -5,11 +5,33 @@ using UnityEngine.UI;
 namespace ITMJogo
 {
     // v0.9m FASE DE TESTE: ecrã novo de escolha de mapa (depois da garagem, no singleplayer).
-    // Em cima o "modo de jogo" (por agora só texto), ao centro um carrossel de cartões com a foto do mapa
-    // que desliza de lado, por baixo o nome com setas e uma fita de miniaturas. JOGAR em baixo à direita.
+    // Em cima o MODO DE JOGO (v0.9n: CORRIDA A-B, 3 VOLTAS, CONTRA-RELÓGIO, APANHA-FRUTA, TAÇAS), ao centro um carrossel
+    // de cartões com a foto do mapa que desliza de lado, por baixo o nome com setas e uma fita de miniaturas.
+    // Cada modo só mostra os mapas que lhe servem (A-B ou circuitos). JOGAR em baixo à direita.
     public class ITMEscolhaMapa : MonoBehaviour
     {
         public static bool Aberta;
+
+        public static readonly string[] NomesModo = { "CORRIDA A-B", "3 VOLTAS", "CONTRA-RELÓGIO", "APANHA-FRUTA", "TAÇAS" };
+        static readonly string[] DicasModo =
+        {
+            "4 bots · poder único · chega primeiro à meta lá em baixo",
+            "os circuitos de sempre · 4 bots · caixas de poder",
+            "sozinho contra o relógio e o teu fantasma · medalhas",
+            "sozinho · apanha o máximo de fruta até à meta · estrelas",
+            "um evento de cada modo e um BOSS no fim de cada taça",
+        };
+        static readonly string[] CoresModo = { "E63946", "2F6BEA", "7FE7FF", "7CC44A", "FFC93C" };
+        public static bool ModoAB(int m) { return m != 1; }
+        public static int ModoEscolhido
+        {
+            get { return Mathf.Clamp(PlayerPrefs.GetInt("ITM_ModoMenu", 0), 0, NomesModo.Length - 1); }
+            set { PlayerPrefs.SetInt("ITM_ModoMenu", Mathf.Clamp(value, 0, NomesModo.Length - 1)); PlayerPrefs.Save(); }
+        }
+        int modo;
+        List<int> idx = new List<int>();     // índices em ITMMapas.Lista dos mapas deste modo
+        Text tDicaModo;
+        Image pilulaCor;
 
         System.Action<int> aoJogar;
         System.Action aoVoltar;
@@ -93,9 +115,13 @@ namespace ITMJogo
             var pm = ITMUI.Img(palco, "PilulaModo", "Sprites/pilula", ITMUI.Hex("070a2c"));
             pilulaModo = pm.rectTransform; ITMUI.PosC(pilulaModo, CX, 106, 640, 82);
             ITMUI.Contorno(pm, new Color(1f, 1f, 1f, 0.18f), 3f);
-            tModo = ITMUI.Txt(pilulaModo, "Modo", "CORRIDA LIVRE", 44, Color.white, TextAnchor.MiddleCenter);
+            pilulaCor = ITMUI.Img(pilulaModo, "Cor", "Sprites/pilula", ITMUI.Vermelho);
+            ITMUI.Local(pilulaCor.rectTransform, 0, -30, 300, 10);
+            tModo = ITMUI.Txt(pilulaModo, "Modo", "", 44, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(tModo.rectTransform);
             ITMUI.Contorno(tModo, ITMUI.AzulEscuro, 3f);
+            tDicaModo = ITMUI.Txt(palco, "DicaModo", "", 22, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
+            ITMUI.PosC(tDicaModo.rectTransform, CX, 162, 900, 30);
             for (int s = -1; s <= 1; s += 2)
             {
                 int ss = s;
@@ -108,7 +134,6 @@ namespace ITMJogo
             // ---- carrossel de cartões
             carrossel = ITMUI.Novo(palco, "Carrossel"); ITMUI.Encher(carrossel);
             var lista = ITMMapas.Lista;
-            for (int i = 0; i < lista.Length; i++) cartoes.Add(NovoCartao(i, lista[i]));
 
             // chip no canto do cartão central (tipo de corrida: "1 VOLTA · META LÁ EM BAIXO", "3 VOLTAS"...)
             var ch = ITMUI.Img(palco, "Chip", "Sprites/pilula", ITMUI.Vermelho);
@@ -145,7 +170,6 @@ namespace ITMJogo
             var vis = ITMUI.Novo(caixa.transform, "Janela"); ITMUI.Local(vis, 0, 0, FitaLarg, 128);
             vis.gameObject.AddComponent<RectMask2D>();
             fita = ITMUI.Novo(vis, "Fita"); ITMUI.Local(fita, 0, 0, 10, 10);
-            for (int i = 0; i < lista.Length; i++) minis.Add(NovaMini(i, lista[i]));
 
             // ---- JOGAR
             var bj = ITMUI.Botao(palco, "Jogar", "Sprites/hexagono", ITMUI.Hex("3cc43a"), "JOGAR", 60, Color.white, Jogar);
@@ -157,13 +181,33 @@ namespace ITMJogo
             ITMUI.Contorno(tAviso, ITMUI.AzulEscuro, 3f);
             tAviso.color = new Color(1, 1, 1, 0);
 
-            sel = Mathf.Clamp(inicial, 0, lista.Length - 1);
+            modo = ModoEscolhido;
+            Reconstruir(inicial);
+            cgTudo.alpha = 0f;
+        }
+
+        // (re)faz os cartões e as miniaturas com os mapas do modo escolhido
+        void Reconstruir(int mapaPreferido)
+        {
+            foreach (var c in cartoes) if (c.rt != null) Destroy(c.rt.gameObject);
+            foreach (var n in minis) if (n.rt != null) Destroy(n.rt.gameObject);
+            cartoes.Clear(); minis.Clear();
+            idx = ITMMapas.DoModo(ModoAB(modo));
+            var lista = ITMMapas.Lista;
+            disp = new bool[idx.Count];
+            for (int k = 0; k < idx.Count; k++)
+            {
+                disp[k] = lista[idx[k]].Disponivel;
+                cartoes.Add(NovoCartao(k, lista[idx[k]]));
+                minis.Add(NovaMini(k, lista[idx[k]]));
+            }
+            sel = Mathf.Max(0, idx.IndexOf(mapaPreferido));
             pos = sel - 1.6f;     // entrada: o carrossel chega a deslizar
             fitaX = -sel * PassoM;
-            disp = new bool[lista.Length];
-            for (int i = 0; i < lista.Length; i++) disp[i] = lista[i].Disponivel;
+            tModo.text = NomesModo[modo];
+            tDicaModo.text = DicasModo[modo];
+            pilulaCor.color = ITMUI.Hex(CoresModo[modo]);
             Mudar(sel, false);
-            cgTudo.alpha = 0f;
         }
 
         Cartao NovoCartao(int i, ITMMapas.Mapa m)
@@ -189,6 +233,24 @@ namespace ITMJogo
             ITMUI.Encher(c.foto.rectTransform);
             c.flash = ITMUI.Img(mask.transform, "Flash", null, new Color(1, 1, 1, 0));
             ITMUI.Encher(c.flash.rectTransform);
+            if (modo == 4)
+            {
+                // TAÇAS: cada mapa A-B é uma taça (5 eventos); fechada até venceres o boss da anterior
+                int tc = ITMTacasAB.IndiceDe(m.cena);
+                var faixa = ITMUI.Img(mask.transform, "FaixaTaca", null, new Color(0.03f, 0.04f, 0.18f, 0.78f));
+                ITMUI.Local(faixa.rectTransform, 0, -AltC * 0.5f + 40, LargC, 80);
+                var tt = ITMUI.Txt(faixa.transform, "T", tc >= 0 ? ITMTacasAB.Lista[tc].nome + "   <color=#FFD23F>" + ITMTacasAB.Feitos(tc) + "/5 ★</color>" : "", 38, Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Encher(tt.rectTransform);
+                if (tc >= 0 && !ITMTacasAB.Aberta(tc))
+                {
+                    var tapa2 = ITMUI.Img(mask.transform, "Fechada", null, new Color(0.03f, 0.04f, 0.18f, 0.6f));
+                    ITMUI.Encher(tapa2.rectTransform);
+                    var cad2 = ITMUI.Img(mask.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad2.preserveAspect = true;
+                    ITMUI.Local(cad2.rectTransform, 0, 40, 120, 120);
+                    var tf = ITMUI.Txt(mask.transform, "Req", "VENCE O BOSS DA TAÇA ANTERIOR", 30, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+                    ITMUI.Local(tf.rectTransform, 0, -40, 800, 50); ITMUI.Contorno(tf, ITMUI.AzulEscuro, 3f);
+                }
+            }
             if (!m.Disponivel)
             {
                 var tapa = ITMUI.Img(mask.transform, "Bloqueado", null, new Color(0.03f, 0.04f, 0.18f, 0.72f));
@@ -263,13 +325,14 @@ namespace ITMJogo
         void Mudar(int i, bool som)
         {
             var lista = ITMMapas.Lista;
-            int n = lista.Length;
+            int n = idx.Count;
+            if (n == 0) return;
             i = (i % n + n) % n;
             // dá a volta: se saltar do último para o primeiro, o carrossel continua no mesmo sentido
             if (som && Mathf.Abs(i - sel) > n / 2) pos += i > sel ? n : -n;
             bool mudou = i != sel;
             sel = i;
-            var m = lista[sel];
+            var m = lista[idx[sel]];
             tNome.text = m.nome;
             string d = m.descricao ?? "", extra = "";
             int k = d.IndexOf("<size=");
@@ -280,9 +343,9 @@ namespace ITMJogo
             }
             tDesc.text = d.Replace("\n", " ");
             tChip.text = string.IsNullOrEmpty(extra) ? "CORRIDA" : extra.ToUpper();
-            tChip.transform.parent.GetComponent<Image>().color = m.cena == "ITM_Descida" ? ITMUI.Vermelho : ITMUI.AzulTurbo;
+            tChip.transform.parent.GetComponent<Image>().color = m.ab ? ITMUI.Vermelho : ITMUI.AzulTurbo;
             tContador.text = (sel + 1) + " / " + n;
-            if (som && mudou)
+            if (som && mudou && sel < cartoes.Count)
             {
                 ITMSons.Passar();
                 pulso = 1f;
@@ -292,16 +355,24 @@ namespace ITMJogo
 
         void MudarModo(int d)
         {
-            abanoModo = 1f;
-            ITMSons.Erro();
-            Avisar("MAIS MODOS EM BREVE!");
+            int atualMapa = idx.Count > 0 ? idx[sel] : 0;
+            modo = (modo + d + NomesModo.Length) % NomesModo.Length;
+            ModoEscolhido = modo;
+            abanoModo = 0.6f;
+            ITMSons.Passar();
+            Reconstruir(atualMapa);
         }
 
         void Avisar(string s) { tAviso.text = s; avisoT = 1.8f; }
 
         void Jogar()
         {
-            var m = ITMMapas.Lista[sel];
+            if (idx.Count == 0) return;
+            var m = ITMMapas.Lista[idx[sel]];
+            if (modo == 4 && !ITMTacasAB.Aberta(ITMTacasAB.IndiceDe(m.cena)))
+            {
+                ITMSons.Erro(); Avisar("ESTA TAÇA AINDA ESTÁ FECHADA!"); pulso = -1f; return;
+            }
             if (!m.Disponivel)
             {
                 ITMSons.Erro();
@@ -311,7 +382,7 @@ namespace ITMJogo
             }
             var a = aoJogar; aoJogar = null;
             Destroy(gameObject);
-            if (a != null) a(sel);
+            if (a != null) a(idx[sel]);
         }
 
         void Voltar()
@@ -396,7 +467,8 @@ namespace ITMJogo
             // teclado
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Mudar(sel + 1, true);
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Mudar(sel - 1, true);
-            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MudarModo(1);
+            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) MudarModo(-1);
+            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MudarModo(1);
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space)) Jogar();
             else if (Input.GetKeyDown(KeyCode.Escape)) Voltar();
         }

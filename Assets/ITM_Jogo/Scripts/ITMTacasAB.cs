@@ -1,0 +1,111 @@
+using UnityEngine;
+
+namespace ITMJogo
+{
+    // v0.9n TAÇAS (ao estilo do Angry Birds Go): cada mapa A-B é uma taça com 5 eventos —
+    //   1. CORRIDA A-B (acabar nos 3 primeiros) · 2. 3 VOLTAS no circuito da mesma terra (3 primeiros)
+    //   3. CONTRA-RELÓGIO (medalha de PRATA) · 4. APANHA-FRUTA (2 estrelas) · 5. BOSS (ganhar-lhe, 1 contra 1)
+    // O boss só abre com os 4 eventos feitos e só aceita um kart da raridade pedida (ou melhor) no nível LENDA:
+    // a 1.ª taça vence-se com um LENDA COMUM, a última só com um LENDA CELESTIAL. Vencer o boss abre a taça seguinte.
+    public static class ITMTacasAB
+    {
+        public struct TacaAB
+        {
+            public string nome, cena, voltas, boss, cor;
+            public int piloto, raridade;
+        }
+
+        public static readonly TacaAB[] Lista =
+        {
+            new TacaAB { nome = "TAÇA MONTES VERDES", cena = "ITM_Descida", voltas = "ITM_Colgaia", boss = "O GUARDA DA SERRA", piloto = 19, raridade = 0, cor = "7CC44A" },
+            new TacaAB { nome = "TAÇA RIO", cena = "ITM_RioAB", voltas = "ITM_Favela", boss = "CRIA DO RIO", piloto = 22, raridade = 1, cor = "2F9E4A" },
+            new TacaAB { nome = "TAÇA PORTO", cena = "ITM_PortoAB", voltas = "ITM_Porto", boss = "GUNA DO PORTO", piloto = 23, raridade = 2, cor = "2F6BEA" },
+            new TacaAB { nome = "TAÇA CANYON", cena = "ITM_CanyonAB", voltas = "ITM_Canyon", boss = "MAGMA", piloto = 13, raridade = 3, cor = "E8742A" },
+            new TacaAB { nome = "TAÇA MÓNACO", cena = "ITM_MonacoAB", voltas = "ITM_Monaco", boss = "ESPECTRO", piloto = 21, raridade = 4, cor = "B040FF" },
+        };
+
+        public static readonly string[] NomesEvento = { "CORRIDA A-B", "3 VOLTAS", "CONTRA-RELÓGIO", "APANHA-FRUTA", "BOSS" };
+        public static readonly string[] Objetivos = { "ACABA NOS 3 PRIMEIROS!", "ACABA NOS 3 PRIMEIROS!", "GANHA A MEDALHA DE PRATA!", "APANHA FRUTA PARA 2 ESTRELAS!", "VENCE O BOSS ATÉ À META!" };
+        public static readonly int[] Premios = { 150, 150, 200, 200, 600 };
+
+        // evento em curso (lançado da janela da taça): taça * 10 + evento, ou -1
+        public static int EventoAtivo = -1;
+        public static int TacaAtiva { get { return EventoAtivo < 0 ? -1 : EventoAtivo / 10; } }
+        public static int EventoAtivoIdx { get { return EventoAtivo < 0 ? -1 : EventoAtivo % 10; } }
+        public static bool EmBoss { get { return EventoAtivo >= 0 && EventoAtivo % 10 == 4; } }
+        public static TacaAB Ativa { get { return Lista[Mathf.Clamp(TacaAtiva, 0, Lista.Length - 1)]; } }
+
+        public static int IndiceDe(string cena)
+        {
+            for (int i = 0; i < Lista.Length; i++) if (Lista[i].cena == cena) return i;
+            return -1;
+        }
+
+        public static bool Feito(int t, int e) { return PlayerPrefs.GetInt("ITM_TacaAB_" + t + "_" + e, 0) == 1; }
+        public static int Feitos(int t) { int n = 0; for (int e = 0; e < 5; e++) if (Feito(t, e)) n++; return n; }
+
+        public static bool Aberta(int t)
+        {
+            if (t <= 0) return true;
+            if (t >= Lista.Length) return false;
+            if (ITMProgresso.Flag("adm_tacas")) return true;
+            return Feito(t - 1, 4);
+        }
+
+        public static bool BossAberto(int t) { for (int e = 0; e < 4; e++) if (!Feito(t, e)) return false; return true; }
+
+        // o kart escolhido na garagem serve para o boss? (raridade igual ou melhor, no nível LENDA)
+        public static bool KartServe(int t)
+        {
+            int k = PlayerPrefs.GetInt(ITMGaragemTeste.ChaveKart, 0), nivel = PlayerPrefs.GetInt(ITMGaragemTeste.ChaveNivel, 1);
+            return nivel >= 5 && ITMGaragemTeste.Raridade(k) >= Lista[Mathf.Clamp(t, 0, Lista.Length - 1)].raridade;
+        }
+
+        public static string Requisito(int t)
+        {
+            int r = Lista[Mathf.Clamp(t, 0, Lista.Length - 1)].raridade;
+            return "PRECISAS DE UM KART <color=#" + ITMGaragemTeste.CoresRaridade[r] + ">" + ITMGaragemTeste.NomesRaridade[r] + "</color> (OU MELHOR) NO NÍVEL LENDA";
+        }
+
+        // velocidade do boss: só um pouco abaixo do máximo de um kart da raridade pedida no LENDA (todo melhorado);
+        // com drifts e turbos dá para o apanhar — com um kart pior, não.
+        public static float KmhBoss()
+        {
+            int r = Ativa.raridade;
+            return ITMGaragemTeste.KmhMaxRaridade(r, true) - 3f;
+        }
+
+        public static void Marcar(int t, int e)
+        {
+            if (Feito(t, e)) return;
+            PlayerPrefs.SetInt("ITM_TacaAB_" + t + "_" + e, 1);
+            PlayerPrefs.Save();
+        }
+
+        // o modo do jogo e o mapa de cada evento
+        public static ITMModo.Modo ModoDe(int e)
+        {
+            return e == 2 ? ITMModo.Modo.ContraRelogio : e == 3 ? ITMModo.Modo.Fruta : ITMModo.Modo.Corrida;
+        }
+
+        public static string MapaDe(int t, int e) { var tc = Lista[Mathf.Clamp(t, 0, Lista.Length - 1)]; return e == 1 ? tc.voltas : tc.cena; }
+
+        // fim de um evento: diz se passou (e guarda); lugar = posição (corridas), medalha (contra-relógio), estrelas (fruta)
+        public static bool Avaliar(int lugar, int medalha, int estrelas)
+        {
+            if (EventoAtivo < 0) return false;
+            int e = EventoAtivoIdx;
+            bool ok = e == 0 || e == 1 ? lugar >= 1 && lugar <= 3
+                    : e == 2 ? medalha >= 2
+                    : e == 3 ? estrelas >= 2
+                    : lugar == 1;
+            if (ok)
+            {
+                bool primeira = !Feito(TacaAtiva, e);
+                Marcar(TacaAtiva, e);
+                if (primeira) ITMLoja.Ganhar(Premios[e]);
+            }
+            return ok;
+        }
+    }
+}

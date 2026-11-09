@@ -51,6 +51,49 @@ namespace ITMJogo
             new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }) { ia = true, pivosIA = new[] { 35.0f, 18.0f, 55.0f, 1.309f, 0.926f, 35.5f, 19.5f, -60.0f, 1.196f, 0.764f } },
         };
         public static readonly string[] NomesNivelIA = { "ESQUELETO", "CARROÇARIA", "PRIMÁRIO", "PINTURA", "LENDA" };
+
+        // ------------------------------------------------------------ v0.9n RARIDADES E ESTATÍSTICAS
+        // Cada kart tem uma raridade e uma "personalidade" (± velocidade, aceleração, manobra, força). Os gomos que se
+        // compram em cada coluna (0..10) sobem a estatística dessa coluna. Velocidade máxima:
+        //   mapas A-B: 110 + 3·raridade + gomos·(1,4 + 0,1·raridade) ± personalidade  → LENDA: 124 (Comum) ... 140 (Celestial)
+        //   3 voltas:  20 km/h abaixo (mínimo 90)
+        public static readonly string[] NomesRaridade = { "COMUM", "RARO", "ÉPICO", "LENDÁRIO", "CELESTIAL" };
+        public static readonly string[] CoresRaridade = { "B8C2CC", "4FA8FF", "B060FF", "FFB020", "7FE7FF" };
+        //                                           COROA TACO DRAGÃO PIZZA NINJA BRINQ. CIBER BANANA NUVEM TRONO JDM TANQUE CHUV. BROCA PESADELO
+        static readonly int[] raridade =            { 4,    0,   3,     0,    2,    0,     2,    0,     1,    3,    1,  2,     1,    1,    4 };
+        static readonly float[] dVel =              { 0,    0,   2,    -1,    0,   -2,     2,    1,    -1,    1,   -2,  2,     1,    1,    1 };
+        static readonly float[] dAcel =             { 0.5f, 0.5f, 0,  0.3f,  1f,   1f,  0.3f, -0.3f, 0.6f, -0.5f, 1.5f, -1f,  0,  -0.3f, 0.3f };
+        static readonly float[] dMan =              { 0.2f, 0.2f, 0,  0.3f, 0.4f, 0.4f, -0.2f,  0,   0.3f, -0.2f, 0.3f, -0.4f, 0, -0.1f, 0.2f };
+        static readonly float[] dForca =            { 0,  -0.1f, 0.1f, 0,  -0.2f, -0.2f,  0,    0,  -0.3f, 0.4f, -0.2f, 0.6f, 0.1f, 0.4f, 0.2f };
+        static readonly string[] papel =
+        {
+            "o melhor em tudo", "leve e fácil de levar", "rápido e forte", "ágil, um pouco lento", "acelera e vira muito", "acelera muito, lento",
+            "rapidíssimo, vira pior", "rápido, demora a arrancar", "leve e ágil", "pesado e rápido", "arranque brutal, lento", "um muro: rápido e pesado",
+            "equilibrado", "forte, demora a arrancar", "celestial completo",
+        };
+
+        public static int Raridade(int kart) { return raridade[Mathf.Clamp(kart, 0, raridade.Length - 1)]; }
+        public static float KmhMaxRaridade(int r, bool ab) { float v = 124f + 4f * r; return ab ? v : v - 20f; }
+
+        public static float Kmh(int kart, int gomosVel, bool ab)
+        {
+            int k = Mathf.Clamp(kart, 0, raridade.Length - 1), r = raridade[k];
+            float v = 110f + 3f * r + Mathf.Clamp(gomosVel, 0, Segmentos) * (1.4f + 0.1f * r) + dVel[k];
+            return ab ? Mathf.Max(110f, v) : Mathf.Max(90f, v - 20f);
+        }
+        public static float Acel(int kart, int gomos) { int k = Mathf.Clamp(kart, 0, raridade.Length - 1); return 9f + 0.4f * raridade[k] + 0.3f * Mathf.Clamp(gomos, 0, Segmentos) + dAcel[k]; }
+        public static float Viragem(int kart, int gomos) { int k = Mathf.Clamp(kart, 0, raridade.Length - 1); return 3.6f + 0.1f * raridade[k] + 0.05f * Mathf.Clamp(gomos, 0, Segmentos) + dMan[k]; }
+        public static float Forca(int kart, int gomos) { int k = Mathf.Clamp(kart, 0, raridade.Length - 1); return 1f + 0.04f * Mathf.Clamp(gomos, 0, Segmentos) + dForca[k]; }
+
+        // o que foi escolhido na garagem (para a corrida): gomos das 4 colunas
+        public const string ChaveGomos = "ITM_GaragemGomos";
+        public static int[] GomosEscolhidos()
+        {
+            var g = new int[4];
+            var t = PlayerPrefs.GetString(ChaveGomos, "0,0,0,0").Split(',');
+            for (int i = 0; i < 4 && i < t.Length; i++) int.TryParse(t[i], out g[i]);
+            return g;
+        }
         string NomeNivel(int n) { return NomesNivel[n - 1]; }
 
         GameObject estudio;
@@ -226,7 +269,7 @@ namespace ITMJogo
                 estrelas.Add(e);
             }
             tNivel = ITMUI.Txt(palco, "TNivel", "", 26, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(tNivel.rectTransform, 1180, 300, 600, 40);
+            ITMUI.PosC(tNivel.rectTransform, 1180, 318, 900, 76);
             ITMUI.Contorno(tNivel, ITMUI.AzulEscuro, 2f);
             tAviso = ITMUI.Txt(palco, "Aviso", "", 72, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tAviso.rectTransform, 1180, 760, 1100, 120);
@@ -573,6 +616,7 @@ namespace ITMJogo
             PlayerPrefs.SetInt(ChaveOuro, dourado[atual] ? 1 : 0);
             PlayerPrefs.SetInt(ChavePintura, pintura);
             PlayerPrefs.SetInt("ITM_Piloto", pilotoAtual);
+            PlayerPrefs.SetString(ChaveGomos, valores[atual, 0] + "," + valores[atual, 1] + "," + valores[atual, 2] + "," + valores[atual, 3]);
             Guardar();
             PlayerPrefs.Save();
             var a = AoJogar; AoJogar = null;
@@ -767,7 +811,10 @@ namespace ITMJogo
             tCC.text = (10 + total * 3) + " VL";
             tMais.text = selecionada >= 0 ? "+3" : "";
             tCarteira.text = carteira.ToString("#,0").Replace(",", " ");
-            tNivel.text = "NÍVEL " + nivel + " · " + NomeNivel(nivel);
+            int rr = Raridade(atual);
+            tNivel.text = "<color=#" + CoresRaridade[rr] + ">" + NomesRaridade[rr] + "</color>  ·  NÍVEL " + nivel + " · " + NomeNivel(nivel)
+                        + "\n<size=22>A-B " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], true)) + " KM/H · VOLTAS " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], false))
+                        + " KM/H · " + papel[atual].ToUpper() + "</size>";
             for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < nivel ? ITMUI.Amarelo : ITMUI.Hex("3a3d44");
         }
 

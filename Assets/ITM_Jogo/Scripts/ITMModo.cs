@@ -7,14 +7,15 @@ namespace ITMJogo
     // (fica em memória enquanto o jogo está aberto; ao voltar ao menu acaba).
     public static class ITMModo
     {
-        public enum Modo { Corrida, Taca, ContraRelogio, Serie }
-        public static readonly string[] Nomes = { "CORRIDA LIVRE", "TAÇA", "CONTRA-RELÓGIO", "SÉRIE" };
+        public enum Modo { Corrida, Taca, ContraRelogio, Serie, Fruta }
+        public static readonly string[] Nomes = { "CORRIDA LIVRE", "TAÇA", "CONTRA-RELÓGIO", "SÉRIE", "APANHA-FRUTA" };
 
         public static Modo Atual
         {
             get
             {
-                var m = (Modo)Mathf.Clamp(PlayerPrefs.GetInt("ITM_Modo", 0), 0, 3);
+                var m = (Modo)Mathf.Clamp(PlayerPrefs.GetInt("ITM_Modo", 0), 0, 4);
+                if (m == Modo.Fruta && ITMMultijogador.Ativo) m = Modo.Corrida;        // v0.9n: apanha-fruta só a 1
                 if (m == Modo.Serie && !ITMMultijogador.Ativo) m = Modo.Corrida;      // série só a 2
                 if (m == Modo.ContraRelogio && ITMMultijogador.Ativo) m = Modo.Corrida; // contra-relógio só a 1
                 return m;
@@ -23,6 +24,9 @@ namespace ITMJogo
         }
 
         public static bool ContraRelogio { get { return Atual == Modo.ContraRelogio; } }
+        public static bool Fruta { get { return Atual == Modo.Fruta; } }
+        // sozinho na pista (sem bots): contra-relógio e apanha-fruta
+        public static bool Sozinho { get { return ContraRelogio || Fruta; } }
 
         // ------------------------------------------------------------ taça (4 corridas seguidas, com pontos)
         public static readonly int[] PontosPorLugar = { 10, 7, 5, 3, 2, 1, 0, 0, 0, 0 };

@@ -304,6 +304,7 @@ namespace ITMJogo
             foreach (var mf in lista)
             {
                 if (mf.sharedMesh == null || mf.name.StartsWith("Contorno_")) continue;
+                if (mf.transform.Find("Contorno_" + mf.name) != null) continue;   // já tem (v0.9n: as personagens HD já vêm contornadas)
                 var mr = mf.GetComponent<MeshRenderer>();
                 if (mr == null || !mr.enabled) continue;
                 var tam = mr.bounds.size;

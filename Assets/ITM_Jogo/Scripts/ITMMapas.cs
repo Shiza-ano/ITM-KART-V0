@@ -8,28 +8,47 @@ namespace ITMJogo
         public struct Mapa
         {
             public string cena, nome, descricao, foto;
-            public bool emBreve;
+            public bool emBreve, ab;
             public bool Disponivel { get { return !emBreve && !string.IsNullOrEmpty(cena) && Application.CanStreamedLevelBeLoaded(cena); } }
         }
 
-        // v0.8 teste: com o estilo novo ligado (CTRL+SHIFT+ALT+G) aparece também o mapa VALE DO TESTE
-        // v0.9h fase de teste: a DESCIDA DO TESTE (ponto A -> B, 3 km) aparece sempre, em primeiro
-        static Mapa[] comTeste, comDescida;
-        static readonly Mapa Descida = new Mapa
+        // v0.9n: os MAPAS A-B (3,5 km sempre a descer, de ponto A a ponto B) vêm primeiro; depois os circuitos de 3 voltas.
+        // A DESCIDA DO TESTE passou a chamar-se MONTES VERDES. Com o estilo novo ligado aparece também o VALE DO TESTE.
+        public static readonly Mapa[] AB =
         {
-            cena = "ITM_Descida", nome = "DESCIDA DO TESTE", foto = "Mapas/teste_toon",
-            descricao = "TESTE · de ponto A a ponto B: 3,5 km sempre a descer a montanha, estrada enorme e saltos.\n<size=22>1 volta · meta lá em baixo</size>"
+            new Mapa { cena = "ITM_Descida", nome = "MONTES VERDES", foto = "Mapas/montes_verdes", ab = true,
+                       descricao = "Desfiladeiro de terra rosada em ziguezague, com tendas, torres de vigia e árvores fofas.\n<size=22>A-B · 3,5 km a descer</size>" },
+            new Mapa { cena = "ITM_PortoAB", nome = "PORTO · RIBEIRA ABAIXO", foto = "Mapas/porto_ab", ab = true,
+                       descricao = "Da Sé ao Douro: ruas de casas coloridas em escada, os Clérigos, as caves e os rabelos.\n<size=22>A-B · 3,5 km a descer</size>" },
+            new Mapa { cena = "ITM_RioAB", nome = "RIO · MORRO ABAIXO", foto = "Mapas/rio_ab", ab = true,
+                       descricao = "Do Cristo Redentor a Copacabana: ganchos na favela, mata e a reta da praia.\n<size=22>A-B · 3,5 km a descer</size>" },
+            new Mapa { cena = "ITM_MonacoAB", nome = "MÓNACO · CORNICHE", foto = "Mapas/monaco_ab", ab = true,
+                       descricao = "Estrada de falésia com ganchos apertados, moradias, um túnel e o porto dos iates.\n<size=22>A-B · 3,5 km a descer</size>" },
+            new Mapa { cena = "ITM_CanyonAB", nome = "CANYON · DESFILADEIRO", foto = "Mapas/canyon_ab", ab = true,
+                       descricao = "Rocha vermelha, curvas largas, mesas de pedra, cactos e o acampamento dos mineiros.\n<size=22>A-B · 3,5 km a descer</size>" },
         };
+        static Mapa[] comTeste, todos;
         public static Mapa[] Lista
         {
             get
             {
-                if (comDescida == null) { comDescida = new Mapa[Base.Length + 1]; comDescida[0] = Descida; Base.CopyTo(comDescida, 1); }
-                if (!ITMEstiloNovo.Ativo) return comDescida;
-                if (comTeste == null) { comTeste = new Mapa[comDescida.Length + 1]; comDescida.CopyTo(comTeste, 0); comTeste[comDescida.Length] = ITMEstiloNovo.MapaTeste(); }
+                if (todos == null) { todos = new Mapa[AB.Length + Base.Length]; AB.CopyTo(todos, 0); Base.CopyTo(todos, AB.Length); }
+                if (!ITMEstiloNovo.Ativo) return todos;
+                if (comTeste == null) { comTeste = new Mapa[todos.Length + 1]; todos.CopyTo(comTeste, 0); comTeste[todos.Length] = ITMEstiloNovo.MapaTeste(); }
                 return comTeste;
             }
         }
+
+        // mapas de um modo: A-B (corrida, contra-relógio, apanha-fruta, taças) ou circuitos (3 voltas)
+        public static System.Collections.Generic.List<int> DoModo(bool ab)
+        {
+            var l = new System.Collections.Generic.List<int>();
+            var lista = Lista;
+            for (int i = 0; i < lista.Length; i++) if (lista[i].ab == ab && !string.IsNullOrEmpty(lista[i].cena) && lista[i].cena != "ITM_TesteToon") l.Add(i);
+            return l;
+        }
+
+        public static bool EAB(string cena) { foreach (var m in AB) if (m.cena == cena) return true; return false; }
 
         static readonly Mapa[] Base =
         {

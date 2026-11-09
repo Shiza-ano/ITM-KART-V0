@@ -17,6 +17,7 @@ namespace ITMJogo
         static readonly int[] premioMedalha = { 0, 50, 100, 200, 400 };
         // velocidade média (m/s) precisa para cada medalha
         static readonly float[] velMedalha = { 0f, 19.5f, 22.5f, 25f, 27.5f };
+        static readonly float[] velMedalhaAB = { 0f, 24f, 27f, 29.5f, 32f };
 
         public class Registo { public string nome; public float tempo; public int piloto; }
 
@@ -24,14 +25,18 @@ namespace ITMJogo
         {
             if (p == null || p.pontos == null || p.pontos.Length < 2) return 1000f;
             float l = 0f;
-            for (int i = 0; i < p.pontos.Length; i++) l += Vector3.Distance(p.pontos[i], p.pontos[(i + 1) % p.pontos.Length]);
-            return l * p.voltas;
+            // v0.9n: nos mapas A-B só conta a descida (até à meta), não o regresso escondido
+            int n = p.fimIdx > 0 ? Mathf.Min(p.fimIdx, p.pontos.Length - 1) : p.pontos.Length;
+            for (int i = 0; i < n; i++) l += Vector3.Distance(p.pontos[i], p.pontos[(i + 1) % p.pontos.Length]);
+            return p.fimIdx > 0 ? l : l * p.voltas;
         }
 
         // tempo máximo para cada medalha (índice 1..4); arredondado a décimas
         public static float TempoMedalha(ITMPista p, int medalha)
         {
-            float t = Comprimento(p) / velMedalha[Mathf.Clamp(medalha, 1, 4)];
+            // v0.9n: nos mapas A-B (sempre a descer, 110-140 km/h) as medalhas pedem mais velocidade média
+            float v = p != null && p.fimIdx > 0 ? velMedalhaAB[Mathf.Clamp(medalha, 1, 4)] : velMedalha[Mathf.Clamp(medalha, 1, 4)];
+            float t = Comprimento(p) / v;
             return Mathf.Round(t * 10f) / 10f;
         }
 

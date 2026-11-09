@@ -64,7 +64,9 @@ namespace ITMJogo
         public float escudoT, giroT, lendaT;
         public int cargas;
         float usarEm;
-        float proximoPoder = 3f;   // v0.9i: poder único (mapas de ponto A a B)
+        float proximoPoder = ITMPoderes.Primeiro, inicioRecarga = 0f;
+        // v0.9n: 0..1 até o poder único voltar (para o HUD encher a caixa); 1 = tem o poder
+        public float CargaPoder { get { if (item != Item.Nada) return 1f; if (proximoPoder > 1e6f) return 0f; return Mathf.Clamp01((ITMPista.TempoCorrida - inicioRecarga) / Mathf.Max(1f, proximoPoder - inicioRecarga)); } }   // v0.9i: poder único (mapas de ponto A a B); v0.9n: só aos 18 s
         GameObject bolha;
 
         public bool Ocupado { get { return item != Item.Nada; } }
@@ -172,7 +174,7 @@ namespace ITMJogo
             }
             cargas--;
             if (cargas <= 0) item = Item.Nada;
-            if (cargas <= 0 && ITMPoderes.Ativo) proximoPoder = ITMPista.TempoCorrida + ITMPoderes.Recarga(i);
+            if (cargas <= 0 && ITMPoderes.Ativo) { inicioRecarga = ITMPista.TempoCorrida; proximoPoder = inicioRecarga + ITMPoderes.Recarga(i); }
             else usarEm = Time.time + Random.Range(0.6f, 1.5f);
             switch (i)
             {

@@ -151,7 +151,8 @@ namespace ITMJogo
             if (DoisJogadores) { PlayerPrefs.SetInt(ITMGaragemTeste.ChaveAtivo, 0); MudarPasso(Passo.Piloto); return; }
             // v0.9g FASE DE TESTE: no singleplayer, a garagem escolhe o piloto e o kart; depois seguem os mapas
             MudarPasso(Passo.Mapa);
-            if (!partida) AbrirGaragem(); else AbrirMapas();
+            if (AbrirTacaAoEntrar >= 0) { int t = AbrirTacaAoEntrar; AbrirTacaAoEntrar = -1; AbrirTaca(t); }
+            else if (!partida) AbrirGaragem(); else AbrirMapas();
         }
 
         // v0.9m: garagem -> ecrã novo de mapas (ITMEscolhaMapa) -> corrida. "Voltar" nos mapas reabre a garagem.
@@ -171,10 +172,26 @@ namespace ITMJogo
             MudarPasso(Passo.Mapa);
             ITMEscolhaMapa.Abrir(mapa, i =>
             {
-                ITMModo.Atual = ITMModo.Modo.Corrida;
+                int m = ITMEscolhaMapa.ModoEscolhido;
+                if (m == 4) { AbrirTaca(ITMTacasAB.IndiceDe(ITMMapas.Lista[i].cena)); return; }
+                ITMTacasAB.EventoAtivo = -1;
+                ITMModo.Atual = m == 2 ? ITMModo.Modo.ContraRelogio : m == 3 ? ITMModo.Modo.Fruta : ITMModo.Modo.Corrida;
                 EscolherMapa(i, false);
                 Iniciar();
             }, AbrirGaragem);
+        }
+
+        // v0.9n TAÇAS: janela com os 5 eventos da taça (um de cada modo + o boss); voltar = ecrã dos mapas
+        public static int AbrirTacaAoEntrar = -1;
+        void AbrirTaca(int t)
+        {
+            MudarPasso(Passo.Mapa);
+            ITMJanelaTaca.Abrir(Mathf.Max(0, t), (cena, modo) =>
+            {
+                ITMModo.Atual = modo;
+                EscolherMapa(ITMMapas.Indice(cena), false);
+                Iniciar();
+            }, AbrirMapas);
         }
 
         int IndiceKart(string chave)
@@ -1048,7 +1065,7 @@ namespace ITMJogo
         // ------------------------------------------------------------ teclado
         void Update()
         {
-            if (ITMEscolhaMapa.Aberta || ITMGaragemTeste.AoJogar != null) return;   // os ecrãs da fase de teste tratam do teclado
+            if (ITMEscolhaMapa.Aberta || ITMJanelaTaca.Aberta || ITMGaragemTeste.AoJogar != null) return;   // os ecrãs da fase de teste tratam do teclado
             if (avisoT > 0f)
             {
                 avisoT -= Time.unscaledDeltaTime;
