@@ -107,7 +107,7 @@ namespace ITMJogo
             if (!bot && ITMVariantes.VarianteKart(jog) == 1) kmh += ITMVariantes.BonusDourado;
             // v0.9i FASE DE TESTE: com os karts da garagem, todos (jogador e bots) a 120 km/h no máximo
             bool teste120 = ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo;
-            if (teste120) kmh = ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0 ? 140f : 120f;   // mapas A-B: 140
+            if (teste120) kmh = ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0 ? 130f : 120f;   // mapas A-B: 130
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —

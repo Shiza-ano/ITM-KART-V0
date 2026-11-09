@@ -60,7 +60,7 @@ namespace ITMJogo
         public void Comecar()
         {
             inicio = Time.time;
-            if (fimIdx > 0) ITMEfeitoVelocidade.Criar();   // v0.9j: riscas de velocidade nos mapas de ponto A a B
+            if (fimIdx > 0) { ITMEfeitoVelocidade.Criar(); ITMBarraProgresso.Criar(); }   // v0.9j: riscas de velocidade nos mapas de ponto A a B
             foreach (var c in corredores) { c.inicioVolta = 0f; if (c.kart != null) c.kart.SetCanMove(true); }
             foreach (var tm in FindObjectsOfType<TimeManager>()) tm.StartRace();
         }
@@ -183,6 +183,18 @@ namespace ITMJogo
             foreach (var c in corredores) if (c != e && c.kart != null && c.Progresso(n) > pj) pos++;
             return pos;
         }
+        // v0.9l: progresso de cada corredor num mapa de ponto A a B (0 = partida, 1 = meta), para a barra no topo
+        public void Progressos(List<KeyValuePair<ArcadeKart, float>> l)
+        {
+            l.Clear();
+            foreach (var c in corredores)
+            {
+                if (c.kart == null) continue;
+                float f = c.voltas >= voltas ? 1f : c.voltas < 0 ? 0f : Mathf.Clamp01(c.idx / (float)Mathf.Max(1, fimIdx));
+                l.Add(new KeyValuePair<ArcadeKart, float>(c.kart, f));
+            }
+        }
+
         public ArcadeKart KartJogador { get { return jogador != null ? jogador.kart : null; } }
         public Canvas Hud { get; private set; }
 

@@ -489,12 +489,33 @@ namespace ITMJogo
         public static void NaCorrida(GameObject kart)
         {
             if (!AtivoNaCorrida || kart == null) return;
+            NaCorrida(kart, PlayerPrefs.GetInt(ChaveKart, 0), PlayerPrefs.GetInt(ChaveNivel, 1), PlayerPrefs.GetInt(ChaveOuro, 0) == 1);
+        }
+
+        // v0.9l: os bots também correm com os karts novos (um diferente cada um, no LENDA)
+        public static void NosBots(IList<GameObject> bots)
+        {
+            if (!AtivoNaCorrida) return;
+            var livres = new List<int>();
+            int meu = PlayerPrefs.GetInt(ChaveKart, 0);
+            for (int i = 0; i < Karts.Length; i++) if (i != meu) livres.Add(i);
+            foreach (var b in bots)
+            {
+                if (b == null || livres.Count == 0) continue;
+                int j = Random.Range(0, livres.Count);
+                NaCorrida(b, livres[j], 5, false);
+                livres.RemoveAt(j);
+            }
+        }
+
+        static void NaCorrida(GameObject kart, int kartIdx, int nivelK, bool ouroK)
+        {
             Transform kit = null;
             foreach (var t in kart.GetComponentsInChildren<Transform>(true)) if (t.name == "ITM_Carenagem") { kit = t; break; }
             if (kit == null) { Debug.LogWarning("ITM garagem: o kart não tem ITM_Carenagem"); return; }
-            var k = Karts[Mathf.Clamp(PlayerPrefs.GetInt(ChaveKart, 0), 0, Karts.Length - 1)];
-            int nivel = Mathf.Clamp(PlayerPrefs.GetInt(ChaveNivel, 1), 1, 5);
-            bool ouro = PlayerPrefs.GetInt(ChaveOuro, 0) == 1;
+            var k = Karts[Mathf.Clamp(kartIdx, 0, Karts.Length - 1)];
+            int nivel = Mathf.Clamp(nivelK, 1, 5);
+            bool ouro = ouroK;
             int camada = kit.gameObject.layer;
             foreach (var r in kit.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
             for (int i = kit.childCount - 1; i >= 0; i--) if (kit.GetChild(i).name.StartsWith("EstiloNovo_")) Destroy(kit.GetChild(i).gameObject);

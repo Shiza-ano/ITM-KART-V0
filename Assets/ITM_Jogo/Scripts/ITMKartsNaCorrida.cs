@@ -60,7 +60,12 @@ namespace ITMJogo
             if (!mesmoModelo) kart = Trocar(cena, jogador.gameObject, op.prefab);
             if (skinJ >= 0) ITMKarts.AplicarSkin(kart, skinJ);
             ITMVariantes.AplicarKart(kart, ITMVariantes.VarianteKart(1));
-            if (!ITMMultijogador.Ativo) ITMGaragemTeste.NaCorrida(kart);   // v0.9g: o kart da garagem
+            if (!ITMMultijogador.Ativo)
+            {
+                ITMGaragemTeste.NaCorrida(kart);   // v0.9g: o kart da garagem
+                var gs = new List<GameObject>(); foreach (var b in bots) if (b != null) gs.Add(b.gameObject);
+                ITMGaragemTeste.NosBots(gs);       // v0.9l: e os bots com os outros karts novos
+            }
 
             // multijogador local: o jogador 2 fica no lugar de um bot, com o kart que escolheu
             ITMConducao.PerfilJogador2 = "";

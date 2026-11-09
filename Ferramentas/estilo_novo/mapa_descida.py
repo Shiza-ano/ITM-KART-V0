@@ -94,7 +94,7 @@ m.add('malha:arco_partida', (P.P[4, 0], P.P[4, 1], P.P[4, 2]), float(P.yaw[4]), 
 # saltos nas retas e muitas linhas de moedas; SEM caixas (neste mapa cada piloto tem o seu poder, que recarrega)
 retas = [f for f in np.linspace(0.06, 0.94, 30) if abs(P.curva[int(f * fim)]) < 0.15]
 saltos = retas[::3]
-m.corrida(rampas=tuple((FD * f, 10.0) for f in saltos),
+m.corrida(rampas=(),   # v0.9l: sem saltos (eram pequenos e não faziam sentido)
           moedas=tuple(FD * f for f in np.linspace(0.03, 0.97, 16)),
           caixas=(), arco=True, dirigivel=False, chevrons=True)
 
@@ -109,10 +109,16 @@ def bola(i_, fase, vel):
     m.objs.append(dict(t='bola_gigante', p=[round(float(v), 3) for v in P.P[i_]], r=round(float(P.yaw[i_]), 2),
                        s=[diam, round(w_ - diam * 0.5 - 0.3, 2), round(vel, 2)], c=7 | ((int(fase * 255) & 255) << 8)))
 def postes(i_, n=10):
-    for j in range(n):
-        q = i_ + 1 + j * 4
-        pos = P.P[q] + P.D[q] * ((-1 if j % 2 == 0 else 1) * P.W[q] * 0.38)
-        m.objs.append(dict(t='poste', p=[round(float(v), 3) for v in pos], r=round(float(P.yaw[q]), 2), s=[1.6, 0, 0], c=1))
+    # v0.9l: campo de pilares ESPALHADOS por toda a largura (aos ziguezagues e desencontrados), sempre com uma
+    # passagem de ~5 m que muda de sítio de fila para fila: obriga a desviar em vez de passar a direito pelo meio
+    for fila in range(n // 2):
+        q = i_ + 1 + fila * 5
+        w_ = float(P.W[q]); passagem = rng.uniform(-w_ * 0.6, w_ * 0.6)
+        for lat in np.linspace(-w_ * 0.85, w_ * 0.85, 5) + rng.uniform(-1.2, 1.2):
+            if abs(lat - passagem) < 2.6: continue
+            qq = q + rng.choice((0, 1, 2))
+            pos = P.P[qq] + P.D[qq] * lat
+            m.objs.append(dict(t='poste', p=[round(float(v), 3) for v in pos], r=round(float(P.yaw[qq]), 2), s=[1.6, 0, 0], c=1))
 def bomba(i_, fase):
     m.objs.append(dict(t='bomba', p=[round(float(v), 3) for v in P.P[i_]], r=round(float(P.yaw[i_]), 2), s=[round(float(P.W[i_]), 2), 4.0, round(fase, 2)], c=2))
 def esmag(i_, fase):
