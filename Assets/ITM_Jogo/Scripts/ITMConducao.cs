@@ -107,7 +107,7 @@ namespace ITMJogo
             if (!bot && ITMVariantes.VarianteKart(jog) == 1) kmh += ITMVariantes.BonusDourado;
             // v0.9i FASE DE TESTE: com os karts da garagem, todos (jogador e bots) a 120 km/h no máximo
             bool teste120 = ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo;
-            if (teste120) kmh = 120f;
+            if (teste120) kmh = ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0 ? 150f : 120f;   // mapas A-B: 150
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —
@@ -115,7 +115,7 @@ namespace ITMJogo
             s.Acceleration = bot ? AcelPorRaridade(ChaveBot) * ITMDificuldade.FatorAcelBots : AcelPorRaridade(j2 ? PerfilJogador2 : PerfilJogador);
             s.AccelerationCurve = 0.5f;
             // v0.9j fase de teste: aceleração forte para chegar MESMO aos 120 (só com a aceleração da raridade ficava nos 90 e tal)
-            if (teste120) { s.Acceleration = Mathf.Max(s.Acceleration, 9f); s.AccelerationCurve = 1f; }
+            if (teste120) { s.Acceleration = Mathf.Max(s.Acceleration, kmh > 130f ? 11f : 9f); s.AccelerationCurve = 1f; }
             s.Steer = p.viragem;
             s.Grip = p.aderencia;
             s.Braking = Mathf.Max(s.Braking, 20f);

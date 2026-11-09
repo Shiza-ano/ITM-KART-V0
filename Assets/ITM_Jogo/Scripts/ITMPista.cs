@@ -117,7 +117,10 @@ namespace ITMJogo
         static void AfastarCamara()
         {
             // v0.9h fase de teste: com os karts da garagem (maiores) a câmara fica mais atrás e mais baixa, como no AB Go
-            OffsetCamara = ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo ? new Vector3(0f, 2.9f, -10.6f) : new Vector3(0f, 3.8f, -8.8f);
+            bool teste = ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo;
+            bool ab = Atual != null && Atual.fimIdx > 0;
+            // v0.9k: nos mapas A-B a câmara fica baixa e PERTO do kart (como no AB Go: dá mais sensação de velocidade)
+            OffsetCamara = teste && ab ? new Vector3(0f, 2.2f, -6.4f) : teste ? new Vector3(0f, 2.9f, -10.6f) : new Vector3(0f, 3.8f, -8.8f);
             const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
             foreach (var mb in FindObjectsOfType<MonoBehaviour>())
             {
