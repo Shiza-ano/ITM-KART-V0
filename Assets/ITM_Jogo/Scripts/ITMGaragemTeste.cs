@@ -407,7 +407,8 @@ namespace ITMJogo
             if (k.ia)
             {
                 var m = ITMEstiloNovo.Toon(dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white, Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id), 0f, 0.008f, 0.3f, 0f, dourado[atual] ? 0.6f : 0f);   // v0.9c: textura já chapada -> toon "a sério" (2 tons, como os outros)
-                cor = n => n == "emblema" ? corRodas(n) : m;     // o emblema ITM dos lados usa a imagem da paleta
+                var idTex = k.id;
+                cor = n => n == idTex ? m : corRodas(n);     // a textura da IA na malha dela; emblema, banco e volante nossos com a paleta
             }
             var modelo = ITMEstiloNovo.Por(kartRaiz, (k.ia ? "kg_ia_" + k.id : "kg_" + k.id + "_" + nivel), cor, 0);
             if (modelo == null)

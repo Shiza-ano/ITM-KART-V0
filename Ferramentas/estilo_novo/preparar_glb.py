@@ -1,4 +1,5 @@
 # Prepara um kart gerado por IA (GLB do TRELLIS/Hunyuan3D) para a garagem de teste:
+# Dragão (refeito): python3 Ferramentas/estilo_novo/preparar_glb.py -- Drac.glb dragao 180 prev.png "48.5,17,-44,19;-48.5,18.5,-46,21" "-5,24,16" Ferramentas/estilo_novo/ia_dragao.py && python3 Ferramentas/estilo_novo/estilizar_textura.py Assets/ITM_Jogo/Resources/ITM_Teste/tex_dragao.png 12
 #   1. tira a textura de cor (tex_<kart>.png), vira a frente para +Y, escala para 210 cm e assenta no chão
 #   2. LIMPEZA: apaga pedacinhos soltos a flutuar
 #   3. SIMETRIA: fica com o lado ESQUERDO (o que se vê na imagem de conceito, em 3/4 de frente) e espelha-o
@@ -13,7 +14,8 @@ from mathutils import Vector, Matrix
 a = sys.argv[sys.argv.index('--') + 1:]
 f, nome, rodar, prev = a[0], a[1], float(a[2]), a[3]
 RODAS_ARG = a[4] if len(a) > 4 else ''
-EMB_ARG = a[5] if len(a) > 5 else ''      # 'y,z,tamanho' (cm): emblema ITM dos dois lados, colado à carroçaria   # 'yF,raioF,xForaF,larguraF;yT,raioT,xForaT,larguraT' (cm, lado esquerdo: x negativo)
+EMB_ARG = a[5] if len(a) > 5 else ''
+EXTRA = a[6] if len(a) > 6 else ''        # ficheiro .py com CORTES (caixas a apagar) e pecas(M, P) (peças nossas: volante, banco...)      # 'y,z,tamanho' (cm): emblema ITM dos dois lados, colado à carroçaria   # 'yF,raioF,xForaF,larguraF;yT,raioT,xForaT,larguraT' (cm, lado esquerdo: x negativo)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=f)
 o = [x for x in bpy.data.objects if x.type == 'MESH'][0]
@@ -63,16 +65,33 @@ for r in rodas:
         if xo - 1 <= -abs(v.co.x) <= xo + W + 1 and (v.co.y - yc) ** 2 + (v.co.z - R) ** 2 < (R * 1.06) ** 2: fora.append(v)
 bmesh.ops.delete(bm, geom=list(set(fora)), context='VERTS'); bm.to_mesh(o.data); bm.free()
 print('rodas da IA apagadas:', len(set(fora)), 'vértices')
+# 4b. peças mecânicas mal feitas pela IA: apagar dentro das caixas CORTES (x simétrico), as nossas entram depois
+extra = {}
+if EXTRA:
+    exec(open(EXTRA).read(), extra)
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    fora = [v for v in bm.verts if any(abs(v.co.x) <= cx and y0 <= v.co.y <= y1 and z0 <= v.co.z <= z1 for (cx, y0, y1, z0, z1) in extra.get('CORTES', []))]
+    bmesh.ops.delete(bm, geom=fora, context='VERTS'); bm.to_mesh(o.data); bm.free()
+    print('peças da IA apagadas:', len(fora), 'vértices')
 # 5. alisar (leve) e aliviar
 md = o.modifiers.new('lis', 'LAPLACIANSMOOTH'); md.iterations = 2; md.lambda_factor = 0.4; md.use_volume_preserve = True; bc.aplicar(o)
 d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, 60000 / max(1, len(o.data.polygons))); bc.aplicar(o)
 pecas = [o]
+if 'pecas' in extra:
+    import karts_garagem as kg
+    M = kg.materiais()
+    def P(ob, mm, ang=45):
+        if ob is None: return None
+        bc.dar(ob, mm); bc.suave(ob, ang)
+        if ob not in pecas: pecas.append(ob)
+        return ob
+    extra['pecas'](kg, M, P)
 if EMB_ARG:
     # emblema ITM nos dois lados (como nos nossos karts): procura a carroçaria com um raio vindo de fora
     from mathutils.bvhtree import BVHTree
     ye, ze, te = [float(x) for x in EMB_ARG.split(',')]
     arv = BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get())
-    me_ = bpy.data.materials.new('emblema')
+    me_ = bpy.data.materials.get('emblema') or bpy.data.materials.new('emblema')
     for s_ in (1, -1):
         hit = arv.ray_cast(Vector((s_ * 150, ye, ze)), Vector((-s_, 0, 0)))
         if hit[0] is None: print('emblema: não acertei na carroçaria'); continue
@@ -119,3 +138,6 @@ c.location = (-400, 0, 60); c.rotation_euler = (Vector((0, 0, 60)) - c.location)
 sc.render.filepath = prev.replace('.png', '_lado.png'); bpy.ops.render.render(write_still=True)
 c.location = (0, 400, 60); c.rotation_euler = (Vector((0, 0, 60)) - c.location).to_track_quat('-Z', 'Y').to_euler(); c.data.ortho_scale = 260
 sc.render.filepath = prev.replace('.png', '_frente.png'); bpy.ops.render.render(write_still=True)
+c.location = (0, 0, 400); c.rotation_euler = (0, 0, 0); c.data.ortho_scale = 260
+sc.render.resolution_x, sc.render.resolution_y = 520, 520
+sc.render.filepath = prev.replace('.png', '_cima.png'); bpy.ops.render.render(write_still=True)
