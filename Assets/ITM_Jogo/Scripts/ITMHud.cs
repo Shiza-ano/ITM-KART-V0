@@ -41,7 +41,7 @@ namespace ITMJogo
         public void Montar(Canvas cv)
         {
             raiz = (RectTransform)cv.transform;
-            MontarMinimapa();
+            if (pista.fimIdx <= 0) MontarMinimapa();   // v0.9m: nos mapas A-B não há minimapa (há a barra de progresso)
             MontarVelocimetro();
             MontarItem();
             MontarMusica();
@@ -216,6 +216,7 @@ namespace ITMJogo
 
         void AtualizarMinimapa()
         {
+            if (mapa == null) return;
             foreach (var k in pista.Classificacao())
             {
                 RectTransform d;

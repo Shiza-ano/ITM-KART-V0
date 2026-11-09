@@ -1,0 +1,405 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ITMJogo
+{
+    // v0.9m FASE DE TESTE: ecrã novo de escolha de mapa (depois da garagem, no singleplayer).
+    // Em cima o "modo de jogo" (por agora só texto), ao centro um carrossel de cartões com a foto do mapa
+    // que desliza de lado, por baixo o nome com setas e uma fita de miniaturas. JOGAR em baixo à direita.
+    public class ITMEscolhaMapa : MonoBehaviour
+    {
+        public static bool Aberta;
+
+        System.Action<int> aoJogar;
+        System.Action aoVoltar;
+        readonly List<Canvas> escondidos = new List<Canvas>();
+
+        class Cartao { public RectTransform rt; public Image moldura, foto, flash; public CanvasGroup cg; }
+        class Mini { public RectTransform rt; public Image moldura, foto; public CanvasGroup cg; }
+        readonly List<Cartao> cartoes = new List<Cartao>();
+        readonly List<Mini> minis = new List<Mini>();
+
+        RectTransform palco, carrossel, fita, faixaNome, pilulaModo, chip, jogar;
+        RawImage xadrez;
+        Text tNome, tDesc, tChip, tModo, tAviso, tContador;
+        int sel;
+        bool[] disp;
+        float pos;          // posição "contínua" do carrossel (vai atrás de sel)
+        float fitaX;        // deslocamento da fita de miniaturas
+        float tempo, pulso, abanoModo, avisoT;
+        CanvasGroup cgTudo;
+
+        const float CX = 960f, CY = 455f, LargC = 940f, AltC = 470f, Passo = 720f;
+        const float LargM = 176f, AltM = 88f, PassoM = 196f, FitaLarg = 1300f;
+
+        static readonly Color Noite = ITMUI.Hex("0d1140");
+        static readonly Color NoiteClara = ITMUI.Hex("1a2170");
+
+        public static void Abrir(int mapaInicial, System.Action<int> aoJogar, System.Action aoVoltar)
+        {
+            Canvas cv;
+            var palco = ITMUI.NovoCanvas("UI Escolha Mapa", 38, out cv);
+            var e = cv.gameObject.AddComponent<ITMEscolhaMapa>();
+            e.aoJogar = aoJogar; e.aoVoltar = aoVoltar;
+            e.Montar(cv, palco, mapaInicial);
+        }
+
+        void OnDestroy()
+        {
+            Aberta = false;
+            foreach (var c in escondidos) if (c != null) c.enabled = true;
+        }
+
+        // ------------------------------------------------------------ montagem
+        void Montar(Canvas cv, RectTransform p, int inicial)
+        {
+            Aberta = true;
+            palco = p;
+            foreach (var c in FindObjectsOfType<Canvas>())
+                if (c != cv && c.enabled && c.isRootCanvas) { c.enabled = false; escondidos.Add(c); }
+            cgTudo = palco.gameObject.AddComponent<CanvasGroup>();
+
+            // fundo: azul noite + xadrez de bandeira de corrida a deslizar na diagonal + clarão atrás do cartão
+            var fundo = ITMUI.Novo(cv.transform, "Fundo"); ITMUI.Encher(fundo); fundo.SetAsFirstSibling();
+            var fi = fundo.gameObject.AddComponent<Image>(); fi.color = Noite; fi.raycastTarget = true;
+            var xr = ITMUI.Novo(fundo, "Xadrez");
+            xr.anchorMin = xr.anchorMax = new Vector2(0.5f, 0.5f); xr.sizeDelta = new Vector2(3200, 3200);
+            xr.localRotation = Quaternion.Euler(0, 0, 14f);
+            xadrez = xr.gameObject.AddComponent<RawImage>();
+            xadrez.texture = TexturaXadrez(); xadrez.color = Color.white; xadrez.raycastTarget = false;
+            xadrez.uvRect = new Rect(0, 0, 3200f / 120f, 3200f / 120f);   // quadrados de 60 px
+            var vr = ITMUI.Novo(fundo, "Clarao"); ITMUI.Local(vr, 0, 70, 2000, 1300);
+            var vinheta = vr.gameObject.AddComponent<RawImage>(); vinheta.texture = TexturaClarao();
+            vinheta.color = new Color(0.4f, 0.6f, 1f, 0.35f); vinheta.raycastTarget = false;
+            // duas faixas de pintura de kart a atravessar o fundo (laranja e amarelo)
+            for (int k = 0; k < 2; k++)
+            {
+                var fx = ITMUI.Img(fundo, "Faixa" + k, null, k == 0 ? ITMUI.Laranja : ITMUI.Amarelo);
+                ITMUI.Local(fx.rectTransform, -260 + k * 70, -470, 3000, k == 0 ? 46 : 18);
+                fx.rectTransform.localRotation = Quaternion.Euler(0, 0, 9f);
+                fx.color = new Color(fx.color.r, fx.color.g, fx.color.b, 0.9f);
+            }
+
+            // ---- topo: voltar + modo de jogo
+            var bv = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", NoiteClara, "", 0, Color.white, Voltar);
+            ITMUI.PosC(bv.GetComponent<RectTransform>(), 130, 80, 170, 84);
+            var iv = ITMUI.Img(bv.transform, "Icone", "Sprites/icone_voltar", Color.white); iv.preserveAspect = true;
+            ITMUI.Local(iv.rectTransform, 0, 0, 56, 56);
+
+            var lm = ITMUI.Txt(palco, "RotuloModo", "MODO DE JOGO", 26, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.PosC(lm.rectTransform, CX, 44, 500, 34);
+            ITMUI.Sombra(lm, new Color(0, 0, 0, 0.5f), 2f);
+            var pm = ITMUI.Img(palco, "PilulaModo", "Sprites/pilula", ITMUI.Hex("070a2c"));
+            pilulaModo = pm.rectTransform; ITMUI.PosC(pilulaModo, CX, 106, 640, 82);
+            ITMUI.Contorno(pm, new Color(1f, 1f, 1f, 0.18f), 3f);
+            tModo = ITMUI.Txt(pilulaModo, "Modo", "CORRIDA LIVRE", 44, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Encher(tModo.rectTransform);
+            ITMUI.Contorno(tModo, ITMUI.AzulEscuro, 3f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int ss = s;
+                var b = ITMUI.Botao(pilulaModo, "SetaModo" + s, "Sprites/circulo", ITMUI.Amarelo, "", 0, Color.white, () => MudarModo(ss));
+                ITMUI.Local(b.GetComponent<RectTransform>(), s * 286, 0, 62, 62);
+                var si = ITMUI.Img(b.transform, "Seta", s < 0 ? "Sprites/seta_esq" : "Sprites/seta_dir", ITMUI.AzulEscuro); si.preserveAspect = true;
+                ITMUI.Local(si.rectTransform, 0, 0, 36, 36);
+            }
+
+            // ---- carrossel de cartões
+            carrossel = ITMUI.Novo(palco, "Carrossel"); ITMUI.Encher(carrossel);
+            var lista = ITMMapas.Lista;
+            for (int i = 0; i < lista.Length; i++) cartoes.Add(NovoCartao(i, lista[i]));
+
+            // chip no canto do cartão central (tipo de corrida: "1 VOLTA · META LÁ EM BAIXO", "3 VOLTAS"...)
+            var ch = ITMUI.Img(palco, "Chip", "Sprites/pilula", ITMUI.Vermelho);
+            chip = ch.rectTransform; ITMUI.PosC(chip, CX - LargC * 0.5f + 190, CY - AltC * 0.5f + 8, 340, 50);
+            ITMUI.Sombra(ch, new Color(0, 0, 0, 0.4f), 3f);
+            tChip = ITMUI.Txt(chip, "Texto", "", 24, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Encher(tChip.rectTransform); ITMUI.UmaLinha(tChip, 24, 14);
+            tContador = ITMUI.Txt(palco, "Contador", "", 24, new Color(1, 1, 1, 0.85f), TextAnchor.MiddleRight);
+            ITMUI.PosC(tContador.rectTransform, CX + LargC * 0.5f - 90, CY - AltC * 0.5f + 34, 160, 40);
+            ITMUI.Contorno(tContador, new Color(0, 0, 0, 0.7f), 2f);
+
+            // ---- nome do mapa com setas (faixa laranja em hexágono)
+            var fn = ITMUI.Img(palco, "FaixaNome", "Sprites/hexagono", ITMUI.Laranja);
+            faixaNome = fn.rectTransform; ITMUI.PosC(faixaNome, CX, CY + AltC * 0.5f + 52, 700, 104);
+            var sb = fn.gameObject.AddComponent<Shadow>(); sb.effectColor = ITMUI.LaranjaSombra; sb.effectDistance = new Vector2(0, -8);
+            tNome = ITMUI.Txt(faixaNome, "Nome", "", 54, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(tNome.rectTransform, 0, 2, 560, 90); ITMUI.UmaLinha(tNome, 54, 26);
+            ITMUI.Contorno(tNome, ITMUI.AzulEscuro, 4f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int ss = s;
+                var b = ITMUI.Botao(palco, "Seta" + s, "Sprites/hexagono", ITMUI.Amarelo, "", 0, Color.white, () => Mudar(sel + ss, true));
+                ITMUI.PosC(b.GetComponent<RectTransform>(), CX + s * 440, CY + AltC * 0.5f + 52, 120, 92);
+                var si = ITMUI.Img(b.transform, "Seta", s < 0 ? "Sprites/seta_esq" : "Sprites/seta_dir", ITMUI.AzulEscuro); si.preserveAspect = true;
+                ITMUI.Local(si.rectTransform, 0, 0, 52, 52);
+            }
+            tDesc = ITMUI.Txt(palco, "Descricao", "", 26, ITMUI.AzulCeu, TextAnchor.UpperCenter);
+            ITMUI.PosC(tDesc.rectTransform, CX, CY + AltC * 0.5f + 140, 1000, 40);
+            ITMUI.Sombra(tDesc, new Color(0, 0, 0, 0.5f), 2f);
+
+            // ---- fita de miniaturas (com máscara) em baixo
+            var caixa = ITMUI.Img(palco, "CaixaFita", "Sprites/pilula", new Color(0.02f, 0.03f, 0.15f, 0.75f));
+            ITMUI.PosC(caixa.rectTransform, 760, 990, FitaLarg + 60, 128);
+            var vis = ITMUI.Novo(caixa.transform, "Janela"); ITMUI.Local(vis, 0, 0, FitaLarg, 128);
+            vis.gameObject.AddComponent<RectMask2D>();
+            fita = ITMUI.Novo(vis, "Fita"); ITMUI.Local(fita, 0, 0, 10, 10);
+            for (int i = 0; i < lista.Length; i++) minis.Add(NovaMini(i, lista[i]));
+
+            // ---- JOGAR
+            var bj = ITMUI.Botao(palco, "Jogar", "Sprites/hexagono", ITMUI.Hex("3cc43a"), "JOGAR", 60, Color.white, Jogar);
+            jogar = bj.GetComponent<RectTransform>(); ITMUI.PosC(jogar, 1680, 990, 400, 122);
+            ITMUI.Contorno(ITMUI.TextoDe(bj), ITMUI.Hex("1d6a1c"), 4f);
+
+            tAviso = ITMUI.Txt(palco, "Aviso", "", 34, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tAviso.rectTransform, CX, 186, 1000, 50);
+            ITMUI.Contorno(tAviso, ITMUI.AzulEscuro, 3f);
+            tAviso.color = new Color(1, 1, 1, 0);
+
+            sel = Mathf.Clamp(inicial, 0, lista.Length - 1);
+            pos = sel - 1.6f;     // entrada: o carrossel chega a deslizar
+            fitaX = -sel * PassoM;
+            disp = new bool[lista.Length];
+            for (int i = 0; i < lista.Length; i++) disp[i] = lista[i].Disponivel;
+            Mudar(sel, false);
+            cgTudo.alpha = 0f;
+        }
+
+        Cartao NovoCartao(int i, ITMMapas.Mapa m)
+        {
+            var c = new Cartao();
+            c.rt = ITMUI.Novo(carrossel, "Cartao" + i);
+            ITMUI.Local(c.rt, 0, 0, LargC, AltC);
+            c.rt.anchorMin = c.rt.anchorMax = new Vector2(0, 1);
+            c.cg = c.rt.gameObject.AddComponent<CanvasGroup>();
+            var sombra = ITMUI.Img(c.rt, "Sombra", "Sprites/painel", new Color(0, 0, 0, 0.45f));
+            ITMUI.Local(sombra.rectTransform, 10, -16, LargC + 8, AltC + 8);
+            c.moldura = ITMUI.Img(c.rt, "Moldura", "Sprites/painel", Color.white);
+            ITMUI.Local(c.moldura.rectTransform, 0, 0, LargC + 20, AltC + 20);
+            c.moldura.raycastTarget = true;
+            int ii = i;
+            var bt = c.moldura.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
+            var nav = bt.navigation; nav.mode = Navigation.Mode.None; bt.navigation = nav;
+            bt.onClick.AddListener(() => { if (ii == sel) Jogar(); else Mudar(ii, true); });
+            var mask = ITMUI.Img(c.rt, "Mascara", "Sprites/painel", Color.white);
+            ITMUI.Local(mask.rectTransform, 0, 0, LargC - 4, AltC - 4);
+            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            c.foto = ITMUI.Img(mask.transform, "Foto", m.foto, Color.white);
+            ITMUI.Encher(c.foto.rectTransform);
+            c.flash = ITMUI.Img(mask.transform, "Flash", null, new Color(1, 1, 1, 0));
+            ITMUI.Encher(c.flash.rectTransform);
+            if (!m.Disponivel)
+            {
+                var tapa = ITMUI.Img(mask.transform, "Bloqueado", null, new Color(0.03f, 0.04f, 0.18f, 0.72f));
+                ITMUI.Encher(tapa.rectTransform);
+                var cad = ITMUI.Img(mask.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
+                ITMUI.Local(cad.rectTransform, 0, 30, 130, 130);
+                var eb = ITMUI.Txt(mask.transform, "EmBreve", "EM BREVE", 44, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+                ITMUI.Local(eb.rectTransform, 0, -70, 500, 60);
+                ITMUI.Contorno(eb, ITMUI.AzulEscuro, 3f);
+            }
+            return c;
+        }
+
+        Mini NovaMini(int i, ITMMapas.Mapa m)
+        {
+            var n = new Mini();
+            n.rt = ITMUI.Novo(fita, "Mini" + i);
+            ITMUI.Local(n.rt, i * PassoM, 0, LargM, AltM);
+            n.cg = n.rt.gameObject.AddComponent<CanvasGroup>();
+            n.moldura = ITMUI.Img(n.rt, "Moldura", "Sprites/painel", Color.white);
+            ITMUI.Local(n.moldura.rectTransform, 0, 0, LargM + 10, AltM + 10);
+            n.moldura.raycastTarget = true;
+            int ii = i;
+            var bt = n.moldura.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
+            var nav = bt.navigation; nav.mode = Navigation.Mode.None; bt.navigation = nav;
+            bt.onClick.AddListener(() => { ITMSons.Clique(); Mudar(ii, true); });
+            var mask = ITMUI.Img(n.rt, "Mascara", "Sprites/painel", Color.white);
+            ITMUI.Local(mask.rectTransform, 0, 0, LargM - 2, AltM - 2);
+            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            n.foto = ITMUI.Img(mask.transform, "Foto", m.foto, Color.white);
+            ITMUI.Encher(n.foto.rectTransform);
+            if (!m.Disponivel)
+            {
+                var cad = ITMUI.Img(mask.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
+                ITMUI.Local(cad.rectTransform, 0, 0, 44, 44);
+                n.foto.color = new Color(0.35f, 0.35f, 0.45f);
+            }
+            return n;
+        }
+
+        static Texture2D texClarao;
+        static Texture2D TexturaClarao()
+        {
+            if (texClarao != null) return texClarao;
+            const int N = 128;
+            texClarao = new Texture2D(N, N, TextureFormat.RGBA32, false);
+            var px = new Color[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float dx = (x + 0.5f) / N * 2f - 1f, dy = (y + 0.5f) / N * 2f - 1f;
+                    float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                    px[y * N + x] = new Color(1, 1, 1, a * a);
+                }
+            texClarao.SetPixels(px); texClarao.wrapMode = TextureWrapMode.Clamp; texClarao.Apply();
+            return texClarao;
+        }
+
+        static Texture2D texXadrez;
+        static Texture2D TexturaXadrez()
+        {
+            if (texXadrez != null) return texXadrez;
+            texXadrez = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            var a = new Color(0.10f, 0.13f, 0.40f, 1f); var b = new Color(0.07f, 0.09f, 0.31f, 1f);
+            texXadrez.SetPixels(new[] { a, b, b, a });
+            texXadrez.filterMode = FilterMode.Point; texXadrez.wrapMode = TextureWrapMode.Repeat;
+            texXadrez.Apply();
+            return texXadrez;
+        }
+
+        // ------------------------------------------------------------ ações
+        void Mudar(int i, bool som)
+        {
+            var lista = ITMMapas.Lista;
+            int n = lista.Length;
+            i = (i % n + n) % n;
+            // dá a volta: se saltar do último para o primeiro, o carrossel continua no mesmo sentido
+            if (som && Mathf.Abs(i - sel) > n / 2) pos += i > sel ? n : -n;
+            bool mudou = i != sel;
+            sel = i;
+            var m = lista[sel];
+            tNome.text = m.nome;
+            string d = m.descricao ?? "", extra = "";
+            int k = d.IndexOf("<size=");
+            if (k >= 0)
+            {
+                extra = System.Text.RegularExpressions.Regex.Replace(d.Substring(k), "<[^>]+>", "").Trim();
+                d = d.Substring(0, k).Trim();
+            }
+            tDesc.text = d.Replace("\n", " ");
+            tChip.text = string.IsNullOrEmpty(extra) ? "CORRIDA" : extra.ToUpper();
+            tChip.transform.parent.GetComponent<Image>().color = m.cena == "ITM_Descida" ? ITMUI.Vermelho : ITMUI.AzulTurbo;
+            tContador.text = (sel + 1) + " / " + n;
+            if (som && mudou)
+            {
+                ITMSons.Passar();
+                pulso = 1f;
+                cartoes[sel].flash.color = new Color(1, 1, 1, 0.55f);
+            }
+        }
+
+        void MudarModo(int d)
+        {
+            abanoModo = 1f;
+            ITMSons.Erro();
+            Avisar("MAIS MODOS EM BREVE!");
+        }
+
+        void Avisar(string s) { tAviso.text = s; avisoT = 1.8f; }
+
+        void Jogar()
+        {
+            var m = ITMMapas.Lista[sel];
+            if (!m.Disponivel)
+            {
+                ITMSons.Erro();
+                Avisar(m.emBreve ? "ESTE MAPA AINDA NÃO ESTÁ PRONTO!" : "ESTE MAPA NÃO ESTÁ NAS BUILD SETTINGS");
+                pulso = -1f;
+                return;
+            }
+            var a = aoJogar; aoJogar = null;
+            Destroy(gameObject);
+            if (a != null) a(sel);
+        }
+
+        void Voltar()
+        {
+            var v = aoVoltar; aoVoltar = null;
+            Destroy(gameObject);
+            if (v != null) v();
+        }
+
+        // ------------------------------------------------------------ animação
+        void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            tempo += dt;
+            cgTudo.alpha = Mathf.MoveTowards(cgTudo.alpha, 1f, dt * 4f);
+            float ent = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(tempo * 2.2f));   // 0 → 1 na entrada
+
+            var r = xadrez.uvRect; r.x = Mathf.Repeat(tempo * 0.35f, 2f); r.y = Mathf.Repeat(tempo * 0.18f, 2f); xadrez.uvRect = r;
+
+            int n = cartoes.Count;
+            pos = Mathf.Lerp(pos, sel, 1f - Mathf.Exp(-9f * dt));
+            if (Mathf.Abs(pos - sel) < 0.0005f) pos = sel;
+
+            // cartões: o do meio inteiro, os vizinhos mais pequenos, inclinados e escurecidos
+            var ordem = new List<KeyValuePair<float, Cartao>>();
+            for (int i = 0; i < n; i++)
+            {
+                float off = i - pos;
+                if (off > n * 0.5f) off -= n; else if (off < -n * 0.5f) off += n;
+                float a = Mathf.Abs(off);
+                var c = cartoes[i];
+                bool ver = a < 2.3f;
+                if (c.rt.gameObject.activeSelf != ver) c.rt.gameObject.SetActive(ver);
+                if (!ver) continue;
+                float esc = Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(a)) - Mathf.Clamp01(a - 1f) * 0.12f;
+                float x = CX + Mathf.Sign(off) * (Mathf.Min(a, 1f) * Passo + Mathf.Max(0f, a - 1f) * 360f);
+                float y = -(CY + Mathf.Clamp01(a) * 40f) - (1f - ent) * 60f;
+                c.rt.anchoredPosition = new Vector2(x, y);
+                float bob = i == sel ? Mathf.Sin(tempo * 1.6f) * 0.006f : 0f;
+                float p = i == sel ? Mathf.Max(0f, pulso) * 0.05f : 0f;
+                c.rt.localScale = Vector3.one * (esc * (0.92f + 0.08f * ent) + bob + p);
+                c.rt.localRotation = Quaternion.Euler(0, 0, -off * 4f);
+                c.cg.alpha = Mathf.Lerp(1f, 0.35f, Mathf.Clamp01(a - 0.1f)) * Mathf.Clamp01(2.3f - a);
+                c.foto.color = disp[i] ? Color.Lerp(Color.white, new Color(0.45f, 0.5f, 0.75f), Mathf.Clamp01(a)) : new Color(0.35f, 0.35f, 0.45f);
+                c.moldura.color = i == sel ? Color.Lerp(ITMUI.Amarelo, Color.white, 0.5f + 0.5f * Mathf.Sin(tempo * 5f)) * 1f : new Color(0.75f, 0.8f, 1f);
+                if (c.flash.color.a > 0f) c.flash.color = new Color(1, 1, 1, Mathf.MoveTowards(c.flash.color.a, 0f, dt * 2.2f));
+                ordem.Add(new KeyValuePair<float, Cartao>(a, c));
+            }
+            ordem.Sort((u, v) => v.Key.CompareTo(u.Key));
+            for (int k = 0; k < ordem.Count; k++) ordem[k].Value.rt.SetSiblingIndex(k);
+
+            // nome e chip "saltam" ao trocar; JOGAR respira
+            pulso = Mathf.MoveTowards(pulso, 0f, dt * 3.5f);
+            float pn = pulso > 0f ? Mathf.Sin(pulso * Mathf.PI) * 0.12f : 0f;
+            faixaNome.localScale = Vector3.one * (1f + pn) * ent;
+            float tr = pulso < 0f ? Mathf.Sin(tempo * 60f) * 10f * -pulso : 0f;   // abana quando o mapa está fechado
+            faixaNome.anchoredPosition = new Vector2(CX + tr, -(CY + AltC * 0.5f + 52));
+            chip.localScale = Vector3.one * (1f + pn * 0.8f) * ent;
+            chip.localRotation = Quaternion.Euler(0, 0, 3f);
+            jogar.localScale = Vector3.one * (1f + Mathf.Sin(tempo * 3.2f) * 0.03f) * ent;
+
+            abanoModo = Mathf.MoveTowards(abanoModo, 0f, dt * 2.5f);
+            pilulaModo.anchoredPosition = new Vector2(CX + Mathf.Sin(tempo * 45f) * 12f * abanoModo, -106f + (1f - ent) * 140f);
+
+            // fita de miniaturas: segue a seleção; a escolhida cresce com moldura amarela
+            float alvoX = -sel * PassoM, total = (n - 1) * PassoM, borda = FitaLarg * 0.5f - LargM * 0.5f - 14f;
+            alvoX = total <= 2f * borda ? -total * 0.5f : Mathf.Clamp(alvoX, borda - total, -borda);
+            fitaX = Mathf.Lerp(fitaX, alvoX, 1f - Mathf.Exp(-10f * dt));
+            fita.anchoredPosition = new Vector2(fitaX, -(1f - ent) * 160f);
+            for (int i = 0; i < minis.Count; i++)
+            {
+                var mi = minis[i];
+                bool e = i == sel;
+                float alvo = e ? 1.16f : 0.92f;
+                mi.rt.localScale = Vector3.Lerp(mi.rt.localScale, Vector3.one * alvo, 1f - Mathf.Exp(-14f * dt));
+                mi.moldura.color = e ? ITMUI.Amarelo : new Color(1f, 1f, 1f, 0.25f);
+                mi.cg.alpha = e ? 1f : 0.7f;
+            }
+
+            if (avisoT > 0f) { avisoT -= dt; tAviso.color = new Color(ITMUI.Amarelo.r, ITMUI.Amarelo.g, ITMUI.Amarelo.b, Mathf.Clamp01(avisoT * 2f)); }
+
+            // teclado
+            if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Mudar(sel + 1, true);
+            if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Mudar(sel - 1, true);
+            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MudarModo(1);
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space)) Jogar();
+            else if (Input.GetKeyDown(KeyCode.Escape)) Voltar();
+        }
+
+    }
+}

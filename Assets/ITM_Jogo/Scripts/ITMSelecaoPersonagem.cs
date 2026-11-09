@@ -151,14 +151,30 @@ namespace ITMJogo
             if (DoisJogadores) { PlayerPrefs.SetInt(ITMGaragemTeste.ChaveAtivo, 0); MudarPasso(Passo.Piloto); return; }
             // v0.9g FASE DE TESTE: no singleplayer, a garagem escolhe o piloto e o kart; depois seguem os mapas
             MudarPasso(Passo.Mapa);
-            if (!partida)
-                ITMGaragemTeste.Abrir(p =>
-                {
-                    piloto = Mathf.Clamp(p, 0, total - 1);
-                    if (karts.Count > 0) kart = IndiceKart(ITMLoja.KartGratis);
-                    GuardarEscolhas();
-                    MudarPasso(Passo.Mapa);
-                });
+            if (!partida) AbrirGaragem(); else AbrirMapas();
+        }
+
+        // v0.9m: garagem -> ecrã novo de mapas (ITMEscolhaMapa) -> corrida. "Voltar" nos mapas reabre a garagem.
+        void AbrirGaragem()
+        {
+            ITMGaragemTeste.Abrir(p =>
+            {
+                piloto = Mathf.Clamp(p, 0, total - 1);
+                if (karts.Count > 0) kart = IndiceKart(ITMLoja.KartGratis);
+                GuardarEscolhas();
+                AbrirMapas();
+            });
+        }
+
+        void AbrirMapas()
+        {
+            MudarPasso(Passo.Mapa);
+            ITMEscolhaMapa.Abrir(mapa, i =>
+            {
+                ITMModo.Atual = ITMModo.Modo.Corrida;
+                EscolherMapa(i, false);
+                Iniciar();
+            }, AbrirGaragem);
         }
 
         int IndiceKart(string chave)
@@ -829,7 +845,7 @@ namespace ITMJogo
         {
             if (passo == Passo.Mapa && !DoisJogadores)   // fase de teste: volta à garagem
             {
-                ITMGaragemTeste.Abrir(p => { piloto = Mathf.Clamp(p, 0, total - 1); if (karts.Count > 0) kart = IndiceKart(ITMLoja.KartGratis); GuardarEscolhas(); MudarPasso(Passo.Mapa); });
+                AbrirGaragem();
                 return;
             }
             if (passo == Passo.Mapa) { MudarPasso(karts.Count > 0 ? Passo.Kart : Passo.Piloto); return; }
@@ -1032,6 +1048,7 @@ namespace ITMJogo
         // ------------------------------------------------------------ teclado
         void Update()
         {
+            if (ITMEscolhaMapa.Aberta || ITMGaragemTeste.AoJogar != null) return;   // os ecrãs da fase de teste tratam do teclado
             if (avisoT > 0f)
             {
                 avisoT -= Time.unscaledDeltaTime;
