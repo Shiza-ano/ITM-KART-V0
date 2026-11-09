@@ -52,6 +52,20 @@ namespace ITMJogo.Editor
             return l;
         }
 
+        // v0.9i: cria SÓ os mapas novos ou com o JSON alterado (o "2. Criar mapas" refaz os 15 todos)
+        [MenuItem("ITM/Jogo/2b. Criar só os mapas novos ou alterados", false, 21)]
+        static void MenuSoNovos()
+        {
+            var falta = PorFazer();
+            if (falta.Count == 0) { EditorUtility.DisplayDialog("ITM Kart", "Todos os mapas já estão atualizados.", "OK"); return; }
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            foreach (var m in falta) ITMConstrutorMapa.Construir(m);
+            AtualizarBuild();
+            var menu = ITMJogoMenu.PastaCenas + "/" + ITMMenuPrincipal.Cena + ".unity";
+            if (File.Exists(menu)) EditorSceneManager.OpenScene(menu);
+            EditorUtility.DisplayDialog("ITM Kart", "Mapas criados:\n\n" + string.Join("\n", falta), "Bora!");
+        }
+
         static void Verificar()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || Application.isBatchMode) return;
