@@ -47,11 +47,11 @@ namespace ITMJogo
             new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }) { ia = true, pivosIA = new[] { 40.5f, 21.0f, 52.5f, 1.527f, 0.972f, 40.0f, 21.0f, -62.5f, 1.288f, 0.800f } },
             new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
             new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
-            new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }) { ia = true },
+            new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,") { ia = true },
             new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }) { ia = true, pivosIA = new[] { 35.0f, 18.0f, 55.0f, 1.309f, 0.926f, 35.5f, 19.5f, -60.0f, 1.196f, 0.764f } },
         };
         public static readonly string[] NomesNivelIA = { "ESQUELETO", "CARROÇARIA", "PRIMÁRIO", "PINTURA", "LENDA" };
-        string NomeNivel(int n) { return (Karts[atual].ia ? NomesNivelIA : NomesNivel)[n - 1]; }
+        string NomeNivel(int n) { return NomesNivel[n - 1]; }
 
         GameObject estudio;
         Camera cam;
@@ -402,25 +402,16 @@ namespace ITMJogo
             }
             // v0.9b: karts gerados por IA (TRELLIS) a partir dos conceitos: uma malha só, com a textura de cor dela
             // (Ferramentas/estilo_novo/preparar_glb.py → kg_ia_<kart>.bytes + tex_<kart>.png); as rodas já vêm no modelo
-            // karts da IA: a malha do kart usa a textura (LENDA), a textura meio desbotada (PINTURA) ou primário cinzento
-            // (CARROÇARIA e PRIMÁRIO); o ESQUELETO é todo nosso. Banco, volante e emblema usam a paleta do kart.
+            // v0.9e: karts da IA: níveis 1-4 feitos por nós peça a peça (como o Tanque e o Chuveiro, karts_garagem.py montagem);
+            // o LENDA é o modelo 3D com a carroçaria em cores lisas ("cor_rrggbb") e as nossas peças, tudo pela paleta
             var corRodas = cor;
-            if (k.ia)
-            {
-                var primario = ITMEstiloNovo.Toon(ITMUI.Hex("a4abb4"), null, 0f, 0.008f, 0.35f);
-                Material m = primario;
-                if (nivel >= 4)
-                    m = ITMEstiloNovo.Toon(dourado[atual] ? ITMUI.Hex("ffd36a") : Color.white, Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id + (nivel == 4 ? "_meio" : "")),
-                                           0f, 0.008f, 0.3f, 0f, dourado[atual] ? 0.6f : 0f);
-                var idTex = k.id; var mm = m; bool comEmblema = nivel == 5;
-                cor = n => n == idTex ? mm : (n == "emblema" && !comEmblema) ? primario : corRodas(n);
-            }
-            var modelo = ITMEstiloNovo.Por(kartRaiz, k.ia ? "kg_ia_" + k.id + "_" + (nivel >= 3 ? 5 : nivel) : "kg_" + k.id + "_" + nivel, cor, 0);
+            bool lendaIA = k.ia && nivel == 5;
+            var modelo = ITMEstiloNovo.Por(kartRaiz, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, 0);
             if (modelo == null)
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
-            if (k.ia && k.pivosIA != null)
+            if (lendaIA && k.pivosIA != null)
             {
-                string estilo = nivel == 1 ? "velha" : nivel == 2 ? "media" : k.rodaIA;
+                string estilo = k.rodaIA;
                 for (int r = 0; r < 2; r++)
                     foreach (float s in new[] { 1f, -1f })
                     {
@@ -434,11 +425,11 @@ namespace ITMJogo
             }
             string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             // v0.8f: o ITM Coroa LENDA tem rodas 20% maiores (ar de brinquedo); o kart sobe para as rodas tocarem no prato
-            float escRoda = nivel == 5 && !k.ia ? 1.2f : 1f;      // v0.9: todos os LENDA com rodas grandes (os da IA já trazem as rodas)
+            float escRoda = nivel == 5 && !k.ia ? 1.2f : 1f;   // (no LENDA da IA as rodas vão nos pivôs medidos)      // v0.9: todos os LENDA com rodas grandes (os da IA já trazem as rodas)
             alturaKart = 0.14f + (escRoda - 1f) * 0.165f;
             kartRaiz.localPosition = new Vector3(0, alturaKart, 0);
             // pivôs das rodas (cm): frente z 58,6 · trás z -68,1 (o Tanque usa lagartas do nível 2 em diante)
-            if (!string.IsNullOrEmpty(roda) && !k.ia)
+            if (!string.IsNullOrEmpty(roda) && !lendaIA)
                 foreach (var r in new[] { new Vector4(40.4f, 13.35f, 58.6f, 1), new Vector4(40.35f, 15.9f, -68.1f, 0) })
                     foreach (float s in new[] { 1f, -1f })
                     {

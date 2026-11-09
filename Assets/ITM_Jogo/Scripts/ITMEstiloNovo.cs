@@ -165,6 +165,13 @@ namespace ITMJogo
             Color oiro = H("f0b93a"), oiroEsc = H("9a6a18");
             return nome =>
             {
+                // v0.9e: cores lisas das carroçarias dos karts da IA ("cor_rrggbb"); no dourado ficam ouro claro/escuro
+                if (nome.StartsWith("cor_") && nome.Length >= 10)
+                {
+                    var c = H(nome.Substring(4, 6));
+                    if (ouro) { float l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f; return Toon(Color.Lerp(oiroEsc, oiro, Mathf.Clamp01(l * 1.6f)), null, 0.05f, 0.008f, 0.9f, 0f, 0.7f); }
+                    return Toon(c, null, 0f, 0.008f, 0.3f);
+                }
                 if (ouro)
                     switch (nome)
                     {

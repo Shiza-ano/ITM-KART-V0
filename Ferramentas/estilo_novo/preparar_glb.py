@@ -31,8 +31,9 @@ o.data.transform(Matrix.Rotation(math.radians(C['rodar']), 4, 'Z'))
 m = o.material_slots[0].material; bsdf = m.node_tree.nodes.get('Principled BSDF'); img = None
 for l in m.node_tree.links:
     if l.to_node == bsdf and l.to_socket.name == 'Base Color': img = l.from_node.image
+TEXF = os.path.join(os.environ.get('TMPTEX', '/tmp'), 'tex_%s.png' % nome)     # a textura já não vai para o jogo: as cores passam para materiais lisos
 if not so_vistas:
-    img.filepath_raw = os.path.join(bc.PASTA, 'tex_%s.png' % nome); img.file_format = 'PNG'; img.save()
+    img.filepath_raw = TEXF; img.file_format = 'PNG'; img.save()
 m.name = nome
 bc.ativo(o)
 
@@ -129,9 +130,50 @@ for (cx, y0, y1, z0, z1) in C.get('cortes', []):
         if abs(v.co.x) <= cx and y0 <= v.co.y <= y1 and z0 <= v.co.z <= z1: fora.add(v)
 bmesh.ops.delete(bm, geom=list(fora), context='VERTS'); bm.to_mesh(o.data); bm.free()
 print('rodas e peças da IA apagadas:', len(fora), 'vértices')
-# 6. alisar e aliviar
-md = o.modifiers.new('lis', 'LAPLACIANSMOOTH'); md.iterations = 2; md.lambda_factor = 0.4; md.use_volume_preserve = True; bc.aplicar(o)
-d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, 45000 / max(1, len(o.data.polygons))); bc.aplicar(o)
+# 6. CARROÇARIA REFEITA (v0.9e): a superfície da IA ("derretida", com a cor borrada na textura) é refeita como uma
+#    peça contínua e limpa (remesh em voxels de VOXEL cm + alisar), e cada face fica com UMA cor lisa da paleta do kart
+#    (lida da textura já estilizada no sítio mais próximo do modelo original). As cores passam a ser materiais
+#    "cor_rrggbb" (sem textura), como nos nossos karts; um filtro de vizinhança tira os salpicos.
+import numpy as np
+from PIL import Image
+from mathutils.bvhtree import BVHTree
+subprocess.run(['python3', os.path.join(AQUI, 'estilizar_textura.py'), TEXF, '12'], check=False)
+tex = np.array(Image.open(TEXF).convert('RGB'))
+th, tw = tex.shape[:2]
+orig = o.copy(); orig.data = o.data.copy(); bpy.context.collection.objects.link(orig)
+bm0 = bmesh.new(); bm0.from_mesh(orig.data); bmesh.ops.triangulate(bm0, faces=bm0.faces[:]); bm0.faces.ensure_lookup_table()
+uvl0 = bm0.loops.layers.uv.active
+arv0 = BVHTree.FromBMesh(bm0)
+# (o remesh em voxels fechava as formas finas - asas, cornos - por isso a malha fica a da IA, só alisada)
+md = o.modifiers.new('lis', 'LAPLACIANSMOOTH'); md.iterations = 3; md.lambda_factor = 0.45; md.use_volume_preserve = True; bc.aplicar(o)
+d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, 50000 / max(1, len(o.data.polygons))); bc.aplicar(o)
+bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+from mathutils.geometry import barycentric_transform
+cor_face = []
+for f_ in bm.faces:
+    c_ = f_.calc_center_median()
+    loc, nrm, idx, dist = arv0.find_nearest(c_)
+    t = bm0.faces[idx]; ls = t.loops
+    uv = barycentric_transform(loc, ls[0].vert.co, ls[1].vert.co, ls[2].vert.co,
+                               ls[0][uvl0].uv.to_3d(), ls[1][uvl0].uv.to_3d(), ls[2][uvl0].uv.to_3d())
+    px = tex[min(th - 1, max(0, int((1 - uv.y) * th))), min(tw - 1, max(0, int(uv.x * tw)))]
+    cor_face.append('%02x%02x%02x' % tuple(int(x) for x in px))
+for _ in range(4):                                     # tirar salpicos: cada face fica com a cor mais comum à volta
+    novo = list(cor_face)
+    for f_ in bm.faces:
+        viz = [cor_face[g.index] for e in f_.edges for g in e.link_faces if g is not f_]
+        if viz:
+            mais = max(set(viz), key=viz.count)
+            if viz.count(mais) >= 2 and mais != cor_face[f_.index]: novo[f_.index] = mais
+    cor_face = novo
+cores_usadas = sorted(set(cor_face))
+o.data.materials.clear()
+for c_ in cores_usadas:
+    mt = bpy.data.materials.get('cor_' + c_) or bpy.data.materials.new('cor_' + c_)
+    mt.diffuse_color = tuple(int(c_[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,); o.data.materials.append(mt)
+for f_ in bm.faces: f_.material_index = cores_usadas.index(cor_face[f_.index])
+bm.to_mesh(o.data); bm.free(); bm0.free(); bpy.data.objects.remove(orig, do_unlink=True)
+print('carroçaria refeita:', len(o.data.polygons), 'faces,', len(cores_usadas), 'cores lisas')
 mn, mx = caixa_lim(); ALT = mx[2]
 
 import karts_garagem as kg
@@ -174,8 +216,11 @@ bc.exportar([o] + nossas + emb, 'kg_ia_%s_5' % nome, sujidade=False)
 if os.environ.get('PREV'):
     # pré-visualização com cilindros cinzentos no lugar das nossas rodas
     sc = bpy.context.scene; sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading
-    sh.light = 'STUDIO'; sh.color_type = 'TEXTURE'; sh.show_object_outline = True
+    sh.light = 'STUDIO'; sh.color_type = 'MATERIAL'; sh.show_object_outline = True
     w = bpy.data.worlds.new('w'); sc.world = w; w.color = (1, 1, 1); temp = []
+    for mt in bpy.data.materials:
+        if mt.name.startswith('cor_') is False and mt.use_nodes and mt.node_tree.nodes.get('Principled BSDF'):
+            mt.diffuse_color = mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
     for (yc, R, xo, W) in C.get('rodas', []):
         for s_ in (1, -1):
             bpy.ops.mesh.primitive_cylinder_add(radius=R, depth=W, location=(s_ * -(xo + W / 2), yc, R), rotation=(0, math.radians(90), 0)); temp.append(bpy.context.object)
@@ -184,32 +229,6 @@ if os.environ.get('PREV'):
     sc.render.resolution_x, sc.render.resolution_y = 480, 360
     sc.render.filepath = os.path.join(os.environ['PREV'], '%s_5.png' % nome); bpy.ops.render.render(write_still=True)
     for ob in temp + [c]: bpy.data.objects.remove(ob, do_unlink=True)
-# nível 2: só a parte de baixo da carroçaria (a montagem a meio) + as nossas peças
-meio = o.copy(); meio.data = o.data.copy(); bpy.context.collection.objects.link(meio)
-bm = bmesh.new(); bm.from_mesh(meio.data)
-bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, ALT * C.get('corte2', 0.42)), plane_no=(0, 0, 1), clear_outer=True)
-bm.to_mesh(meio.data); bm.free()
-d = meio.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, 18000 / max(1, len(meio.data.polygons))); bc.aplicar(meio)
-bc.exportar([meio] + nossas, 'kg_ia_%s_2' % nome, sujidade=False)
-# nível 1: ESQUELETO com a forma do kart (tábuas, tubos a contornar a carroçaria, banco de caixote e volante de pau)
-for ob in [o, meio] + nossas + emb: bpy.data.objects.remove(ob, do_unlink=True)
-L, W2 = 200, max(40, min(70, (mx[0] - mn[0]) / 2 - 8))
-def esqueleto(P):
-    kg.tabuas_base(M, P)
-    sy, sz = C.get('banco', (-36, 21.5))[:2]
-    kg.sucata_comum(M, P, banco_y=sy - 8, farol=True, motor=True)
-    h = min(ALT * 0.75, 70)
-    for s in (1, -1):        # tubos a desenhar a silhueta do LENDA (o "esqueleto" que vai ser vestido)
-        P(bc.tubo([(s * W2 * 0.55, 100, 14), (s * W2 * 0.8, 60, h * 0.45), (s * W2, 0, h * 0.5), (s * W2 * 0.85, -60, h * 0.55), (s * W2 * 0.6, -100, 16)], 1.3, 'tubo'), M['FERR'])
-        P(bc.tubo([(s * W2 * 0.7, -60, 12), (s * W2 * 0.6, -62, h), (0, -64, h + 6)], 1.3, 'arco'), M['FERR'])
-        P(bc.tubo([(s * W2 * 0.55, 100, 14), (0, 104, h * 0.35)], 1.1, 'nariz'), M['FERR'])
-    for y in (60, 0, -60): P(bc.tubo([(-W2 * 0.8, y, h * 0.48), (0, y, h * 0.62), (W2 * 0.8, y, h * 0.48)], 1.0, 'costela'), M['FERR'])
-esq = construir(esqueleto)
-bc.exportar(esq, 'kg_ia_%s_1' % nome, sujidade=True)
-for ob in esq: bpy.data.objects.remove(ob, do_unlink=True)
-# textura: cores chapadas (LENDA) e meio desbotada (nível 4)
-subprocess.run([sys.executable if 'python' in os.path.basename(sys.executable) else 'python3',
-                os.path.join(AQUI, 'estilizar_textura.py'), os.path.join(bc.PASTA, 'tex_%s.png' % nome), '12'], check=False)
 rodas_txt = []
 for (yc, R, xo, W), (R0, W0) in zip(C.get('rodas', []), ((13.75, 21.6), (16.3, 27.5))):
     rodas_txt += ['%.1ff' % -(xo + W / 2), '%.1ff' % R, '%.1ff' % yc, '%.3ff' % (R / R0), '%.3ff' % (W / W0)]

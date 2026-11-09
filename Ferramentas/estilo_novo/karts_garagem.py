@@ -1301,8 +1301,56 @@ def construir(kart, N):
         dar(o, m); suave(o, ang)
         if o not in pecas: pecas.append(o)
         return o
+    if kart in NOVOS and N < 5:
+        return construir_montagem(kart, N, M, pecas)
     roda = LENDAS[kart](M, P) if (N == 5 and kart in LENDAS) else CONSTR[kart](N, M, P)
     return pecas, roda
+
+# v0.9e: níveis 1-4 dos karts novos, à maneira do Tanque e do Chuveiro: a FORMA do kart (k_<kart>) peça a peça,
+#   L1 SUCATA    em cartão e tábuas (peças grandes de cartão, pequenas de madeira), ferrugem no metal, sem luzes nem néon
+#   L2 REMENDOS  em chapa, com as peças pequenas já na cor do kart (remendos), para-choques de tábua
+#   L3 PINTADO   nas cores do kart, sem néon nem chamas; o ouro ainda é metal
+#   L4 TURBO     a versão completa feita por nós (o LENDA é o modelo 3D)
+CORES_KART = {'corpo', 'det', 'escuro', 'vermelho', 'tortilha', 'tortilha_esc', 'mostarda', 'ketchup', 'alface', 'carne', 'palha', 'pimento',
+              'membrana', 'azul', 'rosa', 'laranja', 'laranja_esc', 'branco', 'salsicha', 'cartao', 'louca', 'pao', 'pato', 'bico', 'agua', 'vidro'}
+def construir_montagem(kart, N, M, pecas):
+    def remap(o, m):
+        n = m.name.split('.')[0]
+        brilho = n in ('neon', 'chama', 'chama2', 'aureola', 'olho_amarelo', 'olho_neon', 'gema')
+        dims = max(o.dimensions) if o else 0
+        if N == 1:
+            if brilho or n == 'emblema': return None
+            if n in ('metal', 'ouro', 'jante', 'inox', 'cobre'): return M['FERR']
+            if n in ('preto', 'carbono', 'escuro', 'laca'): return M['MADE']
+            if n in ('banco', 'veludo'): return M['BANCO']
+            if n in ('luz', 'farolin', 'pneu'): return m
+            return M['CART'] if dims > 40 else M['MAD']
+        if N == 2:
+            if brilho or n == 'emblema': return None
+            if n in ('metal', 'ouro', 'jante', 'inox', 'cobre'): return M['METAL']
+            if n in ('preto', 'carbono', 'laca'): return M['PRETO']
+            if n in ('banco', 'veludo', 'luz', 'farolin', 'pneu'): return m
+            if n in CORES_KART: return m if 8 < dims < 30 else M['CHAPA']     # peças pequenas já pintadas = remendos
+            return m
+        if N == 3:
+            if n in ('neon', 'chama', 'chama2', 'aureola'): return None
+            if n == 'ouro': return M['METAL']
+            return m
+        return m
+    def P(o, m, ang=45):
+        if o is None: return None
+        o.data.update(); bpy.context.view_layer.update()
+        m2 = remap(o, m)
+        if m2 is None:
+            bpy.data.objects.remove(o, do_unlink=True); return None
+        dar(o, m2); suave(o, ang)
+        if o not in pecas: pecas.append(o)
+        return o
+    roda = LENDAS[kart](M, P)
+    if N == 1: tabuas_base(M, P)
+    if N == 2: pc_tabua(M, P)
+    if kart == 'broca': return pecas, ''
+    return pecas, ('velha', 'media', 'gorda', 'gorda')[N - 1]
 
 # ------------------------------------------------------------------ rodas (velha, média, gorda; partilhadas por todos os karts)
 def roda(nome, R, W, estilo):
@@ -1366,6 +1414,16 @@ if __name__ == '__main__':
     args = sys.argv[1:]; pasta = None
     if '--prev' in args:
         i = args.index('--prev'); pasta = args[i + 1]; args = args[:i] + args[i + 2:]
+    if args == ['montagem']:
+        for k in NOVOS:
+            for N in range(1, 5):
+                pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))
+                if pasta: prever(pasta, k, N, tipo)
+        for k in ('coroa', 'jdm', 'pesadelo'):
+            for N in range(1, 5):
+                pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))
+                if pasta: prever(pasta, k, N, tipo)
+        sys.exit(0)
     if args == ['lendas']:
         for k in KARTS + NOVOS:
             if k not in LENDAS: continue
