@@ -564,25 +564,21 @@ def jdm_casco(M, P, pele, N, baixo=0):
     boole(c, cubo((0, 118, z + 18), (140, 40, 30), rot=(-30, 0, 0)), 'DIFFERENCE')
     arcos(c, 2.5)
     P(c, pele, 35)
-    cab = caixa((0, -14, z + 26), (72, 92, 28), 7, seg=4); aplicar(cab)
-    boole(cab, cubo((0, 46, z + 44), (120, 40, 40), rot=(-38, 0, 0)), 'DIFFERENCE')
-    boole(cab, cubo((0, -76, z + 44), (120, 40, 40), rot=(32, 0, 0)), 'DIFFERENCE')
-    P(cab, M['VIDRO'], 35)
-    tej = caixa((0, -16, z + 40.6), (70, 60, 2.6), 1.2, seg=2); P(tej, pele)
-    for s in (1, -1):
-        P(tabua((s * 35.6, 28, z + 13), (s * 35.6, 15, z + 40), 3, 3, pele), pele)
-        P(tabua((s * 35.6, -58, z + 13), (s * 35.6, -46, z + 40), 3, 3, pele), pele)
-        P(cubo((s * 35.8, -15, z + 26), (1.4, 3, 26)), pele)
+    # v0.9f: descapotável (antes a cabine fechada não deixava o piloto sentar): habitáculo aberto, banco e volante
+    cv = caixa((0, -20, z + 14), (60, 78, 20), 6, seg=3); aplicar(cv); boole(c, cv, 'DIFFERENCE')
+    banco(M, P, -30, z + 7, larg=38)
+    volante(M, P, 8, z + 30)
+    for s in (1, -1): P(tabua((s * 30, 22, z + 13), (s * 25, 14, z + 26), 2.4, 2.4, M['PRETO']), M['PRETO'])   # moldura do para-brisas
+    P(caixa((0, 18, z + 22), (54, 2, 14), 1, rot=(-25, 0, 0), seg=2), M['VIDRO'])
     return z
 
 def k_jdm(N, M, P):
     if N == 1:
         tabuas_base(M, P)
-        cx = caixa((0, -6, 34), (70, 150, 34), 1.5, seg=2); P(cx, M['CART'])              # caixa de cartão com janelas desenhadas
-        for s in (1, -1):
-            for y in (10, -30): P(cubo((s * 35.2, y, 40), (0.4, 30, 14)), M['ESC'])
-        P(cubo((0, 69.2, 40), (56, 0.4, 14)), M['ESC'])
-        for k in range(2): P(cubo((0, -6 + k * 40, 51.2), (72, 6, 0.4)), M['FITA'])
+        cx = caixa((0, 30, 24), (70, 80, 16), 1.5, seg=2); P(cx, M['CART'])              # capô de cartão (o lugar fica aberto)
+        P(caixa((0, -90, 24), (70, 30, 16), 1.5, seg=2), M['CART'])
+        for k in range(2): P(cubo((0, 10 + k * 40, 32.2), (72, 6, 0.4)), M['FITA'])
+        sucata_comum(M, P, banco_y=-36, farol=False, motor=False)
         for s in (1, -1): P(cil((s * 20, 101, 18), 4, 6, rot=(90, 0, 0), v=16), M['CHAPA']); P(cil((s * 20, 104, 18), 3.3, 0.5, rot=(90, 0, 0), v=16), M['LUZ'])
         P(cil((0, -86, 18), 7, 12, v=20), M['FERR'])
         return 'velha'
@@ -1294,6 +1290,70 @@ LENDAS = dict(coroa=k_coroa_v9, taco=k_taco, dragao=k_dragao, pizza=k_pizza, nin
 CONSTR = dict(itm=lambda N, M, P: k_itm(N, M, P), coroa=lambda N, M, P: k_itm(N, M, P, True), furia=k_furia, tacho=k_tacho,
               foguete=k_foguete, jdm=k_jdm, hotdog=k_hotdog, fusca=k_fusca, bolha=k_bolha, chuveiro=k_chuveiro, tanque=k_tanque, pesadelo=k_pesadelo)
 
+def ligar_soltos(pecas, M, N):
+    """v0.9f: nos níveis montados há peças a voar (para-choques, capô, coroas...). Junta as peças que se tocam (< 1 cm),
+    fica com o grupo ligado às rodas/chassis e liga cada grupo solto ao resto com um suporte (tubo), simétrico."""
+    from mathutils.bvhtree import BVHTree
+    temp = []
+    for (lado, y, R, W, x, z) in RODAS:                      # rodas "fantasma" (contam como chão)
+        for s_ in (1, -1):
+            bpy.ops.mesh.primitive_cylinder_add(radius=R, depth=W, location=(s_ * x, y, z), rotation=(0, math.radians(90), 0), vertices=16)
+            temp.append(bpy.context.object)
+    obs = list(pecas) + temp
+    dg = bpy.context.evaluated_depsgraph_get()
+    verts, polys, dono, amostras = [], [], [], []
+    for i, ob in enumerate(obs):
+        me = ob.evaluated_get(dg).to_mesh(); mw = ob.matrix_world
+        base = len(verts); vs = [mw @ v.co for v in me.vertices]; verts += vs
+        for p_ in me.polygons: polys.append([base + k for k in p_.vertices]); dono.append(i)
+        passo = max(1, len(vs) // 120); amostras.append(vs[::passo])
+        ob.evaluated_get(dg).to_mesh_clear()
+    arv = BVHTree.FromPolygons(verts, polys)
+    pai = list(range(len(obs)))
+    def raiz(i):
+        while pai[i] != i: pai[i] = pai[pai[i]]; i = pai[i]
+        return i
+    for i, am in enumerate(amostras):
+        for v in am:
+            for (loc, nrm, idx, d) in arv.find_nearest_range(v, 1.0):
+                j = dono[idx]
+                if j != i: pai[raiz(i)] = raiz(j)
+    chao = {raiz(len(pecas) + k) for k in range(len(temp))}
+    for i, am in enumerate(amostras):
+        if am and min(v.z for v in am) < 2: chao.add(raiz(i))
+    grupos = {}
+    for i in range(len(pecas)):
+        r = raiz(i)
+        if r not in chao: grupos.setdefault(r, []).append(i)
+    # árvore só com o que está ligado (para achar o ponto mais perto do suporte)
+    vs2, ps2 = [], []
+    for k, p_ in enumerate(polys):
+        if raiz(dono[k]) in chao: ps2.append(p_)
+    arv2 = BVHTree.FromPolygons(verts, ps2) if ps2 else None
+    mat = M['FERR'] if N == 1 else M['PRETO']
+    feitos = set()
+    for r, membros in grupos.items():
+        if arv2 is None: break
+        melhor = None
+        for i in membros:
+            for v in amostras[i]:
+                hit = arv2.find_nearest(v)
+                if hit[0] is not None and (melhor is None or hit[3] < melhor[2]): melhor = (v, hit[0], hit[3])
+        if melhor is None or melhor[2] > 60: continue
+        a_, b_, d_ = melhor
+        if d_ < 8:                                            # perto: encosta o grupo (sem suporte)
+            for i in membros: obs[i].location += (b_ - a_) * 1.02
+            continue
+        chave = (round(abs(a_.x)), round(a_.y), round(a_.z))
+        if chave in feitos: continue
+        feitos.add(chave)
+        for s_ in ((1, -1) if abs(a_.x) > 3 else (1,)):
+            p0 = (s_ * abs(a_.x) if a_.x else 0, a_.y, a_.z); p1 = (s_ * abs(b_.x) if abs(a_.x) > 3 else b_.x, b_.y, b_.z)
+            if (Vector(p0) - Vector(p1)).length < 0.5: continue
+            t = tubo([p0, p1], 1.3, 'suporte'); dar(t, mat); suave(t, 40); pecas.append(t)
+    for ob in temp: bpy.data.objects.remove(ob, do_unlink=True)
+    return len(grupos)
+
 def construir(kart, N):
     limpar(); M = materiais(); pecas = []
     def P(o, m, ang=45):
@@ -1302,8 +1362,12 @@ def construir(kart, N):
         if o not in pecas: pecas.append(o)
         return o
     if kart in NOVOS and N < 5:
-        return construir_montagem(kart, N, M, pecas)
-    roda = LENDAS[kart](M, P) if (N == 5 and kart in LENDAS) else CONSTR[kart](N, M, P)
+        pecas, roda = construir_montagem(kart, N, M, pecas)
+    else:
+        roda = LENDAS[kart](M, P) if (N == 5 and kart in LENDAS) else CONSTR[kart](N, M, P)
+    if kart not in ('tanque', 'chuveiro') and (N < 5 or kart in ('taco', 'brinquedo', 'nuvem')):
+        n = ligar_soltos(pecas, M, N)
+        if n: print('  %s L%d: %d grupos soltos ligados' % (kart, N, n))
     return pecas, roda
 
 # v0.9e: níveis 1-4 dos karts novos, à maneira do Tanque e do Chuveiro: a FORMA do kart (k_<kart>) peça a peça,
@@ -1336,6 +1400,7 @@ def construir_montagem(kart, N, M, pecas):
             if n in ('neon', 'chama', 'chama2', 'aureola'): return None
             if n == 'ouro': return M['METAL']
             return m
+        if n == 'neon': return None
         return m
     def P(o, m, ang=45):
         if o is None: return None
@@ -1419,6 +1484,9 @@ if __name__ == '__main__':
             for N in range(1, 5):
                 pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))
                 if pasta: prever(pasta, k, N, tipo)
+        for k in ('taco', 'brinquedo', 'nuvem'):
+            pecas, tipo = construir(k, 5); exportar(pecas, 'kg_%s_5' % k)
+            if pasta: prever(pasta, k, 5, tipo)
         for k in ('coroa', 'jdm', 'pesadelo'):
             for N in range(1, 5):
                 pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))

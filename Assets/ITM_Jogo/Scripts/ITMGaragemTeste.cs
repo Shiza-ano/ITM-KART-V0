@@ -35,14 +35,14 @@ namespace ITMJogo
         static readonly KartG[] Karts =
         {
             new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 40.5f, 19.0f, 52.5f, 1.382f, 0.972f, 40.0f, 21.0f, -55.0f, 1.288f, 0.873f } },
-            new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }) { ia = true, pivosIA = new[] { 40.0f, 18.5f, 60.0f, 1.345f, 0.926f, 40.0f, 21.0f, -50.0f, 1.288f, 0.800f } },
+            new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),
             new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
             new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }) { ia = true, pivosIA = new[] { 35.0f, 17.0f, 42.5f, 1.236f, 0.926f, 35.0f, 19.5f, -52.5f, 1.196f, 0.800f } },
             new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }) { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } },
-            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 43.5f, 26.0f, 26.5f, 1.891f, 0.972f, 43.0f, 29.0f, -62.5f, 1.779f, 0.873f }, rodaIA = "velha" },
-            new KartG("CIBER", "ciber", new[] { "eef2f6", "b9c2cc", "1a1c22", "2b2e36", "itm", "30e8ff" }) { ia = true, pivosIA = new[] { 33.0f, 15.5f, 67.5f, 1.127f, 0.741f, 33.0f, 16.0f, -22.5f, 0.982f, 0.655f } },
+            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "itm", "ffd21f" }),
+            new KartG("CIBER", "ciber", new[] { "eef2f6", "b9c2cc", "1a1c22", "2b2e36", "itm", "30e8ff" }) { ia = true, pivosIA = new[] { 37.7f, 17.7f, 59.5f, 1.288f, 0.846f, 37.7f, 18.3f, -43.3f, 1.122f, 0.748f } },
             new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
-            new KartG("NUVEM", "nuvem", new[] { "f4f6f8", "ffd84a", "2b6fd8", "f0b93a", "itm", "bff4ff" }) { ia = true, pivosIA = new[] { 31.5f, 16.0f, 45.0f, 1.164f, 0.694f, 31.5f, 19.0f, -47.5f, 1.166f, 0.618f } },
+            new KartG("NUVEM", "nuvem", new[] { "f4f6f8", "ffd84a", "2b6fd8", "f0b93a", "itm", "bff4ff" }),
             new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 56.0f, 22.0f, 40.0f, 1.600f, 1.019f, 55.0f, 25.0f, -67.5f, 1.534f, 0.945f } },
             new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }) { ia = true, pivosIA = new[] { 40.5f, 21.0f, 52.5f, 1.527f, 0.972f, 40.0f, 21.0f, -62.5f, 1.288f, 0.800f } },
             new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
@@ -406,6 +406,13 @@ namespace ITMJogo
             // o LENDA é o modelo 3D com a carroçaria em cores lisas ("cor_rrggbb") e as nossas peças, tudo pela paleta
             var corRodas = cor;
             bool lendaIA = k.ia && nivel == 5;
+            if (nivel == 5 && k.id != "tanque" && k.id != "chuveiro")
+            {
+                // v0.9f: LENDA sem a linha preta (só para comparar; o Tanque e o Chuveiro ficam com ela)
+                var c0 = cor; var r0 = corRodas;
+                cor = n => ITMEstiloNovo.SemLinha(c0(n));
+                corRodas = n => ITMEstiloNovo.SemLinha(r0(n));
+            }
             var modelo = ITMEstiloNovo.Por(kartRaiz, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, 0);
             if (modelo == null)
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM

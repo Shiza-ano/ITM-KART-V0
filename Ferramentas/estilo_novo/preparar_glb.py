@@ -145,7 +145,7 @@ bm0 = bmesh.new(); bm0.from_mesh(orig.data); bmesh.ops.triangulate(bm0, faces=bm
 uvl0 = bm0.loops.layers.uv.active
 arv0 = BVHTree.FromBMesh(bm0)
 # (o remesh em voxels fechava as formas finas - asas, cornos - por isso a malha fica a da IA, só alisada)
-md = o.modifiers.new('lis', 'LAPLACIANSMOOTH'); md.iterations = 3; md.lambda_factor = 0.45; md.use_volume_preserve = True; bc.aplicar(o)
+md = o.modifiers.new('lis', 'LAPLACIANSMOOTH'); md.iterations = C.get('alisar', 6); md.lambda_factor = 0.45; md.use_volume_preserve = True; bc.aplicar(o)
 d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, 50000 / max(1, len(o.data.polygons))); bc.aplicar(o)
 bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
 from mathutils.geometry import barycentric_transform
@@ -166,6 +166,22 @@ for _ in range(4):                                     # tirar salpicos: cada fa
             mais = max(set(viz), key=viz.count)
             if viz.count(mais) >= 2 and mais != cor_face[f_.index]: novo[f_.index] = mais
     cor_face = novo
+# manchas pequenas (< 60 faces da mesma cor ligadas) passam para a cor vizinha mais comum: sem salpicos nem "derretido"
+for _ in range(3):
+    visto = [False] * len(bm.faces)
+    for f0 in bm.faces:
+        if visto[f0.index]: continue
+        c0 = cor_face[f0.index]; reg = [f0]; visto[f0.index] = True; i_ = 0
+        while i_ < len(reg):
+            for e in reg[i_].edges:
+                for g in e.link_faces:
+                    if not visto[g.index] and cor_face[g.index] == c0: visto[g.index] = True; reg.append(g)
+            i_ += 1
+        if len(reg) < 60:
+            viz = [cor_face[g.index] for f_ in reg for e in f_.edges for g in e.link_faces if cor_face[g.index] != c0]
+            if viz:
+                novo_c = max(set(viz), key=viz.count)
+                for f_ in reg: cor_face[f_.index] = novo_c
 cores_usadas = sorted(set(cor_face))
 o.data.materials.clear()
 for c_ in cores_usadas:
@@ -173,6 +189,10 @@ for c_ in cores_usadas:
     mt.diffuse_color = tuple(int(c_[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,); o.data.materials.append(mt)
 for f_ in bm.faces: f_.material_index = cores_usadas.index(cor_face[f_.index])
 bm.to_mesh(o.data); bm.free(); bm0.free(); bpy.data.objects.remove(orig, do_unlink=True)
+bc.ativo(o)
+try: bpy.ops.mesh.customdata_custom_splitnormals_clear()
+except Exception: pass
+bc.suave(o, 55)
 print('carroçaria refeita:', len(o.data.polygons), 'faces,', len(cores_usadas), 'cores lisas')
 mn, mx = caixa_lim(); ALT = mx[2]
 
@@ -209,8 +229,22 @@ if C.get('emb', True):
         for poly in q.data.polygons:
             for li in poly.loop_indices:
                 v = q.data.vertices[q.data.loops[li].vertex_index].co
-                uvl[li].uv = (0.5 + (v.y if s_ < 0 else -v.y) / te, 0.5 + v.z / (te * 0.68))
+                uvl[li].uv = (0.5 + (-v.y if s_ < 0 else v.y) / te, 0.5 + v.z / (te * 0.68))   # lê-se ITM de fora (antes MTI)
         q.data.materials.append(me_); emb.append(q)
+# 7b. ENCOLHER (ex.: asa enorme do Ciber): vértices dentro da caixa encolhem à volta da âncora; depois o kart todo volta a 210 cm
+if C.get('encolher'):
+    (cx_, y0_, y1_, z0_, z1_), anc, f_e = C['encolher']
+    for v in o.data.vertices:
+        if abs(v.co.x) <= cx_ and y0_ <= v.co.y <= y1_ and z0_ <= v.co.z <= z1_:
+            v.co = Vector(anc) + (v.co - Vector(anc)) * f_e
+    obs = [o] + nossas + emb
+    vs_ = [ob.matrix_world @ v.co for ob in obs for v in ob.data.vertices]
+    ya, yb = min(v.y for v in vs_), max(v.y for v in vs_); yc0 = (ya + yb) / 2; k2 = 210 / (yb - ya)
+    T = Matrix.Scale(k2, 4) @ Matrix.Translation((0, -yc0, 0))
+    for ob in obs:
+        ob.data.transform(ob.matrix_world); ob.matrix_world = Matrix.Identity(4); ob.data.transform(T)
+    C['rodas'] = [((yc - yc0) * k2, R * k2, xo * k2, W * k2) for (yc, R, xo, W) in C.get('rodas', [])]
+    print('encolhido: escala', round(k2, 3))
 # 8. exportar: LENDA
 bc.exportar([o] + nossas + emb, 'kg_ia_%s_5' % nome, sujidade=False)
 if os.environ.get('PREV'):

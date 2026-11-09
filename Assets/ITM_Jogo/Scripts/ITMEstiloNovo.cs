@@ -170,6 +170,8 @@ namespace ITMJogo
                 {
                     var c = H(nome.Substring(4, 6));
                     if (ouro) { float l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f; return Toon(Color.Lerp(oiroEsc, oiro, Mathf.Clamp01(l * 1.6f)), null, 0.05f, 0.008f, 0.9f, 0f, 0.7f); }
+                    float lum = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+                    if (lum < 0.13f) c = Color.Lerp(c, new Color(0.2f, 0.2f, 0.23f), 0.55f);   // pretos menos fechados (o Pesadelo mal se via)
                     return Toon(c, null, 0f, 0.008f, 0.3f);
                 }
                 if (ouro)
@@ -245,6 +247,19 @@ namespace ITMJogo
                 }
                 return Toon(Color.magenta);
             };
+        }
+
+        // cópia do material sem a linha preta (LENDA da garagem, para comparar)
+        static readonly Dictionary<Material, Material> semLinha = new Dictionary<Material, Material>();
+        public static Material SemLinha(Material m)
+        {
+            if (m == null || !m.HasProperty("_Contorno")) return m;
+            Material c;
+            if (semLinha.TryGetValue(m, out c) && c != null) return c;
+            c = new Material(m) { name = m.name + "_SemLinha" };
+            c.SetFloat("_Contorno", 0f);
+            semLinha[m] = c;
+            return c;
         }
 
         // ------------------------------------------------------------ CONTORNO por cima de modelos antigos (v0.8c)
