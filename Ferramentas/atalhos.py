@@ -24,6 +24,13 @@ ATALHOS = {
     'ITM_Colgaia': dict(i0=284, lado=1, meio=[(-26.0, 97.0, 1), (36.0, 84.0, 0), (50.0, 79.0, 0), (88.0, 66.0, 2)], i1=401),
 }
 
+# v0.9o: ATALHOS DESLIGADOS (o jogador pediu para tirar as rampas só com turbo): este script agora só os APAGA dos mapas
+for nome in ATALHOS:
+    f = os.path.join(PASTA, nome + '.json'); d = json.load(open(f))
+    d['objs'] = [o for o in d['objs'] if o['t'] not in ('atalho', 'atalho_pt') and not o.get('atalho')]
+    json.dump(d, open(f, 'w'), ensure_ascii=False)
+ATALHOS = {}
+
 for nome, a in ATALHOS.items():
     f = os.path.join(PASTA, nome + '.json')
     d = json.load(open(f))

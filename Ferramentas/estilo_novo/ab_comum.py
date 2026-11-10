@@ -146,7 +146,7 @@ def validar(P, fim, nome):
 
 
 class MapaAB:
-    def __init__(s, cena, tema, ordens, seed, extra, regresso_lado=-1, mar=None, parede=45.0, camadas_fn=None, pontos3d=None, atalhos=2):
+    def __init__(s, cena, tema, ordens, seed, extra, regresso_lado=-1, mar=None, parede=45.0, camadas_fn=None, pontos3d=None, atalhos=0):   # v0.9o: sem atalhos (as rampas só com turbo não serviam para nada)
         s.rng = random.Random(seed)
         pts, s.Ldesc = tracado(ordens, regresso_lado, pontos3d=pontos3d)
         s.sitios_salto = list(tracado.sitios_salto)

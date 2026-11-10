@@ -86,6 +86,29 @@ namespace ITMJogo
         public static void GuardarKartAtual(int k) { k = Mathf.Clamp(k, 0, Karts.Length - 1); PlayerPrefs.SetString(ChaveKartId, Karts[k].id); PlayerPrefs.SetInt(ChaveKart, k); }
         public static string NomeKart(int k) { return Karts[Mathf.Clamp(k, 0, Karts.Length - 1)].nome; }
         public static string IdKart(int k) { return Karts[Mathf.Clamp(k, 0, Karts.Length - 1)].id; }
+
+        // v0.9o COR DO RASTO de cada kart (faíscas do drift, chama do turbo e rasto de luz): uma cor ÚNICA por kart
+        static readonly Dictionary<string, string> CoresRasto = new Dictionary<string, string>
+        {
+            { "taco", "ffa020" },      // laranja
+            { "pizza", "ff4a3a" },     // tomate
+            { "banana", "e8ff3a" },    // amarelo-lima
+            { "jdm", "ff2f8f" },       // rosa choque
+            { "chuveiro", "3ae8ff" },  // ciano
+            { "broca", "f4f4f4" },     // prata (faíscas de metal)
+            { "ninja", "a040ff" },     // roxo
+            { "tanque", "4aff5a" },    // verde
+            { "dragao", "ff6010" },    // fogo
+            { "pesadelo", "c00018" },  // vermelho-sangue
+            { "trono", "3a6bff" },     // azul real
+            { "coroa", "ffd23a" },     // ouro
+        };
+        public static bool CorRasto(string id, out Color c)
+        {
+            string h; c = Color.white;
+            if (id == null || !CoresRasto.TryGetValue(id, out h)) return false;
+            c = ITMUI.Hex(h); return true;
+        }
         public static int IndiceKart(string id) { for (int i = 0; i < Karts.Length; i++) if (Karts[i].id == id) return i; return -1; }
 
         // ---- v0.9o NÍVEL PELO TOTAL DE GOMOS (0..40 nas 4 colunas): nível 2 aos 8, 3 aos 16, 4 aos 26 e LENDA aos 40
@@ -682,6 +705,9 @@ namespace ITMJogo
             foreach (var t in kart.GetComponentsInChildren<Transform>(true)) if (t.name == "ITM_Carenagem") { kit = t; break; }
             if (kit == null) { Debug.LogWarning("ITM garagem: o kart não tem ITM_Carenagem"); return; }
             var k = Karts[Mathf.Clamp(kartIdx, 0, Karts.Length - 1)];
+            var marca = kart.GetComponent<ITMKartGaragemId>();
+            if (marca == null) marca = kart.AddComponent<ITMKartGaragemId>();
+            marca.id = k.id;    // v0.9o: para a cor do rasto (ITMConducao)
             int nivel = Mathf.Clamp(nivelK, 1, 5);
             bool ouro = ouroK;
             int camada = kit.gameObject.layer;
@@ -1117,4 +1143,7 @@ namespace ITMJogo
         public ITMGaragemTeste garagem;
         public void OnDrag(PointerEventData e) { if (garagem != null) garagem.Arrastar(e.delta.x); }
     }
+
+    // v0.9o: qual é o kart da garagem que este kart leva (para a cor do rasto)
+    public class ITMKartGaragemId : MonoBehaviour { public string id; }
 }

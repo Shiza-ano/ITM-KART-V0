@@ -263,7 +263,16 @@ namespace ITMJogo
 
         void CriarEfeitos()
         {
-            if (!corFeita) { cor = ITMCorKart.Dominante(kart.gameObject); corFeita = true; }
+            if (!corFeita)
+            {
+                // v0.9o: cada kart da garagem tem a SUA cor de rasto; os outros (fantasma, karts antigos) adivinham pela pintura
+                var gid = kart.GetComponentInParent<ITMKartGaragemId>();
+                if (gid == null) gid = kart.GetComponentInChildren<ITMKartGaragemId>(true);
+                Color cr;
+                if (gid != null && ITMGaragemTeste.CorRasto(gid.id, out cr)) cor = cr;
+                else cor = ITMCorKart.Dominante(kart.gameObject);
+                corFeita = true;
+            }
             Vector3 e = new Vector3(-0.55f, 0.15f, -0.85f), d = new Vector3(0.55f, 0.15f, -0.85f);
             if (kart.RearLeftWheel != null) e = transform.InverseTransformPoint(kart.RearLeftWheel.transform.position) + Vector3.down * 0.15f;
             if (kart.RearRightWheel != null) d = transform.InverseTransformPoint(kart.RearRightWheel.transform.position) + Vector3.down * 0.15f;
@@ -273,6 +282,28 @@ namespace ITMJogo
             mainC.startSpeed = new ParticleSystem.MinMaxCurve(2f, 4f);
             var sh = chama.shape; sh.angle = 8f;
             chama.transform.localRotation = Quaternion.LookRotation(Vector3.back);
+            rastoE = Rasto("RastoE", e); rastoD = Rasto("RastoD", d);
+        }
+
+        // v0.9o RASTO DE LUZ atrás das rodas de trás, na cor do kart (no turbo e na derrapagem já carregada)
+        TrailRenderer rastoE, rastoD;
+        TrailRenderer Rasto(string nome, Vector3 local)
+        {
+            var go = new GameObject(nome);
+            go.layer = 2;
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = local + Vector3.up * 0.12f;
+            var tr = go.AddComponent<TrailRenderer>();
+            tr.time = 0.38f; tr.minVertexDistance = 0.15f;
+            tr.startWidth = 0.2f; tr.endWidth = 0f;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.Lerp(cor, Color.white, 0.35f), 0f), new GradientColorKey(cor, 1f) },
+                      new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
+            tr.colorGradient = g;
+            if (matParticulas != null) tr.sharedMaterial = matParticulas;
+            tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            tr.emitting = false;
+            return tr;
         }
 
         ParticleSystem Particulas(string nome, Vector3 local, float tam, out ParticleSystem.MainModule main, out ParticleSystem.EmissionModule em)
@@ -580,8 +611,9 @@ namespace ITMJogo
             emE.rateOverTime = taxa; emD.rateOverTime = taxa;
             if (derrapa)
             {
-                var c = CorNivel(n);
-                var c2 = n == 3 ? Color.white : Color.Lerp(c, Color.white, 0.3f);
+                // v0.9o: faíscas na cor do KART misturadas com a cor do nível (continua a ver-se a carga)
+                var c = n == 0 ? new Color(cor.r, cor.g, cor.b, 0.75f) : cor;
+                var c2 = n == 0 ? Color.white : CorNivel(n);
                 mainE.startColor = new ParticleSystem.MinMaxGradient(c, c2);
                 mainD.startColor = new ParticleSystem.MinMaxGradient(c, c2);
                 float t = n == 3 ? 0.7f : n == 2 ? 0.55f : n == 1 ? 0.42f : 0.28f;
@@ -589,6 +621,8 @@ namespace ITMJogo
                 mainD.startSize = new ParticleSystem.MinMaxCurve(t * 0.4f, t);
             }
             bool turbo = boostT > 0f;
+            bool luz = turbo || (derrapa && n >= 1);
+            if (rastoE != null) { rastoE.emitting = luz; rastoD.emitting = luz; }
             emC.rateOverTime = turbo ? 90f : 0f;
             if (turbo)
             {

@@ -20,7 +20,7 @@ namespace ITMJogo
         {
             "ACENAR", "67", "PASSINHO DO JAMAL", "SALTINHOS", "RODOPIO",
             "PUNHO NO AR", "DANÇA DO KART", "FLEXÃO", "PALMAS", "DAB",
-            "ROBÔ", "GALINHA", "GUITARRA NO AR", "VÉNIA", "CORAÇÃO",
+            "ROBÔ", "GALINHA", "GUITARRA NO AR", "VÉNIA", "GLITCH",
         };
 
         // emotes exclusivos (maestria nível 4): um por personagem, número 100 + id da personagem
@@ -51,7 +51,7 @@ namespace ITMJogo
         Transform raiz;
         Quaternion qTr, qCab, qBE, qBD, qAE, qAD, qPE, qPD, qCE, qCD, qRaiz;
         Vector3 pos0;
-        float t;
+        float t, altura = 1.6f;
 
         // pose de um instante
         struct Pose
@@ -74,6 +74,14 @@ namespace ITMJogo
             }
             qRaiz = raiz.localRotation;
             pos0 = raiz.localPosition;
+            // altura da personagem nas unidades do "salto" (para o GLITCH ficar com metade do corpo dentro do chão)
+            Bounds b = new Bounds(); bool tem = false;
+            foreach (var r in GetComponentsInChildren<Renderer>())
+            {
+                if (r is ParticleSystemRenderer) continue;
+                if (!tem) { b = r.bounds; tem = true; } else b.Encapsulate(r.bounds);
+            }
+            altura = tem ? b.size.y / Mathf.Max(0.0001f, raiz.lossyScale.y) : 1.6f;
             if (emote >= BaseExclusivo && emote < BaseExclusivo + NomesExclusivos.Length)
                 gameObject.AddComponent<ITMEmoteFX>().id = emote - BaseExclusivo;
         }
@@ -87,6 +95,14 @@ namespace ITMJogo
         {
             t += Time.deltaTime * velocidade;
             var p = Calcular(emote, t);
+            if (emote == 14)
+            {
+                int q = Mathf.FloorToInt(t * 18f);
+                bool solavanco = Ruido(q, 4) > 0.86f;
+                float aos = solavanco ? 0.06f : 0.012f;
+                p.salto = -0.5f * altura + altura * aos * Ruido(q, 5);
+                p.desloc = new Vector3(Ruido(q, 6), 0, Ruido(q, 7)) * (altura * aos);
+            }
             if (rig != null && !rig.plano)
             {
                 Aplicar(rig.tronco, qTr, p.tr);
@@ -106,33 +122,33 @@ namespace ITMJogo
         }
 
         static float S(float x) { return Mathf.Sin(x); }
+        static float Ruido(int q, int canal) { float v = Mathf.Sin(q * 12.9898f + canal * 78.233f) * 43758.5453f; return (v - Mathf.Floor(v)) * 2f - 1f; }
         static float Pos(float x) { return Mathf.Max(0f, Mathf.Sin(x)); }
         static float Abs(float x) { return Mathf.Abs(Mathf.Sin(x)); }
 
-        // v0.9o PASSINHO DO JAMAL: loop alternado de 8 tempos a ~140 BPM (1 tempo = 0,43 s):
-        //   1 DIREITA · 2 ESQUERDA · 3 DIREITA · 4 centro (transição rápida) · 5 ESQUERDA · 6 DIREITA · 7 ESQUERDA · 8 centro
-        // Devolve o "lado" (+1 direita, -1 esquerda, 0 centro), já com a interpolação entre tempos: a remada chega
-        // depressa à pose (ataque rápido) e a transição para o centro é ainda mais rápida (0,6 de um tempo).
-        static readonly float[] LadosJamal = { 1f, -1f, 1f, 0f, -1f, 1f, -1f, 0f };
-        static readonly float[] TemposJamal = { 1f, 1f, 1f, 0.6f, 1f, 1f, 1f, 0.6f };
-        static float LadoJamal(float t)
+        // v0.9o PASSINHO DO JAMAL (visto no vídeo do "Sintoniza"): passos de joelho a subir e cruzar para dentro, com a
+        // contagem 1-2-121 · 2-1-212 (dois passos de um tempo e um triplo rápido de meio tempo cada), a ~140 BPM.
+        // pe: +1 sobe o pé ESQUERDO · -1 sobe o DIREITO; dur em tempos.
+        static readonly float[] PesJamal = { -1f, 1f, -1f, 1f, -1f, 1f, -1f, 1f, -1f, 1f };
+        static readonly float[] DurJamal = { 1f, 1f, 0.5f, 0.5f, 1f, 1f, 1f, 0.5f, 0.5f, 1f };
+        // devolve o pé do passo atual, o anterior e a fase (0..1) dentro do passo
+        static void PassoJamal(float t, out float pe, out float antes, out float u, out float dur)
         {
             const float B = 60f / 140f;
-            float ciclo = 0f; foreach (var d in TemposJamal) ciclo += d * B;
+            float ciclo = 0f; foreach (var d in DurJamal) ciclo += d * B;
             float x = t % ciclo;
-            for (int i = 0; i < LadosJamal.Length; i++)
+            int n = PesJamal.Length;
+            for (int i = 0; i < n; i++)
             {
-                float d = TemposJamal[i] * B;
-                if (x < d || i == LadosJamal.Length - 1)
+                float d = DurJamal[i] * B;
+                if (x < d || i == n - 1)
                 {
-                    float de = LadosJamal[(i + LadosJamal.Length - 1) % LadosJamal.Length], para = LadosJamal[i];
-                    float u = Mathf.Clamp01(x / (d * 0.75f));                // chega à pose a 3/4 do tempo e segura
-                    u = 1f - (1f - u) * (1f - u);                             // ataque rápido (remada)
-                    return Mathf.Lerp(de, para, u);
+                    pe = PesJamal[i]; antes = PesJamal[(i + n - 1) % n]; u = Mathf.Clamp01(x / d); dur = DurJamal[i];
+                    return;
                 }
                 x -= d;
             }
-            return 0f;
+            pe = 1f; antes = -1f; u = 0f; dur = 1f;
         }
 
         static Pose Calcular(int e, float t)
@@ -163,31 +179,33 @@ namespace ITMJogo
                     break;
                 }
 
-                case 2: // PASSINHO DO JAMAL (v0.9o): 3 remadas + transição, espelhado (ver LadoJamal)
-                {           // Braço da frente estendido e o outro recolhido atrás (remada); o quadril vai para o mesmo
-                            // lado do braço da frente; o pé do lado contrário levanta o calcanhar (fica na ponta);
-                            // o corpo desce quando os braços se cruzam ao meio e sobe no ápice da remada.
-                    float l = LadoJamal(t);                        // +1 direita · -1 esquerda · 0 centro
-                    float fD = (l + 1f) * 0.5f, fE = 1f - fD;      // quanto cada braço está à frente
-                    float baixo = 1f - Mathf.Abs(l);               // 1 no meio (braços cruzados) = mais em baixo
-                    float calcE = Mathf.Max(0f, l), calcD = Mathf.Max(0f, -l);
-                    // braços (remada): à frente estendido, atrás recolhido
-                    p.bD = Vector3.Lerp(new Vector3(38, 0, 8), new Vector3(-68, -12, 14), fD);
-                    p.aD = new Vector3(Mathf.Lerp(-22, -58, fD) - 10 * baixo, 0, 0);
-                    p.bE = Vector3.Lerp(new Vector3(38, 0, -8), new Vector3(-68, 12, -14), fE);
-                    p.aE = new Vector3(Mathf.Lerp(-22, -58, fE) - 10 * baixo, 0, 0);
-                    // quadril para o lado do braço da frente + ligeira inclinação; ressalto (desce no cruzamento)
-                    p.desloc = new Vector3(0.075f * l, 0, 0);
-                    p.raiz = new Vector3(0, 0, -4f * l);
-                    p.salto = -0.055f * baixo;
-                    // pés: o do lado contrário fica na ponta (joelho à frente, calcanhar no ar); joelhos fletem no ressalto
-                    p.pE = new Vector3(-10 - 16 * calcE - 10 * baixo, 0, 3 * calcE);
-                    p.cE = new Vector3(22 + 34 * calcE + 16 * baixo, 0, 0);
-                    p.pD = new Vector3(-10 - 16 * calcD - 10 * baixo, 0, -3 * calcD);
-                    p.cD = new Vector3(22 + 34 * calcD + 16 * baixo, 0, 0);
-                    // tronco inclinado para a frente com o "suingue" dos ombros; cabeça acompanha ao contrário
-                    p.tr = new Vector3(11 + 5 * baixo, -13 * l, 4 * l);
-                    p.cab = new Vector3(5 * baixo - 2, 7 * l, -3 * l);
+                case 2: // PASSINHO DO JAMAL (v0.9o, como no vídeo) — ver PassoJamal
+                {           // Joelhos fletidos; em cada passo o pé livre SOBE e cruza para dentro e o corpo dá um ressalto;
+                            // tronco inclinado a rodar para o lado do pé que sobe. Braços: quando sobe o pé direito a mão
+                            // direita vem ao peito/queixo (cotovelo para fora) e a esquerda fica em baixo a balançar para
+                            // trás; no passo seguinte troca. Nos passos rápidos (o "121") tudo é mais curto e mais baixo.
+                    float pe, antes, u, dur;
+                    PassoJamal(t, out pe, out antes, out u, out dur);
+                    float forca = dur < 0.75f ? 0.7f : 1f;
+                    float sob = Mathf.Sin(u * Mathf.PI) * forca;                 // o joelho sobe e desce dentro do passo
+                    float le = pe > 0 ? sob : 0f, ld = pe < 0 ? sob : 0f;
+                    float res = 1f - Mathf.Abs(Mathf.Cos(u * Mathf.PI));         // 0 no apoio (início/fim), 1 a meio
+                    float lado = Mathf.Lerp(antes, pe, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 2.2f)));
+                    // pernas: a que sobe dobra o joelho e cruza para dentro; a de apoio fica fletida
+                    p.pE = new Vector3(-48 * le - 12, 0, 16 * le);
+                    p.pD = new Vector3(-48 * ld - 12, 0, -16 * ld);
+                    p.cE = new Vector3(82 * le + 26, 0, 0);
+                    p.cD = new Vector3(82 * ld + 26, 0, 0);
+                    p.salto = -0.05f + 0.035f * res;                             // em baixo no apoio, sobe com o joelho
+                    p.desloc = new Vector3(0.045f * lado, 0, 0);
+                    p.tr = new Vector3(12 - 3 * res, 13 * lado, 5 * lado);
+                    p.cab = new Vector3(4 * res - 3, -8 * lado, -3 * lado);
+                    float sobe = Mathf.SmoothStep(0f, 1f, 0.5f - 0.5f * lado);   // 1 = mão direita no peito/queixo
+                    float flick = 10 * Mathf.Sin(u * Mathf.PI * 2f);               // pulso solto
+                    p.bD = new Vector3(Mathf.Lerp(-18, -74, sobe), Mathf.Lerp(-34, -16, sobe), Mathf.Lerp(8, 40, sobe));
+                    p.aD = new Vector3(Mathf.Lerp(-70, -134, sobe) + flick, 0, 0);
+                    p.bE = new Vector3(Mathf.Lerp(-74, -18, sobe), Mathf.Lerp(16, 34, sobe), Mathf.Lerp(-40, -8, sobe));
+                    p.aE = new Vector3(Mathf.Lerp(-134, -70, sobe) - flick, 0, 0);
                     break;
                 }
 
@@ -330,15 +348,19 @@ namespace ITMJogo
                     break;
                 }
 
-                case 14: // CORAÇÃO — mãos em coração por cima da cabeça
-                    p.bE = new Vector3(0, 0, -165);
-                    p.bD = new Vector3(0, 0, 165);
-                    p.aE = new Vector3(0, 0, 70);
-                    p.aD = new Vector3(0, 0, -70);
-                    p.tr = new Vector3(0, 0, 8 * S(t * 3f));
-                    p.cab = new Vector3(0, 0, -10 * S(t * 3f));
-                    p.salto = 0.08f * Abs(t * 3f);
+                case 14: // GLITCH (v0.9o): T-POSE meio enterrado no chão, a tremer aos solavancos como um bug do jogo
+                {           // (a descida para dentro do chão e os saltos de posição fazem-se no Update: precisam da altura)
+                    int q = Mathf.FloorToInt(t * 18f);                              // muda de "frame" 18 vezes por segundo
+                    float r1 = Ruido(q, 1), r2 = Ruido(q, 2), r3 = Ruido(q, 3);
+                    bool solavanco = Ruido(q, 4) > 0.86f;                            // de vez em quando um tremor maior
+                    float k = solavanco ? 3f : 1f;
+                    p.bE = new Vector3(4 * r1 * k, 0, -90 + 5 * r2 * k);
+                    p.bD = new Vector3(-4 * r2 * k, 0, 90 + 5 * r3 * k);
+                    p.tr = new Vector3(2 * r3 * k, 3 * r1 * k, 2 * r2 * k);
+                    p.cab = new Vector3(5 * r2 * k, (solavanco ? 40f : 6f) * r3, 4 * r1 * k);
+                    p.raiz = new Vector3(0, (solavanco ? 25f : 3f) * r1, 1.5f * r2 * k);
                     break;
+                }
 
                 default: // TRISTE (4.º lugar)
                     p.cab = new Vector3(28 + 3 * S(t * 1.2f), 15 * S(t * 0.7f), 0);
