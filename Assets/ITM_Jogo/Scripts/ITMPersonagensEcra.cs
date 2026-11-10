@@ -47,10 +47,47 @@ namespace ITMJogo
 
         int Id { get { return ordem[sel]; } }
 
+        // v0.9o TRANSIÇÃO: o ecrã aparece a desvanecer, as cartas entram da esquerda (uma a uma), a ficha da direita e
+        // o piloto sobe do chão; ao sair desvanece.
+        CanvasGroup grupo;
+        float tEntrada, tSaida = -1f;
+        void Animar()
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (tSaida >= 0f)
+            {
+                tSaida += dt;
+                grupo.alpha = 1f - Mathf.Clamp01(tSaida / 0.18f);
+                if (tSaida >= 0.18f) Destroy(gameObject);
+                return;
+            }
+            tEntrada += dt;
+            grupo.alpha = Mathf.Clamp01(tEntrada / 0.2f);
+            for (int i = 0; i < cartas.Count; i++)
+            {
+                if (!cartas[i].gameObject.activeSelf) continue;
+                float u = Mathf.Clamp01((tEntrada - 0.04f * (i % PorPagina)) / 0.3f);
+                float e = 1f - Mathf.Pow(1f - u, 3f);
+                var rt = cartas[i].rectTransform;
+                if (!posCartas.ContainsKey(i)) posCartas[i] = rt.anchoredPosition;
+                rt.anchoredPosition = posCartas[i] + new Vector2(-260f * (1f - e), 0f);
+            }
+            if (ficha != null)
+            {
+                float u = Mathf.Clamp01((tEntrada - 0.1f) / 0.35f), e = 1f - Mathf.Pow(1f - u, 3f);
+                if (!fichaPos0Feita) { fichaPos0 = ficha.anchoredPosition; fichaPos0Feita = true; }
+                ficha.anchoredPosition = fichaPos0 + new Vector2(360f * (1f - e), 0f);
+            }
+            if (suporte != null) suporte.localPosition = new Vector3(0f, -1.5f * Mathf.Pow(1f - Mathf.Clamp01(tEntrada / 0.45f), 2f), 0f);
+        }
+        readonly Dictionary<int, Vector2> posCartas = new Dictionary<int, Vector2>();
+        Vector2 fichaPos0; bool fichaPos0Feita;
+
         void Montar(Canvas cv)
         {
             palco = (RectTransform)cv.transform.Find("Palco");
             ITMEstiloUI.Fundo(cv.transform, ITMUI.Hex("B060FF"));
+            grupo = cv.gameObject.AddComponent<CanvasGroup>(); grupo.alpha = 0f;   // v0.9o: entra com transição
             ITMEstiloUI.Titulo(palco, "PERSONAGENS", 960, 62, 64).color = ITMUI.Amarelo;
             ordem = ITMClasses.Ordem;
             sel = Mathf.Max(0, System.Array.IndexOf(ordem, escolhido));
@@ -290,6 +327,8 @@ namespace ITMJogo
 
         void Update()
         {
+            Animar();
+            if (tSaida >= 0f) return;
             rodar += Time.deltaTime;
             if (suporte != null) suporte.localRotation = Quaternion.Euler(0, 180f + Mathf.Sin(rodar * 0.6f) * 40f, 0);
             if (avisoT > 0f) { avisoT -= Time.deltaTime; if (avisoT <= 0f) tAviso.text = ""; }
@@ -305,8 +344,9 @@ namespace ITMJogo
 
         public void Fechar()
         {
+            if (tSaida >= 0f) return;
             if (aoFechar != null) aoFechar();
-            Destroy(gameObject);
+            tSaida = 0f;   // desvanece e depois destrói-se (Animar)
         }
 
         void OnDestroy()

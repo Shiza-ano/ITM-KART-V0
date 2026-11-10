@@ -45,7 +45,7 @@ namespace ITMJogo
         // pela ordem de ITMElenco (0 Paulo, 1 Paulo Judo, 2 Mecha Paulo, ...); a raridade está no comentário
         static readonly Poder[] porPiloto =
         {
-            /* 0 Paulo · COMUM */           P("BAIANO TURBO", "um turbo", TURBO, 1, Turbo(10f, 2.0f)),
+            /* 0 Paulo · COMUM */           P("CAMISA DO BAIANO", "escudo de 6 s", ESCUDO, 1, Escudo(6f)),
             /* 1 Paulo Judo · RARO */       P("QUEDA DE JUDO", "escudo de 9 s", ESCUDO, 1, Escudo(9f)),
             /* 2 Mecha Paulo · ÉPICO */     P("MÍSSEIS MECHA", "2 bolas de picos seguidas", PICOS, 1, Arma(PICOS, 2)),
             /* 3 Animatronic · S. RARO */   P("SUSTO DA MEIA-NOITE", "fumo à frente e óleo atrás", FUMO, 1, Arma(FUMO), Arma(OLEO)),
@@ -57,7 +57,7 @@ namespace ITMJogo
             /* 9 Team Magma Guy · RARO */   P("PAREDE DE LAVA", "muro atrás + 2 moedas", MURO, 1, Arma(MURO), Moedas(2)),
             /* 10 Mourão · COMUM */         P("PASTEL DE NATA", "uma nata lançada para a frente", NATA, 1, Arma(NATA)),
             /* 11 Jhonny B. · COMUM */      P("ÓLEO DE BARBA", "uma mancha de óleo atrás", OLEO, 1, Arma(OLEO)),
-            /* 12 Santos · COMUM */         P("CASACO DE CABEDAL", "escudo de 6 s", ESCUDO, 1, Escudo(6f)),
+            /* 12 Santos · COMUM */         P("ZERO MEDO DAS CURVAS", "3 turbos curtos", TRIPLO, 3, Turbo(9f, 1.1f)),
             /* 13 Magma · LENDÁRIO */       P("ERUPÇÃO", "2 muros de lava + turbo forte", MURO, 1, Arma(MURO, 2), Turbo(13f, 2.4f)),
             /* 14 .PNG Guy · S. RARO */     P("FUNDO TRANSPARENTE", "escudo de 7 s + turbo curto", ESCUDO, 1, Escudo(7f), Turbo(9f, 1.2f)),
             /* 15 MJC · ÉPICO */            P("FALTA DISCIPLINAR", "muro atrás e nata à frente", MURO, 1, Arma(MURO), Arma(NATA)),

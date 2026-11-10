@@ -67,7 +67,35 @@ namespace ITMJogo
                 pista.Hud.planeDistance = 1f;
             }
             CriarHud2();
+            CriarDivisoria();
         }
+
+        // v0.9o: linha a separar os dois ecrãs — fina, azul-escura com um fio amarelo e laranja ao meio (como as riscas
+        // dos ecrãs novos), e um pequeno "VS" a meio
+        void CriarDivisoria()
+        {
+            Canvas cv;
+            ITMUI.NovoCanvas("Divisoria 2J", 8, out cv);
+            var raiz = (RectTransform)cv.transform;
+            System.Func<string, float, Color, Image> Faixa = (nome, larg, cor) =>
+            {
+                var im = ITMUI.Img(raiz, nome, null, cor);
+                var r = im.rectTransform; r.anchorMin = new Vector2(0.5f, 0f); r.anchorMax = new Vector2(0.5f, 1f); r.pivot = new Vector2(0.5f, 0.5f);
+                r.sizeDelta = new Vector2(larg, 0f); r.anchoredPosition = Vector2.zero;
+                im.raycastTarget = false;
+                return im;
+            };
+            Faixa("Fundo", 14f, ITMUI.Hex("0d1140"));
+            Faixa("Laranja", 6f, ITMUI.Laranja);
+            Faixa("Amarelo", 2f, ITMUI.Amarelo);
+            var vs = ITMUI.Img(raiz, "VS", "Sprites/circulo", ITMUI.Hex("0d1140"));
+            var vr = vs.rectTransform; vr.anchorMin = vr.anchorMax = new Vector2(0.5f, 0.5f); vr.sizeDelta = new Vector2(64, 64); vr.anchoredPosition = Vector2.zero;
+            ITMUI.Contorno(vs, ITMUI.Laranja, 3f); vs.raycastTarget = false;
+            var tv = ITMUI.Txt(vs.transform, "T", "VS", 28, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.Encher(tv.rectTransform);
+            divisoria = cv;
+        }
+        Canvas divisoria;
 
         Camera NovaCamara(string nome, Rect r, ArcadeKart k)
         {
@@ -186,6 +214,7 @@ namespace ITMJogo
                 cam2.enabled = false;
                 if (principal != null) principal.enabled = true;
                 if (tPos != null) tPos.canvas.enabled = false;
+                if (divisoria != null) divisoria.enabled = false;
                 return;
             }
             AtualizarHud2();

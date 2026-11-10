@@ -877,7 +877,7 @@ namespace ITMJogo
 
         void CartaoEmote(Transform pai, int e, float x, float y, float w, float h, bool aberto, bool exclusivo)
         {
-            bool equipado = exclusivo ? aberto : ITMLoja.EmoteEquipado == e && !ITMMaestria.EmoteExclusivo(pilotoAtual);
+            bool equipado = exclusivo ? ITMLoja.UsaExclusivo(pilotoAtual) : ITMLoja.EmoteEquipado == e && !ITMLoja.UsaExclusivo(pilotoAtual);   // v0.9o
             var cor = exclusivo ? (aberto ? ITMUI.Hex("b040ff") : ITMUI.Hex("3a2a5a")) : (aberto ? ITMUI.Hex("2b2f8f") : ITMUI.Hex("23263a"));
             var b = ITMUI.Botao(pai, "Emote" + e, "Sprites/pilula", cor, "", 0, Color.white, () => CarregarEmote(e, aberto, exclusivo));
             ITMUI.Local((RectTransform)b.transform, x, y, w, h);
@@ -916,9 +916,11 @@ namespace ITMJogo
                     ITMSons.Compra();
                 }
                 ITMLoja.EmoteEquipado = e;
+                ITMLoja.EscolherExclusivo(pilotoAtual, false);   // v0.9o: passa a usar o emote comprado (mesmo com o exclusivo aberto)
                 Aviso("EQUIPADO!\n<size=40>" + ITMEmote.Nome(e) + "</size>");
             }
             else if (!aberto) { ITMSons.Erro(); Aviso("MAESTRIA NÍVEL 4"); }
+            else { ITMLoja.EscolherExclusivo(pilotoAtual, true); Aviso("EQUIPADO!\n<size=40>" + ITMEmote.Nome(e) + "</size>"); }
             // volta a desenhar o painel (molduras e estados)
             var palco = painelEmotes.transform.parent as RectTransform;
             Destroy(painelEmotes); painelEmotes = null;

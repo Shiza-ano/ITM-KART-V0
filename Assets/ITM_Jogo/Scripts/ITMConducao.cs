@@ -141,9 +141,11 @@ namespace ITMJogo
             k.SuavizarViragem = !bot;
             // drift mais controlado (virava demais para o tamanho das pistas) e que começa logo
             // (v0.6.4: ângulo e resposta do drift dependem do kart)
-            k.DriftAdditionalSteer = p.drift;
-            k.DriftControl = p.resposta;
-            k.DriftGrip = 0.55f;
+            // v0.9o: drift MENOS APERTADO (com as pistas grandes de agora fechava demais a curva): a viragem extra ao
+            // derrapar passa a ~40 % (2,4 → 0,9) e a correção é mais suave — o drift faz curvas largas e longas
+            k.DriftAdditionalSteer = p.drift * 0.38f;
+            k.DriftControl = p.resposta * 0.7f;
+            k.DriftGrip = 0.6f;
             k.MinSpeedPercentToFinishDrift = 0.3f;
             // v0.6.6: carroçaria sem atrito. Encostado a um muro (ex.: corredor do Setor D), o atrito da caixa do kart
             // contra a parede impedia-o de rodar: "acabei o drift e não conseguia virar outra vez, preso na trajetória".

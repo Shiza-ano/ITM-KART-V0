@@ -198,6 +198,11 @@ namespace ITMJogo
             jogar = bj.GetComponent<RectTransform>(); ITMUI.PosC(jogar, 1680, 990, 400, 122);
             ITMUI.Contorno(ITMUI.TextoDe(bj), ITMUI.Hex("1d6a1c"), 4f);
 
+            // v0.9o: MAPA AO CALHAS (roda pelos mapas e para num ao acaso)
+            var bc = ITMUI.Botao(palco, "AoCalhas", "Sprites/hexagono", ITMUI.Hex("B060FF"), "AO CALHAS", 32, Color.white, () => { if (!aRodar) StartCoroutine(AoCalhas()); });
+            ITMUI.PosC(bc.GetComponent<RectTransform>(), 1680, 880, 300, 76);
+            ITMUI.Contorno(ITMUI.TextoDe(bc), ITMUI.AzulEscuro, 3f);
+
             tAviso = ITMUI.Txt(palco, "Aviso", "", 34, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tAviso.rectTransform, CX, 186, 1000, 50);
             ITMUI.Contorno(tAviso, ITMUI.AzulEscuro, 3f);
@@ -406,6 +411,27 @@ namespace ITMJogo
         }
 
         void Avisar(string s) { tAviso.text = s; avisoT = 1.8f; }
+
+        bool aRodar;
+        System.Collections.IEnumerator AoCalhas()
+        {
+            int n = idx.Count;
+            if (n < 2) yield break;
+            aRodar = true;
+            var lista = new List<int>();
+            for (int i = 0; i < n; i++) if (i != sel && ITMMapas.Lista[idx[i]].Disponivel && (modo != 4 || ITMTacasAB.Aberta(ITMTacasAB.IndiceDe(ITMMapas.Lista[idx[i]].cena)))) lista.Add(i);
+            if (lista.Count == 0) { aRodar = false; yield break; }
+            int alvo = lista[Random.Range(0, lista.Count)];
+            int passos = n * 2 + ((alvo - sel + n) % n);   // duas voltas e para no escolhido
+            for (int k = 1; k <= passos; k++)
+            {
+                Mudar(sel + 1, true);
+                yield return new WaitForSecondsRealtime(Mathf.Lerp(0.04f, 0.22f, k / (float)passos));
+            }
+            ITMSons.Fanfarra();
+            Avisar("AO CALHAS: " + ITMMapas.Lista[idx[sel]].nome);
+            aRodar = false;
+        }
 
         void Jogar()
         {

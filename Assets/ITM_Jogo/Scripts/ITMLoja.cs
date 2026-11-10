@@ -101,8 +101,13 @@ namespace ITMJogo
         // emote do pódio: o exclusivo da personagem (maestria nível 4) ou o equipado
         public static int EmotePodio(int piloto)
         {
-            return ITMMaestria.EmoteExclusivo(piloto) ? ITMEmote.Exclusivo(piloto) : EmoteEquipado;
+            return UsaExclusivo(piloto) ? ITMEmote.Exclusivo(piloto) : EmoteEquipado;
         }
+
+        // v0.9o: com o emote exclusivo aberto, o jogador escolhe se usa o exclusivo ou um emote comprado (antes ficava
+        // preso ao exclusivo). Guardado por piloto; por defeito usa o exclusivo.
+        public static bool UsaExclusivo(int piloto) { return ITMMaestria.EmoteExclusivo(piloto) && PlayerPrefs.GetInt("ITM_UsaExcl_" + piloto, 1) == 1; }
+        public static void EscolherExclusivo(int piloto, bool sim) { PlayerPrefs.SetInt("ITM_UsaExcl_" + piloto, sim ? 1 : 0); PlayerPrefs.Save(); }
 
         // ---------------------------------------------------------- teste
         // Volta ao início: 0 moedas, só o Paulo e o kart grátis.

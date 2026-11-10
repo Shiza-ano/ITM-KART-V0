@@ -31,6 +31,8 @@ namespace ITMJogo
             public bool bot;
             public int idx, voltas;
             public float presoT, foraT, contramaoT, viradoT, muroT, caiuT;
+            public int idxContramao = -1;   // v0.9o: onde começou a contramão (volta-se para lá, não se ganha nada)
+            public bool parado;             // v0.9o: 2 jogadores — quem já acabou fica parado à espera
             public float tempoFim = -1f, inicioVolta;
             public float melhorProg = -1e9f, semProgT;
             public readonly List<float> temposVolta = new List<float>();
@@ -311,11 +313,17 @@ namespace ITMJogo
                 {
                     Vector3 dirPista = pontos[(novo + 4) % n] - pontos[novo]; dirPista.y = 0f;
                     Vector3 frente = c.kart.transform.forward; frente.y = 0f;
-                    float velF = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity.magnitude : 0f;
-                    bool contramao = velF > 3f && Vector3.Dot(frente.normalized, dirPista.normalized) < -0.35f;
+                    Vector3 vel3 = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity : Vector3.zero; vel3.y = 0f;
+                    float velF = vel3.magnitude;
+                    // v0.9o: conta o SENTIDO EM QUE O KART ANDA (dar ré muito tempo também é contramão), não para onde aponta
+                    bool contramao = velF > 3f && Vector3.Dot(vel3 / velF, dirPista.normalized) < -0.35f;
                     bool virado = c.kart.transform.up.y < 0.35f;
                     if (ITMAtalho.Isento(c.kart)) { contramao = false; virado = false; }
                     c.contramaoT = contramao ? c.contramaoT + Time.deltaTime : 0f;
+                    if (contramao && c.idxContramao < 0) c.idxContramao = novo;
+                    if (!contramao) c.idxContramao = -1;
+                    // com turbo ou modo lenda andava-se MUITO para trás antes do tempo acabar: agora volta logo aos 20 m
+                    bool longe = contramao && c.idxContramao >= 0 && Vector3.Distance(pontos[c.idxContramao], pos) > 20f;
                     c.viradoT = virado ? c.viradoT + Time.deltaTime : 0f;
                     // v0.6.4: kart virado -> endireita-se ALI MESMO ao fim de 0,6 s (antes esperava-se uns segundos
                     // e voltava para trás na pista: era irritante). Só volta para trás se continuar virado.
@@ -325,7 +333,11 @@ namespace ITMJogo
                         if (cd != null) { cd.Endireitar(true); if (c == jogador) Mensagem("A ENDIREITAR!"); }
                     }
                     float limite = c.bot ? 2.5f : TempoAviso;
-                    if (c.contramaoT > limite || c.viradoT > limite) { Resgatar(c); c.contramaoT = c.viradoT = 0f; }
+                    if (c.contramaoT > limite || c.viradoT > limite || longe)
+                    {
+                        if (c.idxContramao >= 0) c.idx = c.idxContramao;   // volta ao sítio onde virou para trás
+                        Resgatar(c); c.contramaoT = c.viradoT = 0f; c.idxContramao = -1;
+                    }
                 }
 
                 if (c.bot && Comecou) AjudarBot(c, novo, dist);
@@ -357,7 +369,9 @@ namespace ITMJogo
                 {
                     // jogador: caiu, ou saiu da pista (passou o muro) há uns segundos -> volta ao último sítio da pista
                     float larg = larguras != null && larguras.Length == pontos.Length ? larguras[novo] : foraDaPista;
-                    c.foraT = dist > larg + 4.5f ? c.foraT + Time.deltaTime : 0f;
+                    // v0.9o: fora da estrada, ao lado da berma, também conta (antes só a 4,5 m e dava para fugir aos
+                    // obstáculos pela berma); nos mapas A-B (sem muros) ainda mais cedo
+                    c.foraT = dist > larg + (fimIdx > 0 ? 2.5f : 3.5f) ? c.foraT + Time.deltaTime : 0f;
                     // do lado de fora do muro (ex.: um salto sem querer numa subida) e sem avançar -> também volta
                     c.muroT = dist > larg + 1.3f ? c.muroT + Time.deltaTime : 0f;
                     float prog = c.Progresso(n);
@@ -365,7 +379,7 @@ namespace ITMJogo
                     else c.semProgT += Time.deltaTime;
                     bool caiu = pos.y < pontos[novo].y - 5f && dist > 3f;
                     c.caiuT = caiu ? c.caiuT + Time.deltaTime : 0f;
-                    if (c.caiuT > 0.6f || pos.y < pontos[novo].y - 12f || c.foraT > 1.5f || (c.muroT > 2f && c.semProgT > 2f))
+                    if (c.caiuT > 0.6f || pos.y < pontos[novo].y - 12f || c.foraT > (fimIdx > 0 ? 1.0f : 1.3f) || (c.muroT > 2f && c.semProgT > 2f))
                     {
                         Resgatar(c);
                         c.semProgT = c.muroT = c.caiuT = 0f; c.melhorProg = c.Progresso(n) - 3f;
@@ -375,6 +389,17 @@ namespace ITMJogo
                     }
                 }
             }
+
+            // v0.9o 2 JOGADORES: quem chega primeiro fica parado na meta à espera do outro (antes continuava a andar)
+            if (jogador2 != null)
+                foreach (var cj in new[] { jogador, jogador2 })
+                {
+                    if (cj == null || cj.kart == null || cj.voltas < voltas) continue;
+                    if (!cj.parado) { cj.parado = true; ITMMultijogador.Mensagem2(cj == jogador2 ? "CHEGASTE! À ESPERA DO JOGADOR 1..." : ""); if (cj == jogador) Mensagem("CHEGASTE! À ESPERA DO JOGADOR 2..."); }
+                    cj.kart.SetCanMove(false);
+                    var rbp = cj.kart.Rigidbody;
+                    if (rbp != null) rbp.velocity = Vector3.Lerp(rbp.velocity, new Vector3(0f, rbp.velocity.y, 0f), Time.deltaTime * 3f);
+                }
 
             if (Comecou) EstatisticasPosicao(jogador, 1);
             if (Comecou) EstatisticasPosicao(jogador2, 2);
