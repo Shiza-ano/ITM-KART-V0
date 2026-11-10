@@ -24,7 +24,8 @@ namespace ITMJogo
         {
             public string nome, descricao;
             public int moedas;
-            public Def(string n, string d, int m) { nome = n; descricao = d; moedas = m; }
+            public bool secreta;   // v0.9o: aparece como "???" no perfil até ser feita
+            public Def(string n, string d, int m, bool s = false) { nome = n; descricao = d; moedas = m; secreta = s; }
         }
 
         public static readonly Def[] Lista =
@@ -60,9 +61,12 @@ namespace ITMJogo
             new Def("MORANGUETE", "Ganha 3 corridas com a Paula.", 300),
             new Def("ABACATUDO", "Numa só corrida: usa 6 itens e apanha 20 moedas. Apanha tudo!", 300),
             new Def("42", "Faz 42 corridas. A resposta para tudo.", 420),
+            // v0.9o: conquista SECRETA (índice 30): ver os créditos até ao fim
+            new Def("FATURA CLAUDE 22€", "Viste os créditos até ao fim. Alguém tinha de pagar a assinatura.", 22, true),
         };
 
         public static int Total { get { return Lista.Length; } }
+        public const int Creditos = 30;
         public static string Nome(int i) { return i >= 0 && i < Lista.Length ? Lista[i].nome : ""; }
         public static bool Feita(int i) { return PlayerPrefs.GetInt("ITM_Conq_" + i, 0) == 1; }
 

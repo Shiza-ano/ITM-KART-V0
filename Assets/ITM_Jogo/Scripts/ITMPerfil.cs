@@ -266,8 +266,9 @@ namespace ITMJogo
                 bool feita = ITMConquistas.Feita(i);
                 float x0 = k % 2 == 0 ? 20 : 900, y0 = 10 + (k / 2) * 150;
                 var c = Caixa(x0, y0, x0 + 860, y0 + 140, feita ? new Color(0.24f, 0.7f, 0.29f, 0.9f) : new Color(0.03f, 0.04f, 0.15f, 0.6f));
-                Texto(c, d.nome, 32, feita ? Color.white : ITMUI.Amarelo, TextAnchor.MiddleLeft, -60, 38, 700, 44);
-                Texto(c, d.descricao, 22, Color.white, TextAnchor.UpperLeft, -60, -22, 700, 70);
+                bool oculta = d.secreta && !feita;
+                Texto(c, oculta ? "??? CONQUISTA SECRETA" : d.nome, 32, feita ? Color.white : oculta ? new Color(0.78f, 0.65f, 1f) : ITMUI.Amarelo, TextAnchor.MiddleLeft, -60, 38, 700, 44);
+                Texto(c, oculta ? "Há coisas que só vê quem fica até ao fim..." : d.descricao, 22, Color.white, TextAnchor.UpperLeft, -60, -22, 700, 70);
                 string prog = ITMConquistas.Progresso(i);
                 Texto(c, feita ? "FEITA!" : ("+" + d.moedas + (prog.Length > 0 ? "\n" + prog : "")), 26, feita ? Color.white : ITMUI.Amarelo, TextAnchor.MiddleRight, 330, 0, 160, 100);
             }

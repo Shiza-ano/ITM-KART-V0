@@ -297,7 +297,7 @@ namespace ITMJogo
         void Update()
         {
             float y = rolo.anchoredPosition.y + Time.unscaledDeltaTime * (Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.DownArrow) ? 300f : 60f);
-            if (y > yTopo) y = y0;
+            if (y > yTopo) { y = y0; ITMConquistas.Dar(ITMConquistas.Creditos); }   // v0.9o: viu os créditos todos (conquista secreta)
             rolo.anchoredPosition = new Vector2(0, y);
             var f = fita.anchoredPosition;
             f.x -= Time.unscaledDeltaTime * 50f;
