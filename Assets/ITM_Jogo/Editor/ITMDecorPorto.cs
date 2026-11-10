@@ -235,23 +235,76 @@ namespace ITMJogo.Editor
         }
 
         // ------------------------------------------------------------ MARCOS
+        // v0.9o MOSTEIRO DA SERRA DO PILAR (como o verdadeiro): igreja REDONDA branca com pilastras de granito, cornija e
+        // balaustrada, um tambor mais pequeno com janelas, a cúpula cor de telha com a lanterna e a cruz, o portal virado
+        // para a ponte (-x local), a torre sineira e a ala do claustro com telhado. A base (o socalco de granito com arcos)
+        // vem do porto_jardim.py. Respeita o rumo (o.yaw).
         static void Mosteiro(Juntador j, O o)
         {
             var p = new Vector3(o.x, o.y, o.z);
+            var r = Yaw(o.yaw);
+            System.Func<float, float, float, Vector3> L = (x, y, z) => p + r * new Vector3(x, y, z);
             var cal = Mat("CalBranca", new Color(0.96f, 0.94f, 0.88f), null, 0.08f);
             var gran = Granito();
-            var cupula = Mat("Cupula", new Color(0.62f, 0.64f, 0.66f), null, 0.3f);
-            j.Add(malhaCilindro, TRS(p + Vector3.up * 8f, Quaternion.identity, new Vector3(24f, 8f, 24f)), cal);
-            j.Add(malhaCilindro, TRS(p + Vector3.up * 16.4f, Quaternion.identity, new Vector3(25f, 0.4f, 25f)), gran);
-            j.Add(malhaEsfera, TRS(p + Vector3.up * 16.6f, Quaternion.identity, new Vector3(22f, 14f, 22f)), cupula);
-            j.Add(malhaCilindro, TRS(p + Vector3.up * 25f, Quaternion.identity, new Vector3(3f, 2f, 3f)), cal);
-            j.Add(malhaEsfera, TRS(p + Vector3.up * 27.2f, Quaternion.identity, new Vector3(3.2f, 2.4f, 3.2f)), cupula);
-            // claustro / ala retangular
-            j.Add(CaixaUV(new Vector3(40f, 11f, 16f), 4, 4, true), TRS(p + new Vector3(30f, 0, -6f), Quaternion.identity, Vector3.one), cal);
-            j.Add(Telhado(40.6f, 16.6f, 3.5f, 3f), TRS(p + new Vector3(30f, 11f, -6f), Quaternion.identity, Vector3.one), Mat("Telha", Color.white, "telha", 0.15f));
-            // torre sineira
-            j.Add(CaixaUV(new Vector3(6f, 26f, 6f), 4, 4, true), TRS(p + new Vector3(-14f, 0, -8f), Quaternion.identity, Vector3.one), gran);
-            j.Add(malhaEsfera, TRS(p + new Vector3(-14f, 27f, -8f), Quaternion.identity, new Vector3(5f, 4f, 5f)), cupula);
+            var telhaC = Mat("CupulaTelha", new Color(0.78f, 0.38f, 0.22f), null, 0.25f);
+            var vidro = Mat("JanelaEscura", new Color(0.16f, 0.18f, 0.24f), null, 0.6f);
+            var telha = Mat("Telha", Color.white, "telha", 0.15f);
+            // embasamento de granito e corpo redondo (22 m de diâmetro, 13 m de altura)
+            j.Add(malhaCilindro, TRS(L(0, 0.6f, 0), r, new Vector3(23.4f, 0.6f, 23.4f)), gran);
+            j.Add(malhaCilindro, TRS(L(0, 7.7f, 0), r, new Vector3(22f, 6.5f, 22f)), cal);
+            for (int k = 0; k < 16; k++)
+            {
+                float a = k * Mathf.PI * 2f / 16f;
+                var q = Quaternion.Euler(0, a * Mathf.Rad2Deg, 0);
+                j.Add(malhaCubo, TRS(L(Mathf.Sin(a) * 11f, 7.6f, Mathf.Cos(a) * 11f), r * q, new Vector3(1.1f, 13.2f, 0.5f)), gran);
+                if (k % 2 == 1)   // janelas altas entre as pilastras
+                    j.Add(malhaCubo, TRS(L(Mathf.Sin(a) * 11.02f, 8.5f, Mathf.Cos(a) * 11.02f), r * q, new Vector3(1.6f, 3.4f, 0.2f)), vidro);
+            }
+            // cornija + balaustrada à volta
+            j.Add(malhaCilindro, TRS(L(0, 14.5f, 0), r, new Vector3(23.6f, 0.35f, 23.6f)), gran);
+            for (int k = 0; k < 48; k++)
+            {
+                float a = k * Mathf.PI * 2f / 48f;
+                j.Add(malhaCubo, TRS(L(Mathf.Sin(a) * 11.4f, 15.4f, Mathf.Cos(a) * 11.4f), r, new Vector3(0.35f, 1.0f, 0.35f)), cal);
+            }
+            j.Add(malhaCilindro, TRS(L(0, 16.0f, 0), r, new Vector3(23.4f, 0.12f, 23.4f)), gran);
+            // tambor com janelas e a cúpula cor de telha
+            j.Add(malhaCilindro, TRS(L(0, 17.6f, 0), r, new Vector3(15f, 2.8f, 15f)), cal);
+            for (int k = 0; k < 8; k++)
+            {
+                float a = (k + 0.5f) * Mathf.PI * 2f / 8f;
+                j.Add(malhaCubo, TRS(L(Mathf.Sin(a) * 7.52f, 17.8f, Mathf.Cos(a) * 7.52f), r * Quaternion.Euler(0, a * Mathf.Rad2Deg, 0), new Vector3(1.4f, 2.2f, 0.2f)), vidro);
+            }
+            j.Add(malhaCilindro, TRS(L(0, 20.5f, 0), r, new Vector3(15.6f, 0.25f, 15.6f)), gran);
+            j.Add(malhaEsfera, TRS(L(0, 20.6f, 0), r, new Vector3(15f, 14f, 15f)), telhaC);
+            // lanterna, cupulim e cruz
+            j.Add(malhaCilindro, TRS(L(0, 29.0f, 0), r, new Vector3(2.8f, 1.6f, 2.8f)), cal);
+            j.Add(malhaEsfera, TRS(L(0, 30.6f, 0), r, new Vector3(3.2f, 2.6f, 3.2f)), telhaC);
+            j.Add(malhaCubo, TRS(L(0, 32.8f, 0), r, new Vector3(0.25f, 2.2f, 0.25f)), gran);
+            j.Add(malhaCubo, TRS(L(0, 33.3f, 0), r, new Vector3(1.2f, 0.25f, 0.25f)), gran);
+            // portal virado para a ponte (-x): frontão de granito com a porta
+            j.Add(CaixaUV(new Vector3(4f, 12f, 9f), 3, 3, true), TRS(L(-11.2f, 0, 0), r, Vector3.one), gran);
+            j.Add(malhaCubo, TRS(L(-13.25f, 2.6f, 0), r, new Vector3(0.15f, 5.2f, 3.2f)), Mat("PortaMadeira", new Color(0.36f, 0.22f, 0.12f), null, 0.1f));
+            j.Add(malhaCubo, TRS(L(-13.25f, 8.4f, 0), r, new Vector3(0.15f, 2.4f, 2.4f)), vidro);
+            j.Add(Telhado(9.4f, 4.4f, 2.4f, 2f), TRS(L(-11.2f, 12f, 0), r * Quaternion.Euler(0, 90, 0), Vector3.one), gran);
+            // torre sineira (granito, com o sino à mostra e um cupulim)
+            var t0 = L(-6f, 0, -14f);
+            j.Add(CaixaUV(new Vector3(6f, 22f, 6f), 3, 3, true), TRS(t0, r, Vector3.one), cal);
+            foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
+                j.Add(malhaCubo, TRS(L(-6f + sx * 2.85f, 11f, -14f + sz * 2.85f), r, new Vector3(0.6f, 22f, 0.6f)), gran);
+            j.Add(CaixaUV(new Vector3(6.6f, 0.6f, 6.6f), 3, 3, true), TRS(L(-6f, 22f, -14f), r, Vector3.one), gran);
+            j.Add(CaixaUV(new Vector3(5f, 4f, 5f), 3, 3, true), TRS(L(-6f, 22.6f, -14f), r, Vector3.one), cal);
+            j.Add(malhaEsfera, TRS(L(-6f, 24.4f, -14f), r, new Vector3(1.6f, 1.8f, 1.6f)), Mat("Sino", new Color(0.72f, 0.55f, 0.2f), null, 0.6f, null, null, false, 0.8f));
+            j.Add(malhaEsfera, TRS(L(-6f, 26.6f, -14f), r, new Vector3(5.2f, 4.6f, 5.2f)), telhaC);
+            // ala do claustro (retangular, com telhado de telha e cunhais de granito)
+            var c0 = L(17f, 0, 0);
+            j.Add(CaixaUV(new Vector3(12f, 10f, 22f), 4, 4, true), TRS(c0, r, Vector3.one), cal);
+            j.Add(Telhado(22.6f, 12.6f, 3f, 3f), TRS(L(17f, 10f, 0), r * Quaternion.Euler(0, 90, 0), Vector3.one), telha);
+            foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
+                j.Add(malhaCubo, TRS(L(17f + sx * 5.8f, 5f, sz * 10.8f), r, new Vector3(0.7f, 10f, 0.7f)), gran);
+            for (int k = 0; k < 5; k++)
+                foreach (float sx in new[] { -1f, 1f })
+                    j.Add(malhaCubo, TRS(L(17f + sx * 6.02f, 6f, -8.8f + k * 4.4f), r, new Vector3(0.2f, 2.2f, 1.4f)), vidro);
         }
 
         static void Torre(Juntador j, O o)
