@@ -1,0 +1,287 @@
+using System.Collections.Generic;
+using ITMPersonagens;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ITMJogo
+{
+    // v0.9o ECRÃ DE PERSONAGENS (botão PERSONAGENS do menu), no estilo dos ecrãs novos:
+    //  - à esquerda as 30 cartas pela ordem de raridade (as fechadas com cadeado e o preço);
+    //  - ao meio o piloto em 3D a rodar (faz o emote exclusivo quando carregas em VER EMOTE);
+    //  - à direita a ficha: raridade, título, frase, PODER, maestria e fama, versões (normal / prateada / dourada),
+    //    emote exclusivo; botões COMPRAR / ESCOLHER e VERSÃO.
+    // Setas ou clique para mudar de piloto, ENTER escolhe, ESC volta.
+    public class ITMPersonagensEcra : MonoBehaviour
+    {
+        public System.Action aoFechar;
+        RectTransform palco, ficha;
+        readonly List<Image> cartas = new List<Image>();
+        readonly List<Outline> molduras = new List<Outline>();
+        readonly List<GameObject> cadeados = new List<GameObject>();
+        int[] ordem;
+        int sel;   // posição na ordem
+        Transform estudio, suporte;
+        Camera cam;
+        RenderTexture rt;
+        float rodar;
+        Text tAviso; float avisoT;
+        GameObject btEmote;
+
+        public static ITMPersonagensEcra Abrir()
+        {
+            Canvas cv;
+            ITMUI.NovoCanvas("UI Personagens", 40, out cv);
+            var e = cv.gameObject.AddComponent<ITMPersonagensEcra>();
+            e.Montar(cv);
+            return e;
+        }
+
+        int Id { get { return ordem[sel]; } }
+
+        void Montar(Canvas cv)
+        {
+            palco = (RectTransform)cv.transform.Find("Palco");
+            ITMEstiloUI.Fundo(cv.transform, ITMUI.Hex("B060FF"));
+            ITMEstiloUI.Titulo(palco, "PERSONAGENS", 960, 62, 64).color = ITMUI.Amarelo;
+            ordem = ITMClasses.Ordem;
+            int atual = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+            sel = Mathf.Max(0, System.Array.IndexOf(ordem, atual));
+
+            // grelha de cartas: 6 colunas x 5 linhas
+            ITMEstiloUI.Painel(palco, 40, 120, 800, 950, ITMUI.Hex("B060FF"));
+            for (int i = 0; i < ordem.Length; i++)
+            {
+                int k = i, id = ordem[i];
+                float x = 105 + (i % 6) * 126, y = 205 + (i / 6) * 150;
+                var b = ITMUI.Botao(palco, "Carta" + id, ITMVariantes.Carta(id, ITMVariantes.Escolhida(id)), Color.white, "", 0, Color.white, () => Escolher(k));
+                ITMUI.PosC((RectTransform)b.transform, x, y, 114, 139);
+                foreach (var sh in b.GetComponents<Shadow>()) if (!(sh is Outline)) Destroy(sh);
+                var ol = b.gameObject.AddComponent<Outline>();
+                ol.effectColor = ITMUI.Amarelo; ol.effectDistance = new Vector2(5f, -5f); ol.enabled = false;
+                cartas.Add(b.GetComponent<Image>()); molduras.Add(ol);
+                var cad = ITMUI.Img(b.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
+                ITMUI.Local(cad.rectTransform, 0, 8, 54, 54);
+                cadeados.Add(cad.gameObject);
+            }
+
+            // estúdio 3D (o piloto a rodar)
+            CriarEstudio();
+            var vista = ITMUI.Novo(palco, "Vista3D");
+            ITMUI.PosC(vista, 1105, 540, 520, 780);
+            var raw = vista.gameObject.AddComponent<RawImage>(); raw.texture = rt; raw.raycastTarget = false;
+
+            ficha = ITMUI.Novo(palco, "Ficha");
+            ITMUI.Pos(ficha, 1380, 120, 1890, 950);
+
+            var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "VOLTAR", 34, ITMUI.AzulEscuro, Fechar);
+            ITMUI.PosC((RectTransform)voltar.transform, 1105, 1010, 280, 80);
+            tAviso = ITMUI.Txt(palco, "Aviso", "", 46, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tAviso.rectTransform, 1105, 170, 700, 110); ITMUI.Contorno(tAviso, ITMUI.AzulEscuro, 4f);
+            Atualizar(true);
+        }
+
+        void Avisar(string s) { tAviso.text = s; avisoT = 2.2f; }
+
+        void Escolher(int k)
+        {
+            if (k == sel) { Selecionar(); return; }
+            sel = k; ITMSons.Clique(); Atualizar(true);
+        }
+
+        // ------------------------------------------------------------ ficha
+        void Atualizar(bool trocouPiloto)
+        {
+            int id = Id;
+            for (int i = 0; i < ordem.Length; i++)
+            {
+                int pid = ordem[i];
+                bool aberto = ITMLoja.PilotoDesbloqueado(pid);
+                molduras[i].enabled = i == sel;
+                cartas[i].transform.localScale = Vector3.one * (i == sel ? 1.08f : 1f);
+                cartas[i].color = aberto ? Color.white : new Color(0.45f, 0.45f, 0.5f);
+                cadeados[i].SetActive(!aberto);
+                cartas[i].sprite = ITMUI.Spr(ITMVariantes.Carta(pid, ITMVariantes.Escolhida(pid)));
+            }
+            if (trocouPiloto) PorPiloto(id, -1);
+
+            for (int i = ficha.childCount - 1; i >= 0; i--) Destroy(ficha.GetChild(i).gameObject);
+            bool tem = ITMLoja.PilotoDesbloqueado(id);
+            var cor = ITMClasses.CorRaridade(id);
+            var fundo = ITMUI.Img(ficha, "Fundo", "Sprites/painel", new Color(0.04f, 0.06f, 0.22f, 0.92f));
+            ITMUI.Encher(fundo.rectTransform); ITMUI.Contorno(fundo, cor, 4f);
+            float y = 0f;
+            System.Func<string, int, Color, float, Text> L = (s, tam, c, alt) =>
+            {
+                var t = ITMUI.Txt(ficha, "L", s, tam, c, TextAnchor.UpperLeft);
+                var r = t.rectTransform; r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(0.5f, 1);
+                r.offsetMin = new Vector2(28, 0); r.offsetMax = new Vector2(-28, 0); r.sizeDelta = new Vector2(-56, alt); r.anchoredPosition = new Vector2(0, -24 - y);
+                y += alt;
+                return t;
+            };
+            var nome = L(ITMElenco.Nomes[id].ToUpperInvariant(), 52, Color.white, 64); ITMUI.UmaLinha(nome, 52, 26); ITMUI.Contorno(nome, ITMUI.AzulEscuro, 3f);
+            L("<color=#" + ColorUtility.ToHtmlStringRGB(cor) + ">" + ITMClasses.NomeRaridade(id) + "</color>  ·  " + ITMMaestria.Titulo(id), 26, ITMUI.Amarelo, 40);
+            var frase = L(id < ITMSelecaoPersonagem.Descricoes.Length ? ITMSelecaoPersonagem.Descricoes[id] : "", 24, new Color(1, 1, 1, 0.85f), 66);
+            frase.fontStyle = FontStyle.Italic;
+            y += 10;
+            var pd = ITMPoderes.De(id);
+            var tp = L("PODER", 24, ITMUI.Laranja, 32); ITMUI.Contorno(tp, ITMUI.AzulEscuro, 2f);
+            var ico = ITMUI.Img(ficha, "IcPoder", ITMItens.Icone(pd.icone), Color.white); ico.preserveAspect = true;
+            var ir = ico.rectTransform; ir.anchorMin = ir.anchorMax = new Vector2(0, 1); ir.pivot = new Vector2(0, 1);
+            ir.sizeDelta = new Vector2(64, 64); ir.anchoredPosition = new Vector2(28, -24 - y);
+            var tpn = ITMUI.Txt(ficha, "Poder", pd.nome + "\n<size=22>" + pd.desc + "</size>", 30, Color.white, TextAnchor.MiddleLeft);
+            var pr = tpn.rectTransform; pr.anchorMin = pr.anchorMax = new Vector2(0, 1); pr.pivot = new Vector2(0, 1);
+            pr.sizeDelta = new Vector2(380, 70); pr.anchoredPosition = new Vector2(104, -21 - y);
+            y += 82;
+
+            int nv = ITMMaestria.Nivel(id), xp = ITMMaestria.XP(id);
+            var tm = L("MAESTRIA " + nv + "/5" + (nv < 5 ? "  ·  " + xp + "/" + ITMMaestria.XPNivel[nv + 1] + " XP" : "  ·  MÁXIMA") +
+                       (ITMFama.Nivel(id) > 0 ? "   <color=#" + ITMFama.Cores[ITMFama.Nivel(id)] + ">" + ITMFama.Nomes[ITMFama.Nivel(id)] + "</color>" : ""), 24, ITMUI.Laranja, 34);
+            ITMUI.Contorno(tm, ITMUI.AzulEscuro, 2f);
+            var barra = ITMUI.Img(ficha, "Barra", "Sprites/pilula", new Color(1, 1, 1, 0.15f));
+            var br = barra.rectTransform; br.anchorMin = br.anchorMax = new Vector2(0, 1); br.pivot = new Vector2(0, 1);
+            br.sizeDelta = new Vector2(454, 22); br.anchoredPosition = new Vector2(28, -24 - y);
+            var enche = ITMUI.Img(barra.transform, "Enche", "Sprites/pilula", ITMUI.Amarelo);
+            var er = enche.rectTransform; er.anchorMin = new Vector2(0, 0); er.anchorMax = new Vector2(nv >= 5 ? 1f : Mathf.Clamp01(ITMMaestria.Progresso(id)), 1); er.offsetMin = er.offsetMax = Vector2.zero;
+            y += 30;
+            L(nv < 5 ? "próximo: " + ITMMaestria.Recompensas[nv + 1] : "todas as recompensas de maestria", 20, new Color(1, 1, 1, 0.75f), 34);
+
+            // versões
+            var tv = L("VERSÕES", 24, ITMUI.Laranja, 32); ITMUI.Contorno(tv, ITMUI.AzulEscuro, 2f);
+            int esc = ITMVariantes.Escolhida(id);
+            for (int v = 0; v < 3; v++)
+            {
+                bool ok = ITMVariantes.Desbloqueada(id, v);
+                var c = ITMUI.Img(ficha, "Versao" + v, ITMVariantes.Carta(id, v), ok ? Color.white : new Color(0.35f, 0.35f, 0.4f));
+                var cr = c.rectTransform; cr.anchorMin = cr.anchorMax = new Vector2(0, 1); cr.pivot = new Vector2(0, 1);
+                cr.sizeDelta = new Vector2(96, 117); cr.anchoredPosition = new Vector2(28 + v * 158, -24 - y);
+                if (v == esc) { var o = c.gameObject.AddComponent<Outline>(); o.effectColor = ITMUI.Amarelo; o.effectDistance = new Vector2(4f, -4f); }
+                var tt = ITMUI.Txt(c.transform, "N", ok ? ITMVariantes.Nome(id, v) : ITMVariantes.Nome(id, v) + "\n<size=13>" + ITMVariantes.ComoDesbloquear(id, v) + "</size>", 16, ok ? Color.white : new Color(1, 1, 1, 0.7f), TextAnchor.UpperCenter);
+                var trr = tt.rectTransform; trr.anchorMin = new Vector2(0.5f, 0); trr.anchorMax = new Vector2(0.5f, 0); trr.pivot = new Vector2(0.5f, 1);
+                trr.sizeDelta = new Vector2(150, 44); trr.anchoredPosition = new Vector2(0, -2);
+                ITMUI.Contorno(tt, ITMUI.AzulEscuro, 2f);
+            }
+            y += 170;
+
+            int ex = ITMEmote.Exclusivo(id);
+            bool exOk = ITMMaestria.EmoteExclusivo(id);
+            L("EMOTE EXCLUSIVO: <color=#FFD23F>" + ITMEmote.Nome(ex) + "</color>" + (exOk ? "" : "  <size=20>(maestria 4)</size>"), 24, Color.white, 40);
+
+            // botões em baixo da ficha
+            string tPrincipal = tem ? (PlayerPrefs.GetInt("ITM_Piloto", 0) == id ? "ESCOLHIDO ✔" : "ESCOLHER") : "COMPRAR " + ITMLoja.PrecoDoPiloto(id);
+            var bp = ITMUI.Botao(ficha, "Principal", "Sprites/hexagono", tem ? ITMUI.Hex("3cc43a") : ITMUI.Amarelo, tPrincipal, 32, tem ? Color.white : ITMUI.AzulEscuro, Selecionar);
+            var bpr = (RectTransform)bp.transform; bpr.anchorMin = bpr.anchorMax = new Vector2(0.5f, 0); bpr.pivot = new Vector2(0.5f, 0);
+            bpr.sizeDelta = new Vector2(300, 80); bpr.anchoredPosition = new Vector2(-95, 22);
+            var bv = ITMUI.Botao(ficha, "Versao", "Sprites/hexagono", ITMUI.Hex("2F6BEA"), "VERSÃO ›", 26, Color.white, TrocarVersao);
+            var bvr = (RectTransform)bv.transform; bvr.anchorMin = bvr.anchorMax = new Vector2(0.5f, 0); bvr.pivot = new Vector2(0.5f, 0);
+            bvr.sizeDelta = new Vector2(180, 80); bvr.anchoredPosition = new Vector2(150, 22);
+            var be = ITMUI.Botao(palco, "VerEmote", "Sprites/hexagono", ITMUI.Hex("B060FF"), "VER EMOTE", 26, Color.white, () => PorPiloto(Id, exOk ? ex : -2));
+            ITMUI.PosC((RectTransform)be.transform, 1105, 935, 240, 70);
+            if (btEmote != null) Destroy(btEmote);
+            btEmote = be.gameObject;
+        }
+
+        void Selecionar()
+        {
+            int id = Id;
+            if (!ITMLoja.PilotoDesbloqueado(id))
+            {
+                if (!ITMLoja.ComprarPiloto(id)) { ITMSons.Erro(); Avisar("FALTAM MOEDAS (" + ITMLoja.PrecoDoPiloto(id) + ")"); return; }
+                ITMSons.Compra(); Avisar(ITMElenco.Nomes[id].ToUpperInvariant() + " É TEU!");
+            }
+            else { ITMSons.Clique(); Avisar("PILOTO ESCOLHIDO"); }
+            PlayerPrefs.SetInt("ITM_Piloto", id); PlayerPrefs.Save();
+            Atualizar(false);
+        }
+
+        void TrocarVersao()
+        {
+            int id = Id, v = (ITMVariantes.Escolhida(id) + 1) % 3;
+            if (v == ITMVariantes.Prata && !ITMVariantes.Desbloqueada(id, v))
+            {
+                if (ITMVariantes.ComprarPrata(id)) ITMSons.Compra();
+                else if (ITMVariantes.Desbloqueada(id, ITMVariantes.Ouro)) v = ITMVariantes.Ouro;
+                else { ITMSons.Erro(); Avisar("PRATEADO: " + ITMVariantes.ComoDesbloquear(id, v).ToUpperInvariant()); return; }
+            }
+            if (v == ITMVariantes.Ouro && !ITMVariantes.Desbloqueada(id, v)) v = ITMVariantes.Normal;
+            ITMVariantes.Escolher(id, v);
+            Avisar(ITMVariantes.Nome(id, v));
+            PorPiloto(id, -1);
+            Atualizar(false);
+        }
+
+        // ------------------------------------------------------------ 3D
+        void CriarEstudio()
+        {
+            estudio = new GameObject("EstudioPersonagens").transform;
+            estudio.position = new Vector3(0, -900, 0);
+            rt = new RenderTexture(520, 780, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4, name = "ITM_Personagens" };
+            var cgo = new GameObject("CamaraPersonagens");
+            cgo.transform.SetParent(estudio, false);
+            cam = cgo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0, 0, 0, 0);
+            cam.fieldOfView = 30f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 40f;
+            cam.targetTexture = rt;
+            var alvo = estudio.position + new Vector3(0, 1.1f, 0);
+            cam.transform.position = alvo + Quaternion.Euler(6, 0, 0) * Vector3.back * 6.4f;
+            cam.transform.LookAt(alvo);
+            var lgo = new GameObject("Luz"); lgo.transform.SetParent(estudio, false);
+            lgo.transform.localRotation = Quaternion.Euler(35, -35, 0);
+            var l = lgo.AddComponent<Light>(); l.type = LightType.Directional; l.intensity = 1.25f;
+            suporte = new GameObject("Suporte").transform; suporte.SetParent(estudio, false);
+        }
+
+        // emote: -1 = parado a rodar · -2 = emote fechado (abana a cabeça) · >= 0 = esse emote
+        void PorPiloto(int id, int emote)
+        {
+            for (int k = suporte.childCount - 1; k >= 0; k--) Destroy(suporte.GetChild(k).gameObject);
+            if (emote == -2) { ITMSons.Erro(); Avisar("EMOTE EXCLUSIVO: MAESTRIA NÍVEL 4"); emote = -1; }
+            var go = ITMElenco.Criar(id);
+            if (go == null) return;
+            var rig = go.GetComponent<ITMRig>();
+            if (rig != null && rig.sentado) rig.Sentar(false);
+            var t = go.transform;
+            t.SetParent(suporte, false);
+            ITMVariantes.Aplicar(go, ITMVariantes.Escolhida(id), id);
+            var rs = go.GetComponentsInChildren<Renderer>();
+            if (rs.Length > 0)
+            {
+                Bounds b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                t.localScale = Vector3.one * (2.2f / Mathf.Max(0.01f, b.size.y));
+                b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                Vector3 c = suporte.InverseTransformPoint(b.center);
+                float baseY = suporte.InverseTransformPoint(b.min).y;
+                t.localPosition -= new Vector3(c.x, baseY, c.z);
+            }
+            if (emote >= 0) { go.AddComponent<ITMEmote>().emote = emote; rodar = 0f; }
+        }
+
+        void Update()
+        {
+            rodar += Time.deltaTime;
+            if (suporte != null) suporte.localRotation = Quaternion.Euler(0, 180f + Mathf.Sin(rodar * 0.6f) * 40f, 0);
+            if (avisoT > 0f) { avisoT -= Time.deltaTime; if (avisoT <= 0f) tAviso.text = ""; }
+            if (Input.GetKeyDown(KeyCode.Escape)) { Fechar(); return; }
+            int d = 0;
+            if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) d = 1;
+            if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) d = -1;
+            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) d = 6;
+            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) d = -6;
+            if (d != 0) { sel = Mathf.Clamp(sel + d, 0, ordem.Length - 1); ITMSons.Clique(); Atualizar(true); }
+            if (Input.GetKeyDown(KeyCode.Return)) Selecionar();
+        }
+
+        public void Fechar()
+        {
+            if (aoFechar != null) aoFechar();
+            Destroy(gameObject);
+        }
+
+        void OnDestroy()
+        {
+            if (cam != null) cam.targetTexture = null;
+            if (rt != null) rt.Release();
+            if (estudio != null) Destroy(estudio.gameObject);
+        }
+    }
+}

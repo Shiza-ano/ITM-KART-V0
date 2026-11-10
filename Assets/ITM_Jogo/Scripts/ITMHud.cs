@@ -108,7 +108,7 @@ namespace ITMJogo
             // só no contra-relógio aparece a nossa caixa com o recorde, à esquerda, por baixo do retrato
             if (!ITMModo.ContraRelogio) return;
             var f = ITMUI.Img(raiz, "Tempo", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.75f));
-            Canto(f.rectTransform, new Vector2(0, 1), new Vector2(24, -340), new Vector2(330, 110));
+            Canto(f.rectTransform, new Vector2(0, 1), new Vector2(24, -340), new Vector2(360, 150));
             f.pixelsPerUnitMultiplier = 128f / 66f;
             tTempo = ITMUI.Txt(f.rectTransform, "T", "", 34, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(tTempo.rectTransform);
@@ -121,6 +121,10 @@ namespace ITMJogo
             if (tTempo == null) return;
             string s = "<color=#FFD23F>TEMPO</color> " + ITMProgresso.Tempo(ITMPista.TempoCorrida);
             if (ITMModo.ContraRelogio) s += "\n<size=24>RECORDE " + ITMProgresso.Tempo(recorde) + "</size>";
+            // v0.9o: diferença para o fantasma, em direto (verde = à frente do recorde, vermelho = atrás)
+            float dif;
+            if (ITMModo.ContraRelogio && ITMFantasma.Atual != null && Eu != null && ITMPista.TempoCorrida > 1f && ITMFantasma.Atual.Diferenca(Eu.transform.position, out dif))
+                s += "\n<size=30><color=#" + (dif <= 0f ? "7CFF8A" : "FF5A5A") + ">FANTASMA " + (dif <= 0f ? "-" : "+") + Mathf.Abs(dif).ToString("0.00") + " s</color></size>";
             tTempo.text = s;
         }
 

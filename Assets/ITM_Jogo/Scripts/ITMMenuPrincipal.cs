@@ -20,7 +20,7 @@ namespace ITMJogo
         float avisoT;
         Button primeiro;
         readonly RectTransform[] hex = new RectTransform[NHex];
-        const int NHex = 4;
+        const int NHex = 5;
         RawImage xadrezMenu;
         RectTransform cartaoPesadelo;
         readonly RectTransform[] pilulas = new RectTransform[4];
@@ -56,9 +56,9 @@ namespace ITMJogo
             logo = ITMUI.PosC(logoImg.rectTransform, 1672, 122, 480, 240);
             logoImg.preserveAspect = true;
 
-            string[] nomes = { "JOGAR", "2 JOGADORES", "DESAFIOS", "PERFIL" };
-            string[] subs = { "garagem · mapas · taças", "ecrã dividido no mesmo PC", "do dia e da semana", "maestria · conquistas · recordes" };
-            float[] ys = { 330, 470, 580, 690 };
+            string[] nomes = { "JOGAR", "2 JOGADORES", "PERSONAGENS", "DESAFIOS", "PERFIL" };
+            string[] subs = { "garagem · mapas · taças", "ecrã dividido no mesmo PC", "poderes · versões · maestria", "do dia e da semana", "conquistas · recordes · títulos" };
+            float[] ys = { 320, 450, 548, 646, 744 };
             for (int i = 0; i < NHex; i++)
             {
                 int k = i;
@@ -135,7 +135,7 @@ namespace ITMJogo
             foreach (var d in ITMDesafios.DoDia()) if (!d.feito) porFazer++;
             if (porFazer > 0)
             {
-                var ponto = ITMUI.Img(hex[2], "Novos", "Sprites/circulo", ITMUI.Vermelho);
+                var ponto = ITMUI.Img(hex[3], "Novos", "Sprites/circulo", ITMUI.Vermelho);
                 ITMUI.Local(ponto.rectTransform, 205, 30, 46, 46);
                 var pt = ITMUI.Txt(ponto.transform, "N", porFazer.ToString(), 28, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Encher(pt.rectTransform);
@@ -147,6 +147,7 @@ namespace ITMJogo
             StartCoroutine(Entrada());
             // primeira vez: pergunta UMA vez se quer ver o tutorial (depois fica no botão TUTORIAL)
             if (!PlayerPrefs.HasKey(ITMTutorial.ChavePerguntado)) StartCoroutine(PerguntarTutorial());
+            else if (ITMDiaria.Disponivel) StartCoroutine(MostrarDiaria());   // v0.9o: prémio diário
             EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
         }
 
@@ -214,7 +215,7 @@ namespace ITMJogo
             }
             else if (painelAtual.name == "UI Admin") { if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas; }
 
-            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null && painelAtual.GetComponent<ITMPerfil>() == null && painelAtual.GetComponent<ITMAdminPainel>() == null && painelAtual.GetComponent<ITMTutorial>() == null && painelAtual.GetComponent<ITMCreditos>() == null) FecharPainel();
+            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null && painelAtual.GetComponent<ITMPerfil>() == null && painelAtual.GetComponent<ITMAdminPainel>() == null && painelAtual.GetComponent<ITMTutorial>() == null && painelAtual.GetComponent<ITMCreditos>() == null && painelAtual.GetComponent<ITMPersonagensEcra>() == null && painelAtual.GetComponent<ITMDiaria>() == null) FecharPainel();
 
             // se o rato clicar no vazio, devolve a seleção ao teclado
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && painelAtual == null &&
@@ -241,8 +242,15 @@ namespace ITMJogo
                     PlayerPrefs.Save();
                     SceneManager.LoadScene(CenaSelecao);
                     return;
-                case 2: AbrirDesafios(); return;
-                case 3:
+                case 2:
+                {
+                    var pe = ITMPersonagensEcra.Abrir();   // v0.9o: ecrã de personagens
+                    painelAtual = (RectTransform)pe.transform;
+                    pe.aoFechar = AoFecharEcra;
+                    return;
+                }
+                case 3: AbrirDesafios(); return;
+                case 4:
                 {
                     var perfil = ITMPerfil.Abrir();
                     painelAtual = (RectTransform)perfil.transform;
@@ -258,6 +266,16 @@ namespace ITMJogo
             painelAtual = null;
             if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas;
             EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
+        }
+
+        // ------------------------------------------------------------ v0.9o prémio diário
+        IEnumerator MostrarDiaria()
+        {
+            yield return new WaitForSecondsRealtime(1.1f);
+            if (painelAtual != null || !ITMDiaria.Disponivel) yield break;
+            var d = ITMDiaria.Abrir();
+            painelAtual = (RectTransform)d.transform;
+            d.aoFechar = AoFecharEcra;
         }
 
         // ------------------------------------------------------------ primeira vez: tutorial?

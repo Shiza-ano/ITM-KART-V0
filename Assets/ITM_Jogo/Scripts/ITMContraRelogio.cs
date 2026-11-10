@@ -200,6 +200,28 @@ namespace ITMJogo
     {
         public ITMContraRelogio.Gravacao g;
         bool pronto;
+        public static ITMFantasma Atual;
+        void OnDestroy() { if (Atual == this) Atual = null; }
+
+        // v0.9o: diferença para o fantasma no sítio onde o kart está (segundos; negativo = vais à frente do recorde).
+        // Procura o ponto da gravação mais perto do kart, perto do tempo atual, e compara os tempos.
+        public bool Diferenca(Vector3 p, out float dif)
+        {
+            dif = 0f;
+            if (g == null || g.pos.Count < 2) return false;
+            float t = ITMPista.TempoCorrida;
+            int c = Mathf.Clamp(Mathf.RoundToInt(t / g.passo), 0, g.pos.Count - 1);
+            int a = Mathf.Max(0, c - 300), b = Mathf.Min(g.pos.Count - 1, c + 300);
+            int melhor = -1; float md = 25f * 25f;
+            for (int i = a; i <= b; i += 2)
+            {
+                float d = (g.pos[i] - p).sqrMagnitude;
+                if (d < md) { md = d; melhor = i; }
+            }
+            if (melhor < 0) return false;
+            dif = t - melhor * g.passo;
+            return true;
+        }
 
         public static ITMFantasma Criar(ITMContraRelogio.Gravacao g)
         {
@@ -207,6 +229,7 @@ namespace ITMJogo
             var go = new GameObject("Fantasma ITM");
             var f = go.AddComponent<ITMFantasma>();
             f.g = g;
+            Atual = f;
             f.StartCoroutine(f.Montar());
             return f;
         }
@@ -215,13 +238,23 @@ namespace ITMJogo
         {
             GameObject prefab = null;
             int skin = -1;
-            foreach (var o in ITMKarts.Opcoes) if (o.chave == g.kart) { prefab = o.prefab; skin = ITMKarts.SkinDe(o, 1); break; }
+            bool garagem = g.kart != null && g.kart.StartsWith("g:");   // v0.9o: "g:id:nível:dourado" (kart da garagem)
+            string chassis = garagem ? ITMLoja.KartGratis : g.kart;
+            foreach (var o in ITMKarts.Opcoes) if (o.chave == chassis) { prefab = o.prefab; skin = ITMKarts.SkinDe(o, 1); break; }
             if (prefab == null) prefab = ITMKarts.Classico;
             if (prefab == null) yield break;
             var k = ITMKarts.CriarVisual(prefab, transform);
             k.transform.localPosition = Vector3.zero;
             k.transform.localRotation = Quaternion.identity;
-            if (skin >= 0) ITMKarts.AplicarSkin(k, skin);
+            if (skin >= 0 && !garagem) ITMKarts.AplicarSkin(k, skin);
+            if (garagem)
+            {
+                var pt = g.kart.Split(':');
+                int nv = 5, ou = 0;
+                if (pt.Length > 2) int.TryParse(pt[2], out nv);
+                if (pt.Length > 3) int.TryParse(pt[3], out ou);
+                if (pt.Length > 1) ITMGaragemTeste.NoFantasma(k, pt[1], nv, ou == 1);
+            }
             yield return null;
             yield return null; // o Animator senta o piloto original (para medir o lugar)
             if (k == null) yield break;

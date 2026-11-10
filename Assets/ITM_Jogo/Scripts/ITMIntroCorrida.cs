@@ -31,7 +31,7 @@ namespace ITMJogo
                 ITMFantasma.Criar(ITMContraRelogio.CarregarFantasma(cena));
                 grav = pista.KartJogador.gameObject.AddComponent<ITMGravador>();
                 grav.kart = pista.KartJogador;
-                grav.gravacao.kart = PlayerPrefs.GetString(ITMKarts.Chave, ITMLoja.KartGratis);
+                grav.gravacao.kart = ITMGaragemTeste.ChaveFantasma();   // v0.9o: kart da garagem (id, nível, dourado)
                 int id = PlayerPrefs.GetInt("ITM_Piloto", 0);
                 grav.gravacao.piloto = id;
                 grav.gravacao.variante = ITMVariantes.Escolhida(id);

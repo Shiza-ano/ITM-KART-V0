@@ -651,6 +651,15 @@ namespace ITMJogo
             NaCorrida(k2, KartDe(2), NivelDe(2), OuroDe(2), PinturaDe(2));
         }
 
+        // v0.9o: o fantasma do contra-relógio leva o kart da garagem com que o recorde foi feito
+        public static void NoFantasma(GameObject k, string id, int nivelK, bool ouroK)
+        {
+            int i = IndiceKart(id);
+            if (k == null || i < 0) return;
+            NaCorrida(k, i, nivelK, ouroK, 5);
+        }
+        public static string ChaveFantasma() { return "g:" + IdKart(KartAtual()) + ":" + NivelDe(1) + ":" + (OuroDe(1) ? 1 : 0); }
+
         // v0.9l: os bots também correm com os karts novos (um diferente cada um, no LENDA)
         public static void NosBots(IList<GameObject> bots)
         {
@@ -848,14 +857,18 @@ namespace ITMJogo
             {
                 int id = ordem[i];
                 float x = x0 + (i % colunas) * passoX, y = y0 + (i / colunas) * passoY;
-                var b = ITMUI.Botao(fundo.transform, "Carta" + id, ITMVariantes.Carta(id, ITMVariantes.Escolhida(id)), Color.white, "", 0, Color.white, () =>
+                bool aberto = ITMLoja.PilotoDesbloqueado(id);
+                var b = ITMUI.Botao(fundo.transform, "Carta" + id, ITMVariantes.Carta(id, ITMVariantes.Escolhida(id)), aberto ? Color.white : new Color(0.45f, 0.45f, 0.5f), "", 0, Color.white, () =>
                 {
+                    // v0.9o: os pilotos compram-se no ecrã PERSONAGENS do menu
+                    if (!ITMLoja.PilotoDesbloqueado(id)) { ITMSons.Erro(); FecharPilotos(); Aviso(ITMElenco.Nomes[id].ToUpper() + " ESTÁ FECHADO\n<size=34>COMPRA-O EM PERSONAGENS, NO MENU (" + ITMLoja.PrecoDoPiloto(id) + " MOEDAS)</size>"); return; }
                     PorPiloto(id);
                     FecharPilotos();
                     var pd = ITMPoderes.De(id);
                     Aviso(ITMElenco.Nomes[id].ToUpper() + "\n<size=34>PODER: " + pd.nome + "</size>\n<size=26>" + pd.desc + " · " + ITMClasses.NomeRaridade(id) + "</size>");
                 });
                 ITMUI.PosC((RectTransform)b.transform, x, y, w, h);
+                if (!aberto) { var cad = ITMUI.Img(b.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true; ITMUI.Local(cad.rectTransform, 0, 10, 60, 60); }
                 // o Botao põe uma sombra por baixo (efeito "3D"): nas cartas parecia uma segunda carta atrás
                 foreach (var sh in b.GetComponents<Shadow>()) Destroy(sh);
                 if (id == pilotoAtual)
