@@ -53,6 +53,7 @@ namespace ITMJogo.Editor
                     if (!File.Exists(cena) || !File.Exists(dados)) continue;
                     EditorUtility.DisplayProgressBar("ITM Kart", "Foto de " + m.nome, i / (float)lista.Length);
                     EditorSceneManager.OpenScene(cena);
+                    DynamicGI.UpdateEnvironment();   // luz ambiente do céu (sem isto o mapa saía escuro)
                     var d = JsonUtility.FromJson<DadosMapa>(File.ReadAllText(dados));
                     if (d == null || d.amostras == null || d.amostras.Length < 40) continue;
                     Vector3 s;
@@ -91,6 +92,22 @@ namespace ITMJogo.Editor
             return i;
         }
 
+        // cores do céu do mapa: o horizonte é a cor do nevoeiro (é a que o céu tem junto ao chão no jogo) e o topo vem do
+        // skybox procedural (tinta do céu) ou, sem ele, um azul mais forte que o horizonte
+        static void CoresCeu(out Color horizonte, out Color topo)
+        {
+            horizonte = RenderSettings.fog ? RenderSettings.fogColor : new Color(0.72f, 0.84f, 0.95f);
+            topo = Color.Lerp(horizonte, new Color(0.25f, 0.5f, 0.92f), 0.6f);
+            var sky = RenderSettings.skybox;
+            if (sky != null && sky.HasProperty("_SkyTint"))
+            {
+                Color t = sky.GetColor("_SkyTint");
+                topo = Color.Lerp(t, new Color(0.2f, 0.45f, 0.9f), 0.35f);
+            }
+            float lh = horizonte.r * 0.3f + horizonte.g * 0.59f + horizonte.b * 0.11f;
+            if (lh < 0.15f) topo = horizonte * 0.6f;   // mapas de noite (pizzaria): céu escuro de propósito
+        }
+
         static bool Foto(float[] a, Vector3 sitio, string ficheiro)
         {
             int n = a.Length / 4;
@@ -109,7 +126,12 @@ namespace ITMJogo.Editor
                 var cam = go.AddComponent<Camera>();
                 var principal = Camera.main;
                 if (principal != null) { cam.CopyFrom(principal); }
-                cam.clearFlags = CameraClearFlags.Skybox;
+                // v0.9o: o céu desenha-se à mão (o skybox não aparece quando a câmara renderiza fora do Play e as fotos
+                // saíam com o céu preto): fundo transparente e depois um degradê com as cores do céu do mapa
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                Color horizonte, topo;
+                CoresCeu(out horizonte, out topo);
+                cam.backgroundColor = new Color(horizonte.r, horizonte.g, horizonte.b, 0f);
                 cam.fieldOfView = 58f;
                 cam.nearClipPlane = 0.3f;
                 cam.farClipPlane = 3000f;
@@ -123,8 +145,22 @@ namespace ITMJogo.Editor
                 cam.Render();
                 var antes = RenderTexture.active;
                 RenderTexture.active = rt;
-                tex = new Texture2D(Largura, Altura, TextureFormat.RGB24, false);
+                tex = new Texture2D(Largura, Altura, TextureFormat.RGBA32, false);
                 tex.ReadPixels(new Rect(0, 0, Largura, Altura), 0, 0);
+                var px = tex.GetPixels();
+                for (int y = 0; y < Altura; y++)
+                {
+                    // degradê do céu: cor do horizonte em baixo, cor do topo em cima
+                    Color ceu = Color.Lerp(horizonte, topo, Mathf.Pow(y / (float)(Altura - 1), 0.8f));
+                    for (int x = 0; x < Largura; x++)
+                    {
+                        int k = y * Largura + x;
+                        Color c = px[k];
+                        c = Color.Lerp(ceu, new Color(c.r, c.g, c.b, 1f), Mathf.Clamp01(c.a));
+                        c.a = 1f; px[k] = c;
+                    }
+                }
+                tex.SetPixels(px);
                 tex.Apply();
                 RenderTexture.active = antes;
                 cam.targetTexture = null;

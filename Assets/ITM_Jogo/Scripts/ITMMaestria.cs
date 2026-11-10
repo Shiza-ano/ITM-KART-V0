@@ -265,6 +265,7 @@ namespace ITMJogo
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
                 if (r == null || r is ParticleSystemRenderer) continue;
+                if (r.name.StartsWith("Contorno_")) continue;   // v0.9o: o contorno preto das HD fica preto (e o shader não tem cor)
                 var ms = r.materials;   // cópias só desta personagem
                 for (int i = 0; i < ms.Length; i++) if (ms[i] != null) Pintar(ms[i], EsquemaDe(id0, v));
                 r.materials = ms;
@@ -275,13 +276,15 @@ namespace ITMJogo
         static void Pintar(Material m, Esquema e)
         {
             if (m.renderQueue >= 3000) return; // efeitos transparentes ficam como estão
-            Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
+            bool baseCor = m.HasProperty("_BaseColor"), cor = m.HasProperty("_Color");
+            if (!baseCor && !cor) return;      // v0.9o: shaders sem cor (contorno) — antes dava erro na consola
+            Color c = baseCor ? m.GetColor("_BaseColor") : m.GetColor("_Color");
             float lum = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
             if (lum < 0.08f) return; // olhos, bocas e buracos continuam escuros
             Color n = Color.Lerp(e.escuro, e.claro, Mathf.Pow(lum, e.gama));
             n.a = c.a;
-            m.color = n;
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", n);
+            if (cor) m.SetColor("_Color", n);
+            if (baseCor) m.SetColor("_BaseColor", n);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", e.metal);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.72f);
             if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.72f);

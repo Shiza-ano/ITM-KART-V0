@@ -692,8 +692,8 @@ namespace ITMJogo
                 float tam = r.bounds.size.sqrMagnitude;
                 foreach (var m in r.sharedMaterials)
                 {
-                    if (m == null) continue;
-                    Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
+                    if (m == null || (!m.HasProperty("_BaseColor") && !m.HasProperty("_Color"))) continue;   // contornos: sem cor
+                    Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.GetColor("_Color");
                     float h, s, v;
                     Color.RGBToHSV(c, out h, out s, out v);
                     if (s < 0.28f || v < 0.22f) continue;

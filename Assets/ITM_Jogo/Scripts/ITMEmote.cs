@@ -155,11 +155,15 @@ namespace ITMJogo
                     // tronco: inclinado para a frente, roda e verga para o lado do pé que sobe
                     p.tr = new Vector3(9 + 4 * res, 12 * lado, 5 * lado);
                     p.cab = new Vector3(7 * res - 3, -8 * lado, -3 * lado);
-                    // braço direito dobrado à frente do peito (bombeia no ressalto), esquerdo solto a balançar
-                    p.bD = new Vector3(-48 - 8 * res, -22, 14);
-                    p.aD = new Vector3(-105 + 12 * res, 0, 0);
-                    p.bE = new Vector3(18 * lado, 0, -12 - 6 * res);
-                    p.aE = new Vector3(-28 - 10 * res, 0, 0);
+                    // braços (como no vídeo): quando sobe o pé direito, a mão direita sobe até ao queixo (antebraço
+                    // ao alto, cotovelo para fora) e a esquerda fica em baixo a balançar para trás; no passo seguinte a
+                    // direita varre para baixo, por cima da barriga, e a mão esquerda vem à frente da cintura.
+                    float sobe = Mathf.SmoothStep(0f, 1f, 0.5f - 0.5f * lado);   // 1 = mão direita no queixo
+                    float flick = 8 * S(t * W * 4f);                             // pulso solto, no dobro do ressalto
+                    p.bD = new Vector3(Mathf.Lerp(-22, -72, sobe) - 6 * res, Mathf.Lerp(-32, -18, sobe), Mathf.Lerp(6, 38, sobe));
+                    p.aD = new Vector3(Mathf.Lerp(-78, -132, sobe) + flick, 0, 0);
+                    p.bE = new Vector3(Mathf.Lerp(-32, 16, sobe) - 4 * res, Mathf.Lerp(26, 0, sobe), Mathf.Lerp(-8, -14, sobe));
+                    p.aE = new Vector3(Mathf.Lerp(-88, -22, sobe) - flick, 0, 0);
                     break;
                 }
 
