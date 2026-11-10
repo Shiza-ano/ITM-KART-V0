@@ -31,6 +31,8 @@ namespace ITMJogo
         int modo;
         List<int> idx = new List<int>();     // índices em ITMMapas.Lista dos mapas deste modo
         Text tDicaModo, tDif;
+        Image icModo;
+        static readonly string[] IconesModo = { "icone_modo_ab", "icone_modo_voltas", "icone_modo_relogio", "icone_modo_fruta", "icone_modo_taca" };
         Image pilulaCor;
         RectTransform caixaDif;
 
@@ -118,8 +120,10 @@ namespace ITMJogo
             ITMUI.Contorno(pm, new Color(1f, 1f, 1f, 0.18f), 3f);
             pilulaCor = ITMUI.Img(pilulaModo, "Cor", "Sprites/pilula", ITMUI.Vermelho);
             ITMUI.Local(pilulaCor.rectTransform, 0, -30, 300, 10);
+            icModo = ITMUI.Img(pilulaModo, "IconeModo", null, Color.white); icModo.preserveAspect = true;
+            ITMUI.Local(icModo.rectTransform, -205, 2, 66, 66);
             tModo = ITMUI.Txt(pilulaModo, "Modo", "", 44, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.Encher(tModo.rectTransform);
+            ITMUI.Local(tModo.rectTransform, 30, 0, 440, 82);
             ITMUI.Contorno(tModo, ITMUI.AzulEscuro, 3f);
             tDicaModo = ITMUI.Txt(palco, "DicaModo", "", 22, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
             ITMUI.PosC(tDicaModo.rectTransform, CX, 162, 900, 30);
@@ -223,6 +227,7 @@ namespace ITMJogo
             pos = sel - 1.6f;     // entrada: o carrossel chega a deslizar
             fitaX = -sel * PassoM;
             tModo.text = NomesModo[modo];
+            icModo.sprite = ITMUI.Spr("Sprites/" + IconesModo[modo]);
             caixaDif.gameObject.SetActive(modo == 0 || modo == 1);
             MostrarDif();
             tDicaModo.text = DicasModo[modo];

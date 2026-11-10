@@ -130,52 +130,18 @@ namespace ITMJogo
             bt.onClick.AddListener(() => { ITMSons.Clique(); Escolher(ee, true); });
             var disco = ITMUI.Img(raiz, "Disco", "Sprites/circulo", ITMUI.Hex(CoresEv[e]));
             ITMUI.Local(disco.rectTransform, 0, 20, 204, 204);
-            // ícone de cada evento
-            switch (e)
+            // ícone de cada evento (v0.9o: ícones a sério) ou a cara do boss
+            string[] icones = { "icone_modo_ab", "icone_modo_voltas", "icone_modo_relogio", "icone_modo_fruta" };
+            if (e < 4)
             {
-                case 0:
-                {
-                    var t = ITMUI.Txt(disco.transform, "AB", "A-B", 70, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(t.rectTransform);
-                    ITMUI.Contorno(t, ITMUI.AzulEscuro, 4f);
-                    break;
-                }
-                case 1:
-                {
-                    var t = ITMUI.Txt(disco.transform, "3X", "3X", 84, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(t.rectTransform);
-                    ITMUI.Contorno(t, ITMUI.AzulEscuro, 4f);
-                    break;
-                }
-                case 2:
-                {
-                    // cronómetro: mostrador branco com dois ponteiros e o botão em cima
-                    var bot = ITMUI.Img(disco.transform, "Botao", null, ITMUI.Hex("ffd23f")); ITMUI.Local(bot.rectTransform, 0, 72, 30, 22);
-                    var mostr = ITMUI.Img(disco.transform, "Mostrador", "Sprites/circulo", Color.white); ITMUI.Local(mostr.rectTransform, 0, -4, 130, 130);
-                    var p1 = ITMUI.Img(mostr.transform, "P1", null, ITMUI.AzulEscuro); ITMUI.Local(p1.rectTransform, 0, 22, 10, 50);
-                    var p2 = ITMUI.Img(mostr.transform, "P2", null, ITMUI.Vermelho); ITMUI.Local(p2.rectTransform, 18, 0, 44, 8);
-                    p2.rectTransform.localRotation = Quaternion.Euler(0, 0, 30f);
-                    break;
-                }
-                case 3:
-                {
-                    // fatia de melancia + maçã
-                    var mel = ITMUI.Img(disco.transform, "Melancia", "Sprites/circulo", ITMUI.Hex("2e8b3a")); ITMUI.Local(mel.rectTransform, -22, -8, 110, 110);
-                    var pol = ITMUI.Img(mel.transform, "Polpa", "Sprites/circulo", ITMUI.Hex("ff4a5a")); ITMUI.Local(pol.rectTransform, 0, 0, 88, 88);
-                    for (int k = 0; k < 5; k++)
-                    {
-                        var sm = ITMUI.Img(pol.transform, "Semente", "Sprites/circulo", ITMUI.Hex("1a1a1a"));
-                        ITMUI.Local(sm.rectTransform, Mathf.Cos(k * 1.25f) * 24f, Mathf.Sin(k * 1.25f) * 24f, 10, 14);
-                    }
-                    var mac = ITMUI.Img(disco.transform, "Maca", "Sprites/circulo", ITMUI.Hex("e8202a")); ITMUI.Local(mac.rectTransform, 46, 20, 70, 66);
-                    var fo = ITMUI.Img(mac.transform, "Folha", "Sprites/circulo", ITMUI.Hex("5bbf3a")); ITMUI.Local(fo.rectTransform, 12, 34, 26, 14);
-                    break;
-                }
-                default:
-                {
-                    var cara = ITMUI.Img(disco.transform, "Cara", null, Color.white); cara.preserveAspect = true;
-                    cara.sprite = ITMUI.Spr("Caras/" + tc.piloto.ToString("00") + "_" + ITMElenco.Ficheiros[tc.piloto]);
-                    ITMUI.Local(cara.rectTransform, 0, -6, 190, 190);
-                    break;
-                }
+                var ic = ITMUI.Img(disco.transform, "Icone", "Sprites/" + icones[e], Color.white); ic.preserveAspect = true;
+                ITMUI.Local(ic.rectTransform, 0, 0, 150, 150);
+            }
+            else
+            {
+                var cara = ITMUI.Img(disco.transform, "Cara", null, Color.white); cara.preserveAspect = true;
+                cara.sprite = ITMUI.Spr("Caras/" + tc.piloto.ToString("00") + "_" + ITMElenco.Ficheiros[tc.piloto]);
+                ITMUI.Local(cara.rectTransform, 0, -6, 190, 190);
             }
             if (fechado)
             {
