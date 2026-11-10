@@ -101,17 +101,52 @@ namespace ITMJogo
             var grupo = ITMUI.PosC(ITMUI.Novo(palco, "Medalha"), 960, 470, 10, 10);
             var corM = ITMUI.Hex(Cores[medalha]);
             var corE = ITMUI.Hex(CoresEscuras[medalha]);
-            var fita = ITMUI.Img(grupo, "Fita", "Sprites/fita", medalha == 3 ? ITMUI.Hex("8B6B45") : (medalha == 0 ? ITMUI.Vermelho : ITMUI.Azul));
-            ITMUI.Local(fita.rectTransform, 0, 190, 340, 340);
-            var disco = ITMUI.Img(grupo, "Disco", "Sprites/medalha", corM);
-            ITMUI.Local(disco.rectTransform, 0, 0, 330, 330);
+            // v0.9o MEDALHA NOVA: raios a rodar por trás, fita em V com risca branca, aro de duas cores, centro com brilho,
+            // "ITM KART" e o lugar ao meio (no estilo dos ecrãs novos: cores chapadas e contornos)
+            string[] fitas = { "E63946", "2F6BEA", "2BA84A", "8B6B45" };
+            var corFita = ITMUI.Hex(fitas[medalha]);
+            var raios = ITMUI.Novo(grupo, "Raios"); ITMUI.Local(raios, 0, 0, 10, 10);
+            for (int i = 0; i < 12; i++)
+            {
+                var r = ITMUI.Img(raios, "Raio", null, new Color(corM.r, corM.g, corM.b, medalha == 3 ? 0.12f : 0.3f));
+                ITMUI.Local(r.rectTransform, 0, 0, 46, 720);
+                r.rectTransform.localRotation = Quaternion.Euler(0, 0, i * 15f);
+            }
+            raios.gameObject.AddComponent<ITMGirarUI>().vel = 18f;
+            foreach (float lado in new[] { -1f, 1f })
+            {
+                var fv = ITMUI.Img(grupo, "Fita", null, corFita);
+                ITMUI.Local(fv.rectTransform, lado * 62f, 200, 104, 300);
+                fv.rectTransform.localRotation = Quaternion.Euler(0, 0, -lado * 20f);
+                ITMUI.Contorno(fv, ITMUI.AzulEscuro, 4f);
+                var risca = ITMUI.Img(fv.transform, "Risca", null, new Color(1, 1, 1, 0.9f));
+                ITMUI.Local(risca.rectTransform, 0, 0, 26, 300);
+            }
+            var argola = ITMUI.Img(grupo, "Argola", null, corE);
+            ITMUI.Local(argola.rectTransform, 0, 168, 120, 36); ITMUI.Contorno(argola, ITMUI.AzulEscuro, 3f);
+            var aroFora = ITMUI.Img(grupo, "AroFora", "Sprites/circulo", corE);
+            ITMUI.Local(aroFora.rectTransform, 0, 0, 346, 346); ITMUI.Contorno(aroFora, ITMUI.AzulEscuro, 6f);
+            var aro = ITMUI.Img(grupo, "Aro", "Sprites/circulo", corM);
+            ITMUI.Local(aro.rectTransform, 0, 0, 318, 318);
+            var aroDentro = ITMUI.Img(grupo, "AroDentro", "Sprites/circulo", corE);
+            ITMUI.Local(aroDentro.rectTransform, 0, 0, 262, 262);
+            var disco = ITMUI.Img(grupo, "Disco", "Sprites/circulo", Color.Lerp(corM, Color.white, 0.12f));
+            ITMUI.Local(disco.rectTransform, 0, 0, 248, 248);
             disco.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            for (int i = 0; i < 16; i++)   // pontinhos à volta, no aro
+            {
+                float ang = i * Mathf.PI * 2f / 16f;
+                var pt = ITMUI.Img(grupo, "Ponto", "Sprites/circulo", corE);
+                ITMUI.Local(pt.rectTransform, Mathf.Cos(ang) * 145f, Mathf.Sin(ang) * 145f, 12, 12);
+            }
             var brilho = ITMUI.Img(disco.transform, "Brilho", "Sprites/brilho", new Color(1, 1, 1, medalha == 3 ? 0.15f : 0.7f));
             ITMUI.Local(brilho.rectTransform, -400, 0, 110, 520);
             brilho.rectTransform.localRotation = Quaternion.Euler(0, 0, -25);
-            var num = ITMUI.Txt(disco.transform, "Numero", melhor + ".º", 130, corE, TextAnchor.MiddleCenter);
-            ITMUI.Local(num.rectTransform, 0, -6, 300, 180);
-            ITMUI.Sombra(num, new Color(1, 1, 1, 0.5f), 3);
+            var marca = ITMUI.Txt(disco.transform, "Marca", "ITM KART", 26, corE, TextAnchor.MiddleCenter);
+            ITMUI.Local(marca.rectTransform, 0, 74, 220, 36);
+            var num = ITMUI.Txt(disco.transform, "Numero", melhor + ".º", 118, corE, TextAnchor.MiddleCenter);
+            ITMUI.Local(num.rectTransform, 0, -14, 240, 160);
+            ITMUI.Contorno(num, new Color(1, 1, 1, 0.85f), 4);
 
             string titTexto = Titulos[medalha];
             if (kartJ2 != null) titTexto = (pos < pos2 ? ITMProgresso.Nome(1) : ITMProgresso.Nome(2)) + " À FRENTE!";
@@ -324,23 +359,68 @@ namespace ITMJogo
         }
 
         // tabela final: lugar, piloto e tempo de todos (os bots que ainda não acabaram aparecem "a correr")
+        // v0.9o: no estilo novo — fita amarela inclinada com faixa xadrez, uma pílula por corredor (como os retratos do
+        // HUD: medalha com o lugar, cara do piloto, nome e tempo), a do jogador em laranja; entram uma a uma
         void TabelaResultados(List<ArcadeKart> classif, ArcadeKart kartJ, ArcadeKart kartJ2)
         {
-            var p = Painel("RESULTADOS", 1600, 470, 560, 120 + 56 * Mathf.Min(classif.Count, 8), ITMUI.Amarelo);
-            string s = "";
-            for (int i = 0; i < classif.Count && i < 8; i++)
+            int n = Mathf.Min(classif.Count, 8);
+            var raiz = ITMUI.PosC(ITMUI.Novo(palco, "Resultados"), 1600, 470, 560, 10);
+            float topo = 32f * n + 70f;
+            var fita = ITMUI.Img(raiz, "Fita", "Sprites/pilula", ITMUI.Amarelo);
+            ITMUI.Local(fita.rectTransform, 0, topo, 440, 82);
+            fita.pixelsPerUnitMultiplier = 128f / 82f;
+            fita.rectTransform.localRotation = Quaternion.Euler(0, 0, 3f);
+            ITMUI.Contorno(fita, ITMUI.AzulEscuro, 5f);
+            var tf = ITMUI.Txt(fita.rectTransform, "T", "RESULTADOS", 46, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Encher(tf.rectTransform);
+            var xadrez = ITMUI.Novo(raiz, "Xadrez"); ITMUI.Local(xadrez, 0, topo - 58, 400, 20);
+            xadrez.localRotation = Quaternion.Euler(0, 0, 3f);
+            var rx = xadrez.gameObject.AddComponent<RawImage>(); rx.texture = XadrezPB(); rx.uvRect = new Rect(0, 0, 20, 1);
+            string[] corLugar = { "FFC93C", "D6DCE6", "D08A4A" };
+            for (int i = 0; i < n; i++)
             {
                 var k = classif[i];
-                bool j1 = k == kartJ, j2 = kartJ2 != null && k == kartJ2;
+                bool j1 = k == kartJ, j2 = kartJ2 != null && k == kartJ2, eu = j1 || j2;
                 int id = j1 ? Piloto(1) : j2 ? Piloto(2) : ITMPista.PilotoDe(k);
                 string nome = j1 ? ITMProgresso.Nome(1) : j2 ? ITMProgresso.Nome(2) : id >= 0 ? ITMElenco.Nomes[id].ToUpperInvariant() : "BOT";
                 float t = pista.TempoFinal(k);
-                string linha = (i + 1) + ".º  " + nome + "   " + (t > 0f ? ITMProgresso.Tempo(t) : "a correr...");
-                s += (j1 || j2 ? "<color=#FFD23F>" + linha + "</color>" : linha) + "\n";
+                var linha = ITMUI.Img(raiz, "Linha" + i, "Sprites/pilula", eu ? new Color(1f, 0.62f, 0.11f, 0.95f) : new Color(0.07f, 0.09f, 0.29f, 0.9f));
+                float y = topo - 110f - i * 64f;
+                ITMUI.Local(linha.rectTransform, 0, y, 540, 58);
+                linha.pixelsPerUnitMultiplier = 128f / 58f;
+                ITMUI.Contorno(linha, ITMUI.AzulEscuro, 3f);
+                var med = ITMUI.Img(linha.rectTransform, "Lugar", "Sprites/circulo", i < 3 ? ITMUI.Hex(corLugar[i]) : ITMUI.Hex("3A4170"));
+                ITMUI.Local(med.rectTransform, -238, 0, 50, 50); ITMUI.Contorno(med, ITMUI.AzulEscuro, 3f);
+                var tl = ITMUI.Txt(med.rectTransform, "N", (i + 1).ToString(), 30, i < 3 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Encher(tl.rectTransform);
+                var circ = ITMUI.Img(linha.rectTransform, "Cara", "Sprites/circulo", Color.white);
+                ITMUI.Local(circ.rectTransform, -180, 0, 48, 48);
+                circ.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+                if (id >= 0)
+                {
+                    var foto = ITMUI.Img(circ.transform, "Foto", "Retratos/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id], Color.white);
+                    ITMUI.Local(foto.rectTransform, 0, -5, 100, 50);
+                }
+                var tn = ITMUI.Txt(linha.rectTransform, "Nome", nome, 28, eu ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleLeft);
+                ITMUI.Local(tn.rectTransform, -10, 0, 300, 50);
+                tn.resizeTextForBestFit = true; tn.resizeTextMinSize = 16; tn.resizeTextMaxSize = 28;
+                if (!eu) ITMUI.Contorno(tn, ITMUI.AzulEscuro, 2f);
+                var tt = ITMUI.Txt(linha.rectTransform, "Tempo", t > 0f ? ITMProgresso.Tempo(t) : "a correr...", t > 0f ? 28 : 22,
+                                   eu ? ITMUI.AzulEscuro : (t > 0f ? ITMUI.Amarelo : new Color(1, 1, 1, 0.6f)), TextAnchor.MiddleRight);
+                ITMUI.Local(tt.rectTransform, 200, 0, 140, 50);
+                var e = linha.gameObject.AddComponent<ITMEntrarUI>(); e.atraso = 0.08f * i;
             }
-            var corpo = ITMUI.Txt(p, "Tabela", s, 28, Color.white, TextAnchor.UpperLeft);
-            ITMUI.Local(corpo.rectTransform, 0, -36, 500, 56 * Mathf.Min(classif.Count, 8) + 20);
-            corpo.lineSpacing = 1.25f;
+        }
+
+        static Texture2D texPB;
+        static Texture2D XadrezPB()
+        {
+            if (texPB != null) return texPB;
+            texPB = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            var p = new Color(0.08f, 0.08f, 0.1f); var b = new Color(0.96f, 0.96f, 0.95f);
+            texPB.SetPixels(new[] { p, b, b, p });
+            texPB.filterMode = FilterMode.Point; texPB.wrapMode = TextureWrapMode.Repeat; texPB.Apply();
+            return texPB;
         }
 
         // ------------------------------------------------------------ taça
@@ -787,6 +867,30 @@ namespace ITMJogo
             var shd = Shader.Find("Sprites/Default");
             if (shd != null) r.sharedMaterial = new Material(shd);
             ps.Play();
+        }
+    }
+
+    // v0.9o: peças de UI que rodam sem parar (raios da medalha)
+    public class ITMGirarUI : MonoBehaviour
+    {
+        public float vel = 20f;
+        void Update() { transform.localRotation = Quaternion.Euler(0, 0, transform.localEulerAngles.z + vel * Time.unscaledDeltaTime); }
+    }
+
+    // v0.9o: entra a deslizar da direita (linhas da tabela de resultados)
+    public class ITMEntrarUI : MonoBehaviour
+    {
+        public float atraso, dur = 0.35f;
+        RectTransform rt; Vector2 alvo; float t;
+        void Start() { rt = (RectTransform)transform; alvo = rt.anchoredPosition; rt.anchoredPosition = alvo + new Vector2(700, 0); }
+        void Update()
+        {
+            if (rt == null) return;
+            t += Time.unscaledDeltaTime;
+            float u = Mathf.Clamp01((t - atraso) / dur);
+            float e = 1f - Mathf.Pow(1f - u, 3f);
+            rt.anchoredPosition = alvo + new Vector2(700f * (1f - e), 0);
+            if (u >= 1f) Destroy(this);
         }
     }
 }

@@ -353,7 +353,7 @@ namespace ITMJogo
             if (ITMMultijogador.Ativo && AoJogar != null)
             {
                 var eti = ITMUI.Img(palco, "VezJogador", "Sprites/pilula", Jogador == 2 ? ITMUI.Hex("2F6BEA") : ITMUI.Hex("E63946"));
-                ITMUI.PosC(eti.rectTransform, 1165, 42, 420, 64);
+                ITMUI.PosC(eti.rectTransform, 640, 150, 380, 64);
                 var te = ITMUI.Txt(eti.rectTransform, "T", "JOGADOR " + Jogador + (Jogador == 2 ? " · SETAS" : " · WASD"), 40, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Encher(te.rectTransform); ITMUI.Contorno(te, ITMUI.AzulEscuro, 3f);
             }
@@ -363,7 +363,7 @@ namespace ITMJogo
             bool modoJogo = AoJogar != null;
             var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "", 0, ITMUI.AzulEscuro, () =>
             {
-                if (modoJogo && Jogador == 2 && AoVoltar != null) { var v = AoVoltar; AoJogar = null; AoVoltar = null; Destroy(raiz); v(); return; }
+                if (modoJogo && Jogador == 2 && AoVoltar != null) { var v = AoVoltar; AoJogar = null; AoVoltar = null; Desmontar(); Destroy(raiz); v(); return; }
                 if (modoJogo) { AoJogar = null; UnityEngine.SceneManagement.SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
                 Destroy(raiz);
             });
@@ -715,6 +715,7 @@ namespace ITMJogo
             Guardar();
             PlayerPrefs.Save();
             var a = AoJogar; AoJogar = null;
+            Desmontar();
             Destroy(gameObject);
             if (a != null) a(pilotoAtual);
         }
@@ -1088,13 +1089,21 @@ namespace ITMJogo
             }
         }
 
-        void OnDestroy()
+        void OnDestroy() { Desmontar(); }
+
+        // v0.9o: desfaz a garagem JÁ (e não só no fim do frame, com o Destroy). No 2 jogadores a garagem do jogador 2 abre
+        // logo a seguir à do jogador 1: se a 1.ª só se desfizesse depois, voltava a ligar o menu antigo por cima da 2.ª.
+        bool desmontada;
+        void Desmontar()
         {
+            if (desmontada) return;
+            desmontada = true;
             Guardar(); PlayerPrefs.Save();
-            if (estudio != null) Destroy(estudio);
+            if (estudio != null) { estudio.SetActive(false); Destroy(estudio); }
             if (perfilBrilho != null) Destroy(perfilBrilho);
             foreach (var c in escondidos) if (c != null) c.enabled = true;
             RenderSettings.ambientLight = ambAntes; RenderSettings.ambientMode = modoAntes; RenderSettings.fog = fogAntes;
+            var cv = GetComponent<Canvas>(); if (cv != null) cv.enabled = false;
         }
     }
 
