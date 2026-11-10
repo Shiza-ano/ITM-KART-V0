@@ -12,25 +12,51 @@ namespace ITMJogo
 
         struct Pagina { public string titulo, texto; public string[] teclas; }
 
-        static readonly Pagina[] Paginas =
+        // v0.9o: páginas atualizadas (garagem, raridades, modos novos, poderes, dano, 2 jogadores). Os números vêm do jogo.
+        static Pagina[] paginas;
+        static Pagina[] Paginas { get { if (paginas == null) paginas = Fazer(); return paginas; } }
+
+        static Pagina[] Fazer()
         {
-            new Pagina { titulo = "BEM-VINDO AO ITM KART", teclas = new string[0],
-                texto = "Corridas de karts com a malta do ITM: 30 pilotos, 36 karts, 24 mapas e 11 taças.\n\nEstas páginas mostram os comandos e como se ganha tudo.\n<size=26>Podes voltar a vê-las quando quiseres no botão TUTORIAL do menu.</size>" },
-            new Pagina { titulo = "CONDUZIR", teclas = new[] { "W", "A", "S", "D" },
-                texto = "<color=#FFD23F>W</color> acelera · <color=#FFD23F>S</color> trava (e faz marcha-atrás)\n<color=#FFD23F>A</color> e <color=#FFD23F>D</color> viram\n\n<size=28>Também dá com as SETAS.</size>" },
-            new Pagina { titulo = "DRIFT E MINI-TURBO", teclas = new[] { "SHIFT" },
-                texto = "<color=#FFD23F>Segura o SHIFT enquanto viras</color> para fazer DRIFT (começa logo).\nQuanto mais tempo seguras, mais forte é o turbo quando largas:\n<color=#7FE7FF>CLARO</color>  ›  <color=#FF9F1C>FORTE</color>  ›  <color=#B26BFF>ULTRA</color>\n<size=26>(as faíscas têm a cor do teu kart)</size>" },
-            new Pagina { titulo = "SALTOS E TRUQUES", teclas = new[] { "ESPAÇO" },
-                texto = "Quando estiveres no ar (numa rampa ou salto),\ncarrega no <color=#FFD23F>ESPAÇO</color> para fazer um TRUQUE.\n<size=28>No chão, o ESPAÇO dá um saltinho.</size>\n\nGanhas um turbo ao aterrar!" },
-            new Pagina { titulo = "ITENS", teclas = new[] { "E" },
-                texto = "Passa pelas caixas para apanhar um item\ne usa-o com <color=#FFD23F>E</color>.\n\nTurbos, escudos, bolas, óleo e mais.\n<size=28>O escudo protege-te de um ataque.</size>" },
-            new Pagina { titulo = "ARRANQUE, VÁCUO E AJUDAS", teclas = new[] { "R", "ESC" },
-                texto = "<color=#FFD23F>ARRANQUE PERFEITO</color>: espera que as 5 luzes vermelhas APAGUEM e acelera logo (acelerar com luzes acesas queima a partida).\n<color=#FFD23F>VÁCUO</color>: cola-te atrás de outro kart para ganhar velocidade.\n\n<color=#FFD23F>R</color> volta à pista se ficares preso · <color=#FFD23F>ESC</color> pausa" },
-            new Pagina { titulo = "2 JOGADORES", teclas = new string[0],
-                texto = "No mesmo PC, com o ecrã dividido (botão MULTIPLAYER).\n\n<color=#FF9F1C>JOGADOR 1</color>: WASD · SHIFT drift · ESPAÇO salto · E · R\n<color=#7FE7FF>JOGADOR 2</color>: SETAS · SHIFT dir. drift · CTRL dir. salto · ENTER · BACKSPACE" },
-            new Pagina { titulo = "COMO SE GANHA TUDO", teclas = new string[0],
-                texto = "<color=#FFD23F>MOEDAS</color>: compram pilotos, karts, versões prateadas e emotes.\n<color=#FFD23F>MAESTRIA</color>: cada corrida dá XP ao piloto (títulos, emote exclusivo, versão dourada) e depois vem a <color=#FFD23F>FAMA</color>.\n<color=#FFD23F>CONQUISTAS</color>, <color=#FFD23F>DESAFIOS</color> do dia e <color=#FFD23F>TAÇAS</color> com troféus.\n7 pilotos <color=#C9A6FF>ESPECIAIS</color> ganham-se a jogar.\n\n<size=28>E depois de 10 corridas... abre o <color=#FF4A55>MODO PESADELO</color>.</size>" },
-        };
+            const string Y = "<color=#FFD23F>", F = "</color>";
+            int ab = ITMMapas.DoModo(true).Count, voltas = ITMMapas.DoModo(false).Count;
+            string precos = "Raro " + Y + ITMGaragemTeste.PrecoRaridade[1] + F + " · Épico " + Y + ITMGaragemTeste.PrecoRaridade[2] + F + " · Lendário " + Y + ITMGaragemTeste.PrecoRaridade[3] + F + " moedas";
+            return new[]
+            {
+                new Pagina { titulo = "BEM-VINDO AO ITM KART", teclas = new string[0],
+                    texto = "Corridas de karts com a malta do ITM:\n" + Y + ITMPersonagens.ITMElenco.Total + " pilotos" + F + ", " + Y + ITMGaragemTeste.Total + " karts" + F + ", " +
+                            Y + ab + " descidas de A a B" + F + ", " + Y + voltas + " circuitos" + F + " e " + Y + ITMTacasAB.Lista.Length + " taças" + F + ".\n\n" +
+                            "Estas páginas mostram os comandos e como se ganha tudo.\n<size=26>Podes voltar a vê-las quando quiseres no botão TUTORIAL do menu.</size>" },
+                new Pagina { titulo = "CONDUZIR", teclas = new[] { "W", "A", "S", "D" },
+                    texto = Y + "W" + F + " acelera · " + Y + "S" + F + " trava (e faz marcha-atrás) · " + Y + "A" + F + " e " + Y + "D" + F + " viram\n<size=28>Também dá com as SETAS.</size>\n\n" +
+                            "Cuidado com as pancadas: cada pancada forte arranca uma peça ao kart.\nÀ " + Y + "5.ª pancada o kart parte-se" + F + ": ficas 3 s parado e voltas inteiro ao último checkpoint." },
+                new Pagina { titulo = "DRIFT E MINI-TURBO", teclas = new[] { "SHIFT" },
+                    texto = Y + "Segura o SHIFT enquanto viras" + F + " para fazer DRIFT.\nQuanto mais tempo seguras, mais forte é o turbo quando largas:\n<color=#7FE7FF>CLARO</color>  ›  <color=#FF9F1C>FORTE</color>  ›  <color=#B26BFF>ULTRA</color>\n<size=26>(as 3 bolinhas por cima do velocímetro mostram o nível)</size>" },
+                new Pagina { titulo = "SALTOS, TRUQUES E ATALHOS", teclas = new[] { "ESPAÇO" },
+                    texto = "No ar (numa rampa ou num dos saltos grandes das descidas), carrega no " + Y + "ESPAÇO" + F + " para fazer um TRUQUE: ganhas um turbo ao aterrar.\n<size=28>No chão, o ESPAÇO dá um saltinho.</size>\n\n" +
+                            "As descidas têm " + Y + "ATALHOS" + F + ": caminhos escondidos ou rampas que te atiram pelo ar por cima das curvas." },
+                new Pagina { titulo = "PODERES E OBSTÁCULOS", teclas = new[] { "E" },
+                    texto = "Cada piloto tem o seu " + Y + "PODER" + F + " (turbo, escudo, bola, óleo, trovoada...).\nA caixa em cima enche-se: o primeiro chega aos 18 s e o seguinte quase um minuto depois. Usa-o com " + Y + "E" + F + ".\n\n" +
+                            "Cada mapa tem os seus obstáculos (esmagadores, bombas, comboios, postes) e caixas de " + Y + "TNT" + F + " que rebentam." },
+                new Pagina { titulo = "MODOS DE JOGO", teclas = new string[0],
+                    texto = Y + "CORRIDA A-B" + F + " · descer a montanha até à meta, contra 4 bots\n" + Y + "3 VOLTAS" + F + " · circuitos de cerca de 1 km\n" +
+                            Y + "CONTRA-RELÓGIO" + F + " · bater o teu recorde e ganhar medalhas\n" + Y + "APANHA-FRUTA" + F + " · apanhar as filas de fruta (3 estrelas a 35, 55 e 75 %)\n" +
+                            Y + "TAÇAS" + F + " · 4 eventos e um BOSS no fim. Vencer o boss dá-te um kart novo.\n\n<size=28>Na corrida livre escolhes a dificuldade com Q e E. Nas taças é fixa.</size>" },
+                new Pagina { titulo = "A GARAGEM", teclas = new string[0],
+                    texto = "Antes de cada corrida escolhes o " + Y + "PILOTO" + F + " e o " + Y + "KART" + F + " na garagem.\nRaridades: <color=#B8C2CC>COMUM</color> · <color=#4FA8FF>RARO</color> · <color=#B060FF>ÉPICO</color> · <color=#FFB020>LENDÁRIO</color> · <color=#7FE7FF>CELESTIAL</color>\n" +
+                            "<size=28>" + precos + ". Os Celestiais só se ganham nos bosses.</size>\n\n" +
+                            "Compra " + Y + "GOMOS" + F + " em cada coluna (velocidade, aceleração, manobra, força) para subir o kart de nível.\nCom os 40 gomos chega a " + Y + "LENDA" + F + " e abre a pintura " + Y + "DOURADA" + F + "." },
+                new Pagina { titulo = "ARRANQUE, VÁCUO E AJUDAS", teclas = new[] { "R", "ESC" },
+                    texto = Y + "ARRANQUE PERFEITO" + F + ": espera que as luzes vermelhas APAGUEM e acelera logo (acelerar antes queima a partida).\n" + Y + "VÁCUO" + F + ": cola-te atrás de outro kart para ganhar velocidade.\n\n" +
+                            Y + "R" + F + " volta à pista se ficares preso · " + Y + "ESC" + F + " pausa" },
+                new Pagina { titulo = "2 JOGADORES", teclas = new string[0],
+                    texto = "No mesmo PC, com o ecrã dividido (botão 2 JOGADORES).\nCada jogador escolhe o seu piloto e o seu kart na garagem.\n\n" +
+                            "<color=#FF4A55>JOGADOR 1</color>: WASD · SHIFT drift · ESPAÇO salto · E poder · R\n<color=#7FE7FF>JOGADOR 2</color>: SETAS · SHIFT dir. drift · CTRL dir. salto · ENTER · BACKSPACE" },
+                new Pagina { titulo = "COMO SE GANHA TUDO", teclas = new string[0],
+                    texto = Y + "MOEDAS" + F + ": ganham-se nas corridas e compram karts, gomos, pilotos e emotes.\n" + Y + "MAESTRIA" + F + ": cada corrida dá XP ao piloto (títulos, emote exclusivo, versão dourada).\n" +
+                            Y + "CONQUISTAS" + F + " e " + Y + "DESAFIOS" + F + " do dia dão prémios extra. Os " + Y + "BOSSES" + F + " das taças dão karts.\n\n<size=28>E depois de 10 corridas... abre o <color=#FF4A55>MODO PESADELO</color>.</size>" },
+            };
+        }
 
         int pag;
         Text tTitulo, tTexto, tPag;
@@ -132,12 +158,14 @@ namespace ITMJogo
         }
     }
 
-    // Créditos: a lista a subir devagar e as cartas das personagens a passar em baixo.
+    // v0.9o CRÉDITOS no estilo dos créditos de um jogo a sério: fundo azul-noite com o xadrez a deslizar, rolo centrado
+    // com secções (cargo em pequeno e maiúsculas, nomes em grande), separadores e o logótipo no fim. Cartas das
+    // personagens a passar em baixo. ESPAÇO / seta para baixo acelera, ESC volta.
     public class ITMCreditos : MonoBehaviour
     {
         public System.Action aoFechar;
         RectTransform rolo, fita;
-        float y0, alturaTexto;
+        float y0, alturaRolo, yTopo;
 
         public static ITMCreditos Abrir()
         {
@@ -148,27 +176,103 @@ namespace ITMJogo
             return c;
         }
 
+        // secções: { título da secção, cargo, nome, cargo, nome, ... }
+        static readonly string[][] Seccoes =
+        {
+            new[] { "UMA PRODUÇÃO", "", "Turma de Informática e Tecnologias Multimédia", "", "Colégio de Gaia" },
+            new[] { "DIREÇÃO DO JOGO", "Direção criativa · design de personagens e mapas · documento de design", "Augusto" },
+            new[] { "DESENVOLVIMENTO", "Mecânicas de condução · equilíbrio e jogabilidade", "João",
+                    "Programação · controlo de versões", "Paulo", "Programação · testes", "Mourão" },
+            new[] { "TESTES DE JOGO", "", "Augusto · João · Paulo · Mourão", "", "e os colegas da turma que testaram cada versão" },
+            new[] { "ARTE E MUNDO", "Personagens, karts, mapas e interface", "Equipa ITM KART" },
+            new[] { "TECNOLOGIA", "Motor de jogo", "Unity 2022.3 · Universal Render Pipeline", "Projeto base", "Unity Karting Microgame (Unity Technologies)",
+                    "Modelos 3D dos karts", "Blender", "Tipo de letra", "Lilita One (SIL Open Font License)" },
+            new[] { "ASSISTÊNCIA", "Apoio na programação, ferramentas e modelos", "Claude (Anthropic)" },
+        };
+
         void Montar(Canvas cv)
         {
             var palco = (RectTransform)cv.transform.Find("Palco");
-            var escuro = ITMUI.Img(cv.transform, "Escuro", null, new Color(0.02f, 0.03f, 0.12f, 0.95f));
-            ITMUI.Encher(escuro.rectTransform); escuro.raycastTarget = true; escuro.rectTransform.SetAsFirstSibling();
+            var fundo = ITMEstiloUI.Fundo(cv.transform, ITMUI.Laranja);
+            fundo.GetComponent<Image>().raycastTarget = true;
+            var escuro = ITMUI.Img(fundo, "Vinheta", null, new Color(0.02f, 0.03f, 0.12f, 0.55f));
+            ITMUI.Encher(escuro.rectTransform);
 
             var janela = ITMUI.Novo(palco, "Janela");
-            ITMUI.Pos(janela, 360, 40, 1560, 800);
+            ITMUI.Pos(janela, 260, 0, 1660, 880);
             janela.gameObject.AddComponent<RectMask2D>();
             rolo = ITMUI.Novo(janela, "Rolo");
-            rolo.anchorMin = new Vector2(0.5f, 1f); rolo.anchorMax = new Vector2(0.5f, 1f); rolo.pivot = new Vector2(0.5f, 1f);
-            rolo.sizeDelta = new Vector2(1200, 2600);
-            var t = ITMUI.Txt(rolo, "Texto", Texto(), 38, Color.white, TextAnchor.UpperCenter);
-            ITMUI.Encher(t.rectTransform);
-            t.lineSpacing = 1.15f;
-            alturaTexto = Mathf.Max(1200f, t.preferredHeight);
-            rolo.sizeDelta = new Vector2(1200, alturaTexto);
-            y0 = -780f;
+            rolo.anchorMin = rolo.anchorMax = new Vector2(0.5f, 1f); rolo.pivot = new Vector2(0.5f, 1f);
+            rolo.sizeDelta = new Vector2(1300, 100);
+
+            float y = 0f;
+            System.Func<string, int, Color, float, Text> Linha = (txt, tam, cor, alt) =>
+            {
+                var t = ITMUI.Txt(rolo, "L", txt, tam, cor, TextAnchor.MiddleCenter);
+                var r = t.rectTransform; r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f); r.pivot = new Vector2(0.5f, 1f);
+                r.sizeDelta = new Vector2(1300, alt); r.anchoredPosition = new Vector2(0, -y);
+                y += alt;
+                return t;
+            };
+            // logótipo no início
+            var logo = ITMUI.Img(rolo, "Logo", "logo_itm_kart", Color.white);
+            if (logo.sprite != null)
+            {
+                logo.preserveAspect = true; var lr = logo.rectTransform;
+                lr.anchorMin = lr.anchorMax = new Vector2(0.5f, 1f); lr.pivot = new Vector2(0.5f, 1f);
+                lr.sizeDelta = new Vector2(620, 320); lr.anchoredPosition = new Vector2(0, -y); y += 340f;
+            }
+            else { var tl = Linha("ITM KART", 110, ITMUI.Amarelo, 150); ITMUI.Contorno(tl, ITMUI.AzulEscuro, 6f); }
+            var sub = Linha("UM JOGO DE KARTS DO CURSO DE ITM", 30, new Color(1, 1, 1, 0.75f), 60);
+            y += 120f;
+
+            foreach (var sec in Seccoes)
+            {
+                var tsec = Linha(sec[0], 46, ITMUI.Laranja, 70);
+                ITMUI.Contorno(tsec, ITMUI.AzulEscuro, 3f);
+                var barra = ITMUI.Img(rolo, "Barra", null, ITMUI.Laranja);
+                var br = barra.rectTransform; br.anchorMin = br.anchorMax = new Vector2(0.5f, 1f); br.pivot = new Vector2(0.5f, 1f);
+                br.sizeDelta = new Vector2(120, 5); br.anchoredPosition = new Vector2(0, -y - 4f); y += 40f;
+                for (int i = 1; i + 1 < sec.Length; i += 2)
+                {
+                    if (sec[i].Length > 0) Linha(sec[i].ToUpperInvariant(), 22, new Color(0.75f, 0.8f, 0.95f, 0.85f), 36);
+                    var tn = Linha(sec[i + 1], 44, Color.white, 64);
+                    ITMUI.Sombra(tn, ITMUI.AzulEscuro, 3);
+                    y += 22f;
+                }
+                y += 90f;
+            }
+
+            // elenco: os pilotos em 3 colunas
+            var tel = Linha("O ELENCO", 46, ITMUI.Laranja, 70); ITMUI.Contorno(tel, ITMUI.AzulEscuro, 3f);
+            y += 30f;
+            var l = ITMPersonagens.ITMElenco.Nomes;
+            for (int i = 0; i < l.Length; i += 3)
+            {
+                for (int c = 0; c < 3 && i + c < l.Length; c++)
+                {
+                    var t = ITMUI.Txt(rolo, "Piloto", l[i + c], 32, Color.white, TextAnchor.MiddleCenter);
+                    var r = t.rectTransform; r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f); r.pivot = new Vector2(0.5f, 1f);
+                    r.sizeDelta = new Vector2(420, 48); r.anchoredPosition = new Vector2((c - 1) * 430f, -y);
+                }
+                y += 50f;
+            }
+            y += 70f;
+            Linha("Personagens inspiradas nos alunos, professores e amigos do ITM.", 26, new Color(1, 1, 1, 0.7f), 44);
+            y += 220f;
+            var fim = Linha("OBRIGADO POR JOGARES!", 64, ITMUI.Amarelo, 100); ITMUI.Contorno(fim, ITMUI.AzulEscuro, 5f);
+            Linha("© " + System.DateTime.Now.Year + " ITM KART · Colégio de Gaia", 24, new Color(1, 1, 1, 0.6f), 40);
+
+            alturaRolo = y;
+            rolo.sizeDelta = new Vector2(1300, alturaRolo);
+            y0 = -880f;
+            yTopo = alturaRolo + 40f;
             rolo.anchoredPosition = new Vector2(0, y0);
 
-            // cartas das personagens a passar
+            // fita de baixo: cartas das personagens a passar, sobre uma faixa escura
+            var faixa = ITMUI.Img(cv.transform, "FaixaCartas", null, new Color(0.03f, 0.04f, 0.15f, 0.85f));
+            var fr = faixa.rectTransform; fr.anchorMin = new Vector2(0, 0); fr.anchorMax = new Vector2(1, 0); fr.pivot = new Vector2(0.5f, 0);
+            fr.sizeDelta = new Vector2(0, 175); fr.anchoredPosition = new Vector2(0, 95);
             fita = ITMUI.Novo(palco, "Cartas");
             fita.anchorMin = fita.anchorMax = new Vector2(0, 0); fita.pivot = new Vector2(0, 0);
             fita.anchoredPosition = new Vector2(0, 110);
@@ -183,36 +287,20 @@ namespace ITMJogo
                 r.anchoredPosition = new Vector2(k * 132f, 0);
             }
 
+            var dica = ITMUI.Txt(palco, "Dica", "ESPAÇO acelera · ESC volta", 22, new Color(1, 1, 1, 0.55f), TextAnchor.MiddleRight);
+            ITMUI.PosC(dica.rectTransform, 1700, 1010, 400, 40);
             var b = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "VOLTAR", 36, ITMUI.AzulEscuro, Fechar);
             ITMUI.PosC((RectTransform)b.transform, 960, 1010, 300, 76);
             b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 76f;
         }
 
-        static string Texto()
-        {
-            string nomes = "";
-            var l = ITMPersonagens.ITMElenco.Nomes;
-            for (int i = 0; i < l.Length; i++) nomes += l[i] + (i % 3 == 2 ? "\n" : "  ·  ");
-            const string A = "<color=#FF9F1C>", Y = "<color=#FFD23F>", F = "</color>";
-            return "<size=90>" + Y + "ITM KART" + F + "</size>\nUm jogo da turma do ITM\n\n\n" +
-                   A + "EQUIPA" + F + "\n\n" +
-                   Y + "Augusto" + F + "\ndireção do jogo, design das personagens e dos mapas, GDD, testes\n\n" +
-                   Y + "João" + F + "\nmecânicas de condução, crítica de gameplay, testes\n\n" +
-                   Y + "Paulo" + F + "\nestudo de código, versões do jogo (GitHub), testes\n\n" +
-                   Y + "Mourão" + F + "\nestudo de código, testes\n\n\n" +
-                   A + "PERSONAGENS" + F + "\n<size=30>inspiradas na malta do ITM (e não só)</size>\n\n<size=30>" + nomes + "</size>\n\n\n" +
-                   A + "COM A AJUDA DE" + F + "\n<size=32>Claude (IA da Anthropic): apoio na programação e nos modelos dos karts</size>\n\n" +
-                   A + "BASE E RECURSOS" + F + "\n<size=32>Unity Karting Microgame (Unity Technologies)\nLetra Lilita One (SIL Open Font License)</size>\n\n\n" +
-                   "<size=56>" + Y + "Obrigado por jogares!" + F + "</size>";
-        }
-
         void Update()
         {
-            float y = rolo.anchoredPosition.y + Time.unscaledDeltaTime * (Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.DownArrow) ? 260f : 70f);
-            if (y > alturaTexto + 40f) y = y0;
+            float y = rolo.anchoredPosition.y + Time.unscaledDeltaTime * (Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.DownArrow) ? 300f : 60f);
+            if (y > yTopo) y = y0;
             rolo.anchoredPosition = new Vector2(0, y);
             var f = fita.anchoredPosition;
-            f.x -= Time.unscaledDeltaTime * 60f;
+            f.x -= Time.unscaledDeltaTime * 50f;
             if (f.x < -ITMPersonagens.ITMElenco.Total * 132f) f.x += ITMPersonagens.ITMElenco.Total * 132f;
             fita.anchoredPosition = f;
             if (Input.GetKeyDown(KeyCode.Escape)) Fechar();
