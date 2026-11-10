@@ -195,8 +195,8 @@ namespace ITMJogo
             if (!m.Disponivel) { ITMSons.Erro(); Avisar("ESTE MAPA AINDA NÃO FOI CRIADO NO UNITY (ITM > JOGO > 2b)"); return; }
             ITMTacasAB.EventoAtivo = taca * 10 + sel;
             var a = aoJogar; aoJogar = null;
-            Destroy(gameObject);
             if (a != null) a(cena, ITMTacasAB.ModoDe(sel));
+            if (!ITMCarregamento.AMudar) Destroy(gameObject);   // a ir para a corrida: fica à vista até a cena mudar
         }
 
         void Voltar()

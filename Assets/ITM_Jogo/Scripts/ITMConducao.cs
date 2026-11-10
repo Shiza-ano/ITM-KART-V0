@@ -111,7 +111,7 @@ namespace ITMJogo
             // A-B e 90 nos de 3 voltas. Os bots andam perto da velocidade do jogador (conforme a dificuldade); o BOSS da taça
             // anda quase ao máximo de um kart LENDA da raridade pedida.
             bool ab = ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0;
-            int kartG = PlayerPrefs.GetInt(ITMGaragemTeste.ChaveKart, 0);
+            int kartG = ITMGaragemTeste.KartAtual();
             int[] gomos = ITMGaragemTeste.GomosEscolhidos();
             float kmhJog = ITMGaragemTeste.Kmh(kartG, gomos[0], ab);
             if (teste120) kmh = bot ? (ITMTacasAB.EmBoss ? ITMTacasAB.KmhBoss() : Mathf.Max(ab ? 110f : 90f, kmhJog * ITMDificuldade.FatorBots)) : kmhJog;
@@ -394,7 +394,7 @@ namespace ITMJogo
             {
                 semMoverAte = -1f;
                 var it = kart.GetComponent<ITMItens>();
-                if (it == null || it.giroT <= 0f) kart.SetCanMove(true);
+                if ((it == null || it.giroT <= 0f) && !ITMDano.Partido(kart)) kart.SetCanMove(true);
             }
 
             bool chao = kart.GroundPercent > 0.4f && Time.time >= voarAte;   // no voo de um atalho conta como no ar (dá truque)

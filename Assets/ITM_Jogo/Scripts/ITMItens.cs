@@ -135,7 +135,7 @@ namespace ITMJogo
                 {
                     FimGiro();
                     bool acabou = !bot && ITMPista.Atual != null && ITMPista.Atual.JogadorTerminou;
-                    if (kart != null && !acabou) kart.SetCanMove(true);
+                    if (kart != null && !acabou && !ITMDano.Partido(kart)) kart.SetCanMove(true);
                 }
             }
 

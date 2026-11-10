@@ -15,6 +15,16 @@ namespace ITMJogo
     public class ITMHud : MonoBehaviour
     {
         public ITMPista pista;
+        // v0.9o: o mesmo HUD serve o jogador 2 (ecrã dividido): alvo = kart que este HUD mostra, jogadorN = 1 ou 2
+        public ArcadeKart alvo;
+        public int jogadorN = 1;
+        ArcadeKart Eu { get { return alvo != null ? alvo : pista.KartJogador; } }
+        int PilotoEu(ArcadeKart k)
+        {
+            if (k == pista.KartJogador) return PlayerPrefs.GetInt("ITM_Piloto", 0);
+            if (k == pista.KartJogador2) return PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 1);
+            return ITMPista.PilotoDe(k);
+        }
 
         RectTransform raiz;
         // retratos
@@ -44,7 +54,7 @@ namespace ITMJogo
             if (pista.fimIdx <= 0) MontarMinimapa();   // v0.9m: nos mapas A-B não há minimapa (há a barra de progresso)
             MontarVelocimetro();
             MontarItem();
-            MontarMusica();
+            if (jogadorN == 1) MontarMusica();
             MontarTempo();
             MontarVoltas();
         }
@@ -65,15 +75,16 @@ namespace ITMJogo
         static readonly Color corVoltaNormal = new Color(0.07f, 0.09f, 0.29f, 0.85f);
         void AtualizarVoltas()
         {
-            if (tVolta == null || pista.KartJogador == null) return;
-            int total = pista.voltas, v = pista.Volta(pista.KartJogador);
-            bool acabou = pista.JogadorTerminou;
+            if (tVolta == null || Eu == null) return;
+            int total = pista.voltas, v = pista.Volta(Eu);
+            bool acabou = jogadorN == 2 ? pista.Terminou(Eu) : pista.JogadorTerminou;
             if (v != voltaMostrada)
             {
                 if (voltaMostrada > 0 && !acabou)
                 {
                     voltaPop = 1f;
-                    ITMPista.Mensagem(v >= total ? "VOLTA FINAL!" : "VOLTA " + v + "!");
+                    string msg = v >= total ? "VOLTA FINAL!" : "VOLTA " + v + "!";
+                    if (jogadorN == 2) ITMMultijogador.Mensagem2(msg); else ITMPista.Mensagem(msg);
                     ITMSons.Passar();
                 }
                 voltaMostrada = v;
@@ -148,8 +159,8 @@ namespace ITMJogo
                 l.rt.gameObject.SetActive(existe);
                 if (!existe) continue;
                 var k = cl[i];
-                bool eu = k == pista.KartJogador;
-                int id = eu ? PlayerPrefs.GetInt("ITM_Piloto", 0) : ITMPista.PilotoDe(k);
+                bool eu = k == Eu;
+                int id = PilotoEu(k);
                 if (id != l.id)
                 {
                     l.id = id;
@@ -222,7 +233,7 @@ namespace ITMJogo
                 RectTransform d;
                 if (!pontosMapa.TryGetValue(k, out d) || d == null)
                 {
-                    bool eu = k == pista.KartJogador;
+                    bool eu = k == Eu;
                     var im = ITMUI.Img(mapa, "Kart", "Sprites/circulo", eu ? ITMUI.Amarelo : ITMUI.Vermelho);
                     ITMUI.Contorno(im, ITMUI.AzulEscuro, 2);
                     d = im.rectTransform;
@@ -300,7 +311,7 @@ namespace ITMJogo
 
         void AtualizarVelocimetro()
         {
-            var k = pista.KartJogador;
+            var k = Eu;
             float v = k != null && k.Rigidbody != null ? k.Rigidbody.velocity.magnitude * 3.6f : 0f;
             // só reescreve o texto quando o número muda (antes refazia o texto TODOS os frames)
             int vi = Mathf.RoundToInt(v);
@@ -333,7 +344,7 @@ namespace ITMJogo
 
         void AtualizarItem()
         {
-            var k = pista.KartJogador;
+            var k = Eu;
             var it = k != null ? k.GetComponent<ITMItens>() : null;
             var atual = it != null ? it.item : ITMItens.Item.Nada;
             int cargas = it != null ? it.cargas : 0;
@@ -344,7 +355,7 @@ namespace ITMJogo
                 string ic = ITMItens.Icone(atual);
                 icoItem.sprite = ic != null ? ITMUI.Spr(ic) : null;
                 icoItem.enabled = ic != null;
-                tItem.text = ic != null ? ITMItens.Nome(atual) + (cargas > 1 ? " x" + cargas : "") + "  ·  " + ITMConducao.TeclaItem(1) : "";
+                tItem.text = ic != null ? ITMItens.Nome(atual) + (cargas > 1 ? " x" + cargas : "") + "  ·  " + ITMConducao.TeclaItem(jogadorN) : "";
                 caixaItem.rectTransform.localScale = Vector3.one * 1.25f;
             }
             caixaItem.rectTransform.localScale = Vector3.Lerp(caixaItem.rectTransform.localScale, Vector3.one, Time.deltaTime * 8f);

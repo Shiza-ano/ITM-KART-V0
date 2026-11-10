@@ -9,6 +9,7 @@
 import re, json, glob, os, sys, colorsys
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SC = os.path.join(RAIZ, 'Assets/ITM_Personagens/Scripts')
+BASE = os.path.join(RAIZ, 'Ferramentas/personagens_base')   # v0.9o: as personagens antigas (só para o gerador)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -24,7 +25,7 @@ for f in glob.glob(SC + '/ITMMateriais*.cs'):
         mats[k] = dict(cor=cor, liso=float(liso), metal=float(metal), em=None if em == 'null' else em.strip('"'), emi=float(emi), tex=None if tex == 'null' else tex.strip('"'), rec=rec == 'true')
 
 chars = {}
-for f in sorted(glob.glob(SC + '/ITMElenco*.cs')):
+for f in sorted(glob.glob(BASE + '/ITMElenco*.cs')):
     if f.endswith('HD.cs'): continue
     src = open(f).read()
     for m in re.finditer(r'static GameObject (C(\d+)_(\w+))\(\)\s*\{(.*?)\n        \}', src, re.S):

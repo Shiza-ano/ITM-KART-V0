@@ -43,16 +43,6 @@ namespace ITMJogo
                     abriu ? "Os 12 karts da garagem (e o dourado) estão livres. CTRL+SHIFT+ALT+L outra vez para fechar." : "Voltou ao normal: só os Comuns, os comprados... e o resto ganha-se nos bosses.", ITMUI.Amarelo);
                 return null;
             }
-            if (Input.GetKeyDown(KeyCode.H))
-            {
-                // v0.9n: personagens HD (versões novas, mais detalhadas)
-                if (ITMProgresso.Flag("adm_hd")) ITMProgresso.Desmarcar("adm_hd"); else ITMProgresso.Marcar("adm_hd");
-                PlayerPrefs.Save();
-                bool hd = ITMProgresso.Flag("adm_hd");
-                ITMAvisos.Mostrar(hd ? "PERSONAGENS HD LIGADAS" : "PERSONAGENS HD DESLIGADAS",
-                    hd ? "As 30 personagens com mais detalhe e contorno preto (aparecem na próxima corrida ou ecrã)." : "Voltaram as personagens de sempre.", ITMUI.Amarelo);
-                return null;
-            }
             return null;
         }
 
@@ -118,7 +108,6 @@ namespace ITMJogo
             { "KART PESADELO montado (marca)", "pesadelo_kart" },
             { "JOÃO O LIMPO: ganhou com o Sujo no Chuveiro", "limpo_ok" },
             { "TUTORIAL já perguntado (bloquear = volta a perguntar)", "@tut" },
-            { "PERSONAGENS HD (versões novas e detalhadas; atalho CTRL+SHIFT+ALT+H)", "adm_hd" },
             { "TAÇAS A-B todas abertas (sem vencer os bosses)", "adm_tacas" },
             { "TODOS OS KARTS DA GARAGEM abertos", "adm_karts" },
         };

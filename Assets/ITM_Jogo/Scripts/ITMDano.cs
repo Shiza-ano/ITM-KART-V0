@@ -20,6 +20,8 @@ namespace ITMJogo
         bool bot;
         Color corKart = new Color(0.8f, 0.15f, 0.12f);
 
+        public static bool Partido(ArcadeKart k) { var d = k != null ? k.GetComponent<ITMDano>() : null; return d != null && d.partido; }
+
         public static ITMDano De(ArcadeKart k)
         {
             if (k == null) return null;
@@ -64,15 +66,21 @@ namespace ITMJogo
             Bola(transform.position + Vector3.up * 0.8f);
             var kit = Kit();
             if (kit != null) kit.gameObject.SetActive(false);
+            // v0.9o: fica MESMO parado os 3 s (antes só se tirava o acelerador e o kart continuava a deslizar pela descida)
             kart.SetCanMove(false);
-            if (kart.Rigidbody != null) kart.Rigidbody.velocity *= 0.15f;
+            var rb = kart.Rigidbody;
+            var restricoes = rb != null ? rb.constraints : RigidbodyConstraints.None;
+            if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.constraints = RigidbodyConstraints.FreezeAll; }
             float t = 0f;
             while (t < TempoPartido)
             {
                 t += Time.deltaTime;
+                kart.SetCanMove(false);   // nenhum outro sistema (fim do pião, fim de um poder) o põe a andar antes do tempo
+                if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
                 if (Random.value < 0.15f) Fumo(transform.position + Vector3.up * 0.3f, new Color(0.55f, 0.55f, 0.58f));
                 yield return null;
             }
+            if (rb != null) { rb.constraints = restricoes; rb.velocity = Vector3.zero; }
             if (kit != null) kit.gameObject.SetActive(true);
             pecas = maximo;
             partido = false;

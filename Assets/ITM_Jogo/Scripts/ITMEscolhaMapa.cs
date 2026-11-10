@@ -421,8 +421,8 @@ namespace ITMJogo
                 return;
             }
             var a = aoJogar; aoJogar = null;
-            Destroy(gameObject);
             if (a != null) a(idx[sel]);
+            if (!ITMCarregamento.AMudar) Destroy(gameObject);   // a ir para a corrida: fica à vista até a cena mudar
         }
 
         void Voltar()

@@ -2,7 +2,7 @@
 # Usa o mesmo esqueleto do Paulo (tronco, braços+antebraços, pernas+canelas, cabeça) para os 15 emotes funcionarem bem.
 import os
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SC = os.path.join(RAIZ, 'Assets/ITM_Personagens/Scripts')
+SC = os.path.join(RAIZ, 'Ferramentas/personagens_base')   # v0.9o: as personagens antigas já não estão no jogo
 
 MATS = {
     # DT
@@ -207,5 +207,5 @@ if __name__ == '__main__':
         em = v[4] if len(v) > 4 else None; ei = v[5] if len(v) > 5 else 0
         mm.append('            { "%s", new DefMaterial("%s", %sf, %sf, %s, %sf, %s, %s) },' % (k, cor, liso, metal, '"%s"' % em if em else 'null', ei, '"%s"' % tex if tex else 'null', 'true' if tex else 'false'))
     mm += ['        };', '    }', '}', '']
-    open(SC + '/ITMMateriaisExtra.cs', 'w').write('\n'.join(mm))
+    open(os.path.join(RAIZ, 'Assets/ITM_Personagens/Scripts/ITMMateriaisExtra.cs'), 'w').write('\n'.join(mm))
     print('ok')

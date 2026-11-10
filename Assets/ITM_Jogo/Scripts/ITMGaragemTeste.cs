@@ -34,18 +34,18 @@ namespace ITMJogo
         // -> PINTURA (cores a meio) -> LENDA (cores chapadas, emblema ITM, jantes de ouro). Tanque e Chuveiro são os nossos.
         static readonly KartG[] Karts =
         {
-            new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 40.5f, 19.0f, 52.5f, 1.382f, 0.972f, 40.0f, 21.0f, -55.0f, 1.288f, 0.873f } },
             new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),
-            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
             new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }) { ia = true, pivosIA = new[] { 35.0f, 17.0f, 42.5f, 1.236f, 0.926f, 35.0f, 19.5f, -52.5f, 1.196f, 0.800f } },
-            new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }) { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } },
             new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
-            new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 56.0f, 22.0f, 40.0f, 1.600f, 1.019f, 55.0f, 25.0f, -67.5f, 1.534f, 0.945f } },
             new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }) { ia = true, pivosIA = new[] { 40.5f, 21.0f, 52.5f, 1.527f, 0.972f, 40.0f, 21.0f, -62.5f, 1.288f, 0.800f } },
-            new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
             new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
             new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,") { ia = true },
+            new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }) { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } },
+            new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
+            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
             new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9o: LENDA "ultra" feito por nós (karts_garagem.py ultra)
+            new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 56.0f, 22.0f, 40.0f, 1.600f, 1.019f, 55.0f, 25.0f, -67.5f, 1.534f, 0.945f } },
+            new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 40.5f, 19.0f, 52.5f, 1.382f, 0.972f, 40.0f, 21.0f, -55.0f, 1.288f, 0.873f } },
         };
         public static readonly string[] NomesNivelIA = { "ESQUELETO", "CARROÇARIA", "PRIMÁRIO", "PINTURA", "LENDA" };
 
@@ -56,21 +56,37 @@ namespace ITMJogo
         //   3 voltas:  20 km/h abaixo (mínimo 90)
         public static readonly string[] NomesRaridade = { "COMUM", "RARO", "ÉPICO", "LENDÁRIO", "CELESTIAL" };
         public static readonly string[] CoresRaridade = { "B8C2CC", "4FA8FF", "B060FF", "FFB020", "7FE7FF" };
-        //                                           COROA TACO DRAGÃO PIZZA NINJA BRINQ. CIBER BANANA NUVEM TRONO JDM TANQUE CHUV. BROCA PESADELO
-        // v0.9o: 12 karts (saíram o Brinquedo, o Ciber e a Nuvem): 3 Comuns, 3 Raros, 2 Épicos, 2 Lendários, 2 Celestiais
-        //                                           COROA TACO DRAGÃO PIZZA NINJA BANANA TRONO JDM  TANQUE CHUV. BROCA PESADELO
-        static readonly int[] raridade =            { 4,    0,   3,     0,    2,    0,     3,    1,   2,     1,    1,    4 };
-        static readonly float[] dVel =              { 0,    0,   2,    -1,    0,    1,     1,   -2,   2,     1,    1,    1 };
-        static readonly float[] dAcel =             { 0.5f, 0.5f, 0,  0.3f,  1f, -0.3f, -0.5f, 1.5f, -1f,   0,  -0.3f, 0.3f };
-        static readonly float[] dMan =              { 0.2f, 0.2f, 0,  0.3f, 0.4f,  0,   -0.2f, 0.3f, -0.4f, 0,  -0.1f, 0.2f };
-        static readonly float[] dForca =            { 0,  -0.1f, 0.1f, 0,  -0.2f,  0,    0.4f, -0.2f, 0.6f, 0.1f, 0.4f, 0.2f };
+        // v0.9o: 12 karts POR ORDEM DE RARIDADE: 3 Comuns, 3 Raros, 2 Épicos, 2 Lendários (Dragão, Pesadelo), 2 Celestiais (Trono, Coroa)
+        //                                           TACO PIZZA BANANA JDM CHUV. BROCA NINJA TANQUE DRAGÃO PESADELO TRONO COROA
+        static readonly int[] raridade =            { 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4 };
+        static readonly float[] dVel =              { 0, -1, 1, -2, 1, 1, 0, 2, 2, 1, 1, 0 };
+        static readonly float[] dAcel =             { 0.5f, 0.3f, -0.3f, 1.5f, 0, -0.3f, 1f, -1f, 0, 0.3f, -0.5f, 0.5f };
+        static readonly float[] dMan =              { 0.2f, 0.3f, 0, 0.3f, 0, -0.1f, 0.4f, -0.4f, 0, 0.2f, -0.2f, 0.2f };
+        static readonly float[] dForca =            { -0.1f, 0, 0, -0.2f, 0.1f, 0.4f, -0.2f, 0.6f, 0.1f, 0.2f, 0.4f, 0 };
         static readonly string[] papel =
         {
-            "o melhor em tudo", "leve e fácil de levar", "rápido e forte", "ágil, um pouco lento", "acelera e vira muito",
-            "rápido, demora a arrancar", "pesado e rápido", "arranque brutal, lento", "um muro: rápido e pesado",
-            "equilibrado", "forte, demora a arrancar", "celestial completo",
+            "leve e fácil de levar", "ágil, um pouco lento", "rápido, demora a arrancar", "arranque brutal, lento", "equilibrado", "forte, demora a arrancar", "acelera e vira muito", "um muro: rápido e pesado", "rápido e forte", "assustador: rápido e forte", "celestial pesado e rápido", "o melhor em tudo",
         };
         public static int Total { get { return Karts.Length; } }
+
+        // v0.9o: o kart escolhido fica guardado pelo id (a ordem dos karts mudou: agora é por raridade). Quem tinha um
+        // número guardado da ordem antiga é convertido uma vez.
+        public const string ChaveKartId = "ITM_GaragemKartId";
+        static readonly string[] OrdemAntiga = { "coroa", "taco", "dragao", "pizza", "ninja", "banana", "trono", "jdm", "tanque", "chuveiro", "broca", "pesadelo" };
+        public static int KartAtual()
+        {
+            int i = IndiceKart(PlayerPrefs.GetString(ChaveKartId, ""));
+            if (i >= 0) return i;
+            if (PlayerPrefs.HasKey(ChaveKart))
+            {
+                int velho = PlayerPrefs.GetInt(ChaveKart, 0);
+                i = velho >= 0 && velho < OrdemAntiga.Length ? IndiceKart(OrdemAntiga[velho]) : 0;
+            }
+            if (i < 0) i = 0;
+            GuardarKartAtual(i);
+            return i;
+        }
+        public static void GuardarKartAtual(int k) { k = Mathf.Clamp(k, 0, Karts.Length - 1); PlayerPrefs.SetString(ChaveKartId, Karts[k].id); PlayerPrefs.SetInt(ChaveKart, k); }
         public static string NomeKart(int k) { return Karts[Mathf.Clamp(k, 0, Karts.Length - 1)].nome; }
         public static string IdKart(int k) { return Karts[Mathf.Clamp(k, 0, Karts.Length - 1)].id; }
         public static int IndiceKart(string id) { for (int i = 0; i < Karts.Length; i++) if (Karts[i].id == id) return i; return -1; }
@@ -82,7 +98,7 @@ namespace ITMJogo
         // ---- v0.9o QUEM TEM CADA KART: os Comuns estão abertos; os outros compram-se (Raro 2 000, Épico 5 000, Lendário 10 000)
         // ou ganham-se nos BOSSES das taças (cada boss dá um kart da raridade seguinte). Os Celestiais só se ganham.
         public static readonly int[] PrecoRaridade = { 0, 2000, 5000, 10000, -1 };
-        public static readonly string[] PremioBoss = { "jdm", "ninja", "dragao", "coroa", "pesadelo" };
+        public static readonly string[] PremioBoss = { "jdm", "ninja", "pesadelo", "trono", "coroa" };
         public static bool Aberto(int k)
         {
             if (Raridade(k) == 0) return true;
@@ -205,8 +221,9 @@ namespace ITMJogo
             kartRaiz = new GameObject("Kart").transform; kartRaiz.SetParent(prato, false);
             kartRaiz.localPosition = new Vector3(0, 0.14f, 0);
             kartRaiz.localScale = Vector3.one * 0.01f * EscalaKart;      // modelos em cm (maior do que o piloto)
-            // o piloto (começa no Paulo ORIGINAL, só com o contorno preto), de pé atrás do kart
-            PorPiloto(0);
+            // o piloto: o último que o jogador escolheu (v0.9o — antes voltava sempre ao Paulo), de pé atrás do kart
+            int ult = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+            PorPiloto(ITMLoja.PilotoDesbloqueado(ult) ? ult : ITMLoja.PilotoGratis);
             // luz: "sol" morno vindo de cima (candeeiros) e duas luzes pontuais dos candeeiros pendurados
             var lg = new GameObject("Luz Oficina"); lg.transform.SetParent(t, false);
             lg.transform.rotation = Quaternion.Euler(58f, 165f, 0f);
@@ -570,14 +587,14 @@ namespace ITMJogo
         public static void NaCorrida(GameObject kart)
         {
             if (!AtivoNaCorrida || kart == null) return;
-            NaCorrida(kart, PlayerPrefs.GetInt(ChaveKart, 0), PlayerPrefs.GetInt(ChaveNivel, 1), PlayerPrefs.GetInt(ChaveOuro, 0) == 1);
+            NaCorrida(kart, KartAtual(), PlayerPrefs.GetInt(ChaveNivel, 1), PlayerPrefs.GetInt(ChaveOuro, 0) == 1);
         }
 
         // v0.9o: o jogador 2 (ecrã dividido) leva o mesmo kart da garagem do jogador 1, no mesmo nível (corrida justa)
         public static void NoJogador2(GameObject k2)
         {
             if (k2 == null) return;
-            NaCorrida(k2, PlayerPrefs.GetInt(ChaveKart, 0), PlayerPrefs.GetInt(ChaveNivel, 1), false);
+            NaCorrida(k2, KartAtual(), PlayerPrefs.GetInt(ChaveNivel, 1), false);
         }
 
         // v0.9l: os bots também correm com os karts novos (um diferente cada um, no LENDA)
@@ -585,7 +602,7 @@ namespace ITMJogo
         {
             if (!AtivoNaCorrida) return;
             var livres = new List<int>();
-            int meu = PlayerPrefs.GetInt(ChaveKart, 0);
+            int meu = KartAtual();
             for (int i = 0; i < Karts.Length; i++) if (i != meu) livres.Add(i);
             foreach (var b in bots)
             {
@@ -657,7 +674,7 @@ namespace ITMJogo
         {
             if (!Aberto(atual)) { ITMSons.Erro(); Aviso(PrecoRaridade[Raridade(atual)] < 0 ? "AINDA NÃO TENS ESTE KART" : "COMPRA O KART PRIMEIRO\n<size=40>CARREGA NUM + (" + PrecoRaridade[Raridade(atual)].ToString("#,0").Replace(",", " ") + " MOEDAS)</size>"); return; }
             PlayerPrefs.SetInt(ChaveAtivo, 1);
-            PlayerPrefs.SetInt(ChaveKart, atual);
+            GuardarKartAtual(atual);
             PlayerPrefs.SetInt(ChaveNivel, nivel);
             PlayerPrefs.SetInt(ChaveOuro, dourado[atual] ? 1 : 0);
             PlayerPrefs.SetInt(ChavePintura, pintura);
@@ -697,8 +714,8 @@ namespace ITMJogo
                 dourado[i] = p[5] == "1";
                 niveis[i] = Karts[i].soLenda ? 5 : NivelDeGomos(Total4(i));
             }
-            atual = Mathf.Clamp(PlayerPrefs.GetInt(ChaveKart, 0), 0, Karts.Length - 1);
-            if (!Aberto(atual)) atual = 1;
+            atual = Mathf.Clamp(KartAtual(), 0, Karts.Length - 1);
+            if (!Aberto(atual)) atual = 0;
         }
 
         int Total4(int k) { return valores[k, 0] + valores[k, 1] + valores[k, 2] + valores[k, 3]; }

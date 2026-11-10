@@ -24,8 +24,7 @@ namespace ITMJogo
         static ITMMultijogador atual;
         Camera principal, cam1, cam2;
         ArcadeKart k1, k2;
-        Text tPos, tVolta, tItem, tVel, tMsg, tAjuda;
-        Image iItem;
+        Text tPos, tVolta, tMsg, tAjuda;
         float msgT, ajudaT = 7f;
         bool fim;
         Vector3 vel1, vel2, frente1, frente2;
@@ -116,6 +115,8 @@ namespace ITMJogo
             ct.rotation = Quaternion.Slerp(ct.rotation, olhar, 1f - Mathf.Exp(-Time.deltaTime * 8f));
         }
 
+        // v0.9o: o jogador 2 tem o HUD NOVO, igual ao do jogador 1 (retratos, velocímetro com mini-turbo, caixa do poder,
+        // pílula da volta, caixa da posição com moedas) — antes eram só textos soltos
         void CriarHud2()
         {
             Canvas cv;
@@ -130,25 +131,32 @@ namespace ITMJogo
             er.sizeDelta = new Vector2(400, 50); er.anchoredPosition = new Vector2(-30, -20);
             ITMUI.Contorno(etiqueta, ITMUI.AzulEscuro, 3);
 
-            tPos = Canto(raiz, "Posicao", 96, new Vector2(30, -20), TextAnchor.UpperLeft, new Vector2(0, 1));
-            tVolta = Canto(raiz, "Volta", 36, new Vector2(30, -130), TextAnchor.UpperLeft, new Vector2(0, 1));
-            tVel = Canto(raiz, "Velocidade", 60, new Vector2(-30, 30), TextAnchor.LowerRight, new Vector2(1, 0));
-            tItem = Canto(raiz, "Item", 32, new Vector2(0, -150), TextAnchor.UpperCenter, new Vector2(0.5f, 1));
-
-            var caixa = ITMUI.Img(raiz, "CaixaItem", "Sprites/painel", new Color(0.07f, 0.09f, 0.29f, 0.7f));
-            var cr = caixa.rectTransform; cr.anchorMin = cr.anchorMax = new Vector2(0.5f, 1); cr.pivot = new Vector2(0.5f, 1);
-            cr.sizeDelta = new Vector2(120, 120); cr.anchoredPosition = new Vector2(0, -20);
-            iItem = ITMUI.Img(caixa.transform, "Icone", null, Color.white);
-            ITMUI.Encher(iItem.rectTransform);
-            iItem.rectTransform.offsetMin = new Vector2(12, 12); iItem.rectTransform.offsetMax = new Vector2(-12, -12);
-            iItem.preserveAspect = true;
+            // caixa da posição (a mesma do jogador 1)
+            var caixa = ITMUI.Img(raiz, "CaixaPosicao", "Sprites/painel", new Color(0.09f, 0.1f, 0.34f, 0.8f));
+            var cr = caixa.rectTransform;
+            cr.anchorMin = cr.anchorMax = new Vector2(1, 0); cr.pivot = new Vector2(1, 0);
+            cr.sizeDelta = new Vector2(260, 170); cr.anchoredPosition = new Vector2(-30, 270);
+            var mold = ITMUI.Img(caixa.transform, "Moldura", "Sprites/moldura", ITMUI.Laranja);
+            ITMUI.Encher(mold.rectTransform);
+            tPos = ITMUI.Txt(caixa.transform, "Posicao", "1.º", 78, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.Local(tPos.rectTransform, 0, 30, 280, 100);
+            ITMUI.Contorno(tPos, ITMUI.AzulEscuro, 3);
+            var moeda = ITMUI.Img(caixa.transform, "IconeMoeda", "Sprites/circulo", ITMUI.Amarelo);
+            ITMUI.Local(moeda.rectTransform, -70, -48, 40, 40);
+            ITMUI.Contorno(moeda, ITMUI.Hex("B07A10"), 3);
+            tVolta = ITMUI.Txt(caixa.transform, "Moedas", "x 0", 40, Color.white, TextAnchor.MiddleLeft);   // (moedas da corrida)
+            ITMUI.Local(tVolta.rectTransform, 40, -48, 160, 50);
 
             tMsg = ITMUI.Txt(raiz, "Mensagem", "", 70, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             var mr = tMsg.rectTransform; mr.anchorMin = mr.anchorMax = new Vector2(0.5f, 0.62f); mr.sizeDelta = new Vector2(900, 160);
             ITMUI.Contorno(tMsg, ITMUI.AzulEscuro, 4);
 
-            tAjuda = Canto(raiz, "Ajuda", 26, new Vector2(30, 30), TextAnchor.LowerLeft, new Vector2(0, 0));
+            tAjuda = Canto(raiz, "Ajuda", 26, new Vector2(30, 330), TextAnchor.LowerLeft, new Vector2(0, 0));
             tAjuda.text = "SETAS · SHIFT dir. = derrapar · CTRL dir. = saltar · ENTER = item · BACKSPACE = voltar";
+
+            var hud = cv.gameObject.AddComponent<ITMHud>();
+            hud.pista = pista; hud.alvo = k2; hud.jogadorN = 2;
+            hud.Montar(cv);
         }
 
         static Text Canto(RectTransform raiz, string nome, int tam, Vector2 pos, TextAnchor al, Vector2 ancora)
@@ -186,19 +194,8 @@ namespace ITMJogo
         void AtualizarHud2()
         {
             if (tPos == null || pista == null) return;
-            int total = pista.TotalCorredores;
-            tPos.text = pista.Posicao(k2) + ".º<size=40> / " + total + "</size>";
-            tVolta.text = pista.Terminou(k2) ? "TERMINASTE!" : "VOLTA " + pista.Volta(k2) + " / " + pista.voltas;
-            var rb = k2.Rigidbody;
-            tVel.text = (rb != null ? Mathf.RoundToInt(rb.velocity.magnitude * 3.6f) : 0) + "<size=30> km/h</size>";
-            var it = k2.GetComponent<ITMItens>();
-            if (it != null && it.item != ITMItens.Item.Nada)
-            {
-                iItem.sprite = ITMUI.Spr(ITMItens.Icone(it.item));
-                iItem.color = iItem.sprite != null ? Color.white : new Color(1, 1, 1, 0);
-                tItem.text = ITMItens.Nome(it.item) + (it.cargas > 1 ? " x" + it.cargas : "") + " · ENTER";
-            }
-            else { iItem.sprite = null; iItem.color = new Color(1, 1, 1, 0); tItem.text = ""; }
+            tPos.text = pista.Terminou(k2) ? "<size=56>META!</size>" : pista.Posicao(k2) + ".º<size=40> / " + pista.TotalCorredores + "</size>";
+            tVolta.text = "x " + ITMPista.Moedas;
             if (msgT > 0f)
             {
                 msgT -= Time.deltaTime;

@@ -38,8 +38,14 @@ namespace ITMJogo
         Image progresso;
         Text texto;
 
+        // v0.9o: frame em que se pediu a mudança de cena — os ecrãs de escolha (mapas, taças) ficam abertos até lá, para
+        // não aparecer o menu antigo das pistas por um instante entre fechar a janela e o carregamento
+        static int frameIr = -1;
+        public static bool AMudar { get { return frameIr == Time.frameCount; } }
+
         public static void Ir(string cena)
         {
+            frameIr = Time.frameCount;
             Destino = cena;
             if (Application.CanStreamedLevelBeLoaded(Cena)) SceneManager.LoadScene(Cena);
             else SceneManager.LoadScene(cena);

@@ -348,15 +348,24 @@ namespace ITMJogo
             foreach (float y in new[] { 0.25f, 1.35f }) P(PrimitiveType.Cube, caixaTNT, new Vector3(0, y, 0), new Vector3(1.65f, 0.14f, 1.65f), new Color(0.15f, 0.1f, 0.08f));
             P(PrimitiveType.Cylinder, caixaTNT, new Vector3(0, 1.8f, 0), new Vector3(0.08f, 0.2f, 0.08f), new Color(0.9f, 0.85f, 0.75f));
             P(PrimitiveType.Sphere, caixaTNT, new Vector3(0, 2.02f, 0), Vector3.one * 0.18f, new Color(1f, 0.7f, 0.2f));
+            // v0.9o: as letras "TNT" são peças sólidas coladas a cada face (antes eram texto da UI, que se via através da
+            // caixa — parecia transparente, com os TNT de todas as faces uns por cima dos outros)
+            var amarelo = new Color(1f, 0.85f, 0.2f);
             for (int i = 0; i < 4; i++)
             {
-                var tm = new GameObject("Letras").AddComponent<TextMesh>();
-                tm.transform.SetParent(caixaTNT, false);
-                tm.transform.localRotation = Quaternion.Euler(0, i * 90f + 180f, 0);
-                tm.transform.localPosition = Quaternion.Euler(0, i * 90f, 0) * new Vector3(0, 0.8f, 0.82f);
-                tm.font = ITMUI.Fonte; tm.GetComponent<MeshRenderer>().sharedMaterial = ITMUI.Fonte.material;
-                tm.fontSize = 90; tm.characterSize = 0.06f; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
-                tm.color = new Color(1f, 0.92f, 0.3f); tm.text = "TNT";
+                var face = Vazio("Face" + i, caixaTNT, Vector3.zero);
+                face.localRotation = Quaternion.Euler(0, i * 90f, 0);
+                const float z = 0.815f, y = 0.8f, h = 0.62f, e = 0.11f, prof = 0.03f;
+                foreach (float x in new[] { -0.46f, 0.46f })   // os dois T
+                {
+                    P(PrimitiveType.Cube, face, new Vector3(x, y + h / 2 - e / 2, z), new Vector3(0.36f, e, prof), amarelo);
+                    P(PrimitiveType.Cube, face, new Vector3(x, y, z), new Vector3(e, h, prof), amarelo);
+                }
+                // o N do meio (visto de fora: perna esquerda, diagonal, perna direita)
+                P(PrimitiveType.Cube, face, new Vector3(-0.13f, y, z), new Vector3(e, h, prof), amarelo);
+                P(PrimitiveType.Cube, face, new Vector3(0.13f, y, z), new Vector3(e, h, prof), amarelo);
+                P(PrimitiveType.Cube, face, new Vector3(0f, y, z), new Vector3(e, Mathf.Sqrt(0.26f * 0.26f + h * h), prof), amarelo,
+                  new Vector3(0, 0, -Mathf.Atan2(0.26f, h) * Mathf.Rad2Deg));
             }
         }
 
