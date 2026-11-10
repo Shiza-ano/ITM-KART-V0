@@ -808,8 +808,6 @@ namespace ITMJogo
 
         // ------------------------------------------------------------ PILOTO (v0.8d): qualquer personagem atrás do kart
         int pilotoAtual;
-        GameObject painelPilotos;
-        readonly List<GameObject> escondidosPilotos = new List<GameObject>();
 
         void PorPiloto(int id)
         {
@@ -829,102 +827,20 @@ namespace ITMJogo
             AtualizarPilotoIcone();
         }
 
-        // grelha com as cartas das 30 personagens por cima da garagem (o 3D continua a ver-se, mais escuro)
+        // v0.9o: o botão do piloto abre o ECRÃ DE PERSONAGENS (cartas em 2 páginas, 3D, poder, maestria, versões, comprar).
+        // ESCOLHER volta à garagem com esse piloto (no 2 jogadores, para o jogador desta garagem).
+        GameObject ecraPilotos;
         void AbrirPilotos(RectTransform palco)
         {
-            if (painelPilotos != null) return;
-            // esconde a tábua, a placa e os botões enquanto a grelha está aberta (senão espreitavam por entre as cartas)
-            escondidosPilotos.Clear();
-            foreach (Transform f in palco)
-                if (f.gameObject.activeSelf) { f.gameObject.SetActive(false); escondidosPilotos.Add(f.gameObject); }
-            var fundo = ITMUI.Img(palco, "Pilotos", null, new Color(0f, 0f, 0f, 0.6f));
-            fundo.raycastTarget = true;      // tapa os botões de trás
-            ITMUI.Encher(fundo.rectTransform);
-            fundo.transform.SetAsLastSibling();
-            painelPilotos = fundo.gameObject;
-            var tit = ITMUI.Txt(fundo.transform, "T", "ESCOLHE O PILOTO", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter);
-            ITMUI.PosC(tit.rectTransform, 960, 110, 1200, 70); ITMUI.Contorno(tit, ITMUI.AzulEscuro, 3f);
-            // v0.9o: poder do piloto escolhido (cada piloto tem o seu; mais forte quanto mais rara a carta)
-            var tPod = ITMUI.Txt(fundo.transform, "Poder", ITMPoderes.Texto(pilotoAtual) + "  <color=#" + ColorUtility.ToHtmlStringRGB(ITMClasses.CorRaridade(pilotoAtual)) + ">(" + ITMClasses.NomeRaridade(pilotoAtual) + ")</color>",
-                                 28, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(tPod.rectTransform, 960, 175, 1500, 44); ITMUI.Contorno(tPod, ITMUI.AzulEscuro, 2f);
-            int n = ITMElenco.Total, colunas = 10;
-            const float w = 156f, h = 190f, passoX = 170f, passoY = 206f;   // as cartas já trazem o nome
-            int linhas = (n + colunas - 1) / colunas;
-            float x0 = 960f - (colunas - 1) * passoX / 2f, y0 = 540f - (linhas - 1) * passoY / 2f + 10f;
-            var ordem = ITMClasses.Ordem;     // pela ordem das cartas (1. Paulo, 2. Mourão, ...), como na escolha de personagem
-            for (int i = 0; i < n; i++)
+            if (ecraPilotos != null) return;
+            var e = ITMPersonagensEcra.Abrir(pilotoAtual, id =>
             {
-                int id = ordem[i];
-                float x = x0 + (i % colunas) * passoX, y = y0 + (i / colunas) * passoY;
-                bool aberto = ITMLoja.PilotoDesbloqueado(id);
-                var b = ITMUI.Botao(fundo.transform, "Carta" + id, ITMVariantes.Carta(id, ITMVariantes.Escolhida(id)), aberto ? Color.white : new Color(0.45f, 0.45f, 0.5f), "", 0, Color.white, () =>
-                {
-                    // v0.9o: os pilotos compram-se no ecrã PERSONAGENS do menu
-                    if (!ITMLoja.PilotoDesbloqueado(id)) { ITMSons.Erro(); FecharPilotos(); Aviso(ITMElenco.Nomes[id].ToUpper() + " ESTÁ FECHADO\n<size=34>COMPRA-O EM PERSONAGENS, NO MENU (" + ITMLoja.PrecoDoPiloto(id) + " MOEDAS)</size>"); return; }
-                    PorPiloto(id);
-                    FecharPilotos();
-                    var pd = ITMPoderes.De(id);
-                    Aviso(ITMElenco.Nomes[id].ToUpper() + "\n<size=34>PODER: " + pd.nome + "</size>\n<size=26>" + pd.desc + " · " + ITMClasses.NomeRaridade(id) + "</size>");
-                });
-                ITMUI.PosC((RectTransform)b.transform, x, y, w, h);
-                if (!aberto) { var cad = ITMUI.Img(b.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true; ITMUI.Local(cad.rectTransform, 0, 10, 60, 60); }
-                // o Botao põe uma sombra por baixo (efeito "3D"): nas cartas parecia uma segunda carta atrás
-                foreach (var sh in b.GetComponents<Shadow>()) Destroy(sh);
-                if (id == pilotoAtual)
-                {
-                    // escolhido: contorno amarelo com a forma da própria carta, um pouco maior
-                    var ol = b.gameObject.AddComponent<Outline>();
-                    ol.effectColor = ITMUI.Amarelo; ol.effectDistance = new Vector2(6f, -6f); ol.useGraphicAlpha = true;
-                    b.transform.localScale = Vector3.one * 1.06f;
-                    b.transform.SetAsLastSibling();
-                }
-            }
-            var fechar = ITMUI.Botao(fundo.transform, "Fechar", "Sprites/hexagono", ITMUI.Laranja, "FECHAR", 34, ITMUI.AzulEscuro, FecharPilotos);
-            ITMUI.PosC((RectTransform)fechar.transform, 1300, 990, 300, 100);
-            // v0.9o VERSÕES (skins) do piloto escolhido: NORMAL › PRATEADO (compra-se) › DOURADO (maestria 5)
-            int vAtual = ITMVariantes.Escolhida(pilotoAtual);
-            var versao = ITMUI.Botao(fundo.transform, "Versao", "Sprites/hexagono", vAtual == ITMVariantes.Ouro ? ITMUI.Hex("f0b93a") : vAtual == ITMVariantes.Prata ? ITMUI.Hex("c9d3e0") : ITMUI.Hex("2F6BEA"),
-                "VERSÃO: " + ITMVariantes.Nome(pilotoAtual, vAtual) + "  ›", 32, vAtual == ITMVariantes.Normal ? Color.white : ITMUI.AzulEscuro, () => TrocarVersao(palco));
-            ITMUI.PosC((RectTransform)versao.transform, 800, 990, 480, 100);
-            var dicaV = ITMUI.Txt(fundo.transform, "DicaVersao", ElencoVersoes(pilotoAtual), 22, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(dicaV.rectTransform, 800, 1060, 700, 36); ITMUI.Contorno(dicaV, ITMUI.AzulEscuro, 2f);
-        }
-
-        static string ElencoVersoes(int id)
-        {
-            string s = "";
-            for (int v = 0; v < 3; v++)
-            {
-                bool ok = ITMVariantes.Desbloqueada(id, v);
-                s += (v > 0 ? "  ·  " : "") + (ok ? "<color=#7CFF8A>" : "<color=#FFFFFF99>") + ITMVariantes.Nome(id, v) + (ok ? " ✔" : " (" + ITMVariantes.ComoDesbloquear(id, v) + ")") + "</color>";
-            }
-            return s;
-        }
-
-        // passa à versão seguinte do piloto: a prateada compra-se (moedas a sério), a dourada abre na maestria 5
-        void TrocarVersao(RectTransform palco)
-        {
-            int id = pilotoAtual, v = (ITMVariantes.Escolhida(id) + 1) % 3;
-            if (v == ITMVariantes.Prata && !ITMVariantes.Desbloqueada(id, v))
-            {
-                if (!ITMVariantes.ComprarPrata(id) && ITMVariantes.Desbloqueada(id, ITMVariantes.Ouro)) v = ITMVariantes.Ouro;
-                else if (!ITMVariantes.Desbloqueada(id, v)) { ITMSons.Erro(); Aviso("VERSÃO PRATEADA\n<size=40>" + ITMVariantes.ComoDesbloquear(id, v).ToUpper() + "</size>"); return; }
-                else if (v == ITMVariantes.Prata) ITMSons.Compra();
-            }
-            if (v == ITMVariantes.Ouro && !ITMVariantes.Desbloqueada(id, v)) v = ITMVariantes.Normal;   // salta a dourada fechada
-            ITMVariantes.Escolher(id, v);
-            PorPiloto(id);
-            FecharPilotos(); AbrirPilotos(palco);
-            Aviso(ITMVariantes.Nome(id, v));
-        }
-
-        void FecharPilotos()
-        {
-            if (painelPilotos != null) Destroy(painelPilotos);
-            painelPilotos = null;
-            foreach (var g in escondidosPilotos) if (g != null) g.SetActive(true);
-            escondidosPilotos.Clear();
+                PorPiloto(id);
+                var pd = ITMPoderes.De(id);
+                Aviso(ITMElenco.Nomes[id].ToUpper() + "\n<size=34>PODER: " + pd.nome + "</size>");
+            });
+            e.aoFechar = () => { ecraPilotos = null; PorPiloto(pilotoAtual); };   // a versão pode ter mudado
+            ecraPilotos = e.gameObject;
         }
 
         // ------------------------------------------------------------ EMOTES (v0.9o, estilo novo)

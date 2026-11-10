@@ -20,7 +20,7 @@ namespace ITMJogo
         float avisoT;
         Button primeiro;
         readonly RectTransform[] hex = new RectTransform[NHex];
-        const int NHex = 5;
+        const int NHex = 4;
         RawImage xadrezMenu;
         RectTransform cartaoPesadelo;
         readonly RectTransform[] pilulas = new RectTransform[4];
@@ -56,9 +56,9 @@ namespace ITMJogo
             logo = ITMUI.PosC(logoImg.rectTransform, 1672, 122, 480, 240);
             logoImg.preserveAspect = true;
 
-            string[] nomes = { "JOGAR", "2 JOGADORES", "PERSONAGENS", "DESAFIOS", "PERFIL" };
-            string[] subs = { "garagem · mapas · taças", "ecrã dividido no mesmo PC", "poderes · versões · maestria", "do dia e da semana", "conquistas · recordes · títulos" };
-            float[] ys = { 320, 450, 548, 646, 744 };
+            string[] nomes = { "JOGAR", "2 JOGADORES", "DESAFIOS", "PERFIL" };
+            string[] subs = { "garagem · pilotos · mapas · taças", "ecrã dividido no mesmo PC", "do dia e da semana", "maestria · conquistas · taças · recordes" };
+            float[] ys = { 330, 470, 580, 690 };
             for (int i = 0; i < NHex; i++)
             {
                 int k = i;
@@ -135,7 +135,7 @@ namespace ITMJogo
             foreach (var d in ITMDesafios.DoDia()) if (!d.feito) porFazer++;
             if (porFazer > 0)
             {
-                var ponto = ITMUI.Img(hex[3], "Novos", "Sprites/circulo", ITMUI.Vermelho);
+                var ponto = ITMUI.Img(hex[2], "Novos", "Sprites/circulo", ITMUI.Vermelho);
                 ITMUI.Local(ponto.rectTransform, 205, 30, 46, 46);
                 var pt = ITMUI.Txt(ponto.transform, "N", porFazer.ToString(), 28, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Encher(pt.rectTransform);
@@ -242,15 +242,8 @@ namespace ITMJogo
                     PlayerPrefs.Save();
                     SceneManager.LoadScene(CenaSelecao);
                     return;
-                case 2:
-                {
-                    var pe = ITMPersonagensEcra.Abrir();   // v0.9o: ecrã de personagens
-                    painelAtual = (RectTransform)pe.transform;
-                    pe.aoFechar = AoFecharEcra;
-                    return;
-                }
-                case 3: AbrirDesafios(); return;
-                case 4:
+                case 2: AbrirDesafios(); return;   // (v0.9o: os PERSONAGENS estão na garagem, no botão do piloto)
+                case 3:
                 {
                     var perfil = ITMPerfil.Abrir();
                     painelAtual = (RectTransform)perfil.transform;

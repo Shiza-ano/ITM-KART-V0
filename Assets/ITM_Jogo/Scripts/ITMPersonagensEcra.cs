@@ -5,8 +5,8 @@ using UnityEngine.UI;
 
 namespace ITMJogo
 {
-    // v0.9o ECRÃ DE PERSONAGENS (botão PERSONAGENS do menu), no estilo dos ecrãs novos:
-    //  - à esquerda as 30 cartas pela ordem de raridade (as fechadas com cadeado e o preço);
+    // v0.9o ECRÃ DE PERSONAGENS (abre no botão do piloto da GARAGEM), no estilo dos ecrãs novos:
+    //  - à esquerda as cartas pela ordem de raridade, 15 por página (2 páginas), as fechadas com cadeado;
     //  - ao meio o piloto em 3D a rodar (faz o emote exclusivo quando carregas em VER EMOTE);
     //  - à direita a ficha: raridade, título, frase, PODER, maestria e fama, versões (normal / prateada / dourada),
     //    emote exclusivo; botões COMPRAR / ESCOLHER e VERSÃO.
@@ -27,11 +27,20 @@ namespace ITMJogo
         Text tAviso; float avisoT;
         GameObject btEmote;
 
-        public static ITMPersonagensEcra Abrir()
+        // aoEscolher: na garagem, ESCOLHER devolve o piloto e fecha (no 2 jogadores cada garagem guarda o seu)
+        System.Action<int> aoEscolher;
+        int escolhido;
+        const int PorPagina = 15, Colunas = 5;
+        int pagina;
+        Text tPagina;
+
+        public static ITMPersonagensEcra Abrir(int pilotoAtual = -1, System.Action<int> aoEscolher = null)
         {
             Canvas cv;
-            ITMUI.NovoCanvas("UI Personagens", 40, out cv);
+            ITMUI.NovoCanvas("UI Personagens", 60, out cv);
             var e = cv.gameObject.AddComponent<ITMPersonagensEcra>();
+            e.aoEscolher = aoEscolher;
+            e.escolhido = pilotoAtual >= 0 ? pilotoAtual : Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
             e.Montar(cv);
             return e;
         }
@@ -44,25 +53,33 @@ namespace ITMJogo
             ITMEstiloUI.Fundo(cv.transform, ITMUI.Hex("B060FF"));
             ITMEstiloUI.Titulo(palco, "PERSONAGENS", 960, 62, 64).color = ITMUI.Amarelo;
             ordem = ITMClasses.Ordem;
-            int atual = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
-            sel = Mathf.Max(0, System.Array.IndexOf(ordem, atual));
+            sel = Mathf.Max(0, System.Array.IndexOf(ordem, escolhido));
+            pagina = sel / PorPagina;
 
-            // grelha de cartas: 6 colunas x 5 linhas
+            // grelha de cartas: 5 colunas x 3 linhas por página (2 páginas), com setas por baixo
             ITMEstiloUI.Painel(palco, 40, 120, 800, 950, ITMUI.Hex("B060FF"));
             for (int i = 0; i < ordem.Length; i++)
             {
-                int k = i, id = ordem[i];
-                float x = 105 + (i % 6) * 126, y = 205 + (i / 6) * 150;
+                int k = i, id = ordem[i], j = i % PorPagina;
+                float x = 130 + (j % Colunas) * 145, y = 270 + (j / Colunas) * 222;
                 var b = ITMUI.Botao(palco, "Carta" + id, ITMVariantes.Carta(id, ITMVariantes.Escolhida(id)), Color.white, "", 0, Color.white, () => Escolher(k));
-                ITMUI.PosC((RectTransform)b.transform, x, y, 114, 139);
+                ITMUI.PosC((RectTransform)b.transform, x, y, 134, 164);
                 foreach (var sh in b.GetComponents<Shadow>()) if (!(sh is Outline)) Destroy(sh);
                 var ol = b.gameObject.AddComponent<Outline>();
                 ol.effectColor = ITMUI.Amarelo; ol.effectDistance = new Vector2(5f, -5f); ol.enabled = false;
                 cartas.Add(b.GetComponent<Image>()); molduras.Add(ol);
                 var cad = ITMUI.Img(b.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
-                ITMUI.Local(cad.rectTransform, 0, 8, 54, 54);
+                ITMUI.Local(cad.rectTransform, 0, 8, 64, 64);
                 cadeados.Add(cad.gameObject);
             }
+            int nPag = (ordem.Length + PorPagina - 1) / PorPagina;
+            var ant = ITMUI.Botao(palco, "PagAnt", "Sprites/hexagono", ITMUI.Amarelo, "‹", 54, ITMUI.AzulEscuro, () => MudarPagina(-1));
+            ITMUI.PosC((RectTransform)ant.transform, 260, 895, 130, 76);
+            var seg = ITMUI.Botao(palco, "PagSeg", "Sprites/hexagono", ITMUI.Amarelo, "›", 54, ITMUI.AzulEscuro, () => MudarPagina(1));
+            ITMUI.PosC((RectTransform)seg.transform, 580, 895, 130, 76);
+            tPagina = ITMUI.Txt(palco, "Pagina", "", 34, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tPagina.rectTransform, 420, 895, 180, 50); ITMUI.Contorno(tPagina, ITMUI.AzulEscuro, 3f);
+            if (nPag <= 1) { ant.gameObject.SetActive(false); seg.gameObject.SetActive(false); }
 
             // estúdio 3D (o piloto a rodar)
             CriarEstudio();
@@ -82,6 +99,15 @@ namespace ITMJogo
 
         void Avisar(string s) { tAviso.text = s; avisoT = 2.2f; }
 
+        void MudarPagina(int d)
+        {
+            int nPag = (ordem.Length + PorPagina - 1) / PorPagina;
+            pagina = (pagina + d + nPag) % nPag;
+            sel = Mathf.Clamp(pagina * PorPagina + sel % PorPagina, 0, ordem.Length - 1);
+            ITMSons.Passar();
+            Atualizar(true);
+        }
+
         void Escolher(int k)
         {
             if (k == sel) { Selecionar(); return; }
@@ -92,9 +118,12 @@ namespace ITMJogo
         void Atualizar(bool trocouPiloto)
         {
             int id = Id;
+            pagina = sel / PorPagina;
+            if (tPagina != null) tPagina.text = (pagina + 1) + " / " + ((ordem.Length + PorPagina - 1) / PorPagina);
             for (int i = 0; i < ordem.Length; i++)
             {
                 int pid = ordem[i];
+                cartas[i].gameObject.SetActive(i / PorPagina == pagina);
                 bool aberto = ITMLoja.PilotoDesbloqueado(pid);
                 molduras[i].enabled = i == sel;
                 cartas[i].transform.localScale = Vector3.one * (i == sel ? 1.08f : 1f);
@@ -167,7 +196,7 @@ namespace ITMJogo
             L("EMOTE EXCLUSIVO: <color=#FFD23F>" + ITMEmote.Nome(ex) + "</color>" + (exOk ? "" : "  <size=20>(maestria 4)</size>"), 24, Color.white, 40);
 
             // botões em baixo da ficha
-            string tPrincipal = tem ? (PlayerPrefs.GetInt("ITM_Piloto", 0) == id ? "ESCOLHIDO ✔" : "ESCOLHER") : "COMPRAR " + ITMLoja.PrecoDoPiloto(id);
+            string tPrincipal = tem ? (escolhido == id ? "ESCOLHIDO ✔" : "ESCOLHER") : "COMPRAR " + ITMLoja.PrecoDoPiloto(id);
             var bp = ITMUI.Botao(ficha, "Principal", "Sprites/hexagono", tem ? ITMUI.Hex("3cc43a") : ITMUI.Amarelo, tPrincipal, 32, tem ? Color.white : ITMUI.AzulEscuro, Selecionar);
             var bpr = (RectTransform)bp.transform; bpr.anchorMin = bpr.anchorMax = new Vector2(0.5f, 0); bpr.pivot = new Vector2(0.5f, 0);
             bpr.sizeDelta = new Vector2(300, 80); bpr.anchoredPosition = new Vector2(-95, 22);
@@ -188,7 +217,10 @@ namespace ITMJogo
                 if (!ITMLoja.ComprarPiloto(id)) { ITMSons.Erro(); Avisar("FALTAM MOEDAS (" + ITMLoja.PrecoDoPiloto(id) + ")"); return; }
                 ITMSons.Compra(); Avisar(ITMElenco.Nomes[id].ToUpperInvariant() + " É TEU!");
             }
-            else { ITMSons.Clique(); Avisar("PILOTO ESCOLHIDO"); }
+            else ITMSons.Clique();
+            escolhido = id;
+            if (aoEscolher != null) { var a = aoEscolher; aoEscolher = null; a(id); Fechar(); return; }   // garagem: volta com este piloto
+            Avisar("PILOTO ESCOLHIDO");
             PlayerPrefs.SetInt("ITM_Piloto", id); PlayerPrefs.Save();
             Atualizar(false);
         }
@@ -265,8 +297,8 @@ namespace ITMJogo
             int d = 0;
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) d = 1;
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) d = -1;
-            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) d = 6;
-            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) d = -6;
+            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) d = Colunas;
+            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) d = -Colunas;
             if (d != 0) { sel = Mathf.Clamp(sel + d, 0, ordem.Length - 1); ITMSons.Clique(); Atualizar(true); }
             if (Input.GetKeyDown(KeyCode.Return)) Selecionar();
         }
