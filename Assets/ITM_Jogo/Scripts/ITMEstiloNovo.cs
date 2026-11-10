@@ -4,21 +4,11 @@ using UnityEngine;
 
 namespace ITMJogo
 {
-    // v0.8 TESTE · ESTILO NOVO (inspiração: Angry Birds Go). Liga/desliga com CTRL+SHIFT+ALT+G no menu principal.
-    // Com ele ligado:
-    //   - o KART ITM (todas as cores) usa a carroçaria nova feita no Blender (Ferramentas/estilo_novo/kart_itm.py):
-    //     uma peça só, arredondada, com pneus gordos e jantes, em sombreado "toon" com contorno preto;
-    //   - (o Paulo toon foi apagado na v0.9j: fica o Paulo original)
-    //   - aparece o mapa de teste "VALE DO TESTE" na escolha de mapas.
-    // Tudo o que é deste teste: este ficheiro, ITMMalhaTeste.cs, ITMGaragemTeste.cs (CTRL+SHIFT+ALT+K, os 12 karts em 5 níveis), Resources/ITM_Teste/, Ferramentas/estilo_novo/,
-    // o mapa ITM_TesteToon e as 2 linhas que o chamam (ITMElenco.Criar e ITMKartsEspeciais.Aplicar). Para tirar: apagar isso.
+    // ESTILO NOVO (desde a v0.8; inspiração Angry Birds Go): malhas feitas no Blender por código (Resources/ITM_Teste/*.bytes,
+    // Ferramentas/estilo_novo/), sombreado toon com contorno preto, pinturas dos karts da garagem e o contorno das personagens.
+    // v0.9o: saíram o interruptor CTRL+SHIFT+ALT+G, o Kart ITM remodelado do sistema antigo e o mapa VALE DO TESTE.
     public static class ITMEstiloNovo
     {
-        const string Chave = "ITM_EstiloNovo";
-        public static bool Ativo { get { return PlayerPrefs.GetInt(Chave, 0) == 1; } }
-        public static void Alternar() { PlayerPrefs.SetInt(Chave, Ativo ? 0 : 1); PlayerPrefs.Save(); }
-
-        public const string CenaTeste = "ITM_TesteToon";
 
         // ------------------------------------------------------------ malhas (.bytes de Resources/ITM_Teste)
         public class Dados { public Mesh malha; public string[] materiais; }
@@ -355,42 +345,8 @@ namespace ITMJogo
             return c;
         }
 
-        public static void DepoisDoKart(GameObject kart, int n, Transform kit)
-        {
-            if (!Ativo || kart == null || kit == null) return;
-            int k = n - ITMKartsEspeciais.BaseITM;
-            if (k < 0 || k >= Pinturas.Length) return;
-            var emb = Resources.Load<Texture2D>("ITM_KartTex/" + Pinturas[k][4]);
-            int camada = kit.gameObject.layer;
-            foreach (var r in kit.GetComponentsInChildren<Renderer>(true)) r.enabled = false;   // esconde o modelo antigo
-            var cor = CoresKart(k, emb);
-            Por(kit, "kart_itm", cor, camada);
-            // pneus novos nos pivôs que já rodam e viram (RodaITM)
-            foreach (Transform t in kit.GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name != "RodaITM") continue;
-                var roda = Por(t, t.localPosition.z > 0f ? "kart_itm_roda_f" : "kart_itm_roda_t", cor, camada);
-                if (roda != null && t.localPosition.x < 0f) roda.transform.localScale = new Vector3(-1f, 1f, 1f);
-            }
-        }
-
         // ------------------------------------------------------------ PERSONAGEM (Paulo)
         static readonly string[] Ossos = { "Tronco", "PernaE", "CanelaE", "PernaD", "CanelaD", "BracoE", "AntebracoE", "BracoD", "AntebracoD", "Cabeca" };
 
-        // a garagem de teste usa o Paulo ORIGINAL (só com contorno) mesmo com o estilo novo ligado
-        public static bool SemPauloNovo;
-
-        // v0.9j: o Paulo toon foi apagado (o Augusto prefere o original); fica só a chamada vazia em ITMElenco.Criar
-        public static void DepoisDeCriar(GameObject go, int id, bool forcar = false) { }
-
-        // ------------------------------------------------------------ mapa de teste na lista
-        public static ITMMapas.Mapa MapaTeste()
-        {
-            return new ITMMapas.Mapa
-            {
-                cena = CenaTeste, nome = "VALE DO TESTE", foto = "Mapas/teste_toon",
-                descricao = "TESTE do estilo novo (Angry Birds Go): pista de terra, vedações, torre de madeira.\n<size=22>só aparece com CTRL+SHIFT+ALT+G</size>"
-            };
-        }
     }
 }

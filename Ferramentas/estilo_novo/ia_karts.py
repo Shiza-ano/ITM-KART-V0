@@ -17,11 +17,7 @@ CONFIG = {
                    pecas=lambda kg, M, P: (kg.banco(M, P, -12, 18, larg=30), kg.volante(M, P, 28, 50))),
     'pizza': dict(glb='pizza.glb', rodar=180, rodas=[(42.5, 17, -45, 20), (-52.5, 19.5, -46, 22)]),
     'ninja': dict(glb='ninja.glb', rodar=180, rodas=[(52.5, 20, -55, 22), (-62.5, 21, -56, 24)], **vol(45, 70)),
-    'brinquedo': dict(glb='bode.glb', rodar=180, rodas=[(26.5, 26, -54, 21), (-62.5, 29, -55, 24)], roda='velha'),   # v0.9h: volta a ser o da IA
-    'ciber': dict(glb='ciber.glb', rodar=180, rodas=[(67.5, 15.5, -41, 16), (-22.5, 16, -42, 18)], **vol(60, 45),
-                  encolher=((60, -120, 10, 38, 80), (0, -30, 38), 0.55)),
     'banana': dict(glb='banana.glb', rodar=90, rodas=[(40, 14.5, -41, 15), (-62.5, 19, -42, 17)], **vol(17.5, 47.5)),
-    'nuvem': dict(glb='nuvem.glb', rodar=180, rodas=[(45, 16, -39, 15), (-47.5, 19, -40, 17)]),
     'trono': dict(glb='trono.glb', rodar=-108, simetria=False, rodas=[(40, 22, -67, 22), (-67.5, 25, -68, 26)], **vol(27.5, 75)),
     'jdm': dict(glb='sample2.glb', rodar=180, chao=True, rodas=[(52.5, 21, -51, 21), (-62.5, 21, -51, 22)],
                 cortes=[(48, -58, 34, 47, 95)],          # sem a cabine (não havia onde sentar): descapotável com banco e volante nossos

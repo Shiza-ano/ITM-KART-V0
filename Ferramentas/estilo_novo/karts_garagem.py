@@ -14,7 +14,7 @@ from blender_comum import *
 from mathutils import Euler
 
 KARTS = ['itm', 'coroa', 'furia', 'tacho', 'foguete', 'jdm', 'hotdog', 'fusca', 'bolha', 'chuveiro', 'tanque', 'pesadelo']
-NOVOS = ['taco', 'dragao', 'pizza', 'ninja', 'brinquedo', 'ciber', 'banana', 'nuvem', 'trono', 'broca']   # v0.9: só LENDA
+NOVOS = ['taco', 'dragao', 'pizza', 'ninja', 'banana', 'trono', 'broca']   # v0.9o: saíram brinquedo, ciber e nuvem   # v0.9: só LENDA
 # pinturas (corpo, det, escuro, jante, néon, emblema) — as mesmas de ITMGaragemTeste.cs; aqui só para as pré-visualizações
 PINTURAS = dict(itm=('2b2f8f', 'ffc93c', '12164a', 'ffc93c', '40e0ff'), coroa=('121214', 'ffc93c', '1c1c20', 'e8b43a', 'ffc93c'),
     furia=('ff8a1f', '16161a', '2a2a30', '2b2e36', 'ffb040'), tacho=('2b6fd8', 'ffc93c', '2a2c33', 'd8dde5', '7fff5a'),
@@ -1050,59 +1050,6 @@ def k_ninja(M, P):
     neon_baixo(M, P, 30, 180)
     return 'gorda'
 
-def k_brinquedo(M, P):
-    # brinquedo de corda: cabeça de pássaro amarela no nariz, blocos vermelhos e azuis, engrenagens de ouro, chave de corda
-    chassis_preto(M, P)
-    P(caixa((0, -10, 22), (56, 120, 20), 4), M['VERM'])
-    P(caixa((0, 40, 26), (50, 40, 22), 4), M['AZUL'])
-    cab = esfera((0, 86, 34), (24, 26, 22), 32, 16); P(cab, M['MOST'], 40)
-    P(tubo([(0, 108, 36), (0, 118, 30), (0, 120, 20), (0, 114, 14)], 6, 'bico'), M['METAL'])
-    for s in (1, -1):
-        P(esfera((s * 15, 100, 42), (6, 3, 7), 16, 8), M['BRANCO']); P(esfera((s * 15.5, 102.4, 42), (3, 1.4, 3.6), 12, 6), M['PRETO'])
-        P(caixa((s * 14, 99, 50), (12, 3, 2.6), 1, rot=(0, 0, s * 15), seg=2), M['VERM'])
-        P(cil((s * 22, 78, 46), 6, 2, v=6, rot=(0, 90 * s, 0), r2=0.5), M['MOST'])                       # orelhas
-    P(esfera((0, 104, 52), (3.6, 2, 3.6), 12, 6), M['ROSA'])
-    for (x, y, z, r) in ((31, -30, 26, 14), (31, 10, 30, 10), (-31, -30, 26, 14), (-31, 10, 30, 10), (0, -58, 40, 12)):
-        rot = (0, 90, 0) if x else (90, 0, 0)
-        P(cil((x, y, z), r * 0.75, 3, rot=rot, v=32), M['OURO'])
-        for k in range(10):
-            a = k * math.pi / 5
-            off = Vector((0, math.cos(a) * r * 0.85, math.sin(a) * r * 0.85)) if x else Vector((math.cos(a) * r * 0.85, 0, math.sin(a) * r * 0.85))
-            P(cubo(Vector((x, y, z)) + off, (3, 3, 3) if x else (3, 3, 3)), M['OURO'])
-        P(cil((x, y, z), r * 0.25, 4, rot=rot, v=16), M['VERM'])
-    P(cil((0, -78, 46), 2, 16, rot=(90, 0, 0), v=12), M['OURO'])                                          # chave de corda
-    for s in (1, -1): P(toro((s * 7, -86, 46), 6, 1.6, rot=(0, 90, 0), seg=24, mseg=8), M['OURO'])
-    banco(M, P, -40, 32, m=M['AZUL'], larg=34); volante(M, P, 10, 56, m=M['VERM'])
-    for k in range(4): P(tubo([(-20 + k * 13, -70, 32), (-20 + k * 13, -80, 44), (-18 + k * 12, -90, 46)], 1.4, 'cano'), M['OURO'])
-    for (x, y, m) in ((-18, 20, M['AZUL']), (18, -30, M['MOST']), (-14, -50, M['ROSA']), (20, 50, M['VERM'])):
-        P(caixa((x, y, 34), (10, 10, 8), 2), m)
-    return 'gorda'
-
-def k_ciber(M, P):
-    # futurista branco e prata com riscas de néon ciano, nariz em lâmina, asa grande inclinada
-    B = M['CORPO']
-    c = caixa((0, -4, 19), (60, 190, 18), 6, seg=3, nome='casco'); aplicar(c)
-    boole(c, cubo((0, 80, 38), (140, 120, 36), rot=(-10, 0, 0)), 'DIFFERENCE')
-    boole(c, caixa((0, -22, 34), (40, 70, 30), 8, seg=3), 'DIFFERENCE'); P(c, B, 30)
-    chassis_preto(M, P)
-    base_lenda(M, P, -40, 18, 6, 46, chassis=False, banco_m=M['PRETO'])
-    for s in (1, -1):
-        P(caixa((s * 40, -8, 18), (16, 90, 14), 5, rot=(0, 0, s * 6)), M['DET'])                        # pontões prata
-        P(tubo([(s * 30, 96, 14), (s * 33, 40, 24), (s * 47, -20, 24), (s * 46, -60, 20)], 0.8, 'neon'), M['NEON'])
-        P(caixa((s * 34, 112, 9), (40, 14, 2), 0.8, rot=(0, s * -4, 0), seg=2), M['PRETO'])             # asa da frente
-        P(cubo((s * 34, 119, 9), (40, 1, 1)), M['NEON'])
-        P(caixa((s * 54, 112, 12), (2, 14, 8), 0.6, seg=2), M['PRETO'])
-    P(caixa((0, 98, 14), (14, 30, 6), 2.5, rot=(-6, 0, 0)), M['PRETO'])
-    P(caixa((0, 106, 10), (22, 26, 5), 2, seg=2), M['CORPO'])
-    asa = caixa((0, -102, 74), (90, 26, 3), 1.2, rot=(-22, 0, 0), seg=2); P(asa, M['PRETO'])
-    P(tubo([(-45, -91, 79), (45, -91, 79)], 0.8, 'n'), M['NEON'])
-    for s in (1, -1):
-        P(caixa((s * 46, -102, 68), (2, 30, 18), 0.6, rot=(-22, 0, 0), seg=2), M['NEON'])
-        P(caixa((s * 12, -86, 46), (3, 10, 44), 1, rot=(-30, 0, 0), seg=2), M['PRETO'])
-    neon_baixo(M, P, 30, 170)
-    escapes_tras(M, P, -98, 14, 8, 2.6, M['NEON'])
-    return 'gorda'
-
 def k_banana(M, P):
     # banana curva com cara sorridente, pé castanho à frente, folhas verdes atrás do banco, asa amarela
     base_lenda(M, P, -44, 24, 10, 52)
@@ -1121,28 +1068,6 @@ def k_banana(M, P):
     asa_alta(M, P, -104, 58, 70, M['MOST'], M['CARNE'], M['CARNE'])
     P(cil((0, -110, 64), 3, 10, rot=(0, 90, 0), v=12), M['CARNE'])
     escapes_tras(M, P, -88, 14, 16, 3, M['OURO'])
-    return 'gorda'
-
-def k_nuvem(M, P):
-    # nuvem fofa à frente com cara querida, auréola de ouro a brilhar, asas de anjo atrás, chassis azul e ouro
-    chassis_preto(M, P)
-    P(caixa((0, -30, 16), (56, 110, 10), 4), M['AZUL'])
-    for (x, y, z, r) in ((0, 70, 26, 26), (-26, 66, 22, 18), (26, 66, 22, 18), (-18, 90, 30, 18), (18, 90, 30, 18), (0, 94, 40, 20),
-                         (-36, 40, 22, 16), (36, 40, 22, 16), (-14, 48, 42, 18), (14, 48, 42, 18), (0, 108, 24, 16), (-34, 86, 18, 13), (34, 86, 18, 13)):
-        P(esfera((x, y, z), (r, r, r * 0.92), 24, 12), M['BRANCO'], 60)
-    for s in (1, -1):
-        P(esfera((s * 10, 110, 40), (3, 1.6, 4.4), 12, 8), M['PRETO']); P(esfera((s * 10 - 1, 111.3, 41.6), (1, 0.6, 1.2), 8, 6), M['BRANCO'])
-        P(esfera((s * 21, 106, 34), (5, 2, 3), 12, 8), M['ROSA'])
-    P(tubo([(-8, 113, 33), (-3, 115.4, 30), (3, 115.4, 30), (8, 113, 33)], 1.0, 'sorriso'), M['PRETO'])
-    banco(M, P, -40, 22, larg=36); volante(M, P, 18, 54, m=M['OURO'])
-    P(toro((0, -58, 92), 14, 2.2, seg=40, mseg=10), M['AUREOLA'])
-    P(cil((0, -58, 76), 0.6, 30, v=6), M['OURO'])
-    for s in (1, -1):                                                                                    # asas de anjo
-        for k in range(6):
-            P(esfera((s * (36 + k * 6), -80 - k * 2, 44 + k * 5 - (k * k) * 0.6), (5, 3.2, 14 - k), 12, 8, rot=(0, s * (-25 - k * 8), 0)), M['BRANCO'], 50)
-        P(esfera((s * 34, -78, 40), (8, 6, 9), 16, 8), M['BRANCO'])
-    for k in range(3): P(caixa((-14 + k * 14, -90, 22), (8, 12, 6), 2), M['OURO'])
-    pc_tubo(M, P, -104, 14, 40, s=-1, m=M['OURO'])
     return 'gorda'
 
 def k_trono(M, P):
@@ -1284,8 +1209,8 @@ def k_pesadelo_v9(M, P):
     neon_baixo(M, P, 30)
     return 'gorda'
 
-LENDAS = dict(coroa=k_coroa_v9, taco=k_taco, dragao=k_dragao, pizza=k_pizza, ninja=k_ninja, brinquedo=k_brinquedo, ciber=k_ciber,
-              banana=k_banana, nuvem=k_nuvem, trono=k_trono, jdm=k_jdm_v9, tanque=k_tanque_v9, chuveiro=k_chuveiro_v9, broca=k_broca, pesadelo=k_pesadelo_v9)
+LENDAS = dict(coroa=k_coroa_v9, taco=k_taco, dragao=k_dragao, pizza=k_pizza, ninja=k_ninja, 
+              banana=k_banana, trono=k_trono, jdm=k_jdm_v9, tanque=k_tanque_v9, chuveiro=k_chuveiro_v9, broca=k_broca, pesadelo=k_pesadelo_v9)
 
 CONSTR = dict(itm=lambda N, M, P: k_itm(N, M, P), coroa=lambda N, M, P: k_itm(N, M, P, True), furia=k_furia, tacho=k_tacho,
               foguete=k_foguete, jdm=k_jdm, hotdog=k_hotdog, fusca=k_fusca, bolha=k_bolha, chuveiro=k_chuveiro, tanque=k_tanque, pesadelo=k_pesadelo)
@@ -1365,7 +1290,7 @@ def construir(kart, N):
         pecas, roda = construir_montagem(kart, N, M, pecas)
     else:
         roda = LENDAS[kart](M, P) if (N == 5 and kart in LENDAS) else CONSTR[kart](N, M, P)
-    if kart not in ('tanque', 'chuveiro') and (N < 5 or kart in ('taco', 'brinquedo', 'nuvem')):
+    if kart not in ('tanque', 'chuveiro') and (N < 5 or kart in ('taco',)):
         n = ligar_soltos(pecas, M, N)
         if n: print('  %s L%d: %d grupos soltos ligados' % (kart, N, n))
     return pecas, roda
@@ -1484,7 +1409,7 @@ if __name__ == '__main__':
             for N in range(1, 5):
                 pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))
                 if pasta: prever(pasta, k, N, tipo)
-        for k in ('taco', 'brinquedo', 'nuvem'):
+        for k in ('taco',):
             pecas, tipo = construir(k, 5); exportar(pecas, 'kg_%s_5' % k)
             if pasta: prever(pasta, k, 5, tipo)
         for k in ('coroa', 'jdm', 'pesadelo'):

@@ -21,7 +21,6 @@ namespace ITMPersonagens
                 if (hd != null) { ITMJogo.ITMEstiloNovo.Contornar(hd, 0.006f); return hd; }
             }
             var go = CriarBase(id);
-            ITMJogo.ITMEstiloNovo.DepoisDeCriar(go, id);   // v0.8 teste do estilo novo (CTRL+SHIFT+ALT+G)
             return go;
         }
 

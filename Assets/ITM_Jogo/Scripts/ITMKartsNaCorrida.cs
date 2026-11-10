@@ -42,7 +42,7 @@ namespace ITMJogo
 
             // bots: cores ITM diferentes da do jogador
             var op = opcoes[ITMKarts.IndiceEscolhido()];
-            if (ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo)   // fase de teste: chassis do Kart ITM para todos
+            if (ITMGaragemTeste.AtivoNaCorrida)   // v0.9o: chassis do Kart ITM para todos (o kart da garagem vai por cima)
                 foreach (var o in opcoes) if (o.chave == ITMLoja.KartGratis) { op = o; break; }
             if (!ITMLoja.KartDesbloqueado(op.chave))
                 foreach (var o in opcoes) if (o.chave == ITMLoja.KartGratis) { op = o; break; }
@@ -65,7 +65,6 @@ namespace ITMJogo
             if (!mesmoModelo) kart = Trocar(cena, jogador.gameObject, op.prefab);
             if (skinJ >= 0) ITMKarts.AplicarSkin(kart, skinJ);
             ITMVariantes.AplicarKart(kart, ITMVariantes.VarianteKart(1));
-            if (!ITMMultijogador.Ativo)
             {
                 ITMGaragemTeste.NaCorrida(kart);   // v0.9g: o kart da garagem
                 var gs = new List<GameObject>(); foreach (var b in bots) if (b != null) gs.Add(b.gameObject);
@@ -76,8 +75,7 @@ namespace ITMJogo
             ITMConducao.PerfilJogador2 = "";
             if (ITMMultijogador.Ativo && bots.Count > 0)
             {
-                var op2 = opcoes[ITMMultijogador.IndiceKart2()];
-                if (op2.prefab == null) op2 = op;
+                var op2 = op;   // v0.9o: o jogador 2 também no chassis ITM, com um kart da garagem por cima
                 var botTroca = bots[0];
                 var tb = botTroca.transform;
                 Vector3 pos = tb.position; Quaternion rot = tb.rotation; Transform pai = tb.parent;
@@ -91,6 +89,7 @@ namespace ITMJogo
                 if (skin2 >= 0) ITMKarts.AplicarSkin(k2, skin2);
                 ITMVariantes.AplicarKart(k2, ITMVariantes.VarianteKart(2));
                 ITMConducao.PerfilJogador2 = op2.chave + "|" + op2.prefab.name;
+                ITMGaragemTeste.NoJogador2(k2);
                 foreach (var ki in kart.GetComponentsInChildren<KeyboardInput>(true)) ki.Jogador = 1;
                 foreach (var ki in k2.GetComponentsInChildren<KeyboardInput>(true)) ki.Jogador = 2;
             }

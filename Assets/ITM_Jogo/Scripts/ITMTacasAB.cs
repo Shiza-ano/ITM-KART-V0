@@ -104,6 +104,8 @@ namespace ITMJogo
                 bool primeira = !Feito(TacaAtiva, e);
                 Marcar(TacaAtiva, e);
                 if (primeira) ITMLoja.Ganhar(Premios[e]);
+                // v0.9o: o boss dá o kart da raridade seguinte (o que precisas para o boss a seguir)
+                if (e == 4) ITMGaragemTeste.Dar(ITMGaragemTeste.PremioBoss[Mathf.Clamp(TacaAtiva, 0, ITMGaragemTeste.PremioBoss.Length - 1)]);
             }
             return ok;
         }

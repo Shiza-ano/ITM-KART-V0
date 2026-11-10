@@ -106,7 +106,7 @@ namespace ITMJogo
             // pintura dourada: +10 km/h (igual para todos os karts)
             if (!bot && ITMVariantes.VarianteKart(jog) == 1) kmh += ITMVariantes.BonusDourado;
             // v0.9i FASE DE TESTE: com os karts da garagem, todos (jogador e bots) a 120 km/h no máximo
-            bool teste120 = ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo;
+            bool teste120 = ITMGaragemTeste.AtivoNaCorrida;
             // v0.9n: cada kart da garagem tem a sua velocidade (raridade + gomos de velocidade): mín. 110 km/h nos mapas
             // A-B e 90 nos de 3 voltas. Os bots andam perto da velocidade do jogador (conforme a dificuldade); o BOSS da taça
             // anda quase ao máximo de um kart LENDA da raridade pedida.
@@ -220,7 +220,7 @@ namespace ITMJogo
             pesoFeito = true;
             int p = (int)ITMClasses.PesoDe(id);
             var s = kart.baseStats;
-            if (!(ITMGaragemTeste.AtivoNaCorrida && !ITMMultijogador.Ativo)) s.TopSpeed *= ITMClasses.PesoVelocidade[p];   // fase de teste: 120 para todos
+            if (!ITMGaragemTeste.AtivoNaCorrida) s.TopSpeed *= ITMClasses.PesoVelocidade[p];   // fase de teste: 120 para todos
             s.Acceleration *= ITMClasses.PesoAceleracao[p];
             s.Steer *= ITMClasses.PesoViragem[p];
             kart.baseStats = s;

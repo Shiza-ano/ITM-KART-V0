@@ -39,10 +39,7 @@ namespace ITMJogo
             new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
             new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }) { ia = true, pivosIA = new[] { 35.0f, 17.0f, 42.5f, 1.236f, 0.926f, 35.0f, 19.5f, -52.5f, 1.196f, 0.800f } },
             new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }) { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } },
-            new KartG("BRINQUEDO", "brinquedo", new[] { "c8102e", "ffc93c", "2b6fd8", "f0b93a", "itm", "ffd21f" }) { ia = true, rodaIA = "velha", pivosIA = new[] { 43.5f, 26.0f, 26.5f, 1.891f, 0.972f, 43.0f, 29.0f, -62.5f, 1.779f, 0.873f } },
-            new KartG("CIBER", "ciber", new[] { "eef2f6", "b9c2cc", "1a1c22", "2b2e36", "itm", "30e8ff" }) { ia = true, pivosIA = new[] { 39.0f, 18.3f, 59.8f, 1.334f, 0.876f, 39.0f, 18.9f, -46.7f, 1.161f, 0.774f } },
             new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
-            new KartG("NUVEM", "nuvem", new[] { "f4f6f8", "ffd84a", "2b6fd8", "f0b93a", "itm", "bff4ff" }),
             new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 56.0f, 22.0f, 40.0f, 1.600f, 1.019f, 55.0f, 25.0f, -67.5f, 1.534f, 0.945f } },
             new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }) { ia = true, pivosIA = new[] { 40.5f, 21.0f, 52.5f, 1.527f, 0.972f, 40.0f, 21.0f, -62.5f, 1.288f, 0.800f } },
             new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
@@ -60,17 +57,39 @@ namespace ITMJogo
         public static readonly string[] NomesRaridade = { "COMUM", "RARO", "ÉPICO", "LENDÁRIO", "CELESTIAL" };
         public static readonly string[] CoresRaridade = { "B8C2CC", "4FA8FF", "B060FF", "FFB020", "7FE7FF" };
         //                                           COROA TACO DRAGÃO PIZZA NINJA BRINQ. CIBER BANANA NUVEM TRONO JDM TANQUE CHUV. BROCA PESADELO
-        static readonly int[] raridade =            { 4,    0,   3,     0,    2,    0,     2,    0,     1,    3,    1,  2,     1,    1,    4 };
-        static readonly float[] dVel =              { 0,    0,   2,    -1,    0,   -2,     2,    1,    -1,    1,   -2,  2,     1,    1,    1 };
-        static readonly float[] dAcel =             { 0.5f, 0.5f, 0,  0.3f,  1f,   1f,  0.3f, -0.3f, 0.6f, -0.5f, 1.5f, -1f,  0,  -0.3f, 0.3f };
-        static readonly float[] dMan =              { 0.2f, 0.2f, 0,  0.3f, 0.4f, 0.4f, -0.2f,  0,   0.3f, -0.2f, 0.3f, -0.4f, 0, -0.1f, 0.2f };
-        static readonly float[] dForca =            { 0,  -0.1f, 0.1f, 0,  -0.2f, -0.2f,  0,    0,  -0.3f, 0.4f, -0.2f, 0.6f, 0.1f, 0.4f, 0.2f };
+        // v0.9o: 12 karts (saíram o Brinquedo, o Ciber e a Nuvem): 3 Comuns, 3 Raros, 2 Épicos, 2 Lendários, 2 Celestiais
+        //                                           COROA TACO DRAGÃO PIZZA NINJA BANANA TRONO JDM  TANQUE CHUV. BROCA PESADELO
+        static readonly int[] raridade =            { 4,    0,   3,     0,    2,    0,     3,    1,   2,     1,    1,    4 };
+        static readonly float[] dVel =              { 0,    0,   2,    -1,    0,    1,     1,   -2,   2,     1,    1,    1 };
+        static readonly float[] dAcel =             { 0.5f, 0.5f, 0,  0.3f,  1f, -0.3f, -0.5f, 1.5f, -1f,   0,  -0.3f, 0.3f };
+        static readonly float[] dMan =              { 0.2f, 0.2f, 0,  0.3f, 0.4f,  0,   -0.2f, 0.3f, -0.4f, 0,  -0.1f, 0.2f };
+        static readonly float[] dForca =            { 0,  -0.1f, 0.1f, 0,  -0.2f,  0,    0.4f, -0.2f, 0.6f, 0.1f, 0.4f, 0.2f };
         static readonly string[] papel =
         {
-            "o melhor em tudo", "leve e fácil de levar", "rápido e forte", "ágil, um pouco lento", "acelera e vira muito", "acelera muito, lento",
-            "rapidíssimo, vira pior", "rápido, demora a arrancar", "leve e ágil", "pesado e rápido", "arranque brutal, lento", "um muro: rápido e pesado",
+            "o melhor em tudo", "leve e fácil de levar", "rápido e forte", "ágil, um pouco lento", "acelera e vira muito",
+            "rápido, demora a arrancar", "pesado e rápido", "arranque brutal, lento", "um muro: rápido e pesado",
             "equilibrado", "forte, demora a arrancar", "celestial completo",
         };
+        public static int Total { get { return Karts.Length; } }
+        public static string NomeKart(int k) { return Karts[Mathf.Clamp(k, 0, Karts.Length - 1)].nome; }
+        public static string IdKart(int k) { return Karts[Mathf.Clamp(k, 0, Karts.Length - 1)].id; }
+        public static int IndiceKart(string id) { for (int i = 0; i < Karts.Length; i++) if (Karts[i].id == id) return i; return -1; }
+
+        // ---- v0.9o NÍVEL PELO TOTAL DE GOMOS (0..40 nas 4 colunas): nível 2 aos 8, 3 aos 16, 4 aos 26 e LENDA aos 40
+        public static readonly int[] GomosNivel = { 0, 8, 16, 26, 40 };
+        public static int NivelDeGomos(int total) { int n = 1; for (int i = 1; i < GomosNivel.Length; i++) if (total >= GomosNivel[i]) n = i + 1; return n; }
+
+        // ---- v0.9o QUEM TEM CADA KART: os Comuns estão abertos; os outros compram-se (Raro 2 000, Épico 5 000, Lendário 10 000)
+        // ou ganham-se nos BOSSES das taças (cada boss dá um kart da raridade seguinte). Os Celestiais só se ganham.
+        public static readonly int[] PrecoRaridade = { 0, 2000, 5000, 10000, -1 };
+        public static readonly string[] PremioBoss = { "jdm", "ninja", "dragao", "coroa", "pesadelo" };
+        public static bool Aberto(int k)
+        {
+            if (Raridade(k) == 0) return true;
+            if (ITMProgresso.Flag("adm_karts")) return true;
+            return PlayerPrefs.GetInt("ITM_GaragemTem_" + IdKart(k), 0) == 1;
+        }
+        public static void Dar(string id) { PlayerPrefs.SetInt("ITM_GaragemTem_" + id, 1); PlayerPrefs.Save(); }
 
         public static int Raridade(int kart) { return raridade[Mathf.Clamp(kart, 0, raridade.Length - 1)]; }
         public static float KmhMaxRaridade(int r, bool ab) { float v = 124f + 4f * r; return ab ? v : v - 20f; }
@@ -100,9 +119,9 @@ namespace ITMJogo
         Camera cam;
         readonly List<Canvas> escondidos = new List<Canvas>();
         Transform prato, kartRaiz, paulo;
-        readonly int[,] valores = new int[15, 4];
-        readonly int[] niveis = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
-        readonly bool[] dourado = new bool[15];
+        readonly int[,] valores = new int[12, 4];
+        readonly int[] niveis = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+        readonly bool[] dourado = new bool[12];
         readonly List<Image>[] barras = { new List<Image>(), new List<Image>(), new List<Image>(), new List<Image>() };
         Text tNome, tCC, tNivel, tAviso, tCor, tMais, tCarteira;
         readonly List<RectTransform> botoesMais = new List<RectTransform>();
@@ -121,7 +140,7 @@ namespace ITMJogo
         // v0.9g FASE DE TESTE: no singleplayer a garagem substitui a escolha de piloto e kart. AoJogar(piloto) segue para os mapas.
         public static System.Action<int> AoJogar;
         public const string ChaveAtivo = "ITM_GaragemAtivo", ChaveKart = "ITM_GaragemKart", ChaveNivel = "ITM_GaragemNivel", ChaveOuro = "ITM_GaragemOuro", ChavePintura = "ITM_GaragemPintura";
-        public static bool AtivoNaCorrida { get { return PlayerPrefs.GetInt(ChaveAtivo, 0) == 1; } }
+        public static bool AtivoNaCorrida { get { return true; } }   // v0.9o: a garagem é o único sistema de karts (o antigo saiu)
 
         public static RectTransform Abrir(System.Action<int> aoJogar)
         {
@@ -535,6 +554,13 @@ namespace ITMJogo
             NaCorrida(kart, PlayerPrefs.GetInt(ChaveKart, 0), PlayerPrefs.GetInt(ChaveNivel, 1), PlayerPrefs.GetInt(ChaveOuro, 0) == 1);
         }
 
+        // v0.9o: o jogador 2 (ecrã dividido) leva o mesmo kart da garagem do jogador 1, no mesmo nível (corrida justa)
+        public static void NoJogador2(GameObject k2)
+        {
+            if (k2 == null) return;
+            NaCorrida(k2, PlayerPrefs.GetInt(ChaveKart, 0), PlayerPrefs.GetInt(ChaveNivel, 1), false);
+        }
+
         // v0.9l: os bots também correm com os karts novos (um diferente cada um, no LENDA)
         public static void NosBots(IList<GameObject> bots)
         {
@@ -610,6 +636,7 @@ namespace ITMJogo
 
         void Jogar()
         {
+            if (!Aberto(atual)) { ITMSons.Erro(); Aviso(PrecoRaridade[Raridade(atual)] < 0 ? "AINDA NÃO TENS ESTE KART" : "COMPRA O KART PRIMEIRO\n<size=40>CARREGA NUM + (" + PrecoRaridade[Raridade(atual)].ToString("#,0").Replace(",", " ") + " MOEDAS)</size>"); return; }
             PlayerPrefs.SetInt(ChaveAtivo, 1);
             PlayerPrefs.SetInt(ChaveKart, atual);
             PlayerPrefs.SetInt(ChaveNivel, nivel);
@@ -627,29 +654,35 @@ namespace ITMJogo
         // níveis e gomos de cada kart ficam guardados (fase de teste: as moedas são as da carteira de teste)
         void Guardar()
         {
+            // v0.9o: guardado pelo id do kart ("taco:3,4,5,2,0,1;"), para tirar/acrescentar karts sem baralhar tudo
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < Karts.Length; i++)
             {
-                sb.Append(niveis[i]);
+                sb.Append(Karts[i].id).Append(':').Append(niveis[i]);
                 for (int c = 0; c < 4; c++) sb.Append(',').Append(valores[i, c]);
                 sb.Append(dourado[i] ? ",1" : ",0").Append(';');
             }
-            PlayerPrefs.SetString("ITM_GaragemProgresso", sb.ToString());
+            PlayerPrefs.SetString("ITM_GaragemProgresso2", sb.ToString());
         }
 
         void Carregar()
         {
-            var t = PlayerPrefs.GetString("ITM_GaragemProgresso", "").Split(';');
-            for (int i = 0; i < Karts.Length && i < t.Length; i++)
+            foreach (var reg in PlayerPrefs.GetString("ITM_GaragemProgresso2", "").Split(';'))
             {
-                var p = t[i].Split(',');
+                int dp = reg.IndexOf(':'); if (dp < 0) continue;
+                int i = IndiceKart(reg.Substring(0, dp)); if (i < 0) continue;
+                var p = reg.Substring(dp + 1).Split(',');
                 if (p.Length < 6) continue;
-                int v; if (int.TryParse(p[0], out v)) niveis[i] = Mathf.Clamp(v, 1, 5);
+                int v;
                 for (int c = 0; c < 4; c++) if (int.TryParse(p[c + 1], out v)) valores[i, c] = Mathf.Clamp(v, 0, Segmentos);
                 dourado[i] = p[5] == "1";
+                niveis[i] = Karts[i].soLenda ? 5 : NivelDeGomos(Total4(i));
             }
             atual = Mathf.Clamp(PlayerPrefs.GetInt(ChaveKart, 0), 0, Karts.Length - 1);
+            if (!Aberto(atual)) atual = 1;
         }
+
+        int Total4(int k) { return valores[k, 0] + valores[k, 1] + valores[k, 2] + valores[k, 3]; }
 
         void Cor()
         {
@@ -675,10 +708,7 @@ namespace ITMJogo
             if (paulo != null) Destroy(paulo.gameObject);
             pilotoAtual = id;
             // personagens ORIGINAIS (o Paulo novo do estilo novo fica desligado aqui), só com o contorno preto
-            ITMEstiloNovo.SemPauloNovo = true;
-            GameObject p;
-            try { p = ITMElenco.Criar(id); }
-            finally { ITMEstiloNovo.SemPauloNovo = false; }
+            GameObject p = ITMElenco.Criar(id);
             if (p == null) return;
             p.transform.SetParent(estudio.transform, false);
             p.transform.localPosition = new Vector3(-0.35f, 0f, -2.15f);
@@ -750,6 +780,7 @@ namespace ITMJogo
         // 1.º clique: escolhe a melhoria (o botão cresce e mostra o preço, a barra mostra o gomo verde); 2.º clique: compra
         void Carregar(int s)
         {
+            if (!Aberto(atual)) { ComprarKart(); return; }
             if (valores[atual, s] >= Segmentos) { ITMSons.Erro(); return; }
             if (selecionada != s) { selecionada = s; AtualizarUI(); return; }
             int preco = Preco(s);
@@ -772,13 +803,28 @@ namespace ITMJogo
             valores[atual, s]++;
             var seg = barras[s][valores[atual, s] - 1];
             seg.rectTransform.localScale = Vector3.one * 1.5f;
-            if (valores[atual, s] == Segmentos && nivel < 5)
+            int novo = Karts[atual].soLenda ? 5 : NivelDeGomos(Total4(atual));
+            if (novo > nivel)
             {
-                nivel++;
+                nivel = novo;
                 ITMSons.Fanfarra();
                 PorKart(true);
                 Aviso("KART MELHORADO!\n<size=44>NÍVEL " + nivel + " · " + NomeNivel(nivel) + "</size>");
             }
+            Guardar();
+            AtualizarUI();
+        }
+
+        void ComprarKart()
+        {
+            int r = Raridade(atual), preco = PrecoRaridade[r];
+            if (preco < 0) { ITMSons.Erro(); Aviso("SÓ SE GANHA\n<size=40>VENCE O BOSS DA TAÇA MÓNACO OU CANYON</size>"); return; }
+            if (carteira < preco) { ITMSons.Erro(); Aviso("SEM MOEDAS"); return; }
+            carteira -= preco;
+            Dar(Karts[atual].id);
+            ITMSons.Compra();
+            PorKart(true);
+            Aviso("KART NOVO!\n<size=44>" + Karts[atual].nome + "</size>");
             AtualizarUI();
         }
 
@@ -812,6 +858,11 @@ namespace ITMJogo
             tMais.text = selecionada >= 0 ? "+3" : "";
             tCarteira.text = carteira.ToString("#,0").Replace(",", " ");
             int rr = Raridade(atual);
+            if (!Aberto(atual))
+            {
+                tCC.text = PrecoRaridade[rr] < 0 ? "BOSS" : PrecoRaridade[rr].ToString("#,0").Replace(",", " ");
+                for (int s2 = 0; s2 < 4; s2++) { var t2 = textosMais[s2]; t2.text = "$"; t2.fontSize = 44; }
+            }
             tNivel.text = "<color=#" + CoresRaridade[rr] + ">" + NomesRaridade[rr] + "</color>  ·  NÍVEL " + nivel + " · " + NomeNivel(nivel)
                         + "\n<size=22>A-B " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], true)) + " KM/H · VOLTAS " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], false))
                         + " KM/H · " + papel[atual].ToUpper() + "</size>";

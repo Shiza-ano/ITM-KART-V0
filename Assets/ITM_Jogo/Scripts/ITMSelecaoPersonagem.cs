@@ -778,8 +778,10 @@ namespace ITMJogo
                     }
                     ITMVariantes.Escolher(piloto, varSel[piloto]);
                     if (jog == 1) PlayerPrefs.SetInt("ITM_Piloto", piloto);
-                    MudarPasso(karts.Count > 0 ? Passo.Kart : Passo.Mapa);
-                    break;
+                    // v0.9o: já não há escolha de kart (o sistema antigo saiu): todos correm com os karts da garagem
+                    if (karts.Count == 0) { MudarPasso(Passo.Mapa); break; }
+                    kart = IndiceKart(ITMLoja.KartGratis); varKart = 0;
+                    goto case Passo.Kart;
                 case Passo.Kart:
                     if (!ITMLoja.KartDesbloqueado(karts[kart].chave) && karts[kart].chave == ITMPesadelo.ChaveKart) { ITMSons.Erro(); Avisar("FOGE DA PIZZARIA NO MODO PESADELO PARA O GANHAR"); return; }
             if (!ITMLoja.KartDesbloqueado(karts[kart].chave)) { Comprar(ITMLoja.ComprarKart(karts[kart].chave)); EscolherKart(kart, false); ITMConquistas.Verificar(); return; }
@@ -865,8 +867,8 @@ namespace ITMJogo
                 AbrirGaragem();
                 return;
             }
-            if (passo == Passo.Mapa) { MudarPasso(karts.Count > 0 ? Passo.Kart : Passo.Piloto); return; }
-            if (passo == Passo.Piloto && jog == 2) { jog = 1; piloto = piloto1; kart = kart1; varKart = ITMVariantes.VarianteKart(1); MudarPasso(Passo.Kart); return; }
+            if (passo == Passo.Mapa) { MudarPasso(Passo.Piloto); return; }
+            if (passo == Passo.Piloto && jog == 2) { jog = 1; piloto = piloto1; kart = kart1; varKart = 0; MudarPasso(Passo.Piloto); return; }
             if (passo == Passo.Kart) { MudarPasso(Passo.Piloto); return; }
             SceneManager.LoadScene(ITMMenuPrincipal.Cena);
         }

@@ -13,7 +13,7 @@ namespace ITMJogo
         }
 
         // v0.9n: os MAPAS A-B (3,5 km sempre a descer, de ponto A a ponto B) vêm primeiro; depois os circuitos de 3 voltas.
-        // A DESCIDA DO TESTE passou a chamar-se MONTES VERDES. Com o estilo novo ligado aparece também o VALE DO TESTE.
+        // A DESCIDA DO TESTE passou a chamar-se MONTES VERDES. 
         public static readonly Mapa[] AB =
         {
             new Mapa { cena = "ITM_Descida", nome = "MONTES VERDES", foto = "Mapas/montes_verdes", ab = true,
@@ -27,15 +27,13 @@ namespace ITMJogo
             new Mapa { cena = "ITM_CanyonAB", nome = "CANYON · DESFILADEIRO", foto = "Mapas/canyon_ab", ab = true,
                        descricao = "Rocha vermelha, curvas largas, mesas de pedra, cactos e o acampamento dos mineiros.\n<size=22>A-B · 3,5 km a descer</size>" },
         };
-        static Mapa[] comTeste, todos;
+        static Mapa[] todos;
         public static Mapa[] Lista
         {
             get
             {
                 if (todos == null) { todos = new Mapa[AB.Length + Base.Length]; AB.CopyTo(todos, 0); Base.CopyTo(todos, AB.Length); }
-                if (!ITMEstiloNovo.Ativo) return todos;
-                if (comTeste == null) { comTeste = new Mapa[todos.Length + 1]; todos.CopyTo(comTeste, 0); comTeste[todos.Length] = ITMEstiloNovo.MapaTeste(); }
-                return comTeste;
+                return todos;
             }
         }
 
@@ -44,7 +42,7 @@ namespace ITMJogo
         {
             var l = new System.Collections.Generic.List<int>();
             var lista = Lista;
-            for (int i = 0; i < lista.Length; i++) if (lista[i].ab == ab && !string.IsNullOrEmpty(lista[i].cena) && lista[i].cena != "ITM_TesteToon") l.Add(i);
+            for (int i = 0; i < lista.Length; i++) if (lista[i].ab == ab && !string.IsNullOrEmpty(lista[i].cena)) l.Add(i);
             return l;
         }
 

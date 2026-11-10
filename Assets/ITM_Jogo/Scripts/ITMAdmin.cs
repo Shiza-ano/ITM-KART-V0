@@ -46,14 +46,6 @@ namespace ITMJogo
                     hd ? "As 30 personagens com mais detalhe e contorno preto (aparecem na próxima corrida ou ecrã)." : "Voltaram as personagens de sempre.", ITMUI.Amarelo);
                 return null;
             }
-            if (Input.GetKeyDown(KeyCode.G))
-            {
-                // v0.8 teste: estilo novo (kart ITM e Paulo remodelados, toon com contorno, mapa VALE DO TESTE)
-                ITMEstiloNovo.Alternar();
-                ITMAvisos.Mostrar(ITMEstiloNovo.Ativo ? "ESTILO NOVO LIGADO (TESTE)" : "ESTILO NOVO DESLIGADO",
-                    ITMEstiloNovo.Ativo ? "Kart ITM + Paulo remodelados e o mapa VALE DO TESTE (última página dos mapas)." : "Voltou tudo ao normal.", ITMUI.Amarelo);
-                return null;
-            }
             return null;
         }
 
@@ -121,6 +113,7 @@ namespace ITMJogo
             { "TUTORIAL já perguntado (bloquear = volta a perguntar)", "@tut" },
             { "PERSONAGENS HD (versões novas e detalhadas; atalho CTRL+SHIFT+ALT+H)", "adm_hd" },
             { "TAÇAS A-B todas abertas (sem vencer os bosses)", "adm_tacas" },
+            { "TODOS OS KARTS DA GARAGEM abertos", "adm_karts" },
         };
         const int PorPagina = 24, Cols = 6;
         int aba, pagina, sel;
@@ -190,14 +183,9 @@ namespace ITMJogo
                         itens.Add(new Item { nome = ITMElenco.Nomes[id] + " · " + ITMVariantes.Nome(id, ITMVariantes.Ouro), a = id, b = ITMVariantes.Ouro });
                     }
                     break;
-                case 2:
-                    var ks = ITMKarts.Opcoes;
-                    for (int i = 0; i < ks.Count; i++)
-                    {
-                        int sk = ks[i].skin;
-                        string n = ITMKartsEspeciais.E(sk) ? ITMKartsEspeciais.Nomes[sk - ITMKartsEspeciais.Base] : sk >= 0 ? "Kart ITM " + (sk + 1) : (ks[i].prefab != null ? ks[i].prefab.name : "Kart");
-                        itens.Add(new Item { nome = n, chave = ks[i].chave });
-                    }
+                case 2:   // v0.9o: os 12 karts da garagem
+                    for (int i = 0; i < ITMGaragemTeste.Total; i++)
+                        itens.Add(new Item { nome = ITMGaragemTeste.NomeKart(i) + " · " + ITMGaragemTeste.NomesRaridade[ITMGaragemTeste.Raridade(i)], a = i, chave = ITMGaragemTeste.IdKart(i) });
                     break;
                 case 3:
                     itens.Add(new Item { nome = "PINTURA DOURADA DOS KARTS (+" + Mathf.RoundToInt(ITMVariantes.BonusDourado) + " km/h)" });
@@ -223,7 +211,7 @@ namespace ITMJogo
             {
                 case 0: return ITMLoja.PilotoDesbloqueado(it.a);
                 case 1: return ITMVariantes.Desbloqueada(it.a, it.b);
-                case 2: return ITMLoja.KartDesbloqueado(it.chave);
+                case 2: return ITMGaragemTeste.Aberto(it.a);
                 case 3: return ITMVariantes.KartDouradoAberto;
                 case 4: return ITMLoja.EmoteDesbloqueado(it.a);
                 case 5: return ITMMaestria.EmoteExclusivo(it.a);
@@ -246,7 +234,7 @@ namespace ITMJogo
                     else { if (sim) ITMProgresso.Marcar("adm_ouro_" + it.a); else ITMProgresso.Desmarcar("adm_ouro_" + it.a); }
                     break;
                 case 2:
-                    if (sim) PlayerPrefs.SetInt("ITM_Comprado_K_" + it.chave, 1); else PlayerPrefs.DeleteKey("ITM_Comprado_K_" + it.chave);
+                    if (sim) ITMGaragemTeste.Dar(it.chave); else PlayerPrefs.DeleteKey("ITM_GaragemTem_" + it.chave);
                     break;
                 case 3:
                     if (sim) ITMProgresso.Marcar("adm_kartouro"); else ITMProgresso.Desmarcar("adm_kartouro");

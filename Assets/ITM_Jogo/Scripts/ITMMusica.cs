@@ -30,7 +30,6 @@ namespace ITMJogo
                 case "ITM_Canyon": return "rocky_roads";
                 case "ITM_Escritorio": return "go_theme";
                 case "ITM_Nuvens": return "breeze_away";
-                case "ITM_TesteToon": return "songbird";
                 case "ITM_Descida": return "songbird";
                 case "ITM_PortoAB": return "hot_streak";
                 case "ITM_RioAB": return "samba_quadra";

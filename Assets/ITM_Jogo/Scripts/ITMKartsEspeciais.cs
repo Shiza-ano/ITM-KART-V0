@@ -170,7 +170,6 @@ namespace ITMJogo
             var osso = Procurar(kart.transform, "KartBase");
             kit.SetParent(osso != null ? osso : corpo.transform, true);
             ITMVidaCarro.Ligar(kart, kit);
-            ITMEstiloNovo.DepoisDoKart(kart, n, kit);   // v0.8 teste do estilo novo (CTRL+SHIFT+ALT+G)
         }
 
         static Mesh Malha(int carro, int i)
