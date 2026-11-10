@@ -105,7 +105,8 @@ def porto():
     for _ in range(260):
         i_ = rng.randrange(0, fim); ld = rng.choice((-1, 1)); q = ab.lado(i_, ld * (P.W[i_] + rng.uniform(28, 80)))
         ab.obj('arvore', q[0], q[2], rng.uniform(0, 360), (1, rng.uniform(1.1, 1.6), 1), folga=12)
-    ab.corrida(tipo_bola=0)
+    ab.estrada_viva(cores=('2f6bea', 'f4f4f4'), faixas=('2f6bea', 'f4f4f4', 'ffd23f', 'e63946'))
+    ab.corrida(tipo_bola=0, estilos=dict(poste=3, bomba=3, esmag=4, comboio=3))   # cones de obras, vasos, pipas, elétrico
     ab.gravar()
 
 
@@ -159,7 +160,8 @@ def rio():
         p = e + nr * a + tt * b
         m.g('esf', p[0], -h * 0.9, p[1], r * 1.25, h * 2.0, r, '7a7366')
         m.g('esf', p[0], h * 0.25, p[1], r * 0.9, h * 0.55, r * 0.75, '4e7a34')
-    ab.corrida(tipo_bola=2)
+    ab.estrada_viva(cores=('2e9e4a', 'ffd23f'), faixas=('2e9e4a', 'ffd23f', '2f6bea', 'f4f4f4'))
+    ab.corrida(tipo_bola=2, estilos=dict(poste=6, bomba=4, esmag=3, comboio=6))   # pranchas, cocos, rochedos, pão de forma
     ab.gravar()
 
 
@@ -219,14 +221,16 @@ def monaco():
         q = pc + tt * s_ * 20
         m.g('cil', q[0], m.chao(q[0], q[1]) + 17, q[1], 4, 10, 4, 'f4ead2')
         m.g('cone', q[0], m.chao(q[0], q[1]) + 27, q[1], 5, 5, 5, '6f8f86')
-    ab.corrida(tipo_bola=7)
+    ab.estrada_viva(cores=('e63946', 'f4f4f4'), faixas=('e63946', 'f4f4f4', '1a2a44', 'ffd23f'))
+    ab.corrida(tipo_bola=7, estilos=dict(poste=5, bomba=6, esmag=5, comboio=4))   # barris, champanhe, âncoras, desportivo
     ab.gravar()
 
 
 # ====================================================================== CANYON
 def canyon():
+    # v0.9o: dois ganchos a descer a parede do canyon (com atalho por cima)
     ordens = [('c', 40, 200), ('r', 250), ('c', -80, 150), ('r', 200), ('c', 100, 120), ('r', 150), ('c', -60, 200), ('r', 300),
-              ('c', 90, 100), ('r', 250), ('c', -90, 100), ('r', 200), ('c', -60, 150), ('r', 250)]
+              ('c', 90, 100), ('r', 80), ('c', -172, 60), ('r', 200), ('c', 172, 60), ('r', 80), ('c', -90, 100), ('r', 200), ('c', -60, 150), ('r', 250)]
     def cam(ter):
         C = np.zeros(ter.X.shape + (4,))
         k = ter.d - ter.w
@@ -277,10 +281,53 @@ def canyon():
     m.g('caixa', q[0], m.chao(q[0], q[2]) + 92, q[2], 24, 22, 120, 'c96a3e', float(P.yaw[i_]), 0, 'rocha_vermelha')
     # acampamento na partida e na meta
     for k, x in enumerate((-30, -20, -10)): ab.peca('tenda', x, -40, 180, 1.2)
-    ab.corrida(tipo_bola=7)
+    ab.estrada_viva(cores=('8a5a34', 'f0d8b0'), faixas=('e8742a', 'ffd23f', '8a5a34', 'f4f4f4'))
+    ab.corrida(tipo_bola=7, estilos=dict(poste=4, bomba=5, esmag=3, comboio=5))   # cactos, pedras, rochedos, vagoneta
     ab.gravar()
 
 
-MAPAS = dict(porto=porto, rio=rio, monaco=monaco, canyon=canyon)
+# ====================================================================== MONTES VERDES (a DESCIDA original, v0.9o com saltos e atalhos)
+def montes():
+    DESCIDA = [(0, 330, 0), (0, 322, 90), (120, 308, 170), (300, 288, 185), (430, 268, 260), (440, 250, 390), (310, 232, 460),
+               (70, 210, 450), (-180, 188, 470), (-360, 168, 530), (-385, 150, 660), (-255, 132, 730), (0, 112, 730), (250, 92, 750),
+               (385, 76, 830), (385, 60, 960), (225, 46, 1030), (0, 32, 1040), (-200, 20, 1060), (-270, 12, 1160), (-210, 10, 1260)]
+    def cam(ter):
+        C = np.zeros(ter.X.shape + (4,))
+        k = ter.d - ter.w
+        C[..., 2] = 1
+        C[(k < 14)] = (0.4, 0.6, 0, 0)
+        C[(k < 3)] = (0, 1, 0, 0)
+        C[(k > 40) & (ter.H > 200)] = (0.6, 0, 0.4, 0)
+        return C
+    ab = MapaAB('ITM_Descida', 'descida', None, 909, dict(
+        ceu='dia', camadas=['relva', 'terra', 'pedra_areia', 'areia_deserto'], muro='tabuas', estrada='terra', estradaCor='e8b4a6',
+        sol='fff2d6', solInt=2.3, solAlt=55, solRumo=-30, ceuTopo='3f9cf0', ceuChao='dff0ff', nevoeiroCor='cfe6f6', nevIni=500, nevFim=1800),
+        regresso_lado=-1, parede=45.0, camadas_fn=cam, pontos3d=DESCIDA)
+    m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
+    for i_ in range(0, fim, 3):
+        if abs(P.curva[i_]) < 0.35: continue
+        s_ = -1 if P.curva[i_] > 0 else 1
+        q = ab.lado(i_, s_ * (P.W[i_] + 2.6)); ab.peca('vedacao', q[0], q[2], float(P.yaw[i_]) - 90, 1.0)
+    for i_ in range(40, fim, 70):
+        s_ = -1 if P.curva[i_] > 0 else 1
+        for k in range(3):
+            q = ab.lado(i_ + k * 3, s_ * (P.W[i_] + 5)); ab.peca('palha' if k % 2 == 0 else 'pneus', q[0], q[2], float(P.yaw[i_]), 1.0)
+    for f in (0.18, 0.52, 0.86):
+        i_ = int(fim * f); q = ab.lado(i_, -(P.W[i_] + 14)); ab.peca('torre', q[0], q[2], float(P.yaw[i_]), 1.2)
+    for _ in range(900):
+        i_ = rng.randrange(0, fim); s_ = rng.choice((-1, 1))
+        q = ab.lado(i_, s_ * (P.W[i_] + rng.uniform(6, 45)))
+        r = rng.random()
+        if r < 0.55: ab.peca('arvore_toon' if rng.random() < 0.6 else 'arvore_toon2', q[0], q[2], rng.uniform(0, 360), rng.uniform(1.0, 1.8))
+        elif r < 0.8: ab.peca(rng.choice(('rocha_a', 'rocha_b')), q[0], q[2], rng.uniform(0, 360), rng.uniform(1.5, 3.2))
+        else: ab.peca('flores', q[0], q[2], rng.uniform(0, 360), rng.uniform(1, 1.6), False)
+    for x in (-30, -20, -10): ab.peca('tenda', x, -40, 180, 1.2)
+    p = P.P[fim]; ab.peca('tenda', p[0] - 30, p[2] + 10, 90, 1.2); ab.peca('tenda', p[0] - 30, p[2] + 22, 90, 1.2)
+    ab.estrada_viva(cores=('e63946', 'f4f4f4'), faixas=('7cc44a', 'ffd23f', 'e63946', '2f6bea'))
+    ab.corrida(tipo_bola=7, estilos=dict(poste=1, bomba=2, esmag=3, comboio=1))   # pneus, meteoros, rochedos, comboio do faroeste
+    ab.gravar()
+
+
+MAPAS = dict(montes=montes, porto=porto, rio=rio, monaco=monaco, canyon=canyon)
 if __name__ == '__main__':
     for n in (sys.argv[1:] or list(MAPAS)): MAPAS[n]()

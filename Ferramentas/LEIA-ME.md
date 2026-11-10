@@ -21,3 +21,6 @@ Se um script novo usar uma parte do Unity que ainda não está no stub, acrescen
   mesmos obstáculos da DESCIDA (agora MONTES VERDES). `python3 Ferramentas/estilo_novo/mapas_ab.py porto` refaz só um.
   No Unity: ITM > Jogo > 2b (só os mapas novos ou alterados).
 - `personagens_hd.py` → `ITMElencoHD.cs` + `ITMMateriaisHD.cs` (personagens HD; ligam com CTRL+SHIFT+ALT+H ou ADMIN > EXTRAS).
+- v0.9o: o MONTES VERDES (ITM_Descida) passou para `mapas_ab.py montes` (o `mapa_descida.py` saiu). Os 5 mapas A-B têm
+  3 saltos (lombas), atalhos só com turbo (voo por cima dos ganchos ou caminho de terra por dentro das curvas em U),
+  obstáculos próprios de cada mapa, TNT e cenário junto à estrada.
