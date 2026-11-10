@@ -22,8 +22,7 @@ namespace ITMJogo.Editor
         static readonly Dictionary<string, Vector3> Sitio = new Dictionary<string, Vector3>
         {
             { "ITM_Favela", new Vector3(0.30f, 26f, 11f) },
-            { "ITM_Porto", new Vector3(0.985f, 30f, 11f) },  // v0.9o: a chegar à partida, com a Serra do Pilar, o Jardim do Morro e a ponte ao fundo
-            { "ITM_Pizzaria", new Vector3(0.10f, 22f, 9f) },
+                        { "ITM_Pizzaria", new Vector3(0.10f, 22f, 9f) },
             { "ITM_Arena", new Vector3(0.05f, 26f, 11f) },
             { "ITM_Monaco", new Vector3(0.12f, 26f, 11f) },
             { "ITM_Galactico", new Vector3(0.20f, 26f, 11f) },
@@ -34,6 +33,12 @@ namespace ITMJogo.Editor
             { "ITM_Escritorio", new Vector3(0.15f, 22f, 9f) },
         };
         static readonly Vector3 SitioAB = new Vector3(0.18f, 30f, 13f);
+        // v0.9o: mapas com a câmara posta à mão (posição, ponto para onde olha): o Porto visto do alto do relvado do Jardim
+        // do Morro — a partida, a Serra do Pilar à direita, a ponte ao meio e a Ribeira do outro lado do rio
+        static readonly Dictionary<string, Vector3[]> Manual = new Dictionary<string, Vector3[]>
+        {
+            { "ITM_Porto", new[] { new Vector3(92f, 50f, -165f), new Vector3(8f, 22f, -18f) } },
+        };
 
         [MenuItem("ITM/Jogo/6. Tirar fotos dos mapas", false, 25)]
         static void Tirar()
@@ -54,11 +59,15 @@ namespace ITMJogo.Editor
                     EditorUtility.DisplayProgressBar("ITM Kart", "Foto de " + m.nome, i / (float)lista.Length);
                     EditorSceneManager.OpenScene(cena);
                     DynamicGI.UpdateEnvironment();   // luz ambiente do céu (sem isto o mapa saía escuro)
+                    ITMCapa.EsconderCorrida();       // v0.9o: sem os karts e bots da cena (são os modelos antigos), moedas e caixas
                     var d = JsonUtility.FromJson<DadosMapa>(File.ReadAllText(dados));
                     if (d == null || d.amostras == null || d.amostras.Length < 40) continue;
                     Vector3 s;
                     if (!Sitio.TryGetValue(m.cena, out s)) s = m.ab ? SitioAB : new Vector3(0.1f, 26f, 11f);
-                    if (Foto(d.amostras, s, PastaFotos + m.foto.Substring(m.foto.LastIndexOf('/') + 1) + ".png")) feitas.Add(m.nome);
+                    string ficheiro = PastaFotos + m.foto.Substring(m.foto.LastIndexOf('/') + 1) + ".png";
+                    Vector3[] mao;
+                    bool ok = Manual.TryGetValue(m.cena, out mao) ? Foto(mao[0], mao[1], ficheiro) : Foto(d.amostras, s, ficheiro);
+                    if (ok) feitas.Add(m.nome);
                 }
             }
             finally
@@ -115,8 +124,11 @@ namespace ITMJogo.Editor
             Vector3 aqui = Ponto(a, i);
             Vector3 atras = Ponto(a, Andar(a, i, -sitio.y));
             Vector3 frente = Ponto(a, Andar(a, i, 45f));
-            Vector3 pos = atras + Vector3.up * sitio.z;
-            Vector3 alvo = Vector3.Lerp(aqui, frente, 0.6f) + Vector3.up * 1.5f;
+            return Foto(atras + Vector3.up * sitio.z, Vector3.Lerp(aqui, frente, 0.6f) + Vector3.up * 1.5f, ficheiro);
+        }
+
+        static bool Foto(Vector3 pos, Vector3 alvo, string ficheiro)
+        {
 
             var go = new GameObject("ITM Camara Foto");
             RenderTexture rt = null;

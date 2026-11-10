@@ -127,14 +127,14 @@ namespace ITMJogo
         static float Abs(float x) { return Mathf.Abs(Mathf.Sin(x)); }
 
         // v0.9o PASSINHO DO JAMAL (visto no vídeo do "Sintoniza"): passos de joelho a subir e cruzar para dentro, com a
-        // contagem 1-2-121 · 2-1-212 (dois passos de um tempo e um triplo rápido de meio tempo cada), a ~140 BPM.
+        // contagem 1-2-121 · 2-1-212 (dois passos de um tempo e um triplo rápido de meio tempo cada), a ~108 BPM.
         // pe: +1 sobe o pé ESQUERDO · -1 sobe o DIREITO; dur em tempos.
         static readonly float[] PesJamal = { -1f, 1f, -1f, 1f, -1f, 1f, -1f, 1f, -1f, 1f };
         static readonly float[] DurJamal = { 1f, 1f, 0.5f, 0.5f, 1f, 1f, 1f, 0.5f, 0.5f, 1f };
         // devolve o pé do passo atual, o anterior e a fase (0..1) dentro do passo
         static void PassoJamal(float t, out float pe, out float antes, out float u, out float dur)
         {
-            const float B = 60f / 140f;
+            const float B = 60f / 108f;   // v0.9o: mais lento (era 140 BPM)
             float ciclo = 0f; foreach (var d in DurJamal) ciclo += d * B;
             float x = t % ciclo;
             int n = PesJamal.Length;

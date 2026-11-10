@@ -79,7 +79,7 @@ namespace ITMJogo.Editor
         }
 
         // tira da fotografia tudo o que é da corrida: karts (jogador e bots), moedas, caixas e checkpoints
-        static void EsconderCorrida()
+        internal static void EsconderCorrida()
         {
             foreach (var nome in new[] { "ITM_Itens", "ITM_Bots", "ITM_CheckpointsVolta", "ITM_CheckpointsIA" })
             {
