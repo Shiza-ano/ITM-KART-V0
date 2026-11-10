@@ -355,7 +355,7 @@ namespace ITMJogo
                 string ic = ITMItens.Icone(atual);
                 icoItem.sprite = ic != null ? ITMUI.Spr(ic) : null;
                 icoItem.enabled = ic != null;
-                tItem.text = ic != null ? ITMItens.Nome(atual) + (cargas > 1 ? " x" + cargas : "") + "  ·  " + ITMConducao.TeclaItem(jogadorN) : "";
+                tItem.text = ic != null ? (it != null ? it.NomeAtual : ITMItens.Nome(atual)) + (cargas > 1 ? " x" + cargas : "") + "  ·  " + ITMConducao.TeclaItem(jogadorN) : "";
                 caixaItem.rectTransform.localScale = Vector3.one * 1.25f;
             }
             caixaItem.rectTransform.localScale = Vector3.Lerp(caixaItem.rectTransform.localScale, Vector3.one, Time.deltaTime * 8f);

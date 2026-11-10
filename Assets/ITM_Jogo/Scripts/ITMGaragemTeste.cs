@@ -835,6 +835,10 @@ namespace ITMJogo
             painelPilotos = fundo.gameObject;
             var tit = ITMUI.Txt(fundo.transform, "T", "ESCOLHE O PILOTO", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tit.rectTransform, 960, 110, 1200, 70); ITMUI.Contorno(tit, ITMUI.AzulEscuro, 3f);
+            // v0.9o: poder do piloto escolhido (cada piloto tem o seu; mais forte quanto mais rara a carta)
+            var tPod = ITMUI.Txt(fundo.transform, "Poder", ITMPoderes.Texto(pilotoAtual) + "  <color=#" + ColorUtility.ToHtmlStringRGB(ITMClasses.CorRaridade(pilotoAtual)) + ">(" + ITMClasses.NomeRaridade(pilotoAtual) + ")</color>",
+                                 28, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tPod.rectTransform, 960, 175, 1500, 44); ITMUI.Contorno(tPod, ITMUI.AzulEscuro, 2f);
             int n = ITMElenco.Total, colunas = 10;
             const float w = 156f, h = 190f, passoX = 170f, passoY = 206f;   // as cartas já trazem o nome
             int linhas = (n + colunas - 1) / colunas;
@@ -848,7 +852,8 @@ namespace ITMJogo
                 {
                     PorPiloto(id);
                     FecharPilotos();
-                    Aviso(ITMElenco.Nomes[id].ToUpper());
+                    var pd = ITMPoderes.De(id);
+                    Aviso(ITMElenco.Nomes[id].ToUpper() + "\n<size=34>PODER: " + pd.nome + "</size>\n<size=26>" + pd.desc + " · " + ITMClasses.NomeRaridade(id) + "</size>");
                 });
                 ITMUI.PosC((RectTransform)b.transform, x, y, w, h);
                 // o Botao põe uma sombra por baixo (efeito "3D"): nas cartas parecia uma segunda carta atrás

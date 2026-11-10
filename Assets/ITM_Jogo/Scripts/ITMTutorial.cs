@@ -36,7 +36,7 @@ namespace ITMJogo
                     texto = "No ar (numa rampa ou num dos saltos grandes das descidas), carrega no " + Y + "ESPAÇO" + F + " para fazer um TRUQUE: ganhas um turbo ao aterrar.\n<size=28>No chão, o ESPAÇO dá um saltinho.</size>\n\n" +
                             "As descidas têm " + Y + "ATALHOS" + F + ": caminhos escondidos ou rampas que te atiram pelo ar por cima das curvas." },
                 new Pagina { titulo = "PODERES E OBSTÁCULOS", teclas = new[] { "E" },
-                    texto = "Cada piloto tem o seu " + Y + "PODER" + F + " (turbo, escudo, bola, óleo, trovoada...).\nA caixa em cima enche-se: o primeiro chega aos 18 s e o seguinte quase um minuto depois. Usa-o com " + Y + "E" + F + ".\n\n" +
+                    texto = "Cada piloto tem o seu " + Y + "PODER" + F + ", mais forte quanto mais rara for a carta (os melhores são dos Lendários e Celestiais).\nA caixa em cima enche-se: o primeiro chega aos 18 s e o seguinte quase um minuto depois. Usa-o com " + Y + "E" + F + ".\n\n" +
                             "Cada mapa tem os seus obstáculos (esmagadores, bombas, comboios, postes) e caixas de " + Y + "TNT" + F + " que rebentam." },
                 new Pagina { titulo = "MODOS DE JOGO", teclas = new string[0],
                     texto = Y + "CORRIDA A-B" + F + " · descer a montanha até à meta, contra 4 bots\n" + Y + "3 VOLTAS" + F + " · circuitos de cerca de 1 km\n" +

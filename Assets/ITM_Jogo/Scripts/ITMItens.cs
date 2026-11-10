@@ -61,6 +61,8 @@ namespace ITMJogo
         public bool bot;
         public int jogadorN = 1;   // 1 ou 2 (multijogador local)
         public Item item;
+        public ITMPoderes.Poder poder;   // v0.9o: poder do piloto em mão (mapas A-B); null = item normal de caixa
+        public string NomeAtual { get { return poder != null ? poder.nome : Nome(item); } }
         public float escudoT, giroT, lendaT;
         public int cargas;
         float usarEm;
@@ -102,6 +104,7 @@ namespace ITMJogo
 
         public void Receber(Item i)
         {
+            poder = null;
             item = i;
             cargas = i == Item.TriploTurbo ? 3 : 1;
             usarEm = Time.time + Random.Range(1.2f, 4f);
@@ -141,9 +144,12 @@ namespace ITMJogo
 
             if (item == Item.Nada && ITMPoderes.Ativo && ITMPista.TempoCorrida > 0f && ITMPista.TempoCorrida >= proximoPoder)
             {
-                Receber(ITMPoderes.Para(this));
+                var pd = ITMPoderes.Para(this);
+                item = pd.icone; poder = pd; cargas = Mathf.Max(1, pd.cargas);
+                usarEm = Time.time + Random.Range(1.2f, 4f);
+                if (!bot) ITMSons.Caixa();
                 proximoPoder = float.MaxValue;
-                Msg("PODER PRONTO: " + Nome(item));
+                Msg("PODER PRONTO: " + pd.nome);
             }
             if (item == Item.Nada || giroT > 0f) return;
             if (!bot)
@@ -164,6 +170,7 @@ namespace ITMJogo
 
         public void Usar()
         {
+            if (poder != null) { UsarPoder(); return; }
             var i = item;
             if (!bot)
             {
@@ -174,7 +181,7 @@ namespace ITMJogo
             }
             cargas--;
             if (cargas <= 0) item = Item.Nada;
-            if (cargas <= 0 && ITMPoderes.Ativo) { inicioRecarga = ITMPista.TempoCorrida; proximoPoder = inicioRecarga + ITMPoderes.Recarga(i); }
+            if (cargas <= 0 && ITMPoderes.Ativo) { inicioRecarga = ITMPista.TempoCorrida; proximoPoder = inicioRecarga + 55f; }
             else usarEm = Time.time + Random.Range(0.6f, 1.5f);
             switch (i)
             {
@@ -230,6 +237,58 @@ namespace ITMJogo
                     ITMPowerups.InicioLenda(this);
                     Msg("MODO LENDA!");
                     break;
+            }
+        }
+
+        // v0.9o: usa o PODER do piloto — faz todos os passos (projéteis repetidos saem com um bocadinho de intervalo)
+        void UsarPoder()
+        {
+            var p = poder;
+            if (!bot)
+            {
+                var st = ITMEventos.De(jogadorN);
+                st.itensUsados++;
+                var pista = ITMPista.Atual;
+                foreach (var ps in p.passos)
+                    if (ps.tipo == Item.Trovoada && pista != null && kart != null && pista.Posicao(kart) >= pista.TotalCorredores) st.trovoadaEmUltimo = true;
+            }
+            cargas--;
+            if (cargas <= 0)
+            {
+                item = Item.Nada; poder = null;
+                inicioRecarga = ITMPista.TempoCorrida; proximoPoder = inicioRecarga + p.recarga;
+            }
+            else usarEm = Time.time + Random.Range(0.6f, 1.5f);
+            Msg(p.nome + (cargas > 0 ? " (" + cargas + ")" : "") + "!");
+            StartCoroutine(Executar(p));
+        }
+
+        System.Collections.IEnumerator Executar(ITMPoderes.Poder p)
+        {
+            foreach (var ps in p.passos)
+            {
+                for (int n = 0; n < Mathf.Max(1, ps.vezes); n++)
+                {
+                    if (kart == null) yield break;
+                    switch (ps.tipo)
+                    {
+                        case Item.Turbo: ITMMoeda.Turbo(kart, ps.forca, ps.dur, "item"); break;
+                        case Item.Escudo:
+                            escudoT = Mathf.Max(escudoT, ps.dur);
+                            if (bolha == null) bolha = CriarBolha();
+                            break;
+                        case Item.Lenda: lendaT = ps.dur; ITMPowerups.InicioLenda(this); break;
+                        case Item.Moedas: ITMPista.ApanhouMoeda(kart, ps.vezes); n = ps.vezes; break;
+                        case Item.Oleo: ITMOleo.Largar(kart); break;
+                        case Item.Nata: ITMNata.Lancar(kart); break;
+                        case Item.Bola: ITMPowerups.Bola(kart); break;
+                        case Item.Muro: ITMPowerups.Muro(kart); break;
+                        case Item.Fumo: ITMPowerups.Fumo(kart); break;
+                        case Item.Picos: ITMPowerups.Picos(kart); break;
+                        case Item.Trovoada: ITMPowerups.Trovoada(kart); break;
+                    }
+                    if (ps.vezes > 1 && ps.tipo != Item.Moedas) yield return new WaitForSeconds(0.35f);
+                }
             }
         }
 
