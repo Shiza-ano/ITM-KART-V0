@@ -126,13 +126,13 @@ namespace ITMJogo
         // Com 0 gomos parte da base da raridade; cada gomo sobe 1/10 do caminho até ao máximo desse kart (a "taxa" de
         // cada kart é diferente). VL (valor do kart) = conta com os 4 valores reais, por isso também é único:
         //   VL = (km/h A-B − 100) × 1,5 + aceleração × 4 + manobra × 12 + força × 30
-        //   LENDA: Taco 166 · Banana 167 · Pizza 169 · JDM 174 · Chuveiro 181 · Broca 186 · Ninja 190 · Tanque 197 ·
+        //   LENDA: Taco 166 · Pizza 169 · Banana 171 · JDM 174 · Chuveiro 181 · Broca 186 · Ninja 190 · Tanque 197 ·
         //          Dragão 205 · Pesadelo 208 · Trono 218 · Coroa 219
         //                                        TACO   PIZZA  BANANA JDM    CHUV.  BROCA  NINJA  TANQUE DRAGÃO PESAD. TRONO  COROA
-        static readonly float[] maxKmh =        { 123,   121,   127,   124,   128,   129,   130,   133,   137,   136,   141,   140 };
-        static readonly float[] maxAcel =       { 11.5f, 11.8f, 10.3f, 13.4f, 11.9f, 10.9f, 13.2f, 11.0f, 12.4f, 13.2f, 12.6f, 13.6f };
+        static readonly float[] maxKmh =        { 123,   121,   128,   124,   128,   129,   130,   133,   137,   136,   141,   140 };
+        static readonly float[] maxAcel =       { 11.5f, 11.8f, 10.6f, 13.4f, 11.9f, 10.9f, 13.2f, 11.0f, 12.4f, 13.2f, 12.6f, 13.6f };
         static readonly float[] maxMan =        { 4.15f, 4.25f, 3.95f, 4.20f, 4.10f, 3.95f, 4.55f, 3.85f, 4.30f, 4.45f, 4.25f, 4.60f };
-        static readonly float[] maxForca =      { 1.20f, 1.30f, 1.25f, 1.15f, 1.40f, 1.70f, 1.25f, 1.90f, 1.60f, 1.60f, 1.85f, 1.65f };
+        static readonly float[] maxForca =      { 1.20f, 1.30f, 1.30f, 1.15f, 1.40f, 1.70f, 1.25f, 1.90f, 1.60f, 1.60f, 1.85f, 1.65f };
         static int K(int kart) { return Mathf.Clamp(kart, 0, raridade.Length - 1); }
         static float G(int gomos) { return Mathf.Clamp(gomos, 0, Segmentos) / (float)Segmentos; }
 

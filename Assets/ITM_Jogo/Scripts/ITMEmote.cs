@@ -109,6 +109,28 @@ namespace ITMJogo
         static float Pos(float x) { return Mathf.Max(0f, Mathf.Sin(x)); }
         static float Abs(float x) { return Mathf.Abs(Mathf.Sin(x)); }
 
+        // v0.9o passos do Passinho do Jamal: 1 · 2 · 1-2-1 (rápido) · 2 · 1 · 2-1-2 (rápido) e repete.
+        // Cada passo lento dura um tempo (0,55 s); o triplo cabe num tempo (cada pé 1/3). pe: 0 esquerdo, 1 direito.
+        static readonly int[] PesJamal = { 0, 1, 0, 1, 0, 1, 0, 1, 0, 1 };
+        static readonly float[] TemposJamal = { 1f, 1f, 1f / 3f, 1f / 3f, 1f / 3f, 1f, 1f, 1f / 3f, 1f / 3f, 1f / 3f };
+        static void PassoJamal(float t, out int pe, out float u, out float amp)
+        {
+            const float T = 0.55f;                     // um tempo
+            float ciclo = 6f * T, x = t % ciclo;
+            for (int i = 0; i < PesJamal.Length; i++)
+            {
+                float d = TemposJamal[i] * T;
+                if (x < d || i == PesJamal.Length - 1)
+                {
+                    pe = PesJamal[i]; u = Mathf.Clamp01(x / d);
+                    amp = TemposJamal[i] < 1f ? 0.6f : 1f;   // nos passos rápidos o pé sobe menos
+                    return;
+                }
+                x -= d;
+            }
+            pe = 0; u = 0f; amp = 1f;
+        }
+
         static Pose Calcular(int e, float t)
         {
             if (e >= BaseExclusivo && e < BaseExclusivo + NomesExclusivos.Length) return Exclusivo(e - BaseExclusivo, t);
@@ -137,29 +159,27 @@ namespace ITMJogo
                     break;
                 }
 
-                case 2: // PASSINHO DO JAMAL (v0.9o, igual ao vídeo): ciclo de 1,4 s — 0,7 s em cada pé (~86 BPM).
-                {           // Joelhos fletidos, o pé livre sobe e cruza para dentro, DOIS ressaltos por passo,
-                            // tronco inclinado a rodar para o lado do pé que sobe, braço direito dobrado à frente do
-                            // peito a "bombear" no ressalto e o esquerdo solto a balançar.
-                    const float W = 2f * Mathf.PI / 1.4f;          // um passo para cada lado em 1,4 s
-                    float lado = S(t * W);                          // > 0: sobe o pé esquerdo · < 0: sobe o direito
-                    float res = Abs(t * W * 2f);                    // 2 ressaltos por passo (de 0,35 em 0,35 s)
-                    float le = Pos(t * W), ld = Pos(t * W + Mathf.PI);
-                    // pernas: a que sobe dobra o joelho e cruza para dentro; a de apoio fica fletida e acompanha o ressalto
-                    p.pE = new Vector3(-42 * le - 10 * res, 0, 14 * le);
-                    p.pD = new Vector3(-42 * ld - 10 * res, 0, -14 * ld);
-                    p.cE = new Vector3(75 * le + 18 * res, 0, 0);
-                    p.cD = new Vector3(75 * ld + 18 * res, 0, 0);
-                    p.salto = -0.035f + 0.04f * (1f - res);         // desce no ressalto, sobe entre ressaltos
+                case 2: // PASSINHO DO JAMAL (v0.9o, igual ao vídeo) — contagem 1-2-121 · 2-1-212:
+                {           // dois passos lentos e um triplo rápido (os 3 no tempo de um passo), depois o mesmo a começar
+                            // pelo outro pé. Joelhos fletidos, o pé livre sobe e cruza para dentro, ressalto em cada passo,
+                            // tronco a rodar para o pé que sobe; a mão direita vai ao queixo quando sobe o pé direito e
+                            // varre para baixo no outro, a esquerda balança ao contrário.
+                    float u; int pe; float amp;
+                    PassoJamal(t, out pe, out u, out amp);
+                    float arco = Mathf.Sin(u * Mathf.PI);                       // o pé sobe e desce dentro do passo
+                    float le = pe == 0 ? arco * amp : 0f, ld = pe == 1 ? arco * amp : 0f;
+                    float lado = le - ld;                                       // > 0: pé esquerdo no ar
+                    float res = arco;                                           // ressalto em cada passo
+                    p.pE = new Vector3(-42 * le - 8 * res, 0, 14 * le);
+                    p.pD = new Vector3(-42 * ld - 8 * res, 0, -14 * ld);
+                    p.cE = new Vector3(75 * le + 16 * res, 0, 0);
+                    p.cD = new Vector3(75 * ld + 16 * res, 0, 0);
+                    p.salto = -0.035f + 0.035f * (1f - res);
                     p.desloc = new Vector3(0.04f * lado, 0, 0);
-                    // tronco: inclinado para a frente, roda e verga para o lado do pé que sobe
                     p.tr = new Vector3(9 + 4 * res, 12 * lado, 5 * lado);
                     p.cab = new Vector3(7 * res - 3, -8 * lado, -3 * lado);
-                    // braços (como no vídeo): quando sobe o pé direito, a mão direita sobe até ao queixo (antebraço
-                    // ao alto, cotovelo para fora) e a esquerda fica em baixo a balançar para trás; no passo seguinte a
-                    // direita varre para baixo, por cima da barriga, e a mão esquerda vem à frente da cintura.
                     float sobe = Mathf.SmoothStep(0f, 1f, 0.5f - 0.5f * lado);   // 1 = mão direita no queixo
-                    float flick = 8 * S(t * W * 4f);                             // pulso solto, no dobro do ressalto
+                    float flick = 8 * S(t * 18f);                                // pulso solto
                     p.bD = new Vector3(Mathf.Lerp(-22, -72, sobe) - 6 * res, Mathf.Lerp(-32, -18, sobe), Mathf.Lerp(6, 38, sobe));
                     p.aD = new Vector3(Mathf.Lerp(-78, -132, sobe) + flick, 0, 0);
                     p.bE = new Vector3(Mathf.Lerp(-32, 16, sobe) - 4 * res, Mathf.Lerp(26, 0, sobe), Mathf.Lerp(-8, -14, sobe));
