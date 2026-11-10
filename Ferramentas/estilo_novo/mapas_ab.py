@@ -69,7 +69,7 @@ def porto():
             if rng.random() < 0.18: continue
             larg = rng.uniform(6, 9); alt = rng.choice([9, 11, 13, 15, 17]); prof = rng.uniform(8, 11)
             q = ab.lado(i, ld * (P.W[i] + 6.5 + prof / 2))
-            yaw = float(P.yaw[i]) + (180 if ld > 0 else 0)          # a frente (+z da casa) virada para a estrada
+            yaw = float(P.yaw[i]) + (90 if ld > 0 else -90)         # v0.9o: a FACHADA (+z da casa) virada para a estrada (antes olhava ao longo dela)
             d, k = P.arvore.query([q[0], q[2]])
             if d < P.W[k] + 4 + prof / 2: continue
             ymin, yc = ab.assento(q[0], q[2], larg, prof, yaw)
@@ -133,7 +133,7 @@ def rio():
         sx, sy, sz = rng.uniform(4, 6.5), rng.choice([3, 3.2, 5.8, 6, 8.6]), rng.uniform(4, 6)
         d, k = P.arvore.query([q[0], q[2]])
         if d < P.W[k] + 4 + max(sx, sz) * 0.6: continue
-        yaw = float(P.yaw[i_]) + rng.uniform(-8, 8)
+        yaw = float(P.yaw[i_]) + (90 if ld > 0 else -90) + rng.uniform(-8, 8)   # v0.9o: virada para a estrada
         ymin, yc = ab.assento(q[0], q[2], sx, sz, yaw)
         m.add('casa', (q[0], ymin - 0.3, q[2]), yaw, (sx, sy + yc - ymin, sz), rng.randrange(12))
     # mata atlântica a meio: árvores e palmeiras
@@ -184,7 +184,7 @@ def monaco():
         i_ = rng.randrange(40, fim); ld = rng.choice((-1, 1))
         q = ab.lado(i_, ld * (P.W[i_] + rng.uniform(12, 55)))
         sx, sy, sz = rng.uniform(9, 16), rng.uniform(6, 13), rng.uniform(9, 14)
-        yaw = float(P.yaw[i_]) + rng.uniform(-10, 10)
+        yaw = float(P.yaw[i_]) + (90 if ld > 0 else -90) + rng.uniform(-10, 10)   # v0.9o: fachada virada para a estrada
         if ab.g('caixa', q[0], q[2], sx, sy, sz, rng.choice(tons), yaw, COLIDE, 'fachada', folga=5, dy=-0.5, assentar=True):
             m.g('pir', q[0], ab.ultimo_topo, q[2], sx + 1, 2.4, sz + 1, 'c4532e', yaw)
     # ciprestes (cones verde-escuros) e palmeiras em baixo
@@ -288,42 +288,104 @@ def canyon():
 
 # ====================================================================== MONTES VERDES (a DESCIDA original, v0.9o com saltos e atalhos)
 def montes():
+    """v0.9o AÇORES · SETE CIDADES (era MONTES VERDES): a mesma descida, agora na cratera das Sete Cidades (São Miguel):
+    relva verde-viva, a LAGOA AZUL e a LAGOA VERDE dos dois lados da reta final, sebes de hortênsias azuis e lilás a
+    ladear a estrada, muros de pedra preta (basalto) a dividir os pastos, vacas, criptomérias, a igreja branca com
+    cantaria preta e o miradouro da Vista do Rei na partida."""
     DESCIDA = [(0, 330, 0), (0, 322, 90), (120, 308, 170), (300, 288, 185), (430, 268, 260), (440, 250, 390), (310, 232, 460),
                (70, 210, 450), (-180, 188, 470), (-360, 168, 530), (-385, 150, 660), (-255, 132, 730), (0, 112, 730), (250, 92, 750),
                (385, 76, 830), (385, 60, 960), (225, 46, 1030), (0, 32, 1040), (-200, 20, 1060), (-270, 12, 1160), (-210, 10, 1260)]
+    e = np.array([-210.0, 1260.0]); tan = np.array([60.0, 100.0])
+    lagoa_azul = mascara_mar(e, tan, 1, atras=420, frente=520, prof=420, recuo=42)
+    lagoa_verde = mascara_mar(e, tan, -1, atras=420, frente=520, prof=420, recuo=42)
+    info_verde = {}
+    def lagoas(lim):
+        fa, ca, ya, ta = lagoa_azul(lim)
+        fv, cv, yv, tv = lagoa_verde(lim)
+        info_verde['v'] = (cv, yv, tv)
+        return (lambda X, Z: np.maximum(fa(X, Z), fv(X, Z))), ca, ya, ta
     def cam(ter):
         C = np.zeros(ter.X.shape + (4,))
         k = ter.d - ter.w
-        C[..., 2] = 1
-        C[(k < 14)] = (0.4, 0.6, 0, 0)
-        C[(k < 3)] = (0, 1, 0, 0)
-        C[(k > 40) & (ter.H > 200)] = (0.6, 0, 0.4, 0)
+        C[..., 0] = 1                                   # relva verde-viva em quase tudo
+        C[(k < 2.5)] = (0.3, 0, 0.7, 0)                 # berma de basalto
+        C[(k > 60) & (ter.H > 220)] = (0.55, 0, 0.45, 0)
+        C[ter.H < 1.5] = (0, 0, 0, 1)                   # margem das lagoas
         return C
     ab = MapaAB('ITM_Descida', 'descida', None, 909, dict(
-        ceu='dia', camadas=['relva', 'terra', 'pedra_areia', 'areia_deserto'], muro='tabuas', estrada='terra', estradaCor='e8b4a6',
-        sol='fff2d6', solInt=2.3, solAlt=55, solRumo=-30, ceuTopo='3f9cf0', ceuChao='dff0ff', nevoeiroCor='cfe6f6', nevIni=500, nevFim=1800),
-        regresso_lado=-1, parede=45.0, camadas_fn=cam, pontos3d=DESCIDA)
+        ceu='dia', camadas=['relva', 'terra', 'granito', 'areia'], muro='granito', estrada='asfalto',
+        sol='fff4dc', solInt=2.2, solAlt=50, solRumo=-35, ceuTopo='5aa8ec', ceuChao='e8f4ff', nevoeiroCor='d8ecf4', nevIni=420, nevFim=1600),
+        regresso_lado=-1, mar=lagoas, parede=45.0, camadas_fn=cam, pontos3d=DESCIDA)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
+    # as duas lagoas (a Azul à direita, a Verde à esquerda da reta final)
+    _, centro, yaw_l, tam = ab.mar_info
+    m.add('mar', (centro[0], 0.0, centro[1]), yaw_l, (tam[1], 1, tam[0]))
+    cv, yv, tv = info_verde['v']
+    m.add('mar_verde', (cv[0], 0.0, cv[1]), yv, (tv[1], 1, tv[0]))
+    # SEBES DE HORTÊNSIAS a ladear a estrada (azuis e lilás, como nas estradas de São Miguel)
+    cores_h = ['4f7ff0', '6a8cff', '8f7ff0', 'b98cf0', '5fa0ff']
+    for i_ in range(6, fim, 2):
+        for ld in (-1, 1):
+            if rng.random() < 0.22: continue
+            q = ab.lado(i_, ld * (P.W[i_] + 3.2 + rng.uniform(0, 0.8)))
+            r_ = rng.uniform(0.9, 1.4)
+            ab.g('esf', q[0], q[2], r_ * 1.6, r_ * 1.15, r_ * 1.6, rng.choice(cores_h), rng.uniform(0, 360), 0, None, folga=1.2, dy=-0.25)
+            if rng.random() < 0.5:   # folhagem por baixo
+                ab.g('esf', q[0] + rng.uniform(-0.6, 0.6), q[2] + rng.uniform(-0.6, 0.6), r_ * 1.8, r_ * 0.8, r_ * 1.8, '3f8f3a', 0, 0, None, folga=1.2, dy=-0.2)
+    # MUROS DE PEDRA PRETA a dividir os pastos (retângulos de basalto) + VACAS a pastar
+    for _ in range(46):
+        i_ = rng.randrange(20, fim - 20); ld = rng.choice((-1, 1))
+        q = ab.lado(i_, ld * (P.W[i_] + rng.uniform(22, 70)))
+        a_ = float(P.yaw[i_]) + rng.uniform(-15, 15); w_ = rng.uniform(24, 40); d_ = rng.uniform(18, 30)
+        ra = math.radians(a_); ux, uz = math.sin(ra), math.cos(ra); vx, vz = uz, -ux
+        for (cx, cz, L, ang) in ((ux * d_ / 2, uz * d_ / 2, w_, a_ + 90), (-ux * d_ / 2, -uz * d_ / 2, w_, a_ + 90),
+                                 (vx * w_ / 2, vz * w_ / 2, d_, a_), (-vx * w_ / 2, -vz * w_ / 2, d_, a_)):
+            ab.g('caixa', q[0] + cx, q[2] + cz, 0.9, 1.1, L, '3a3a40', ang, COLIDE, 'granito', folga=4, dy=0.4, assentar=True)
+        for _v in range(rng.randrange(1, 4)):   # vacas (brancas com manchas pretas, como as dos Açores)
+            px, pz = q[0] + rng.uniform(-w_ / 3, w_ / 3) * vx + rng.uniform(-d_ / 3, d_ / 3) * ux, q[2] + rng.uniform(-w_ / 3, w_ / 3) * vz + rng.uniform(-d_ / 3, d_ / 3) * uz
+            yv_ = rng.uniform(0, 360); rv = math.radians(yv_); fx, fz = math.sin(rv), math.cos(rv)
+            if not ab.g('caixa', px, pz, 0.9, 0.9, 1.9, 'f2f2ee', yv_, 0, None, folga=4, dy=0.9): continue
+            y0 = ab.ultimo_topo                     # topo do corpo (o corpo vai de y0-0.9 a y0)
+            m.g('caixa', px + fx * 0.2, y0 - 0.7, pz + fz * 0.2, 0.94, 0.74, 0.7, '1c1c20', yv_)            # mancha preta
+            m.g('caixa', px + fx * 1.15, y0 - 0.5, pz + fz * 1.15, 0.55, 0.55, 0.6, 'f2f2ee', yv_)           # cabeça
+            m.g('caixa', px + fx * 1.47, y0 - 0.45, pz + fz * 1.47, 0.45, 0.3, 0.16, 'e8a0a0', yv_)          # focinho
+            for (lx, lz) in ((0.3, 0.7), (-0.3, 0.7), (0.3, -0.7), (-0.3, -0.7)):
+                m.g('caixa', px + fx * lz + fz * lx, y0 - 1.8, pz + fz * lz - fx * lx, 0.18, 0.95, 0.18, '2a2a2e', yv_)
+    # CRIPTOMÉRIAS (cones verde-escuros) em manchas e árvores fofas
+    for _ in range(520):
+        i_ = rng.randrange(0, fim); ld = rng.choice((-1, 1))
+        q = ab.lado(i_, ld * (P.W[i_] + rng.uniform(10, 75)))
+        if rng.random() < 0.6:
+            h = rng.uniform(9, 16)
+            if ab.g('cil', q[0], q[2], 0.5, 1.4, 0.5, '4a3020', 0, COLIDE, None, folga=3):
+                m.g('cone', q[0], m.chao(q[0], q[2]) + 1.0, q[2], h * 0.32, h, h * 0.32, rng.choice(['1f4f2a', '2a5f30', '1a4424']))
+        else:
+            ab.peca('arvore_toon' if rng.random() < 0.6 else 'arvore_toon2', q[0], q[2], rng.uniform(0, 360), rng.uniform(1.1, 1.7))
+    for _ in range(120):
+        i_ = rng.randrange(0, fim); ld = rng.choice((-1, 1))
+        q = ab.lado(i_, ld * (P.W[i_] + rng.uniform(8, 50)))
+        ab.peca(rng.choice(('rocha_a', 'rocha_b')), q[0], q[2], rng.uniform(0, 360), rng.uniform(1.2, 2.4))
+    # vedações de madeira nas curvas (para se ver o traçado)
     for i_ in range(0, fim, 3):
         if abs(P.curva[i_]) < 0.35: continue
         s_ = -1 if P.curva[i_] > 0 else 1
-        q = ab.lado(i_, s_ * (P.W[i_] + 2.6)); ab.peca('vedacao', q[0], q[2], float(P.yaw[i_]) - 90, 1.0)
-    for i_ in range(40, fim, 70):
-        s_ = -1 if P.curva[i_] > 0 else 1
-        for k in range(3):
-            q = ab.lado(i_ + k * 3, s_ * (P.W[i_] + 5)); ab.peca('palha' if k % 2 == 0 else 'pneus', q[0], q[2], float(P.yaw[i_]), 1.0)
-    for f in (0.18, 0.52, 0.86):
-        i_ = int(fim * f); q = ab.lado(i_, -(P.W[i_] + 14)); ab.peca('torre', q[0], q[2], float(P.yaw[i_]), 1.2)
-    for _ in range(900):
-        i_ = rng.randrange(0, fim); s_ = rng.choice((-1, 1))
-        q = ab.lado(i_, s_ * (P.W[i_] + rng.uniform(6, 45)))
-        r = rng.random()
-        if r < 0.55: ab.peca('arvore_toon' if rng.random() < 0.6 else 'arvore_toon2', q[0], q[2], rng.uniform(0, 360), rng.uniform(1.0, 1.8))
-        elif r < 0.8: ab.peca(rng.choice(('rocha_a', 'rocha_b')), q[0], q[2], rng.uniform(0, 360), rng.uniform(1.5, 3.2))
-        else: ab.peca('flores', q[0], q[2], rng.uniform(0, 360), rng.uniform(1, 1.6), False)
-    for x in (-30, -20, -10): ab.peca('tenda', x, -40, 180, 1.2)
-    p = P.P[fim]; ab.peca('tenda', p[0] - 30, p[2] + 10, 90, 1.2); ab.peca('tenda', p[0] - 30, p[2] + 22, 90, 1.2)
-    ab.estrada_viva(cores=('e63946', 'f4f4f4'), faixas=('7cc44a', 'ffd23f', 'e63946', '2f6bea'))
+        q = ab.lado(i_, s_ * (P.W[i_] + 5.2)); ab.peca('vedacao', q[0], q[2], float(P.yaw[i_]) - 90, 1.0)
+    # IGREJA BRANCA com cantaria preta (Igreja de São Nicolau) perto da meta, do lado de fora da curva
+    i_ = int(fim * 0.9); q = ab.lado(i_, P.W[i_] + 26); a_ = float(P.yaw[i_]) - 90
+    if ab.g('caixa', q[0], q[2], 12, 9, 20, 'f7f7f2', a_, COLIDE, None, folga=6, dy=-0.3, assentar=True):
+        y0 = ab.ultimo_topo
+        m.g('pir', q[0], y0, q[2], 12.6, 4.5, 20.6, '3a3a40', a_)
+        ra = math.radians(a_); tx, tz = math.sin(ra) * 11, math.cos(ra) * 11
+        m.g('caixa', q[0] + tx, y0 - 9 + 8, q[2] + tz, 5, 16, 5, 'f7f7f2', a_)            # torre
+        m.g('pir', q[0] + tx, y0 + 7, q[2] + tz, 5.4, 4, 5.4, '3a3a40', a_)
+        for (ex, ez) in ((6.1, 10.1), (-6.1, 10.1), (6.1, -10.1), (-6.1, -10.1)):         # cunhais pretos
+            m.g('caixa', q[0] + math.cos(ra) * ex + math.sin(ra) * ez, y0 - 4.5, q[2] - math.sin(ra) * ex + math.cos(ra) * ez, 0.5, 9, 0.5, '2a2a30', a_)
+    # MIRADOURO DA VISTA DO REI na partida: plataforma de pedra com muro baixo e bancos
+    q = ab.lado(30, -(P.W[30] + 16)); a_ = float(P.yaw[30])
+    if ab.g('caixa', q[0], q[2], 16, 1.0, 12, '8a8a90', a_, COLIDE, 'granito', folga=6, dy=0.2, assentar=True):
+        y0 = ab.ultimo_topo
+        m.g('caixa', q[0], y0 + 0.6, q[2], 16, 1.2, 0.7, '3a3a40', a_, COLIDE, 'granito')
+    ab.estrada_viva(cores=('e63946', 'f4f4f4'), faixas=('7cc44a', '4f7ff0', 'f4f4f4', '2f6bea'))
     ab.corrida(tipo_bola=7, estilos=dict(poste=1, bomba=2, esmag=3, comboio=1))   # pneus, meteoros, rochedos, comboio do faroeste
     ab.gravar()
 

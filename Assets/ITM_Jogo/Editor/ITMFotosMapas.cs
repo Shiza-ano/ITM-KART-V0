@@ -22,7 +22,7 @@ namespace ITMJogo.Editor
         static readonly Dictionary<string, Vector3> Sitio = new Dictionary<string, Vector3>
         {
             { "ITM_Favela", new Vector3(0.30f, 26f, 11f) },
-            { "ITM_Porto", new Vector3(0.55f, 28f, 12f) },
+            { "ITM_Porto", new Vector3(0.62f, 26f, 9f) },    // v0.9o: na Ribeira (casas, caves e o rio), longe da ponte
             { "ITM_Pizzaria", new Vector3(0.10f, 22f, 9f) },
             { "ITM_Arena", new Vector3(0.05f, 26f, 11f) },
             { "ITM_Monaco", new Vector3(0.12f, 26f, 11f) },

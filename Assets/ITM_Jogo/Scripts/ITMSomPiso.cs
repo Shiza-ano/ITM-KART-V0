@@ -32,7 +32,7 @@ namespace ITMJogo
         {
             switch (cena)
             {
-                case "ITM_Descida": case "ITM_CanyonAB": case "ITM_Canyon": return Piso.Terra;
+                case "ITM_CanyonAB": case "ITM_Canyon": return Piso.Terra;
                 case "ITM_PortoAB": case "ITM_Porto": case "ITM_Colgaia": return Piso.Calcada;
             }
             return Piso.Asfalto;

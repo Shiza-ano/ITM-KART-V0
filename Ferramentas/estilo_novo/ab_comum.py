@@ -452,7 +452,7 @@ class MapaAB:
     def gravar(s):
         # tira o cenário que ficou no caminho dos atalhos (o voo passa por ali)
         if s.atalhos:
-            fica = ('arco', 'atalho', 'atalho_pt', 'mar', 'moeda', 'bola_gigante', 'poste', 'bomba', 'esmagador', 'tnt', 'comboio', 'chevron')
+            fica = ('arco', 'atalho', 'atalho_pt', 'mar', 'mar_verde', 'moeda', 'bola_gigante', 'poste', 'bomba', 'esmagador', 'tnt', 'comboio', 'chevron')
             antes = len(s.m.objs)
             s.m.objs = [o for o in s.m.objs if o['t'] in fica or not s.no_atalho(o['p'][0], o['p'][2], 11)]
             print('  tirados do caminho dos atalhos:', antes - len(s.m.objs))

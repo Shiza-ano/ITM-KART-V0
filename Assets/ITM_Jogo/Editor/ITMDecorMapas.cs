@@ -31,6 +31,7 @@ namespace ITMJogo.Editor
                     case "palmeira": Palmeira(raiz, o); break;
                     case "arco": Arco(raiz, o); break;
                     case "mar": Mar(raiz, o); break;
+                    case "mar_verde": Mar(raiz, o, true); break;   // v0.9o: a Lagoa Verde das Sete Cidades
                     case "dirigivel": Dirigivel(raiz, o); break;
                     // ---- favela
                     case "casa": Casa(casas, o); break;
@@ -108,9 +109,10 @@ namespace ITMJogo.Editor
             pt.setas = setas.ToArray();
         }
 
-        static void Mar(Transform pai, O o)
+        static void Mar(Transform pai, O o, bool verde = false)
         {
-            var agua = Mat("Mar", new Color(0.3f, 0.62f, 0.9f), "agua", 0.95f, new Color(0.03f, 0.1f, 0.18f), new Vector2(o.sx / 20f, o.sz / 20f));
+            var agua = verde ? Mat("LagoaVerde", new Color(0.32f, 0.7f, 0.45f), "agua", 0.95f, new Color(0.03f, 0.14f, 0.08f), new Vector2(o.sx / 20f, o.sz / 20f))
+                             : Mat("Mar", new Color(0.3f, 0.62f, 0.9f), "agua", 0.95f, new Color(0.03f, 0.1f, 0.18f), new Vector2(o.sx / 20f, o.sz / 20f));
             var g = Prim(PrimitiveType.Cube, pai, "Mar", new Vector3(o.x, o.y, o.z), new Vector3(0, o.yaw, 0), new Vector3(o.sx, 0.2f, o.sz), agua);
             g.AddComponent<ITMCascata>().velocidade = new Vector2(0.01f, 0.03f);
         }

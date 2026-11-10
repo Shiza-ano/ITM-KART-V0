@@ -1,3 +1,6 @@
+# v0.9o LAPÓNIA · ROVANIEMI (era NEVE DE NATAL): a Aldeia do Pai Natal no Círculo Polar Ártico (Finlândia) — a linha do
+# Círculo Polar pintada na estrada, aurora boreal no céu, iglus de vidro, trenós de huskies, a quinta das renas e as
+# cabanas de pesca no lago gelado. O traçado é o mesmo.
 # NATAL (v0.7, refeito de raiz e mais leve: menos peças, mais "sítios"):
 #   PRAÇA DA ALDEIA (árvore de Natal gigante, mercado com barraquinhas e luzinhas) -> FÁBRICA DOS BRINQUEDOS do Pai Natal
 #   (por dentro: tapetes rolantes, prateleiras de presentes, PRESENTES A CAIR com aviso) -> ESTÁBULO DAS RENAS ->
@@ -12,9 +15,10 @@ from mapa_kit import Kit
 from texturas_arena import placa
 
 INTERIOR, INTERIOR2 = 64, 128
-placa('placa_fabrica_natal', 'FÁBRICA DE BRINQUEDOS', 'Pólo Norte · só duendes', (170, 24, 32), (255, 236, 200))
-placa('placa_mercado_natal', 'MERCADO DE NATAL', 'castanhas · chocolate quente', (24, 92, 52), (255, 236, 200))
-placa('placa_renas', 'ESTÁBULO DAS RENAS', 'não dar cenouras ao Rodolfo', (110, 70, 40), (255, 236, 200))
+placa('placa_fabrica_natal', 'CORREIO DO PAI NATAL', 'Rovaniemi · Lapónia · 66°33′N', (170, 24, 32), (255, 236, 200))
+placa('placa_mercado_natal', 'SANTA CLAUS VILLAGE', 'Aldeia do Pai Natal · Rovaniemi', (24, 92, 52), (255, 236, 200))
+placa('placa_renas', 'QUINTA DAS RENAS', 'passeios de trenó · não dar cenouras ao Rodolfo', (110, 70, 40), (255, 236, 200))
+placa('placa_circulo', 'CÍRCULO POLAR ÁRTICO', '66°33′07″N · Arctic Circle', (20, 40, 90), (255, 255, 255))
 
 rng = random.Random(2512)
 PTS = [
@@ -36,8 +40,8 @@ PTS = [
 P = Pista(PTS, passo=2.0, suave_y=12)
 N = P.N
 m = Mapa('ITM_Natal', 'natal', P, 2512)
-m.extra = dict(ceu='neve', camadas=['neve', 'gelo', 'neve', 'terra'], muro='muro_doce', estradaCor='c8ccd8', sol='ffd8b0', solInt=1.8,
-               solAlt=22, solRumo=-70, ambiente='8a90b8', nevoeiroCor='c8d0e8', nevIni=140, nevFim=560, ceuTopo='5a6aa8', ceuChao='f0d8e0',
+m.extra = dict(ceu='neve', camadas=['neve', 'gelo', 'neve', 'terra'], muro='muro_doce', estradaCor='c8ccd8', sol='ffc890', solInt=1.6,
+               solAlt=12, solRumo=-70, ambiente='8090c0', nevoeiroCor='b8c4e4', nevIni=160, nevFim=620, ceuTopo='243a7a', ceuChao='f0c8d8',
                ceuExposicao=1.2, estradaInterior='madeira', estradaInterior2='gelo')
 K = Kit(m, rng)
 G, painel, luz = K.G, K.painel, K.luz
@@ -162,10 +166,10 @@ for k in range(6):
     y = m.chao(x, z)
     G('cil', x, y, z, 0.5, 9, 0.5, '9aa0a8', flags=METAL); G('caixa', x, y + 9, z, 3, 0.4, 0.4, '9aa0a8', 35)
 # ================================================================== FLORESTA (pinheiros e bastões de doce)
-for _ in range(110):
+for _ in range(300):   # v0.9o: floresta boreal mais cerrada (Lapónia)
     x, z = rng.uniform(-200, 150), rng.uniform(-200, 200)
     d, i = P.arvore.query([x, z])
-    if d < P.W[i] + 6 or d > 70: continue
+    if d < P.W[i] + 6 or d > 85: continue
     if -190 < x < -110 and -60 < z < 30 and rng.random() < 0.55: bastao(x, z, rng.uniform(0.9, 1.4))
     else: pinheiro(x, z, rng.uniform(0.8, 1.6), luzes=rng.random() < 0.15)
 for _ in range(20):
@@ -178,6 +182,53 @@ G('cil', -63, m.chao(-63, -58) + 9, -58, 1.2, 3, 1.2, '6a4a3a')                 
 for k in range(6): G('esf', -50 + k * 3, m.chao(-50, -70) + 0.3, -72 + (k % 2), 0.8, 0.3, 0.6, 'e8f4ff')
 i_b = K.idx(-150, -70)
 m.add('bola_gigante', [round(float(v), 3) for v in P.P[i_b]], round(float(P.yaw[i_b]), 2), (4.0, round(float(P.W[i_b]) - 2.4, 2), 4.6), 3)
+
+# ================================================================== v0.9o LAPÓNIA
+# AURORA BOREAL: fitas verdes e azul-turquesa a ondular lá no alto (brilham)
+for fita in range(5):
+    z0 = -170 + fita * 70; cor = ['3bff9a', '2be0c0', '6affb0', '3bd0ff', '8aff6a'][fita]
+    for k in range(26):
+        x = -240 + k * 19
+        y = 95 + fita * 6 + 10 * math.sin(k * 0.45 + fita)
+        G('caixa', x, y, z0 + 14 * math.sin(k * 0.3 + fita * 2), 27, 16 + 6 * math.sin(k * 0.7), 0.6, cor, 8 * math.sin(k * 0.5), BRILHA, forcar=True)
+# LINHA DO CÍRCULO POLAR ÁRTICO pintada na estrada (branca, de berma a berma) + placa e postes
+i_c = K.idx(30, 70)
+for t in range(-8, 9):
+    q = K.lado(i_c, t * P.W[i_c] / 8.0, 0.03)
+    G('caixa', q[0], q[1], q[2], P.W[i_c] / 4.0, 0.03, 0.5, 'f8f8ff', P.yaw[i_c] + 90, BRILHA, forcar=True)
+for sd in (-1, 1):
+    q = K.lado(i_c, sd * (P.W[i_c] + 2.5))
+    G('cil', q[0], m.chao(q[0], q[2]), q[2], 0.3, 4.5, 0.3, '2a3a6a')
+q = K.lado(i_c, -(P.W[i_c] + 2.5), 3.4)
+painel('placa_circulo', q[0], q[1], q[2], 6, 1.5, P.yaw[i_c] + 90, 0.08, '14285a', brilha=True)
+# IGLUS DE VIDRO (como os do hotel do Ártico) junto ao lago gelado
+for k in range(7):
+    x, z = -110 + (k % 4) * 14, -140 - (k // 4) * 14
+    y = m.chao(x, z)
+    if K.invade(x, z, 0, 4, 4, y, y + 4): continue
+    G('esf', x, y - 1.6, z, 5.2, 5.2, 5.2, 'cfeaff', 0, COLIDE)
+    G('esf', x, y - 1.5, z, 4.6, 4.6, 4.6, 'ffe8b0', 0, BRILHA)                           # luz quente lá dentro
+    G('caixa', x, y, z + 2.4, 1.4, 1.8, 1.2, 'f4f6fa')                                   # entrada
+# TRENÓS DE HUSKIES (trenó de madeira com 4 cães) perto da quinta das renas
+for k in range(3):
+    x, z = 20 + k * 9, 100
+    y = m.chao(x, z)
+    if K.invade(x, z, 0, 3, 8, y, y + 2): continue
+    G('caixa', x, y + 0.4, z, 1.4, 0.5, 2.6, '8a5a2e', 0, 0, 'madeira'); G('caixa', x, y + 0.9, z - 1.0, 1.4, 0.9, 0.3, '8a5a2e')
+    for c in range(4):
+        cx, cz = x + (0.5 if c % 2 else -0.5), z + 2.4 + (c // 2) * 1.4
+        G('caixa', cx, y + 0.45, cz, 0.45, 0.45, 1.0, 'c8ccd4' if c % 2 else '4a4a52'); G('esf', cx, y + 0.8, cz + 0.6, 0.4, 0.4, 0.45, 'e8ecf4')
+# CABANAS DE PESCA NO GELO no lago (vermelhas, com buraco no gelo ao lado)
+for k in range(5):
+    x, z = -86 + k * 7, -64 + (k % 2) * 5
+    y = m.chao(x, z)
+    if K.invade(x, z, 0, 2.5, 2.5, y, y + 3): continue
+    G('caixa', x, y, z, 2.0, 2.0, 2.2, 'b02a2a', rng.uniform(0, 40), COLIDE, 'madeira'); G('pir', x, y + 2.0, z, 2.4, 1.0, 2.6, 'f4f6fa')
+    G('cil', x + 2.0, y + 0.02, z, 0.8, 0.04, 0.8, '1a2a4a')
+# mais renas na quinta (cercado de madeira à volta)
+for k in range(8):
+    a = k / 8 * math.tau
+    G('caixa', 52 + math.cos(a) * 12, m.chao(52, 92) + 0.6, 92 + math.sin(a) * 8, 0.2, 1.2, 9.5, '8a5a2e', math.degrees(a), 0, 'madeira')
 
 m.corrida(moedas=(0.05, 0.19, 0.35, 0.52, 0.68, 0.85), caixas=(0.12, 0.45, 0.79), candeeiros=0, dirigivel=False)
 m.add('g_luz', (0, 30, -120), 0, (90, 1.6, 1), 0xffd8b0)
