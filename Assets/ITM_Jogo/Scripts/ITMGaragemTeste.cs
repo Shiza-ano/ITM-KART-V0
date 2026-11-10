@@ -320,6 +320,9 @@ namespace ITMJogo
             ITMUI.PosC((RectTransform)piloto.transform, 1345, 990, 230, 100);
             iconePiloto = ITMUI.Img(piloto.transform, "Carta", null, Color.white); iconePiloto.preserveAspect = true;
             ITMUI.Local(iconePiloto.rectTransform, 0, 8, 96, 118);
+            // v0.9o: os EMOTES passaram do menu principal para aqui (o teu piloto faz o emote ao lado do kart)
+            var emotes = ITMUI.Botao(palco, "Emotes", "Sprites/hexagono", ITMUI.Hex("b040ff"), "EMOTES", 34, Color.white, () => AbrirEmotes(palco));
+            ITMUI.PosC((RectTransform)emotes.transform, 565, 990, 260, 100);
             var repor = ITMUI.Botao(palco, "Repor", "Sprites/hexagono", ITMUI.Azul, "REPOR", 34, Color.white, Repor);
             ITMUI.PosC((RectTransform)repor.transform, 1730, 990, 260, 100);
             AtualizarPilotoIcone();
@@ -772,6 +775,98 @@ namespace ITMJogo
             painelPilotos = null;
             foreach (var g in escondidosPilotos) if (g != null) g.SetActive(true);
             escondidosPilotos.Clear();
+        }
+
+        // ------------------------------------------------------------ EMOTES (v0.9o, estilo novo)
+        // À esquerda: o emote EXCLUSIVO do piloto (abre com a maestria nível 4) e os 15 emotes normais (300 moedas cada).
+        // 1.º clique: o piloto faz o emote ao lado do kart · 2.º clique: compra (se faltar) e equipa para o pódio.
+        GameObject painelEmotes;
+        int emoteSel = -1;
+        readonly List<GameObject> escondidosEmotes = new List<GameObject>();
+
+        void AbrirEmotes(RectTransform palco)
+        {
+            if (painelEmotes != null) return;
+            escondidosEmotes.Clear();
+            foreach (Transform f in palco)
+                if (f.gameObject.activeSelf && f.name != "Carteira" && f.name != "Moeda" && f.name != "Aviso") { f.gameObject.SetActive(false); escondidosEmotes.Add(f.gameObject); }
+            var fundo = ITMUI.Img(palco, "Emotes", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.92f));
+            fundo.raycastTarget = true;
+            ITMUI.PosC(fundo.rectTransform, 520, 560, 960, 900);
+            ITMUI.Contorno(fundo, ITMUI.Hex("b040ff"), 5f);
+            painelEmotes = fundo.gameObject;
+            var tit = ITMUI.Txt(fundo.transform, "T", "EMOTES · " + ITMElenco.Nomes[pilotoAtual].ToUpper(), 44, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.Local(tit.rectTransform, 0, 400, 900, 60); ITMUI.Contorno(tit, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(tit, 44, 20);
+            var sub = ITMUI.Txt(fundo.transform, "S", "1.º clique: vês o emote · 2.º clique: equipa para o pódio", 22, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter);
+            ITMUI.Local(sub.rectTransform, 0, 355, 900, 30);
+            // exclusivo (grande)
+            int ex = ITMEmote.Exclusivo(pilotoAtual);
+            bool exAberto = ITMMaestria.EmoteExclusivo(pilotoAtual);
+            CartaoEmote(fundo.transform, ex, 0, 250, 860, 110, exAberto, true);
+            for (int i = 0; i < ITMEmote.Total; i++)
+                CartaoEmote(fundo.transform, i, -300 + (i % 3) * 300, 130 - (i / 3) * 104, 280, 90, ITMLoja.EmoteDesbloqueado(i), false);
+            var fechar = ITMUI.Botao(fundo.transform, "Fechar", "Sprites/hexagono", ITMUI.Laranja, "FECHAR", 34, ITMUI.AzulEscuro, FecharEmotes);
+            ITMUI.Local((RectTransform)fechar.transform, 0, -395, 300, 90);
+        }
+
+        void CartaoEmote(Transform pai, int e, float x, float y, float w, float h, bool aberto, bool exclusivo)
+        {
+            bool equipado = exclusivo ? aberto : ITMLoja.EmoteEquipado == e && !ITMMaestria.EmoteExclusivo(pilotoAtual);
+            var cor = exclusivo ? (aberto ? ITMUI.Hex("b040ff") : ITMUI.Hex("3a2a5a")) : (aberto ? ITMUI.Hex("2b2f8f") : ITMUI.Hex("23263a"));
+            var b = ITMUI.Botao(pai, "Emote" + e, "Sprites/pilula", cor, "", 0, Color.white, () => CarregarEmote(e, aberto, exclusivo));
+            ITMUI.Local((RectTransform)b.transform, x, y, w, h);
+            if (e == emoteSel) ITMUI.Contorno(b.GetComponent<Image>(), ITMUI.Amarelo, 4f);
+            var t = ITMUI.Txt(b.transform, "N", (exclusivo ? "EXCLUSIVO: " : "") + ITMEmote.Nome(e), exclusivo ? 36 : 26, aberto ? Color.white : new Color(1, 1, 1, 0.55f), TextAnchor.MiddleCenter);
+            ITMUI.Local(t.rectTransform, 0, exclusivo ? 8 : 6, w - 40, h - 20); ITMUI.UmaLinha(t, exclusivo ? 36 : 26, 14);
+            string info = exclusivo ? (aberto ? "o teu emote do pódio" : "abre com a MAESTRIA nível 4 deste piloto")
+                                    : equipado ? "EQUIPADO" : aberto ? "teu" : ITMLoja.PrecoEmote + " moedas";
+            var ti = ITMUI.Txt(b.transform, "I", info, exclusivo ? 22 : 18, equipado ? ITMUI.Amarelo : new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter);
+            ITMUI.Local(ti.rectTransform, 0, exclusivo ? -32 : -26, w - 30, 26);
+            if (!aberto)
+            {
+                var cad = ITMUI.Img(b.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
+                ITMUI.Local(cad.rectTransform, -w / 2 + 34, 0, 34, 34);
+            }
+        }
+
+        void CarregarEmote(int e, bool aberto, bool exclusivo)
+        {
+            if (emoteSel != e)
+            {
+                emoteSel = e;
+                // o piloto faz o emote ao lado do kart
+                if (paulo != null)
+                {
+                    var em = paulo.GetComponent<ITMEmote>();
+                    if (em != null) { PorPiloto(pilotoAtual); }
+                    em = paulo.gameObject.AddComponent<ITMEmote>(); em.emote = e;
+                }
+            }
+            else if (!exclusivo)
+            {
+                if (!aberto)
+                {
+                    if (!ITMLoja.ComprarEmote(e)) { ITMSons.Erro(); Aviso("FALTAM MOEDAS"); return; }
+                    ITMSons.Compra();
+                }
+                ITMLoja.EmoteEquipado = e;
+                Aviso("EQUIPADO!\n<size=40>" + ITMEmote.Nome(e) + "</size>");
+            }
+            else if (!aberto) { ITMSons.Erro(); Aviso("MAESTRIA NÍVEL 4"); }
+            // volta a desenhar o painel (molduras e estados)
+            var palco = painelEmotes.transform.parent as RectTransform;
+            Destroy(painelEmotes); painelEmotes = null;
+            foreach (var g in escondidosEmotes) if (g != null) g.SetActive(true);
+            AbrirEmotes(palco);
+        }
+
+        void FecharEmotes()
+        {
+            if (painelEmotes != null) Destroy(painelEmotes);
+            painelEmotes = null; emoteSel = -1;
+            foreach (var g in escondidosEmotes) if (g != null) g.SetActive(true);
+            escondidosEmotes.Clear();
+            PorPiloto(pilotoAtual);   // volta à pose normal
         }
 
         // preço de mais um gomo na coluna s (sobe com os gomos já comprados e com o nível do kart)

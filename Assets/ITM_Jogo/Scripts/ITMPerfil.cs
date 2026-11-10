@@ -12,7 +12,7 @@ namespace ITMJogo
     {
         public System.Action aoFechar;
 
-        static readonly string[] Abas = { "PERFIL", "CONQUISTAS", "MAESTRIA", "TROFÉUS", "RECORDES" };
+        static readonly string[] Abas = { "PERFIL", "CONQUISTAS", "MAESTRIA", "TAÇAS", "RECORDES" };
         int aba, pagina, paginas = 1, listaTitulos;
         RectTransform palco, conteudo;
         readonly List<Image> fundosAbas = new List<Image>();
@@ -31,24 +31,19 @@ namespace ITMJogo
         void Montar(Canvas cv)
         {
             palco = (RectTransform)cv.transform.Find("Palco");
-            ITMUI.Fundo(cv.transform, "Fundos/fundo_selecao", Color.white);
-            var bloq = ITMUI.Img(cv.transform, "Bloquear", null, new Color(0.03f, 0.04f, 0.15f, 0.55f));
-            ITMUI.Encher(bloq.rectTransform); bloq.raycastTarget = true; bloq.rectTransform.SetSiblingIndex(1);
+            ITMEstiloUI.Fundo(cv.transform, ITMUI.Laranja);   // v0.9o: estilo novo
 
             for (int i = 0; i < Abas.Length; i++)
             {
                 int k = i;
-                var b = ITMUI.Botao(palco, "Aba" + i, "Sprites/pilula", ITMUI.Azul, Abas[i], 34, Color.white, () => MudarAba(k));
+                var b = ITMUI.Botao(palco, "Aba" + i, "Sprites/pilula", ITMUI.Hex("1a2170"), Abas[i], 34, Color.white, () => MudarAba(k));
                 ITMUI.PosC((RectTransform)b.transform, 280 + i * 340, 70, 320, 76);
                 b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 76f;
                 fundosAbas.Add(b.GetComponent<Image>());
             }
 
-            var painel = ITMUI.Img(palco, "Painel", "Sprites/painel", new Color(0.07f, 0.09f, 0.29f, 0.88f));
-            ITMUI.Pos(painel.rectTransform, 60, 130, 1860, 930);
+            var painel = ITMEstiloUI.Painel(palco, 60, 130, 1860, 930, new Color(1f, 1f, 1f, 0.15f));
             painel.pixelsPerUnitMultiplier = 1.2f;
-            var mold = ITMUI.Img(painel.transform, "Moldura", "Sprites/moldura", ITMUI.Laranja);
-            ITMUI.Encher(mold.rectTransform);
             conteudo = ITMUI.Novo(palco, "Conteudo");
             ITMUI.Pos(conteudo, 80, 150, 1840, 910);
 
@@ -84,9 +79,10 @@ namespace ITMJogo
             listaTitulos = 0;
             for (int i = 0; i < fundosAbas.Count; i++)
             {
-                fundosAbas[i].color = i == aba ? ITMUI.Laranja : ITMUI.Azul;
+                fundosAbas[i].color = i == aba ? ITMUI.Amarelo : ITMUI.Hex("1a2170");
                 var t = fundosAbas[i].GetComponentInChildren<Text>();
                 if (t != null) t.color = i == aba ? ITMUI.AzulEscuro : Color.white;
+                fundosAbas[i].transform.localScale = Vector3.one * (i == aba ? 1.06f : 1f);
             }
             Desenhar();
         }
@@ -323,28 +319,30 @@ namespace ITMJogo
         // ------------------------------------------------------------ TROFÉUS
         void DesenharTrofeus()
         {
-            for (int i = 0; i < ITMTacas.Lista.Length; i++)
+            // v0.9o: as TAÇAS novas (uma por mapa A-B): eventos feitos, boss e o kart que o boss dá
+            for (int i = 0; i < ITMTacasAB.Lista.Length; i++)
             {
-                var tc = ITMTacas.Lista[i];
-                // 3 colunas x 4 linhas (há 11 taças)
-                float x0 = 20 + (i % 3) * 585, y0 = 10 + (i / 3) * 160;
-                var cor = ITMUI.Hex(tc.cor); cor.a = 0.85f;
-                var c = Caixa(x0, y0, x0 + 570, y0 + 150, ITMTacas.Aberta(i) ? cor : new Color(0.2f, 0.2f, 0.25f, 0.8f));
-                var tn = Texto(c, tc.nome + (ITMTacas.Aberta(i) ? "" : "  (FECHADA)"), 28, Color.white, TextAnchor.MiddleLeft, 0, 48, 530, 40);
-                ITMUI.UmaLinha(tn, 28, 14);
+                var tc = ITMTacasAB.Lista[i];
+                float y0 = 10 + i * 145;
+                bool aberta = ITMTacasAB.Aberta(i), boss = ITMTacasAB.Feito(i, 4);
+                var cor = ITMUI.Hex(tc.cor); cor.a = 0.9f;
+                var c = Caixa(20, y0, 1760, y0 + 132, aberta ? cor : new Color(0.2f, 0.2f, 0.25f, 0.8f));
+                var tn = Texto(c, tc.nome + (aberta ? "" : "  (FECHADA)"), 34, Color.white, TextAnchor.MiddleLeft, -560, 0, 560, 50);
                 ITMUI.Contorno(tn, ITMUI.AzulEscuro, 2);
-                for (int d = 0; d < 4; d++)
+                for (int e = 0; e < 5; e++)
                 {
-                    int t = ITMTacas.Trofeu(i, d);
-                    var bola = ITMUI.Img(c, "T", "Sprites/medalha", ITMUI.Hex(ITMTacas.CoresTrofeu[t]));
-                    ITMUI.Local(bola.rectTransform, -210 + d * 140, -10, 62, 62);
-                    Texto(bola.transform, t > 0 ? ITMTacas.NomesTrofeu[t].Substring(0, 1) : "-", 30, ITMUI.AzulEscuro, TextAnchor.MiddleCenter, 0, 0, 62, 62);
-                    Texto(c, ITMDificuldade.Nomes[d], 16, Color.white, TextAnchor.MiddleCenter, -210 + d * 140, -56, 130, 24);
+                    bool f = ITMTacasAB.Feito(i, e);
+                    var bola = ITMUI.Img(c, "E", "Sprites/circulo", f ? ITMUI.Hex("3cc43a") : new Color(0, 0, 0, 0.35f));
+                    ITMUI.Local(bola.rectTransform, -60 + e * 120, 10, 74, 74);
+                    Texto(bola.transform, e == 4 ? "BOSS" : (e + 1).ToString(), e == 4 ? 20 : 32, Color.white, TextAnchor.MiddleCenter, 0, 0, 74, 74);
+                    Texto(c, e == 4 ? tc.boss : ITMTacasAB.NomesEvento[e], 15, Color.white, TextAnchor.MiddleCenter, -60 + e * 120, -46, 118, 22);
                 }
+                string premio = ITMGaragemTeste.NomeKart(ITMGaragemTeste.IndiceKart(ITMTacasAB_Premio(i)));
+                Texto(c, (boss ? "GANHASTE: " : "PRÉMIO DO BOSS: ") + premio, 26, boss ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleRight, 640, 0, 400, 40);
             }
-            var info = Caixa(20, 670, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));
-            Texto(info, "PINTURA DOURADA DOS KARTS: ouro em 3 taças (" + ITMTacas.TacasComOuro() + "/3)" + (ITMVariantes.KartDouradoAberto ? "  ·  DESBLOQUEADA!" : ""), 30, ITMUI.Amarelo, TextAnchor.MiddleCenter, 0, 0, 1700, 60);
         }
+
+        static string ITMTacasAB_Premio(int t) { return ITMGaragemTeste.PremioBoss[Mathf.Clamp(t, 0, ITMGaragemTeste.PremioBoss.Length - 1)]; }
 
         // ------------------------------------------------------------ RECORDES
         void DesenharRecordes()

@@ -20,7 +20,9 @@ namespace ITMJogo
         float avisoT;
         Button primeiro;
         readonly RectTransform[] hex = new RectTransform[NHex];
-        const int NHex = 6;
+        const int NHex = 4;
+        RawImage xadrezMenu;
+        RectTransform cartaoPesadelo;
         readonly RectTransform[] pilulas = new RectTransform[4];
 
         void Start()
@@ -30,46 +32,76 @@ namespace ITMJogo
             palco = ITMUI.NovoCanvas("UI Menu", 0, out cv);
             fundoMenu = ITMUI.Fundo(cv.transform, ITMAdmin.CaminhoFundo, Color.white);
 
-            // xadrez a desvanecer do lado esquerdo (como no desenho)
-            var xad = ITMUI.Img(cv.transform, "Xadrez", "Sprites/xadrez_menu", new Color(1, 1, 1, 0.95f));
-            var xr = xad.rectTransform;
-            xr.anchorMin = new Vector2(0, 0); xr.anchorMax = new Vector2(0, 1);
-            xr.pivot = new Vector2(0, 0.5f);
-            xr.sizeDelta = new Vector2(820, 0);
-            xr.anchoredPosition = Vector2.zero;
-            xr.SetSiblingIndex(1);
+            // v0.9o MENU NO ESTILO NOVO (o fundo fica): faixa azul-noite à esquerda com o xadrez de corrida a deslizar e as
+            // riscas laranja e amarela (como no ecrã dos mapas), botões hexagonais grandes, ícones redondos em baixo e o
+            // MODO PESADELO como um cartão especial no canto (a pulsar).
+            var faixaR = ITMUI.Novo(cv.transform, "FaixaEsquerda");
+            faixaR.anchorMin = new Vector2(0, 0); faixaR.anchorMax = new Vector2(0, 1); faixaR.pivot = new Vector2(0, 0.5f);
+            faixaR.sizeDelta = new Vector2(640, 0); faixaR.anchoredPosition = Vector2.zero; faixaR.SetSiblingIndex(1);
+            var fx = faixaR.gameObject.AddComponent<Image>(); fx.color = new Color(0.05f, 0.07f, 0.25f, 0.88f); fx.raycastTarget = false;
+            var xm = ITMUI.Novo(faixaR, "Xadrez"); ITMUI.Encher(xm);
+            xadrezMenu = xm.gameObject.AddComponent<RawImage>(); xadrezMenu.raycastTarget = false;
+            var tx = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            var ca = new Color(1f, 1f, 1f, 0.07f); var cb = new Color(1f, 1f, 1f, 0f);
+            tx.SetPixels(new[] { ca, cb, cb, ca }); tx.filterMode = FilterMode.Point; tx.wrapMode = TextureWrapMode.Repeat; tx.Apply();
+            xadrezMenu.texture = tx; xadrezMenu.uvRect = new Rect(0, 0, 640f / 80f, 1080f / 80f);
+            for (int k = 0; k < 2; k++)
+            {
+                var r = ITMUI.Img(faixaR, "Risca" + k, null, k == 0 ? ITMUI.Laranja : ITMUI.Amarelo);
+                var rr = r.rectTransform; rr.anchorMin = new Vector2(1, 0); rr.anchorMax = new Vector2(1, 1); rr.pivot = new Vector2(0, 0.5f);
+                rr.sizeDelta = new Vector2(k == 0 ? 16 : 7, 0); rr.anchoredPosition = new Vector2(k * 22, 0);
+            }
 
             var logoImg = ITMUI.Img(palco, "Logo", "logo_itm_kart", Color.white);
             logo = ITMUI.PosC(logoImg.rectTransform, 1672, 122, 480, 240);
             logoImg.preserveAspect = true;
 
-            string[] nomes = { "SINGLE PLAYER", "MULTIPLAYER", "DESAFIOS", "PERFIL", "EMOTES", "MODO PESADELO" };
-            float[] ys = { 300, 396, 492, 588, 684, 780 };
+            string[] nomes = { "JOGAR", "2 JOGADORES", "DESAFIOS", "PERFIL" };
+            string[] subs = { "garagem · mapas · taças", "ecrã dividido no mesmo PC", "do dia e da semana", "maestria · conquistas · recordes" };
+            float[] ys = { 330, 470, 580, 690 };
             for (int i = 0; i < NHex; i++)
             {
                 int k = i;
-                bool pes = i == 5;
-                // o MODO PESADELO é vermelho-escuro (e cinzento enquanto está fechado)
-                var cor = pes ? (ITMPesadelo.Aberto ? ITMUI.Hex("8E1B2A") : ITMUI.Hex("4A3A44")) : ITMUI.Laranja;
-                var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/hexagono", cor, nomes[i], 42, pes ? Color.white : ITMUI.AzulEscuro, () => CarregouHex(k));
-                ITMUI.PosC((RectTransform)b.transform, 264, ys[i], 424, 86);
-                b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 86f;
-                ITMUI.UmaLinha(ITMUI.TextoDe(b), 42, 20);
+                bool grande = i == 0;
+                var cor = grande ? ITMUI.Hex("3cc43a") : ITMUI.Laranja;
+                var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/hexagono", cor, nomes[i], grande ? 66 : 42, grande ? Color.white : ITMUI.AzulEscuro, () => CarregouHex(k));
+                ITMUI.PosC((RectTransform)b.transform, 300, ys[i], grande ? 500 : 440, grande ? 130 : 88);
+                b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / (grande ? 130f : 88f);
+                var tb = ITMUI.TextoDe(b);
+                ITMUI.UmaLinha(tb, grande ? 66 : 42, 20);
+                tb.rectTransform.offsetMin = new Vector2(20, grande ? 26 : 16); tb.rectTransform.offsetMax = new Vector2(-20, grande ? -6 : -4);
+                if (grande) ITMUI.Contorno(tb, ITMUI.Hex("1d6a1c"), 4f);
+                var st = ITMUI.Txt(b.transform, "Sub", subs[i], grande ? 22 : 18, grande ? new Color(1, 1, 1, 0.85f) : ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+                ITMUI.Local(st.rectTransform, 0, grande ? -38 : -26, 400, 26);
                 hex[i] = (RectTransform)b.transform;
                 if (i == 0) primeiro = b;
             }
 
+            // MODO PESADELO: cartão especial (vermelho-escuro, a pulsar; cinzento e com cadeado enquanto está fechado)
+            var pc = ITMUI.Botao(palco, "Pesadelo", "Sprites/painel", ITMPesadelo.Aberto ? ITMUI.Hex("5a0c16") : ITMUI.Hex("3a3440"), "", 0, Color.white, AbrirPesadelo);
+            cartaoPesadelo = (RectTransform)pc.transform; ITMUI.PosC(cartaoPesadelo, 1640, 880, 420, 170);
+            ITMUI.Contorno(pc.GetComponent<Image>(), ITMPesadelo.Aberto ? ITMUI.Hex("ff2a3a") : ITMUI.Hex("6a6470"), 4f);
+            var tp1 = ITMUI.Txt(pc.transform, "T", "MODO PESADELO", 40, ITMPesadelo.Aberto ? ITMUI.Hex("ff4a5a") : ITMUI.Hex("9a94a0"), TextAnchor.MiddleCenter);
+            ITMUI.Local(tp1.rectTransform, 0, 24, 400, 54); ITMUI.Contorno(tp1, Color.black, 3f);
+            var tp2 = ITMUI.Txt(pc.transform, "S", ITMPesadelo.Aberto ? "foge da pizzaria... se conseguires" : "corre 10 vezes para abrir", 22, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter);
+            ITMUI.Local(tp2.rectTransform, 0, -30, 400, 30);
+            if (!ITMPesadelo.Aberto)
+            {
+                var cad = ITMUI.Img(pc.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
+                ITMUI.Local(cad.rectTransform, -170, 24, 44, 44);
+            }
+
             string[] icones = { "icone_opcoes", "icone_controlos", "icone_creditos", "icone_sair" };
             string[] dicas = { "OPÇÕES", "TUTORIAL", "CRÉDITOS", "SAIR" };
-            float[] xs = { 104, 237, 376, 511 };
+            float[] xs = { 120, 240, 360, 480 };
             for (int i = 0; i < 4; i++)
             {
                 int k = i;
-                var b = ITMUI.Botao(palco, "Pilula_" + dicas[i], "Sprites/pilula", ITMUI.Laranja, null, 0, Color.white, () => CarregouPilula(k));
-                ITMUI.PosC((RectTransform)b.transform, xs[i], 885, 118, 70);
-                b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 70f;
-                var ic = ITMUI.Img(b.transform, "Icone", "Sprites/" + icones[i], ITMUI.AzulEscuro);
-                ITMUI.Local(ic.rectTransform, 0, 0, 46, 46);
+                var b = ITMUI.Botao(palco, "Pilula_" + dicas[i], "Sprites/circulo", ITMUI.Hex("1a2170"), null, 0, Color.white, () => CarregouPilula(k));
+                ITMUI.PosC((RectTransform)b.transform, xs[i], 880, 92, 92);
+                ITMUI.Contorno(b.GetComponent<Image>(), ITMUI.Amarelo, 3f);
+                var ic = ITMUI.Img(b.transform, "Icone", "Sprites/" + icones[i], ITMUI.Amarelo);
+                ITMUI.Local(ic.rectTransform, 0, 0, 48, 48);
                 ic.preserveAspect = true;
                 var dica = b.gameObject.AddComponent<ITMDica>();
                 dica.texto = dicas[i];
@@ -86,7 +118,7 @@ namespace ITMJogo
             ITMUI.Contorno(aviso, ITMUI.AzulEscuro, 3);
 
             // carteira de moedas (debaixo do logo)
-            var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.AzulEscuro);
+            var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.Hex("1e1f24"));
             ITMUI.PosC(cart.rectTransform, 1672, 282, 210, 70);
             cart.pixelsPerUnitMultiplier = 128f / 70f;
             var icMoeda = ITMUI.Img(cart.transform, "Moeda", "Sprites/moeda", Color.white);
@@ -94,7 +126,7 @@ namespace ITMJogo
             tCarteira = ITMUI.Txt(cart.transform, "Valor", "x " + ITMLoja.Moedas, 36, ITMUI.Amarelo, TextAnchor.MiddleLeft);
             ITMUI.Local(tCarteira.rectTransform, 30, 0, 130, 60);
 
-            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.5   ·   Augusto · João · Mourão · Paulo", 24, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
+            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.9   ·   Augusto · João · Mourão · Paulo", 24, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
             ITMUI.Pos(versao.rectTransform, 1100, 1030, 1900, 1070);
             ITMUI.Sombra(versao, new Color(0, 0, 0, 0.8f), 2);
 
@@ -104,7 +136,7 @@ namespace ITMJogo
             if (porFazer > 0)
             {
                 var ponto = ITMUI.Img(hex[2], "Novos", "Sprites/circulo", ITMUI.Vermelho);
-                ITMUI.Local(ponto.rectTransform, 190, 30, 46, 46);
+                ITMUI.Local(ponto.rectTransform, 205, 30, 46, 46);
                 var pt = ITMUI.Txt(ponto.transform, "N", porFazer.ToString(), 28, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Encher(pt.rectTransform);
             }
@@ -144,6 +176,8 @@ namespace ITMJogo
         {
             // logo a "respirar"
             if (logo != null) logo.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 2.2f) * 0.025f);
+            if (xadrezMenu != null) { var r = xadrezMenu.uvRect; r.y = Mathf.Repeat(Time.unscaledTime * 0.25f, 2f); xadrezMenu.uvRect = r; }
+            if (cartaoPesadelo != null && ITMPesadelo.Aberto) cartaoPesadelo.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 3f) * 0.025f);
 
             if (avisoT > 0f)
             {
@@ -215,14 +249,7 @@ namespace ITMJogo
                     perfil.aoFechar = AoFecharEcra;
                     return;
                 }
-                case 4:
-                {
-                    var loja = ITMLojaEmotes.Abrir();
-                    painelAtual = (RectTransform)loja.transform;
-                    loja.aoFechar = AoFecharEcra;
-                    return;
-                }
-                case 5: AbrirPesadelo(); return;
+                // (v0.9o: os EMOTES passaram para a garagem; o MODO PESADELO é o cartão do canto)
             }
         }
 
@@ -388,13 +415,15 @@ namespace ITMJogo
             var escuro = ITMUI.Img(palco.parent, "Escurecer", null, new Color(0.03f, 0.04f, 0.15f, 0.65f));
             ITMUI.Encher(escuro.rectTransform);
             escuro.raycastTarget = true;
-            var p = ITMUI.Img(escuro.transform, "Painel", "Sprites/painel", ITMUI.Azul);
+            // v0.9o: painel no estilo novo (azul-noite, faixa amarela com o título, borda clara)
+            var p = ITMUI.Img(escuro.transform, "Painel", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.97f));
             ITMUI.Local(p.rectTransform, 0, 0, 900, h);
-            var mold = ITMUI.Img(p.transform, "Moldura", "Sprites/moldura", ITMUI.Laranja);
-            ITMUI.Encher(mold.rectTransform);
-            var t = ITMUI.Txt(p.transform, "Titulo", titulo, 64, ITMUI.Laranja, TextAnchor.MiddleCenter);
-            ITMUI.Local(t.rectTransform, 0, h * 0.5f - 70, 800, 80);
-            ITMUI.Sombra(t, ITMUI.AzulEscuro, 4);
+            ITMUI.Contorno(p, new Color(1f, 1f, 1f, 0.2f), 4f);
+            var fx = ITMUI.Img(p.transform, "Faixa", "Sprites/pilula", ITMUI.Amarelo);
+            ITMUI.Local(fx.rectTransform, 0, h * 0.5f, 620, 92);
+            ITMUI.Sombra(fx, new Color(0, 0, 0, 0.4f), 5f);
+            var t = ITMUI.Txt(fx.transform, "Titulo", titulo, 54, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Encher(t.rectTransform); ITMUI.UmaLinha(t, 54, 22);
             var voltar = ITMUI.Botao(p.transform, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "VOLTAR", 38, ITMUI.AzulEscuro, FecharPainel);
             ITMUI.Local((RectTransform)voltar.transform, 0, -h * 0.5f + 70, 300, 76);
             voltar.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 76f;
