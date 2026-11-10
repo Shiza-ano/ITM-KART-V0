@@ -19,6 +19,7 @@ namespace ITMJogo
     {
         public static readonly string[] NomesNivel = { "SUCATA", "REMENDOS", "PINTADO", "TURBO", "LENDA" };
         static readonly string[] Stats = { "Velocidade", "Aceleração", "Manobra", "Força" };
+        readonly Text[] valoresTxt = new Text[4];
         const int Segmentos = 10;
         static readonly Vector3 Origem = new Vector3(0f, -1000f, 0f);
 
@@ -59,10 +60,6 @@ namespace ITMJogo
         // v0.9o: 12 karts POR ORDEM DE RARIDADE: 3 Comuns, 3 Raros, 2 Épicos, 2 Lendários (Dragão, Pesadelo), 2 Celestiais (Trono, Coroa)
         //                                           TACO PIZZA BANANA JDM CHUV. BROCA NINJA TANQUE DRAGÃO PESADELO TRONO COROA
         static readonly int[] raridade =            { 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4 };
-        static readonly float[] dVel =              { 0, -1, 1, -2, 1, 1, 0, 2, 2, 1, 1, 0 };
-        static readonly float[] dAcel =             { 0.5f, 0.3f, -0.3f, 1.5f, 0, -0.3f, 1f, -1f, 0, 0.3f, -0.5f, 0.5f };
-        static readonly float[] dMan =              { 0.2f, 0.3f, 0, 0.3f, 0, -0.1f, 0.4f, -0.4f, 0, 0.2f, -0.2f, 0.2f };
-        static readonly float[] dForca =            { -0.1f, 0, 0, -0.2f, 0.1f, 0.4f, -0.2f, 0.6f, 0.1f, 0.2f, 0.4f, 0 };
         static readonly string[] papel =
         {
             "leve e fácil de levar", "ágil, um pouco lento", "rápido, demora a arrancar", "arranque brutal, lento", "equilibrado", "forte, demora a arrancar", "acelera e vira muito", "um muro: rápido e pesado", "rápido e forte", "assustador: rápido e forte", "celestial pesado e rápido", "o melhor em tudo",
@@ -125,15 +122,39 @@ namespace ITMJogo
         public static int Raridade(int kart) { return raridade[Mathf.Clamp(kart, 0, raridade.Length - 1)]; }
         public static float KmhMaxRaridade(int r, bool ab) { float v = 124f + 4f * r; return ab ? v : v - 20f; }
 
+        // v0.9o VALORES ÚNICOS: cada kart tem os SEUS valores no nível LENDA (10 gomos na coluna), todos diferentes entre si.
+        // Com 0 gomos parte da base da raridade; cada gomo sobe 1/10 do caminho até ao máximo desse kart (a "taxa" de
+        // cada kart é diferente). VL (valor do kart) = conta com os 4 valores reais, por isso também é único:
+        //   VL = (km/h A-B − 100) × 1,5 + aceleração × 4 + manobra × 12 + força × 30
+        //   LENDA: Taco 166 · Banana 167 · Pizza 169 · JDM 174 · Chuveiro 181 · Broca 186 · Ninja 190 · Tanque 197 ·
+        //          Dragão 205 · Pesadelo 208 · Trono 218 · Coroa 219
+        //                                        TACO   PIZZA  BANANA JDM    CHUV.  BROCA  NINJA  TANQUE DRAGÃO PESAD. TRONO  COROA
+        static readonly float[] maxKmh =        { 123,   121,   127,   124,   128,   129,   130,   133,   137,   136,   141,   140 };
+        static readonly float[] maxAcel =       { 11.5f, 11.8f, 10.3f, 13.4f, 11.9f, 10.9f, 13.2f, 11.0f, 12.4f, 13.2f, 12.6f, 13.6f };
+        static readonly float[] maxMan =        { 4.15f, 4.25f, 3.95f, 4.20f, 4.10f, 3.95f, 4.55f, 3.85f, 4.30f, 4.45f, 4.25f, 4.60f };
+        static readonly float[] maxForca =      { 1.20f, 1.30f, 1.25f, 1.15f, 1.40f, 1.70f, 1.25f, 1.90f, 1.60f, 1.60f, 1.85f, 1.65f };
+        static int K(int kart) { return Mathf.Clamp(kart, 0, raridade.Length - 1); }
+        static float G(int gomos) { return Mathf.Clamp(gomos, 0, Segmentos) / (float)Segmentos; }
+
         public static float Kmh(int kart, int gomosVel, bool ab)
         {
-            int k = Mathf.Clamp(kart, 0, raridade.Length - 1), r = raridade[k];
-            float v = 110f + 3f * r + Mathf.Clamp(gomosVel, 0, Segmentos) * (1.4f + 0.1f * r) + dVel[k];
+            int k = K(kart);
+            float v = Mathf.Lerp(110f + 2f * raridade[k], maxKmh[k], G(gomosVel));
             return ab ? Mathf.Max(110f, v) : Mathf.Max(90f, v - 20f);
         }
-        public static float Acel(int kart, int gomos) { int k = Mathf.Clamp(kart, 0, raridade.Length - 1); return 9f + 0.4f * raridade[k] + 0.3f * Mathf.Clamp(gomos, 0, Segmentos) + dAcel[k]; }
-        public static float Viragem(int kart, int gomos) { int k = Mathf.Clamp(kart, 0, raridade.Length - 1); return 3.6f + 0.1f * raridade[k] + 0.05f * Mathf.Clamp(gomos, 0, Segmentos) + dMan[k]; }
-        public static float Forca(int kart, int gomos) { int k = Mathf.Clamp(kart, 0, raridade.Length - 1); return 1f + 0.04f * Mathf.Clamp(gomos, 0, Segmentos) + dForca[k]; }
+        public static float Acel(int kart, int gomos) { int k = K(kart); return Mathf.Lerp(8.5f + 0.3f * raridade[k], maxAcel[k], G(gomos)); }
+        public static float Viragem(int kart, int gomos) { int k = K(kart); return Mathf.Lerp(3.5f + 0.05f * raridade[k], maxMan[k], G(gomos)); }
+        public static float Forca(int kart, int gomos) { int k = K(kart); return Mathf.Lerp(1f, maxForca[k], G(gomos)); }
+        public static int VL(int kart, int gv, int ga, int gm, int gf)
+        {
+            return Mathf.RoundToInt((Kmh(kart, gv, true) - 100f) * 1.5f + Acel(kart, ga) * 4f + Viragem(kart, gm) * 12f + Forca(kart, gf) * 30f);
+        }
+        int VLAtual(int extraColuna = -1)
+        {
+            int[] g = new int[4];
+            for (int c = 0; c < 4; c++) g[c] = Mathf.Min(Segmentos, valores[atual, c] + (c == extraColuna ? 1 : 0));
+            return VL(atual, g[0], g[1], g[2], g[3]);
+        }
 
         // o que foi escolhido na garagem (para a corrida): gomos das 4 colunas
         public const string ChaveGomos = "ITM_GaragemGomos";
@@ -300,6 +321,8 @@ namespace ITMJogo
                 ITMUI.Local(ic.rectTransform, -230, y + 22, 78, 78);
                 var nm = ITMUI.Txt(tabua.transform, "Nome" + s, Stats[s], 34, ITMUI.Hex("2a2c33"), TextAnchor.MiddleLeft);
                 ITMUI.Local(nm.rectTransform, -2, y + 28, 380, 46);
+                valoresTxt[s] = ITMUI.Txt(tabua.transform, "Valor" + s, "", 26, ITMUI.Hex("8a6a10"), TextAnchor.MiddleRight);
+                ITMUI.Local(valoresTxt[s].rectTransform, 50, y + 26, 220, 40);
                 var trilho = ITMUI.Img(tabua.transform, "Trilho" + s, "Sprites/pilula", ITMUI.Hex("deddd5"));
                 ITMUI.Local(trilho.rectTransform, -42, y - 40, 400, 50);
                 for (int k = 0; k < Segmentos; k++)
@@ -791,6 +814,7 @@ namespace ITMJogo
             p.transform.localRotation = Quaternion.Euler(0, 12f, 0);   // de frente para a câmara (que está em +z)
             p.transform.localScale = Vector3.one * 1.15f;
             foreach (var c in p.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            ITMVariantes.Aplicar(p, ITMVariantes.Escolhida(id), id);   // v0.9o: versão escolhida (normal, prateada, dourada)
             ITMEstiloNovo.Contornar(p, 0.006f);
             paulo = p.transform;
             AtualizarPilotoIcone();
@@ -820,7 +844,7 @@ namespace ITMJogo
             {
                 int id = ordem[i];
                 float x = x0 + (i % colunas) * passoX, y = y0 + (i / colunas) * passoY;
-                var b = ITMUI.Botao(fundo.transform, "Carta" + id, "Cartas/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id], Color.white, "", 0, Color.white, () =>
+                var b = ITMUI.Botao(fundo.transform, "Carta" + id, ITMVariantes.Carta(id, ITMVariantes.Escolhida(id)), Color.white, "", 0, Color.white, () =>
                 {
                     PorPiloto(id);
                     FecharPilotos();
@@ -839,7 +863,42 @@ namespace ITMJogo
                 }
             }
             var fechar = ITMUI.Botao(fundo.transform, "Fechar", "Sprites/hexagono", ITMUI.Laranja, "FECHAR", 34, ITMUI.AzulEscuro, FecharPilotos);
-            ITMUI.PosC((RectTransform)fechar.transform, 960, 990, 300, 100);
+            ITMUI.PosC((RectTransform)fechar.transform, 1300, 990, 300, 100);
+            // v0.9o VERSÕES (skins) do piloto escolhido: NORMAL › PRATEADO (compra-se) › DOURADO (maestria 5)
+            int vAtual = ITMVariantes.Escolhida(pilotoAtual);
+            var versao = ITMUI.Botao(fundo.transform, "Versao", "Sprites/hexagono", vAtual == ITMVariantes.Ouro ? ITMUI.Hex("f0b93a") : vAtual == ITMVariantes.Prata ? ITMUI.Hex("c9d3e0") : ITMUI.Hex("2F6BEA"),
+                "VERSÃO: " + ITMVariantes.Nome(pilotoAtual, vAtual) + "  ›", 32, vAtual == ITMVariantes.Normal ? Color.white : ITMUI.AzulEscuro, () => TrocarVersao(palco));
+            ITMUI.PosC((RectTransform)versao.transform, 800, 990, 480, 100);
+            var dicaV = ITMUI.Txt(fundo.transform, "DicaVersao", ElencoVersoes(pilotoAtual), 22, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(dicaV.rectTransform, 800, 1060, 700, 36); ITMUI.Contorno(dicaV, ITMUI.AzulEscuro, 2f);
+        }
+
+        static string ElencoVersoes(int id)
+        {
+            string s = "";
+            for (int v = 0; v < 3; v++)
+            {
+                bool ok = ITMVariantes.Desbloqueada(id, v);
+                s += (v > 0 ? "  ·  " : "") + (ok ? "<color=#7CFF8A>" : "<color=#FFFFFF99>") + ITMVariantes.Nome(id, v) + (ok ? " ✔" : " (" + ITMVariantes.ComoDesbloquear(id, v) + ")") + "</color>";
+            }
+            return s;
+        }
+
+        // passa à versão seguinte do piloto: a prateada compra-se (moedas a sério), a dourada abre na maestria 5
+        void TrocarVersao(RectTransform palco)
+        {
+            int id = pilotoAtual, v = (ITMVariantes.Escolhida(id) + 1) % 3;
+            if (v == ITMVariantes.Prata && !ITMVariantes.Desbloqueada(id, v))
+            {
+                if (!ITMVariantes.ComprarPrata(id) && ITMVariantes.Desbloqueada(id, ITMVariantes.Ouro)) v = ITMVariantes.Ouro;
+                else if (!ITMVariantes.Desbloqueada(id, v)) { ITMSons.Erro(); Aviso("VERSÃO PRATEADA\n<size=40>" + ITMVariantes.ComoDesbloquear(id, v).ToUpper() + "</size>"); return; }
+                else if (v == ITMVariantes.Prata) ITMSons.Compra();
+            }
+            if (v == ITMVariantes.Ouro && !ITMVariantes.Desbloqueada(id, v)) v = ITMVariantes.Normal;   // salta a dourada fechada
+            ITMVariantes.Escolher(id, v);
+            PorPiloto(id);
+            FecharPilotos(); AbrirPilotos(palco);
+            Aviso(ITMVariantes.Nome(id, v));
         }
 
         void FecharPilotos()
@@ -962,7 +1021,7 @@ namespace ITMJogo
         void AtualizarPilotoIcone()
         {
             if (iconePiloto == null) return;
-            iconePiloto.sprite = ITMUI.Spr("Cartas/" + pilotoAtual.ToString("00") + "_" + ITMElenco.Ficheiros[pilotoAtual]);
+            iconePiloto.sprite = ITMUI.Spr(ITMVariantes.Carta(pilotoAtual, ITMVariantes.Escolhida(pilotoAtual)));
         }
 
         void Melhorar(int s)
@@ -1022,8 +1081,17 @@ namespace ITMJogo
             }
             tNome.text = Karts[atual].nome + "  <size=24>L" + nivel + " · " + (atual + 1) + "/" + Karts.Length + "</size>";
             if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : DouradoAberto(atual) ? "DOURADO" : "DOURADO (L5)");
-            tCC.text = (10 + total * 3) + " VL";
-            tMais.text = selecionada >= 0 ? "+3" : "";
+            tCC.text = VLAtual() + " VL";
+            tMais.text = selecionada >= 0 ? "+" + (VLAtual(selecionada) - VLAtual()) : "";
+            // valor real de cada coluna ao lado do nome (os karts são todos diferentes)
+            for (int s3 = 0; s3 < 4 && valoresTxt[s3] != null; s3++)
+            {
+                int g3 = valores[atual, s3];
+                valoresTxt[s3].text = s3 == 0 ? Mathf.RoundToInt(Kmh(atual, g3, true)) + " km/h"
+                                    : s3 == 1 ? Acel(atual, g3).ToString("0.0")
+                                    : s3 == 2 ? Viragem(atual, g3).ToString("0.00")
+                                    : Forca(atual, g3).ToString("0.00");
+            }
             tCarteira.text = carteira.ToString("#,0").Replace(",", " ");
             int rr = Raridade(atual);
             if (!Aberto(atual))

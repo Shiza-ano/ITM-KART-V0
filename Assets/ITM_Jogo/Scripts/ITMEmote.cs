@@ -137,21 +137,29 @@ namespace ITMJogo
                     break;
                 }
 
-                case 2: // PASSINHO DO JAMAL — pés rápidos a cruzar, abre e fecha, ombros soltos
-                {
-                    float r = t * 11f;
-                    p.pE = new Vector3(-35 * Pos(r), 0, -14 * S(t * 5.5f));
-                    p.pD = new Vector3(-35 * Pos(r + Mathf.PI), 0, 14 * S(t * 5.5f));
-                    p.cE = new Vector3(60 * Pos(r), 0, 0);
-                    p.cD = new Vector3(60 * Pos(r + Mathf.PI), 0, 0);
-                    p.desloc = new Vector3(0.1f * S(t * 5.5f), 0, 0);
-                    p.salto = 0.05f * Abs(r);
-                    p.tr = new Vector3(12, 10 * S(t * 5.5f), 6 * S(r));
-                    p.bE = new Vector3(30 * S(r), 0, -20);
-                    p.bD = new Vector3(-30 * S(r), 0, 20);
-                    p.aE = new Vector3(-50, 0, 0);
-                    p.aD = new Vector3(-50, 0, 0);
-                    p.cab = new Vector3(8 * Abs(r), -10 * S(t * 5.5f), 0);
+                case 2: // PASSINHO DO JAMAL (v0.9o, igual ao vídeo): ciclo de 1,4 s — 0,7 s em cada pé (~86 BPM).
+                {           // Joelhos fletidos, o pé livre sobe e cruza para dentro, DOIS ressaltos por passo,
+                            // tronco inclinado a rodar para o lado do pé que sobe, braço direito dobrado à frente do
+                            // peito a "bombear" no ressalto e o esquerdo solto a balançar.
+                    const float W = 2f * Mathf.PI / 1.4f;          // um passo para cada lado em 1,4 s
+                    float lado = S(t * W);                          // > 0: sobe o pé esquerdo · < 0: sobe o direito
+                    float res = Abs(t * W * 2f);                    // 2 ressaltos por passo (de 0,35 em 0,35 s)
+                    float le = Pos(t * W), ld = Pos(t * W + Mathf.PI);
+                    // pernas: a que sobe dobra o joelho e cruza para dentro; a de apoio fica fletida e acompanha o ressalto
+                    p.pE = new Vector3(-42 * le - 10 * res, 0, 14 * le);
+                    p.pD = new Vector3(-42 * ld - 10 * res, 0, -14 * ld);
+                    p.cE = new Vector3(75 * le + 18 * res, 0, 0);
+                    p.cD = new Vector3(75 * ld + 18 * res, 0, 0);
+                    p.salto = -0.035f + 0.04f * (1f - res);         // desce no ressalto, sobe entre ressaltos
+                    p.desloc = new Vector3(0.04f * lado, 0, 0);
+                    // tronco: inclinado para a frente, roda e verga para o lado do pé que sobe
+                    p.tr = new Vector3(9 + 4 * res, 12 * lado, 5 * lado);
+                    p.cab = new Vector3(7 * res - 3, -8 * lado, -3 * lado);
+                    // braço direito dobrado à frente do peito (bombeia no ressalto), esquerdo solto a balançar
+                    p.bD = new Vector3(-48 - 8 * res, -22, 14);
+                    p.aD = new Vector3(-105 + 12 * res, 0, 0);
+                    p.bE = new Vector3(18 * lado, 0, -12 - 6 * res);
+                    p.aE = new Vector3(-28 - 10 * res, 0, 0);
                     break;
                 }
 
