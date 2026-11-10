@@ -1209,8 +1209,86 @@ def k_pesadelo_v9(M, P):
     neon_baixo(M, P, 30)
     return 'gorda'
 
+def k_pesadelo_ultra(M, P):
+    """v0.9o PESADELO LENDA "ULTRA": carroçaria preta esculpida em placas sobrepostas com costuras de néon vermelho,
+    CAVEIRA no nariz com olhos a brilhar e chifres curvos, espinha de picos no dorso, armaduras por cima das rodas,
+    ASAS DE MORCEGO grandes atrás (membrana recortada com nervuras de metal e aresta de néon), TURBINA a jato no
+    meio da traseira com núcleo vermelho e lâminas, dois pós-combustores com chamas e néon por baixo."""
+    pele = M['CORPO']; esc = M['ESC']; neon = M['NEON']; osso = M['BRANCO']
+    chassis_preto(M, P)
+    # --- casco principal: duas camadas (baixo largo + dorso estreito), cortadas por baixo e nos cavados das rodas
+    c = esfera((0, -2, 18), (40, 112, 17), 48, 20); boole(c, cubo((0, 0, -8), (120, 280, 30)), 'DIFFERENCE')
+    boole(c, caixa((0, -28, 38), (34, 52, 30), 8), 'DIFFERENCE'); arcos(c, 3); P(c, pele, 40)
+    d = esfera((0, -10, 27), (24, 92, 14), 40, 16); boole(d, cubo((0, 0, 5), (80, 260, 30)), 'DIFFERENCE')
+    boole(d, caixa((0, -28, 40), (30, 50, 30), 8), 'DIFFERENCE'); P(d, esc, 40)
+    # costuras de néon ao longo do casco
+    for s_ in (1, -1):
+        P(tubo([(s_ * 34, 78, 19), (s_ * 39, 30, 23), (s_ * 39, -30, 24), (s_ * 33, -84, 21)], 0.6, 'neon'), neon)
+        P(tubo([(s_ * 18, 70, 31), (s_ * 22, 20, 34), (s_ * 21, -40, 34)], 0.45, 'neon'), neon)
+    P(caixa((0, 40, 39), (6, 70, 3), 1.4, rot=(-6, 0, 0)), M['DET'])          # risca vermelha no capô
+    for s_ in (1, -1): P(caixa((s_ * 16, 52, 37), (3, 46, 2.4), 1, rot=(-6, 0, s_ * -8)), M['DET'])
+    # --- espinha de picos no dorso (atrás do banco)
+    for k in range(6):
+        y = -62 - k * 9; h = 13 - k * 1.6
+        P(cil((0, y, 33 + h / 2), 3.6 - k * 0.35, h, v=4, r2=0.2, rot=(-20, 0, 45)), M['PRETO'], 20)
+    # --- CAVEIRA no nariz
+    cr = esfera((0, 98, 26), (17, 15, 15), 32, 16); P(cr, osso, 40)
+    for s_ in (1, -1):
+        o = esfera((s_ * 6.5, 111, 29), (4.6, 4, 4.6), 20, 10); boole(cr, o, 'DIFFERENCE')
+        P(esfera((s_ * 6.5, 108.6, 29), (2.6, 2, 2.6), 16, 8), M['OLHO'])          # olhos a brilhar
+    P(caixa((0, 107, 17), (16, 8, 6), 2.5), osso)                                  # maxilar
+    for k in range(5): P(caixa((-6 + k * 3, 111, 19.5), (2.2, 1.6, 3), 0.6, seg=2), M['BRANCO'])   # dentes
+    P(esfera((0, 112.2, 23.5), (1.8, 1.2, 2.4), 12, 8), M['PRETO'])                # nariz da caveira
+    # chifres curvos a sair da caveira, para trás e para cima
+    for s_ in (1, -1):
+        P(tubo([(s_ * 11, 97, 33), (s_ * 18, 92, 42), (s_ * 21, 81, 48), (s_ * 17, 70, 50)], 3.0, 'chifre', raios=[1.0, 0.8, 0.5, 0.1]), M['PRETO'], 35)
+        P(toro((s_ * 13.5, 97.5, 35), 4.4, 0.8, rot=(0, 60, 0), seg=20, mseg=6), M['OURO'])
+    # --- armaduras por cima das rodas (3 placas sobrepostas) com néon na aresta
+    for s_ in (1, -1):
+        for (y, z, sz) in ((58.6, 33, 1.0), (-68.1, 36, 1.15)):
+            for k in range(3):
+                o = caixa((s_ * 42, y + 9 - k * 9, z - k * 1.2), (24 * sz, 14, 4), 1.5, rot=(-10 + k * 10, s_ * 8, 0)); bevel(o, 0.5, 2); P(o, pele if k != 1 else M['DET'], 30)
+            P(tubo([(s_ * 54 * sz, y + 18, z - 2), (s_ * 55 * sz, y - 20, z - 3)], 0.6, 'neon'), neon)
+            for k in range(3): P(cil((s_ * (45 + k * 2), y - 6 + k * 6, z + 3.2), 1.4, 5, v=4, r2=0.1), M['METAL'], 20)
+    # --- ASAS DE MORCEGO (atrás): membrana aberta para os lados e para cima, varrida para trás, com a borda de trás
+    # recortada em arcos, 3 nervuras de metal com garras nas pontas e a aresta da frente em néon
+    for s_ in (1, -1):
+        rot = Euler((0, math.radians(-30 * s_), math.radians(-14 * s_)))
+        centro = Vector((s_ * 50, -80, 60))
+        def W(lx, ly, lz=1.4):   # ponto na membrana (coordenadas locais) -> mundo
+            v = Vector((lx, ly, lz)); v.rotate(rot); return tuple(centro + v)
+        mem = cubo(tuple(centro), (64, 44, 2.0), rot=(0, -30 * s_, -14 * s_))
+        for k in range(3):
+            boole(mem, cil(W(s_ * (-16 + k * 20), -27, 0), 10.5, 60, v=32), 'DIFFERENCE')
+        bevel(mem, 0.5, 2); P(mem, esc, 30)
+        raiz = W(s_ * -31, 6)
+        for (lx, ly) in ((34, 22), (30, 2), (20, -14)):
+            P(tubo([raiz, W(s_ * lx * 0.45, ly * 0.6 + 4), W(s_ * lx, ly)], 1.3, 'nerv', raios=[1.3, 1, 0.55]), M['METAL'], 30)
+            tip = Vector(W(s_ * lx, ly)); P(esfera(tuple(tip), (1.8, 1.8, 1.8), 12, 8), M['DET'])
+        P(tubo([raiz, W(s_ * 0, 18), W(s_ * 34, 22)], 0.7, 'neon'), neon)
+        P(caixa(raiz, (12, 16, 12), 3), M['METAL'])
+        P(tubo([(s_ * 16, -70, 30), raiz], 2.2, 'braco'), M['PRETO'])     # braço que liga a asa ao casco
+    # --- TURBINA a jato no meio da traseira
+    tb = cil((0, -100, 30), 15, 22, rot=(90, 0, 0), v=40); boole(tb, cil((0, -100, 30), 12.5, 30, rot=(90, 0, 0), v=40), 'DIFFERENCE'); P(tb, M['METAL'], 35)
+    P(toro((0, -111.2, 30), 13.6, 1.3, rot=(90, 0, 0), seg=40, mseg=8), neon)
+    P(cil((0, -96, 30), 9, 6, rot=(90, 0, 0), v=32), neon)                             # núcleo vermelho
+    P(cil((0, -104, 30), 3.5, 14, rot=(90, 0, 0), v=20, r2=1), M['PRETO'])
+    for k in range(10):
+        a = k * math.pi / 5; P(cubo((math.cos(a) * 7, -101, 30 + math.sin(a) * 7), (3, 1, 10), rot=(25, math.degrees(a), 0)), M['PRETO'])
+    for s_ in (1, -1):   # pós-combustores
+        P(cil((s_ * 24, -108, 18), 5.5, 16, rot=(90, 0, 0), v=24, r2=4.2), M['METAL'])
+        P(cil((s_ * 24, -116.5, 18), 3.8, 0.6, rot=(90, 0, 0), v=24), neon)
+        chama(M, P, (s_ * 24, -118, 18), 20, 4.2)
+    chama(M, P, (0, -113, 30), 26, 7)
+    # --- cockpit
+    banco(M, P, -36, 18, larg=34); volante(M, P, 10, 44)
+    P(caixa((0, -4, 35), (30, 18, 7), 3, rot=(-32, 0, 0)), M['VIDRO'])
+    farolins(M, P, -98, 22, 36)
+    neon_baixo(M, P, 30)
+    return 'gorda'
+
 LENDAS = dict(coroa=k_coroa_v9, taco=k_taco, dragao=k_dragao, pizza=k_pizza, ninja=k_ninja, 
-              banana=k_banana, trono=k_trono, jdm=k_jdm_v9, tanque=k_tanque_v9, chuveiro=k_chuveiro_v9, broca=k_broca, pesadelo=k_pesadelo_v9)
+              banana=k_banana, trono=k_trono, jdm=k_jdm_v9, tanque=k_tanque_v9, chuveiro=k_chuveiro_v9, broca=k_broca, pesadelo=k_pesadelo_ultra)
 
 CONSTR = dict(itm=lambda N, M, P: k_itm(N, M, P), coroa=lambda N, M, P: k_itm(N, M, P, True), furia=k_furia, tacho=k_tacho,
               foguete=k_foguete, jdm=k_jdm, hotdog=k_hotdog, fusca=k_fusca, bolha=k_bolha, chuveiro=k_chuveiro, tanque=k_tanque, pesadelo=k_pesadelo)
@@ -1417,6 +1495,10 @@ if __name__ == '__main__':
                 pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))
                 if pasta: prever(pasta, k, N, tipo)
         sys.exit(0)
+    if args[:1] == ['ultra']:   # v0.9o: só o Pesadelo LENDA ultra
+        pecas, tipo = construir('pesadelo', 5); exportar(pecas, 'kg_pesadelo_5')
+        if pasta: prever(pasta, 'pesadelo', 5, tipo)
+        print('RODA', tipo); sys.exit(0)
     if args == ['lendas']:
         for k in KARTS + NOVOS:
             if k not in LENDAS: continue
