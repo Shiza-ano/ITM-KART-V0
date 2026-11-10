@@ -247,6 +247,7 @@ namespace ITMJogo
                 return;
             }
             if (giroT > 0f) return;
+            ITMDano.Golpe(kart, arma == "tnt" || arma == "esmagador" || arma == "comboio" ? 1.2f : 1f);   // v0.9o: pancada forte = perde uma peça
             if (!bot) ITMEventos.De(jogadorN).atingido++;
             int quem = ITMEventos.Jogador(atacante);
             if (quem > 0 && atacante != kart)

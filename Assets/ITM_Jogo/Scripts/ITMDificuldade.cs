@@ -17,7 +17,12 @@ namespace ITMJogo
 
         public static int Atual
         {
-            get { return Mathf.Clamp(PlayerPrefs.GetInt(Chave, 1), 0, Nomes.Length - 1); }
+            get
+            {
+                // v0.9o: nas TAÇAS a dificuldade é fixa (sobe de taça para taça); fora delas escolhe-se no ecrã dos mapas
+                if (ITMTacasAB.EventoAtivo >= 0) return ITMTacasAB.Dificuldade(ITMTacasAB.TacaAtiva);
+                return Mathf.Clamp(PlayerPrefs.GetInt(Chave, 1), 0, Nomes.Length - 1);
+            }
             set { PlayerPrefs.SetInt(Chave, Mathf.Clamp(value, 0, Nomes.Length - 1)); PlayerPrefs.Save(); }
         }
 

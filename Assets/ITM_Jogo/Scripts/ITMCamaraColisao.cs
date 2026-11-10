@@ -25,13 +25,48 @@ namespace ITMJogo
             cc.cam = c;
         }
 
-        void OnEnable() { RenderPipelineManager.beginCameraRendering += AntesDeDesenhar; }
-        void OnDisable() { RenderPipelineManager.beginCameraRendering -= AntesDeDesenhar; }
+        void OnEnable() { RenderPipelineManager.beginCameraRendering += AntesDeDesenhar; RenderPipelineManager.endCameraRendering += DepoisDeDesenhar; }
+        void OnDisable() { RenderPipelineManager.beginCameraRendering -= AntesDeDesenhar; RenderPipelineManager.endCameraRendering -= DepoisDeDesenhar; }
 
         void AntesDeDesenhar(ScriptableRenderContext ctx, Camera c)
         {
             if (c == null || c != cam) return;
             Corrigir();
+            Vida();
+        }
+
+        // ------------------------------------------------------------ v0.9o CÂMARA COM VIDA
+        // inclina um pouco para dentro das curvas, treme nas pancadas e ao aterrar de um salto, e dá um "soco" no turbo.
+        // A mexida é só para este desenho: depois de desenhar volta tudo onde o Cinemachine pôs (não se acumula).
+        static float abanao;
+        public static void Abanar(float forca) { abanao = Mathf.Max(abanao, Mathf.Clamp01(forca)); }
+        Vector3 posGuardada; Quaternion rotGuardada; bool mexida;
+        float inclina, yawAnt, vyAnt, noArT;
+
+        void Vida()
+        {
+            if (kart == null || kart.Rigidbody == null) return;
+            float dt = Mathf.Max(1e-4f, Time.deltaTime);
+            posGuardada = transform.position; rotGuardada = transform.rotation; mexida = true;
+            // inclinação nas curvas (pela rapidez a virar)
+            float yaw = kart.transform.eulerAngles.y;
+            float rodar = Mathf.DeltaAngle(yawAnt, yaw) / dt; yawAnt = yaw;
+            float vel = kart.Rigidbody.velocity.magnitude;
+            inclina = Mathf.Lerp(inclina, Mathf.Clamp(-rodar * 0.035f, -4f, 4f) * Mathf.Clamp01(vel / 20f), 1f - Mathf.Exp(-5f * dt));
+            // aterrar depois de estar no ar
+            float vy = kart.Rigidbody.velocity.y;
+            if (vy < -6f) noArT += dt; else { if (noArT > 0.35f && vy > vyAnt + 4f) Abanar(Mathf.Clamp01(noArT * 0.6f)); noArT = 0f; }
+            vyAnt = vy;
+            abanao = Mathf.MoveTowards(abanao, 0f, dt * 2.2f);
+            Vector3 tremor = abanao > 0.001f ? new Vector3(Mathf.PerlinNoise(Time.time * 30f, 0f) - 0.5f, Mathf.PerlinNoise(0f, Time.time * 30f) - 0.5f, 0f) * abanao * 0.5f : Vector3.zero;
+            transform.position += transform.rotation * tremor;
+            transform.rotation = transform.rotation * Quaternion.Euler(0f, 0f, inclina + tremor.x * 6f);
+        }
+
+        void DepoisDeDesenhar(ScriptableRenderContext ctx, Camera c)
+        {
+            if (c == null || c != cam || !mexida) return;
+            transform.position = posGuardada; transform.rotation = rotGuardada; mexida = false;
         }
 
         void Corrigir()

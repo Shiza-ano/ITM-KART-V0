@@ -1418,7 +1418,7 @@ namespace UnityEngine.VFX { public class VisualEffect : Behaviour { } }
 namespace UnityEngine.Rendering
 {
     public struct ScriptableRenderContext { }
-    public static class RenderPipelineManager { public static event System.Action<ScriptableRenderContext, UnityEngine.Camera> beginCameraRendering; static void N() { beginCameraRendering?.Invoke(default(ScriptableRenderContext), null); } }
+    public static class RenderPipelineManager { public static event System.Action<ScriptableRenderContext, UnityEngine.Camera> beginCameraRendering, endCameraRendering; static void N() { beginCameraRendering?.Invoke(default(ScriptableRenderContext), null); endCameraRendering?.Invoke(default(ScriptableRenderContext), null); } }
 
     public enum AmbientMode { Skybox, Trilight, Flat = 3, Custom }
     public enum DefaultReflectionMode { Skybox, Custom }

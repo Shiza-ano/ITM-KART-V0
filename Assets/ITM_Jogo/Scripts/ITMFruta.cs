@@ -7,7 +7,7 @@ namespace ITMJogo
 {
     // v0.9n APANHA-FRUTA (mapas A-B, sozinho): ao longo da descida há grupos de fruta (melancias, laranjas, maçãs e
     // cachos de uvas) em filas, ziguezagues e arcos. Passar por cima apanha-a (salta, faz "ding" e soma). No fim, as
-    // estrelas: 1 = 40 %, 2 = 60 %, 3 = 80 % da fruta. A melhor marca de cada mapa fica guardada.
+    // estrelas: 1 = 35 %, 2 = 55 %, 3 = 75 % da fruta. A melhor marca de cada mapa fica guardada.
     public class ITMFruta : MonoBehaviour
     {
         public static ITMFruta Atual;
@@ -25,7 +25,7 @@ namespace ITMJogo
         {
             if (total <= 0) return 0;
             float f = n / (float)total;
-            return f >= 0.8f ? 3 : f >= 0.6f ? 2 : f >= 0.4f ? 1 : 0;
+            return f >= 0.75f ? 3 : f >= 0.55f ? 2 : f >= 0.35f ? 1 : 0;   // v0.9o: mais fácil (filas direitas + íman de 3,2 m)
         }
         public static int Melhor(string cena) { return PlayerPrefs.GetInt("ITM_Fruta_" + cena, 0); }
         public static bool Guardar(string cena, int n)
@@ -100,36 +100,45 @@ namespace ITMJogo
 
         void Espalhar()
         {
+            // v0.9o: no apanha-fruta não há moedas — cada moeda da pista passa a ser uma fruta
+            foreach (var m in FindObjectsOfType<ITMMoeda>())
+            {
+                var pos = m.transform.position;
+                var t = NovaFruta(Random.Range(0, 4), pos);
+                pecas.Add(new Peca { t = t, base_ = pos, fase = Random.value * 6f });
+                Destroy(m.gameObject);
+            }
+            // e filas DIREITAS bem distribuídas: 6 frutas de 4 em 4 m, a cada ~70 m, a alternar entre o meio,
+            // a esquerda e a direita da estrada (a fila muda de faixa devagar, nunca aos saltos)
             var P = pista.pontos; var Wd = pista.larguras;
             int fim = Mathf.Min(pista.fimIdx, P.Length - 2);
-            var rng = new System.Random(1234 + fim);
-            int padrao = 0;
-            for (int i = 50; i < fim - 20; i += 34)
+            float[] faixas = { 0f, -0.45f, 0f, 0.45f };
+            int n = 0;
+            for (int i = 60; i < fim - 30; i += 36, n++)
             {
-                Vector3 f = (P[i + 1] - P[i]); f.y = 0; f.Normalize();
-                Vector3 d = new Vector3(f.z, 0, -f.x);
-                float w = (Wd != null && i < Wd.Length ? Wd[i] : 10f) * 0.75f;
-                int tipo = rng.Next(4);
-                padrao = (padrao + 1 + rng.Next(2)) % 4;
-                for (int k = 0; k < 5; k++)
+                float lat0 = faixas[n % faixas.Length], lat1 = faixas[(n + 1) % faixas.Length];
+                int tipo = n % 4;
+                for (int k = 0; k < 6; k++)
                 {
                     int j = Mathf.Min(fim - 1, i + k * 2);
                     Vector3 fj = P[Mathf.Min(j + 1, P.Length - 1)] - P[j]; fj.y = 0; fj.Normalize();
                     Vector3 dj = new Vector3(fj.z, 0, -fj.x);
-                    float lat;
-                    switch (padrao)
-                    {
-                        case 0: lat = 0f; break;                                         // fila no meio
-                        case 1: lat = Mathf.Sin(k * 1.3f) * w; break;                     // ziguezague
-                        case 2: lat = (k - 2) * w * 0.45f; break;                        // diagonal
-                        default: lat = (rng.Next(2) == 0 ? -1f : 1f) * w * 0.7f; break;  // de lado (arriscado)
-                    }
-                    var pos = P[j] + dj * lat + Vector3.up * 1.4f;
+                    float w = Wd != null && j < Wd.Length ? Wd[j] : 10f;
+                    // nas curvas fortes a fila fica no meio (assim apanha-se sem sair da trajetória)
+                    float lat = Mathf.Lerp(lat0, lat1, k / 5f * 0.5f) * w;
+                    var pos = P[j] + dj * lat + Vector3.up * 1.3f;
+                    if (Perto(pos, 3f)) continue;   // já há uma fruta (de uma moeda) aqui
                     var t = NovaFruta(tipo, pos);
-                    pecas.Add(new Peca { t = t, base_ = pos, fase = (float)rng.NextDouble() * 6f });
+                    pecas.Add(new Peca { t = t, base_ = pos, fase = k * 0.6f });
                 }
             }
             Total = pecas.Count;
+        }
+
+        bool Perto(Vector3 p, float d)
+        {
+            foreach (var q in pecas) if ((q.base_ - p).sqrMagnitude < d * d) return true;
+            return false;
         }
 
         void MontarHUD()
@@ -181,7 +190,7 @@ namespace ITMJogo
                 if ((p.base_ - kp).sqrMagnitude > 2500f) continue;   // só anima as que estão perto (50 m)
                 p.t.position = p.base_ + Vector3.up * (Mathf.Sin(t * 3f + p.fase) * 0.25f);
                 p.t.rotation = Quaternion.Euler(0, t * 90f + p.fase * 40f, 0);
-                if ((p.base_ - kp).sqrMagnitude < 2.6f * 2.6f)
+                if ((p.base_ - kp).sqrMagnitude < 3.2f * 3.2f)
                 {
                     p.apanhada = true; p.morte = t;
                     Apanhadas++;

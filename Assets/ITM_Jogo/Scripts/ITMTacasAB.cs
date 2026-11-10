@@ -24,6 +24,10 @@ namespace ITMJogo
             new TacaAB { nome = "TAÇA MÓNACO", cena = "ITM_MonacoAB", voltas = "ITM_Monaco", boss = "ESPECTRO", piloto = 21, raridade = 4, cor = "B040FF" },
         };
 
+        // dificuldade fixa de cada taça (0 FÁCIL · 1 NORMAL · 2 DIFÍCIL · 3 INSANO)
+        static readonly int[] dificuldade = { 1, 1, 2, 2, 3 };
+        public static int Dificuldade(int t) { return dificuldade[Mathf.Clamp(t, 0, dificuldade.Length - 1)]; }
+
         public static readonly string[] NomesEvento = { "CORRIDA A-B", "3 VOLTAS", "CONTRA-RELÓGIO", "APANHA-FRUTA", "BOSS" };
         public static readonly string[] Objetivos = { "ACABA NOS 3 PRIMEIROS!", "ACABA NOS 3 PRIMEIROS!", "GANHA A MEDALHA DE PRATA!", "APANHA FRUTA PARA 2 ESTRELAS!", "VENCE O BOSS ATÉ À META!" };
         public static readonly int[] Premios = { 150, 150, 200, 200, 600 };

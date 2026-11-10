@@ -166,6 +166,7 @@ namespace ITMJogo.Editor
                 case "bomba": Obstaculo(raiz, o, ITMJogo.ITMObstaculo.Tipo.Bomba); return true;
                 case "comboio": Obstaculo(raiz, o, ITMJogo.ITMObstaculo.Tipo.Comboio); return true;
                 case "poste": Obstaculo(raiz, o, ITMJogo.ITMObstaculo.Tipo.Poste); return true;
+                case "tnt": Obstaculo(raiz, o, ITMJogo.ITMObstaculo.Tipo.TNT); return true;
                 case "atalho": Atalho(raiz, o); return true;
                 case "atalho_pt": AtalhoPonto(o); return true;
                 case "predio": Predio(raiz, j, o); return true;

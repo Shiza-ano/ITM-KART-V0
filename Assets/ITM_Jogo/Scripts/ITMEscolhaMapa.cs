@@ -30,8 +30,9 @@ namespace ITMJogo
         }
         int modo;
         List<int> idx = new List<int>();     // índices em ITMMapas.Lista dos mapas deste modo
-        Text tDicaModo;
+        Text tDicaModo, tDif;
         Image pilulaCor;
+        RectTransform caixaDif;
 
         System.Action<int> aoJogar;
         System.Action aoVoltar;
@@ -122,6 +123,23 @@ namespace ITMJogo
             ITMUI.Contorno(tModo, ITMUI.AzulEscuro, 3f);
             tDicaModo = ITMUI.Txt(palco, "DicaModo", "", 22, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
             ITMUI.PosC(tDicaModo.rectTransform, CX, 162, 900, 30);
+
+            // v0.9o DIFICULDADE (só nos modos com bots: CORRIDA A-B e 3 VOLTAS; nas taças é fixa). Teclas Q / E.
+            caixaDif = ITMUI.Novo(palco, "Dificuldade"); ITMUI.PosC(caixaDif, 1660, 96, 420, 110);
+            var ld = ITMUI.Txt(caixaDif, "Rotulo", "DIFICULDADE", 22, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.Local(ld.rectTransform, 0, 36, 400, 30); ITMUI.Sombra(ld, new Color(0, 0, 0, 0.5f), 2f);
+            var pd = ITMUI.Img(caixaDif, "Pilula", "Sprites/pilula", ITMUI.Hex("070a2c"));
+            ITMUI.Local(pd.rectTransform, 0, -12, 380, 64); ITMUI.Contorno(pd, new Color(1, 1, 1, 0.18f), 3f);
+            tDif = ITMUI.Txt(pd.transform, "T", "", 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tDif.rectTransform);
+            ITMUI.Contorno(tDif, ITMUI.AzulEscuro, 2f);
+            for (int s2 = -1; s2 <= 1; s2 += 2)
+            {
+                int ss = s2;
+                var b = ITMUI.Botao(pd.transform, "SetaDif" + s2, "Sprites/circulo", ITMUI.Amarelo, "", 0, Color.white, () => MudarDif(ss));
+                ITMUI.Local(b.GetComponent<RectTransform>(), s2 * 160, 0, 48, 48);
+                var si = ITMUI.Img(b.transform, "Seta", s2 < 0 ? "Sprites/seta_esq" : "Sprites/seta_dir", ITMUI.AzulEscuro); si.preserveAspect = true;
+                ITMUI.Local(si.rectTransform, 0, 0, 28, 28);
+            }
             for (int s = -1; s <= 1; s += 2)
             {
                 int ss = s;
@@ -205,6 +223,8 @@ namespace ITMJogo
             pos = sel - 1.6f;     // entrada: o carrossel chega a deslizar
             fitaX = -sel * PassoM;
             tModo.text = NomesModo[modo];
+            caixaDif.gameObject.SetActive(modo == 0 || modo == 1);
+            MostrarDif();
             tDicaModo.text = DicasModo[modo];
             pilulaCor.color = ITMUI.Hex(CoresModo[modo]);
             Mudar(sel, false);
@@ -363,6 +383,21 @@ namespace ITMJogo
             Reconstruir(atualMapa);
         }
 
+        static readonly string[] CoresDif = { "7CC44A", "FFD23F", "FF9F1C", "E63946" };
+        void MudarDif(int d)
+        {
+            ITMTacasAB.EventoAtivo = -1;
+            ITMDificuldade.Atual = Mathf.Clamp(ITMDificuldade.Atual + d, 0, ITMDificuldade.Nomes.Length - 1);
+            ITMSons.Passar();
+            MostrarDif();
+            caixaDif.localScale = Vector3.one * 1.12f;
+        }
+        void MostrarDif()
+        {
+            int d = ITMDificuldade.Atual;
+            tDif.text = "<color=#" + CoresDif[d] + ">" + ITMDificuldade.Nomes[d] + "</color>";
+        }
+
         void Avisar(string s) { tAviso.text = s; avisoT = 1.8f; }
 
         void Jogar()
@@ -467,6 +502,9 @@ namespace ITMJogo
             // teclado
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Mudar(sel + 1, true);
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Mudar(sel - 1, true);
+            if ((modo == 0 || modo == 1) && Input.GetKeyDown(KeyCode.Q)) MudarDif(-1);
+            if ((modo == 0 || modo == 1) && Input.GetKeyDown(KeyCode.E)) MudarDif(1);
+            if (caixaDif != null) caixaDif.localScale = Vector3.Lerp(caixaDif.localScale, Vector3.one, 1f - Mathf.Exp(-12f * dt));
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) MudarModo(-1);
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MudarModo(1);
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space)) Jogar();

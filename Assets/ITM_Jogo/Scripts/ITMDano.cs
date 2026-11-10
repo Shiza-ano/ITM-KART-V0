@@ -1,0 +1,177 @@
+using System.Collections;
+using KartGame.KartSystems;
+using UnityEngine;
+
+namespace ITMJogo
+{
+    // v0.9o DANO DOS KARTS: cada pancada forte (obstáculo, poder, TNT ou um muro a alta velocidade) arranca uma peça —
+    // saltam bocados da cor do kart e sai mais fumo. À 5.ª pancada forte o kart PARTE-SE: rebenta em peças, fica parado
+    // 3 segundos e volta inteiro. Os bots batem muito mais, por isso aguentam 8. Sem levar pancadas durante 25 s, uma peça
+    // volta ao sítio (o mecânico invisível).
+    public class ITMDano : MonoBehaviour
+    {
+        public const int PecasJogador = 5, PecasBot = 8;
+        public const float TempoPartido = 3f, Recuperar = 25f;
+
+        ArcadeKart kart;
+        public int pecas, maximo;
+        public bool partido;
+        float ultimoGolpe = -10f, ultimoMuro = -10f, fumoT;
+        bool bot;
+        Color corKart = new Color(0.8f, 0.15f, 0.12f);
+
+        public static ITMDano De(ArcadeKart k)
+        {
+            if (k == null) return null;
+            var d = k.GetComponent<ITMDano>();
+            if (d == null) { d = k.gameObject.AddComponent<ITMDano>(); d.Iniciar(k); }
+            return d;
+        }
+
+        void Iniciar(ArcadeKart k)
+        {
+            kart = k;
+            bot = !ITMPista.EJogador(k) && k.GetComponent<ITMJogador2>() == null;
+            maximo = bot ? PecasBot : PecasJogador;
+            pecas = maximo;
+            // cor das peças que saltam: a do material da carroçaria do kart da garagem (se houver)
+            foreach (var r in k.GetComponentsInChildren<Renderer>(true))
+                if (r.enabled && r.transform.name.StartsWith("EstiloNovo_") && r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseColor"))
+                { corKart = r.sharedMaterial.GetColor("_BaseColor"); break; }
+        }
+
+        // pancada forte: tira uma peça (com um pequeno intervalo para a mesma pancada não contar duas vezes)
+        public static void Golpe(ArcadeKart k, float forca = 1f)
+        {
+            var d = De(k);
+            if (d == null || d.partido || Time.time - d.ultimoGolpe < 0.7f) return;
+            if (ITMPista.Atual != null && !ITMPista.Atual.Comecou) return;
+            d.ultimoGolpe = Time.time;
+            d.pecas--;
+            d.Estilhacos(3 + Mathf.RoundToInt(forca * 2f), 6f);
+            if (ITMPista.EJogador(k)) ITMCamaraColisao.Abanar(0.35f * forca);
+            if (d.pecas <= 0) d.StartCoroutine(d.Partir());
+            else if (ITMPista.EJogador(k) && d.pecas <= 2) ITMPista.Mensagem(d.pecas == 1 ? "MAIS UMA E PARTE-SE!" : "O KART ESTÁ A DESFAZER-SE!");
+        }
+
+        IEnumerator Partir()
+        {
+            partido = true;
+            bool jog = ITMPista.EJogador(kart);
+            if (jog) { ITMPista.Mensagem("KART PARTIDO!"); ITMSons.Erro(); ITMCamaraColisao.Abanar(1f); }
+            Estilhacos(16, 11f);
+            Bola(transform.position + Vector3.up * 0.8f);
+            var kit = Kit();
+            if (kit != null) kit.gameObject.SetActive(false);
+            kart.SetCanMove(false);
+            if (kart.Rigidbody != null) kart.Rigidbody.velocity *= 0.15f;
+            float t = 0f;
+            while (t < TempoPartido)
+            {
+                t += Time.deltaTime;
+                if (Random.value < 0.3f) Fumo(transform.position + Vector3.up * 0.6f, new Color(0.15f, 0.15f, 0.17f));
+                yield return null;
+            }
+            if (kit != null) kit.gameObject.SetActive(true);
+            pecas = maximo;
+            partido = false;
+            kart.SetCanMove(true);
+            if (jog) ITMPista.Mensagem("COMO NOVO!");
+        }
+
+        Transform Kit()
+        {
+            foreach (var t in kart.GetComponentsInChildren<Transform>(true)) if (t.name == "ITM_Carenagem") return t;
+            return null;
+        }
+
+        void Update()
+        {
+            if (kart == null || partido) return;
+            // uma peça volta ao sítio depois de algum tempo sem pancadas
+            if (pecas < maximo && Time.time - ultimoGolpe > Recuperar) { pecas++; ultimoGolpe = Time.time - Recuperar * 0.5f; }
+            // fumo escuro quando está estragado (mais fumo com menos peças)
+            if (pecas < maximo)
+            {
+                fumoT -= Time.deltaTime;
+                if (fumoT <= 0f)
+                {
+                    float estrago = Mathf.Round((1f - pecas / (float)maximo) * 4f) / 4f;   // 5 tons (os materiais ficam em cache)
+                    fumoT = Mathf.Lerp(0.5f, 0.06f, estrago);
+                    Fumo(transform.position + transform.up * 0.9f - transform.forward * 0.6f, Color.Lerp(new Color(0.6f, 0.6f, 0.62f), new Color(0.12f, 0.12f, 0.14f), estrago));
+                }
+            }
+        }
+
+        // muros e karts a alta velocidade também partem (só a pancada de frente/lado, não o chão)
+        void OnCollisionEnter(Collision c)
+        {
+            if (kart == null || partido || c.contactCount == 0) return;
+            var n = c.GetContact(0).normal;
+            if (Mathf.Abs(n.y) > 0.55f) return;   // chão ou rampa
+            float v = Vector3.Dot(c.relativeVelocity, n);
+            if (Mathf.Abs(v) < 13f || Time.time - ultimoMuro < 1f) return;   // ~47 km/h de frente contra a parede
+            ultimoMuro = Time.time;
+            Golpe(kart, Mathf.Clamp01((Mathf.Abs(v) - 13f) / 10f) + 0.5f);
+        }
+
+        // ------------------------------------------------------------ efeitos
+        void Estilhacos(int n, float forca)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                var g = GameObject.CreatePrimitive(i % 3 == 0 ? PrimitiveType.Cylinder : PrimitiveType.Cube);
+                g.name = "Estilhaco";
+                float s = Random.Range(0.12f, 0.32f);
+                g.transform.position = transform.position + Vector3.up * 0.7f + Random.insideUnitSphere * 0.5f;
+                g.transform.localScale = new Vector3(s, s * Random.Range(0.3f, 1f), s * Random.Range(0.6f, 1.6f));
+                g.transform.rotation = Random.rotation;
+                var c = i % 4 == 0 ? new Color(0.2f, 0.2f, 0.22f) : (i % 4 == 1 ? new Color(0.7f, 0.72f, 0.75f) : corKart);
+                g.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(c, null, 0f, 0f, 0.3f);
+                g.layer = 2;   // não colide com os karts nem com as câmaras
+                var rb = g.AddComponent<Rigidbody>();
+                rb.mass = 0.2f;
+                var v = kart != null && kart.Rigidbody != null ? kart.Rigidbody.velocity * 0.6f : Vector3.zero;
+                rb.velocity = v + (Random.onUnitSphere + Vector3.up * 1.2f) * forca;
+                rb.angularVelocity = Random.onUnitSphere * 12f;
+                Destroy(g, 2.5f);
+            }
+        }
+
+        static void Bola(Vector3 p)
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Destroy(g.GetComponent<Collider>());
+            g.transform.position = p;
+            g.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(new Color(1f, 0.55f, 0.1f), null, 1.2f, 0f, 0f);
+            g.AddComponent<ITMCrescerSumir>().ate = 5f;
+        }
+
+        static void Fumo(Vector3 p, Color c)
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Destroy(g.GetComponent<Collider>());
+            g.transform.position = p + Random.insideUnitSphere * 0.2f;
+            g.transform.localScale = Vector3.one * 0.35f;
+            g.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(c, null, 0f, 0f, 0f);
+            g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var cs = g.AddComponent<ITMCrescerSumir>(); cs.ate = 1.6f; cs.dur = 0.9f; cs.subir = 1.5f;
+        }
+    }
+
+    // bola que cresce e desaparece (explosões, fumo)
+    public class ITMCrescerSumir : MonoBehaviour
+    {
+        public float ate = 3f, dur = 0.45f, subir;
+        float t; Vector3 e0;
+        void Start() { e0 = transform.localScale; }
+        void Update()
+        {
+            t += Time.deltaTime;
+            float u = t / dur;
+            if (u >= 1f) { Destroy(gameObject); return; }
+            transform.localScale = Vector3.Lerp(e0, Vector3.one * ate, Mathf.Sqrt(u)) * (u > 0.7f ? (1f - u) / 0.3f : 1f);
+            transform.position += Vector3.up * subir * Time.deltaTime;
+        }
+    }
+}

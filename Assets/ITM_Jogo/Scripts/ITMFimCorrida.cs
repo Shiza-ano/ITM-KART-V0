@@ -227,7 +227,7 @@ namespace ITMJogo
             int est = ITMFruta.Estrelas(n, total);
             int antes = ITMFruta.Melhor(cena);
             bool novo = ITMFruta.Guardar(cena, n);
-            int moedas = n * 2 + est * 40;
+            int moedas = est * 50;   // v0.9o: no apanha-fruta não se apanham moedas; o prémio vem das estrelas
             ITMLoja.Ganhar(moedas);
             int id = Piloto(1);
             ITMMaestria.Ganhar(id, 25 + est * 10);
@@ -243,7 +243,7 @@ namespace ITMJogo
                 var e = ITMUI.Img(palco, "Estrela" + k, "Sprites/circulo", k < est ? ITMUI.Amarelo : ITMUI.Hex("3a3d64"));
                 ITMUI.PosC(e.rectTransform, 960 + (k - 1) * 170, 560 - (k == 1 ? 30 : 0), 140, 140);
                 ITMUI.Contorno(e, ITMUI.AzulEscuro, 5f);
-                var tt = ITMUI.Txt(e.transform, "T", (k == 0 ? 40 : k == 1 ? 60 : 80) + "%", 34, ITMUI.AzulEscuro, TextAnchor.MiddleCenter); ITMUI.Encher(tt.rectTransform);
+                var tt = ITMUI.Txt(e.transform, "T", (k == 0 ? 35 : k == 1 ? 55 : 75) + "%", 34, ITMUI.AzulEscuro, TextAnchor.MiddleCenter); ITMUI.Encher(tt.rectTransform);
                 e.rectTransform.localScale = Vector3.zero;
                 ests.Add(e.rectTransform);
             }
