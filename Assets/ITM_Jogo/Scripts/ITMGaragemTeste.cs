@@ -90,6 +90,21 @@ namespace ITMJogo
             return PlayerPrefs.GetInt("ITM_GaragemTem_" + IdKart(k), 0) == 1;
         }
         public static void Dar(string id) { PlayerPrefs.SetInt("ITM_GaragemTem_" + id, 1); PlayerPrefs.Save(); }
+        bool DouradoAberto(int k) { return niveis[k] >= 5 || ITMProgresso.Flag("adm_kartouro") || ITMProgresso.Flag("adm_karts"); }
+
+        // v0.9o COMANDO DE ADM (CTRL+SHIFT+ALT+L): abre todos os karts (e o dourado) ou volta a fechá-los todos
+        public static bool AlternarTodos()
+        {
+            bool abrir = !ITMProgresso.Flag("adm_karts");
+            foreach (var k in Karts)
+            {
+                if (abrir) PlayerPrefs.SetInt("ITM_GaragemTem_" + k.id, 1); else PlayerPrefs.DeleteKey("ITM_GaragemTem_" + k.id);
+            }
+            if (abrir) { ITMProgresso.Marcar("adm_karts"); ITMProgresso.Marcar("adm_kartouro"); }
+            else { ITMProgresso.Desmarcar("adm_karts"); ITMProgresso.Desmarcar("adm_kartouro"); }
+            PlayerPrefs.Save();
+            return abrir;
+        }
 
         public static int Raridade(int kart) { return raridade[Mathf.Clamp(kart, 0, raridade.Length - 1)]; }
         public static float KmhMaxRaridade(int r, bool ab) { float v = 124f + 4f * r; return ab ? v : v - 20f; }
@@ -541,7 +556,8 @@ namespace ITMJogo
         static System.Func<string, Material> ComTexturaIA(KartG k, bool ouro, System.Func<string, Material> resto)
         {
             var tex = Resources.Load<Texture2D>("ITM_Teste/tex_" + k.id);
-            var m = ITMEstiloNovo.Toon(ouro ? ITMUI.Hex("ffd36a") : Color.white, tex, 0f, 0f, 0.3f, 0f, ouro ? 0.6f : 0f);
+            // v0.9o: dourado = ouro puro (sem a textura de cores), como os outros karts dourados
+            var m = ouro ? ITMEstiloNovo.Toon(ITMUI.Hex("f0b93a"), null, 0.05f, 0f, 0.95f, 0f, 0.85f) : ITMEstiloNovo.Toon(Color.white, tex, 0f, 0f, 0.3f, 0f, 0f);
             var id = k.id;
             return n => n == id ? m : resto(n);
         }
@@ -696,7 +712,14 @@ namespace ITMJogo
                 else if (pintura >= ITMEstiloNovo.Pinturas.Length - 1) dourado[atual] = true;
                 else pintura++;
             }
-            else dourado[atual] = !dourado[atual];
+            else
+            {
+                // v0.9o: o DOURADO abre quando o kart chega ao nível LENDA (40 gomos) — ou com o comando de ADM
+                if (!dourado[atual] && !DouradoAberto(atual)) { ITMSons.Erro(); Aviso("O DOURADO ABRE NO NÍVEL LENDA\n<size=40>COMPLETA OS 40 GOMOS DESTE KART</size>"); return; }
+                dourado[atual] = !dourado[atual];
+                if (dourado[atual]) { ITMSons.Fanfarra(); Confetis(); }
+            }
+            Guardar();
             PorKart(false);
             AtualizarUI();
         }
@@ -948,7 +971,7 @@ namespace ITMJogo
                 else { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Hex("3cc43a"); t.text = "+"; t.fontSize = 60; }
             }
             tNome.text = Karts[atual].nome + "  <size=24>L" + nivel + " · " + (atual + 1) + "/" + Karts.Length + "</size>";
-            if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : "DOURADO");
+            if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : DouradoAberto(atual) ? "DOURADO" : "DOURADO (L5)");
             tCC.text = (10 + total * 3) + " VL";
             tMais.text = selecionada >= 0 ? "+3" : "";
             tCarteira.text = carteira.ToString("#,0").Replace(",", " ");

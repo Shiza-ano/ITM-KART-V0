@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using KartGame.KartSystems;
 using UnityEngine;
 
@@ -37,8 +38,19 @@ namespace ITMJogo
         Vector3 alvoBomba;
         MaterialPropertyBlock mpb;
 
+        // v0.9o: estilo dos obstáculos de cada mapa A-B também aqui (assim os mapas criados antes já mostram os obstáculos
+        // próprios; o TNT, os saltos e os atalhos precisam de voltar a criar o mapa no Unity: ITM > Jogo > 2b)
+        //                                                                     esmagador, bomba, comboio, poste
+        static readonly Dictionary<string, int[]> EstilosAB = new Dictionary<string, int[]>
+        {
+            { "ITM_Descida", new[] { 3, 2, 1, 1 } }, { "ITM_PortoAB", new[] { 4, 3, 3, 3 } }, { "ITM_RioAB", new[] { 3, 4, 6, 6 } },
+            { "ITM_MonacoAB", new[] { 5, 6, 4, 5 } }, { "ITM_CanyonAB", new[] { 3, 5, 5, 4 } },
+        };
+
         void Start()
         {
+            int[] est;
+            if (tipo != Tipo.TNT && EstilosAB.TryGetValue(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, out est)) estilo = est[(int)tipo];
             mpb = new MaterialPropertyBlock();
             t = fase * periodo;
             alvoBomba = transform.position;

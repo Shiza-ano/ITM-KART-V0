@@ -87,7 +87,7 @@ namespace ITMJogo
 
         static readonly Color[] CoresRasto =
         {
-            new Color(0.62f, 0.62f, 0.64f), new Color(0.35f, 0.62f, 1f), new Color(0.72f, 0.35f, 1f), new Color(1f, 0.75f, 0.2f), new Color(0.5f, 0.95f, 1f)
+            new Color(0.9f, 0.9f, 0.92f), new Color(0.55f, 0.75f, 1f), new Color(0.72f, 0.35f, 1f), new Color(1f, 0.75f, 0.2f), new Color(0.5f, 0.95f, 1f)
         };
 
         void Rasto()
@@ -96,14 +96,14 @@ namespace ITMJogo
             Destroy(g.GetComponent<Collider>());
             var t = kart.transform;
             float lado = Random.value < 0.5f ? -0.7f : 0.7f;
-            g.transform.position = t.position - t.forward * 1.4f + t.right * lado + Vector3.up * 0.35f;
-            float esc = raridade == 4 ? 0.5f : raridade >= 2 ? 0.12f : 0.3f;
+            g.transform.position = t.position - t.forward * 1.8f + t.right * lado + Vector3.up * 0.25f;
+            float esc = raridade == 4 ? 0.3f : raridade >= 2 ? 0.1f : 0.15f;
             g.transform.localScale = Vector3.one * esc;
             var r = g.GetComponent<Renderer>();
-            r.sharedMaterial = ITMEstiloNovo.Toon(CoresRasto[raridade], null, raridade >= 2 ? 1.6f : 0f, 0f, 0f);
+            r.sharedMaterial = ITMEstiloNovo.Toon(CoresRasto[raridade], null, raridade >= 2 ? 1.6f : 0.5f, 0f, 0f);   // o fumo também "acende" um pouco (senão a sombra do toon fazia-o preto)
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var cs = g.AddComponent<ITMCrescerSumir>();
-            cs.ate = raridade == 4 ? 0.9f : raridade >= 2 ? 0.05f : 0.9f;
+            cs.ate = raridade == 4 ? 0.45f : raridade >= 2 ? 0.04f : 0.4f;
             cs.dur = raridade == 4 ? 0.35f : 0.5f;
             cs.subir = raridade >= 2 && raridade < 4 ? 2.5f : 0.6f;
         }

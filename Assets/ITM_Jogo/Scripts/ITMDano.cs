@@ -70,7 +70,7 @@ namespace ITMJogo
             while (t < TempoPartido)
             {
                 t += Time.deltaTime;
-                if (Random.value < 0.3f) Fumo(transform.position + Vector3.up * 0.6f, new Color(0.15f, 0.15f, 0.17f));
+                if (Random.value < 0.15f) Fumo(transform.position + Vector3.up * 0.3f, new Color(0.55f, 0.55f, 0.58f));
                 yield return null;
             }
             if (kit != null) kit.gameObject.SetActive(true);
@@ -98,8 +98,9 @@ namespace ITMJogo
                 if (fumoT <= 0f)
                 {
                     float estrago = Mathf.Round((1f - pecas / (float)maximo) * 4f) / 4f;   // 5 tons (os materiais ficam em cache)
-                    fumoT = Mathf.Lerp(0.5f, 0.06f, estrago);
-                    Fumo(transform.position + transform.up * 0.9f - transform.forward * 0.6f, Color.Lerp(new Color(0.6f, 0.6f, 0.62f), new Color(0.12f, 0.12f, 0.14f), estrago));
+                    fumoT = Mathf.Lerp(0.6f, 0.2f, estrago);
+                    // v0.9o: fumo pequeno e claro, atrás e por baixo do kart (antes era uma bola preta enorme que tapava o ecrã)
+                    Fumo(transform.position + transform.up * 0.35f - transform.forward * 1.6f, Color.Lerp(new Color(0.85f, 0.85f, 0.87f), new Color(0.5f, 0.5f, 0.53f), estrago));
                 }
             }
         }
@@ -153,10 +154,10 @@ namespace ITMJogo
             var g = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(g.GetComponent<Collider>());
             g.transform.position = p + Random.insideUnitSphere * 0.2f;
-            g.transform.localScale = Vector3.one * 0.35f;
-            g.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(c, null, 0f, 0f, 0f);
+            g.transform.localScale = Vector3.one * 0.18f;
+            g.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(c, null, 0.5f, 0f, 0f);   // com brilho: a sombra do toon fazia-o preto
             g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var cs = g.AddComponent<ITMCrescerSumir>(); cs.ate = 1.6f; cs.dur = 0.9f; cs.subir = 1.5f;
+            var cs = g.AddComponent<ITMCrescerSumir>(); cs.ate = 0.55f; cs.dur = 0.7f; cs.subir = 0.8f;
         }
     }
 

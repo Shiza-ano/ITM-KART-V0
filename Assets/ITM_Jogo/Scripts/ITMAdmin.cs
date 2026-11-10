@@ -36,6 +36,13 @@ namespace ITMJogo
             if (Input.GetKeyDown(KeyCode.T)) { TituloAdmin(); return null; }
             if (Input.GetKeyDown(KeyCode.M)) return PainelMoedas();
             if (Input.GetKeyDown(KeyCode.K)) return ITMGaragemTeste.Abrir(null);   // v0.8 teste: garagem com o kart a evoluir
+            if (Input.GetKeyDown(KeyCode.L))
+            {
+                bool abriu = ITMGaragemTeste.AlternarTodos();
+                ITMAvisos.Mostrar(abriu ? "TODOS OS KARTS ABERTOS" : "KARTS FECHADOS",
+                    abriu ? "Os 12 karts da garagem (e o dourado) estão livres. CTRL+SHIFT+ALT+L outra vez para fechar." : "Voltou ao normal: só os Comuns, os comprados... e o resto ganha-se nos bosses.", ITMUI.Amarelo);
+                return null;
+            }
             if (Input.GetKeyDown(KeyCode.H))
             {
                 // v0.9n: personagens HD (versões novas, mais detalhadas)

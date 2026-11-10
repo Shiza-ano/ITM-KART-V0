@@ -179,14 +179,17 @@ namespace ITMJogo
                     if (lum < 0.13f) c = Color.Lerp(c, new Color(0.2f, 0.2f, 0.23f), 0.55f);   // pretos menos fechados (o Pesadelo mal se via)
                     return Toon(c, null, 0f, 0.008f, 0.3f);
                 }
+                // v0.9o DOURADO = kart TODO banhado a ouro (só as luzes, o néon e as chamas continuam a brilhar como eram)
                 if (ouro)
                     switch (nome)
                     {
-                        case "corpo": case "laca": case "chapa": case "madeira": case "inox": case "louca": case "pao": case "pao_velho": case "cartao":
-                        case "cobre": case "metal": case "jante": case "ouro":
+                        case "luz": case "farolin": case "neon": case "chama": case "chama2": case "aureola": case "olho_neon": case "olho_amarelo": case "gema": case "agua": case "bolha":
+                            break;
+                        case "pneu": return Toon(H("5a4214"), null, 0f, 0.012f, 0.35f, 0f, 0.3f);
+                        case "det": case "escuro": case "preto": case "banco": case "veludo": case "madeira_esc": case "ferrugem": case "camo": case "carbono": case "vidro":
+                            return Toon(H("c08a20"), null, 0.02f, 0.012f, 0.8f, 0f, 0.7f);
+                        default:
                             return Toon(oiro, null, 0.05f, 0.012f, 0.95f, 0f, 0.85f);
-                        case "madeira_esc": case "escuro": case "ferrugem": case "camo": return Toon(oiroEsc, null, 0f, 0.012f, 0.6f);
-                        case "det": return Toon(H("2a1c0c"), null, 0f, 0.01f, 0.3f);
                     }
                 switch (nome)
                 {
