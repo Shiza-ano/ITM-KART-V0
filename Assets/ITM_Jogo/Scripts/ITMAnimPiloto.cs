@@ -11,7 +11,11 @@ namespace ITMJogo
     // Uso: ITMAnimPiloto.De(kart)?.Tocar(ITMAnimPiloto.Tipo.Tonto, 1.6f);
     public class ITMAnimPiloto : MonoBehaviour
     {
-        public enum Tipo { Nenhuma, Tonto, Festejar, Salto }
+        public enum Tipo { Nenhuma, Tonto, Festejar, Salto, OlharTras, Vencer }
+        // v0.9o: CARAS COM EXPRESSÃO (piscar de olhos, boca aberta a gritar, sobrancelhas zangadas, sorriso grande) e
+        // novas animações: OLHAR PARA TRÁS (quando alguém te passa: cabeça para trás, cara zangada), punho no ar quando
+        // passas alguém, VENCER (os dois braços no ar). As peças da cara encontram-se pelo nome (Olho, Brilho, Sorriso,
+        // Boca, Sobrancelha, Sobrolho), por isso funciona em todas as personagens que têm cara.
 
         ITMRig rig;
         Quaternion qCab, qBE, qBD, qAE, qAD, qTr;
@@ -32,10 +36,27 @@ namespace ITMJogo
             return null;
         }
 
+        class PecaCara { public Transform t; public Vector3 esc, pos; public Quaternion rot; public int tipo; }   // 0 olho · 1 boca · 2 sobrancelha
+        readonly System.Collections.Generic.List<PecaCara> cara = new System.Collections.Generic.List<PecaCara>();
+        float piscaEm = 3f, piscaT = -1f;
+        KartGame.KartSystems.ArcadeKart kart;
+        int posAnt = -1; float posT;
+
         void Start()
         {
             rig = GetComponent<ITMRig>();
             if (rig == null) { enabled = false; return; }
+            kart = GetComponentInParent<KartGame.KartSystems.ArcadeKart>();
+            if (rig.cabeca != null)
+                foreach (var t in rig.cabeca.GetComponentsInChildren<Transform>(true))
+                {
+                    string n = t.name;
+                    int tp = n.StartsWith("Olho") || n.StartsWith("Brilho") || n.StartsWith("HD_Brilho") ? 0
+                           : n.StartsWith("Sorriso") || n.StartsWith("Boca") || n.StartsWith("Dentes") ? 1
+                           : n.StartsWith("Sobrancelha") || n.StartsWith("Sobrolho") ? 2 : -1;
+                    if (tp >= 0 && t.GetComponent<Renderer>() != null)
+                        cara.Add(new PecaCara { t = t, esc = t.localScale, pos = t.localPosition, rot = t.localRotation, tipo = tp });
+                }
             qCab = Q(rig.cabeca); qBE = Q(rig.bracoE); qBD = Q(rig.bracoD);
             qAE = Q(rig.antebracoE); qAD = Q(rig.antebracoD); qTr = Q(rig.tronco);
             var rs = GetComponentsInChildren<Renderer>();
@@ -74,8 +95,57 @@ namespace ITMJogo
             if (estrelas != null) foreach (var e in estrelas) if (e != null) e.gameObject.SetActive(sim);
         }
 
+        void Update()
+        {
+            // passou alguém / alguém passou-te (só durante a corrida, no máximo de 3 em 3 s)
+            var p = ITMPista.Atual;
+            if (kart == null || p == null || !p.Comecou) return;
+            int pos = p.Posicao(kart);
+            if (posAnt < 0) { posAnt = pos; return; }
+            if (pos != posAnt && Time.time - posT > 3f && (tipo == Tipo.Nenhuma || t >= dur))
+            {
+                if (pos > posAnt) Tocar(Tipo.OlharTras, 1.3f); else Tocar(Tipo.Festejar, 0.8f);
+                posT = Time.time;
+            }
+            posAnt = pos;
+        }
+
+        // expressão da cara (corre sempre, mesmo sem animação)
+        void Cara()
+        {
+            if (cara.Count == 0) return;
+            piscaEm -= Time.deltaTime;
+            if (piscaEm <= 0f) { piscaT = 0f; piscaEm = Random.Range(2.5f, 5f); }
+            float pisca = 1f;
+            if (piscaT >= 0f) { piscaT += Time.deltaTime; pisca = piscaT < 0.13f ? Mathf.Lerp(1f, 0.1f, Mathf.Sin(piscaT / 0.13f * Mathf.PI)) : 1f; if (piscaT >= 0.13f) piscaT = -1f; }
+            bool ativo = tipo != Tipo.Nenhuma && t < dur;
+            Vector3 olho = new Vector3(1f, pisca, 1f), boca = Vector3.one; float sob = 0f, sobRot = 0f;
+            if (ativo)
+            {
+                switch (tipo)
+                {
+                    case Tipo.Tonto: olho = new Vector3(1.1f, 0.35f + 0.25f * Mathf.Abs(Mathf.Sin(t * 8f)), 1f); boca = new Vector3(1.3f, 1.9f, 1f); sob = 0.025f; break;
+                    case Tipo.Festejar: case Tipo.Salto: case Tipo.Vencer: boca = new Vector3(1.25f, 1.6f, 1f); sob = 0.02f; olho.y *= 1.08f; break;
+                    case Tipo.OlharTras: boca = new Vector3(0.85f, 0.6f, 1f); sobRot = 16f; sob = -0.01f; break;
+                }
+            }
+            foreach (var c in cara)
+            {
+                if (c.t == null) continue;
+                if (c.tipo == 0) c.t.localScale = Vector3.Scale(c.esc, olho);
+                else if (c.tipo == 1) c.t.localScale = Vector3.Scale(c.esc, boca);
+                else
+                {
+                    c.t.localPosition = c.pos + Vector3.up * sob;
+                    float lado = c.pos.x >= 0f ? 1f : -1f;
+                    c.t.localRotation = c.rot * Quaternion.Euler(0f, 0f, -lado * sobRot);
+                }
+            }
+        }
+
         void LateUpdate()
         {
+            Cara();
             if (rig == null || rig.plano || tipo == Tipo.Nenhuma) return;
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / dur);
@@ -107,6 +177,23 @@ namespace ITMJogo
                     A(rig.bracoD, qBD, new Vector3(-150f + 15f * s, 0f, 20f) * peso);
                     A(rig.antebracoD, qAD, new Vector3(-20f, 0f, 0f) * peso);
                     A(rig.cabeca, qCab, new Vector3(-10f * Mathf.Abs(s), 0f, 0f) * peso);
+                    break;
+                }
+                case Tipo.OlharTras:
+                {
+                    // vira a cabeça para trás por cima do ombro (para o lado de fora da curva) e abana o punho
+                    float lado = Mathf.Sin(GetInstanceID()) >= 0f ? 1f : -1f;
+                    A(rig.cabeca, qCab, new Vector3(0f, 75f * lado, 0f) * peso);
+                    A(rig.tronco, qTr, new Vector3(0f, 18f * lado, 0f) * peso);
+                    A(lado > 0 ? rig.bracoD : rig.bracoE, lado > 0 ? qBD : qBE, new Vector3(-95f + 12f * Mathf.Sin(t * 16f), 0f, 0f) * peso);
+                    break;
+                }
+                case Tipo.Vencer:
+                {
+                    float s2 = Mathf.Sin(t * 12f);
+                    A(rig.bracoE, qBE, new Vector3(-165f + 12f * s2, 0f, -20f) * peso);
+                    A(rig.bracoD, qBD, new Vector3(-165f - 12f * s2, 0f, 20f) * peso);
+                    A(rig.cabeca, qCab, new Vector3(-15f, 10f * s2, 0f) * peso);
                     break;
                 }
                 case Tipo.Salto:

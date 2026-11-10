@@ -28,6 +28,24 @@ namespace ITMJogo
         static readonly int[] dificuldade = { 1, 1, 2, 2, 3 };
         public static int Dificuldade(int t) { return dificuldade[Mathf.Clamp(t, 0, dificuldade.Length - 1)]; }
 
+        // v0.9o BOSS COM PERSONALIDADE: a frase do boss no início (no auge) e quando perde (ao estilo do AB Go)
+        public static readonly string[] FraseInicio =
+        {
+            "ESTA SERRA É MINHA. NINGUÉM DESCE MAIS DEPRESSA DO QUE EU!",
+            "NO MORRO QUEM MANDA SOU EU, PARCEIRO. VAI FICAR PARA TRÁS!",
+            "AQUI NO PORTO NÃO HÁ ESPAÇO PARA TURISTAS. ENCOSTA!",
+            "SENTES O CALOR? É O CANYON A DERRETER O TEU KART!",
+            "NINGUÉM ME VÊ PASSAR... SÓ ME VÊEM A CORTAR A META.",
+        };
+        public static readonly string[] FraseDerrota =
+        {
+            "O QUÊ?! PERDI NA MINHA PRÓPRIA SERRA...",
+            "QUALÉ, MANO... DESTA VEZ FOSTE MAIS RÁPIDO.",
+            "CARAGO! ISTO NÃO FICA ASSIM, PÁ!",
+            "ARREFECI... O TEU KART É MAIS QUENTE DO QUE EU.",
+            "IMPOSSÍVEL... VENCESTE A PRÓPRIA SOMBRA.",
+        };
+
         public static readonly string[] NomesEvento = { "CORRIDA A-B", "3 VOLTAS", "CONTRA-RELÓGIO", "APANHA-FRUTA", "BOSS" };
         public static readonly string[] Objetivos = { "ACABA NOS 3 PRIMEIROS!", "ACABA NOS 3 PRIMEIROS!", "GANHA A MEDALHA DE PRATA!", "APANHA FRUTA PARA 2 ESTRELAS!", "VENCE O BOSS ATÉ À META!" };
         public static readonly int[] Premios = { 150, 150, 200, 200, 600 };

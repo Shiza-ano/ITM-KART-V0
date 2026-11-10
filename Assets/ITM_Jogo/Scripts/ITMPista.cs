@@ -62,7 +62,8 @@ namespace ITMJogo
             inicio = Time.time;
             if (fimIdx > 0) { ITMEfeitoVelocidade.Criar(); ITMBarraProgresso.Criar(); }   // v0.9j: riscas de velocidade nos mapas de ponto A a B
             if (KartJogador != null) ITMSomPiso.Ligar(KartJogador, ITMGaragemTeste.Raridade(PlayerPrefs.GetInt(ITMGaragemTeste.ChaveKart, 0)));   // v0.9o
-            if (ITMTacasAB.EmBoss) Mensagem("BOSS: " + ITMTacasAB.Ativa.boss + "!\n<size=40>VENCE-O ATÉ À META</size>");
+            if (ITMTacasAB.EmBoss) ITMCartaoBoss.Mostrar(false);
+            foreach (var c in corredores) if (c.kart != null) ITMAnimPiloto.De(c.kart);   // v0.9o: caras com expressão em todos
             foreach (var c in corredores) { c.inicioVolta = 0f; if (c.kart != null) { c.kart.SetCanMove(true); ITMDano.De(c.kart); } }
             foreach (var tm in FindObjectsOfType<TimeManager>()) tm.StartRace();
         }

@@ -1,7 +1,7 @@
 # v0.9n PERSONAGENS HD: versões mais detalhadas das 30 personagens (mesmo estilo, mesmo esqueleto e emotes).
 # Lê as definições atuais (ITMElenco*.cs), copia cada personagem e acrescenta detalhe peça a peça:
 #   mãos com polegar · sapatilhas com atacadores, biqueira e risca de lado · segundo brilho nos olhos ·
-#   nariz e bochechas (pele) · bainha e gola nas camisolas · punhos nas mangas · cinto com fivela · costuras nas calças
+#   bainha e gola nas camisolas · punhos nas mangas · cinto com fivela · costuras nas calças
 # e mais umas peças próprias de algumas personagens (ver EXTRA). No jogo levam o contorno preto do estilo novo.
 # Ligam-se com o comando de ADM (CTRL+SHIFT+ALT+H ou ADMIN > EXTRAS > PERSONAGENS HD).
 # Escreve Assets/ITM_Personagens/Scripts/ITMElencoHD.cs + ITMMateriaisHD.cs e (para a pré-visualização) um JSON.
@@ -152,18 +152,7 @@ def melhorar(cid, ch):
         if re.match(r'(Onda|Caracol)', n) and p['forma'] == 'Esfera' and sy < 0.2:
             add(p['g'], 'Caracol2', 'Esfera', (x * 0.92, y + sy * 0.35, z + sz * 0.28), (sx * 0.62, sy * 0.62, sz * 0.62), escuro(p['mat'], 1.35) if lum(mats.get(p['mat'], dict(cor='#000000'))['cor']) < 0.15 else p['mat'])
         if n == 'Cabeca' and p['forma'] == 'Esfera' and 'pele' in p['mat'] and not p['mat'].startswith(('anim', 'gold')): pele_cabeca = p
-    # cara: nariz e bochechas nas personagens com pele
-    if pele_cabeca:
-        olhos = [p for p in partes if p['g'] == pele_cabeca['g'] and re.match(r'Olho(E|D)?(_\d+)?$', p['nome']) and p['forma'] == 'Esfera']
-        if len(olhos) >= 2:
-            oy = sum(o['pos'][1] for o in olhos) / len(olhos); oz = sum(o['pos'][2] for o in olhos) / len(olhos)
-            ox = max(abs(o['pos'][0]) for o in olhos); osy = max(o['esc'][1] for o in olhos)
-            g = pele_cabeca['g']
-            if not tem('Nariz', 'Focinho', 'Bico', 'Narina'):
-                add(g, 'Nariz', 'Esfera', (0, oy - osy * 0.6, oz + 0.018), (0.072, 0.056, 0.062), pele_cabeca['mat'])
-            if not tem('Bochecha'):
-                for s in (-1, 1):
-                    add(g, 'Bochecha', 'Esfera', (s * ox * 1.42, oy - osy * 0.7, oz - 0.032), (0.075, 0.042, 0.03), 'hd_bochecha')
+    # (v0.9o: sem nariz nem bochechas, a pedido do Augusto)
     for e in EXTRA.get(cid, lambda gr, pa: [])(grupos, partes): extra.append(e)
     return linhas, extra, grupos, partes
 
@@ -200,18 +189,88 @@ def _corrente(gr, pa):
     return out
 
 
+def _cabeca(gr, pa):
+    g = g_de(gr, 'Cabeca')
+    cab = [p for p in pa if p['g'] == g and re.sub(r'_\d+$', '', p['nome']) == 'Cabeca'] if g else []
+    olhos = [p for p in pa if p['g'] == g and re.match(r'Olho(E|D)?(_\d+)?$', p['nome'])] if g else []
+    return g, (cab[0] if cab else None), olhos
+
+
+def _brincos(gr, pa):
+    """brincos de argola dourados nas orelhas (ou dos lados da cabeça)"""
+    g, cab, olhos = _cabeca(gr, pa)
+    if g is None or cab is None: return []
+    orelhas = [p for p in pa if p['g'] == g and p['nome'].startswith('Orelha')]
+    out = []
+    for s_ in (-1, 1):
+        o = [p for p in orelhas if (p['pos'][0] > 0) == (s_ > 0)]
+        if o: x, y, z = o[0]['pos']; y -= o[0]['esc'][1] * 0.55
+        else: x, y, z = s_ * cab['esc'][0] * 0.49, cab['pos'][1] - cab['esc'][1] * 0.12, cab['pos'][2]
+        out.append(dict(g=g, nome='HD_Brinco', forma='Esfera', pos=[x, y - 0.03, z], rot=[0, 0, 0], esc=[0.035, 0.05, 0.012], mat='hd_ouro', param=0))
+        out.append(dict(g=g, nome='HD_BrincoArgola', forma='Cilindro', pos=[x, y - 0.065, z], rot=[0, 0, 90], esc=[0.05, 0.006, 0.05], mat='hd_ouro', param=0))
+    return out
+
+
+def _pestanas(gr, pa):
+    """três pestanas pretas por cima do canto de fora de cada olho"""
+    g, cab, olhos = _cabeca(gr, pa)
+    out = []
+    for o in olhos:
+        x, y, z = o['pos']; sx, sy, sz = o['esc']; s_ = 1 if x > 0 else -1
+        for k in range(3):
+            out.append(dict(g=g, nome='HD_Pestana', forma='CaixaRedonda', pos=[x + s_ * sx * (0.25 + k * 0.17), y + sy * (0.5 - k * 0.08), z + 0.004],
+                            rot=[0, 0, s_ * (-25 - k * 18)], esc=[0.012, 0.045, 0.012], mat='preto', param=0.5))
+    return out
+
+
+def _coroa(gr, pa):
+    """coroa dourada com pontas e gemas (Paulo Golden)"""
+    g, cab, olhos = _cabeca(gr, pa)
+    if g is None or cab is None: return []
+    x, y, z = cab['pos']; r = cab['esc'][0] * 0.5; topo = y + cab['esc'][1] * 0.47
+    out = [dict(g=g, nome='HD_Coroa', forma='Cilindro', pos=[x, topo + 0.03, z], rot=[0, 0, 0], esc=[r * 1.15, 0.035, r * 1.15], mat='hd_ouro', param=0)]
+    import math
+    for k in range(6):
+        a = k * math.pi / 3
+        px, pz = x + math.cos(a) * r * 0.5, z + math.sin(a) * r * 0.5
+        out.append(dict(g=g, nome='HD_CoroaPonta', forma='Cone', pos=[px, topo + 0.12, pz], rot=[0, 0, 0], esc=[0.06, 0.1, 0.06], mat='hd_ouro', param=0))
+        out.append(dict(g=g, nome='HD_CoroaGema', forma='Esfera', pos=[px, topo + 0.2, pz], rot=[0, 0, 0], esc=[0.035, 0.035, 0.035], mat='fio_vermelho', param=0))
+    return out
+
+
+def _pulseira(lado_nome):
+    """pulseira de tecido no pulso (personagens sem relógio)"""
+    def fn(gr, pa):
+        g = g_de(gr, 'Antebraco' + lado_nome)
+        if g is None: return []
+        maos = [p for p in pa if p['g'] == g and p['nome'].startswith('Mao')]
+        if not maos: return []
+        m = maos[0]; y = m['pos'][1] + m['esc'][1] * 0.72
+        return [dict(g=g, nome='HD_Pulseira', forma='Cilindro', pos=[0, y, 0], rot=[0, 0, 0], esc=[0.12, 0.03, 0.12], mat='fio_vermelho', param=0)]
+    return fn
+
+
 def juntar(*fs):
     return lambda gr, pa: [e for fn in fs for e in fn(gr, pa)]
 
 
 EXTRA = {
-    0: _relogio('D'),            # Paulo: relógio inteligente
-    10: _relogio('E'),           # Mourão
-    11: _corrente,               # Jhonny B.
-    12: _relogio('D'),           # Santos
-    18: _relogio('E'),           # Vicente
-    22: _corrente,               # Cria do Rio
-    23: _corrente,               # Guna do Porto
+    0: _relogio('D'),                               # Paulo: relógio inteligente
+    1: _pulseira('E'),                              # Paulo Judo
+    7: _pulseira('D'),                              # Indian Pride
+    10: _relogio('E'),                              # Mourão
+    11: juntar(_corrente, _pulseira('E')),          # Jhonny B.
+    12: _relogio('D'),                              # Santos
+    15: juntar(_brincos, _pestanas),                # MJC
+    17: _pulseira('D'),                             # João o Sujo
+    18: _relogio('E'),                              # Vicente
+    19: _pulseira('E'),                             # Santos Gym
+    20: _relogio('D'),                              # Hélder
+    22: juntar(_corrente, _pulseira('D')),          # Cria do Rio
+    23: _corrente,                                  # Guna do Porto
+    24: _relogio('E'),                              # João o Limpo
+    25: juntar(_brincos, _pestanas),                # Mentelisa
+    29: juntar(_brincos, _pestanas),                # Paula
 }
 
 
@@ -237,6 +296,7 @@ for cid in sorted(chars):
     corpo = []
     inserido = False
     for l in linhas:
+        if '"Bochecha' in l: continue          # v0.9o: sem bochechas rosadas nas HD
         if not inserido and ('ITMKit.Rig(' in l or 'return raiz.gameObject' in l):
             corpo += [linha_parte(e) for e in extra]; inserido = True
         corpo.append(l)

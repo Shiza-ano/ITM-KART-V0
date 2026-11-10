@@ -65,6 +65,7 @@ namespace ITMJogo
             int melhor = Mathf.Min(pos, pos2);
             int medalha = Mathf.Min(melhor, 4) - 1;
 
+            if (pos == 1) { var ap = ITMAnimPiloto.De(kartJ); if (ap != null) ap.Tocar(ITMAnimPiloto.Tipo.Vencer, 4f); }   // v0.9o
             yield return new WaitForSeconds(0.6f);
             if (kartJ != null) kartJ.SetCanMove(false);
             if (kartJ2 != null) kartJ2.SetCanMove(false);
@@ -200,6 +201,7 @@ namespace ITMJogo
             var t = ITMUI.Txt(f.transform, "T", txt, 36, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(t.rectTransform); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f);
             if (ok) { ITMSons.Fanfarra(); StartCoroutine(Confetis(e == 4 ? 160 : 60)); }
+            if (ok && e == 4) ITMCartaoBoss.Mostrar(true);
         }
 
         void BotoesFim(string cena)
