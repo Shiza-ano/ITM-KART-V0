@@ -36,19 +36,19 @@ namespace ITMJogo
         public static readonly Dictionary<int, int> Pontos = new Dictionary<int, int>(); // -1 = J1, -2 = J2, id = bot
         public static int DificuldadeTaca;
 
-        public static bool EmTaca { get { return Atual == Modo.Taca && Taca >= 0; } }
+        public static bool EmTaca { get { return false; } }   // v0.9o: as 11 taças antigas saíram (ficam as taças A-B: ITMTacasAB)
         public static bool UltimaDaTaca { get { return CorridaTaca >= 3; } }
 
         public static void ComecarTaca(int t)
         {
-            Taca = Mathf.Clamp(t, 0, ITMTacas.Lista.Length - 1);
+            Taca = -1;
             CorridaTaca = 0;
             BotsFixos.Clear();
             Pontos.Clear();
             DificuldadeTaca = ITMDificuldade.Atual;
         }
 
-        public static string MapaTaca { get { return EmTaca ? ITMTacas.Lista[Taca].mapas[Mathf.Clamp(CorridaTaca, 0, 3)] : null; } }
+        public static string MapaTaca { get { return null; } }
 
         public static int PontosDe(int chave) { int p; return Pontos.TryGetValue(chave, out p) ? p : 0; }
 
@@ -126,98 +126,6 @@ namespace ITMJogo
             BotsFixos.Clear();
             Pontos.Clear();
             SerieAtiva = false;
-        }
-    }
-
-    // As 6 taças (4 mapas cada) e os troféus ganhos em cada dificuldade.
-    public static class ITMTacas
-    {
-        public struct Taca
-        {
-            public string nome, cor, descricao;
-            public string[] mapas;
-        }
-
-        public static readonly Taca[] Lista =
-        {
-            new Taca { nome = "TAÇA ITM", cor = "FF9F1C", descricao = "A casa: a escola, o Porto, o Rio e o estádio.",
-                       mapas = new[] { "ITM_Colgaia", "ITM_Porto", "ITM_Favela", "ITM_Arena" } },
-            new Taca { nome = "TAÇA MUNDO", cor = "2F6BEA", descricao = "Mónaco, desfiladeiros, fundo do mar e neve.",
-                       mapas = new[] { "ITM_Monaco", "ITM_Canyon", "ITM_Submerso", "ITM_Natal" } },
-            new Taca { nome = "TAÇA ESPECIAL", cor = "E63946", descricao = "Uma secretária gigante, nuvens, espaço e... a pizzaria.",
-                       mapas = new[] { "ITM_Escritorio", "ITM_Nuvens", "ITM_Galactico", "ITM_Pizzaria" } },
-        };
-
-        // o que abre cada taça: -1 = aberta, n = troféu na taça n, -2 = troféu em todas as outras
-        static readonly int[] Requisito = { -1, -1, 1 };
-
-        public static readonly string[] NomesTrofeu = { "-", "BRONZE", "PRATA", "OURO" };
-        public static readonly string[] CoresTrofeu = { "6B7486", "D08A4A", "D6DCE6", "FFC93C" };
-
-        // 0 = nada, 1 = bronze, 2 = prata, 3 = ouro
-        public static int Trofeu(int taca, int dificuldade) { return PlayerPrefs.GetInt("ITM_Trofeu_" + taca + "_" + dificuldade, 0); }
-
-        public static int MelhorTrofeu(int taca)
-        {
-            int m = 0;
-            for (int d = 0; d < 4; d++) m = Mathf.Max(m, Trofeu(taca, d));
-            return m;
-        }
-
-        // as 3 primeiras estão abertas; as outras abrem com qualquer troféu na anterior
-        public static bool Aberta(int taca)
-        {
-            if (ITMProgresso.Flag("adm_taca_" + taca)) return true;
-            int r = taca >= 0 && taca < Requisito.Length ? Requisito[taca] : taca - 1;
-            if (r == -1) return true;
-            if (r == -2)
-            {
-                for (int t = 0; t < Lista.Length; t++) if (t != taca && MelhorTrofeu(t) == 0) return false;
-                return true;
-            }
-            return MelhorTrofeu(r) > 0;
-        }
-
-        public static string ComoAbrir(int taca)
-        {
-            int r = taca >= 0 && taca < Requisito.Length ? Requisito[taca] : taca - 1;
-            if (r == -1) return "";
-            if (r == -2)
-            {
-                int n = 0;
-                for (int t = 0; t < Lista.Length; t++) if (t != taca && MelhorTrofeu(t) > 0) n++;
-                return "ganha um troféu em todas as outras taças (" + n + "/" + (Lista.Length - 1) + ")";
-            }
-            return "ganha um troféu na " + Lista[r].nome;
-        }
-
-        public static int TacasComOuro()
-        {
-            int n = 0;
-            for (int t = 0; t < Lista.Length; t++) if (MelhorTrofeu(t) >= 3) n++;
-            return n;
-        }
-
-        // guarda o troféu (se for melhor) e devolve as moedas ganhas
-        public static int Entregar(int taca, int dificuldade, int lugar)
-        {
-            int trofeu = lugar == 1 ? 3 : lugar == 2 ? 2 : lugar == 3 ? 1 : 0;
-            if (trofeu == 0) return 0;
-            int[] base_ = { 0, 120, 200, 300 };
-            int moedas = Mathf.RoundToInt(base_[trofeu] * ITMDificuldade.Multiplicador[Mathf.Clamp(dificuldade, 0, 3)]);
-            if (trofeu > Trofeu(taca, dificuldade))
-            {
-                moedas *= 2; // primeira vez com este troféu nesta dificuldade
-                PlayerPrefs.SetInt("ITM_Trofeu_" + taca + "_" + dificuldade, trofeu);
-                PlayerPrefs.Save();
-            }
-            return moedas;
-        }
-
-        public static int IndiceMapa(string cena)
-        {
-            for (int t = 0; t < Lista.Length; t++) for (int i = 0; i < 4; i++) if (Lista[t].mapas[i] == cena) return t;
-            return -1;
         }
     }
 

@@ -214,8 +214,7 @@ namespace ITMJogo
             ITMUI.Contorno(tEmote, ITMUI.AzulEscuro, 3);
 
             // ------------------------------------------------ conforme o modo
-            if (ITMModo.EmTaca) FimTaca(classif, kartJ, kartJ2);
-            else if (ITMModo.Atual == ITMModo.Modo.Serie && ITMModo.SerieAtiva && kartJ2 != null) FimSerie(pos, pos2);
+            if (ITMModo.Atual == ITMModo.Modo.Serie && ITMModo.SerieAtiva && kartJ2 != null) FimSerie(pos, pos2);
             else
             {
                 TabelaResultados(classif, kartJ, kartJ2);
@@ -437,97 +436,6 @@ namespace ITMJogo
             return p.rectTransform;
         }
 
-        void FimTaca(List<ArcadeKart> classif, ArcadeKart kartJ, ArcadeKart kartJ2)
-        {
-            for (int i = 0; i < classif.Count; i++)
-            {
-                var k = classif[i];
-                int chave = k == kartJ ? -1 : k == kartJ2 ? -2 : ITMPista.PilotoDe(k);
-                if (chave == -1 && k != kartJ) chave = 100 + i;
-                ITMModo.SomarPontos(chave, i + 1);
-            }
-            var taca = ITMTacas.Lista[ITMModo.Taca];
-            var cor = ITMUI.Hex(taca.cor);
-            var p = Painel(taca.nome + " · " + (ITMModo.CorridaTaca + 1) + "/4", 1560, 470, 620, 560, cor);
-            var l = ITMModo.ClassificacaoTaca();
-            string s = "";
-            for (int i = 0; i < l.Count && i < 8; i++)
-            {
-                bool eu = l[i] < 0;
-                string n = (i + 1) + ".º  " + ITMModo.NomeChave(l[i]);
-                s += (eu ? "<color=#FFD23F>" : "") + n + "  ·  " + ITMModo.PontosDe(l[i]) + " pts" + (eu ? "</color>" : "") + "\n";
-            }
-            var corpo = ITMUI.Txt(p, "Tabela", s, 32, Color.white, TextAnchor.UpperLeft);
-            ITMUI.Local(corpo.rectTransform, 0, -40, 540, 440);
-            corpo.lineSpacing = 1.1f;
-
-            Button b;
-            if (!ITMModo.UltimaDaTaca)
-            {
-                b = Botao("PRÓXIMA CORRIDA", 760, () => { ITMModo.CorridaTaca++; ITMCarregamento.Ir(ITMModo.MapaTaca); });
-                b.GetComponentInChildren<Text>().fontSize = 34;
-            }
-            else b = Botao("VER TROFÉU", 760, () => StartCoroutine(Trofeu(p.gameObject)));
-            Botao("SAIR DA TAÇA", 1160, IrMenu);
-            Selecionar(b);
-        }
-
-        IEnumerator Trofeu(GameObject tabela)
-        {
-            foreach (var bt in palco.GetComponentsInChildren<Button>()) Destroy(bt.gameObject);
-            if (tabela != null) Destroy(tabela);
-            var l = ITMModo.ClassificacaoTaca();
-            int r1 = l.IndexOf(-1) + 1, r2 = l.IndexOf(-2) + 1;
-            int melhor = r1 > 0 ? r1 : 99;
-            if (r2 > 0) melhor = Mathf.Min(melhor, r2);
-            int dif = ITMModo.DificuldadeTaca;
-            bool douradoAntes = ITMVariantes.KartDouradoAberto;
-            int moedas = ITMTacas.Entregar(ITMModo.Taca, dif, melhor);
-            ITMLoja.Ganhar(moedas);
-            int trofeu = melhor == 1 ? 3 : melhor == 2 ? 2 : melhor == 3 ? 1 : 0;
-            if (trofeu > 0) ITMDesafios.TrofeuGanho();
-            ITMConquistas.Verificar();
-            if (!douradoAntes && ITMVariantes.KartDouradoAberto)
-                ITMAvisos.Mostrar("PINTURA DOURADA DESBLOQUEADA!", "Ouro em 3 taças: escolhe a seta no teu kart.", ITMUI.Amarelo);
-
-            var taca = ITMTacas.Lista[ITMModo.Taca];
-            var corT = ITMUI.Hex(ITMTacas.CoresTrofeu[trofeu]);
-            var escuro = ITMUI.Img(palco, "Escuro", null, new Color(0.03f, 0.04f, 0.15f, 0.75f));
-            ITMUI.Encher(escuro.rectTransform);
-            var g = ITMUI.PosC(ITMUI.Novo(palco, "Trofeu"), 960, 430, 10, 10);
-            // taça feita com peças: copo, asas, pé e base
-            var asaE = ITMUI.Img(g, "AsaE", "Sprites/anel", corT); ITMUI.Local(asaE.rectTransform, -150, 60, 150, 150);
-            var asaD = ITMUI.Img(g, "AsaD", "Sprites/anel", corT); ITMUI.Local(asaD.rectTransform, 150, 60, 150, 150);
-            var copo = ITMUI.Img(g, "Copo", "Sprites/medalha", corT); ITMUI.Local(copo.rectTransform, 0, 60, 300, 300);
-            var pe = ITMUI.Img(g, "Pe", null, corT); ITMUI.Local(pe.rectTransform, 0, -120, 60, 110);
-            var base_ = ITMUI.Img(g, "Base", "Sprites/painel", ITMUI.AzulEscuro); ITMUI.Local(base_.rectTransform, 0, -195, 260, 70);
-            var tb = ITMUI.Txt(base_.transform, "T", taca.nome, 26, corT, TextAnchor.MiddleCenter); ITMUI.Encher(tb.rectTransform);
-            var tn = ITMUI.Txt(copo.transform, "N", trofeu > 0 ? melhor + ".º" : ":(", 100, ITMUI.AzulEscuro, TextAnchor.MiddleCenter); ITMUI.Encher(tn.rectTransform);
-            string tt = trofeu > 0 ? "TROFÉU DE " + ITMTacas.NomesTrofeu[trofeu] + "!" : "SEM TROFÉU... (" + melhor + ".º)";
-            var titulo = ITMUI.Txt(palco, "TituloTrofeu", tt, 96, trofeu > 0 ? corT : ITMUI.Hex("E8D2B0"), TextAnchor.MiddleCenter);
-            ITMUI.PosC(titulo.rectTransform, 960, 760, 1700, 120);
-            ITMUI.Contorno(titulo, ITMUI.AzulEscuro, 6);
-            var sub = ITMUI.Txt(palco, "SubTrofeu", ITMDificuldade.Nomes[dif] + "   ·   +" + moedas + " MOEDAS   ·   CARTEIRA: " + ITMLoja.Moedas, 36, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(sub.rectTransform, 960, 850, 1600, 60);
-            ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3);
-            ITMMusica.Fim(trofeu > 0);
-            if (trofeu > 0) { ITMSons.Fanfarra(); StartCoroutine(Confetis(trofeu == 3 ? 150 : 80)); } else ITMSons.Triste();
-            float t = 0f;
-            while (t < 0.8f)
-            {
-                t += Time.deltaTime;
-                float u = Mathf.Clamp01(t / 0.5f);
-                float e = 1f + 2.2f * Mathf.Pow(u - 1f, 3f) + 1.2f * Mathf.Pow(u - 1f, 2f);
-                g.localScale = Vector3.one * e;
-                yield return null;
-            }
-            int tacaAtual = ITMModo.Taca;
-            var b = Botao("REPETIR TAÇA", 760, () => { ITMModo.ComecarTaca(tacaAtual); ITMDificuldade.Atual = dif; ITMCarregamento.Ir(ITMModo.MapaTaca); });
-            Botao("MENU", 1160, IrMenu);
-            Selecionar(b);
-        }
-
-        // ------------------------------------------------------------ série (2 jogadores)
         void FimSerie(int pos, int pos2)
         {
             int venc = pos < pos2 ? 1 : 2;

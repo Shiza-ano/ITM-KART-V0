@@ -2,14 +2,16 @@ using UnityEngine;
 
 namespace ITMJogo
 {
-    // 7 personagens que NÃO se compram: desbloqueiam-se a jogar (a carta mostra como).
+    // v0.9o PILOTOS QUE NÃO SE COMPRAM (ganham-se a jogar; a carta mostra como). Saíram as 11 taças antigas e o Modo
+    // Pesadelo passou a ser só de ADM, por isso o Paulo Animatronic e o Paulo Golden passaram a comprar-se.
+    //  - os 5 BOSSES das taças A-B juntam-se a ti quando os vences: Coxinha, Francesinha, Dino, Magma, Espectro;
+    //  - Mecha Paulo: faz os 4 eventos de uma taça · João o Limpo: ganha com o João o Sujo no kart CHUVEIRO ·
+    //    Dragão Azul: vence os 5 bosses · Gavião: faz 15 conquistas.
     // Quando a condição é cumprida, a personagem fica liberada para sempre (ITM_Comprado_P_<id>).
-    // No admin (CTRL+SHIFT+ALT+J) dá para liberar / bloquear à mesma; bloquear volta ao normal
-    // (se a condição já estiver cumprida, volta a liberar na próxima verificação).
     public static class ITMDesbloqueios
     {
-        //                                       Mecha Paulo, P. Animatronic, P. Golden, Espectro, João o Limpo, Dragão Azul, Gavião
-        public static readonly int[] Ids = { 2, 3, 4, 21, 24, 26, 27 };
+        //                                   Mecha P., Dino, Magma, Francesinha, Espectro, J. Limpo, Dragão, Gavião, Coxinha
+        public static readonly int[] Ids = { 2, 5, 13, 16, 21, 24, 26, 27, 28 };
 
         public static bool Especial(int id)
         {
@@ -17,16 +19,21 @@ namespace ITMJogo
             return false;
         }
 
+        static int TacaDoBoss(int id)
+        {
+            for (int t = 0; t < ITMTacasAB.Lista.Length; t++) if (ITMTacasAB.Lista[t].piloto == id) return t;
+            return -1;
+        }
+
         public static string Condicao(int id)
         {
+            int t = TacaDoBoss(id);
+            if (t >= 0) return "vence o BOSS da " + ITMTacasAB.Lista[t].nome;
             switch (id)
             {
-                case 2: return "ganha uma taça no DIFÍCIL ou no INSANO";
-                case 3: return "foge da pizzaria no MODO PESADELO (noite normal)";
-                case 4: return "foge da pizzaria na 6.ª NOITE do MODO PESADELO";
-                case 21: return "medalha de OURO no contra-relógio em 5 mapas";
-                case 24: return "ganha uma corrida com o JOÃO O SUJO no CHUVEIRO";
-                case 26: return "ganha a TAÇA ESPECIAL (1.º lugar)";
+                case 2: return "faz os 4 eventos de uma taça (antes do boss)";
+                case 24: return "ganha uma corrida com o JOÃO O SUJO no kart CHUVEIRO";
+                case 26: return "vence os 5 BOSSES das taças";
                 case 27: return "faz 15 conquistas";
             }
             return "";
@@ -36,7 +43,7 @@ namespace ITMJogo
         {
             switch (id)
             {
-                case 21: return Mathf.Min(5, MapasComOuro()) + "/5";
+                case 26: return ITMTacasAB.BossesVencidos() + "/" + ITMTacasAB.Lista.Length;
                 case 27: return Mathf.Min(15, ITMConquistas.Feitas()) + "/15";
             }
             return "";
@@ -48,26 +55,15 @@ namespace ITMJogo
             return Condicao(id) + (p.Length > 0 ? " (" + p + ")" : "");
         }
 
-        static int MapasComOuro()
-        {
-            int n = 0;
-            foreach (var m in ITMMapas.Lista) if (ITMContraRelogio.MedalhaGuardada(m.cena) >= 3) n++;
-            return n;
-        }
-
         public static bool Cumprida(int id)
         {
+            int t = TacaDoBoss(id);
+            if (t >= 0) return ITMTacasAB.Feito(t, 4);
             switch (id)
             {
-                case 2:
-                    for (int t = 0; t < ITMTacas.Lista.Length; t++)
-                        if (ITMTacas.Trofeu(t, 2) >= 3 || ITMTacas.Trofeu(t, 3) >= 3) return true;
-                    return false;
-                case 3: return ITMProgresso.Flag("pesadelo_1");
-                case 4: return ITMProgresso.Flag("pesadelo_2");
-                case 21: return MapasComOuro() >= 5;
+                case 2: return ITMTacasAB.TacaQuaseFeita();
                 case 24: return ITMProgresso.Flag("limpo_ok");
-                case 26: return ITMTacas.Trofeu(2, 0) >= 3 || ITMTacas.Trofeu(2, 1) >= 3 || ITMTacas.Trofeu(2, 2) >= 3 || ITMTacas.Trofeu(2, 3) >= 3;
+                case 26: return ITMTacasAB.BossesVencidos() >= ITMTacasAB.Lista.Length;
                 case 27: return ITMConquistas.Feitas() >= 15;
             }
             return false;
@@ -76,7 +72,7 @@ namespace ITMJogo
         // fim de cada corrida (antes da verificação)
         public static void FimCorrida(ITMResultado r)
         {
-            if (r != null && r.Venceu && r.piloto == 17 && r.kart == "esp:chuveiro") ITMProgresso.Marcar("limpo_ok");
+            if (r != null && r.Venceu && r.piloto == 17 && (r.kart == "esp:chuveiro" || ITMGaragemTeste.IdKart(ITMGaragemTeste.KartAtual()) == "chuveiro")) ITMProgresso.Marcar("limpo_ok");
         }
 
         // liberta quem já cumpriu a condição (com aviso no ecrã)

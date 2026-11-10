@@ -37,11 +37,11 @@ namespace ITMJogo
             new Def("PIÃO DO CAMPEÃO", "Ganha uma corrida depois de seres atingido 5 vezes nela.", 300),
             new Def("ULTRA INSTINTO", "Faz 3 ULTRA mini-turbos (roxos) na mesma corrida.", 250),
             new Def("O ESCUDO É DE CHUMBO", "Bloqueia 2 ataques com o escudo na mesma corrida.", 200),
-            new Def("FRANCESINHA COM MOLHO", "Ganha no PORTO com a Francesinha ao volante.", 250),
+            new Def("FRANCESINHA COM MOLHO", "Ganha no PORTO (circuito ou Ribeira Abaixo) com a Francesinha ao volante.", 250),
             new Def("CHUTEIRA DE OURO", "Acerta 3 karts com a BOLA na mesma corrida.", 300),
             new Def("RAIO QUE O PARTA", "Usa a TROVOADA em último lugar e acaba no pódio.", 300),
-            new Def("DINOS NÃO SE EXTINGUEM", "Ganha no CANYON com o Dino ou o Mecha Dino.", 250),
-            new Def("CRIA DA FAVELA", "Ganha no RIO DE JANEIRO com o Cria do Rio.", 250),
+            new Def("DINOS NÃO SE EXTINGUEM", "Ganha no CANYON (circuito ou desfiladeiro) com o Dino ou o Mecha Dino.", 250),
+            new Def("CRIA DA FAVELA", "Ganha no RIO (circuito ou Morro Abaixo) com o Cria do Rio.", 250),
             new Def("MUSCULADO DEMAIS PARA TRAVAR", "Ganha no INSANO com o Santos Gym.", 400),
             new Def("SIX SEVEN", "Acaba uma corrida com exatamente 67 moedas apanhadas (ou a carteira a acabar em 67).", 167),
             new Def("ARRANQUE DE FÓRMULA 1", "Faz 5 arranques perfeitos seguidos (acelera logo que as luzes vermelhas apagam).", 300),
@@ -51,9 +51,9 @@ namespace ITMJogo
             new Def("FOTO-FINISH", "Ganha uma corrida estando em 2.º ou pior a 10% da meta.", 300),
             new Def("COLECIONADOR DE PNGs", "Desbloqueia 10 personagens.", 400),
             new Def("VOLTA AO MUNDO", "Corre em todos os mapas do jogo.", 500),
-            new Def("TAÇA NA ESTANTE", "Ganha o teu primeiro troféu de OURO numa taça.", 300),
+            new Def("TAÇA NA ESTANTE", "Vence o BOSS de uma taça pela primeira vez.", 300),
             new Def("FANTASMA DE TI MESMO", "Bate o teu próprio recorde no contra-relógio 3 vezes.", 300),
-            new Def("RIVAL DE ESTIMAÇÃO", "Ganha uma série de 2 jogadores sem perder uma única corrida.", 300),
+            new Def("RIVAL DE ESTIMAÇÃO", "Fica à frente do outro jogador em 3 corridas de 2 JOGADORES.", 300),
             new Def("MIDAS DO ITM", "Desbloqueia a versão DOURADA de qualquer personagem.", 500),
             // títulos especiais (v0.6)
             new Def("TIPO EH, TIPO AN, TIPO NADA HAVER", "Fica em 2.º lugar 3 corridas seguidas. Quase... tipo, nada haver.", 250),
@@ -79,7 +79,7 @@ namespace ITMJogo
 
         // contadores usados aqui (para o "repor progresso")
         public static readonly string[] ChavesContadores = { "ultimos_seguidos", "arranques_seguidos", "recordes_batidos", "dourados", "pratas", "corridas", "vitorias", "miniturbos",
-                                                             "segundos_seguidos", "vit_dificeis_seguidas", "vit_29" };
+                                                             "segundos_seguidos", "vit_dificeis_seguidas", "vit_29", "frente_2j" };
 
         public static void Dar(int i)
         {
@@ -107,6 +107,7 @@ namespace ITMJogo
                 case 26: return Mathf.Min(3, ITMProgresso.Contador("vit_dificeis_seguidas")) + "/3";
                 case 27: return Mathf.Min(3, ITMProgresso.Contador("vit_29")) + "/3";
                 case 29: return Mathf.Min(42, ITMProgresso.Contador("corridas")) + "/42";
+                case 23: return Mathf.Min(3, ITMProgresso.Contador("frente_2j")) + "/3";
             }
             return "";
         }
@@ -153,11 +154,11 @@ namespace ITMJogo
                 if (r.Venceu && s.atingido >= 5) Dar(4);
                 if (s.ultraTurbos >= 3) Dar(5);
                 if (s.escudoSalvou >= 2) Dar(6);
-                if (r.Venceu && r.piloto == 16 && r.mapa == "ITM_Porto") Dar(7);
+                if (r.Venceu && r.piloto == 16 && (r.mapa == "ITM_Porto" || r.mapa == "ITM_PortoAB")) Dar(7);
                 if (s.acertosBola >= 3) Dar(8);
                 if (s.trovoadaEmUltimo && r.lugar <= 3) Dar(9);
-                if (r.Venceu && (r.piloto == 5 || r.piloto == 6) && r.mapa == "ITM_Canyon") Dar(10);
-                if (r.Venceu && r.piloto == 22 && r.mapa == "ITM_Favela") Dar(11);
+                if (r.Venceu && (r.piloto == 5 || r.piloto == 6) && (r.mapa == "ITM_Canyon" || r.mapa == "ITM_CanyonAB")) Dar(10);
+                if (r.Venceu && r.piloto == 22 && (r.mapa == "ITM_Favela" || r.mapa == "ITM_RioAB")) Dar(11);
                 if (r.Venceu && r.piloto == 19 && r.dificuldade >= 3) Dar(12);
                 if (ITMProgresso.Contador("arranques_seguidos") >= 5) Dar(14);
                 if (r.Venceu && s.arranque == -1) Dar(15);
@@ -171,6 +172,13 @@ namespace ITMJogo
                 if (ITMProgresso.Contador("vit_dificeis_seguidas") >= 3) Dar(26);
                 if (r.Venceu && r.piloto == 29 && ITMProgresso.Somar("vit_29") >= 3) Dar(27);
                 if (s.itensUsados >= 6 && s.moedas >= 20) Dar(28);
+                // v0.9o: 2 jogadores — ficar à frente do outro jogador conta para o RIVAL DE ESTIMAÇÃO
+                var pst = ITMPista.Atual;
+                if (pst != null && pst.KartJogador != null && pst.KartJogador2 != null)
+                {
+                    var outro = r.jogador == 2 ? pst.KartJogador : pst.KartJogador2;
+                    if (r.lugar < pst.Posicao(outro) && ITMProgresso.Somar("frente_2j") >= 3) Dar(23);
+                }
             }
             if (s.moedas == 67 || (corrida && r.jogador == 1 && ITMPista.Moedas == 67) || ITMLoja.Moedas % 100 == 67) Dar(13);
             if (r.recordeBatido && ITMProgresso.Somar("recordes_batidos", 0) >= 3) Dar(22);
@@ -182,7 +190,7 @@ namespace ITMJogo
         {
             if (Desbloqueadas() >= 10) Dar(19);
             if (MapasCorridos() >= ITMMapas.Lista.Length) Dar(20);
-            if (ITMTacas.TacasComOuro() >= 1) Dar(21);
+            if (ITMTacasAB.BossesVencidos() >= 1) Dar(21);
             if (ITMProgresso.Contador("dourados") >= 1) Dar(24);
             if (ITMProgresso.Contador("corridas") >= 42) Dar(29);
             ITMDesbloqueios.Verificar();

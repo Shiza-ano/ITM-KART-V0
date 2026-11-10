@@ -126,7 +126,8 @@ namespace ITMJogo
             foreach (var t in TitulosDesbloqueados()) chaves.Add("ITM_TitOK_" + t);
             chaves.Add("ITM_Titulos"); chaves.Add("ITM_Titulo1"); chaves.Add("ITM_Titulo2");
             for (int i = 0; i < ITMConquistas.Total; i++) chaves.Add("ITM_Conq_" + i);
-            for (int t = 0; t < ITMTacas.Lista.Length; t++) for (int d = 0; d < 4; d++) chaves.Add("ITM_Trofeu_" + t + "_" + d);
+            foreach (var tc in ITMTacasAB.Lista) for (int e = 0; e < 5; e++) chaves.Add("ITM_TacaAB2_" + tc.cena + "_" + e);
+            for (int t = 0; t < 5; t++) for (int e = 0; e < 5; e++) chaves.Add("ITM_TacaAB_" + t + "_" + e);
             foreach (var m in ITMMapas.Lista) { chaves.Add("ITM_Rec_" + m.cena); chaves.Add("ITM_Med_" + m.cena); chaves.Add("ITM_Fl_corrido_" + m.cena); }
             for (int i = 0; i < 64; i++) chaves.Add("ITM_Fl_ganhou_" + i);
             foreach (var f in new[] { "pesadelo_1", "pesadelo_2", "pesadelo_kart", "limpo_ok" }) chaves.Add("ITM_Fl_" + f);

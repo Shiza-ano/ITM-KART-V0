@@ -54,9 +54,26 @@ namespace ITMJogo
             return new List<ArcadeKart>(Object.FindObjectsOfType<ArcadeKart>());
         }
 
+        // v0.9o BOTS MAIS ESPERTOS nos obstáculos do mapa (esmagador, comboio, TNT, bola gigante, bombas): cada bot tem
+        // uma hipótese de se desviar, maior quanto mais difícil (Fácil 35 % · Normal 55 % · Difícil 70 % · Insano 85 %);
+        // o BOSS desvia-se sempre. Depois de se desviar (ou de voltar inteiro de um kart partido) fica uns segundos a
+        // salvo — antes havia bots que se partiam vezes sem conta no mesmo sítio.
+        static readonly Dictionary<ArcadeKart, float> imuneAte = new Dictionary<ArcadeKart, float>();
+        static readonly float[] desvioBots = { 0.35f, 0.55f, 0.7f, 0.85f };
+        public static void Imunizar(ArcadeKart k, float s) { if (k != null) imuneAte[k] = Time.time + s; }
+        static bool BotDesvia(ArcadeKart k, ArcadeKart atacante)
+        {
+            if (atacante != null || ITMPista.EJogador(k) || k.GetComponent<ITMJogador2>() != null) return false;
+            float ate;
+            if (imuneAte.TryGetValue(k, out ate) && Time.time < ate) return true;
+            if (ITMTacasAB.EmBoss || Random.value < desvioBots[Mathf.Clamp(ITMDificuldade.Atual, 0, 3)]) { imuneAte[k] = Time.time + 1.6f; return true; }
+            return false;
+        }
+
         public static void Atingir(ArcadeKart k, ArcadeKart atacante = null, string arma = null, float dur = 1.1f)
         {
             if (k == null) return;
+            if (BotDesvia(k, atacante)) return;
             var it = k.GetComponent<ITMItens>();
             if (it != null) it.Atingido(atacante, arma, dur);
         }

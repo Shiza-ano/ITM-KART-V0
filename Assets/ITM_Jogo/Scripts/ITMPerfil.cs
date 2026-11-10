@@ -172,7 +172,7 @@ namespace ITMJogo
             var e = Caixa(20, 420, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));
             string resumo = "CORRIDAS: <color=#FFD23F>" + ITMProgresso.Contador("corridas") + "</color>     VITÓRIAS: <color=#FFD23F>" + ITMProgresso.Contador("vitorias") + "</color>" +
                        "     CONQUISTAS: <color=#FFD23F>" + ITMConquistas.Feitas() + "/" + ITMConquistas.Total + "</color>" +
-                       "     TAÇAS COM OURO: <color=#FFD23F>" + ITMTacas.TacasComOuro() + "/" + ITMTacas.Lista.Length + "</color>\n\n" +
+                       "     BOSSES VENCIDOS: <color=#FFD23F>" + ITMTacasAB.BossesVencidos() + "/" + ITMTacasAB.Lista.Length + "</color>\n\n" +
                        "<size=28>" + ITMRivalidade.Texto() + "</size>\n\n" +
                        "<size=24>Os títulos ganham-se nas CONQUISTAS, na MAESTRIA das personagens (nível 2 e 5) e na FAMA (depois da maestria máxima).\nO teu nome e título aparecem nos cartões do início de cada corrida.</size>";
             var t = Texto(e, resumo, 34, Color.white, TextAnchor.MiddleCenter, 0, 0, 1680, 300);

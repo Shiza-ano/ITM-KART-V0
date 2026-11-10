@@ -291,7 +291,7 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ karts: pintura dourada
-        public static bool KartDouradoAberto { get { return ITMTacas.TacasComOuro() >= 3 || ITMProgresso.Flag("adm_kartouro"); } }
+        public static bool KartDouradoAberto { get { return ITMProgresso.Flag("adm_kartouro"); } }   // (sistema de karts antigo)
         public const float BonusDourado = 4f;    // km/h a mais com a pintura dourada (v0.6.4: era 10; agora as velocidades são iguais para todos)
 
         public static int VarianteKart(int jogador)

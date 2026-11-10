@@ -14,18 +14,20 @@ namespace ITMJogo
 
         // v0.9n: os MAPAS A-B (3,5 km sempre a descer, de ponto A a ponto B) vêm primeiro; depois os circuitos de 3 voltas.
         // A DESCIDA DO TESTE passou a chamar-se MONTES VERDES. 
+        // v0.9o: pela ordem das taças (Rio, Porto, Açores, Canyon, Mónaco). Os MONTES VERDES passaram a ser os AÇORES ·
+        // SETE CIDADES (crateras verdes com as duas lagoas, hortênsias azuis, muros de pedra e vacas).
         public static readonly Mapa[] AB =
         {
-            new Mapa { cena = "ITM_Descida", nome = "MONTES VERDES", foto = "Mapas/montes_verdes", ab = true,
-                       descricao = "Desfiladeiro de terra rosada em ziguezague, com tendas, torres de vigia e árvores fofas.\n<size=22>A-B · 3,5 km a descer</size>" },
-            new Mapa { cena = "ITM_PortoAB", nome = "PORTO · RIBEIRA ABAIXO", foto = "Mapas/porto_ab", ab = true,
-                       descricao = "Da Sé ao Douro: ruas de casas coloridas em escada, os Clérigos, as caves e os rabelos.\n<size=22>A-B · 3,5 km a descer</size>" },
             new Mapa { cena = "ITM_RioAB", nome = "RIO · MORRO ABAIXO", foto = "Mapas/rio_ab", ab = true,
                        descricao = "Do Cristo Redentor a Copacabana: ganchos na favela, mata e a reta da praia.\n<size=22>A-B · 3,5 km a descer</size>" },
-            new Mapa { cena = "ITM_MonacoAB", nome = "MÓNACO · CORNICHE", foto = "Mapas/monaco_ab", ab = true,
-                       descricao = "Estrada de falésia com ganchos apertados, moradias, um túnel e o porto dos iates.\n<size=22>A-B · 3,5 km a descer</size>" },
+            new Mapa { cena = "ITM_PortoAB", nome = "PORTO · RIBEIRA ABAIXO", foto = "Mapas/porto_ab", ab = true,
+                       descricao = "Da Sé ao Douro: ruas de casas coloridas em escada, os Clérigos, as caves e os rabelos.\n<size=22>A-B · 3,5 km a descer</size>" },
+            new Mapa { cena = "ITM_Descida", nome = "AÇORES · SETE CIDADES", foto = "Mapas/montes_verdes", ab = true,
+                       descricao = "Crateras verdes, a Lagoa Azul e a Lagoa Verde, hortênsias, muros de pedra e vacas a pastar.\n<size=22>A-B · 3,5 km a descer</size>" },
             new Mapa { cena = "ITM_CanyonAB", nome = "CANYON · DESFILADEIRO", foto = "Mapas/canyon_ab", ab = true,
                        descricao = "Rocha vermelha, curvas largas, mesas de pedra, cactos e o acampamento dos mineiros.\n<size=22>A-B · 3,5 km a descer</size>" },
+            new Mapa { cena = "ITM_MonacoAB", nome = "MÓNACO · CORNICHE", foto = "Mapas/monaco_ab", ab = true,
+                       descricao = "Estrada de falésia com ganchos apertados, moradias, um túnel e o porto dos iates.\n<size=22>A-B · 3,5 km a descer</size>" },
         };
         static Mapa[] todos;
         public static Mapa[] Lista

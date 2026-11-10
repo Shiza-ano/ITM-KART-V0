@@ -40,7 +40,7 @@ namespace ITMJogo
                             "Cada mapa tem os seus obstáculos (esmagadores, bombas, comboios, postes) e caixas de " + Y + "TNT" + F + " que rebentam." },
                 new Pagina { titulo = "MODOS DE JOGO", teclas = new string[0],
                     texto = Y + "CORRIDA A-B" + F + " · descer a montanha até à meta, contra 4 bots\n" + Y + "3 VOLTAS" + F + " · circuitos de cerca de 1 km\n" +
-                            Y + "CONTRA-RELÓGIO" + F + " · bater o teu recorde e ganhar medalhas\n" + Y + "APANHA-FRUTA" + F + " · apanhar as filas de fruta (3 estrelas a 35, 55 e 75 %)\n" +
+                            Y + "CONTRA-RELÓGIO" + F + " · bater o teu recorde e ganhar medalhas\n" + Y + "APANHA-FRUTA" + F + " · apanhar as filas de fruta (estrelas a 22, 40 e 60 % da fruta)\n" +
                             Y + "TAÇAS" + F + " · 4 eventos e um BOSS no fim. Vencer o boss dá-te um kart novo.\n\n<size=28>Na corrida livre escolhes a dificuldade com Q e E. Nas taças é fixa.</size>" },
                 new Pagina { titulo = "A GARAGEM", teclas = new string[0],
                     texto = "Antes de cada corrida escolhes o " + Y + "PILOTO" + F + " e o " + Y + "KART" + F + " na garagem.\nRaridades: <color=#B8C2CC>COMUM</color> · <color=#4FA8FF>RARO</color> · <color=#B060FF>ÉPICO</color> · <color=#FFB020>LENDÁRIO</color> · <color=#7FE7FF>CELESTIAL</color>\n" +
@@ -54,7 +54,7 @@ namespace ITMJogo
                             "<color=#FF4A55>JOGADOR 1</color>: WASD · SHIFT drift · ESPAÇO salto · E poder · R\n<color=#7FE7FF>JOGADOR 2</color>: SETAS · SHIFT dir. drift · CTRL dir. salto · ENTER · BACKSPACE" },
                 new Pagina { titulo = "COMO SE GANHA TUDO", teclas = new string[0],
                     texto = Y + "MOEDAS" + F + ": ganham-se nas corridas e compram karts, gomos, pilotos e emotes.\n" + Y + "MAESTRIA" + F + ": cada corrida dá XP ao piloto (títulos, emote exclusivo, versão dourada).\n" +
-                            Y + "CONQUISTAS" + F + " e " + Y + "DESAFIOS" + F + " do dia dão prémios extra. Os " + Y + "BOSSES" + F + " das taças dão karts.\n\n<size=28>E depois de 10 corridas... abre o <color=#FF4A55>MODO PESADELO</color>.</size>" },
+                            Y + "CONQUISTAS" + F + " e " + Y + "DESAFIOS" + F + " do dia dão prémios extra. Os " + Y + "BOSSES" + F + " das taças dão um kart e juntam-se a ti como pilotos.\n\n<size=28>Abre o jogo todos os dias: o PRÉMIO DIÁRIO cresce até ao 7.º dia seguido.</size>" },
             };
         }
 

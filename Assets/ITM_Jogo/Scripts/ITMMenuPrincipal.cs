@@ -85,6 +85,7 @@ namespace ITMJogo
             ITMUI.Local(tp1.rectTransform, 0, 24, 400, 54); ITMUI.Contorno(tp1, Color.black, 3f);
             var tp2 = ITMUI.Txt(pc.transform, "S", ITMPesadelo.Aberto ? "foge da pizzaria... se conseguires" : "corre 10 vezes para abrir", 22, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter);
             ITMUI.Local(tp2.rectTransform, 0, -30, 400, 30);
+            pc.gameObject.SetActive(ITMPesadelo.Aberto);   // v0.9o: o cartão só aparece com o comando de ADM
             if (!ITMPesadelo.Aberto)
             {
                 var cad = ITMUI.Img(pc.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;

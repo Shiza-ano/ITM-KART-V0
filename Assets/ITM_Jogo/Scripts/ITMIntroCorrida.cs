@@ -248,7 +248,7 @@ namespace ITMJogo
 
             // faixa do topo: modo e mapa
             string modo = ITMModo.Nomes[(int)ITMModo.Atual];
-            if (ITMModo.EmTaca) modo = ITMTacas.Lista[ITMModo.Taca].nome + " · CORRIDA " + (ITMModo.CorridaTaca + 1) + "/4";
+            
             if (ITMModo.Atual == ITMModo.Modo.Serie && ITMModo.SerieAtiva) modo = "SÉRIE · CORRIDA " + (ITMModo.SerieCorrida + 1) + " · " + ITMModo.SerieVitorias[1] + " - " + ITMModo.SerieVitorias[2];
             if (!ITMModo.ContraRelogio) modo += " · " + ITMDificuldade.Nomes[ITMDificuldade.Atual] + " " + Mathf.RoundToInt(ITMDificuldade.KmhClasse) + " km/h";
             var topo = ITMUI.Txt(palco, "Modo", modo, 40, ITMUI.Amarelo, TextAnchor.MiddleCenter);

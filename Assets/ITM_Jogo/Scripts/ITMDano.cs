@@ -87,6 +87,7 @@ namespace ITMJogo
             partido = false;
             kart.SetCanMove(true);
             if (jog) ITMPista.Mensagem("COMO NOVO!");
+            else ITMPowerups.Imunizar(kart, 4f);   // v0.9o: o bot não volta a partir-se logo no mesmo obstáculo
         }
 
         Transform Kit()

@@ -26,7 +26,7 @@ namespace ITMJogo
         public static int Noite = 1;   // 1 = noite normal, 2 = 6.ª noite
         static int contador;
 
-        public static bool Aberto { get { return ITMProgresso.Flag("adm_pesadelo") || ITMProgresso.Flag("pesadelo_1") || ITMProgresso.Contador("corridas") >= CorridasParaAbrir; } }
+        public static bool Aberto { get { return ITMProgresso.Flag("adm_pesadelo"); } }   // v0.9o: só com o comando de ADM (Extras ou CTRL+SHIFT+ALT+P)
         public static bool SextaAberta { get { return ITMProgresso.Flag("pesadelo_1") || ITMProgresso.Flag("adm_sexta"); } }
         public static string ComoAbrir { get { return "faz " + CorridasParaAbrir + " corridas (" + Mathf.Min(CorridasParaAbrir, ITMProgresso.Contador("corridas")) + "/" + CorridasParaAbrir + ")"; } }
 
@@ -1374,11 +1374,7 @@ namespace ITMJogo
                 ITMDesbloqueios.Verificar();
                 if (novo) extra += "\n<color=#FFD23F>NOVO PILOTO: " + ITMElenco.Nomes[id].ToUpperInvariant() + "!</color>";
                 if (Noite == 1) extra += "\n<size=28>A <color=#FF5A5A>6.ª NOITE</color> está aberta... o Paulo Golden espera-te.</size>";
-                bool kartNovo = !ITMLoja.KartDesbloqueado(ITMPesadelo.ChaveKart);
-                PlayerPrefs.SetInt("ITM_Comprado_K_" + ITMPesadelo.ChaveKart, 1);
-                ITMProgresso.Marcar("pesadelo_kart");
-                PlayerPrefs.Save();
-                if (kartNovo) extra += "\n<color=#FF2A4A>NOVO KART: KART PESADELO!</color>";
+                // v0.9o: o kart antigo do Pesadelo já não existe (o PESADELO é um kart da garagem que se ganha na taça 3)
             }
             else extra += "\n<size=28>peças entregues: " + entregues + "/" + PecasPrecisas + "</size>";
             ITMConquistas.Verificar();

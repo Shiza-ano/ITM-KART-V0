@@ -25,7 +25,7 @@ namespace ITMJogo
         {
             if (total <= 0) return 0;
             float f = n / (float)total;
-            return f >= 0.75f ? 3 : f >= 0.55f ? 2 : f >= 0.35f ? 1 : 0;   // v0.9o: mais fácil (filas direitas + íman de 3,2 m)
+            return f >= 0.6f ? 3 : f >= 0.4f ? 2 : f >= 0.22f ? 1 : 0;   // v0.9o: estrelas a 22 / 40 / 60 % (eram 35/55/75: quase impossível)
         }
         public static int Melhor(string cena) { return PlayerPrefs.GetInt("ITM_Fruta_" + cena, 0); }
         public static bool Guardar(string cena, int n)
@@ -112,7 +112,7 @@ namespace ITMJogo
             // a esquerda e a direita da estrada (a fila muda de faixa devagar, nunca aos saltos)
             var P = pista.pontos; var Wd = pista.larguras;
             int fim = Mathf.Min(pista.fimIdx, P.Length - 2);
-            float[] faixas = { 0f, -0.45f, 0f, 0.45f };
+            float[] faixas = { 0f, -0.25f, 0f, 0.25f };   // v0.9o: filas mais perto do meio (antes iam quase à berma)
             int n = 0;
             for (int i = 60; i < fim - 30; i += 36, n++)
             {
@@ -190,7 +190,7 @@ namespace ITMJogo
                 if ((p.base_ - kp).sqrMagnitude > 2500f) continue;   // só anima as que estão perto (50 m)
                 p.t.position = p.base_ + Vector3.up * (Mathf.Sin(t * 3f + p.fase) * 0.25f);
                 p.t.rotation = Quaternion.Euler(0, t * 90f + p.fase * 40f, 0);
-                if ((p.base_ - kp).sqrMagnitude < 3.2f * 3.2f)
+                if ((p.base_ - kp).sqrMagnitude < 4f * 4f)   // v0.9o: íman de 4 m
                 {
                     p.apanhada = true; p.morte = t;
                     Apanhadas++;

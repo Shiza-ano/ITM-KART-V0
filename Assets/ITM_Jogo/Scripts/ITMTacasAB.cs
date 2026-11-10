@@ -17,12 +17,17 @@ namespace ITMJogo
 
         public static readonly TacaAB[] Lista =
         {
-            new TacaAB { nome = "TAÇA MONTES VERDES", cena = "ITM_Descida", voltas = "ITM_Colgaia", boss = "O GUARDA DA SERRA", piloto = 19, raridade = 0, cor = "7CC44A" },
-            new TacaAB { nome = "TAÇA RIO", cena = "ITM_RioAB", voltas = "ITM_Favela", boss = "CRIA DO RIO", piloto = 22, raridade = 1, cor = "2F9E4A" },
-            new TacaAB { nome = "TAÇA PORTO", cena = "ITM_PortoAB", voltas = "ITM_Porto", boss = "GUNA DO PORTO", piloto = 23, raridade = 2, cor = "2F6BEA" },
+            // v0.9o: bosses SÓ das raridades de topo e por ordem (Mítico, Mítico, Lendário, Lendário, Celestial) e cada um
+            // dá o PRÓPRIO PILOTO quando perde (além do kart). Coxinha no Rio, Francesinha no Porto, Dino nos Açores
+            // (crateras verdes, "jurássico"), Magma no Canyon e o Espectro no Mónaco.
+            new TacaAB { nome = "TAÇA RIO", cena = "ITM_RioAB", voltas = "ITM_Favela", boss = "COXINHA", piloto = 28, raridade = 0, cor = "2F9E4A" },
+            new TacaAB { nome = "TAÇA PORTO", cena = "ITM_PortoAB", voltas = "ITM_Porto", boss = "FRANCESINHA", piloto = 16, raridade = 1, cor = "2F6BEA" },
+            new TacaAB { nome = "TAÇA AÇORES", cena = "ITM_Descida", voltas = "ITM_Colgaia", boss = "DINO", piloto = 5, raridade = 2, cor = "7CC44A" },
             new TacaAB { nome = "TAÇA CANYON", cena = "ITM_CanyonAB", voltas = "ITM_Canyon", boss = "MAGMA", piloto = 13, raridade = 3, cor = "E8742A" },
             new TacaAB { nome = "TAÇA MÓNACO", cena = "ITM_MonacoAB", voltas = "ITM_Monaco", boss = "ESPECTRO", piloto = 21, raridade = 4, cor = "B040FF" },
         };
+        // ordem antiga (o progresso guardado era pelo número da taça; agora é pelo mapa)
+        static readonly string[] OrdemAntiga = { "ITM_Descida", "ITM_RioAB", "ITM_PortoAB", "ITM_CanyonAB", "ITM_MonacoAB" };
 
         // dificuldade fixa de cada taça (0 FÁCIL · 1 NORMAL · 2 DIFÍCIL · 3 INSANO)
         static readonly int[] dificuldade = { 1, 1, 2, 2, 3 };
@@ -31,17 +36,17 @@ namespace ITMJogo
         // v0.9o BOSS COM PERSONALIDADE: a frase do boss no início (no auge) e quando perde (ao estilo do AB Go)
         public static readonly string[] FraseInicio =
         {
-            "ESTA SERRA É MINHA. NINGUÉM DESCE MAIS DEPRESSA DO QUE EU!",
-            "NO MORRO QUEM MANDA SOU EU, PARCEIRO. VAI FICAR PARA TRÁS!",
-            "AQUI NO PORTO NÃO HÁ ESPAÇO PARA TURISTAS. ENCOSTA!",
+            "SOU PANADINHA POR FORA E RÁPIDA POR DENTRO. NO MORRO NINGUÉM ME APANHA!",
+            "AQUI NO PORTO QUEM MANDA É O MOLHO. VAIS SAIR DAQUI A ARDER!",
+            "ESTAS CRATERAS SÃO DO TEMPO DOS DINOSSAUROS... E EU AINDA CÁ ESTOU!",
             "SENTES O CALOR? É O CANYON A DERRETER O TEU KART!",
             "NINGUÉM ME VÊ PASSAR... SÓ ME VÊEM A CORTAR A META.",
         };
         public static readonly string[] FraseDerrota =
         {
-            "O QUÊ?! PERDI NA MINHA PRÓPRIA SERRA...",
-            "QUALÉ, MANO... DESTA VEZ FOSTE MAIS RÁPIDO.",
-            "CARAGO! ISTO NÃO FICA ASSIM, PÁ!",
+            "FIQUEI FRIA... LEVA-ME CONTIGO, AO MENOS VOU QUENTINHA NO KART.",
+            "CARAGO! ATÉ O OVO ESTRELADO CAIU... ESTÁ BEM, JUNTO-ME A TI.",
+            "RRRAWR... EXTINTO OUTRA VEZ. ESTÁ BEM, CORRO DO TEU LADO.",
             "ARREFECI... O TEU KART É MAIS QUENTE DO QUE EU.",
             "IMPOSSÍVEL... VENCESTE A PRÓPRIA SOMBRA.",
         };
@@ -63,7 +68,13 @@ namespace ITMJogo
             return -1;
         }
 
-        public static bool Feito(int t, int e) { return PlayerPrefs.GetInt("ITM_TacaAB_" + t + "_" + e, 0) == 1; }
+        public static bool Feito(int t, int e)
+        {
+            string cena = Lista[Mathf.Clamp(t, 0, Lista.Length - 1)].cena;
+            if (PlayerPrefs.GetInt("ITM_TacaAB2_" + cena + "_" + e, 0) == 1) return true;
+            int velho = System.Array.IndexOf(OrdemAntiga, cena);   // progresso da versão anterior (pelo número)
+            return velho >= 0 && PlayerPrefs.GetInt("ITM_TacaAB_" + velho + "_" + e, 0) == 1;
+        }
         public static int Feitos(int t) { int n = 0; for (int e = 0; e < 5; e++) if (Feito(t, e)) n++; return n; }
 
         public static bool Aberta(int t)
@@ -73,6 +84,9 @@ namespace ITMJogo
             if (ITMProgresso.Flag("adm_tacas")) return true;
             return Feito(t - 1, 4);
         }
+
+        public static int BossesVencidos() { int n = 0; for (int t = 0; t < Lista.Length; t++) if (Feito(t, 4)) n++; return n; }
+        public static bool TacaQuaseFeita() { for (int t = 0; t < Lista.Length; t++) if (BossAberto(t)) return true; return false; }
 
         public static bool BossAberto(int t) { for (int e = 0; e < 4; e++) if (!Feito(t, e)) return false; return true; }
 
@@ -100,7 +114,7 @@ namespace ITMJogo
         public static void Marcar(int t, int e)
         {
             if (Feito(t, e)) return;
-            PlayerPrefs.SetInt("ITM_TacaAB_" + t + "_" + e, 1);
+            PlayerPrefs.SetInt("ITM_TacaAB2_" + Lista[Mathf.Clamp(t, 0, Lista.Length - 1)].cena + "_" + e, 1);
             PlayerPrefs.Save();
         }
 
@@ -127,7 +141,16 @@ namespace ITMJogo
                 Marcar(TacaAtiva, e);
                 if (primeira) ITMLoja.Ganhar(Premios[e]);
                 // v0.9o: o boss dá o kart da raridade seguinte (o que precisas para o boss a seguir)
-                if (e == 4) ITMGaragemTeste.Dar(ITMGaragemTeste.PremioBoss[Mathf.Clamp(TacaAtiva, 0, ITMGaragemTeste.PremioBoss.Length - 1)]);
+                if (e == 4)
+                {
+                    ITMGaragemTeste.Dar(ITMGaragemTeste.PremioBoss[Mathf.Clamp(TacaAtiva, 0, ITMGaragemTeste.PremioBoss.Length - 1)]);
+                    int bossId = Ativa.piloto;   // v0.9o: o boss junta-se a ti (desbloqueia o piloto)
+                    if (bossId >= 0 && !ITMLoja.PilotoDesbloqueado(bossId))
+                    {
+                        PlayerPrefs.SetInt("ITM_Comprado_P_" + bossId, 1); PlayerPrefs.Save();
+                        ITMAvisos.Mostrar("PILOTO NOVO: " + Ativa.boss, "Venceste o boss e ele juntou-se a ti. Já o podes escolher na garagem.", ITMUI.Amarelo);
+                    }
+                }
             }
             return ok;
         }

@@ -43,6 +43,15 @@ namespace ITMJogo
                     abriu ? "Os 12 karts da garagem (e o dourado) estão livres. CTRL+SHIFT+ALT+L outra vez para fechar." : "Voltou ao normal: só os Comuns, os comprados... e o resto ganha-se nos bosses.", ITMUI.Amarelo);
                 return null;
             }
+            if (Input.GetKeyDown(KeyCode.P))
+            {
+                // v0.9o: o MODO PESADELO só aparece no menu com este comando (volta ao carregar outra vez)
+                bool on = !ITMProgresso.Flag("adm_pesadelo");
+                if (on) ITMProgresso.Marcar("adm_pesadelo"); else ITMProgresso.Desmarcar("adm_pesadelo");
+                PlayerPrefs.Save();
+                ITMAvisos.Mostrar(on ? "MODO PESADELO LIGADO" : "MODO PESADELO DESLIGADO", on ? "O cartão do Modo Pesadelo aparece no menu (volta a entrar no menu)." : "O cartão do Modo Pesadelo saiu do menu.", ITMUI.Amarelo);
+                return null;
+            }
             return null;
         }
 
@@ -101,11 +110,10 @@ namespace ITMJogo
         // EXTRAS: flags do modo pesadelo, condições especiais e o tutorial ("@tut" = a pergunta do 1.º arranque)
         static readonly string[,] Extras =
         {
-            { "MODO PESADELO aberto (sem as 10 corridas)", "adm_pesadelo" },
+            { "MODO PESADELO no menu (só por ADM; atalho CTRL+SHIFT+ALT+P)", "adm_pesadelo" },
             { "6.ª NOITE aberta", "adm_sexta" },
             { "FUGA na NOITE NORMAL (liberta o Paulo Animatronic)", "pesadelo_1" },
             { "FUGA na 6.ª NOITE (liberta o Paulo Golden)", "pesadelo_2" },
-            { "KART PESADELO montado (marca)", "pesadelo_kart" },
             { "JOÃO O LIMPO: ganhou com o Sujo no Chuveiro", "limpo_ok" },
             { "TUTORIAL já perguntado (bloquear = volta a perguntar)", "@tut" },
             { "TAÇAS A-B todas abertas (sem vencer os bosses)", "adm_tacas" },
@@ -193,7 +201,7 @@ namespace ITMJogo
                     foreach (int id in ITMClasses.Ordem) itens.Add(new Item { nome = ITMEmote.Nome(ITMEmote.Exclusivo(id)) + " (" + ITMElenco.Nomes[id] + ")", a = id });
                     break;
                 case 7:
-                    for (int i = 0; i < ITMTacas.Lista.Length; i++) itens.Add(new Item { nome = ITMTacas.Lista[i].nome, a = i });
+                    for (int i = 0; i < ITMTacasAB.Lista.Length; i++) itens.Add(new Item { nome = ITMTacasAB.Lista[i].nome + " (boss vencido)", a = i });
                     break;
                 case 8:
                     for (int i = 0; i < Extras.GetLength(0); i++) itens.Add(new Item { nome = Extras[i, 0], chave = Extras[i, 1] });
@@ -212,7 +220,7 @@ namespace ITMJogo
                 case 4: return ITMLoja.EmoteDesbloqueado(it.a);
                 case 5: return ITMMaestria.EmoteExclusivo(it.a);
                 case 6: return ITMMaestria.Nivel(it.a) >= ITMMaestria.NivelMax;
-                case 7: return ITMTacas.Aberta(it.a);
+                case 7: return ITMTacasAB.Feito(it.a, 4);
                 case 8: return it.chave == "@tut" ? PlayerPrefs.HasKey(ITMTutorial.ChavePerguntado) : ITMProgresso.Flag(it.chave);
             }
             return false;
@@ -242,7 +250,7 @@ namespace ITMJogo
                     if (sim) ITMProgresso.Marcar("adm_excl_" + it.a); else ITMProgresso.Desmarcar("adm_excl_" + it.a);
                     break;
                 case 7:
-                    if (sim) ITMProgresso.Marcar("adm_taca_" + it.a); else ITMProgresso.Desmarcar("adm_taca_" + it.a);
+                    for (int e = 0; e < 5; e++) { if (sim) ITMTacasAB.Marcar(it.a, e); else PlayerPrefs.DeleteKey("ITM_TacaAB2_" + ITMTacasAB.Lista[it.a].cena + "_" + e); }
                     break;
                 case 8:
                     if (it.chave == "@tut") { if (sim) PlayerPrefs.SetInt(ITMTutorial.ChavePerguntado, 1); else PlayerPrefs.DeleteKey(ITMTutorial.ChavePerguntado); }
