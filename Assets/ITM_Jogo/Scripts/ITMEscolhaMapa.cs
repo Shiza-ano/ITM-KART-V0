@@ -204,6 +204,7 @@ namespace ITMJogo
             tAviso.color = new Color(1, 1, 1, 0);
 
             modo = ModoEscolhido;
+            if (ITMMultijogador.Ativo && modo > 1) modo = 0;   // v0.9o: 2 jogadores só tem corrida A-B e 3 voltas
             Reconstruir(inicial);
             cgTudo.alpha = 0f;
         }
@@ -381,7 +382,8 @@ namespace ITMJogo
         void MudarModo(int d)
         {
             int atualMapa = idx.Count > 0 ? idx[sel] : 0;
-            modo = (modo + d + NomesModo.Length) % NomesModo.Length;
+            int nModos = ITMMultijogador.Ativo ? 2 : NomesModo.Length;
+            modo = (modo + d + nModos) % nModos;
             ModoEscolhido = modo;
             abanoModo = 0.6f;
             ITMSons.Passar();

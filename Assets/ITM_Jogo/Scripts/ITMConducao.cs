@@ -111,8 +111,8 @@ namespace ITMJogo
             // A-B e 90 nos de 3 voltas. Os bots andam perto da velocidade do jogador (conforme a dificuldade); o BOSS da taça
             // anda quase ao máximo de um kart LENDA da raridade pedida.
             bool ab = ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0;
-            int kartG = ITMGaragemTeste.KartAtual();
-            int[] gomos = ITMGaragemTeste.GomosEscolhidos();
+            int kartG = ITMGaragemTeste.KartDe(j2 ? 2 : 1);           // v0.9o: o jogador 2 tem o seu kart e os seus gomos
+            int[] gomos = ITMGaragemTeste.GomosEscolhidos(j2 ? 2 : 1);
             float kmhJog = ITMGaragemTeste.Kmh(kartG, gomos[0], ab);
             if (teste120) kmh = bot ? (ITMTacasAB.EmBoss ? ITMTacasAB.KmhBoss() : Mathf.Max(ab ? 110f : 90f, kmhJog * ITMDificuldade.FatorBots)) : kmhJog;
             var s = k.baseStats;

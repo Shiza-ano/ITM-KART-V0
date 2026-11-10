@@ -620,46 +620,74 @@ namespace ITMJogo
             foreach (var bg in FindObjectsOfType<ITMBolaGigante>())
                 if ((bg.transform.position - centro).sqrMagnitude < 45f * 45f) bg.gameObject.SetActive(false);
 
-            var branco = Mat(Color.white, 0.3f);
+            // v0.9o PÓDIO NO ESTILO NOVO: peças toon com contorno preto (como os karts, as personagens e os obstáculos),
+            // degraus de ouro / prata / bronze com faixa xadrez de corrida, base azul-escura e um pórtico xadrez atrás
+            System.Func<string, Material> T = hex => ITMEstiloNovo.Toon(ITMUI.Hex(hex), null, 0f, 0.012f, 0.35f);
+            System.Action<Vector3, Vector3, Material, string> Bloco = (pos, esc, mat, nome) =>
+            {
+                var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                g.name = nome; Destroy(g.GetComponent<Collider>());
+                g.transform.SetParent(podio, false);
+                g.transform.localPosition = pos; g.transform.localScale = esc;
+                var rr = g.GetComponent<Renderer>(); rr.sharedMaterial = mat;
+            };
+            // faixa xadrez (quadrados pretos e brancos) ao longo de x
+            System.Action<Vector3, float, float, int> Xadrez = (centroX, largura, lado, filas) =>
+            {
+                int n = Mathf.Max(2, Mathf.RoundToInt(largura / lado));
+                float l = largura / n;
+                for (int fy = 0; fy < filas; fy++)
+                    for (int i = 0; i < n; i++)
+                        Bloco(centroX + new Vector3(-largura / 2 + l * (i + 0.5f), -fy * l, 0), new Vector3(l, l, 0.04f),
+                              (i + fy) % 2 == 0 ? T("141418") : T("F4F4F2"), "Xadrez");
+            };
             // base a descer até ao chão (se o terreno for irregular, o pódio não fica a flutuar)
-            var baseP = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            baseP.name = "BasePodio";
-            Destroy(baseP.GetComponent<Collider>());
-            baseP.transform.SetParent(podio, false);
-            baseP.transform.localPosition = new Vector3(0f, -3f, 0f);
-            baseP.transform.localScale = new Vector3(8.4f, 6f, 2.6f);
-            baseP.GetComponent<Renderer>().sharedMaterial = Mat(new Color(0.85f, 0.87f, 0.92f), 0.2f);
-            Color[] topo = { ITMUI.Hex("FFC93C"), ITMUI.Hex("D6DCE6"), ITMUI.Hex("D08A4A") };
+            Bloco(new Vector3(0f, -3f, 0f), new Vector3(8.6f, 6f, 2.8f), T("1A2156"), "BasePodio");
+            Bloco(new Vector3(0f, 0.02f, 1.41f), new Vector3(8.6f, 0.08f, 0.04f), T("FFC93C"), "Friso");
+            string[] corpo = { "FFC93C", "C9D3E0", "D9894A" };   // ouro, prata, bronze
+            string[] escuro = { "C8901A", "8E9AAD", "A35A26" };
             float[] alturas = { 1.8f, 1.25f, 0.8f };
             float[] xs = { 0f, 2.7f, -2.7f }; // visto da câmara: 2.º à esquerda, 3.º à direita
             var degraus = new Vector3[3];
             for (int i = 0; i < 3; i++)
             {
-                var d = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                d.name = "Degrau" + (i + 1);
-                Destroy(d.GetComponent<Collider>());
-                d.transform.SetParent(podio, false);
-                d.transform.localPosition = new Vector3(xs[i], alturas[i] * 0.5f, 0);
-                d.transform.localScale = new Vector3(2.6f, alturas[i], 2.4f);
-                d.GetComponent<Renderer>().sharedMaterial = branco;
-                var tp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Destroy(tp.GetComponent<Collider>());
-                tp.transform.SetParent(podio, false);
-                tp.transform.localPosition = new Vector3(xs[i], alturas[i] + 0.06f, 0);
-                tp.transform.localScale = new Vector3(2.7f, 0.12f, 2.5f);
-                tp.GetComponent<Renderer>().sharedMaterial = Mat(topo[i], 0.7f, 0.6f);
-                // número na frente
+                Bloco(new Vector3(xs[i], alturas[i] * 0.5f, 0), new Vector3(2.6f, alturas[i], 2.4f), T(corpo[i]), "Degrau" + (i + 1));
+                Bloco(new Vector3(xs[i], alturas[i] + 0.07f, 0), new Vector3(2.75f, 0.14f, 2.55f), T("F4F4F2"), "Tampo");
+                Bloco(new Vector3(xs[i], 0.08f, 0), new Vector3(2.7f, 0.16f, 2.5f), T(escuro[i]), "Rodape");
+                Xadrez(new Vector3(xs[i], alturas[i] - 0.11f, 1.22f), 2.6f, 0.2f, 2);
+                // número na frente (num disco branco)
+                var disco = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                Destroy(disco.GetComponent<Collider>());
+                disco.transform.SetParent(podio, false);
+                disco.transform.localPosition = new Vector3(xs[i], Mathf.Max(0.45f, alturas[i] * 0.42f), 1.22f);
+                disco.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                float dd = i == 0 ? 0.95f : 0.75f;
+                disco.transform.localScale = new Vector3(dd, 0.03f, dd);
+                disco.GetComponent<Renderer>().sharedMaterial = T("F4F4F2");
                 var tx = new GameObject("Numero").AddComponent<TextMesh>();
                 tx.transform.SetParent(podio, false);
-                tx.transform.localPosition = new Vector3(xs[i], alturas[i] * 0.5f, 1.21f);
+                tx.transform.localPosition = disco.transform.localPosition + new Vector3(0, 0, 0.04f);
                 tx.transform.localRotation = Quaternion.Euler(0, 180, 0);
                 tx.font = ITMUI.Fonte;
                 tx.GetComponent<MeshRenderer>().sharedMaterial = ITMUI.Fonte.material;
                 tx.text = (i + 1).ToString();
-                tx.fontSize = 120; tx.characterSize = 0.07f;
+                tx.fontSize = 120; tx.characterSize = i == 0 ? 0.06f : 0.048f;
                 tx.anchor = TextAnchor.MiddleCenter; tx.alignment = TextAlignment.Center;
-                tx.color = ITMUI.AzulEscuro;
-                degraus[i] = new Vector3(xs[i], alturas[i] + 0.12f, 0);
+                tx.color = ITMUI.Hex(escuro[i]);
+                degraus[i] = new Vector3(xs[i], alturas[i] + 0.14f, 0);
+            }
+            // pórtico atrás: dois postes vermelhos e uma trave xadrez (a "meta")
+            foreach (float px in new[] { -4.6f, 4.6f })
+            {
+                Bloco(new Vector3(px, 2.2f, -1.6f), new Vector3(0.35f, 4.4f, 0.35f), T("E63946"), "Poste");
+                Bloco(new Vector3(px, 0.15f, -1.6f), new Vector3(0.6f, 0.3f, 0.6f), T("1A2156"), "PePoste");
+            }
+            Bloco(new Vector3(0, 4.55f, -1.62f), new Vector3(9.6f, 0.95f, 0.12f), T("1A2156"), "Trave");
+            Xadrez(new Vector3(0, 4.85f, -1.54f), 9.2f, 0.3f, 3);
+            foreach (float bx in new[] { -2.4f, 2.4f })   // bandeirinhas
+            {
+                Bloco(new Vector3(bx, 5.5f, -1.62f), new Vector3(0.06f, 1f, 0.06f), T("2B2E36"), "Haste");
+                Bloco(new Vector3(bx + 0.32f, 5.8f, -1.62f), new Vector3(0.6f, 0.4f, 0.03f), T(bx < 0 ? "FFC93C" : "E63946"), "Bandeira");
             }
 
             // os 3 primeiros sobem ao pódio

@@ -448,10 +448,29 @@ namespace ITMJogo
         }
 
         // Põe o kart de volta no centro da pista, virado para a frente.
-        void Resgatar(Corredor c)
+        // v0.9o: o kart partido volta ao último "checkpoint" — uns metros atrás na estrada, no meio da pista e virado
+        // para a frente (e não no sítio onde rebentou, muitas vezes encostado ao obstáculo ou fora da estrada)
+        public static void ResgatarKart(ArcadeKart k, float metrosAtras = 20f)
+        {
+            if (Atual == null || k == null) return;
+            foreach (var c in Atual.corredores) if (c.kart == k) { Atual.Resgatar(c, metrosAtras); return; }
+        }
+
+        void Resgatar(Corredor c) { Resgatar(c, 0f); }
+
+        void Resgatar(Corredor c, float metrosAtras)
         {
             int n = pontos.Length;
             int i = ((c.idx - 2) % n + n) % n;
+            // recua pela estrada até somar os metros pedidos (nos A-B nunca para trás da partida)
+            float d = 0f;
+            while (d < metrosAtras)
+            {
+                int j = (i - 1 + n) % n;
+                if (fimIdx > 0 && j > i) break;
+                d += Vector3.Distance(pontos[i], pontos[j]);
+                i = j;
+            }
             Vector3 p = pontos[i];
             Vector3 dir3 = pontos[(i + 3) % n] - p;
             Vector3 dir = dir3; dir.y = 0;

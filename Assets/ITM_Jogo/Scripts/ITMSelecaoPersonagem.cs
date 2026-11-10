@@ -146,9 +146,10 @@ namespace ITMJogo
 
             CriarEstudio();
             CriarUI();
-            bool partida = ComecarNaPartida && !DoisJogadores;
+            bool partida = ComecarNaPartida;
             ComecarNaPartida = false;
-            if (DoisJogadores) { PlayerPrefs.SetInt(ITMGaragemTeste.ChaveAtivo, 0); MudarPasso(Passo.Piloto); return; }
+            // v0.9o: 2 jogadores também usa a garagem (uma vez para cada jogador) e depois o ecrã novo dos mapas
+            if (DoisJogadores) { MudarPasso(Passo.Mapa); if (partida) AbrirMapas(); else AbrirGaragem(); return; }
             // v0.9g FASE DE TESTE: no singleplayer, a garagem escolhe o piloto e o kart; depois seguem os mapas
             MudarPasso(Passo.Mapa);
             if (AbrirTacaAoEntrar >= 0) { int t = AbrirTacaAoEntrar; AbrirTacaAoEntrar = -1; AbrirTaca(t); }
@@ -163,8 +164,20 @@ namespace ITMJogo
                 piloto = Mathf.Clamp(p, 0, total - 1);
                 if (karts.Count > 0) kart = IndiceKart(ITMLoja.KartGratis);
                 GuardarEscolhas();
-                AbrirMapas();
+                if (DoisJogadores) AbrirGaragem2(); else AbrirMapas();
             });
+        }
+
+        // v0.9o: garagem do jogador 2 (voltar = garagem do jogador 1)
+        void AbrirGaragem2()
+        {
+            ITMGaragemTeste.AbrirJogador2(p2 =>
+            {
+                PlayerPrefs.SetInt(ITMMultijogador.ChavePiloto2, Mathf.Clamp(p2, 0, total - 1));
+                PlayerPrefs.SetString(ITMMultijogador.ChaveKart2, ITMLoja.KartGratis);   // chassis do kart (o modelo vem da garagem)
+                PlayerPrefs.Save();
+                AbrirMapas();
+            }, AbrirGaragem);
         }
 
         void AbrirMapas()
@@ -178,7 +191,7 @@ namespace ITMJogo
                 ITMModo.Atual = m == 2 ? ITMModo.Modo.ContraRelogio : m == 3 ? ITMModo.Modo.Fruta : ITMModo.Modo.Corrida;
                 EscolherMapa(i, false);
                 Iniciar();
-            }, AbrirGaragem);
+            }, DoisJogadores ? (System.Action)AbrirGaragem2 : AbrirGaragem);
         }
 
         // v0.9n TAÇAS: janela com os 5 eventos da taça (um de cada modo + o boss); voltar = ecrã dos mapas
@@ -862,9 +875,9 @@ namespace ITMJogo
 
         void Voltar()
         {
-            if (passo == Passo.Mapa && !DoisJogadores)   // fase de teste: volta à garagem
+            if (passo == Passo.Mapa)   // volta à garagem (no 2 jogadores, à do jogador 2)
             {
-                AbrirGaragem();
+                if (DoisJogadores) AbrirGaragem2(); else AbrirGaragem();
                 return;
             }
             if (passo == Passo.Mapa) { MudarPasso(Passo.Piloto); return; }

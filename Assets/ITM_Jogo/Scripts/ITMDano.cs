@@ -80,6 +80,7 @@ namespace ITMJogo
                 if (Random.value < 0.15f) Fumo(transform.position + Vector3.up * 0.3f, new Color(0.55f, 0.55f, 0.58f));
                 yield return null;
             }
+            ITMPista.ResgatarKart(kart, 20f);   // v0.9o: volta ao último checkpoint (20 m atrás, no meio da estrada)
             if (rb != null) { rb.constraints = restricoes; rb.velocity = Vector3.zero; }
             if (kit != null) kit.gameObject.SetActive(true);
             pecas = maximo;

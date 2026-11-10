@@ -137,10 +137,11 @@ namespace ITMJogo
 
         // o que foi escolhido na garagem (para a corrida): gomos das 4 colunas
         public const string ChaveGomos = "ITM_GaragemGomos";
-        public static int[] GomosEscolhidos()
+        public static int[] GomosEscolhidos() { return GomosEscolhidos(1); }
+        public static int[] GomosEscolhidos(int j)
         {
             var g = new int[4];
-            var t = PlayerPrefs.GetString(ChaveGomos, "0,0,0,0").Split(',');
+            var t = PlayerPrefs.GetString(ChaveGomos + (j == 2 ? "2" : ""), PlayerPrefs.GetString(ChaveGomos, "0,0,0,0")).Split(',');
             for (int i = 0; i < 4 && i < t.Length; i++) int.TryParse(t[i], out g[i]);
             return g;
         }
@@ -175,9 +176,29 @@ namespace ITMJogo
 
         public static RectTransform Abrir(System.Action<int> aoJogar)
         {
-            AoJogar = aoJogar;
+            AoJogar = aoJogar; Jogador = 1; AoVoltar = null;
             return Abrir();
         }
+
+        // v0.9o 2 JOGADORES: a garagem abre uma vez para cada jogador. O jogador 2 guarda o piloto e o kart em chaves
+        // próprias ("...2"); os níveis e gomos de cada kart são os mesmos (é a mesma garagem).
+        public static int Jogador = 1;
+        public static System.Action AoVoltar;   // jogador 2: "voltar" reabre a garagem do jogador 1
+        public static RectTransform AbrirJogador2(System.Action<int> aoJogar, System.Action aoVoltar)
+        {
+            AoJogar = aoJogar; Jogador = 2; AoVoltar = aoVoltar;
+            return Abrir();
+        }
+        static string Suf(int j) { return j == 2 ? "2" : ""; }
+        public static int KartDe(int j)
+        {
+            if (j != 2) return KartAtual();
+            int i = IndiceKart(PlayerPrefs.GetString(ChaveKartId + "2", ""));
+            return i >= 0 ? i : KartAtual();
+        }
+        public static int NivelDe(int j) { return PlayerPrefs.GetInt(ChaveNivel + Suf(j), PlayerPrefs.GetInt(ChaveNivel, 1)); }
+        public static bool OuroDe(int j) { return PlayerPrefs.GetInt(ChaveOuro + Suf(j), 0) == 1; }
+        public static int PinturaDe(int j) { return PlayerPrefs.GetInt(ChavePintura + Suf(j), PlayerPrefs.GetInt(ChavePintura, 5)); }
 
         public static RectTransform Abrir()
         {
@@ -222,7 +243,7 @@ namespace ITMJogo
             kartRaiz.localPosition = new Vector3(0, 0.14f, 0);
             kartRaiz.localScale = Vector3.one * 0.01f * EscalaKart;      // modelos em cm (maior do que o piloto)
             // o piloto: o último que o jogador escolheu (v0.9o — antes voltava sempre ao Paulo), de pé atrás do kart
-            int ult = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+            int ult = Mathf.Clamp(Jogador == 2 ? PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 1) : PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
             PorPiloto(ITMLoja.PilotoDesbloqueado(ult) ? ult : ITMLoja.PilotoGratis);
             // luz: "sol" morno vindo de cima (candeeiros) e duas luzes pontuais dos candeeiros pendurados
             var lg = new GameObject("Luz Oficina"); lg.transform.SetParent(t, false);
@@ -328,11 +349,21 @@ namespace ITMJogo
             var dica = ITMUI.Txt(palco, "Dica", "arrasta para rodar o kart · setas para trocar de kart", 26, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(dica.rectTransform, 1180, 905, 700, 40); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 2f);
 
+            // v0.9o: 2 jogadores — etiqueta grande a dizer de quem é a vez
+            if (ITMMultijogador.Ativo && AoJogar != null)
+            {
+                var eti = ITMUI.Img(palco, "VezJogador", "Sprites/pilula", Jogador == 2 ? ITMUI.Hex("2F6BEA") : ITMUI.Hex("E63946"));
+                ITMUI.PosC(eti.rectTransform, 1165, 42, 420, 64);
+                var te = ITMUI.Txt(eti.rectTransform, "T", "JOGADOR " + Jogador + (Jogador == 2 ? " · SETAS" : " · WASD"), 40, Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Encher(te.rectTransform); ITMUI.Contorno(te, ITMUI.AzulEscuro, 3f);
+            }
+
             // botões de baixo: voltar (seta), dourado/cor, piloto (com a carta dele), repor
             var raiz = cv.gameObject;
             bool modoJogo = AoJogar != null;
             var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "", 0, ITMUI.AzulEscuro, () =>
             {
+                if (modoJogo && Jogador == 2 && AoVoltar != null) { var v = AoVoltar; AoJogar = null; AoVoltar = null; Destroy(raiz); v(); return; }
                 if (modoJogo) { AoJogar = null; UnityEngine.SceneManagement.SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
                 Destroy(raiz);
             });
@@ -587,14 +618,14 @@ namespace ITMJogo
         public static void NaCorrida(GameObject kart)
         {
             if (!AtivoNaCorrida || kart == null) return;
-            NaCorrida(kart, KartAtual(), PlayerPrefs.GetInt(ChaveNivel, 1), PlayerPrefs.GetInt(ChaveOuro, 0) == 1);
+            NaCorrida(kart, KartAtual(), NivelDe(1), OuroDe(1), PinturaDe(1));
         }
 
-        // v0.9o: o jogador 2 (ecrã dividido) leva o mesmo kart da garagem do jogador 1, no mesmo nível (corrida justa)
+        // v0.9o: o jogador 2 (ecrã dividido) leva o kart que escolheu na SUA garagem
         public static void NoJogador2(GameObject k2)
         {
             if (k2 == null) return;
-            NaCorrida(k2, KartAtual(), PlayerPrefs.GetInt(ChaveNivel, 1), false);
+            NaCorrida(k2, KartDe(2), NivelDe(2), OuroDe(2), PinturaDe(2));
         }
 
         // v0.9l: os bots também correm com os karts novos (um diferente cada um, no LENDA)
@@ -608,12 +639,12 @@ namespace ITMJogo
             {
                 if (b == null || livres.Count == 0) continue;
                 int j = Random.Range(0, livres.Count);
-                NaCorrida(b, livres[j], 5, false);
+                NaCorrida(b, livres[j], 5, false, 5);
                 livres.RemoveAt(j);
             }
         }
 
-        static void NaCorrida(GameObject kart, int kartIdx, int nivelK, bool ouroK)
+        static void NaCorrida(GameObject kart, int kartIdx, int nivelK, bool ouroK, int pinturaK)
         {
             Transform kit = null;
             foreach (var t in kart.GetComponentsInChildren<Transform>(true)) if (t.name == "ITM_Carenagem") { kit = t; break; }
@@ -625,7 +656,7 @@ namespace ITMJogo
             foreach (var r in kit.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
             for (int i = kit.childCount - 1; i >= 0; i--) if (kit.GetChild(i).name.StartsWith("EstiloNovo_")) Destroy(kit.GetChild(i).gameObject);
             System.Func<string, Material> cor = k.cor == null
-                ? ITMEstiloNovo.CoresPaleta(ITMEstiloNovo.Pinturas[Mathf.Clamp(PlayerPrefs.GetInt(ChavePintura, 5), 0, ITMEstiloNovo.Pinturas.Length - 1)], ouro)
+                ? ITMEstiloNovo.CoresPaleta(ITMEstiloNovo.Pinturas[Mathf.Clamp(pinturaK, 0, ITMEstiloNovo.Pinturas.Length - 1)], ouro)
                 : ITMEstiloNovo.CoresPaleta(k.cor, ouro);
             if (nivel == 5 && !ouro)
             {
@@ -674,12 +705,13 @@ namespace ITMJogo
         {
             if (!Aberto(atual)) { ITMSons.Erro(); Aviso(PrecoRaridade[Raridade(atual)] < 0 ? "AINDA NÃO TENS ESTE KART" : "COMPRA O KART PRIMEIRO\n<size=40>CARREGA NUM + (" + PrecoRaridade[Raridade(atual)].ToString("#,0").Replace(",", " ") + " MOEDAS)</size>"); return; }
             PlayerPrefs.SetInt(ChaveAtivo, 1);
-            GuardarKartAtual(atual);
-            PlayerPrefs.SetInt(ChaveNivel, nivel);
-            PlayerPrefs.SetInt(ChaveOuro, dourado[atual] ? 1 : 0);
-            PlayerPrefs.SetInt(ChavePintura, pintura);
-            PlayerPrefs.SetInt("ITM_Piloto", pilotoAtual);
-            PlayerPrefs.SetString(ChaveGomos, valores[atual, 0] + "," + valores[atual, 1] + "," + valores[atual, 2] + "," + valores[atual, 3]);
+            string sf = Suf(Jogador);
+            if (Jogador == 2) PlayerPrefs.SetString(ChaveKartId + "2", Karts[atual].id); else GuardarKartAtual(atual);
+            PlayerPrefs.SetInt(ChaveNivel + sf, nivel);
+            PlayerPrefs.SetInt(ChaveOuro + sf, dourado[atual] ? 1 : 0);
+            PlayerPrefs.SetInt(ChavePintura + sf, pintura);
+            PlayerPrefs.SetInt(Jogador == 2 ? ITMMultijogador.ChavePiloto2 : "ITM_Piloto", pilotoAtual);
+            PlayerPrefs.SetString(ChaveGomos + sf, valores[atual, 0] + "," + valores[atual, 1] + "," + valores[atual, 2] + "," + valores[atual, 3]);
             Guardar();
             PlayerPrefs.Save();
             var a = AoJogar; AoJogar = null;
@@ -714,7 +746,7 @@ namespace ITMJogo
                 dourado[i] = p[5] == "1";
                 niveis[i] = Karts[i].soLenda ? 5 : NivelDeGomos(Total4(i));
             }
-            atual = Mathf.Clamp(KartAtual(), 0, Karts.Length - 1);
+            atual = Mathf.Clamp(KartDe(Jogador), 0, Karts.Length - 1);
             if (!Aberto(atual)) atual = 0;
         }
 
