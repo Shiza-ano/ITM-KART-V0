@@ -126,6 +126,13 @@ namespace ITMJogo
             return PlayerPrefs.GetInt("ITM_GaragemTem_" + IdKart(k), 0) == 1;
         }
         public static void Dar(string id) { PlayerPrefs.SetInt("ITM_GaragemTem_" + id, 1); PlayerPrefs.Save(); }
+        // v0.9o: prémio do passe — dá o kart mais barato que falta (nunca os Celestiais, que são dos bosses); devolve o nome
+        public static string DarKartQueFalta()
+        {
+            for (int k = 0; k < Karts.Length; k++)
+                if (!Aberto(k) && PrecoRaridade[Raridade(k)] > 0) { Dar(Karts[k].id); return Karts[k].nome; }
+            return null;
+        }
         bool DouradoAberto(int k) { return niveis[k] >= 5 || ITMProgresso.Flag("adm_kartouro") || ITMProgresso.Flag("adm_karts"); }
 
         // v0.9o COMANDO DE ADM (CTRL+SHIFT+ALT+L): abre todos os karts (e o dourado) ou volta a fechá-los todos
@@ -199,11 +206,13 @@ namespace ITMJogo
         readonly int[] niveis = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
         readonly bool[] dourado = new bool[12];
         readonly List<Image>[] barras = { new List<Image>(), new List<Image>(), new List<Image>(), new List<Image>() };
-        Text tNome, tCC, tNivel, tAviso, tCor, tMais, tCarteira;
+        Text tNome, tCC, tNivel, tAviso, tCor, tMais, tCarteira, tNota;
         readonly List<RectTransform> botoesMais = new List<RectTransform>();
         readonly List<Text> textosMais = new List<Text>();
         Image iconePiloto;
-        int carteira = 9999999, selecionada = -1;
+        // v0.9o: a garagem usa as MOEDAS DO JOGO (antes era uma carteira de teste com 9 999 999)
+        int carteira { get { return ITMLoja.Moedas; } }
+        int selecionada = -1;
         readonly List<Image> estrelas = new List<Image>();
         int atual, pintura = 5;
         float rodar = 18f, ultimoToque = -10f, pulo, avisoT;
@@ -254,8 +263,11 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ cena 3D
+        bool bonusAviso;
         void Montar(Canvas cv, RectTransform palco)
         {
+            // v0.9o: 1.ª vez na garagem com as moedas a sério: 500 moedas de boas-vindas (dá para os primeiros gomos)
+            if (PlayerPrefs.GetInt("ITM_BonusGaragem", 0) == 0) { PlayerPrefs.SetInt("ITM_BonusGaragem", 1); ITMLoja.Ganhar(500); bonusAviso = true; }
             ambAntes = RenderSettings.ambientLight; modoAntes = RenderSettings.ambientMode; fogAntes = RenderSettings.fog;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.46f, 0.44f, 0.5f);   // cave: luz ambiente mais baixa e morna
@@ -323,7 +335,6 @@ namespace ITMJogo
 
             // v0.8e: interface nova (ideia do Augusto): carteira em cima, cartão branco com ícones, botão verde
             // que cresce e mostra o preço (2.º clique compra), placa em escudo com o nível de poder (VL)
-            // carteira de TESTE (não mexe nas moedas do jogo)
             var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.Hex("1e1f24"));
             ITMUI.PosC(cart.rectTransform, 205, 92, 330, 74);
             var moeda = ITMUI.Img(palco, "Moeda", "Sprites/moeda", Color.white); moeda.preserveAspect = true;
@@ -360,7 +371,8 @@ namespace ITMJogo
                 var tb = b.GetComponentInChildren<Text>(); ITMUI.Contorno(tb, ITMUI.Hex("1d6a1c"), 3f);
                 textosMais.Add(tb);
             }
-            var nota = ITMUI.Txt(tabua.transform, "Nota", "TESTE · carteira de teste (não mexe nas tuas moedas)", 20, ITMUI.Hex("8a8a90"), TextAnchor.MiddleCenter);
+            tNota = ITMUI.Txt(tabua.transform, "Nota", "", 20, ITMUI.Hex("6a6a70"), TextAnchor.MiddleCenter);
+            var nota = tNota;
             ITMUI.Local(nota.rectTransform, 0, -318, 580, 30);
 
             // placa em escudo com o nome (aba laranja) e o nível de poder
@@ -964,7 +976,10 @@ namespace ITMJogo
         }
 
         // preço de mais um gomo na coluna s (sobe com os gomos já comprados e com o nível do kart)
-        int Preco(int s) { return 60 + 30 * valores[atual, s] + 40 * (nivel - 1); }
+        // v0.9o: e com a RARIDADE do kart (×1 Comum ... ×2,6 Celestial): até LENDA ~11 000 moedas num Comum, ~28 000 num Celestial
+        int Preco(int s) { return Mathf.RoundToInt((60 + 30 * valores[atual, s] + 40 * (nivel - 1)) * (1f + 0.4f * Raridade(atual)) / 5f) * 5; }
+        // quanto já se gastou em gomos em cada kart (o REPOR devolve tudo)
+        static string ChaveGasto(int k) { return "ITM_GaragemGasto_" + IdKart(k); }
 
         // 1.º clique: escolhe a melhoria (o botão cresce e mostra o preço, a barra mostra o gomo verde); 2.º clique: compra
         void Carregar(int s)
@@ -973,8 +988,10 @@ namespace ITMJogo
             if (valores[atual, s] >= Segmentos) { ITMSons.Erro(); return; }
             if (selecionada != s) { selecionada = s; AtualizarUI(); return; }
             int preco = Preco(s);
-            if (carteira < preco) { ITMSons.Erro(); Aviso("SEM MOEDAS"); return; }
-            carteira -= preco;
+            // v0.9o: GOMOS GRÁTIS (dos quilómetros e do passe) gastam-se primeiro
+            if (ITMJornada.UsarGomoGratis()) { Melhorar(s); if (valores[atual, s] >= Segmentos) selecionada = -1; AtualizarUI(); return; }
+            if (!ITMLoja.Gastar(preco)) { ITMSons.Erro(); Aviso("FALTAM " + (preco - carteira) + " MOEDAS\n<size=36>ganha-as nas corridas e nas missões</size>"); return; }
+            PlayerPrefs.SetInt(ChaveGasto(atual), PlayerPrefs.GetInt(ChaveGasto(atual), 0) + preco);
             Melhorar(s);
             if (valores[atual, s] >= Segmentos) selecionada = -1;
             AtualizarUI();
@@ -1008,8 +1025,7 @@ namespace ITMJogo
         {
             int r = Raridade(atual), preco = PrecoRaridade[r];
             if (preco < 0) { ITMSons.Erro(); Aviso("SÓ SE GANHA\n<size=40>VENCE O BOSS DA TAÇA MÓNACO OU CANYON</size>"); return; }
-            if (carteira < preco) { ITMSons.Erro(); Aviso("SEM MOEDAS"); return; }
-            carteira -= preco;
+            if (!ITMLoja.Gastar(preco)) { ITMSons.Erro(); Aviso("FALTAM " + (preco - carteira) + " MOEDAS"); return; }
             Dar(Karts[atual].id);
             ITMSons.Compra();
             PorKart(true);
@@ -1019,9 +1035,14 @@ namespace ITMJogo
 
         void Repor()
         {
+            // v0.9o: com as moedas a sério, o REPOR devolve tudo o que se gastou em gomos neste kart (para os repartir de novo)
+            int volta = PlayerPrefs.GetInt(ChaveGasto(atual), 0);
+            if (Total4(atual) == 0) { ITMSons.Erro(); Aviso("ESTE KART AINDA NÃO TEM GOMOS"); return; }
+            if (volta > 0) { ITMLoja.Ganhar(volta); PlayerPrefs.DeleteKey(ChaveGasto(atual)); }
+            Aviso("GOMOS REPOSTOS\n<size=40>+" + volta + " MOEDAS DE VOLTA</size>");
             for (int s = 0; s < 4; s++) valores[atual, s] = 0;
             selecionada = -1;
-            nivel = Karts[atual].soLenda ? 5 : 1; dourado[atual] = false; PorKart(false); AtualizarUI();
+            nivel = Karts[atual].soLenda ? 5 : 1; dourado[atual] = false; PorKart(false); Guardar(); AtualizarUI();
         }
 
         void AtualizarUI()
@@ -1038,7 +1059,7 @@ namespace ITMJogo
                 float y = 240 - s * 158;
                 var rt = botoesMais[s]; var im = rt.GetComponent<Image>(); var t = textosMais[s];
                 if (v >= Segmentos) { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Hex("9a9aa0"); t.text = "MÁX"; t.fontSize = 28; }
-                else if (s == selecionada) { ITMUI.Local(rt, 300, y - 6, 250, 112); im.color = ITMUI.Hex("3cc43a"); t.text = Preco(s).ToString(); t.fontSize = 58; }
+                else if (s == selecionada) { ITMUI.Local(rt, 300, y - 6, 250, 112); im.color = ITMUI.Hex("3cc43a"); bool gr = ITMJornada.GomosGratis > 0; t.text = gr ? "GRÁTIS" : Preco(s).ToString(); t.fontSize = gr ? 44 : 58; }
                 else { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Hex("3cc43a"); t.text = "+"; t.fontSize = 60; }
             }
             tNome.text = Karts[atual].nome + "  <size=24>L" + nivel + " · " + (atual + 1) + "/" + Karts.Length + "</size>";
@@ -1055,6 +1076,10 @@ namespace ITMJogo
                                     : Forca(atual, g3).ToString("0.00");
             }
             tCarteira.text = carteira.ToString("#,0").Replace(",", " ");
+            if (tNota != null)
+                tNota.text = ITMJornada.GomosGratis > 0
+                    ? "<color=#2BA84A><b>" + ITMJornada.GomosGratis + " GOMO" + (ITMJornada.GomosGratis > 1 ? "S" : "") + " GRÁTIS</b></color> · o próximo em " + ITMJornada.KmParaGomo.ToString("0") + " km"
+                    : "1 gomo grátis a cada " + ITMJornada.KmPorGomo.ToString("0") + " km de corrida · faltam " + ITMJornada.KmParaGomo.ToString("0") + " km";
             int rr = Raridade(atual);
             if (!Aberto(atual))
             {
@@ -1063,7 +1088,8 @@ namespace ITMJogo
             }
             tNivel.text = "<color=#" + CoresRaridade[rr] + ">" + NomesRaridade[rr] + "</color>  ·  NÍVEL " + nivel + " · " + NomeNivel(nivel)
                         + "\n<size=22>A-B " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], true)) + " KM/H · VOLTAS " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], false))
-                        + " KM/H · " + papel[atual].ToUpper() + "</size>";
+                        + " KM/H · " + papel[atual].ToUpper()
+                        + (nivel < 5 && !Karts[atual].soLenda ? " · FALTAM " + (GomosNivel[nivel] - Total4(atual)) + " GOMOS PARA " + NomeNivel(nivel + 1) : "") + "</size>";
             for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < nivel ? ITMUI.Amarelo : ITMUI.Hex("3a3d44");
         }
 
@@ -1090,6 +1116,7 @@ namespace ITMJogo
         void Update()
         {
             if (prato == null) return;
+            if (bonusAviso && tAviso != null) { bonusAviso = false; Aviso("BEM-VINDO À GARAGEM!\n<size=40>+500 MOEDAS PARA OS PRIMEIROS GOMOS</size>"); }
             float dt = Time.unscaledDeltaTime;
             if (Time.unscaledTime - ultimoToque > 2f) prato.Rotate(0f, rodar * dt, 0f, Space.Self);
             // salto do kart quando sobe de nível

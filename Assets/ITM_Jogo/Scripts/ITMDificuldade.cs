@@ -13,7 +13,7 @@ namespace ITMJogo
         static readonly float[] viragemBots = { 4.2f, 4.4f, 4.6f, 4.9f };
         public static readonly float[] Multiplicador = { 0.6f, 1f, 1.6f, 2.4f };
         // prémio base por lugar (1.º, 2.º, ...); multiplicado pela dificuldade
-        static readonly int[] premioBase = { 120, 85, 60, 40, 25, 15 };
+        static readonly int[] premioBase = { 180, 130, 90, 60, 40, 25 };   // v0.9o: +50 % (a garagem passou a usar as moedas a sério)
 
         public static int Atual
         {

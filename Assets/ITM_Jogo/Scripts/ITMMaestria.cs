@@ -225,6 +225,8 @@ namespace ITMJogo
             return true;
         }
 
+        public static void DarPrata(int id) { PlayerPrefs.SetInt("ITM_Prata_" + id, 1); ITMProgresso.Somar("pratas"); PlayerPrefs.Save(); }   // v0.9o: prémio do passe
+
         public static bool ComprarPrata(int id)
         {
             if (Desbloqueada(id, Prata)) return true;

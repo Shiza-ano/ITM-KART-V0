@@ -116,6 +116,7 @@ namespace ITMJogo
             if (Feito(t, e)) return;
             PlayerPrefs.SetInt("ITM_TacaAB2_" + Lista[Mathf.Clamp(t, 0, Lista.Length - 1)].cena + "_" + e, 1);
             PlayerPrefs.Save();
+            ITMDesafios.TrofeuGanho();   // v0.9o: o desafio semanal "eventos das taças" voltou a contar
         }
 
         // o modo do jogo e o mapa de cada evento

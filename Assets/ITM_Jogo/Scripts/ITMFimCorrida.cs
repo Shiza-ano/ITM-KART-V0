@@ -267,6 +267,15 @@ namespace ITMJogo
             ITMLoja.Ganhar(moedas);
             int id = Piloto(1);
             ITMMaestria.Ganhar(id, 25 + est * 10);
+            // v0.9o: o apanha-fruta também conta para os desafios e para a jornada (2 ou 3 estrelas = "vitória")
+            var rf = new ITMResultado
+            {
+                jogador = 1, lugar = est >= 2 ? 1 : 4, total = 6, piloto = id, dificuldade = ITMDificuldade.Atual, mapa = cena,
+                kart = PlayerPrefs.GetString(ITMKarts.Chave, ""), modo = ITMModo.Atual, stats = ITMEventos.De(1),
+            };
+            ITMDesafios.FimCorrida(rf);
+            string jf = ITMJornada.FimCorrida(rf, moedas);
+            if (jf.Length > 0) ITMAvisos.Mostrar("JORNADA", jf, ITMUI.Hex("B060FF"));
             PlayerPrefs.Save();
 
             var titulo = ITMUI.Txt(palco, "Titulo", est == 3 ? "FRUTA PERFEITA!" : est > 0 ? "BOA COLHEITA!" : "POUCA FRUTA...", 100, est > 0 ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleCenter);
@@ -335,6 +344,7 @@ namespace ITMJogo
                 l1 = ITMProgresso.Nome(1) + " " + pos + ".º (+" + premio + ")   ·   " + ITMProgresso.Nome(2) + " " + pos2 + ".º (+" + premio2 + ")";
             }
             string l2 = "";
+            ITMResultado r1 = null;
             for (int j = 1; j <= (kartJ2 != null ? 2 : 1); j++)
             {
                 int p = j == 1 ? pos : pos2;
@@ -352,9 +362,12 @@ namespace ITMJogo
                 ITMDesafios.FimCorrida(r);
                 ITMProgresso.Somar("corridas");
                 if (p == 1) ITMProgresso.Somar("vitorias");
+                if (j == 1) r1 = r;
             }
+            // v0.9o JORNADA: 1.ª vitória do dia, mapa da semana, iniciante, quilómetros e gomos grátis, passe
+            string l3 = ITMJornada.FimCorrida(r1, premio);
             PlayerPrefs.Save();
-            return l1 + "\n<size=26>" + l2 + "   ·   CARTEIRA: " + ITMLoja.Moedas + "</size>";
+            return l1 + "\n<size=26>" + l2 + "   ·   CARTEIRA: " + ITMLoja.Moedas + "</size>" + (l3.Length > 0 ? "\n<size=24><color=#C9A6FF>" + l3 + "</color></size>" : "");
         }
 
         // tabela final: lugar, piloto e tempo de todos (os bots que ainda não acabaram aparecem "a correr")
@@ -493,6 +506,8 @@ namespace ITMJogo
             };
             ITMConquistas.FimCorrida(r);
             ITMDesafios.FimCorrida(r);
+            string jr = ITMJornada.FimCorrida(r, moedas);
+            if (jr.Length > 0) ITMAvisos.Mostrar("JORNADA", jr, ITMUI.Hex("B060FF"));
             PlayerPrefs.Save();
 
             var corM = ITMUI.Hex(ITMContraRelogio.CoresMedalha[medalha]);

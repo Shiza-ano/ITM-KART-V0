@@ -24,6 +24,9 @@ namespace ITMJogo
         readonly List<Voo> voos = new List<Voo>();
         readonly Dictionary<ArcadeKart, float> avisado = new Dictionary<ArcadeKart, float>();
 
+        // v0.9o: OS ATALHOS SAÍRAM DO JOGO (o Augusto não os quer em mapa nenhum). Cenas antigas (antes do 2b) ainda podem
+        // trazer um: apaga-se logo ao carregar, com a rampa e tudo.
+        void Awake() { Destroy(gameObject); }
         void OnEnable() { if (!todos.Contains(this)) todos.Add(this); }
         void OnDisable()
         {

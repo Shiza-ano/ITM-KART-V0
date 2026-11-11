@@ -246,7 +246,8 @@ namespace ITMJogo
             var k = ITMKarts.CriarVisual(prefab, transform);
             k.transform.localPosition = Vector3.zero;
             k.transform.localRotation = Quaternion.identity;
-            if (skin >= 0 && !garagem) ITMKarts.AplicarSkin(k, skin);
+            if (skin >= 0) ITMKarts.AplicarSkin(k, skin);   // v0.9o: também no kart da garagem (precisa da carenagem para se montar)
+            if (garagem) yield return null;
             if (garagem)
             {
                 var pt = g.kart.Split(':');

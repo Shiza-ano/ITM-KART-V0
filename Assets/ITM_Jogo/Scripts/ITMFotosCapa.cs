@@ -66,12 +66,15 @@ namespace ITMJogo
             {
                 var raiz = new GameObject("Capa " + par.nome).transform;
                 raiz.position = origem;
-                GameObject prefab = null;
-                foreach (var o in ITMKarts.Opcoes) if (o.chave == ITMLoja.KartGratis) { prefab = o.prefab; break; }
+                GameObject prefab = null; int skin = -1;
+                foreach (var o in ITMKarts.Opcoes) if (o.chave == ITMLoja.KartGratis) { prefab = o.prefab; skin = ITMKarts.SkinDe(o, 1); break; }
                 if (prefab == null) prefab = ITMKarts.Classico;
                 if (prefab == null) { Debug.LogWarning("ITM capa: não há o chassis do kart"); break; }
                 var k = ITMKarts.CriarVisual(prefab, raiz);
                 k.transform.localPosition = Vector3.zero; k.transform.localRotation = Quaternion.identity;
+                // v0.9o: a carenagem ITM tem de existir para o kart da garagem se montar por cima (sem ela ficava o kart vermelho)
+                if (skin >= 0) ITMKarts.AplicarSkin(k, skin);
+                yield return null;
                 ITMGaragemTeste.NoFantasma(k, par.kart, 5, false);
                 yield return null;
                 yield return null;   // o Animator senta o piloto original (para medir o lugar)

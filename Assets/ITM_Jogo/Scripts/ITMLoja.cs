@@ -78,6 +78,10 @@ namespace ITMJogo
             return i == EmoteGratis || PlayerPrefs.GetInt("ITM_Comprado_E_" + i, 0) == 1;
         }
 
+        // v0.9o: prémios do passe (sem custar moedas)
+        public static void DarEmote(int i) { PlayerPrefs.SetInt("ITM_Comprado_E_" + i, 1); PlayerPrefs.Save(); }
+        public static void DarPiloto(int id) { PlayerPrefs.SetInt("ITM_Comprado_P_" + id, 1); PlayerPrefs.Save(); }
+
         public static bool ComprarEmote(int i)
         {
             if (EmoteDesbloqueado(i)) return true;

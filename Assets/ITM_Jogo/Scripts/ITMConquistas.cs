@@ -297,7 +297,7 @@ namespace ITMJogo
         {
             var rng = new System.Random(Semana);
             Tipo[] tipos = { Tipo.Vitorias, Tipo.MiniTurbos, Tipo.Corridas, Tipo.Top3, Tipo.Taca, Tipo.Acertos };
-            int[] metas = { 10, 120, 25, 15, 2, 30 };
+            int[] metas = { 10, 120, 25, 15, 4, 30 };
             int k = rng.Next(tipos.Length);
             PlayerPrefs.SetInt("ITM_DesS_T", (int)tipos[k]);
             PlayerPrefs.SetInt("ITM_DesS_N", metas[k]);
@@ -356,7 +356,7 @@ namespace ITMJogo
                 case Tipo.MapaDoDia: return "Mapa do dia: fica no pódio em " + ITMMapas.Lista[Mathf.Clamp(d.param, 0, ITMMapas.Lista.Length - 1)].nome;
                 case Tipo.PersonagemDoDia: return "Piloto do dia: acaba " + d.meta + " corridas com " + ITMElenco.Nomes[Mathf.Clamp(d.param, 0, ITMElenco.Total - 1)];
                 case Tipo.Itens: return "Usa " + d.meta + " itens";
-                case Tipo.Taca: return d.meta == 1 ? "Ganha um troféu numa taça" : "Ganha " + d.meta + " troféus em taças";
+                case Tipo.Taca: return d.meta == 1 ? "Completa um evento das taças" : "Completa " + d.meta + " eventos das taças";
             }
             return "?";
         }
@@ -423,6 +423,7 @@ namespace ITMJogo
             {
                 PlayerPrefs.SetInt(pre + "OK" + i, 1);
                 ITMLoja.Ganhar(premio);
+                ITMJornada.GanharXP(pre == "ITM_DesS_" ? 500 : 200);   // v0.9o: os desafios também dão XP do passe
                 var d = new Desafio { tipo = t, meta = meta, param = param };
                 ITMAvisos.Mostrar(pre == "ITM_DesS_" ? "DESAFIO SEMANAL FEITO!" : "DESAFIO DO DIA FEITO!", Texto(d) + "  ·  +" + premio + " moedas", ITMUI.Hex("3CB44B"));
             }
