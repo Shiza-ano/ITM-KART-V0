@@ -217,7 +217,7 @@ namespace ITMJogo
                     // mas o salto da explosão punha a velocidade a zero: ficava lento na mesma)
                     var it = k.GetComponent<ITMItens>();
                     bool protegido = it != null && it.Protegido;
-                    Atingir(k, poupar, "picos", k == alvo ? 2.2f : 1.1f);
+                    Atingir(k, poupar, "picos", k == alvo ? 1.8f : 1.0f);
                     if (k == alvo && !protegido && k.Rigidbody != null) k.Rigidbody.velocity = Vector3.up * 6f;
                 }
             if (ITMPista.Atual != null && ITMPista.Atual.KartJogador != null &&

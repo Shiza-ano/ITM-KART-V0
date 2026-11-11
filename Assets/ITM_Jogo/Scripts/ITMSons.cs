@@ -145,5 +145,67 @@ namespace ITMJogo
             if (erro == null) erro = Melodia("erro", new[] { 220f, 175f }, new[] { 0.12f, 0.25f }, 0.15f, true);
             Fonte().PlayOneShot(erro);
         }
+    
+        // ------------------------------------------------------------ v0.9o SONS DOS PODERES E ITENS (sintetizados)
+        // som = tom que desliza de f0 a f1 (onda quadrada ou seno), com vibrato, mais ruído (explosões, vento, lava) e um grave
+        static AudioClip Som(string nome, float dur, float f0, float f1, float ruido, float vibHz, float vibAmt, bool quadrada, float grave, float vol, float ataque = 40f)
+        {
+            int sr = 44100, n = Mathf.CeilToInt(sr * dur);
+            var d = new float[n];
+            var rng = new System.Random(nome.GetHashCode());
+            double fase = 0, faseG = 0; float rf = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / n, seg = (float)i / sr;
+                float f = Mathf.Lerp(f0, f1, t) * (1f + vibAmt * Mathf.Sin(2f * Mathf.PI * vibHz * seg));
+                fase += 2 * Mathf.PI * f / sr;
+                float s = Mathf.Sin((float)fase);
+                if (quadrada) s = Mathf.Sign(s) * 0.55f;
+                float r = (float)(rng.NextDouble() * 2 - 1);
+                rf += (r - rf) * 0.25f;                                   // ruído um pouco abafado
+                float g = 0f;
+                if (grave > 0f) { faseG += 2 * Mathf.PI * Mathf.Lerp(grave, grave * 0.4f, t) / sr; g = Mathf.Sin((float)faseG); }
+                float env = Mathf.Min(1f, t * ataque) * Mathf.Pow(1f - t, 1.6f);
+                d[i] = (s * (1f - ruido) + rf * ruido * 1.6f + g * 0.7f) * env * vol;
+            }
+            var c = AudioClip.Create(nome, n, 1, sr, false);
+            c.SetData(d, 0);
+            return c;
+        }
+
+        static readonly System.Collections.Generic.Dictionary<ITMItens.Item, AudioClip> sonsPoder = new System.Collections.Generic.Dictionary<ITMItens.Item, AudioClip>();
+        static AudioClip SomDe(ITMItens.Item i)
+        {
+            AudioClip c;
+            if (sonsPoder.TryGetValue(i, out c) && c != null) return c;
+            switch (i)
+            {
+                case ITMItens.Item.Onda: case ITMItens.Item.Bomba: c = Som("p_boom", 0.7f, 120f, 40f, 0.75f, 0f, 0f, false, 70f, 0.55f, 200f); break;
+                case ITMItens.Item.Laser: c = Som("p_laser", 0.4f, 1800f, 300f, 0.05f, 30f, 0.05f, true, 0f, 0.3f); break;
+                case ITMItens.Item.Voo: c = Som("p_voo", 1.2f, 300f, 900f, 0.7f, 7f, 0.2f, false, 0f, 0.4f, 6f); break;
+                case ITMItens.Item.Mergulho: c = Som("p_mergulho", 0.75f, 1600f, 380f, 0.15f, 0f, 0f, false, 0f, 0.35f); break;
+                case ITMItens.Item.Intangivel: c = Som("p_glitch", 0.55f, 300f, 1400f, 0.2f, 22f, 0.6f, true, 0f, 0.28f); break;
+                case ITMItens.Item.BolhaIma: c = Som("p_bolha", 0.55f, 600f, 1250f, 0f, 12f, 0.08f, false, 0f, 0.35f); break;
+                case ITMItens.Item.Tornado: c = Som("p_tornado", 1.0f, 200f, 500f, 0.85f, 9f, 0.4f, false, 0f, 0.4f, 8f); break;
+                case ITMItens.Item.BolaRolante: c = Som("p_rolo", 0.9f, 90f, 70f, 0.5f, 5f, 0.3f, false, 55f, 0.5f, 10f); break;
+                case ITMItens.Item.Orbita: c = Som("p_orbita", 0.6f, 880f, 1320f, 0f, 4f, 0.03f, false, 0f, 0.3f); break;
+                case ITMItens.Item.Lava: c = Som("p_lava", 0.9f, 140f, 90f, 0.8f, 0f, 0f, false, 50f, 0.45f, 20f); break;
+                case ITMItens.Item.Hipnose: c = Som("p_hipnose", 0.9f, 420f, 380f, 0f, 6f, 0.35f, false, 0f, 0.35f); break;
+                case ITMItens.Item.Nuvem: case ITMItens.Item.Trovoada: c = Som("p_trovao", 1.0f, 70f, 30f, 0.9f, 0f, 0f, false, 45f, 0.55f, 120f); break;
+                case ITMItens.Item.TempoParado: c = Som("p_tempo", 1.1f, 800f, 110f, 0.05f, 3f, 0.15f, false, 0f, 0.35f); break;
+                case ITMItens.Item.Turbo: case ITMItens.Item.TriploTurbo: case ITMItens.Item.Lenda: c = Som("p_turbo", 0.6f, 200f, 700f, 0.55f, 0f, 0f, false, 0f, 0.4f, 12f); break;
+                case ITMItens.Item.Escudo: c = Som("p_escudo", 0.45f, 500f, 1000f, 0f, 10f, 0.05f, false, 0f, 0.3f); break;
+                case ITMItens.Item.Oleo: case ITMItens.Item.Muro: case ITMItens.Item.Fumo: c = Som("p_largar", 0.35f, 220f, 120f, 0.5f, 0f, 0f, false, 80f, 0.4f); break;
+                default: c = Som("p_lancar", 0.3f, 500f, 1100f, 0.2f, 0f, 0f, true, 0f, 0.25f); break;
+            }
+            sonsPoder[i] = c;
+            return c;
+        }
+
+        // toca o som de um poder ou item (o do jogador alto; o dos outros mais baixo)
+        public static void Poder(ITMItens.Item i, bool meu)
+        {
+            Fonte().PlayOneShot(SomDe(i), meu ? 1f : 0.35f);
+        }
     }
 }

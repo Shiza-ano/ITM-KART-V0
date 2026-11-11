@@ -205,6 +205,7 @@ namespace ITMJogo
                 if (i == Item.Trovoada && pista != null && kart != null && pista.Posicao(kart) >= pista.TotalCorredores) st.trovoadaEmUltimo = true;
             }
             cargas--;
+            if (!bot) ITMSons.Poder(i, true);   // v0.9o: som do item
             if (cargas <= 0) item = Item.Nada;
             if (cargas <= 0 && ITMPoderes.Ativo) { inicioRecarga = ITMPista.TempoCorrida; proximoPoder = inicioRecarga + 55f; }
             else usarEm = Time.time + Random.Range(0.6f, 1.5f);
@@ -285,6 +286,9 @@ namespace ITMJogo
             }
             else usarEm = Time.time + Random.Range(0.6f, 1.5f);
             Msg(p.nome + (cargas > 0 ? " (" + cargas + ")" : "") + "!");
+            var pj = ITMPista.Atual != null ? ITMPista.Atual.KartJogador : null;
+            bool perto = !bot || (pj != null && kart != null && (kart.transform.position - pj.transform.position).sqrMagnitude < 1600f);
+            if (perto && p.passos != null && p.passos.Length > 0) ITMSons.Poder(p.passos[0].tipo, !bot);   // v0.9o: som de cada poder (os bots só perto de ti)
             StartCoroutine(Executar(p));
         }
 
@@ -356,13 +360,13 @@ namespace ITMJogo
                 if (arma == "bola") sa.acertosBola++;
             }
             var cond = kart != null ? kart.GetComponent<ITMConducao>() : null;
-            if (cond != null) cond.PerderMoedas(2);
+            if (cond != null) cond.PerderMoedas(1);   // v0.9o: perde 1 moeda (eram 2)
             giroT = giroDur = Mathf.Max(0.3f, dur);
             if (kart != null)
             {
                 kart.SetCanMove(false);
                 var rb = kart.Rigidbody;
-                if (rb != null) { rb.velocity *= 0.5f; rb.angularVelocity = Vector3.zero; }   // v0.6.4b: guarda metade da velocidade (era 30 %)
+                if (rb != null) { rb.velocity *= 0.65f; rb.angularVelocity = Vector3.zero; }   // v0.9o: guarda 65 % da velocidade (era 50 %)
                 IniciarGiro();
                 var ap = ITMAnimPiloto.De(kart);
                 if (ap != null) ap.Tocar(ITMAnimPiloto.Tipo.Tonto, giroDur);
@@ -376,7 +380,7 @@ namespace ITMJogo
         }
 
         // ---- pião visual: roda só as peças visíveis (não os colisores nem as rodas da física)
-        const float GiroDur = 1.6f;   // mais tempo atordoado (era 1,1 s)
+        const float GiroDur = 1.2f;   // v0.9o: pancadas mais leves (era 1,6 s; o Mario Kart World também suavizou)
         float giroDur = GiroDur;
         // v0.6.6: o pião roda TODAS as peças visíveis à volta do centro do kart — também as rodas, que estão dentro do
         // objeto que tem os colisores das rodas (antes ficavam paradas: "as rodas não giram com o carro").

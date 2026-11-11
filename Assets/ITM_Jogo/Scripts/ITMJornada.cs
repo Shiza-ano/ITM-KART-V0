@@ -179,6 +179,7 @@ namespace ITMJogo
             if (r == null || r.jogador != 1) return "";
             var partes = new List<string>();
             bool contra = r.modo == ITMModo.Modo.ContraRelogio;
+            if (r.modo == ITMModo.Modo.Corrida && !ITMTacasAB.EmBoss) ITMDificuldade.Resultado(r.lugar);
             // 1.ª vitória do dia
             if (r.Venceu && VitoriaDoDiaPorGanhar)
             {
@@ -393,5 +394,46 @@ namespace ITMJogo
     {
         public static bool Ativo;
         public static readonly float[] Portoes = { 0.3f, 0.5f, 0.7f, 0.85f };
+    }
+
+    // v0.9o CONDUÇÃO ASSISTIDA (como no Mario Kart 8 Deluxe, para quem joga pouco): acelera sozinho (a não ser que estejas
+    // a travar) e, perto da berma, puxa a direção com suavidade para dentro da estrada. Liga-se nas OPÇÕES; nas 3
+    // primeiras corridas de sempre já vem ligada.
+    public static class ITMAssistencia
+    {
+        public static bool Ligada
+        {
+            get { return PlayerPrefs.GetInt("ITM_Assist", ITMProgresso.Contador("corridas") < 3 ? 1 : 0) == 1; }
+            set { PlayerPrefs.SetInt("ITM_Assist", value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        [RuntimeInitializeOnLoadMethod]
+        static void Instalar() { KartGame.KartSystems.KeyboardInput.Assistencia = Aplicar; }
+
+        static KartGame.KartSystems.InputData Aplicar(KartGame.KartSystems.KeyboardInput ki, KartGame.KartSystems.InputData d)
+        {
+            var p = ITMPista.Atual;
+            if (ki == null || p == null || !p.Comecou || p.pontos == null || p.larguras == null || p.larguras.Length != p.pontos.Length) return d;
+            if (ki.Jogador == 2 || !Ligada) return d;
+            if (!d.Brake) d.Accelerate = true;
+            float dist;
+            Vector3 pos = ki.transform.position;
+            int i = p.MaisProximo(pos, -1, out dist);
+            float larg = Mathf.Max(2f, p.larguras[i]);
+            Vector3 a = p.PontoDaPista(i), b = p.PontoDaPista(i + 3);
+            Vector3 frente = b - a; frente.y = 0f;
+            if (frente.sqrMagnitude < 0.01f) return d;
+            frente.Normalize();
+            Vector3 direita = new Vector3(frente.z, 0f, -frente.x);
+            float lado = Vector3.Dot(pos - a, direita) / larg;                  // -1 berma esquerda · +1 berma direita
+            Vector3 olha = ki.transform.forward; olha.y = 0f; olha.Normalize();
+            float rumo = Vector3.Dot(olha, direita);                              // > 0 a apontar para a direita
+            float corr = 0f;
+            if (Mathf.Abs(lado) > 0.55f) corr = -Mathf.Sign(lado) * Mathf.InverseLerp(0.55f, 1f, Mathf.Abs(lado));
+            corr -= rumo * 0.6f * Mathf.Clamp01(Mathf.Abs(lado) * 1.5f);         // endireita quando vai de lado para a berma
+            if (Mathf.Abs(d.TurnInput) < 0.2f || Mathf.Sign(d.TurnInput) == Mathf.Sign(corr))
+                d.TurnInput = Mathf.Clamp(d.TurnInput + corr * 0.8f, -1f, 1f);
+            return d;
+        }
     }
 }

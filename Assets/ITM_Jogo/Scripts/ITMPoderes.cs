@@ -85,7 +85,19 @@ namespace ITMJogo
             /* 29 Paula · S. RARO */        P("CARACÓIS", "bolha 6 s que protege e puxa as moedas a 6 m", BOLHA, 1, Fx(BOLHA, 6f, 6f)),
         };
 
-        public static Poder De(int piloto) { return porPiloto[ITMSkins.Base(Mathf.Abs(piloto) % porPiloto.Length)]; }   // v0.9o: as skins usam o poder da base
+        // v0.9o EQUILÍBRIO: os poderes mais fortes recarregam mais devagar (Comum 45 s ... Celestial 70 s), para todos usarem o
+        // poder um número de vezes parecido em cada descida e os Comuns não ficarem para trás
+        static readonly float[] RecargaRaridade = { 45f, 48f, 52f, 55f, 58f, 62f, 70f };
+        static bool recargasFeitas;
+        public static Poder De(int piloto)
+        {
+            if (!recargasFeitas)
+            {
+                recargasFeitas = true;
+                for (int i = 0; i < porPiloto.Length; i++) porPiloto[i].recarga = RecargaRaridade[Mathf.Clamp((int)ITMClasses.RaridadeDe(i), 0, RecargaRaridade.Length - 1)];
+            }
+            return porPiloto[ITMSkins.Base(Mathf.Abs(piloto) % porPiloto.Length)];   // as skins usam o poder da base
+        }
         public static int Total { get { return porPiloto.Length; } }
 
         // texto curto para a garagem: "PODER: BAIANO TURBO · um turbo"

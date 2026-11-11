@@ -46,6 +46,7 @@ namespace ITMJogo
         Text tPosicao, tMoedas, tMensagem, tAjuda, tAvisoPista;
         const float TempoAviso = 3f;
         float mensagemT, ajudaT = 7f;
+        bool guiada;
 
         float inicio = -1f;
         // segundos desde o "PARTIR!" (0 antes de a corrida começar)
@@ -638,6 +639,16 @@ namespace ITMJogo
             tAjuda.text = jogador2 != null ? "WASD · SHIFT = derrapar · ESPAÇO = saltar · E = item · R = voltar"
                                            : "SHIFT = derrapar (mini-turbo)   ·   ESPAÇO = saltar   ·   E = usar item   ·   R = voltar à pista";
             ajudaT = 10f;
+            // v0.9o 1.ª CORRIDA GUIADA: nas 3 primeiras corridas de sempre, as dicas aparecem uma de cada vez, grandes e ao
+            // centro, durante o primeiro minuto (aprende-se a jogar a jogar, em vez de ler o tutorial)
+            guiada = jogador2 == null && ITMProgresso.Contador("corridas") < 3;
+            if (guiada)
+            {
+                ar.anchorMin = ar.anchorMax = new Vector2(0.5f, 0); ar.pivot = new Vector2(0.5f, 0);
+                ar.sizeDelta = new Vector2(1400, 60); ar.anchoredPosition = new Vector2(0, 250);
+                tAjuda.alignment = TextAnchor.MiddleCenter; tAjuda.fontSize = 36;
+                ITMUI.Contorno(tAjuda, ITMUI.AzulEscuro, 3f);
+            }
 
             var hud = gameObject.AddComponent<ITMHud>();
             hud.pista = this;
@@ -664,7 +675,24 @@ namespace ITMJogo
             }
             else tMensagem.text = "";
 
-            if (ajudaT > 0f)
+            if (guiada && tAjuda != null)
+            {
+                float t = TempoCorrida;
+                string[] dicas =
+                {
+                    "W ou ↑ = acelerar   ·   A / D = virar   ·   S = travar",
+                    "Numa curva, SEGURA o SHIFT para derrapar · larga para o MINI-TURBO (azul → laranja → roxo)",
+                    "ESPAÇO = saltar · nas rampas e lombas faz TRUQUES para ganhar turbo",
+                    "Quando a caixa do poder estiver cheia, carrega no E para o usar",
+                    "Saíste da estrada ou ficaste preso? Carrega no R",
+                    "Apanha as moedas: servem para a garagem (e a 1.ª vitória do dia dá +300)",
+                };
+                int k = Mathf.Clamp(Mathf.FloorToInt(t / 10f), 0, dicas.Length);
+                tAjuda.text = k < dicas.Length ? dicas[k] : "";
+                float u = Mathf.Repeat(t, 10f);
+                tAjuda.color = new Color(1, 1, 1, k < dicas.Length ? Mathf.Clamp01(Mathf.Min(u * 3f, (10f - u) * 3f)) : 0f);
+            }
+            else if (ajudaT > 0f)
             {
                 ajudaT -= Time.deltaTime;
                 tAjuda.color = new Color(1, 1, 1, Mathf.Clamp01(ajudaT));

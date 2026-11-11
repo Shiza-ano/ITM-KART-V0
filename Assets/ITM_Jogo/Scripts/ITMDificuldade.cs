@@ -33,7 +33,21 @@ namespace ITMJogo
         // os bots andam quase à velocidade da classe (antes iam de 86 % a 112 %: diferenças grandes demais)
         static readonly float[] fatorBots = { 0.95f, 0.97f, 0.99f, 1.01f };
         static readonly float[] fatorAcelBots = { 0.9f, 1f, 1.12f, 1.25f };
-        public static float FatorBots { get { return fatorBots[Atual]; } }
+        public static float FatorBots { get { return fatorBots[Atual] * Ritmo; } }
+        // v0.9o RITMO JUSTO (entre corridas, nunca a meio): 3 derrotas seguidas fora do pódio → bots 2 % mais lentos;
+        // 3 vitórias seguidas → 2 % mais rápidos; no máximo ±8 % em cada dificuldade. Nada de "acelerar do nada" na corrida.
+        public static float Ritmo { get { return 1f + PlayerPrefs.GetFloat("ITM_Ritmo_" + Atual, 0f); } }
+        public static void Resultado(int lugar)
+        {
+            string k = "ITM_RitmoSeq_" + Atual;
+            int seq = PlayerPrefs.GetInt(k, 0);   // > 0 vitórias seguidas · < 0 derrotas seguidas
+            if (lugar == 1) seq = seq > 0 ? seq + 1 : 1; else if (lugar > 3) seq = seq < 0 ? seq - 1 : -1; else seq = 0;
+            float r = PlayerPrefs.GetFloat("ITM_Ritmo_" + Atual, 0f);
+            if (seq >= 3) { r += 0.02f; seq = 0; }
+            if (seq <= -3) { r -= 0.02f; seq = 0; }
+            PlayerPrefs.SetFloat("ITM_Ritmo_" + Atual, Mathf.Clamp(r, -0.08f, 0.08f));
+            PlayerPrefs.SetInt(k, seq);
+        }
         public static float FatorAcelBots { get { return fatorAcelBots[Atual]; } }
         public static float AcelBots { get { return acelBots[Atual]; } }
         public static float ViragemBots { get { return viragemBots[Atual]; } }
