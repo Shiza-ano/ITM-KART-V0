@@ -102,7 +102,8 @@ namespace ITMJogo
         public static Color CorRaridadeKart(string chave) { return ITMUI.Hex(CoresRaridade[(int)RaridadeKart(chave)]); }
 
         public static int Classe(int id) { return id >= 0 && id < classe.Length ? classe[id] : 3; }
-        public static Raridade RaridadeDe(int id) { return id >= 0 && id < raridade.Length ? raridade[id] : Raridade.Comum; }
+        // v0.9o: uma SKIN tem a raridade (e o preço e o poder) da personagem base
+        public static Raridade RaridadeDe(int id) { id = ITMSkins.Base(id); return id >= 0 && id < raridade.Length ? raridade[id] : Raridade.Comum; }
         public static string NomeRaridade(int id) { return NomesRaridade[(int)RaridadeDe(id)]; }
         public static Color CorRaridade(int id) { return ITMUI.Hex(CoresRaridade[(int)RaridadeDe(id)]); }
         public static string NomeClasse(int id) { return NomesClasse[Classe(id)]; }
@@ -132,11 +133,63 @@ namespace ITMJogo
             }
         }
 
+        // v0.9o: só as personagens BASE (as skins aparecem dentro da carta da base, no botão SKIN)
+        static int[] ordemBases;
+        public static int[] OrdemBases
+        {
+            get
+            {
+                if (ordemBases != null) return ordemBases;
+                var l = new List<int>();
+                foreach (int id in Ordem) if (ITMSkins.EBase(id)) l.Add(id);
+                ordemBases = l.ToArray();
+                return ordemBases;
+            }
+        }
+
         // posição de um id na grelha
         public static int Posicao(int id)
         {
             var o = Ordem;
             return id >= 0 && id < indice.Length ? indice[id] : 0;
         }
+    }
+
+    // v0.9o SKINS: algumas personagens passaram a ser SKINS de outra (30 → 24 personagens). Os ids não mudam (compras,
+    // maestria e escolhas guardadas continuam a valer): a skin usa o PODER e a RARIDADE da base e escolhe-se no ecrã de
+    // personagens, dentro da carta da base (botão SKIN). Cada skin continua a ter de ser comprada / desbloqueada.
+    public static class ITMSkins
+    {
+        // a primeira de cada grupo é a base
+        static readonly int[][] Grupos =
+        {
+            new[] { 0, 1 },     // Paulo · Paulo Judo
+            new[] { 3, 4 },     // Paulo Animatronic · Paulo Golden Animatronic
+            new[] { 12, 19 },   // Santos · Santos Gym
+            new[] { 17, 24 },   // João o Sujo · João o Limpo
+            new[] { 8, 9 },     // Team Dino Guy · Team Magma Guy
+            new[] { 22, 23 },   // Cria do Rio · Guna do Porto
+        };
+
+        static int[] Grupo(int id)
+        {
+            foreach (var g in Grupos) if (System.Array.IndexOf(g, id) >= 0) return g;
+            return null;
+        }
+        public static int Base(int id) { var g = Grupo(id); return g != null ? g[0] : id; }
+        public static bool EBase(int id) { return Base(id) == id; }
+        public static int[] De(int id) { var g = Grupo(id); return g ?? new[] { id }; }
+        public static int Quantas(int id) { return De(id).Length; }
+        public static int Indice(int id) { return Mathf.Max(0, System.Array.IndexOf(De(id), id)); }
+
+        // a skin que o jogador escolheu para esta base (por omissão a própria base)
+        public static int Atual(int baseId)
+        {
+            var g = De(baseId);
+            int s = PlayerPrefs.GetInt("ITM_Skin_" + g[0], g[0]);
+            return System.Array.IndexOf(g, s) >= 0 ? s : g[0];
+        }
+        public static void Escolher(int skin) { PlayerPrefs.SetInt("ITM_Skin_" + Base(skin), skin); PlayerPrefs.Save(); }
+        public static int Seguinte(int skin) { var g = De(skin); return g[(Indice(skin) + 1) % g.Length]; }
     }
 }

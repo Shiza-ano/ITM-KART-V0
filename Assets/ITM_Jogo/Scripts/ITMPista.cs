@@ -341,7 +341,7 @@ namespace ITMJogo
                 }
 
                 if (c.bot && Comecou) AjudarBot(c, novo, dist);
-                if (c.bot && t > 7f)
+                if (c.bot && t > 7f && !ITMPoderesFX.Isento(c.kart))   // v0.9o: a voar/mergulhar (poderes) não conta
                 {
                     float vel = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity.magnitude : 1f;
                     c.presoT = vel < 1.5f ? c.presoT + Time.deltaTime : 0f;
@@ -360,7 +360,7 @@ namespace ITMJogo
                         c.semProgT = 0f; c.melhorProg = c.Progresso(n) - 3f;
                     }
                 }
-                else if (!c.bot && t > 4f && ITMAtalho.Isento(c.kart))
+                else if (!c.bot && t > 4f && (ITMAtalho.Isento(c.kart) || ITMPoderesFX.Isento(c.kart)))
                 {
                     // num atalho (ou a voar para ele): não conta como fora da pista
                     c.foraT = c.muroT = c.caiuT = 0f; c.semProgT = 0f;
@@ -512,7 +512,7 @@ namespace ITMJogo
 
         // O bot (ML-Agents) guarda qual é o próximo checkpoint; depois de o pormos na pista
         // acertamos esse número para ele não dar meia-volta à procura de um checkpoint que ficou para trás.
-        static void AcertarAgente(ArcadeKart k, Vector3 pos, Vector3 dir)
+        public static void AcertarAgente(ArcadeKart k, Vector3 pos, Vector3 dir)
         {
             foreach (var mb in k.GetComponents<MonoBehaviour>())
             {

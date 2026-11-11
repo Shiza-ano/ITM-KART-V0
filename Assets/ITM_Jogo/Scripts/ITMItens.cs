@@ -13,7 +13,9 @@ namespace ITMJogo
     //  · SUPER SACO (+5 moedas)
     public class ITMItens : MonoBehaviour
     {
-        public enum Item { Nada, Turbo, Escudo, Oleo, Nata, Moedas, TriploTurbo, Bola, Muro, Lenda, Trovoada, Fumo, Picos, SuperSaco }
+        public enum Item { Nada, Turbo, Escudo, Oleo, Nata, Moedas, TriploTurbo, Bola, Muro, Lenda, Trovoada, Fumo, Picos, SuperSaco,
+                           // v0.9o: mecânicas dos poderes dos pilotos (ITMPoderesFX)
+                           Onda, Intangivel, BolhaIma, Bomba, Tornado, BolaRolante, Orbita, Laser, Lava, Hipnose, Nuvem, TempoParado, Voo, Mergulho }
 
         public static string Nome(Item i)
         {
@@ -32,6 +34,20 @@ namespace ITMJogo
                 case Item.Fumo: return "FUMO";
                 case Item.Picos: return "BOLA DE PICOS";
                 case Item.SuperSaco: return "SUPER SACO";
+                case Item.Onda: return "ONDA DE CHOQUE";
+                case Item.Intangivel: return "INTANGÍVEL";
+                case Item.BolhaIma: return "BOLHA ÍMAN";
+                case Item.Bomba: return "BOMBA";
+                case Item.Tornado: return "TORNADO";
+                case Item.BolaRolante: return "BOLA ROLANTE";
+                case Item.Orbita: return "ÓRBITA";
+                case Item.Laser: return "LASER";
+                case Item.Lava: return "RASTO DE LAVA";
+                case Item.Hipnose: return "HIPNOSE";
+                case Item.Nuvem: return "NUVEM DE TROVOADA";
+                case Item.TempoParado: return "TEMPO PARADO";
+                case Item.Voo: return "VOO";
+                case Item.Mergulho: return "MERGULHO";
             }
             return "";
         }
@@ -53,6 +69,14 @@ namespace ITMJogo
                 case Item.Fumo: return "Itens/fumo";
                 case Item.Picos: return "Itens/picos";
                 case Item.SuperSaco: return "Itens/supersaco";
+                // v0.9o: os poderes novos usam o ícone mais parecido dos itens que já existem
+                case Item.Onda: case Item.Bomba: return "Itens/picos";
+                case Item.Intangivel: case Item.TempoParado: return "Itens/lenda";
+                case Item.BolhaIma: case Item.Orbita: return "Itens/escudo";
+                case Item.Tornado: case Item.Hipnose: return "Itens/fumo";
+                case Item.BolaRolante: return "Itens/bola";
+                case Item.Laser: case Item.Nuvem: return "Itens/trovoada";
+                case Item.Lava: case Item.Voo: case Item.Mergulho: return "Itens/turbo";
             }
             return null;
         }
@@ -63,7 +87,7 @@ namespace ITMJogo
         public Item item;
         public ITMPoderes.Poder poder;   // v0.9o: poder do piloto em mão (mapas A-B); null = item normal de caixa
         public string NomeAtual { get { return poder != null ? poder.nome : Nome(item); } }
-        public float escudoT, giroT, lendaT;
+        public float escudoT, giroT, lendaT, imuneT;   // imuneT (v0.9o): nada lhe acerta (intangível, bolha, bola rolante, voo)
         public int cargas;
         float usarEm;
         float proximoPoder = ITMPoderes.Primeiro, inicioRecarga = 0f;
@@ -100,7 +124,7 @@ namespace ITMJogo
         }
 
         // Protegido de ataques (escudo ou modo lenda)?
-        public bool Protegido { get { return escudoT > 0f || lendaT > 0f; } }
+        public bool Protegido { get { return escudoT > 0f || lendaT > 0f || imuneT > 0f; } }
 
         public void Receber(Item i)
         {
@@ -113,6 +137,7 @@ namespace ITMJogo
 
         void Update()
         {
+            if (imuneT > 0f) imuneT -= Time.deltaTime;
             if (escudoT > 0f)
             {
                 escudoT -= Time.deltaTime;
@@ -286,6 +311,21 @@ namespace ITMJogo
                         case Item.Fumo: ITMPowerups.Fumo(kart); break;
                         case Item.Picos: ITMPowerups.Picos(kart); break;
                         case Item.Trovoada: ITMPowerups.Trovoada(kart); break;
+                        // v0.9o: mecânicas novas (forca e dur têm o significado de cada uma, ver ITMPoderes)
+                        case Item.Onda: ITMPoderesFX.Onda(this, ps.forca, ps.dur); break;
+                        case Item.Intangivel: ITMPoderesFX.Intangivel(this, ps.dur); break;
+                        case Item.BolhaIma: ITMPoderesFX.BolhaIma(this, ps.dur, ps.forca); break;
+                        case Item.Bomba: ITMPoderesFX.Bomba(this, ps.forca, new Color(0.9f, 0.1f, 0.12f)); break;
+                        case Item.Tornado: ITMPoderesFX.Tornado(this, ps.forca, new Color(1f, 0.35f, 0.1f)); break;
+                        case Item.BolaRolante: ITMPoderesFX.BolaRolante(this, ps.dur); break;
+                        case Item.Orbita: ITMPoderesFX.Orbita(this, ps.dur); break;
+                        case Item.Laser: ITMPoderesFX.Laser(this, ps.forca); break;
+                        case Item.Lava: ITMPoderesFX.Lava(this, ps.forca, ps.dur, 6f); break;
+                        case Item.Hipnose: ITMPoderesFX.Hipnose(this, Mathf.RoundToInt(ps.forca), ps.dur); break;
+                        case Item.Nuvem: ITMPoderesFX.Nuvem(this, ps.dur, ps.forca); break;
+                        case Item.TempoParado: ITMPoderesFX.TempoParado(this, ps.dur); break;
+                        case Item.Voo: ITMPoderesFX.Voo(this, ps.dur); break;
+                        case Item.Mergulho: ITMPoderesFX.Mergulho(this); break;
                     }
                     if (ps.vezes > 1 && ps.tipo != Item.Moedas) yield return new WaitForSeconds(0.35f);
                 }
@@ -296,7 +336,7 @@ namespace ITMJogo
         // "atacante" e "arma" servem para as estatísticas (desafios e conquistas).
         public void Atingido(ArcadeKart atacante = null, string arma = null, float dur = GiroDur)
         {
-            if (lendaT > 0f) return;
+            if (lendaT > 0f || imuneT > 0f) return;
             if (escudoT > 0f)
             {
                 escudoT = 0f;

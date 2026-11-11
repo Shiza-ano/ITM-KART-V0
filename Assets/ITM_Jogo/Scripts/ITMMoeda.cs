@@ -45,6 +45,16 @@ namespace ITMJogo
             if (col) col.enabled = m;
         }
 
+        // v0.9o: apanhada à distância (bolha íman dos poderes)
+        public bool Apanhar(ArcadeKart k)
+        {
+            if (escondidaT > 0f || k == null || !gameObject.activeInHierarchy) return false;
+            ITMPista.ApanhouMoeda(k, 1);
+            Mostrar(false);
+            escondidaT = reaparecer;
+            return true;
+        }
+
         void OnTriggerEnter(Collider other)
         {
             if (escondidaT > 0f) return;

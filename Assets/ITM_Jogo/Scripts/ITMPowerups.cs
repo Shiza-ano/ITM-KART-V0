@@ -239,7 +239,7 @@ namespace ITMJogo
             Ecra(new Color(1f, 1f, 0.85f, 0.75f), 0.45f);
         }
 
-        static void Raio(Vector3 alvo)
+        public static void Raio(Vector3 alvo)
         {
             var go = new GameObject("Raio");
             go.layer = 2;

@@ -45,7 +45,7 @@ namespace ITMJogo
             return e;
         }
 
-        int Id { get { return ordem[sel]; } }
+        int Id { get { return ITMSkins.Atual(ordem[sel]); } }   // a skin escolhida da base selecionada
 
         // v0.9o TRANSIÇÃO: o ecrã aparece a desvanecer, as cartas entram da esquerda (uma a uma), a ficha da direita e
         // o piloto sobe do chão; ao sair desvanece.
@@ -89,8 +89,9 @@ namespace ITMJogo
             ITMEstiloUI.Fundo(cv.transform, ITMUI.Hex("B060FF"));
             grupo = cv.gameObject.AddComponent<CanvasGroup>(); grupo.alpha = 0f;   // v0.9o: entra com transição
             ITMEstiloUI.Titulo(palco, "PERSONAGENS", 960, 62, 64).color = ITMUI.Amarelo;
-            ordem = ITMClasses.Ordem;
-            sel = Mathf.Max(0, System.Array.IndexOf(ordem, escolhido));
+            ordem = ITMClasses.OrdemBases;   // v0.9o: só as 24 bases (as skins trocam-se no botão SKIN)
+            if (!ITMSkins.EBase(escolhido)) ITMSkins.Escolher(escolhido);
+            sel = Mathf.Max(0, System.Array.IndexOf(ordem, ITMSkins.Base(escolhido)));
             pagina = sel / PorPagina;
 
             // grelha de cartas: 5 colunas x 3 linhas por página (2 páginas), com setas por baixo
@@ -99,7 +100,8 @@ namespace ITMJogo
             {
                 int k = i, id = ordem[i], j = i % PorPagina;
                 float x = 130 + (j % Colunas) * 145, y = 270 + (j / Colunas) * 222;
-                var b = ITMUI.Botao(palco, "Carta" + id, ITMVariantes.Carta(id, ITMVariantes.Escolhida(id)), Color.white, "", 0, Color.white, () => Escolher(k));
+                int sk = ITMSkins.Atual(id);
+                var b = ITMUI.Botao(palco, "Carta" + id, ITMVariantes.Carta(sk, ITMVariantes.Escolhida(sk)), Color.white, "", 0, Color.white, () => Escolher(k));
                 ITMUI.PosC((RectTransform)b.transform, x, y, 134, 164);
                 foreach (var sh in b.GetComponents<Shadow>()) if (!(sh is Outline)) Destroy(sh);
                 var ol = b.gameObject.AddComponent<Outline>();
@@ -159,7 +161,7 @@ namespace ITMJogo
             if (tPagina != null) tPagina.text = (pagina + 1) + " / " + ((ordem.Length + PorPagina - 1) / PorPagina);
             for (int i = 0; i < ordem.Length; i++)
             {
-                int pid = ordem[i];
+                int pid = ITMSkins.Atual(ordem[i]);
                 cartas[i].gameObject.SetActive(i / PorPagina == pagina);
                 bool aberto = ITMLoja.PilotoDesbloqueado(pid);
                 molduras[i].enabled = i == sel;
@@ -185,7 +187,8 @@ namespace ITMJogo
                 return t;
             };
             var nome = L(ITMElenco.Nomes[id].ToUpperInvariant(), 52, Color.white, 64); ITMUI.UmaLinha(nome, 52, 26); ITMUI.Contorno(nome, ITMUI.AzulEscuro, 3f);
-            L("<color=#" + ColorUtility.ToHtmlStringRGB(cor) + ">" + ITMClasses.NomeRaridade(id) + "</color>  ·  " + ITMMaestria.Titulo(id), 26, ITMUI.Amarelo, 40);
+            L("<color=#" + ColorUtility.ToHtmlStringRGB(cor) + ">" + ITMClasses.NomeRaridade(id) + "</color>  ·  " + ITMMaestria.Titulo(id) +
+              (ITMSkins.Quantas(id) > 1 ? "  ·  SKIN " + (ITMSkins.Indice(id) + 1) + "/" + ITMSkins.Quantas(id) : ""), 26, ITMUI.Amarelo, 40);
             var frase = L(id < ITMSelecaoPersonagem.Descricoes.Length ? ITMSelecaoPersonagem.Descricoes[id] : "", 24, new Color(1, 1, 1, 0.85f), 66);
             frase.fontStyle = FontStyle.Italic;
             y += 10;
@@ -246,6 +249,15 @@ namespace ITMJogo
             ITMUI.PosC((RectTransform)be.transform, 1105, 935, 240, 70);
             if (btEmote != null) Destroy(btEmote);
             btEmote = be.gameObject;
+            // v0.9o: botão SKIN (só nas personagens que têm skins)
+            if (btSkin != null) Destroy(btSkin);
+            if (ITMSkins.Quantas(id) > 1)
+            {
+                var proxima = ITMSkins.Seguinte(id);
+                var bs = ITMUI.Botao(palco, "Skin", "Sprites/hexagono", ITMUI.Laranja, "SKIN › " + ITMElenco.Nomes[proxima].ToUpperInvariant(), 24, ITMUI.AzulEscuro, TrocarSkin);
+                ITMUI.PosC((RectTransform)bs.transform, 1105, 862, 400, 64);
+                btSkin = bs.gameObject;
+            }
         }
 
         void Selecionar()
@@ -262,6 +274,17 @@ namespace ITMJogo
             if (aoEscolher != null) { var a = aoEscolher; aoEscolher = null; a(id); Fechar(); return; }   // garagem: volta com este piloto
             Avisar("PILOTO ESCOLHIDO");
             PlayerPrefs.SetInt("ITM_Piloto", id); PlayerPrefs.Save();
+            Atualizar(false);
+        }
+
+        GameObject btSkin;
+        void TrocarSkin()
+        {
+            int nova = ITMSkins.Seguinte(Id);
+            ITMSkins.Escolher(nova);
+            ITMSons.Passar();
+            Avisar(ITMElenco.Nomes[nova].ToUpperInvariant() + (ITMLoja.PilotoDesbloqueado(nova) ? "" : "\n<size=30>skin por desbloquear</size>"));
+            PorPiloto(nova, -1);
             Atualizar(false);
         }
 
@@ -343,6 +366,7 @@ namespace ITMJogo
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) d = -Colunas;
             if (d != 0) { sel = Mathf.Clamp(sel + d, 0, ordem.Length - 1); ITMSons.Clique(); Atualizar(true); }
             if (Input.GetKeyDown(KeyCode.Return)) Selecionar();
+            if (Input.GetKeyDown(KeyCode.K) && ITMSkins.Quantas(Id) > 1) TrocarSkin();
         }
 
         public void Fechar()
