@@ -506,6 +506,7 @@ namespace ITMJogo
             };
             ITMConquistas.FimCorrida(r);
             ITMDesafios.FimCorrida(r);
+            ITMAvisos.Mostrar("DESAFIA UM AMIGO", ITMDesafioAmigo.Fim(cena, tempo, ITMProgresso.Nome(1)), ITMUI.Hex("2F6BEA"));
             string jr = ITMJornada.FimCorrida(r, moedas);
             if (jr.Length > 0) ITMAvisos.Mostrar("JORNADA", jr, ITMUI.Hex("B060FF"));
             PlayerPrefs.Save();

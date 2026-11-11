@@ -77,6 +77,10 @@ namespace ITMJogo
                 if (i == 0) primeiro = b;
             }
 
+            // v0.9o JOGAR JÁ (repete o último mapa, modo, piloto e kart: a corrida fica a 1 clique) e o painel da JORNADA
+            BotaoJogarJa();
+            PainelJornada();
+
             // MODO PESADELO: cartão especial (vermelho-escuro, a pulsar; cinzento e com cadeado enquanto está fechado)
             var pc = ITMUI.Botao(palco, "Pesadelo", "Sprites/painel", ITMPesadelo.Aberto ? ITMUI.Hex("5a0c16") : ITMUI.Hex("3a3440"), "", 0, Color.white, AbrirPesadelo);
             cartaoPesadelo = (RectTransform)pc.transform; ITMUI.PosC(cartaoPesadelo, 1640, 880, 420, 170);
@@ -150,6 +154,81 @@ namespace ITMJogo
             if (!PlayerPrefs.HasKey(ITMTutorial.ChavePerguntado)) StartCoroutine(PerguntarTutorial());
             else if (ITMDiaria.Disponivel) StartCoroutine(MostrarDiaria());   // v0.9o: prémio diário
             EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
+        }
+
+        // ------------------------------------------------------------ v0.9o JOGAR JÁ
+        void BotaoJogarJa()
+        {
+            int m; ITMModo.Modo modo; string nomeModo;
+            UltimaCorrida(out m, out modo, out nomeModo);
+            var b = ITMUI.Botao(palco, "JogarJa", "Sprites/hexagono", ITMUI.Amarelo, "JOGAR JÁ ▶", 46, ITMUI.AzulEscuro, JogarJa);
+            ITMUI.PosC((RectTransform)b.transform, 300, 190, 460, 104);
+            var tb = ITMUI.TextoDe(b); tb.rectTransform.offsetMin = new Vector2(20, 22); tb.rectTransform.offsetMax = new Vector2(-20, -4);
+            var st = ITMUI.Txt(b.transform, "Sub", ITMMapas.Lista[m].nome + " · " + nomeModo, 18, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Local(st.rectTransform, 0, -30, 420, 24); ITMUI.UmaLinha(st, 18, 12);
+            b.gameObject.AddComponent<ITMPulsar>();
+        }
+
+        // o último mapa e modo jogados (ou, na 1.ª vez, a 1.ª descida A-B)
+        static bool elim;
+        static void UltimaCorrida(out int m, out ITMModo.Modo modo, out string nomeModo)
+        {
+            m = ITMMapas.Indice(PlayerPrefs.GetString("ITM_Mapa", ""));
+            if (m < 0 || m >= ITMMapas.Lista.Length || !ITMMapas.Lista[m].Disponivel) m = 0;
+            int mm = PlayerPrefs.HasKey("ITM_Mapa") ? ITMEscolhaMapa.ModoEscolhido : 0;
+            if (mm == 4) mm = ITMMapas.Lista[m].ab ? 0 : 1;   // (as taças não se repetem assim: corrida normal nesse mapa)
+            if (mm == 5 && !ITMMapas.Lista[m].ab) mm = 1;
+            elim = mm == 5;
+            modo = mm == 2 ? ITMModo.Modo.ContraRelogio : mm == 3 ? ITMModo.Modo.Fruta : ITMModo.Modo.Corrida;
+            nomeModo = mm == 2 ? "CONTRA-RELÓGIO" : mm == 3 ? "APANHA-FRUTA" : mm == 5 ? "ELIMINAÇÃO" : ITMMapas.Lista[m].ab ? "CORRIDA A-B" : "3 VOLTAS";
+        }
+
+        void JogarJa()
+        {
+            if (painelAtual != null) return;
+            int m; ITMModo.Modo modo; string nomeModo;
+            UltimaCorrida(out m, out modo, out nomeModo);
+            PlayerPrefs.SetInt(ITMMultijogador.ChaveJogadores, 1);
+            ITMTacasAB.EventoAtivo = -1;
+            ITMModo.Atual = modo;
+            ITMEliminacao.Ativo = elim;
+            ITMSelecaoPersonagem.GuardarChassis();
+            PlayerPrefs.SetString("ITM_Mapa", ITMMapas.Lista[m].cena);
+            PlayerPrefs.Save();
+            ITMSons.Clique();
+            ITMCarregamento.Ir(ITMMapas.Lista[m].cena);
+        }
+
+        // ------------------------------------------------------------ v0.9o painel da JORNADA (o que há para fazer hoje)
+        void PainelJornada()
+        {
+            var p = ITMUI.Img(palco, "Jornada", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.9f));
+            ITMUI.PosC(p.rectTransform, 1660, 560, 460, 430);
+            ITMUI.Contorno(p, ITMUI.Hex("B060FF"), 4f);
+            float y = 175f;
+            System.Func<string, int, Color, Text> L = (s, tam, c) =>
+            {
+                var t = ITMUI.Txt(p.transform, "L", s, tam, c, TextAnchor.MiddleLeft);
+                ITMUI.Local(t.rectTransform, 0, y, 410, tam + 12); ITMUI.Contorno(t, ITMUI.AzulEscuro, 2f);
+                y -= tam + 14; return t;
+            };
+            int nv = ITMJornada.NivelPasse;
+            L("PASSE DE " + ITMJornada.NomeMes, 30, ITMUI.Hex("C9A6FF"));
+            L("NÍVEL " + nv + " / " + ITMJornada.Niveis + (nv < ITMJornada.Niveis ? "  ·  próximo: " + ITMJornada.TextoPremio(nv + 1) : "  ·  COMPLETO!"), 20, Color.white);
+            var barra = ITMUI.Img(p.transform, "Barra", "Sprites/pilula", new Color(1, 1, 1, 0.15f));
+            ITMUI.Local(barra.rectTransform, 0, y + 4, 410, 20);
+            var enche = ITMUI.Img(barra.transform, "Enche", "Sprites/pilula", ITMUI.Hex("B060FF"));
+            var er = enche.rectTransform; er.anchorMin = Vector2.zero; er.anchorMax = new Vector2(Mathf.Max(0.04f, ITMJornada.ProgressoNivel), 1); er.offsetMin = er.offsetMax = Vector2.zero;
+            y -= 34;
+            int ps = ITMJornada.ProgressoSemana;
+            L("MAPA DA SEMANA · PRÉMIOS ×2", 24, ITMUI.Amarelo);
+            L(ITMJornada.NomeMapaSemana + "  ·  pódios " + Mathf.Min(ps, ITMJornada.MetaSemana) + "/" + ITMJornada.MetaSemana + (ps >= ITMJornada.MetaSemana ? " ✔" : " (+" + ITMJornada.PremioSemana + ")"), 20, Color.white);
+            y -= 6;
+            L("1.ª VITÓRIA DO DIA: " + (ITMJornada.VitoriaDoDiaPorGanhar ? "+" + ITMJornada.BonusVitoriaDia + " por ganhar" : "feita ✔"), 22, ITMJornada.VitoriaDoDiaPorGanhar ? ITMUI.Laranja : ITMUI.Hex("3CB44B"));
+            int g = ITMJornada.GomosGratis;
+            L((g > 0 ? g + " GOMO" + (g > 1 ? "S" : "") + " GRÁTIS na garagem" : "gomo grátis a cada " + ITMJornada.KmPorGomo.ToString("0") + " km") + "  ·  faltam " + ITMJornada.KmParaGomo.ToString("0") + " km", 20, ITMUI.Hex("7CE07A"));
+            int porFazer = 0; foreach (var d in ITMDesafios.DoDia()) if (!d.feito) porFazer++;
+            L(porFazer > 0 ? porFazer + " DESAFIO" + (porFazer > 1 ? "S" : "") + " DE HOJE POR FAZER" : "DESAFIOS DE HOJE FEITOS ✔", 22, porFazer > 0 ? Color.white : ITMUI.Hex("3CB44B"));
         }
 
         // os botões entram a deslizar da esquerda
@@ -356,6 +435,9 @@ namespace ITMJogo
             ITMUI.Local(b.rectTransform, 0, -120, 1100, 40);
             ITMUI.Contorno(b, ITMUI.AzulEscuro, 2);
             LinhaDesafio(p, ITMDesafios.DaSemana(), -210, true);
+            // v0.9o: desafio de amigo no contra-relógio (código copiado)
+            var bc = ITMUI.Botao(p, "ColarCodigo", "Sprites/hexagono", ITMUI.Hex("2F6BEA"), "COLAR CÓDIGO DE UM AMIGO", 26, Color.white, () => { var msg = ITMDesafioAmigo.Colar().Split('\n'); ITMAvisos.Mostrar(msg[0], msg.Length > 1 ? msg[1].Replace("<size=32>", "").Replace("<size=30>", "").Replace("</size>", "") : "", ITMUI.Hex("2F6BEA")); });
+            ITMUI.Local((RectTransform)bc.transform, 380, -360, 420, 70);
             var r = ITMUI.Txt(p, "Renova", "novos desafios daqui a " + ITMDesafios.TempoAteAmanha() + " · sem castigos se faltares um dia", 24, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Local(r.rectTransform, 0, -300, 1100, 36);
         }

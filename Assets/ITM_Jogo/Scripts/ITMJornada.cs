@@ -211,6 +211,8 @@ namespace ITMJogo
                     }
                 }
             }
+            // rival da corrida
+            if (r.modo == ITMModo.Modo.Corrida) { string rv = ITMRival.Fim(r.lugar); if (rv.Length > 0) partes.Add(rv); }
             // quilómetros e gomos grátis
             string kartId = ITMGaragemTeste.IdKart(ITMGaragemTeste.KartAtual());
             float km = KmDaCorrida();
@@ -223,5 +225,173 @@ namespace ITMJogo
             PlayerPrefs.Save();
             return string.Join("   ·   ", partes.ToArray());
         }
+    }
+
+    // v0.9o DESAFIO DE AMIGO NO CONTRA-RELÓGIO (sem internet): no fim de cada contra-relógio o jogo dá um CÓDIGO com o
+    // mapa, o tempo e o nome (e copia-o). O amigo carrega em "COLAR CÓDIGO" nos DESAFIOS: esse tempo passa a ser o ALVO
+    // dele nesse mapa (aparece no HUD) e batê-lo dá +300 moedas.  Ex.: ITM-0C1B2X4A7-AUGUSTO
+    public static class ITMDesafioAmigo
+    {
+        const string B36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        public const int Premio = 300;
+
+        static string Base36(long v, int casas)
+        {
+            var c = new char[casas];
+            for (int i = casas - 1; i >= 0; i--) { c[i] = B36[(int)(v % 36)]; v /= 36; }
+            return new string(c);
+        }
+        static long De36(string s)
+        {
+            long v = 0;
+            foreach (char ch in s) { int k = B36.IndexOf(ch); if (k < 0) return -1; v = v * 36 + k; }
+            return v;
+        }
+        static string Limpar(string nome)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (char ch in (nome ?? "").ToUpperInvariant())
+            {
+                char c = ch;
+                if ("ÁÀÂÃ".IndexOf(c) >= 0) c = 'A'; else if ("ÉÊ".IndexOf(c) >= 0) c = 'E'; else if (c == 'Í') c = 'I';
+                else if ("ÓÔÕ".IndexOf(c) >= 0) c = 'O'; else if (c == 'Ú') c = 'U'; else if (c == 'Ç') c = 'C';
+                if (B36.IndexOf(c) >= 0) sb.Append(c);
+                if (sb.Length >= 12) break;
+            }
+            return sb.Length > 0 ? sb.ToString() : "AMIGO";
+        }
+        static int Soma(int mapa, long cs, string nome) { int s = mapa * 7 + (int)(cs % 100000) * 13; foreach (char c in nome) s += c; return s % 1296; }
+
+        public static string Codigo(string cena, float tempo, string nome)
+        {
+            int m = Mathf.Max(0, ITMMapas.Indice(cena));
+            long cs = (long)Mathf.Round(tempo * 100f);
+            string n = Limpar(nome);
+            return "ITM-" + Base36(m, 2) + Base36(cs, 5) + Base36(Soma(m, cs, n), 2) + "-" + n;
+        }
+
+        // lê o código da área de transferência; devolve a mensagem para mostrar
+        public static string Colar()
+        {
+            string txt = (GUIUtility.systemCopyBuffer ?? "").Trim().ToUpperInvariant();
+            var p = txt.Split('-');
+            if (p.Length != 3 || p[0] != "ITM" || p[1].Length != 9) return "NÃO HÁ NENHUM CÓDIGO COPIADO\n<size=30>copia o código que o teu amigo te mandou (ex.: ITM-0C1B2X4A7-NOME)</size>";
+            long m = De36(p[1].Substring(0, 2)), cs = De36(p[1].Substring(2, 5)), chk = De36(p[1].Substring(7, 2));
+            if (m < 0 || cs <= 0 || m >= ITMMapas.Lista.Length || chk != Soma((int)m, cs, p[2])) return "CÓDIGO INVÁLIDO";
+            string cena = ITMMapas.Lista[m].cena;
+            PlayerPrefs.SetInt("ITM_Alvo_" + cena, (int)cs);
+            PlayerPrefs.SetString("ITM_AlvoNome_" + cena, p[2]);
+            PlayerPrefs.Save();
+            return "DESAFIO ACEITE!\n<size=32>" + p[2] + " fez " + ITMProgresso.Tempo(cs / 100f) + " em " + ITMMapas.Lista[m].nome + " (contra-relógio)</size>";
+        }
+
+        public static bool Alvo(string cena, out float tempo, out string nome)
+        {
+            int cs = PlayerPrefs.GetInt("ITM_Alvo_" + cena, 0);
+            tempo = cs / 100f; nome = PlayerPrefs.GetString("ITM_AlvoNome_" + cena, "");
+            return cs > 0;
+        }
+
+        // no fim do contra-relógio: copia o código do teu tempo e vê se bateste o alvo do amigo
+        public static string Fim(string cena, float tempo, string nome)
+        {
+            string cod = Codigo(cena, tempo, nome);
+            GUIUtility.systemCopyBuffer = cod;
+            float alvo; string quem;
+            string extra = "";
+            if (Alvo(cena, out alvo, out quem) && tempo < alvo)
+            {
+                string chave = "ITM_AlvoBatido_" + cena + "_" + Mathf.RoundToInt(alvo * 100f);
+                if (PlayerPrefs.GetInt(chave, 0) == 0) { PlayerPrefs.SetInt(chave, 1); ITMLoja.Ganhar(Premio); extra = "   ·   BATESTE O TEMPO DO " + quem + "! +" + Premio; }
+                else extra = "   ·   continuas à frente do " + quem;
+            }
+            return "CÓDIGO PARA DESAFIAR AMIGOS: " + cod + " (já copiado)" + extra;
+        }
+    }
+
+    // v0.9o RIVAL (como no Sonic Racing CrossWorlds): em cada corrida normal a solo um dos bots é o teu RIVAL — tem um
+    // losango vermelho por cima, o HUD diz se vai à frente ou atrás e a que distância, e acabar à frente dele dá
+    // +100 moedas e +50 XP do passe. É o bot com o piloto mais raro (o mais "perigoso").
+    public static class ITMRival
+    {
+        public const int Premio = 100, XP = 50;
+        public static KartGame.KartSystems.ArcadeKart Kart;
+        static int cenaId = -1;
+        static Transform marca;
+
+        static bool Serve
+        {
+            get
+            {
+                var p = ITMPista.Atual;
+                return p != null && ITMModo.Atual == ITMModo.Modo.Corrida && !ITMMultijogador.Ativo && !ITMTacasAB.EmBoss && !ITMPesadelo.Ativo;
+            }
+        }
+
+        // chamado todos os frames pelo HUD: escolhe o rival uma vez por corrida e mexe o losango
+        public static void Atualizar()
+        {
+            int cena = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+            if (cena != cenaId) { cenaId = cena; Kart = null; marca = null; if (Serve) Escolher(); }
+            if (Kart == null || marca == null) return;
+            marca.position = Kart.transform.position + Vector3.up * 2.9f + Vector3.up * 0.15f * Mathf.Sin(Time.time * 4f);
+            marca.Rotate(0f, 180f * Time.deltaTime, 0f, Space.World);
+        }
+
+        static void Escolher()
+        {
+            var p = ITMPista.Atual;
+            KartGame.KartSystems.ArcadeKart melhor = null; int rMelhor = -1;
+            foreach (var k in p.Classificacao())
+            {
+                if (k == null || ITMPista.EJogador(k)) continue;
+                int id = ITMPista.PilotoDe(k);
+                int r = id >= 0 ? (int)ITMClasses.RaridadeDe(id) : 0;
+                if (r > rMelhor) { rMelhor = r; melhor = k; }
+            }
+            Kart = melhor;
+            if (Kart == null) return;
+            var g = ITMPowerups.Peca(PrimitiveType.Cube, null, Kart.transform.position, new Vector3(0.55f, 0.55f, 0.55f), new Color(1f, 0.2f, 0.25f, 0.9f), true);
+            g.name = "Rival";
+            g.transform.rotation = Quaternion.Euler(45f, 0f, 45f);
+            marca = g.transform;
+            int pid = ITMPista.PilotoDe(Kart);
+            ITMAvisos.Mostrar("RIVAL: " + Nome.ToUpperInvariant(), "acaba à frente dele: +" + Premio + " moedas e +" + XP + " XP do passe", ITMUI.Hex("E63946"));
+        }
+
+        public static string Nome { get { int id = Kart != null ? ITMPista.PilotoDe(Kart) : -1; return id >= 0 ? ITMElenco.Nomes[id] : "Rival"; } }
+
+        // linha para o HUD: "RIVAL MAGMA · À FRENTE 34 m"
+        public static string Linha(KartGame.KartSystems.ArcadeKart eu)
+        {
+            var p = ITMPista.Atual;
+            if (Kart == null || p == null || eu == null) return "";
+            int pe = p.Posicao(eu), pr = p.Posicao(Kart);
+            float d = Vector3.Distance(eu.transform.position, Kart.transform.position);
+            return "RIVAL " + Nome.ToUpperInvariant() + " · " + (pr < pe ? "À FRENTE " : "ATRÁS ") + Mathf.RoundToInt(d) + " m";
+        }
+
+        // no fim da corrida (jogador 1): ganhaste ao rival?
+        public static string Fim(int lugarJogador)
+        {
+            var p = ITMPista.Atual;
+            if (Kart == null || p == null) return "";
+            int pr = p.Posicao(Kart);
+            if (lugarJogador < pr)
+            {
+                ITMLoja.Ganhar(Premio);
+                ITMJornada.GanharXP(XP);
+                ITMProgresso.Somar("rivais_vencidos");
+                return "VENCESTE O RIVAL " + Nome.ToUpperInvariant() + " +" + Premio;
+            }
+            return "O RIVAL " + Nome.ToUpperInvariant() + " GANHOU-TE";
+        }
+    }
+
+    // v0.9o modo ELIMINAÇÃO: ligado pela escolha do mapa (ou pelo JOGAR JÁ); a lógica está no ITMPista
+    public static class ITMEliminacao
+    {
+        public static bool Ativo;
+        public static readonly float[] Portoes = { 0.3f, 0.5f, 0.7f, 0.85f };
     }
 }

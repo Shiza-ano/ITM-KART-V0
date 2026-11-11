@@ -36,7 +36,8 @@ namespace ITMJogo
             public float tempoFim = -1f, inicioVolta;
             public float melhorProg = -1e9f, semProgT;
             public readonly List<float> temposVolta = new List<float>();
-            public float Progresso(int n) { return voltas * n + idx; }
+            public int eliminado;           // v0.9o modo ELIMINAÇÃO: 0 = em prova; senão a ordem em que saiu (1 = o primeiro)
+            public float Progresso(int n) { return eliminado > 0 ? -1e6f + eliminado : voltas * n + idx; }
         }
 
         readonly List<Corredor> corredores = new List<Corredor>();
@@ -154,6 +155,36 @@ namespace ITMJogo
             }
         }
 
+        // ------------------------------------------------------------ v0.9o modo ELIMINAÇÃO (Knockout Tour do Mario Kart World)
+        // Quando o 1.º passa um portão (30 %, 50 %, 70 % e 85 % da descida), o último que ainda está em prova sai: fica parado
+        // e desaparece. Se for o jogador, a corrida acaba para ele nesse lugar. Com 6 corredores chegam 2 à meta.
+        int portao, eliminados;
+        void Eliminacao()
+        {
+            if (portao >= ITMEliminacao.Portoes.Length) return;
+            var ativos = new List<Corredor>();
+            foreach (var c in corredores) if (c.kart != null && c.eliminado == 0 && c.voltas < voltas) ativos.Add(c);
+            if (ativos.Count <= 2) { portao = ITMEliminacao.Portoes.Length; return; }
+            int lider = 0; foreach (var c in ativos) lider = Mathf.Max(lider, c.idx);
+            if (lider < ITMEliminacao.Portoes[portao] * fimIdx) return;
+            portao++;
+            int n = pontos.Length;
+            Corredor ultimo = ativos[0];
+            foreach (var c in ativos) if (c.Progresso(n) < ultimo.Progresso(n)) ultimo = c;
+            ultimo.eliminado = ++eliminados;
+            int id = PilotoDe(ultimo.kart);
+            string nome = id >= 0 ? ITMPersonagens.ITMElenco.Nomes[id].ToUpperInvariant() : "UM KART";
+            ultimo.kart.SetCanMove(false);
+            if (ultimo.kart.Rigidbody != null) { ultimo.kart.Rigidbody.velocity = Vector3.zero; ultimo.kart.Rigidbody.constraints = RigidbodyConstraints.FreezeAll; }
+            if (ultimo == jogador || ultimo == jogador2) { Mensagem("FOSTE ELIMINADO!"); ITMSons.Erro(); }
+            else
+            {
+                foreach (var r in ultimo.kart.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+                foreach (var col in ultimo.kart.GetComponentsInChildren<Collider>(true)) col.enabled = false;
+                Mensagem("PORTÃO " + portao + "/" + ITMEliminacao.Portoes.Length + ": SAI " + nome + "!");
+            }
+        }
+
         // ------------------------------------------------------------ posição / fim
         public int TotalCorredores { get { return corredores.Count; } }
         // fim: com 2 jogadores, quando os dois acabam (ou 25 s depois do primeiro)
@@ -161,7 +192,7 @@ namespace ITMJogo
         {
             get
             {
-                bool a = jogador != null && jogador.voltas >= voltas;
+                bool a = jogador != null && (jogador.voltas >= voltas || jogador.eliminado > 0);
                 if (jogador2 == null) return a;
                 bool b = jogador2.voltas >= voltas;
                 if ((a || b) && fimPrimeiro < 0f) fimPrimeiro = Time.time;
@@ -282,9 +313,10 @@ namespace ITMJogo
             // as verificações (preso, contramão, fora da pista) só contam depois do PARTIR!
             float t = Comecou ? Time.time - inicio + 4f : 0f;
 
+            if (ITMEliminacao.Ativo && fimIdx > 0 && Comecou) Eliminacao();
             foreach (var c in corredores)
             {
-                if (c.kart == null) continue;
+                if (c.kart == null || c.eliminado > 0) continue;
                 Vector3 pos = c.kart.transform.position;
                 float dist;
                 int novo = MaisProximo(pos, c.idx, out dist);

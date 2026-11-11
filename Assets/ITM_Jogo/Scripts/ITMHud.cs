@@ -121,10 +121,15 @@ namespace ITMJogo
             if (tTempo == null) return;
             string s = "<color=#FFD23F>TEMPO</color> " + ITMProgresso.Tempo(ITMPista.TempoCorrida);
             if (ITMModo.ContraRelogio) s += "\n<size=24>RECORDE " + ITMProgresso.Tempo(recorde) + "</size>";
+            float alvoA; string quemA;   // v0.9o: tempo do amigo que te desafiou (código)
+            if (ITMModo.ContraRelogio && ITMDesafioAmigo.Alvo(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, out alvoA, out quemA))
+                s += "\n<size=24><color=#7FE7FF>ALVO " + quemA + " " + ITMProgresso.Tempo(alvoA) + "</color></size>";
             // v0.9o: diferença para o fantasma, em direto (verde = à frente do recorde, vermelho = atrás)
             float dif;
             if (ITMModo.ContraRelogio && ITMFantasma.Atual != null && Eu != null && ITMPista.TempoCorrida > 1f && ITMFantasma.Atual.Diferenca(Eu.transform.position, out dif))
                 s += "\n<size=30><color=#" + (dif <= 0f ? "7CFF8A" : "FF5A5A") + ">FANTASMA " + (dif <= 0f ? "-" : "+") + Mathf.Abs(dif).ToString("0.00") + " s</color></size>";
+            // v0.9o: o rival desta corrida (ver ITMRival)
+            if (jogadorN <= 1) { ITMRival.Atualizar(); string rv = ITMRival.Linha(Eu); if (rv.Length > 0) s += "\n<size=24><color=#FF6A6A>" + rv + "</color></size>"; }
             tTempo.text = s;
         }
 

@@ -1146,6 +1146,7 @@ namespace UnityEngine
     public enum LightType { Spot, Directional, Point, Area }
     public enum LightShadows { None, Hard, Soft }
     public enum LightRenderMode { Auto, ForcePixel, ForceVertex }
+    public class GUIUtility { public static string systemCopyBuffer { get; set; } }
     public class Light : Behaviour
     {
         public LightType type { get; set; }

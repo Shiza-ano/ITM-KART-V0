@@ -97,7 +97,7 @@ namespace ITMJogo
         }
 
         // o chassis por baixo do modelo da garagem é sempre o do kart grátis
-        static void GuardarChassis()
+        public static void GuardarChassis()
         {
             var o = ITMKarts.Opcoes;
             for (int i = 0; i < o.Count; i++) if (o[i].chave == ITMLoja.KartGratis) { ITMKarts.Guardar(i); break; }
@@ -112,6 +112,7 @@ namespace ITMJogo
                 if (m == 4) { AbrirTaca(ITMTacasAB.IndiceDe(ITMMapas.Lista[i].cena)); return; }
                 ITMTacasAB.EventoAtivo = -1;
                 ITMModo.Atual = m == 2 ? ITMModo.Modo.ContraRelogio : m == 3 ? ITMModo.Modo.Fruta : ITMModo.Modo.Corrida;
+                ITMEliminacao.Ativo = m == 5 && ITMMapas.Lista[i].ab;   // v0.9o: modo ELIMINAÇÃO (só nas descidas A-B)
                 mapa = i;
                 Iniciar();
             }, DoisJogadores ? (System.Action)AbrirGaragem2 : AbrirGaragem);
@@ -121,6 +122,7 @@ namespace ITMJogo
         {
             ITMJanelaTaca.Abrir(Mathf.Max(0, t), (cena, modo) =>
             {
+                ITMEliminacao.Ativo = false;
                 ITMModo.Atual = modo;
                 mapa = ITMMapas.Indice(cena);
                 Iniciar();

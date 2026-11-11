@@ -12,7 +12,7 @@ namespace ITMJogo
     {
         public static bool Aberta;
 
-        public static readonly string[] NomesModo = { "CORRIDA A-B", "3 VOLTAS", "CONTRA-RELÓGIO", "APANHA-FRUTA", "TAÇAS" };
+        public static readonly string[] NomesModo = { "CORRIDA A-B", "3 VOLTAS", "CONTRA-RELÓGIO", "APANHA-FRUTA", "TAÇAS", "ELIMINAÇÃO" };
         static readonly string[] DicasModo =
         {
             "4 bots · poder único · chega primeiro à meta lá em baixo",
@@ -20,8 +20,9 @@ namespace ITMJogo
             "sozinho contra o relógio e o teu fantasma · medalhas",
             "sozinho · apanha o máximo de fruta até à meta · estrelas",
             "um evento de cada modo e um BOSS no fim de cada taça",
+            "descida A-B · em cada um dos 4 portões sai o último · só 2 chegam à meta",
         };
-        static readonly string[] CoresModo = { "E63946", "2F6BEA", "7FE7FF", "7CC44A", "FFC93C" };
+        static readonly string[] CoresModo = { "E63946", "2F6BEA", "7FE7FF", "7CC44A", "FFC93C", "FF7A1A" };
         public static bool ModoAB(int m) { return m != 1; }
         public static int ModoEscolhido
         {
@@ -32,7 +33,7 @@ namespace ITMJogo
         List<int> idx = new List<int>();     // índices em ITMMapas.Lista dos mapas deste modo
         Text tDicaModo, tDif;
         Image icModo;
-        static readonly string[] IconesModo = { "icone_modo_ab", "icone_modo_voltas", "icone_modo_relogio", "icone_modo_fruta", "icone_modo_taca" };
+        static readonly string[] IconesModo = { "icone_modo_ab", "icone_modo_voltas", "icone_modo_relogio", "icone_modo_fruta", "icone_modo_taca", "icone_modo_ab" };
         Image pilulaCor;
         RectTransform caixaDif;
 
@@ -234,7 +235,7 @@ namespace ITMJogo
             fitaX = -sel * PassoM;
             tModo.text = NomesModo[modo];
             icModo.sprite = ITMUI.Spr("Sprites/" + IconesModo[modo]);
-            caixaDif.gameObject.SetActive(modo == 0 || modo == 1);
+            caixaDif.gameObject.SetActive(modo == 0 || modo == 1 || modo == 5);
             MostrarDif();
             tDicaModo.text = DicasModo[modo];
             pilulaCor.color = ITMUI.Hex(CoresModo[modo]);
@@ -535,8 +536,8 @@ namespace ITMJogo
             // teclado
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Mudar(sel + 1, true);
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Mudar(sel - 1, true);
-            if ((modo == 0 || modo == 1) && Input.GetKeyDown(KeyCode.Q)) MudarDif(-1);
-            if ((modo == 0 || modo == 1) && Input.GetKeyDown(KeyCode.E)) MudarDif(1);
+            if ((modo == 0 || modo == 1 || modo == 5) && Input.GetKeyDown(KeyCode.Q)) MudarDif(-1);
+            if ((modo == 0 || modo == 1 || modo == 5) && Input.GetKeyDown(KeyCode.E)) MudarDif(1);
             if (caixaDif != null) caixaDif.localScale = Vector3.Lerp(caixaDif.localScale, Vector3.one, 1f - Mathf.Exp(-12f * dt));
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) MudarModo(-1);
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MudarModo(1);

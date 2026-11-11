@@ -212,6 +212,7 @@ namespace ITMJogo
             ITMUI.Contorno(tTitulo, Color.black, 2);
             tTexto = ITMUI.Txt(caixa, "Texto", "", 24, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Local(tTexto.rectTransform, 0, -22, 720, 56);
+            tTexto.resizeTextForBestFit = true; tTexto.resizeTextMinSize = 14; tTexto.resizeTextMaxSize = 24;   // v0.9o: textos longos (códigos, jornada) cabem
         }
 
         void Update()
