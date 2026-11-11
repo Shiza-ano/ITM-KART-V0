@@ -29,6 +29,9 @@ namespace ITMJogo
             {
                 string cena = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
                 ITMFantasma.Criar(ITMContraRelogio.CarregarFantasma(cena));
+                string amigo;   // v0.9o: fantasma partilhado de um amigo (Documentos/ITM Kart/Fantasmas)
+                var ga = ITMContraRelogio.CarregarAmigo(cena, ITMProgresso.Nome(1), out amigo);
+                if (ga != null) { ITMFantasma.Criar(ga, true); ITMAvisos.Mostrar("FANTASMA DE " + amigo, "o fantasma cor de laranja fez " + ITMProgresso.Tempo(ga.tempo), ITMUI.Hex("FF8A1F")); }
                 grav = pista.KartJogador.gameObject.AddComponent<ITMGravador>();
                 grav.kart = pista.KartJogador;
                 grav.gravacao.kart = ITMGaragemTeste.ChaveFantasma();   // v0.9o: kart da garagem (id, nível, dourado)

@@ -130,9 +130,56 @@ namespace ITMJogo
             catch (System.Exception e) { Debug.LogWarning("ITM: não deu para guardar o fantasma: " + e.Message); }
         }
 
-        public static Gravacao CarregarFantasma(string cena)
+        public static Gravacao CarregarFantasma(string cena) { return LerFicheiro(Ficheiro(cena)); }
+
+        // v0.9o FANTASMAS PARTILHADOS (correr contra amigos sem internet): cada recorde novo é copiado para
+        // Documentos/ITM Kart/Fantasmas como "<mapa>__<NOME>__<centésimos>.itmf". Os ficheiros de amigos postos nessa
+        // pasta aparecem no contra-relógio desse mapa como um 2.º fantasma, cor de laranja (o mais rápido deles).
+        public static string PastaPartilha
         {
-            string f = Ficheiro(cena);
+            get { return Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments), "ITM Kart", "Fantasmas"); }
+        }
+        static string NomeLimpo(string nome)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (char c in (nome ?? "").ToUpperInvariant()) if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) sb.Append(c);
+            return sb.Length > 0 ? sb.ToString() : "EU";
+        }
+        public static void ExportarFantasma(string cena, string nome)
+        {
+            try
+            {
+                string origem = Ficheiro(cena);
+                var g = LerFicheiro(origem);
+                if (g == null) return;
+                Directory.CreateDirectory(PastaPartilha);
+                string meu = NomeLimpo(nome);
+                foreach (var velho in Directory.GetFiles(PastaPartilha, cena + "__" + meu + "__*.itmf")) File.Delete(velho);
+                File.Copy(origem, Path.Combine(PastaPartilha, cena + "__" + meu + "__" + Mathf.RoundToInt(g.tempo * 100f) + ".itmf"), true);
+            }
+            catch (System.Exception e) { Debug.LogWarning("ITM: não deu para partilhar o fantasma: " + e.Message); }
+        }
+        public static Gravacao CarregarAmigo(string cena, string meuNome, out string nome)
+        {
+            nome = null;
+            try
+            {
+                if (!Directory.Exists(PastaPartilha)) return null;
+                string meu = NomeLimpo(meuNome), melhor = null; int melhorCs = int.MaxValue;
+                foreach (var f in Directory.GetFiles(PastaPartilha, cena + "__*__*.itmf"))
+                {
+                    var p = Path.GetFileNameWithoutExtension(f).Split(new[] { "__" }, System.StringSplitOptions.None);
+                    int cs;
+                    if (p.Length != 3 || p[1] == meu || !int.TryParse(p[2], out cs)) continue;
+                    if (cs < melhorCs) { melhorCs = cs; melhor = f; nome = p[1]; }
+                }
+                return melhor != null ? LerFicheiro(melhor) : null;
+            }
+            catch (System.Exception e) { Debug.LogWarning("ITM: fantasma de amigo: " + e.Message); return null; }
+        }
+
+        static Gravacao LerFicheiro(string f)
+        {
             if (!File.Exists(f)) return null;
             try
             {
@@ -223,13 +270,15 @@ namespace ITMJogo
             return true;
         }
 
-        public static ITMFantasma Criar(ITMContraRelogio.Gravacao g)
+        public Color cor = new Color(0.55f, 0.85f, 1f, 0.32f);   // v0.9o: o fantasma de um amigo é cor de laranja
+        public static ITMFantasma Criar(ITMContraRelogio.Gravacao g, bool amigo = false)
         {
             if (g == null || g.pos.Count < 2) return null;
-            var go = new GameObject("Fantasma ITM");
+            var go = new GameObject(amigo ? "Fantasma Amigo" : "Fantasma ITM");
             var f = go.AddComponent<ITMFantasma>();
             f.g = g;
-            Atual = f;
+            if (amigo) f.cor = new Color(1f, 0.6f, 0.2f, 0.36f);
+            else Atual = f;
             f.StartCoroutine(f.Montar());
             return f;
         }
@@ -268,7 +317,7 @@ namespace ITMJogo
             // tudo transparente e azulado
             var mat = ITMPowerups.Transp();
             var mpb = new MaterialPropertyBlock();
-            mpb.SetColor("_Color", new Color(0.55f, 0.85f, 1f, 0.32f));
+            mpb.SetColor("_Color", cor);
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
                 if (r == null) continue;

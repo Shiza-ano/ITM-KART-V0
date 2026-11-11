@@ -100,12 +100,14 @@ namespace ITMJogo
         void Awake() { if (kart == null) kart = GetComponent<ArcadeKart>(); }
 
         // Item ao calhas, melhor para quem vai atrás (como no Mario Kart).
-        static readonly Item[] Frente = { Item.Oleo, Item.Bola, Item.Muro, Item.Escudo, Item.Fumo, Item.SuperSaco, Item.Turbo };
-        static readonly float[] PFrente = { 20, 20, 15, 15, 15, 10, 5 };
-        static readonly Item[] Meio = { Item.Bola, Item.Nata, Item.Turbo, Item.TriploTurbo, Item.Oleo, Item.Fumo, Item.Muro, Item.Escudo, Item.Picos, Item.SuperSaco };
-        static readonly float[] PMeio = { 18, 15, 12, 10, 10, 10, 8, 7, 5, 5 };
-        static readonly Item[] Tras = { Item.TriploTurbo, Item.Lenda, Item.Picos, Item.Nata, Item.Turbo, Item.Bola, Item.Trovoada, Item.Escudo, Item.SuperSaco };
-        static readonly float[] PTras = { 20, 14, 12, 14, 12, 10, 8, 5, 5 };
+        // v0.9o: as caixas dos circuitos também dão algumas MECÂNICAS NOVAS dos poderes (onda, bolha, bomba, tornado, órbita;
+        // e o VOO e o MERGULHO para quem vai lá atrás, para apanhar os da frente)
+        static readonly Item[] Frente = { Item.Oleo, Item.Bola, Item.Muro, Item.Escudo, Item.Fumo, Item.SuperSaco, Item.Turbo, Item.Onda, Item.BolhaIma };
+        static readonly float[] PFrente = { 18, 18, 13, 13, 13, 9, 5, 7, 6 };
+        static readonly Item[] Meio = { Item.Bola, Item.Nata, Item.Turbo, Item.TriploTurbo, Item.Oleo, Item.Fumo, Item.Muro, Item.Escudo, Item.Picos, Item.SuperSaco, Item.Bomba, Item.Tornado, Item.Orbita };
+        static readonly float[] PMeio = { 15, 13, 10, 9, 9, 8, 7, 6, 5, 4, 7, 6, 5 };
+        static readonly Item[] Tras = { Item.TriploTurbo, Item.Lenda, Item.Picos, Item.Nata, Item.Turbo, Item.Bola, Item.Trovoada, Item.Escudo, Item.SuperSaco, Item.Voo, Item.Mergulho, Item.Hipnose };
+        static readonly float[] PTras = { 17, 11, 10, 12, 10, 8, 7, 4, 4, 7, 6, 5 };
 
         static Item Pesar(Item[] itens, float[] pesos)
         {
@@ -263,6 +265,15 @@ namespace ITMJogo
                     ITMPowerups.InicioLenda(this);
                     Msg("MODO LENDA!");
                     break;
+                // v0.9o: mecânicas novas nas caixas (versões um pouco mais fracas do que os poderes dos pilotos)
+                case Item.Onda: ITMPoderesFX.Onda(this, 7f, 8f); Msg("ONDA DE CHOQUE!"); break;
+                case Item.BolhaIma: ITMPoderesFX.BolhaIma(this, 5f, 6f); Msg("BOLHA ÍMAN!"); break;
+                case Item.Bomba: ITMPoderesFX.Bomba(this, 9f, new Color(0.9f, 0.1f, 0.12f)); Msg("BOMBA!"); break;
+                case Item.Tornado: ITMPoderesFX.Tornado(this, 50f, new Color(1f, 0.35f, 0.1f)); Msg("TORNADO!"); break;
+                case Item.Orbita: ITMPoderesFX.Orbita(this, 8f); Msg("ÓRBITA!"); break;
+                case Item.Voo: ITMPoderesFX.Voo(this, 4f); Msg("A VOAR!"); break;
+                case Item.Mergulho: ITMPoderesFX.Mergulho(this); Msg("MERGULHO!"); break;
+                case Item.Hipnose: ITMPoderesFX.Hipnose(this, 2, 3f); break;
             }
         }
 

@@ -489,7 +489,7 @@ namespace ITMJogo
             if (grav != null) grav.Parar();
             float antes = ITMContraRelogio.Recorde(cena);
             bool novo = antes <= 0f || tempo < antes;
-            if (novo && grav != null) { grav.gravacao.tempo = tempo; ITMContraRelogio.GuardarFantasma(cena, grav.gravacao); }
+            if (novo && grav != null) { grav.gravacao.tempo = tempo; ITMContraRelogio.GuardarFantasma(cena, grav.gravacao); ITMContraRelogio.ExportarFantasma(cena, ITMProgresso.Nome(1)); }
             if (novo && antes > 0f) ITMProgresso.Somar("recordes_batidos");
             int id = Piloto(1);
             int lugar = ITMContraRelogio.Registar(cena, ITMProgresso.Nome(1), tempo, id);
