@@ -1147,6 +1147,7 @@ namespace UnityEngine
     public enum LightShadows { None, Hard, Soft }
     public enum LightRenderMode { Auto, ForcePixel, ForceVertex }
     public class GUIUtility { public static string systemCopyBuffer { get; set; } }
+    public static class ScreenCapture { public static void CaptureScreenshot(string f, int superSize = 1) { } }
     public class Light : Behaviour
     {
         public LightType type { get; set; }

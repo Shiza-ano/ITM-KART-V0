@@ -373,7 +373,7 @@ namespace ITMJogo
             }
         }
 
-        int Nivel(float c) { return c >= 2.2f ? 3 : c >= 1.3f ? 2 : c >= 0.6f ? 1 : 0; }
+        int Nivel(float c) { return c >= 1.9f ? 3 : c >= 1.1f ? 2 : c >= 0.5f ? 1 : 0; }   // v0.9o: carrega ~15 % mais depressa (era 0,6 / 1,3 / 2,2)
 
         // ------------------------------------------------------------ turbos (chamado pelo ITMMoeda.Turbo)
         public void TurboVisual(float forca, float tempo)
@@ -491,10 +491,10 @@ namespace ITMJogo
                 int nivel = Nivel(carga);
                 if (nivel > 0)
                 {
-                    float[] forca = { 0f, 4f, 6.5f, 9f };
-                    float[] tempo = { 0f, 0.6f, 1f, 1.5f };
+                    float[] forca = { 0f, 4f, 6.5f, 10f };     // v0.9o: o ULTRA vale mais (premeia quem domina o drift)
+                    float[] tempo = { 0f, 0.6f, 1f, 1.6f };
                     ITMMoeda.Turbo(kart, forca[nivel], tempo[nivel], "drift");
-                    pausaMiniTurbo = Time.time + 0.9f;
+                    pausaMiniTurbo = Time.time + 0.6f;   // v0.9o: era 0,9 s
                     if (nivel == 3) Animar(ITMAnimPiloto.Tipo.Festejar, 0.9f);
                     Msg(nivel == 3 ? "ULTRA MINI-TURBO!" : nivel == 2 ? "SUPER MINI-TURBO!" : "MINI-TURBO!");
                     var st = Stats;
@@ -522,7 +522,7 @@ namespace ITMJogo
             if (kart == null || saltoProprio || truque || Time.time < voarAte) return;
             var rb = kart.Rigidbody;
             if (rb == null || kart.GroundPercent > 0.1f) return;
-            if (rb.velocity.y > 0.5f) rb.AddForce(Vector3.down * 22f, ForceMode.Acceleration);
+            if (rb.velocity.y > 0.5f) rb.AddForce(Vector3.down * 28f, ForceMode.Acceleration);   // v0.9o: mais colado nas lombas (era 22)
             else if (arT > 0.25f) rb.AddForce(Vector3.down * 8f, ForceMode.Acceleration);
         }
 

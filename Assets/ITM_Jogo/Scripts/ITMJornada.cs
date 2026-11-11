@@ -436,4 +436,33 @@ namespace ITMJogo
             return d;
         }
     }
+
+    // v0.9o MODO FOTO (como as "action snapshots" do Angry Birds Go): F12 em qualquer ecrã guarda uma foto em alta
+    // resolução na pasta Imagens\ITM Kart, para partilhar
+    public class ITMFoto : MonoBehaviour
+    {
+        [RuntimeInitializeOnLoadMethod]
+        static void Criar()
+        {
+            var g = new GameObject("ITM Foto");
+            DontDestroyOnLoad(g);
+            g.AddComponent<ITMFoto>();
+        }
+
+        void Update()
+        {
+            if (!Input.GetKeyDown(KeyCode.F12)) return;
+            try
+            {
+                string pasta = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyPictures), "ITM Kart");
+                System.IO.Directory.CreateDirectory(pasta);
+                string f = System.IO.Path.Combine(pasta, "ITM_Kart_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png");
+                ScreenCapture.CaptureScreenshot(f, 2);
+                ITMSons.Compra();
+                ITMProgresso.Somar("fotos");
+                ITMAvisos.Mostrar("FOTO GUARDADA!", "Imagens / ITM Kart", ITMUI.Hex("2F6BEA"));
+            }
+            catch (Exception e) { Debug.LogWarning("ITM foto: " + e.Message); }
+        }
+    }
 }

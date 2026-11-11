@@ -24,7 +24,7 @@ namespace ITMJogo
             return new[]
             {
                 new Pagina { titulo = "BEM-VINDO AO ITM KART", teclas = new string[0],
-                    texto = "Corridas de karts com a malta do ITM:\n" + Y + ITMPersonagens.ITMElenco.Total + " pilotos" + F + ", " + Y + ITMGaragemTeste.Total + " karts" + F + ", " +
+                    texto = "Corridas de karts com a malta do ITM:\n" + Y + ITMClasses.OrdemBases.Length + " pilotos" + F + " (e " + (ITMPersonagens.ITMElenco.Total - ITMClasses.OrdemBases.Length) + " skins), " + Y + ITMGaragemTeste.Total + " karts" + F + ", " +
                             Y + ab + " descidas de A a B" + F + ", " + Y + voltas + " circuitos" + F + " e " + Y + ITMTacasAB.Lista.Length + " taças" + F + ".\n\n" +
                             "Estas páginas mostram os comandos e como se ganha tudo.\n<size=26>Podes voltar a vê-las quando quiseres no botão TUTORIAL do menu.</size>" },
                 new Pagina { titulo = "CONDUZIR", teclas = new[] { "W", "A", "S", "D" },
@@ -32,16 +32,16 @@ namespace ITMJogo
                             "Cuidado com as pancadas: cada pancada forte arranca uma peça ao kart.\nÀ " + Y + "5.ª pancada o kart parte-se" + F + ": ficas 3 s parado e voltas inteiro ao último checkpoint." },
                 new Pagina { titulo = "DRIFT E MINI-TURBO", teclas = new[] { "SHIFT" },
                     texto = Y + "Segura o SHIFT enquanto viras" + F + " para fazer DRIFT.\nQuanto mais tempo seguras, mais forte é o turbo quando largas:\n<color=#7FE7FF>CLARO</color>  ›  <color=#FF9F1C>FORTE</color>  ›  <color=#B26BFF>ULTRA</color>\n<size=26>(as 3 bolinhas por cima do velocímetro mostram o nível)</size>" },
-                new Pagina { titulo = "SALTOS, TRUQUES E ATALHOS", teclas = new[] { "ESPAÇO" },
+                new Pagina { titulo = "SALTOS E TRUQUES", teclas = new[] { "ESPAÇO" },
                     texto = "No ar (numa rampa ou num dos saltos grandes das descidas), carrega no " + Y + "ESPAÇO" + F + " para fazer um TRUQUE: ganhas um turbo ao aterrar.\n<size=28>No chão, o ESPAÇO dá um saltinho.</size>\n\n" +
-                            "As descidas têm " + Y + "ATALHOS" + F + ": caminhos escondidos ou rampas que te atiram pelo ar por cima das curvas." },
+                            "Primeira vez? Nas " + Y + "OPÇÕES" + F + " há a " + Y + "CONDUÇÃO ASSISTIDA" + F + ": acelera sozinho e não te deixa sair da estrada." },
                 new Pagina { titulo = "PODERES E OBSTÁCULOS", teclas = new[] { "E" },
                     texto = "Cada piloto tem o seu " + Y + "PODER" + F + ", mais forte quanto mais rara for a carta (os melhores são dos Lendários e Celestiais).\nA caixa em cima enche-se: o primeiro chega aos 18 s e o seguinte quase um minuto depois. Usa-o com " + Y + "E" + F + ".\n\n" +
                             "Cada mapa tem os seus obstáculos (esmagadores, bombas, comboios, postes) e caixas de " + Y + "TNT" + F + " que rebentam." },
                 new Pagina { titulo = "MODOS DE JOGO", teclas = new string[0],
                     texto = Y + "CORRIDA A-B" + F + " · descer a montanha até à meta, contra 4 bots\n" + Y + "3 VOLTAS" + F + " · circuitos de cerca de 1 km\n" +
                             Y + "CONTRA-RELÓGIO" + F + " · bater o teu recorde e ganhar medalhas\n" + Y + "APANHA-FRUTA" + F + " · apanhar as filas de fruta (estrelas a 22, 40 e 60 % da fruta)\n" +
-                            Y + "TAÇAS" + F + " · 4 eventos e um BOSS no fim. Vencer o boss dá-te um kart novo.\n\n<size=28>Na corrida livre escolhes a dificuldade com Q e E. Nas taças é fixa.</size>" },
+                            Y + "TAÇAS" + F + " · 4 eventos e um BOSS no fim. Vencer o boss dá-te um kart novo.\n" + Y + "ELIMINAÇÃO" + F + " · numa descida, em cada um dos 4 portões sai o último\n\n<size=28>Na corrida livre escolhes a dificuldade com Q e E. Nas taças é fixa.</size>" },
                 new Pagina { titulo = "A GARAGEM", teclas = new string[0],
                     texto = "Antes de cada corrida escolhes o " + Y + "PILOTO" + F + " e o " + Y + "KART" + F + " na garagem.\nRaridades: <color=#B8C2CC>COMUM</color> · <color=#4FA8FF>RARO</color> · <color=#B060FF>ÉPICO</color> · <color=#FFB020>LENDÁRIO</color> · <color=#7FE7FF>CELESTIAL</color>\n" +
                             "<size=28>" + precos + ". Os Celestiais só se ganham nos bosses.</size>\n\n" +
@@ -52,6 +52,11 @@ namespace ITMJogo
                 new Pagina { titulo = "2 JOGADORES", teclas = new string[0],
                     texto = "No mesmo PC, com o ecrã dividido (botão 2 JOGADORES).\nCada jogador escolhe o seu piloto e o seu kart na garagem.\n\n" +
                             "<color=#FF4A55>JOGADOR 1</color>: WASD · SHIFT drift · ESPAÇO salto · E poder · R\n<color=#7FE7FF>JOGADOR 2</color>: SETAS · SHIFT dir. drift · CTRL dir. salto · ENTER · BACKSPACE" },
+                new Pagina { titulo = "A JORNADA (TODOS OS DIAS)", teclas = new[] { "F12" },
+                    texto = Y + "PASSE DO MÊS" + F + ": 30 níveis grátis (gomos, emotes, um piloto, um kart). Cada corrida e cada desafio dão XP.\n" +
+                            Y + "MAPA DA SEMANA" + F + ": prémios a dobrar e +" + ITMJornada.PremioSemana + " moedas por 5 pódios. " + Y + "1.ª VITÓRIA DO DIA" + F + ": +" + ITMJornada.BonusVitoriaDia + ".\n" +
+                            Y + "RIVAL" + F + ": em cada corrida há um bot marcado a vermelho; acaba à frente dele. " + Y + "GOMO GRÁTIS" + F + " a cada " + ITMJornada.KmPorGomo.ToString("0") + " km.\n" +
+                            "<size=28>Contra-relógio: o jogo dá-te um CÓDIGO para desafiares amigos (eles colam-no nos DESAFIOS). F12 tira uma foto.</size>" },
                 new Pagina { titulo = "COMO SE GANHA TUDO", teclas = new string[0],
                     texto = Y + "MOEDAS" + F + ": ganham-se nas corridas e compram karts, gomos, pilotos e emotes.\n" + Y + "MAESTRIA" + F + ": cada corrida dá XP ao piloto (títulos, emote exclusivo, versão dourada).\n" +
                             Y + "CONQUISTAS" + F + " e " + Y + "DESAFIOS" + F + " do dia dão prémios extra. Os " + Y + "BOSSES" + F + " das taças dão um kart e juntam-se a ti como pilotos.\n\n<size=28>Abre o jogo todos os dias: o PRÉMIO DIÁRIO cresce até ao 7.º dia seguido.</size>" },
