@@ -129,12 +129,21 @@ def rio():
               dict(tipo='vau', f0=0.535, f1=0.555, rio=24.0),                                       # ribeiro da Tijuca
               dict(tipo='floresta', f0=0.44, f1=0.525, copas=['1f5a24', '2a6a2a', '18481e']),       # Floresta da Tijuca
               dict(tipo='floresta', f0=0.57, f1=0.66, copas=['1f5a24', '2a6a2a', '18481e']),
-              dict(tipo='vale', f0=0.84, f1=0.97)]                                                   # Copacabana
+              dict(tipo='vale', f0=0.84, f1=0.97, canal=0.0, parede=0.0)]                            # Copacabana (a direito até à praia)
+    def cam_rio(ter):
+        C = np.zeros(ter.X.shape + (4,))
+        k = ter.d - ter.w
+        C[..., 0] = 1
+        C[(k < 14)] = (0.4, 0.6, 0, 0)
+        C[(k < 3)] = (0, 1, 0, 0)
+        C[(k > 4) & (ter.H < 24.0)] = (0, 0, 0, 1)               # v0.9p: PRAIA de areia cá em baixo, entre a marginal e o mar
+        C[(k > 4) & (ter.H >= 24.0) & (ter.H < 28.0)] = (0.3, 0, 0.3, 0.4)   # transição
+        return C
     ab = MapaAB('ITM_RioAB', 'rio_ab', ajustar(ordens), 2207, dict(           # NOITE de Carnaval
         ceu='noite', camadas=['relva', 'terra', 'calcada_ondas', 'areia'], estrada='asfalto', muro='tijolo', muroCor='f0d8c0',
         sol='9ab0ff', solInt=0.5, solAlt=38, solRumo=-40, ceuTopo='0c1440', ceuChao='3a2a60', ceuExposicao=0.22, ambiente='303a6a',
         nevoeiroCor='161c3c', nevIni=160, nevFim=1100),
-        regresso_lado=-1, mar=mar, parede=50.0, trocos=trocos, canal=4.0)
+        regresso_lado=-1, mar=mar, parede=50.0, trocos=trocos, canal=4.0, camadas_fn=cam_rio)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     _, centro, yaw_mar, tam = ab.mar_info
     m.add('mar', (centro[0], 0.0, centro[1]), yaw_mar, (tam[1], 1, tam[0]))
@@ -169,12 +178,31 @@ def rio():
         for ld in (-1, 1):
             q = ab.lado(i_, ld * (P.W[i_] + 4.5)); ab.obj('palmeira', q[0], q[2], rng.uniform(0, 360), (1, rng.uniform(1.0, 1.3), 1), folga=3)
     cores = ['e63946', 'ffd23f', '2f6bea', 'ff9f1c', '2e9e4a', 'ff5fa2']
-    for _ in range(160):
-        i_ = rng.randrange(i0, fim); q = ab.lado(i_, P.W[i_] + rng.uniform(18, 50))
+    for _ in range(320):
+        i_ = rng.randrange(i0, fim); q = ab.lado(i_, P.W[i_] + rng.uniform(14, 70))
         y = m.chao(q[0], q[2])
         if y < 0.3: continue
         ab.g('cil', q[0], q[2], 0.08, 2.2, 0.08, 'eeeeee', folga=6)
         ab.g('cone', q[0], q[2], 2.8, 0.7, 2.8, rng.choice(cores), folga=6, dy=1.9)
+    # v0.9p a PRAINHA: toalhas, cadeiras de praia, postos de nadador-salvador e redes de vólei na areia
+    for _ in range(260):
+        i_ = rng.randrange(i0, fim); q = ab.lado(i_, P.W[i_] + rng.uniform(14, 75))
+        y = m.chao(q[0], q[2])
+        if not (0.3 < y < 24.0): continue
+        if rng.random() < 0.7: ab.g('caixa', q[0], q[2], 0.9, 0.05, 1.9, rng.choice(cores), rng.uniform(0, 360), folga=6, dy=0.02)
+        else: ab.g('caixa', q[0], q[2], 0.7, 0.5, 1.4, rng.choice(['f4f4f4', 'ffd23f', '2f6bea']), float(P.yaw[i_]) + rng.uniform(-30, 30), folga=6)
+    for k in range(4):
+        i_ = int(i0 + (fim - i0) * (0.15 + k * 0.22)); q = ab.lado(i_, P.W[i_] + 30)
+        if ab.g('caixa', q[0], q[2], 3.2, 2.6, 3.2, 'f4f4f4', float(P.yaw[i_]), COLIDE, folga=8, dy=1.6):
+            m.g('caixa', q[0], ab.ultimo_topo, q[2], 3.6, 0.4, 3.6, 'e63946', float(P.yaw[i_]))
+            for (a_, b_) in ((-1.3, -1.3), (1.3, -1.3), (-1.3, 1.3), (1.3, 1.3)):
+                qq = q + P.F[i_] * a_ + P.D[i_] * b_
+                m.g('cil', qq[0], m.chao(qq[0], qq[2]), qq[2], 0.2, 1.7, 0.2, 'f4f4f4')
+        q = ab.lado(i_ + 20, P.W[i_] + 48)
+        for s_ in (-1, 1):
+            qq = q + P.F[i_] * s_ * 4.5
+            ab.g('cil', qq[0], qq[2], 0.15, 2.5, 0.15, 'f4f4f4', folga=6)
+        ab.g('caixa', q[0], q[2], 0.05, 0.9, 9, 'f4f4f4', float(P.yaw[i_]), folga=6, dy=1.6)
     # Pão de Açúcar no mar
     tt = np.array(t) / np.linalg.norm(t); nr = np.array([tt[1], -tt[0]])
     for (a, b, r, h) in ((420, -150, 70, 160), (330, -60, 50, 80)):

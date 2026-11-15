@@ -316,6 +316,15 @@ namespace ITMJogo
             float t = Comecou ? Time.time - inicio + 4f : 0f;
 
             if (ITMEliminacao.Ativo && fimIdx > 0 && Comecou) Eliminacao();
+            // v0.9p: antes do PARTIR! os karts ficam quietos na grelha (nas descidas escorregavam até ao kart da frente)
+            if (!Comecou)
+                foreach (var c0 in corredores)
+                {
+                    var rb0 = c0.kart != null ? c0.kart.Rigidbody : null;
+                    if (rb0 == null || rb0.isKinematic) continue;
+                    rb0.velocity = new Vector3(0f, Mathf.Min(0f, rb0.velocity.y), 0f);
+                    rb0.angularVelocity = Vector3.zero;
+                }
             foreach (var c in corredores)
             {
                 if (c.kart == null || c.eliminado > 0) continue;
@@ -351,6 +360,14 @@ namespace ITMJogo
                     float velF = vel3.magnitude;
                     // v0.9o: conta o SENTIDO EM QUE O KART ANDA (dar ré muito tempo também é contramão), não para onde aponta
                     bool contramao = velF > 3f && Vector3.Dot(vel3 / velF, dirPista.normalized) < -0.35f;
+                    // v0.9p: atirado para trás por uma pancada/pião (virado para a frente e sem dar ré) não é contramão
+                    if (contramao)
+                    {
+                        var itc = c.kart.GetComponent<ITMItens>();
+                        bool atordoado = (itc != null && itc.giroT > 0f) || ITMDano.Abanado(c.kart);
+                        bool deFrente = Vector3.Dot(frente.normalized, dirPista.normalized) > 0.2f;
+                        if (atordoado || (deFrente && !c.kart.Input.Brake)) { contramao = false; c.contramaoT = 0f; }
+                    }
                     bool virado = c.kart.transform.up.y < 0.35f;
                     if (ITMAtalho.Isento(c.kart)) { contramao = false; virado = false; }
                     c.contramaoT = contramao ? c.contramaoT + Time.deltaTime : 0f;

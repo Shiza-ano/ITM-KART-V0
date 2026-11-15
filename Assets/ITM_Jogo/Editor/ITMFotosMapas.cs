@@ -31,6 +31,12 @@ namespace ITMJogo.Editor
             { "ITM_Submerso", new Vector3(0.10f, 22f, 9f) },
             { "ITM_Nuvens", new Vector3(0.25f, 28f, 12f) },
             { "ITM_Escritorio", new Vector3(0.15f, 22f, 9f) },
+            // v0.9p descidas remodeladas: cada foto num troço com cara do mapa (fração do traçado inteiro, com o regresso)
+            { "ITM_PortoAB", new Vector3(0.262f, 34f, 14f) },     // ponte de ferro
+            { "ITM_RioAB", new Vector3(0.405f, 28f, 10f) },       // Copacabana à noite
+            { "ITM_MonacoAB", new Vector3(0.12f, 34f, 15f) },     // viaduto de pedra
+            { "ITM_CanyonAB", new Vector3(0.07f, 26f, 9f) },      // fenda
+            { "ITM_Descida", new Vector3(0.085f, 26f, 9f) },      // floresta de criptomérias
         };
         static readonly Vector3 SitioAB = new Vector3(0.18f, 30f, 13f);
         // v0.9o: mapas com a câmara posta à mão (posição, ponto para onde olha): o Porto visto do alto do relvado do Jardim
@@ -44,6 +50,14 @@ namespace ITMJogo.Editor
         static void Tirar()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            var feitas = TirarDe(null);
+            EditorUtility.DisplayDialog("ITM Kart", feitas.Count == 0 ? "Não encontrei mapas criados (corre primeiro o 2b)." :
+                "Fotos novas (" + feitas.Count + "):\n\n" + string.Join("\n", feitas.ToArray()), "OK");
+        }
+
+        // v0.9p: o 2b tira logo as fotos dos mapas que refez (as capas nunca ficam desatualizadas). so = cenas (null = todas)
+        public static List<string> TirarDe(ICollection<string> so)
+        {
             var feitas = new List<string>();
             var lista = ITMMapas.Lista;
             try
@@ -53,6 +67,7 @@ namespace ITMJogo.Editor
                     var m = lista[i];
                     if (string.IsNullOrEmpty(m.cena) || string.IsNullOrEmpty(m.foto)) continue;
                     if (m.cena == "ITM_Colgaia") continue;   // a do Colégio já está boa (tirada à mão)
+                    if (so != null && !so.Contains(m.cena)) continue;
                     string cena = ITMJogoMenu.PastaCenas + "/" + m.cena + ".unity";
                     string dados = ITMConstrutorMapa.PastaDados + "/" + m.cena + ".json";
                     if (!File.Exists(cena) || !File.Exists(dados)) continue;
@@ -77,8 +92,7 @@ namespace ITMJogo.Editor
             AssetDatabase.Refresh();
             var menu = ITMJogoMenu.PastaCenas + "/" + ITMMenuPrincipal.Cena + ".unity";
             if (File.Exists(menu)) EditorSceneManager.OpenScene(menu);
-            EditorUtility.DisplayDialog("ITM Kart", feitas.Count == 0 ? "Não encontrei mapas criados (corre primeiro o 2b)." :
-                "Fotos novas (" + feitas.Count + "):\n\n" + string.Join("\n", feitas.ToArray()), "OK");
+            return feitas;
         }
 
         static Vector3 Ponto(float[] a, int i)

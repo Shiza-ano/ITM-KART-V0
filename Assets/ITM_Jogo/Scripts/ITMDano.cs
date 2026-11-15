@@ -20,6 +20,9 @@ namespace ITMJogo
         bool bot;
         Color corKart = new Color(0.8f, 0.15f, 0.12f);
 
+        // v0.9p: pancada há pouco tempo (o kart pode estar a ser atirado para trás: isso não é contramão)
+        public static bool Abanado(ArcadeKart k, float s = 2.5f) { var d = k != null ? k.GetComponent<ITMDano>() : null; return d != null && (d.partido || Time.time - d.ultimoGolpe < s); }
+
         public static bool Partido(ArcadeKart k) { var d = k != null ? k.GetComponent<ITMDano>() : null; return d != null && d.partido; }
 
         public static ITMDano De(ArcadeKart k)
@@ -47,6 +50,8 @@ namespace ITMJogo
         {
             var d = De(k);
             if (d == null || d.partido || Time.time - d.ultimoGolpe < 0.7f) return;
+            var itn = k.GetComponent<ITMItens>();
+            if (itn != null && itn.imuneT > 0f) return;   // v0.9p: a piscar depois de renascer (ou intangível) não perde peças
             if (ITMPista.Atual != null && !ITMPista.Atual.Comecou) return;
             d.ultimoGolpe = Time.time;
             d.pecas--;
@@ -88,6 +93,10 @@ namespace ITMJogo
             kart.SetCanMove(true);
             if (jog) ITMPista.Mensagem("COMO NOVO!");
             else ITMPowerups.Imunizar(kart, 4f);   // v0.9o: o bot não volta a partir-se logo no mesmo obstáculo
+            // v0.9p como no Angry Birds Go: renasce a PISCAR e atravessa tudo durante 3 s (karts e obstáculos não lhe fazem nada)
+            var itn = kart.GetComponent<ITMItens>();
+            if (itn != null) ITMPoderesFX.Intangivel(itn, 3f);
+            ultimoGolpe = Time.time + 2.5f;
         }
 
         Transform Kit()

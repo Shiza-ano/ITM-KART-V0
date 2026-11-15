@@ -539,7 +539,7 @@ namespace ITMJogo
             saltoProprio = true;
             var rb = kart.Rigidbody;
             // saltinho para cima (no mundo), não "para a frente" nas subidas: assim já não se voa para fora da pista
-            if (rb != null && rb.velocity.magnitude > 2f) rb.velocity += Vector3.up * 3f;
+            if (rb != null && rb.velocity.magnitude > 2f) rb.velocity += Vector3.up * 4.6f;   // v0.9p: salto um pouco maior (era 3)
             if (Stats != null) Stats.saltos++;
             Animar(ITMAnimPiloto.Tipo.Salto, 0.6f);
         }

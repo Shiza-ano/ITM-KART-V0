@@ -84,7 +84,40 @@ namespace ITMJogo
             altura = tem ? b.size.y / Mathf.Max(0.0001f, raiz.lossyScale.y) : 1.6f;
             if (emote >= BaseExclusivo && emote < BaseExclusivo + NomesExclusivos.Length)
                 gameObject.AddComponent<ITMEmoteFX>().id = emote - BaseExclusivo;
+            MedirCorpo();
         }
+
+        // v0.9p: personagens de corpo largo/fundo (Coxinha, Francesinha, Dino, Dragão...) — as danças comuns metiam os braços
+        // dentro do corpo. Mede o tronco (sem braços nem cabeça) e afasta os braços para fora/para a frente só o necessário.
+        float abrir, avancar;
+        void MedirCorpo()
+        {
+            abrir = avancar = 0f;
+            if (rig == null || rig.plano || rig.bracoD == null || rig.antebracoD == null) return;
+            Vector3 omb = raiz.InverseTransformPoint(rig.bracoD.position);
+            float ombro = Mathf.Abs(omb.x), compBraco = Vector3.Distance(rig.bracoD.position, rig.antebracoD.position) * 2f / Mathf.Max(0.0001f, raiz.lossyScale.y);
+            float yMin = rig.pernaD != null ? raiz.InverseTransformPoint(rig.pernaD.position).y : omb.y - compBraco;
+            float meia = 0f, fundo = 0f;
+            foreach (var mf in GetComponentsInChildren<MeshFilter>())
+            {
+                var tr = mf.transform;
+                if (mf.sharedMesh == null || Debaixo(tr, rig.bracoE) || Debaixo(tr, rig.bracoD) || Debaixo(tr, rig.cabeca)) continue;
+                var bb = mf.sharedMesh.bounds;
+                for (int k = 0; k < 8; k++)
+                {
+                    var c = bb.center + Vector3.Scale(bb.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
+                    var q = raiz.InverseTransformPoint(tr.TransformPoint(c));
+                    if (q.y < yMin || q.y > omb.y) continue;
+                    meia = Mathf.Max(meia, Mathf.Abs(q.x)); fundo = Mathf.Max(fundo, q.z);
+                }
+            }
+            if (compBraco <= 0.0001f) return;
+            // quanto o corpo passa para lá do ombro (em ângulo do braço)
+            abrir = Mathf.Clamp(Mathf.Atan2(Mathf.Max(0f, meia - ombro * 0.85f), compBraco) * Mathf.Rad2Deg * 1.4f, 0f, 38f);
+            avancar = Mathf.Clamp(Mathf.Atan2(Mathf.Max(0f, fundo - compBraco * 0.35f), compBraco) * Mathf.Rad2Deg * 1.2f, 0f, 30f);
+        }
+
+        static bool Debaixo(Transform t, Transform pai) { return pai != null && (t == pai || t.IsChildOf(pai)); }
 
         public void Recomecar() { t = 0f; }
 
@@ -102,6 +135,13 @@ namespace ITMJogo
                 float aos = solavanco ? 0.06f : 0.012f;
                 p.salto = -0.5f * altura + altura * aos * Ruido(q, 5);
                 p.desloc = new Vector3(Ruido(q, 6), 0, Ruido(q, 7)) * (altura * aos);
+            }
+            if (emote != 14 && (abrir > 0f || avancar > 0f))
+            {
+                // braços para fora (Z: esquerdo negativo, direito positivo) e, quando estão à frente do corpo, mais para a frente
+                p.bE.z -= abrir; p.bD.z += abrir;
+                if (p.bE.x < -15f) p.bE.x -= avancar;
+                if (p.bD.x < -15f) p.bD.x -= avancar;
             }
             if (rig != null && !rig.plano)
             {

@@ -61,6 +61,7 @@ namespace ITMJogo.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             foreach (var m in falta) ITMConstrutorMapa.Construir(m);
             AtualizarBuild();
+            ITMFotosMapas.TirarDe(falta);   // v0.9p: fotos (capas) dos mapas refeitos, logo a seguir
             var menu = ITMJogoMenu.PastaCenas + "/" + ITMMenuPrincipal.Cena + ".unity";
             if (File.Exists(menu)) EditorSceneManager.OpenScene(menu);
             EditorUtility.DisplayDialog("ITM Kart", "Mapas criados:\n\n" + string.Join("\n", falta), "Bora!");
@@ -82,6 +83,7 @@ namespace ITMJogo.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             foreach (var m in falta) ITMConstrutorMapa.Construir(m);
             AtualizarBuild();
+            ITMFotosMapas.TirarDe(falta);   // v0.9p: fotos (capas) dos mapas refeitos, logo a seguir
             var menu = ITMJogoMenu.PastaCenas + "/" + ITMMenuPrincipal.Cena + ".unity";
             if (File.Exists(menu)) EditorSceneManager.OpenScene(menu);
             EditorUtility.DisplayDialog("ITM Kart", "Mapas criados e postos nas Build Settings:\n\n" + string.Join("\n", falta), "Bora!");

@@ -1,5 +1,5 @@
-# v0.9o ÍCONES DOS PODERES: um por personagem (e por skin), com a "alma" dela: medalhão com a CARA do piloto (recortada
-# da carta), aro na cor da raridade e o SÍMBOLO do efeito num círculo no canto. Grava Resources/ITM_UI/Poderes/NN_X.png
+# v0.9o ÍCONES DOS PODERES: um por personagem (e por skin). v0.9p: só o SÍMBOLO do efeito em grande, aro na cor da
+# raridade e fundo com as cores da carta do piloto (o tester preferiu sem a cara). Grava Resources/ITM_UI/Poderes/NN_X.png
 # (256x256) e o .meta de sprite. Uso: python3 Ferramentas/icones_poderes.py
 import os, math, uuid
 from PIL import Image, ImageDraw, ImageFilter
@@ -135,28 +135,31 @@ def simbolo(d, nome, cx, cy, r):
 
 
 def icone(i):
+    """v0.9p: só o ÍCONE em grande (sem a cara): aro da raridade, fundo com as cores da carta do piloto e o símbolo."""
     carta = Image.open(os.path.join(UI, 'Cartas', '%02d_%s.png' % (i, FICHEIROS[i]))).convert('RGBA')
-    x, y, l = CARA[i]
-    cara = carta.crop((x - l // 2, y - l // 2, x + l // 2, y + l // 2)).resize((P(196), P(196)), Image.LANCZOS)
+    c1 = carta.getpixel((14, 14)); c2 = carta.getpixel((14, carta.height // 2 + 40))
     im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     cr = hexc(CORES_RAR[RAR[i]])
-    c = N // 2 - P(10)
-    # sombra, aro escuro, aro da raridade e a cara recortada em círculo
-    sombra = Image.new('RGBA', (N, N), (0, 0, 0, 0)); ImageDraw.Draw(sombra).ellipse([c - P(112), c - P(104), c + P(112), c + P(120)], fill=(0, 0, 0, 110))
+    c = N // 2
+    sombra = Image.new('RGBA', (N, N), (0, 0, 0, 0)); ImageDraw.Draw(sombra).ellipse([c - P(118), c - P(110), c + P(118), c + P(126)], fill=(0, 0, 0, 110))
     im.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(P(6))))
-    d.ellipse([c - P(112), c - P(112), c + P(112), c + P(112)], fill=(20, 22, 40, 255))
-    d.ellipse([c - P(106), c - P(106), c + P(106), c + P(106)], fill=cr)
-    mask = Image.new('L', (P(196), P(196)), 0); ImageDraw.Draw(mask).ellipse([0, 0, P(196) - 1, P(196) - 1], fill=255)
-    im.paste(cara, (c - P(98), c - P(98)), mask)
-    # brilho por cima
-    br = Image.new('RGBA', (N, N), (0, 0, 0, 0)); ImageDraw.Draw(br).ellipse([c - P(80), c - P(96), c + P(60), c - P(30)], fill=(255, 255, 255, 50))
+    d.ellipse([c - P(120), c - P(120), c + P(120), c + P(120)], fill=(20, 22, 40, 255))
+    d.ellipse([c - P(113), c - P(113), c + P(113), c + P(113)], fill=cr)
+    # fundo em degradê com as cores da carta
+    R = P(100)
+    grad = Image.new('RGBA', (2 * R, 2 * R))
+    gd = ImageDraw.Draw(grad)
+    for y in range(2 * R):
+        t = y / (2 * R - 1)
+        gd.line([(0, y), (2 * R, y)], fill=tuple(int(c1[k] * (1 - t) + c2[k] * t) for k in range(3)) + (255,))
+    mask = Image.new('L', (2 * R, 2 * R), 0); ImageDraw.Draw(mask).ellipse([0, 0, 2 * R - 1, 2 * R - 1], fill=255)
+    im.paste(grad, (c - R, c - R), mask)
+    # disco claro e o símbolo em grande
+    d.ellipse([c - P(78), c - P(78), c + P(78), c + P(78)], fill=(255, 250, 235, 235))
+    simbolo(d, SIMB[i], c, c, P(58))
+    br = Image.new('RGBA', (N, N), (0, 0, 0, 0)); ImageDraw.Draw(br).ellipse([c - P(84), c - P(100), c + P(64), c - P(36)], fill=(255, 255, 255, 45))
     im.alpha_composite(br)
-    # selo com o símbolo do efeito (canto de baixo à direita)
-    sx, sy, sr = N - P(62), N - P(62), P(54)
-    d.ellipse([sx - sr - P(6), sy - sr - P(6), sx + sr + P(6), sy + sr + P(6)], fill=(20, 22, 40, 255))
-    d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(255, 250, 235, 255))
-    simbolo(d, SIMB[i], sx, sy, sr * 0.68)
     return im.resize((256, 256), Image.LANCZOS)
 
 

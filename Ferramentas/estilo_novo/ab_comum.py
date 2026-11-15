@@ -414,17 +414,14 @@ class MapaAB:
         s.rasto(i0 + 6, i1 - 6, 5, 1.1, 1.0)
 
     def _t_vau(s, t):
-        """VAU: um rio pouco fundo atravessa a estrada (água por cima do asfalto, espuma, pedras e uma cascata)."""
+        """VAU: um rio atravessa por baixo da estrada (que passa num aterro), com pedras, caniços e uma cascata."""
         m, P, rng = s.m, s.P, s.rng
         ic, vmin, vmax, comp, yb = t['ic'], t['vmin'], t['vmax'], t['comp'], t['yb']
         p = P.P[ic]; yr = float(p[1])
         cx = (vmin + vmax) / 2; L_ = vmax - vmin + 30
         c = p + P.D[ic] * cx
-        m.add('mar', (c[0], yr + 0.22, c[2]), float(P.yaw[ic]), (L_, 1, comp + 6))
-        for k in range(26):                                        # espuma junto às bermas e pedras no leito
-            ld = rng.choice((-1, 1)); u = rng.uniform(-comp / 2, comp / 2)
-            q = p + P.F[ic] * u + P.D[ic] * ld * (P.W[ic] + rng.uniform(1.6, 5))
-            m.g('esf', q[0], yr, q[2], rng.uniform(0.6, 1.6), 0.5, rng.uniform(0.6, 1.6), 'f4fbff', 0, BRILHA)
+        # v0.9p: a água fica ABAIXO da estrada (o tester preferiu sem água por cima do asfalto): a estrada passa num aterro
+        m.add('mar', (c[0], yr - 0.9, c[2]), float(P.yaw[ic]), (L_, 1, comp + 6))
         for k in range(40):
             v = rng.uniform(vmin, vmax)
             if abs(v) < P.W[ic] + 4: continue
@@ -438,7 +435,7 @@ class MapaAB:
         m.g('caixa', q[0] + P.D[ic][0] * ld * 6, yr - 3, q[2] + P.D[ic][2] * ld * 6, 10, hq + 6, comp + 26, t.get('pedra', '7a746c'), float(P.yaw[ic]), 0, 'granito')
         m.g('caixa', q[0], yr - 0.5, q[2], 1.2, hq + 2, comp * 0.7, 'cfeeff', float(P.yaw[ic]), BRILHA, 'agua')
         for k in range(10):
-            m.g('esf', q[0] + P.F[ic][0] * rng.uniform(-comp * 0.4, comp * 0.4) - P.D[ic][0] * ld * rng.uniform(0, 4), yr,
+            m.g('esf', q[0] + P.F[ic][0] * rng.uniform(-comp * 0.4, comp * 0.4) - P.D[ic][0] * ld * rng.uniform(0, 4), yr - 1.0,
                 q[2] + P.F[ic][2] * rng.uniform(-comp * 0.4, comp * 0.4) - P.D[ic][2] * ld * rng.uniform(0, 4), 2.2, 1.6, 2.2, 'ffffff', 0, BRILHA)
         for k in range(30):                                        # caniços nas margens
             u = rng.choice((-1, 1)) * rng.uniform(comp / 2, comp / 2 + 8)
