@@ -128,7 +128,8 @@ namespace ITMJogo
             bool teste = ITMGaragemTeste.AtivoNaCorrida;
             bool ab = Atual != null && Atual.fimIdx > 0;
             // v0.9k: nos mapas A-B a câmara fica baixa e PERTO do kart (como no AB Go: dá mais sensação de velocidade)
-            OffsetCamara = teste && ab ? new Vector3(0f, 2.2f, -6.4f) : teste ? new Vector3(0f, 2.9f, -10.6f) : new Vector3(0f, 3.8f, -8.8f);
+            OffsetCamara = teste && ab ? new Vector3(0f, 1.9f, -5.6f) :   // v0.9o: ainda mais baixa e perto (como no vídeo do AB Go)
+                           teste ? new Vector3(0f, 2.9f, -10.6f) : new Vector3(0f, 3.8f, -8.8f);
             const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
             foreach (var mb in FindObjectsOfType<MonoBehaviour>())
             {
@@ -139,7 +140,7 @@ namespace ITMJogo
                 {
                     object lente = fl.GetValue(mb);
                     var fov = lente.GetType().GetField("FieldOfView");
-                    if (fov != null) fov.SetValue(lente, 64f);
+                    if (fov != null) fov.SetValue(lente, ab ? 70f : 64f);   // v0.9o: lente mais aberta nas descidas
                     // v0.6.4: não desenha o que o nevoeiro já esconde (nos mapas com nevoeiro perto, como o Submerso,
                     // a câmara desenhava tudo até 1,5 km)
                     var longe = lente.GetType().GetField("FarClipPlane");

@@ -10,6 +10,7 @@ namespace ITMJogo
     //   CTRL+SHIFT+ALT+J  página de admin: liberar / bloquear personagens, versões, karts, pintura dourada,
     //                     emotes, emotes exclusivos, taças e extras (modo pesadelo, tutorial...) e mudar XP / fama
     //   CTRL+SHIFT+ALT+M  mudar o número de moedas
+    //   CTRL+SHIFT+ALT+C  +10 000 moedas em QUALQUER ecrã (garagem, corrida...) — v0.9o, ver ITMFoto
     //   CTRL+SHIFT+ALT+T  título de admin brilhante (só para o jogador 1)
     //   CTRL+SHIFT+ALT+G  liga/desliga o TESTE do estilo novo (ITMEstiloNovo)
     //   CTRL+SHIFT+ALT+K  GARAGEM de teste: o kart novo a evoluir em 5 níveis (ITMGaragemTeste)

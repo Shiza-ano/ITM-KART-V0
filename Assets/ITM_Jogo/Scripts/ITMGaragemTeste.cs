@@ -1116,6 +1116,7 @@ namespace ITMJogo
         void Update()
         {
             if (prato == null) return;
+            if (tCarteira != null && Time.frameCount % 15 == 0) tCarteira.text = carteira.ToString("#,0").Replace(",", " ");   // (o admin pode dar moedas a meio)
             if (bonusAviso && tAviso != null) { bonusAviso = false; Aviso("BEM-VINDO À GARAGEM!\n<size=40>+500 MOEDAS PARA OS PRIMEIROS GOMOS</size>"); }
             float dt = Time.unscaledDeltaTime;
             if (Time.unscaledTime - ultimoToque > 2f) prato.Rotate(0f, rodar * dt, 0f, Space.Self);

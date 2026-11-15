@@ -451,6 +451,15 @@ namespace ITMJogo
 
         void Update()
         {
+            // v0.9o ADMIN em qualquer ecrã (garagem, corrida, menus): CTRL+SHIFT+ALT+C dá +10 000 moedas
+            bool adm = (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) &&
+                       (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt) || Input.GetKey(KeyCode.AltGr));
+            if (adm && Input.GetKeyDown(KeyCode.C))
+            {
+                ITMLoja.Ganhar(10000);
+                ITMSons.Compra();
+                ITMAvisos.Mostrar("ADMIN: +10 000 MOEDAS", "carteira: " + ITMLoja.Moedas.ToString("#,0").Replace(",", " "), ITMUI.Amarelo);
+            }
             if (!Input.GetKeyDown(KeyCode.F12)) return;
             try
             {

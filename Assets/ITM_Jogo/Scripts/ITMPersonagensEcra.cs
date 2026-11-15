@@ -194,7 +194,8 @@ namespace ITMJogo
             y += 10;
             var pd = ITMPoderes.De(id);
             var tp = L("PODER", 24, ITMUI.Laranja, 32); ITMUI.Contorno(tp, ITMUI.AzulEscuro, 2f);
-            var ico = ITMUI.Img(ficha, "IcPoder", ITMItens.Icone(pd.icone), Color.white); ico.preserveAspect = true;
+            var ico = ITMUI.Img(ficha, "IcPoder", ITMPoderes.Icone(id), Color.white); ico.preserveAspect = true;   // v0.9o: ícone do piloto
+            if (ico.sprite == null) ico.sprite = ITMUI.Spr(ITMItens.Icone(pd.icone));
             var ir = ico.rectTransform; ir.anchorMin = ir.anchorMax = new Vector2(0, 1); ir.pivot = new Vector2(0, 1);
             ir.sizeDelta = new Vector2(64, 64); ir.anchoredPosition = new Vector2(28, -24 - y);
             var tpn = ITMUI.Txt(ficha, "Poder", pd.nome + "\n<size=22>" + pd.desc + "</size>", 30, Color.white, TextAnchor.MiddleLeft);

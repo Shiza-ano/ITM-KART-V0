@@ -103,12 +103,19 @@ namespace ITMJogo
         // texto curto para a garagem: "PODER: BAIANO TURBO · um turbo"
         public static string Texto(int piloto) { var p = De(piloto); return "PODER: " + p.nome + "  ·  " + p.desc; }
 
-        public static Poder Para(ITMItens it)
+        public static Poder Para(ITMItens it) { return De(IdPara(it)); }
+        public static int IdPara(ITMItens it)
         {
-            if (!it.bot && it.jogadorN == 1) return De(PlayerPrefs.GetInt("ITM_Piloto", 0));
-            if (!it.bot) return De(PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 1));
+            if (!it.bot && it.jogadorN == 1) return PlayerPrefs.GetInt("ITM_Piloto", 0);
+            if (!it.bot) return PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 1);
             int id = ITMPista.PilotoDe(it.kart);
-            return De(id >= 0 ? id : Mathf.Abs(it.GetInstanceID()) % porPiloto.Length);
+            return id >= 0 ? id : Mathf.Abs(it.GetInstanceID()) % porPiloto.Length;
+        }
+        // v0.9o: ÍCONE PRÓPRIO de cada piloto (cara + aro da raridade + símbolo do efeito; Ferramentas/icones_poderes.py)
+        public static string Icone(int piloto)
+        {
+            int id = Mathf.Abs(piloto) % porPiloto.Length;
+            return "Poderes/" + id.ToString("00") + "_" + ITMPersonagens.ITMElenco.Ficheiros[id];
         }
     }
 }

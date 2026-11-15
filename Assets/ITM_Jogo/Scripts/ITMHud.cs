@@ -57,7 +57,9 @@ namespace ITMJogo
             if (jogadorN == 1) MontarMusica();
             MontarTempo();
             MontarVoltas();
+            if (jogadorN <= 1 && !ITMMultijogador.Ativo) { var lv = gameObject.AddComponent<ITMLinhasVelocidade>(); lv.raiz = raiz; lv.hud = this; }   // v0.9o
         }
+        public KartGame.KartSystems.ArcadeKart KartDoHud { get { return Eu; } }
 
         // ------------------------------------------------------------ voltas (indicador grande, v0.6.1)
         Text tVolta; Image fVolta; int voltaMostrada; float voltaPop;
@@ -361,8 +363,9 @@ namespace ITMJogo
             {
                 itemMostrado = atual;
                 cargasMostradas = cargas;
-                string ic = ITMItens.Icone(atual);
+                string ic = it != null && it.poder != null ? ITMPoderes.Icone(ITMPoderes.IdPara(it)) : ITMItens.Icone(atual);   // v0.9o: ícone do piloto
                 icoItem.sprite = ic != null ? ITMUI.Spr(ic) : null;
+                if (icoItem.sprite == null && atual != ITMItens.Item.Nada) { ic = ITMItens.Icone(atual); icoItem.sprite = ic != null ? ITMUI.Spr(ic) : null; }
                 icoItem.enabled = ic != null;
                 tItem.text = ic != null ? (it != null ? it.NomeAtual : ITMItens.Nome(atual)) + (cargas > 1 ? " x" + cargas : "") + "  ·  " + ITMConducao.TeclaItem(jogadorN) : "";
                 caixaItem.rectTransform.localScale = Vector3.one * 1.25f;
@@ -448,6 +451,59 @@ namespace ITMJogo
                 case "samba_quadra": return new[] { "Samba de Quadra (instrumental)", "Rio de Janeiro" };
             }
             return new[] { clip, "ITM Kart" };
+        }
+    }
+
+    // v0.9o LINHAS DE VELOCIDADE (como no Angry Birds Go): riscos brancos que entram pelas bordas do ecrã quando o kart vai
+    // muito depressa ou está num turbo; mais e mais fortes quanto maior a velocidade.
+    public class ITMLinhasVelocidade : MonoBehaviour
+    {
+        public RectTransform raiz;
+        public ITMHud hud;
+        const int N = 28;
+        readonly UnityEngine.UI.Image[] riscos = new UnityEngine.UI.Image[N];
+        readonly float[] ang = new float[N], fase = new float[N], vel = new float[N];
+        RectTransform pai;
+
+        void Start()
+        {
+            pai = ITMUI.Novo(raiz, "LinhasVelocidade");
+            ITMUI.Encher(pai); pai.SetAsFirstSibling();
+            for (int i = 0; i < N; i++)
+            {
+                var im = ITMUI.Img(pai, "Risco", null, new Color(1, 1, 1, 0));
+                im.raycastTarget = false;
+                var r = im.rectTransform; r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f); r.pivot = new Vector2(0.5f, 0f);
+                riscos[i] = im;
+                Novo(i, Random.value);
+            }
+        }
+
+        void Novo(int i, float f)
+        {
+            ang[i] = Random.Range(0f, 360f); fase[i] = f; vel[i] = Random.Range(1.6f, 2.6f);
+            riscos[i].rectTransform.sizeDelta = new Vector2(Random.Range(3f, 7f), Random.Range(90f, 220f));
+        }
+
+        void Update()
+        {
+            var k = hud != null ? hud.KartDoHud : null;
+            float v = k != null && k.Rigidbody != null ? k.Rigidbody.velocity.magnitude : 0f;
+            float turbo = ITMConducao.FovExtra[1] > 0.5f ? 0.6f : 0f;
+            float forca = Mathf.Clamp01(Mathf.InverseLerp(28f, 42f, v) + turbo);
+            if (ITMPausa.Pausado) forca = 0f;
+            for (int i = 0; i < N; i++)
+            {
+                fase[i] += Time.deltaTime * vel[i] * (0.6f + forca);
+                if (fase[i] > 1f) Novo(i, 0f);
+                float a = ang[i] * Mathf.Deg2Rad;
+                float dist = Mathf.Lerp(1150f, 520f, fase[i]);            // vem da borda para o centro
+                var r = riscos[i].rectTransform;
+                r.anchoredPosition = new Vector2(Mathf.Cos(a) * dist, Mathf.Sin(a) * dist * 0.62f);
+                r.localRotation = Quaternion.Euler(0, 0, ang[i] + 90f);
+                float alfa = forca * Mathf.Sin(fase[i] * Mathf.PI) * (i < N * forca + 4 ? 0.55f : 0f);
+                riscos[i].color = new Color(1, 1, 1, alfa);
+            }
         }
     }
 }
