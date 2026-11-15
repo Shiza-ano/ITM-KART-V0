@@ -464,11 +464,14 @@ namespace ITMJogo
         readonly UnityEngine.UI.Image[] riscos = new UnityEngine.UI.Image[N];
         readonly float[] ang = new float[N], fase = new float[N], vel = new float[N];
         RectTransform pai;
+        float apagado;
 
         void Start()
         {
             pai = ITMUI.Novo(raiz, "LinhasVelocidade");
             ITMUI.Encher(pai); pai.SetAsFirstSibling();
+            // v0.9p lag: canvas próprio (antes mexer nos 28 riscos refazia o HUD inteiro todos os frames)
+            pai.gameObject.AddComponent<Canvas>();
             for (int i = 0; i < N; i++)
             {
                 var im = ITMUI.Img(pai, "Risco", null, new Color(1, 1, 1, 0));
@@ -492,6 +495,9 @@ namespace ITMJogo
             float turbo = ITMConducao.FovExtra[1] > 0.5f ? 0.6f : 0f;
             float forca = Mathf.Clamp01(Mathf.InverseLerp(28f, 42f, v) + turbo);
             if (ITMPausa.Pausado) forca = 0f;
+            // parado ou devagar: desliga tudo (não mexe em nada no ecrã)
+            if (forca < 0.01f) { apagado += Time.deltaTime; if (apagado > 0.6f) { if (pai.gameObject.activeSelf) pai.gameObject.SetActive(false); return; } }
+            else { apagado = 0f; if (!pai.gameObject.activeSelf) pai.gameObject.SetActive(true); }
             for (int i = 0; i < N; i++)
             {
                 fase[i] += Time.deltaTime * vel[i] * (0.6f + forca);

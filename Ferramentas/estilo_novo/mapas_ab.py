@@ -3,7 +3,10 @@
 #   RIO     — do Cristo Redentor a Copacabana: favela em ziguezague no morro, mata e a reta da praia
 #   MÓNACO  — Grande Corniche: estrada de falésia com ganchos, moradias, túnel e o porto com iates e o casino
 #   CANYON  — desfiladeiro de rocha vermelha: curvas largas, mesas de pedra, cactos, mina e ponte de tábuas
-# Todos com a estrada de 24 m, os mesmos obstáculos (pedregulhos, pilares, meteoros, esmagadores) e poder único.
+# v0.9p REMODELAÇÃO (inspirada nas descidas do Angry Birds Go): cada descida atravessa AMBIENTES diferentes de
+# 8 em 8 segundos (gruta com cristais, túnel, fenda, ruela, ponte, vau com cascata, floresta, vale aberto), a estrada
+# muda de largura (16 a 30 m) e corre num canal com taludes, e cada mapa tem a sua HORA DO DIA:
+#   PORTO pôr do sol · RIO noite · MÓNACO amanhecer · CANYON meio-dia · AÇORES manhã de nevoeiro
 # Uso: python3 Ferramentas/estilo_novo/mapas_ab.py [porto|rio|monaco|canyon]
 import math, sys, os
 import numpy as np
@@ -55,10 +58,15 @@ def porto():
               ('r', 300), ('c', 30, 80), ('r', 200)]
     e, t = fim_e_tangente(ordens)
     mar = mascara_mar(e, t, 1, atras=330, frente=700, prof=600, recuo=55)
-    ab = MapaAB('ITM_PortoAB', 'porto_ab', ajustar(ordens), 1801, dict(
+    trocos = [dict(tipo='ruela', f0=0.04, f1=0.16, arcos=True, roupa=['2f6bea', 'f4f4f4', 'ffd23f', 'e63946', '7cc44a']),
+              dict(tipo='tunel', f0=0.35, f1=0.42, luz='ffcf80', faixa='ffd23f'),                 # o Túnel da Ribeira
+              dict(tipo='ponte', f0=0.55, f1=0.58, estilo='ferro', fundo=34.0),                    # ponte de ferro (estilo D. Luís)
+              dict(tipo='vale', f0=0.82, f1=0.97)]                                                   # a marginal do Douro, larga
+    ab = MapaAB('ITM_PortoAB', 'porto_ab', ajustar(ordens), 1801, dict(       # PÔR DO SOL na Ribeira
         ceu='tarde', camadas=['relva', 'calcada_cinza', 'granito', 'areia'], muro='granito', estrada='calcada_cinza', estradaCor='e9e4dc',
-        sol='ffd2a0', solInt=2.4, solAlt=32, solRumo=70, ceuTopo='4a86d8', ceuChao='ffd9b0', nevoeiroCor='f0caa8', nevIni=450, nevFim=1700),
-        regresso_lado=-1, mar=mar, parede=40.0)
+        sol='ff9a55', solInt=1.9, solAlt=9, solRumo=80, ceuTopo='7a6ab0', ceuChao='ffb070', ceuExposicao=1.1, ambiente='a87e70',
+        nevoeiroCor='f2a878', nevIni=260, nevFim=1300),
+        regresso_lado=-1, mar=mar, parede=40.0, trocos=trocos, canal=1.5)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     _, centro, yaw_mar, tam = ab.mar_info
     m.add('mar', (centro[0], 0.0, centro[1]), yaw_mar, (tam[1], 1, tam[0]))
@@ -116,15 +124,23 @@ def rio():
               ('c', 50, 80), ('c', -60, 80), ('c', 60, 80), ('c', -50, 80), ('r', 250), ('c', 90, 60), ('r', 200), ('c', -40, 100), ('r', 300)]
     e, t = fim_e_tangente(ordens)
     mar = mascara_mar(e, t, 1, atras=520, frente=700, prof=700, recuo=70)
-    ab = MapaAB('ITM_RioAB', 'rio_ab', ajustar(ordens), 2207, dict(
-        ceu='dia', camadas=['relva', 'terra', 'calcada_ondas', 'areia'], estrada='asfalto', muro='tijolo', muroCor='f0d8c0',
-        sol='fff0d0', solInt=2.6, solAlt=58, solRumo=-40, ceuTopo='2f8fe8', ceuChao='e0f4ff', nevoeiroCor='cfe8f6', nevIni=500, nevFim=1900),
-        regresso_lado=-1, mar=mar, parede=50.0)
+    trocos = [dict(tipo='ruela', f0=0.07, f1=0.19, roupa=['e63946', 'ffd23f', '2e9e4a', '2f6bea', 'ff5fa2', 'ff9f1c']),   # becos da favela
+              dict(tipo='tunel', f0=0.29, f1=0.36, luz='ffe0a0', faixa='2e9e4a'),                   # o Túnel Rebouças
+              dict(tipo='vau', f0=0.535, f1=0.555, rio=24.0),                                       # ribeiro da Tijuca
+              dict(tipo='floresta', f0=0.44, f1=0.525, copas=['1f5a24', '2a6a2a', '18481e']),       # Floresta da Tijuca
+              dict(tipo='floresta', f0=0.57, f1=0.66, copas=['1f5a24', '2a6a2a', '18481e']),
+              dict(tipo='vale', f0=0.84, f1=0.97)]                                                   # Copacabana
+    ab = MapaAB('ITM_RioAB', 'rio_ab', ajustar(ordens), 2207, dict(           # NOITE de Carnaval
+        ceu='noite', camadas=['relva', 'terra', 'calcada_ondas', 'areia'], estrada='asfalto', muro='tijolo', muroCor='f0d8c0',
+        sol='9ab0ff', solInt=0.5, solAlt=38, solRumo=-40, ceuTopo='0c1440', ceuChao='3a2a60', ceuExposicao=0.22, ambiente='303a6a',
+        nevoeiroCor='161c3c', nevIni=160, nevFim=1100),
+        regresso_lado=-1, mar=mar, parede=50.0, trocos=trocos, canal=4.0)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     _, centro, yaw_mar, tam = ab.mar_info
     m.add('mar', (centro[0], 0.0, centro[1]), yaw_mar, (tam[1], 1, tam[0]))
     # Cristo Redentor num pico perto da partida
     q = ab.lado(60, -95); m.add('cristo', (q[0], m.chao(q[0], q[2]) + 4, q[2]), float(P.yaw[60]) + 180)
+    m.add('g_luz', (q[0], m.chao(q[0], q[2]) + 20, q[2] ), 0, (70, 3.0, 1), 0xbfd8ff)          # o Cristo iluminado à noite
     # FAVELA: casas pequenas de cores, aos montes, no primeiro terço (morro)
     for _ in range(2600):
         i_ = rng.randrange(0, int(fim * 0.42)); ld = rng.choice((-1, 1))
@@ -136,6 +152,11 @@ def rio():
         yaw = float(P.yaw[i_]) + (90 if ld > 0 else -90) + rng.uniform(-8, 8)   # v0.9o: virada para a estrada
         ymin, yc = ab.assento(q[0], q[2], sx, sz, yaw)
         m.add('casa', (q[0], ymin - 0.3, q[2]), yaw, (sx, sy + yc - ymin, sz), rng.randrange(12))
+        # v0.9p à noite: janelas acesas na fachada virada para a estrada
+        for _j in range(rng.choice((0, 1, 1, 2))):
+            fr = -ld * P.D[i_]; ao = P.F[i_] * rng.uniform(-sx / 3, sx / 3)
+            wq = q + fr * (sz / 2 + 0.08) + ao
+            m.g('caixa', wq[0], ymin + rng.uniform(1.0, max(1.2, sy - 1.6)), wq[2], 0.9, 1.0, 0.12, rng.choice(['ffd27a', 'ffb347', 'fff0c0', 'aee8ff']), yaw, BRILHA)
     # mata atlântica a meio: árvores e palmeiras
     for _ in range(700):
         i_ = rng.randrange(int(fim * 0.4), int(fim * 0.8)); ld = rng.choice((-1, 1))
@@ -171,10 +192,15 @@ def monaco():
               ('r', 200), ('c', -60, 120), ('r', 220), ('c', -30, 100), ('r', 180), ('c', 50, 120), ('r', 250)]
     e, t = fim_e_tangente(ordens)
     mar = mascara_mar(e, t, -1, atras=300, frente=700, prof=700, recuo=60)
-    ab = MapaAB('ITM_MonacoAB', 'monaco_ab', ajustar(ordens), 3301, dict(
+    trocos = [dict(tipo='vale', f0=0.03, f1=0.12),                                                   # Grande Corniche, larga lá em cima
+              dict(tipo='ponte', f0=0.22, f1=0.25, estilo='pedra', fundo=40.0, agua=False),          # viaduto de pedra
+              dict(tipo='ruela', f0=0.40, f1=0.50, arcos=True, roupa=['e63946', 'f4f4f4'], cor_arco='f3d2b8'),   # Mónaco-Ville
+              dict(tipo='tunel', f0=0.78, f1=0.85, luz='fff8e8', faixa='e63946')]                    # o túnel do Grande Prémio
+    ab = MapaAB('ITM_MonacoAB', 'monaco_ab', ajustar(ordens), 3301, dict(     # AMANHECER cor-de-rosa
         ceu='dia', camadas=['relva', 'calcada_cinza', 'pedra_areia', 'areia'], estrada='asfalto', muro='barreira',
-        sol='fff2d8', solInt=2.6, solAlt=52, solRumo=-60, ceuTopo='3a8fe8', ceuChao='dff0fa', nevoeiroCor='cfe4f2', nevIni=500, nevFim=1900),
-        regresso_lado=0, mar=mar, parede=55.0)
+        sol='ffb0c8', solInt=1.8, solAlt=7, solRumo=110, ceuTopo='9a86d0', ceuChao='ffc0d0', ceuExposicao=1.2, ambiente='9a88b8',
+        nevoeiroCor='f0c0d4', nevIni=300, nevFim=1500),
+        regresso_lado=0, mar=mar, parede=55.0, trocos=trocos, canal=3.0)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     _, centro, yaw_mar, tam = ab.mar_info
     m.add('mar', (centro[0], 0.0, centro[1]), yaw_mar, (tam[1], 1, tam[0]))
@@ -195,16 +221,6 @@ def monaco():
         else:
             h = rng.uniform(7, 12)
             if ab.g('cil', q[0], q[2], 0.4, 1.2, 0.4, '6b4a2a', folga=3): m.g('cone', q[0], m.chao(q[0], q[2]) + 1.0, q[2], 2.2, h, 2.2, '2f5a2a')
-    # TÚNEL na reta de 180 m antes da última curva: lajes por cima da estrada e paredes dos lados
-    d_ = tartaruga(ajustar(ordens)); L = comprimento(d_)
-    i0 = int(fim * 0.80); i1 = int(fim * 0.86)
-    for i_ in range(i0, i1, 3):
-        p = P.P[i_]
-        m.g('caixa', p[0], p[1] + 8.5, p[2], 2 * P.W[i_] + 8, 1.6, 6.4, '8a8478', float(P.yaw[i_]), 0, 'betao')
-        for ld in (-1, 1):
-            q = ab.lado(i_, ld * (P.W[i_] + 3.2))
-            m.g('caixa', q[0], p[1] - 1, q[2], 2.2, 10.5, 6.4, 'a39d90', float(P.yaw[i_]), COLIDE, 'betao')
-        if i_ % 9 == 0: m.g('caixa', p[0], p[1] + 8.3, p[2], 3, 0.2, 0.6, 'fff2c0', float(P.yaw[i_]), BRILHA)
     # o porto: iates no mar e o casino ao lado da meta
     tt = np.array(t) / np.linalg.norm(t); nr = -np.array([tt[1], -tt[0]])
     for k in range(26):
@@ -239,10 +255,16 @@ def canyon():
         C[(k < 3)] = (0, 1, 0, 0)
         C[(k > 40) & (ter.H > 250)] = (0.2, 0, 0.3, 0.5)  # topo das mesas: pedra de areia
         return C
-    ab = MapaAB('ITM_CanyonAB', 'canyon_ab', ajustar(ordens), 4409, dict(
-        ceu='tarde', camadas=['areia_deserto', 'terra', 'rocha_vermelha', 'pedra_areia'], estrada='terra', estradaCor='e8b088', muro='tabuas',
-        sol='ffd8a8', solInt=2.6, solAlt=36, solRumo=-70, ceuTopo='5a8fd0', ceuChao='f0d8b0', nevoeiroCor='e8c8a0', nevIni=450, nevFim=1700),
-        regresso_lado=-1, parede=75.0, camadas_fn=cam)
+    trocos = [dict(tipo='fenda', f0=0.09, f1=0.19),                                                  # fenda estreita (tipo Antelope)
+              dict(tipo='gruta', f0=0.31, f1=0.39, rocha='rocha_vermelha', cor='6a3e2c', cristais=['b04aff', '4fd8ff', 'ff4fd8']),   # mina de cristais
+              dict(tipo='ponte', f0=0.52, f1=0.555, estilo='corda', fundo=48.0, agua=False),         # ponte de cordas sobre o abismo
+              dict(tipo='vau', f0=0.70, f1=0.72, rio=22.0, pedra='c9a27a', canico='7aa040'),         # oásis
+              dict(tipo='vale', f0=0.85, f1=0.96)]
+    ab = MapaAB('ITM_CanyonAB', 'canyon_ab', ajustar(ordens), 4409, dict(     # MEIO-DIA de calor
+        ceu='dia', camadas=['areia_deserto', 'terra', 'rocha_vermelha', 'pedra_areia'], estrada='terra', estradaCor='e8b088', muro='tabuas',
+        sol='fff6e0', solInt=3.0, solAlt=76, solRumo=-20, ceuTopo='3f9cff', ceuChao='f6dcb0', ambiente='c8a888',
+        nevoeiroCor='f2dab0', nevIni=300, nevFim=1600),
+        regresso_lado=-1, parede=75.0, camadas_fn=cam, trocos=trocos, canal=7.0)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     # vedações de tábuas no exterior das curvas, cactos, rochas, torres de vigia e acampamentos de mineiros
     for i_ in range(0, fim, 3):
@@ -312,10 +334,17 @@ def montes():
         C[(k > 60) & (ter.H > 220)] = (0.55, 0, 0.45, 0)
         C[ter.H < 1.5] = (0, 0, 0, 1)                   # margem das lagoas
         return C
-    ab = MapaAB('ITM_Descida', 'descida', None, 909, dict(
+    trocos = [dict(tipo='floresta', f0=0.09, f1=0.21, tronco='6a4630', copas=['1f4f2a', '2a5f30', '1a4424']),   # criptomérias
+              dict(tipo='vau', f0=0.29, f1=0.315, rio=24.0),                                        # ribeira
+              dict(tipo='gruta', f0=0.41, f1=0.48, rocha='rocha_vulcanica', cor='3a3634', cristais=['3fffb0', '4fd8ff']),   # tubo de lava
+              dict(tipo='ponte', f0=0.59, f1=0.62, estilo='madeira', fundo=30.0),
+              dict(tipo='floresta', f0=0.69, f1=0.77, tronco='6a4630', copas=['2f6a2a', '4f7ff0', '8f7ff0']),   # hortênsias por baixo
+              dict(tipo='vale', f0=0.88, f1=0.97)]                                                   # entre as lagoas
+    ab = MapaAB('ITM_Descida', 'descida', None, 909, dict(                    # MANHÃ DE NEVOEIRO
         ceu='dia', camadas=['relva', 'terra', 'granito', 'areia'], muro='granito', estrada='asfalto',
-        sol='fff4dc', solInt=2.2, solAlt=50, solRumo=-35, ceuTopo='5aa8ec', ceuChao='e8f4ff', nevoeiroCor='d8ecf4', nevIni=420, nevFim=1600),
-        regresso_lado=-1, mar=lagoas, parede=45.0, camadas_fn=cam, pontos3d=DESCIDA)
+        sol='ffeccc', solInt=1.5, solAlt=16, solRumo=-100, ceuTopo='9ab4cc', ceuChao='eef2f4', ambiente='98a6ae',
+        nevoeiroCor='dde4e8', nevIni=40, nevFim=480),
+        regresso_lado=-1, mar=lagoas, parede=45.0, camadas_fn=cam, pontos3d=DESCIDA, trocos=trocos, canal=5.0)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     # as duas lagoas (a Azul à direita, a Verde à esquerda da reta final)
     _, centro, yaw_l, tam = ab.mar_info
@@ -338,6 +367,8 @@ def montes():
         q = ab.lado(i_, ld * (P.W[i_] + rng.uniform(22, 70)))
         a_ = float(P.yaw[i_]) + rng.uniform(-15, 15); w_ = rng.uniform(24, 40); d_ = rng.uniform(18, 30)
         ra = math.radians(a_); ux, uz = math.sin(ra), math.cos(ra); vx, vz = uz, -ux
+        ymin_, yc_ = ab.assento(q[0], q[2], w_, d_, a_)
+        if yc_ - ymin_ > 2.5: continue                  # v0.9p: só em pastos planos (nas encostas os muros ficavam enormes)
         for (cx, cz, L, ang) in ((ux * d_ / 2, uz * d_ / 2, w_, a_ + 90), (-ux * d_ / 2, -uz * d_ / 2, w_, a_ + 90),
                                  (vx * w_ / 2, vz * w_ / 2, d_, a_), (-vx * w_ / 2, -vz * w_ / 2, d_, a_)):
             ab.g('caixa', q[0] + cx, q[2] + cz, 0.9, 1.1, L, '3a3a40', ang, COLIDE, 'granito', folga=4, dy=0.4, assentar=True)

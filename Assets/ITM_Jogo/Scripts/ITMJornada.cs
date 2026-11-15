@@ -407,6 +407,8 @@ namespace ITMJogo
             set { PlayerPrefs.SetInt("ITM_Assist", value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
+        static int ultimo = -1;
+
         [RuntimeInitializeOnLoadMethod]
         static void Instalar() { KartGame.KartSystems.KeyboardInput.Assistencia = Aplicar; }
 
@@ -418,7 +420,10 @@ namespace ITMJogo
             if (!d.Brake) d.Accelerate = true;
             float dist;
             Vector3 pos = ki.transform.position;
-            int i = p.MaisProximo(pos, -1, out dist);
+            // v0.9p lag: procura só à volta da última amostra (antes percorria a pista inteira todos os frames)
+            int i = p.MaisProximo(pos, ultimo >= 0 && ultimo < p.pontos.Length ? ultimo : -1, out dist);
+            if (dist > 30f) i = p.MaisProximo(pos, -1, out dist);
+            ultimo = i;
             float larg = Mathf.Max(2f, p.larguras[i]);
             Vector3 a = p.PontoDaPista(i), b = p.PontoDaPista(i + 3);
             Vector3 frente = b - a; frente.y = 0f;

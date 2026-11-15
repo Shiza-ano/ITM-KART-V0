@@ -60,10 +60,12 @@ namespace ITMJogo
         int frames, picos, picosGC, gcAntes;
         float tempo, pior;
         bool mostrar;
+        float agora;
 
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.F3)) mostrar = !mostrar;
+            if (Time.unscaledDeltaTime > 0f) agora = Mathf.Lerp(agora <= 0f ? 60f : agora, 1f / Time.unscaledDeltaTime, 0.05f);   // v0.9p fps ao vivo
             var p = ITMPista.Atual;
             if (p == null || !p.Comecou) return;
             float dt = Time.unscaledDeltaTime;
@@ -88,7 +90,7 @@ namespace ITMJogo
         string Resumo()
         {
             float fps = tempo > 0f ? frames / tempo : 0f;
-            return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + " · média " + Mathf.RoundToInt(fps) + " fps · picos > 50 ms: " + picos +
+            return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + " · agora " + Mathf.RoundToInt(agora) + " fps · média " + Mathf.RoundToInt(fps) + " fps · picos > 50 ms: " + picos +
                    " (com GC: " + picosGC + ") · pior: " + Mathf.RoundToInt(pior * 1000f) + " ms";
         }
 
@@ -105,7 +107,8 @@ namespace ITMJogo
             try
             {
                 string f = System.IO.Path.Combine(Application.persistentDataPath, "ITM_lag_" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + ".txt");
-                System.IO.File.WriteAllText(f, Resumo() + "\n" + SystemInfo.processorType + " · " + SystemInfo.graphicsDeviceName + " · " + Screen.width + "x" + Screen.height + "\n\n" + registo);
+                System.IO.File.WriteAllText(f, Resumo() + "\n" + SystemInfo.processorType + " · " + SystemInfo.graphicsDeviceName + " · " + Screen.width + "x" + Screen.height +
+                    " · gráficos " + QualitySettings.GetQualityLevel() + " · vSync " + QualitySettings.vSyncCount + "\n\n" + registo);
                 Debug.Log("ITM: registo de lag em " + f);
             }
             catch (System.Exception) { }

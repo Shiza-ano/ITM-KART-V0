@@ -50,7 +50,7 @@ def caminho_suave(pontos3d):
     return Q[:, [0, 2]], Q[:, 1]
 
 
-def lugares_salto(d, L, n=3):
+def lugares_salto(d, L, n=3, evitar=()):
     """Sítios para os SALTOS (lombas): no meio de retas, um em cada terço do traçado (metros desde a partida)."""
     s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(d, axis=0).T))])
     ang = np.degrees(np.unwrap(np.arctan2(np.gradient(d[:, 0]), np.gradient(d[:, 1]))))
@@ -59,6 +59,7 @@ def lugares_salto(d, L, n=3):
     for b in range(n):
         melhor = None
         for sc in np.arange(lim[b], lim[b + 1], 10.0):
+            if any(a < sc < b_ for a, b_ in evitar): continue
             seg = (s > sc - 90) & (s < sc + 70)
             if not seg.any(): continue
             v = np.ptp(ang[seg])
@@ -74,7 +75,34 @@ def lomba(s_, sc, A=8.0, Lj=90.0):
     return np.where(u < 0, 0, np.where(u < 0.7, A * u / 0.7, np.where(u < 1.0, A * q ** 1.6, 0)))
 
 
-def tracado(ordens, regresso_lado=-1, folga=230.0, pontos3d=None, saltos=3):
+# v0.9p TROÇOS (remodelação das descidas, ao estilo das descidas do Angry Birds Go): cada mapa diz que ambientes
+# atravessa e onde (fração da descida). A estrada muda de largura em cada um e o terreno muda de forma.
+LARG = dict(gruta=9.0, tunel=10.0, fenda=8.5, ruela=8.5, ponte=10.0, vau=13.0, floresta=11.0, vale=15.0)
+ESPACO = ('gruta', 'tunel', 'ponte', 'vau')           # troços com o seu próprio cenário (sem obstáculos nem faixas)
+
+
+def ajustar_trocos(d, L, trocos):
+    """Põe os VAUS e as PONTES numa reta (procura até 300 m para cada lado da posição pedida) e devolve os troços
+    com f0/f1 (frações da descida) já certos."""
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(d, axis=0).T))])
+    ang = np.degrees(np.unwrap(np.arctan2(np.gradient(d[:, 0]), np.gradient(d[:, 1]))))
+    res = []
+    for t in trocos:
+        t = dict(t)
+        if t['tipo'] in ('vau', 'ponte'):
+            Lz = (t['f1'] - t['f0']) * L; c0 = (t['f0'] + t['f1']) / 2 * L
+            melhor = None
+            for c in np.arange(max(Lz / 2 + 150, c0 - 300), min(L - Lz / 2 - 150, c0 + 300), 10.0):
+                seg = (s > c - Lz / 2 - 30) & (s < c + Lz / 2 + 30)
+                v = np.ptp(ang[seg]) + abs(c - c0) * 0.02
+                if any(not (c + Lz / 2 + 60 < r['f0'] * L or c - Lz / 2 - 60 > r['f1'] * L) for r in res): continue
+                if melhor is None or v < melhor[0]: melhor = (v, c)
+            if melhor: t['f0'], t['f1'] = (melhor[1] - Lz / 2) / L, (melhor[1] + Lz / 2) / L
+        res.append(t)
+    return res
+
+
+def tracado(ordens, regresso_lado=-1, folga=230.0, pontos3d=None, saltos=3, trocos=()):
     """Pontos 4D (x, y, z, w) da descida + regresso. O regresso sai em frente da meta e contorna o traçado por fora
     (invólucro convexo afastado 'folga' metros) até chegar à partida por trás (-z).
     v0.9o: 'pontos3d' (em vez das ordens) para traçados dados ponto a ponto (Montes Verdes) e LOMBAS de salto."""
@@ -85,14 +113,30 @@ def tracado(ordens, regresso_lado=-1, folga=230.0, pontos3d=None, saltos=3):
         d = tartaruga(ordens); y0 = None
     L = comprimento(d)
     s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(d, axis=0).T))])
-    y = TOPO - (TOPO - FUNDO) * s / L if y0 is None else y0
-    sitios = lugares_salto(d, L, saltos) if saltos else []
+    T = ajustar_trocos(d, L, trocos)
+    tracado.trocos = T
+    y = TOPO - (TOPO - FUNDO) * s / L if y0 is None else np.asarray(y0, float)
+    # vaus: a estrada fica plana (a água tem de ficar à mesma altura dos dois lados); o resto desce um pouco mais
+    dy = np.diff(y); meio = (s[1:] + s[:-1]) / 2
+    plano = np.zeros(len(dy), bool)
+    for t in T:
+        if t['tipo'] == 'vau': plano |= (meio > t['f0'] * L) & (meio < t['f1'] * L)
+    if plano.any() and dy[~plano].sum() != 0:
+        dy = np.where(plano, 0.0, dy * dy.sum() / dy[~plano].sum())
+        y = np.concatenate([[y[0]], y[0] + np.cumsum(dy)])
+    evitar = [(t['f0'] * L - 90, t['f1'] * L + 50) for t in T]
+    sitios = lugares_salto(d, L, saltos, evitar) if saltos else []
     alvo = np.arange(0, L, 9.0)
     xs = np.interp(alvo, s, d[:, 0]); zs = np.interp(alvo, s, d[:, 1]); ys = np.interp(alvo, s, y)
     for sc in sitios: ys = ys + lomba(alvo, sc)
-    desc = [(float(a), float(b), float(c), W) for a, b, c in zip(xs, ys, zs)]
+    def larg(m_):
+        for t in T:
+            if t['f0'] * L <= m_ <= t['f1'] * L: return t.get('w', LARG.get(t['tipo'], W))
+        return W
+    desc = [(float(a), float(b), float(c), larg(m_)) for a, b, c, m_ in zip(xs, ys, zs, alvo)]
     if L - alvo[-1] > 5: desc.append((float(d[-1, 0]), float(y[-1]), float(d[-1, 1]), W))
     tracado.sitios_salto = sitios
+    tracado.ndesc = len(desc)
     # regresso
     tan = d[-1] - d[-4]; tan /= np.linalg.norm(tan)
     e1 = d[-1] + tan * 90
@@ -127,6 +171,8 @@ def tracado(ordens, regresso_lado=-1, folga=230.0, pontos3d=None, saltos=3):
     reg = [(float(p[0]), float(yy), float(p[1]), WR) for p, yy in zip(lim, ry)]
     return desc + reg, L
 tracado.sitios_salto = []
+tracado.trocos = []
+tracado.ndesc = 0
 
 
 def validar(P, fim, nome):
@@ -146,11 +192,13 @@ def validar(P, fim, nome):
 
 
 class MapaAB:
-    def __init__(s, cena, tema, ordens, seed, extra, regresso_lado=-1, mar=None, parede=45.0, camadas_fn=None, pontos3d=None, atalhos=0):   # v0.9o: sem atalhos (as rampas só com turbo não serviam para nada)
+    def __init__(s, cena, tema, ordens, seed, extra, regresso_lado=-1, mar=None, parede=45.0, camadas_fn=None, pontos3d=None, atalhos=0,
+                 trocos=(), canal=4.0):   # v0.9o: sem atalhos · v0.9p: troços (gruta, túnel, fenda, ruela, ponte, vau, floresta, vale) e canal
         s.rng = random.Random(seed)
-        pts, s.Ldesc = tracado(ordens, regresso_lado, pontos3d=pontos3d)
+        pts, s.Ldesc = tracado(ordens, regresso_lado, pontos3d=pontos3d, trocos=trocos)
         s.sitios_salto = list(tracado.sitios_salto)
-        s.ndesc = sum(1 for p in pts if p[3] == W)
+        s.ndesc = tracado.ndesc
+        s.trocos = [dict(t) for t in tracado.trocos]
         P = Pista(pts, passo=2.0, suave_y=8)
         s.P = P
         ult = pts[s.ndesc - 1]
@@ -171,7 +219,35 @@ class MapaAB:
             lim = (cc[0] - tam / 2 + 30, cc[1] - tam / 2 + 30, cc[0] + tam / 2 - 30, cc[1] + tam / 2 - 30)
             s.mar_info = mar(lim); s.mar = s.mar_info[0]
         s.parede = parede
+        # troços: amostras de cada um + perfil do terreno (altura do talude junto à estrada e da parede ao longe)
+        for t in s.trocos:
+            t['i0'] = int(t['f0'] * s.fim); t['i1'] = min(s.fim - 5, int(t['f1'] * s.fim))
+            print('  troço %-8s %4d..%4d (%.0f m)' % (t['tipo'], t['i0'], t['i1'], (t['i1'] - t['i0']) * 2.0))
+        N = P.N
+        can = np.full(N, float(canal)); par = np.full(N, float(parede))
+        PERFIL = dict(gruta=(14.0, 70.0), tunel=(11.0, 60.0), fenda=(26.0, 95.0), ruela=(1.0, None), vau=(0.4, 0.5),
+                      ponte=(0.0, 0.0), floresta=(canal * 1.3, None), vale=(1.0, 0.3))
+        for t in s.trocos:
+            c_, p_ = PERFIL[t['tipo']]
+            c_ = t.get('canal', c_)
+            p_ = t.get('parede', parede if p_ is None else (parede * p_ if p_ <= 1 else p_))
+            can[t['i0']:t['i1']] = c_; par[t['i0']:t['i1']] = p_
+        can[s.fim + 8:] = 0.0
+        k = np.ones(21) / 21
+        s.can = np.convolve(np.pad(can, 10, mode='edge'), k, mode='valid')
+        s.par = np.convolve(np.pad(par, 10, mode='edge'), k, mode='valid')
+        s.cortes = []                       # rios (vaus) e ravinas (pontes) escavados no terreno
+        sem_aterro = []
+        for t in s.trocos:
+            if t['tipo'] == 'vau': s.cortes.append(s.corte(t, fundo=2.4, comp=t.get('rio', 26.0)))
+            if t['tipo'] == 'ponte':
+                s.cortes.append(s.corte(t, fundo=t.get('fundo', 32.0), comp=(t['i1'] - t['i0']) * 2.0 - 22))
+                sem_aterro.append(((t['i0'] + 6) / N, (t['i1'] - 6) / N))
+        s.sem_aterro = sem_aterro
         s.construir_terreno(camadas_fn)
+        n0 = len(s.m.objs)
+        s.cenario_trocos()
+        s.n_trocos = (n0, len(s.m.objs))
 
     # terreno: desfiladeiro a acompanhar a estrada (como na DESCIDA) + mar onde a função disser
     def construir_terreno(s, camadas_fn):
@@ -186,8 +262,10 @@ class MapaAB:
                 num += w_ * P.P[i, 1]; den += w_
             dmin, idx = arv.query(np.stack([xs, zs], 1))
             t = np.clip((dmin - P.W[idx] - 6) / 70.0, 0, 1); t = t * t * (3 - 2 * t)
-            H = num / den + parede * t
+            tc = np.clip((dmin - P.W[idx] - 1.0) / 9.0, 0, 1); tc = tc * tc * (3 - 2 * tc)
+            H = num / den + s.par[idx] * t + s.can[idx] * tc        # v0.9p: canal com taludes junto à estrada
             H = H.reshape(X.shape)
+            for f in s.cortes: H = f(X, Z, H)
             H = H + 3.0 * ruido2(X, Z, 60, 3) + np.clip(H - 300, 0, None) * 0.3
             # atalhos: um vale a direito entre a rampa e a chegada (o voo nunca bate no terreno)
             for (i0, ld, i1, A, B, tipo) in s.atalhos:
@@ -212,7 +290,257 @@ class MapaAB:
             C[(k > 40) & (ter.H > 200)] = (0.6, 0, 0.4, 0)
             C[ter.H < 1.5] = (0, 0, 0, 1)            # areia/praia junto à água
             return C
-        Terreno(s.m, base, margem=200, res=513, faixa=3.0, rampa=12.0, camadas_fn=camadas_fn or cam)
+        Terreno(s.m, base, margem=200, res=513, faixa=3.0, rampa=12.0, camadas_fn=camadas_fn or cam, sem_aterro=s.sem_aterro)
+
+
+    # ---------------------------------------------------------------- v0.9p TROÇOS
+    def em_troco(s, i, tipos=ESPACO, folga=12):
+        for t in s.trocos:
+            if t['tipo'] in tipos and t['i0'] - folga <= i <= t['i1'] + folga: return t
+        return None
+
+    def lateral_livre(s, ic, vmax):
+        """Até onde se pode escavar para cada lado da amostra ic sem chegar perto de outro troço da estrada."""
+        P = s.P; res = []
+        for ld in (-1, 1):
+            ult = P.W[ic] + 8
+            for v in np.arange(P.W[ic] + 8, vmax, 5.0):
+                q = P.P[ic] + P.D[ic] * ld * v
+                dd, j = P.arvore.query([q[0], q[2]])
+                if min(abs(j - ic), P.N - abs(j - ic)) > 50 and dd < P.W[j] + 30: break
+                ult = v
+            res.append(ult)
+        return -res[0], res[1]
+
+    def corte(s, t, fundo, comp):
+        """Rio (vau) ou ravina (ponte) a atravessar a estrada a direito: devolve a função que escava o terreno."""
+        P = s.P; ic = (t['i0'] + t['i1']) // 2
+        vmin, vmax = s.lateral_livre(ic, 170.0)
+        t['ic'], t['vmin'], t['vmax'], t['comp'] = ic, vmin, vmax, comp
+        Pc, F, D = P.P[ic], P.F[ic], P.D[ic]
+        yb = float(P.P[t['i0']:t['i1'], 1].min()) - fundo
+        t['yb'] = yb
+        print('    corte %s: lados %.0f..%.0f m, fundo %.1f, comprimento %.0f m' % (t['tipo'], vmin, vmax, yb, comp))
+        def f(X, Z, H):
+            u = (X - Pc[0]) * F[0] + (Z - Pc[2]) * F[2]
+            v = (X - Pc[0]) * D[0] + (Z - Pc[2]) * D[2]
+            k = np.clip(1 - (np.abs(u) - comp / 2) / 14.0, 0, 1) * np.clip(1 - (v - vmax) / 18.0, 0, 1) * np.clip(1 - (vmin - v) / 18.0, 0, 1)
+            k = k * k * (3 - 2 * k)
+            return H * (1 - k) + np.minimum(H, yb + 1.5 * ruido2(X, Z, 20, 2)) * k
+        return f
+
+    def rasto(s, i0, i1, passo=4, alto=1.1, fase=0.0):
+        """Rasto de moedas na trajetória (em S suave), como nas descidas do Angry Birds Go."""
+        P = s.P
+        for i in range(i0, i1, passo):
+            lat = 0.45 * P.W[i] * math.sin(fase + (i - i0) / 22.0)
+            s.m.add('moeda', P.ponto(i, lat, alto), float(P.yaw[i]))
+
+    def cenario_trocos(s):
+        for t in s.trocos:
+            getattr(s, '_t_' + t['tipo'])(t)
+
+    def _boca(s, i, cor, tex, alto, w):
+        """Boca de gruta/túnel: rochedos grandes à volta da entrada."""
+        m, P, rng = s.m, s.P, s.rng
+        p = P.P[i]
+        for ld in (-1, 1):
+            for k in range(3):
+                q = s.lado(i, ld * (w + 6 + k * 7))
+                m.g('esf', q[0], p[1] - 3, q[2], 14 + k * 3, alto + 10 - k * 2, 14, cor, rng.uniform(0, 360), 0, tex)
+        m.g('esf', p[0], p[1] + alto - 1, p[2], 2 * w + 18, 12, 12, cor, float(P.yaw[i]), 0, tex)
+
+    def _t_gruta(s, t):
+        """GRUTA escura com cristais que brilham (estalactites, luzes coloridas lá dentro)."""
+        m, P, rng = s.m, s.P, s.rng
+        i0, i1 = t['i0'], t['i1']
+        tex = t.get('rocha', 'rocha_vulcanica'); cr = t.get('cor', '5a524c')
+        crist = t.get('cristais', ['b04aff', '4fd8ff'])
+        teto = 7.2
+        for i in range(i0, i1, 3):
+            p = P.P[i]; yw = float(P.yaw[i]); w = float(P.W[i])
+            m.g('caixa', p[0], p[1] + teto, p[2], 2 * w + 24, 4.5, 7.0, cr, yw, 0, tex)
+            if (i - i0) % 9 == 0:
+                for ld in (-1, 1):
+                    q = s.lado(i, ld * (w + 10))
+                    m.g('esf', q[0], p[1] - 2, q[2], 20, 20, 16, cr, rng.uniform(0, 360), 0, tex)
+                m.g('esf', p[0], p[1] + teto + 2, p[2], 2 * w + 14, 9, 14, cr, yw, 0, tex)
+            for _ in range(3):                                    # estalactites (por cima da estrada nunca abaixo de 5 m)
+                lat = rng.uniform(-w - 6, w + 6)
+                comp = rng.uniform(0.6, 2.1) if abs(lat) < w + 1.8 else rng.uniform(1.5, 4.0)
+                q = P.ponto(i + rng.randrange(3), lat, teto)
+                r_ = rng.uniform(0.4, 1.0)
+                m.g('cone', q[0], q[1], q[2], r_, -comp, r_, cr, 0, 0, tex)
+        for i in range(i0 + 2, i1 - 2, 2):                        # cristais nas paredes e no teto
+            for ld in (-1, 1):
+                if rng.random() < 0.3: continue
+                cor = rng.choice(crist)
+                q = s.lado(i, ld * (P.W[i] + rng.uniform(3.4, 6.5))); y = m.chao(q[0], q[2])
+                for _ in range(rng.randrange(2, 5)):
+                    h = rng.uniform(1.2, 4.5); r_ = rng.uniform(0.35, 0.95)
+                    m.g('cone', q[0] + rng.uniform(-1, 1), y - 0.4, q[2] + rng.uniform(-1, 1), r_, h, r_, cor, rng.uniform(0, 360), BRILHA)
+            if (i - i0) % 6 == 0:
+                q = P.ponto(i, rng.uniform(-P.W[i] - 3, P.W[i] + 3), teto)
+                m.g('cone', q[0], q[1], q[2], 0.6, -1.6, 0.6, rng.choice(crist), 0, BRILHA)
+        for k, i in enumerate(range(i0 + 10, i1 - 5, 22)):           # luz colorida (poucas: as luzes custam)
+            m.add('g_luz', P.ponto(i, 0, 5.4), 0, (24, 2.6, 1), hexi(crist[k % len(crist)]))
+        s._boca(i0, cr, tex, teto, float(P.W[i0])); s._boca(i1, cr, tex, teto, float(P.W[i1]))
+        s.rasto(i0 + 6, i1 - 6, 4, 1.1, 0.0)
+
+    def _t_tunel(s, t):
+        """TÚNEL de betão com faixas de luz no teto (como os túneis das cidades)."""
+        m, P, rng = s.m, s.P, s.rng
+        i0, i1 = t['i0'], t['i1']
+        luz = t.get('luz', 'fff2c0'); tex = t.get('tex', 'betao'); cor = t.get('cor', '9a948a')
+        teto = 7.6
+        for i in range(i0, i1, 3):
+            p = P.P[i]; yw = float(P.yaw[i]); w = float(P.W[i])
+            m.g('caixa', p[0], p[1] + teto, p[2], 2 * w + 10, 1.8, 6.6, cor, yw, 0, tex)
+            for ld in (-1, 1):
+                q = s.lado(i, ld * (w + 3.4))
+                m.g('caixa', q[0], p[1] - 1.5, q[2], 2.4, teto + 1.6, 7.6, cor, yw, COLIDE, tex)
+                q = s.lado(i, ld * (w + 2.15))
+                m.g('caixa', q[0], p[1] - 0.2, q[2], 0.2, 1.0, 6.6, t.get('faixa', 'ffd23f'), yw, BRILHA)   # faixa refletora
+            if (i - i0) % 6 == 0:
+                for lat in (-w * 0.45, w * 0.45):
+                    q = P.ponto(i, lat, teto - 0.12)
+                    m.g('caixa', q[0], q[1], q[2], 0.5, 0.12, 3.6, luz, yw, BRILHA)
+        for i in range(i0 + 12, i1 - 5, 30):
+            m.add('g_luz', P.ponto(i, 0, 6.0), 0, (22, 2.0, 1), hexi(luz))
+        for i in (i0, i1):                                         # fachada por cima da boca
+            p = P.P[i]; w = float(P.W[i])
+            m.g('caixa', p[0], p[1] + teto, p[2], 2 * w + 34, 12, 3.0, cor, float(P.yaw[i]), 0, tex)
+            m.g('caixa', p[0], p[1] + teto + 0.5, p[2], 2 * w + 2, 1.2, 3.3, t.get('faixa', 'ffd23f'), float(P.yaw[i]), BRILHA)
+        s.rasto(i0 + 6, i1 - 6, 5, 1.1, 1.0)
+
+    def _t_vau(s, t):
+        """VAU: um rio pouco fundo atravessa a estrada (água por cima do asfalto, espuma, pedras e uma cascata)."""
+        m, P, rng = s.m, s.P, s.rng
+        ic, vmin, vmax, comp, yb = t['ic'], t['vmin'], t['vmax'], t['comp'], t['yb']
+        p = P.P[ic]; yr = float(p[1])
+        cx = (vmin + vmax) / 2; L_ = vmax - vmin + 30
+        c = p + P.D[ic] * cx
+        m.add('mar', (c[0], yr + 0.22, c[2]), float(P.yaw[ic]), (L_, 1, comp + 6))
+        for k in range(26):                                        # espuma junto às bermas e pedras no leito
+            ld = rng.choice((-1, 1)); u = rng.uniform(-comp / 2, comp / 2)
+            q = p + P.F[ic] * u + P.D[ic] * ld * (P.W[ic] + rng.uniform(1.6, 5))
+            m.g('esf', q[0], yr, q[2], rng.uniform(0.6, 1.6), 0.5, rng.uniform(0.6, 1.6), 'f4fbff', 0, BRILHA)
+        for k in range(40):
+            v = rng.uniform(vmin, vmax)
+            if abs(v) < P.W[ic] + 4: continue
+            q = p + P.F[ic] * rng.uniform(-comp / 2 - 6, comp / 2 + 6) + P.D[ic] * v
+            m.g('esf', q[0], yb + rng.uniform(0, 1.5), q[2], rng.uniform(1.5, 4), rng.uniform(1.2, 3), rng.uniform(1.5, 4), t.get('pedra', '7a746c'), rng.uniform(0, 360), 0, 'granito')
+        # cascata a montante (o lado com mais espaço): parede de rocha e água a cair
+        ld = 1 if vmax > -vmin else -1
+        v = (vmax if ld > 0 else vmin) - 6
+        q = p + P.D[ic] * v
+        hq = min(28.0, max(10.0, m.chao(q[0], q[2]) - yr + 10))
+        m.g('caixa', q[0] + P.D[ic][0] * ld * 6, yr - 3, q[2] + P.D[ic][2] * ld * 6, 10, hq + 6, comp + 26, t.get('pedra', '7a746c'), float(P.yaw[ic]), 0, 'granito')
+        m.g('caixa', q[0], yr - 0.5, q[2], 1.2, hq + 2, comp * 0.7, 'cfeeff', float(P.yaw[ic]), BRILHA, 'agua')
+        for k in range(10):
+            m.g('esf', q[0] + P.F[ic][0] * rng.uniform(-comp * 0.4, comp * 0.4) - P.D[ic][0] * ld * rng.uniform(0, 4), yr,
+                q[2] + P.F[ic][2] * rng.uniform(-comp * 0.4, comp * 0.4) - P.D[ic][2] * ld * rng.uniform(0, 4), 2.2, 1.6, 2.2, 'ffffff', 0, BRILHA)
+        for k in range(30):                                        # caniços nas margens
+            u = rng.choice((-1, 1)) * rng.uniform(comp / 2, comp / 2 + 8)
+            q = p + P.F[ic] * u + P.D[ic] * rng.uniform(vmin, vmax)
+            if abs(np.dot((q - p), P.D[ic])) < P.W[ic] + 3: continue
+            m.g('cil', q[0], m.chao(q[0], q[2]) - 0.2, q[2], 0.15, rng.uniform(1.2, 2.4), 0.15, t.get('canico', '6a9a3a'))
+        s.rasto(t['i0'], t['i1'], 3, 1.2, 0.5)
+
+    def _t_ponte(s, t):
+        """PONTE por cima de uma ravina (madeira, cordas, ferro ou pedra, conforme o mapa)."""
+        m, P, rng = s.m, s.P, s.rng
+        i0, i1 = t['i0'], t['i1']; est = t.get('estilo', 'madeira')
+        cor = dict(madeira='8a5a34', corda='7a5030', ferro='4a4744', pedra='b8a890')[est]
+        tex = dict(madeira='madeira', corda='tabuas', ferro=None, pedra='granito')[est]
+        fl = METAL if est == 'ferro' else 0
+        for i in range(i0, i1, 2):
+            p = P.P[i]; yw = float(P.yaw[i]); w = float(P.W[i])
+            for ld in (-1, 1):
+                q = s.lado(i, ld * (w + 2.0))
+                if est == 'pedra':
+                    m.g('caixa', q[0], p[1] - 0.4, q[2], 1.0, 1.7, 4.2, cor, yw, COLIDE, tex)
+                    continue
+                if (i - i0) % 4 == 0:
+                    alt = 6.5 if est == 'ferro' else (3.2 if est == 'corda' else 1.9)
+                    m.g('caixa' if est != 'corda' else 'cil', q[0], p[1] - 0.4, q[2], 0.45, alt + 0.4, 0.45, cor, yw, fl, tex)
+                m.g('caixa', q[0], p[1] + 1.25, q[2], 0.22, 0.22, 4.2, cor, yw, fl, tex)
+                if est == 'ferro':
+                    m.g('caixa', q[0], p[1] + 6.1, q[2], 0.5, 0.5, 4.2, cor, yw, fl)
+                    m.g('caixa', q[0], p[1] + 3.6, q[2], 0.18, 0.18, 4.4, cor, yw + 50 * ld, fl)
+                if est == 'corda':
+                    sag = 2.9 - 1.6 * math.sin(math.pi * (i - i0) / max(1, i1 - i0))
+                    m.g('caixa', q[0], p[1] + sag, q[2], 0.12, 0.12, 4.2, 'd8c090', yw)
+            if est == 'ferro' and (i - i0) % 8 == 0:                 # vigas por cima da estrada
+                m.g('caixa', p[0], p[1] + 6.4, p[2], 2 * w + 4.6, 0.6, 0.6, cor, yw, fl)
+        # arco de pedra por baixo (pedra) ou cavaletes (madeira)
+        if est in ('pedra', 'madeira'):
+            for i in range(i0 + 8, i1 - 6, 14):
+                p = P.P[i]
+                m.g('caixa', p[0], t['yb'] - 2, p[2], 2 * P.W[i] + 2, p[1] - t['yb'] + 1.4, 3.0, cor, float(P.yaw[i]), 0, tex)
+        if t.get('agua', True):
+            ic = t['ic']; c = P.P[ic] + P.D[ic] * (t['vmin'] + t['vmax']) / 2
+            m.add('mar', (c[0], t['yb'] + 2.0, c[2]), float(P.yaw[ic]), (t['vmax'] - t['vmin'] + 30, 1, t['comp'] * 0.6))
+        s.rasto(i0 + 4, i1 - 4, 4, 1.1, 2.0)
+
+    def _t_floresta(s, t):
+        """FLORESTA de troncos altos encostados à estrada, com copas lá em cima e fetos no chão."""
+        m, P, rng = s.m, s.P, s.rng
+        i0, i1 = t['i0'], t['i1']
+        tronco = t.get('tronco', '5a3a24'); copas = t.get('copas', ['2f6a2a', '3a7a30', '24562a'])
+        for i in range(i0, i1, 2):
+            if s.em_troco(i, ESPACO, 15): continue
+            for ld in (-1, 1):
+                for k in range(2):
+                    if rng.random() < 0.35: continue
+                    dist = P.W[i] + 3.5 + rng.random() ** 1.6 * 45
+                    q = s.lado(i + rng.randrange(2), ld * dist)
+                    h = rng.uniform(20, 34); r_ = rng.uniform(0.9, 1.8)
+                    if s.g('cil', q[0], q[2], r_, h, r_, tronco, 0, COLIDE if dist < P.W[i] + 14 else 0, None, folga=2.6, dy=-0.5):
+                        y = m.chao(q[0], q[2])
+                        m.g('esf', q[0], y + h - 3, q[2], r_ * 8, rng.uniform(5, 8), r_ * 8, rng.choice(copas), rng.uniform(0, 360))
+                if rng.random() < 0.5:
+                    q = s.lado(i, ld * (P.W[i] + rng.uniform(2.4, 7)))
+                    s.g('esf', q[0], q[2], 2.6, 1.1, 2.6, rng.choice(copas), 0, 0, None, folga=1.6, dy=-0.3)
+
+    def _t_ruela(s, t):
+        """RUELA estreita: estendais de roupa e arcos por cima da estrada, vasos de flores."""
+        m, P, rng = s.m, s.P, s.rng
+        i0, i1 = t['i0'], t['i1']
+        cores = t.get('roupa', ['e63946', 'ffd23f', '2f6bea', 'f4f4f4', 'ff9f1c', '7cc44a'])
+        for i in range(i0 + 4, i1 - 4, 9):
+            p = P.P[i]; yw = float(P.yaw[i]); w = float(P.W[i])
+            h = rng.uniform(6.0, 7.5)
+            if t.get('arcos') and (i - i0) % 36 == 4:
+                m.g('caixa', p[0], p[1] + 8.0, p[2], 2 * w + 10, 3.5, 4, t.get('cor_arco', 'e8dcc8'), yw, 0, t.get('tex_arco', 'fachada'))
+                continue
+            m.g('caixa', p[0], p[1] + h, p[2], 2 * w + 8, 0.06, 0.06, '303030', yw, 0)   # fio
+            for k in range(rng.randrange(4, 8)):
+                q = P.ponto(i, rng.uniform(-w, w), h - 0.6)
+                m.g('caixa', q[0], q[1], q[2], rng.uniform(0.6, 1.3), rng.uniform(0.7, 1.1), 0.05, rng.choice(cores), yw)
+        for i in range(i0, i1, 5):
+            for ld in (-1, 1):
+                if rng.random() < 0.5: continue
+                q = s.lado(i, ld * (P.W[i] + 2.4))
+                if s.g('cil', q[0], q[2], 0.5, 0.6, 0.5, 'b5562e', 0, 0, None, folga=1.6):
+                    m.g('esf', q[0], s.ultimo_topo - 0.1, q[2], 0.9, 0.7, 0.9, rng.choice(['e63946', 'ff5fa2', 'ffd23f', 'ffffff']))
+
+    def _t_fenda(s, t):
+        """FENDA: desfiladeiro estreito com paredes altas e rochedos entalados lá em cima."""
+        m, P, rng = s.m, s.P, s.rng
+        i0, i1 = t['i0'], t['i1']
+        cor = t.get('cor', 'c96a3e'); tex = t.get('rocha', 'rocha_vermelha')
+        for i in range(i0 + 6, i1 - 6, 16):
+            p = P.P[i]; w = float(P.W[i])
+            m.g('esf', p[0], p[1] + rng.uniform(15, 22), p[2], 2 * w + 16, rng.uniform(5, 8), rng.uniform(6, 10), cor, float(P.yaw[i]), 0, tex)
+        for i in range(i0, i1, 3):
+            for ld in (-1, 1):
+                if rng.random() < 0.5: continue
+                q = s.lado(i, ld * (P.W[i] + rng.uniform(2.5, 4)))
+                s.g('esf', q[0], q[2], rng.uniform(1.5, 3.2), rng.uniform(1, 2.4), rng.uniform(1.5, 3.2), cor, rng.uniform(0, 360), 0, tex, folga=1.6, dy=-0.4)
+
+    def _t_vale(s, t):
+        pass                                                       # vale aberto: só fica mais largo (o mapa põe o cenário)
 
     # ---------------------------------------------------------------- ajudas
     def lado(s, i, dist):
@@ -364,7 +692,7 @@ class MapaAB:
         é o que se vê de perto a 130 km/h."""
         P, fim = s.P, s.fim
         for i in range(20, fim - 10, 12):
-            if abs(P.curva[i]) > 0.5 or any(abs(i - j) < 40 for j in s.saltos): continue
+            if abs(P.curva[i]) > 0.5 or any(abs(i - j) < 40 for j in s.saltos) or s.em_troco(i, tuple(LARG), 4): continue
             for ld in (-1, 1):
                 q = s.lado(i, ld * (P.W[i] + 1.4))
                 if s.no_atalho(q[0], q[2], 6): continue
@@ -373,7 +701,7 @@ class MapaAB:
                 s.m.g('cil', q[0], y + 0.6, q[2], 0.22, 0.35, 0.22, cores[1])
         n = 0
         for i in range(160, fim - 60, 170):
-            if abs(P.curva[i]) > 0.3 or any(abs(i - j) < 50 for j in s.saltos): continue
+            if abs(P.curva[i]) > 0.3 or any(abs(i - j) < 50 for j in s.saltos) or s.em_troco(i, tuple(LARG), 20): continue
             p = P.P[i]; cor = faixas[n % len(faixas)]; n += 1
             for ld in (-1, 1):
                 q = s.lado(i, ld * (P.W[i] + 2.2))
@@ -430,7 +758,7 @@ class MapaAB:
             m.objs.append(dict(t='comboio', p=[round(float(v), 3) for v in P.P[i_]], r=round(float(P.yaw[i_]), 2), s=[round(float(P.W[i_]), 2), 7.0, rng.random()], c=e['comboio']))
         k = 0; i = 70
         while i < fim - 60:
-            if abs(P.curva[i]) > 0.6 or any(-40 < i - j < 30 for j in s.saltos) or any(a[0] - 20 < i < a[2] + 10 for a in s.atalhos): i += 5; continue
+            if abs(P.curva[i]) > 0.6 or any(-40 < i - j < 30 for j in s.saltos) or any(a[0] - 20 < i < a[2] + 10 for a in s.atalhos) or s.em_troco(i, folga=30) or s.em_troco(i + 30, folga=10): i += 5; continue
             t = tipos[k % len(tipos)]
             if t == 'bolas':
                 for j, (fase, vel) in enumerate(((0.0, 3.0), (0.5, 3.6), (0.25, 4.2))): bola(i + j * 9, fase, vel)
@@ -450,6 +778,17 @@ class MapaAB:
         s.por_atalhos()
 
     def gravar(s):
+        a0, a1 = s.n_trocos
+        fica = ('arco', 'mar', 'mar_verde', 'moeda', 'bola_gigante', 'poste', 'bomba', 'esmagador', 'tnt', 'comboio', 'chevron', 'g_luz')
+        novos, tirados = [], 0
+        for k, o in enumerate(s.m.objs):
+            if a0 <= k < a1 or o['t'] in fica or o['t'].startswith('malha:arco'): novos.append(o); continue
+            dd, i = s.P.arvore.query([o['p'][0], o['p'][2]])
+            t = s.em_troco(i, ESPACO, 8)
+            if t is not None and dd < s.P.W[i] + (45 if t['tipo'] in ('ponte', 'vau') else 28): tirados += 1; continue
+            novos.append(o)
+        s.m.objs = novos
+        if tirados: print('  cenário tirado de dentro dos troços:', tirados)
         # tira o cenário que ficou no caminho dos atalhos (o voo passa por ali)
         if s.atalhos:
             fica = ('arco', 'atalho', 'atalho_pt', 'mar', 'mar_verde', 'moeda', 'bola_gigante', 'poste', 'bomba', 'esmagador', 'tnt', 'comboio', 'chevron')
