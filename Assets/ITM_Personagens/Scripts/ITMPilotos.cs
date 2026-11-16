@@ -43,7 +43,7 @@ namespace ITMPersonagens
             if (karts.Count == 0) { Debug.LogWarning("ITM: não encontrei karts (ArcadeKart) nesta cena."); return; }
 
             var livres = new List<int>();
-            for (int i = 0; i < total; i++) if (i != pilotoJogador && i != 3 && i != 4 && !ITMJogo.ITMLoja.Raro(i)) livres.Add(i);
+            for (int i = 0; i < total; i++) if (i != pilotoJogador && i != 3 && i != 4 && !ITMJogo.ITMLoja.Raro(i) && !ITMJogo.ITMSkins.Removido(i)) livres.Add(i);
             // taça: os bots são os mesmos nas 4 corridas (para os pontos fazerem sentido)
             var fixos = ITMJogo.ITMModo.EmTaca ? ITMJogo.ITMModo.BotsFixos : null;
             bool guardar = fixos != null && fixos.Count == 0;
@@ -73,7 +73,7 @@ namespace ITMPersonagens
                 {
                     var p = ITMSentar.Medir(k.transform);
                     pilotos.Add(p);
-                    if (livres.Count == 0) for (int i = 0; i < total; i++) if (i != pilotoJogador) livres.Add(i);
+                    if (livres.Count == 0) for (int i = 0; i < total; i++) if (i != pilotoJogador && !ITMJogo.ITMSkins.Removido(i)) livres.Add(i);
                     int escolhido;
                     if (fixos != null && !guardar && nBot < fixos.Count) escolhido = fixos[nBot];
                     else

@@ -237,7 +237,7 @@ namespace ITMJogo
             var t = ITMUI.Txt(f.transform, "T", txt, 36, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(t.rectTransform); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f);
             if (ok) { ITMSons.Fanfarra(); StartCoroutine(Confetis(e == 4 ? 160 : 60)); }
-            if (ok && e == 4) ITMCartaoBoss.Mostrar(true);
+            if (ok && e == 4) { ITMCartaoBoss.Mostrar(true); ITMEquipas.BossVencido(ITMTacasAB.TacaAtiva, Piloto(1)); }   // v0.9p: possuídos
         }
 
         void BotoesFim(string cena)
@@ -729,7 +729,7 @@ namespace ITMJogo
         static int IdDoPiloto(ArcadeKart k)
         {
             int id = ITMPista.PilotoDe(k);
-            return id >= 0 ? id : Random.Range(5, ITMElenco.Total);
+            if (id >= 0) return id; int r = Random.Range(5, ITMElenco.Total); return ITMSkins.Removido(r) ? 5 : r;
         }
 
         void Personagem(int id, Vector3 local, int tipo, bool jogador, int variante)

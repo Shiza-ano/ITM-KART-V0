@@ -117,9 +117,9 @@ namespace ITMJogo
             get
             {
                 int total = ITMElenco.Total;
-                if (ordem != null && ordem.Length == total) return ordem;
+                if (ordem != null) return ordem;
                 var l = new List<int>();
-                for (int i = 0; i < total; i++) l.Add(i);
+                for (int i = 0; i < total; i++) if (!ITMSkins.Removido(i)) l.Add(i);
                 // ordem da grelha: da raridade mais comum para a mais rara (o Paulo, o principal, fica em 1.º)
                 l.Sort((a, b) =>
                 {
@@ -128,7 +128,7 @@ namespace ITMJogo
                 });
                 ordem = l.ToArray();
                 indice = new int[total];
-                for (int k = 0; k < total; k++) indice[ordem[k]] = k;
+                for (int k = 0; k < ordem.Length; k++) indice[ordem[k]] = k;
                 return ordem;
             }
         }
@@ -169,7 +169,18 @@ namespace ITMJogo
             new[] { 17, 24 },   // João o Sujo · João o Limpo
             new[] { 8, 9 },     // Team Dino Guy · Team Magma Guy
             new[] { 22, 23 },   // Cria do Rio · Guna do Porto
+            new[] { 5, 6 },     // v0.9p: Dino · Mecha Dino (os dois Lendários: a raridade não muda)
         };
+
+        // v0.9p: personagens que saíram do jogo (o número fica, para não estragar escolhas e compras guardadas)
+        public static bool Removido(int id) { return id == 7; }   // Indian Pride
+
+        [RuntimeInitializeOnLoadMethod]
+        static void CorrigirEscolhas()
+        {
+            foreach (var k in new[] { "ITM_Piloto", "ITM_Piloto2" })
+                if (PlayerPrefs.HasKey(k) && Removido(PlayerPrefs.GetInt(k))) PlayerPrefs.SetInt(k, 0);
+        }
 
         static int[] Grupo(int id)
         {

@@ -24,7 +24,7 @@ namespace ITMJogo
             return new[]
             {
                 new Pagina { titulo = "BEM-VINDO AO ITM KART", teclas = new string[0],
-                    texto = "Corridas de karts com a malta do ITM:\n" + Y + ITMClasses.OrdemBases.Length + " pilotos" + F + " (e " + (ITMPersonagens.ITMElenco.Total - ITMClasses.OrdemBases.Length) + " skins), " + Y + ITMGaragemTeste.Total + " karts" + F + ", " +
+                    texto = "Corridas de karts com a malta do ITM:\n" + Y + ITMClasses.OrdemBases.Length + " pilotos" + F + " (e " + (ITMClasses.Ordem.Length - ITMClasses.OrdemBases.Length) + " skins), " + Y + ITMGaragemTeste.Total + " karts" + F + ", " +
                             Y + ab + " descidas de A a B" + F + ", " + Y + voltas + " circuitos" + F + " e " + Y + ITMTacasAB.Lista.Length + " taças" + F + ".\n\n" +
                             "Estas páginas mostram os comandos e como se ganha tudo.\n<size=26>Podes voltar a vê-las quando quiseres no botão TUTORIAL do menu.</size>" },
                 new Pagina { titulo = "CONDUZIR", teclas = new[] { "W", "A", "S", "D" },

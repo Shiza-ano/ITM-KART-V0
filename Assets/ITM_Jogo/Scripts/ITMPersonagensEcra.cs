@@ -219,20 +219,23 @@ namespace ITMJogo
             // versões
             var tv = L("VERSÕES", 24, ITMUI.Laranja, 32); ITMUI.Contorno(tv, ITMUI.AzulEscuro, 2f);
             int esc = ITMVariantes.Escolhida(id);
-            for (int v = 0; v < 3; v++)
+            for (int v = 0; v < ITMVariantes.Total; v++)   // v0.9p: 6 versões numa fila (normal, prata, ouro, possuído, equipa dino, equipa magma)
             {
                 bool ok = ITMVariantes.Desbloqueada(id, v);
                 var c = ITMUI.Img(ficha, "Versao" + v, ITMVariantes.Carta(id, v), ok ? Color.white : new Color(0.35f, 0.35f, 0.4f));
+                if (c.sprite == null) c.sprite = ITMUI.Spr(ITMVariantes.Carta(id, 0));
                 var cr = c.rectTransform; cr.anchorMin = cr.anchorMax = new Vector2(0, 1); cr.pivot = new Vector2(0, 1);
-                cr.sizeDelta = new Vector2(96, 117); cr.anchoredPosition = new Vector2(28 + v * 158, -24 - y);
-                if (v == ITMVariantes.Ouro && ok) ITMBrilhoCarta.Por(c);   // v0.9p: a carta dourada brilha
-                if (v == esc) { var o = c.gameObject.AddComponent<Outline>(); o.effectColor = ITMUI.Amarelo; o.effectDistance = new Vector2(4f, -4f); }
-                var tt = ITMUI.Txt(c.transform, "N", ok ? ITMVariantes.Nome(id, v) : ITMVariantes.Nome(id, v) + "\n<size=13>" + ITMVariantes.ComoDesbloquear(id, v) + "</size>", 16, ok ? Color.white : new Color(1, 1, 1, 0.7f), TextAnchor.UpperCenter);
+                cr.sizeDelta = new Vector2(66, 80); cr.anchoredPosition = new Vector2(30 + v * 78, -24 - y);
+                if (v == ITMVariantes.Ouro && ok) ITMBrilhoCarta.Por(c);   // a carta dourada brilha
+                if (v == esc) { var o = c.gameObject.AddComponent<Outline>(); o.effectColor = ITMUI.Amarelo; o.effectDistance = new Vector2(3f, -3f); }
+                var tt = ITMUI.Txt(c.transform, "N", ITMVariantes.Nome(id, v).Replace(" ", "\n"), 12, ok ? Color.white : new Color(1, 1, 1, 0.55f), TextAnchor.UpperCenter);
                 var trr = tt.rectTransform; trr.anchorMin = new Vector2(0.5f, 0); trr.anchorMax = new Vector2(0.5f, 0); trr.pivot = new Vector2(0.5f, 1);
-                trr.sizeDelta = new Vector2(150, 44); trr.anchoredPosition = new Vector2(0, -2);
+                trr.sizeDelta = new Vector2(78, 32); trr.anchoredPosition = new Vector2(0, -2);
                 ITMUI.Contorno(tt, ITMUI.AzulEscuro, 2f);
             }
-            y += 170;
+            y += 122;
+            for (int v = 1; v < ITMVariantes.Total; v++)
+                if (!ITMVariantes.Desbloqueada(id, v)) { L("<color=#C9A6FF>" + ITMVariantes.Nome(id, v) + ":</color> " + ITMVariantes.ComoDesbloquear(id, v), 17, new Color(1, 1, 1, 0.8f), 26); break; }
 
             int ex = ITMEmote.Exclusivo(id);
             bool exOk = ITMMaestria.EmoteExclusivo(id);
@@ -293,14 +296,12 @@ namespace ITMJogo
 
         void TrocarVersao()
         {
-            int id = Id, v = (ITMVariantes.Escolhida(id) + 1) % 3;
-            if (v == ITMVariantes.Prata && !ITMVariantes.Desbloqueada(id, v))
-            {
-                if (ITMVariantes.ComprarPrata(id)) ITMSons.Compra();
-                else if (ITMVariantes.Desbloqueada(id, ITMVariantes.Ouro)) v = ITMVariantes.Ouro;
-                else { ITMSons.Erro(); Avisar("PRATEADO: " + ITMVariantes.ComoDesbloquear(id, v).ToUpperInvariant()); return; }
-            }
-            if (v == ITMVariantes.Ouro && !ITMVariantes.Desbloqueada(id, v)) v = ITMVariantes.Normal;
+            int id = Id, atual = ITMVariantes.Escolhida(id), v = (atual + 1) % ITMVariantes.Total;
+            if (v == ITMVariantes.Prata && !ITMVariantes.Desbloqueada(id, v) && ITMVariantes.ComprarPrata(id)) ITMSons.Compra();
+            // v0.9p: passa à próxima versão desbloqueada (as 6 em roda)
+            int volta = 0;
+            while (!ITMVariantes.Desbloqueada(id, v) && volta++ < ITMVariantes.Total) v = (v + 1) % ITMVariantes.Total;
+            if (v == atual && atual == ITMVariantes.Normal && !ITMVariantes.Desbloqueada(id, ITMVariantes.Prata)) { ITMSons.Erro(); Avisar("PRATEADO: " + ITMVariantes.ComoDesbloquear(id, ITMVariantes.Prata).ToUpperInvariant()); return; }
             ITMVariantes.Escolher(id, v);
             Avisar(ITMVariantes.Nome(id, v));
             PorPiloto(id, -1);

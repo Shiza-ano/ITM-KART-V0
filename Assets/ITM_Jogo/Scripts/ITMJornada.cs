@@ -212,6 +212,8 @@ namespace ITMJogo
                     }
                 }
             }
+            // v0.9p evento de equipas (Dino vs Magma)
+            string eqs = ITMEquipas.Fim(r); if (eqs.Length > 0) partes.Add(eqs);
             // rival da corrida
             if (r.modo == ITMModo.Modo.Corrida) { string rv = ITMRival.Fim(r.lugar); if (rv.Length > 0) partes.Add(rv); }
             // quilómetros e gomos grátis

@@ -189,8 +189,8 @@ namespace ITMJogo
     // Os karts têm a PINTURA DOURADA (ouro em 3 taças).
     public static class ITMVariantes
     {
-        public const int Normal = 0, Prata = 1, Ouro = 2;
-        public static readonly string[] Nomes = { "NORMAL", "PRATEADO", "DOURADO" };
+        public const int Normal = 0, Prata = 1, Ouro = 2, Sombra = 3, EqDino = 4, EqMagma = 5, Total = 6;   // v0.9p: possuído e equipas
+        public static readonly string[] Nomes = { "NORMAL", "PRATEADO", "DOURADO", "POSSUÍDO", "EQUIPA DINO", "EQUIPA MAGMA" };
 
         // algumas personagens têm uma 3.ª versão própria (o Golden já é dourado; o Animatronic dourado seria igual ao Golden)
         public static string Nome(int id, int v)
@@ -198,7 +198,8 @@ namespace ITMJogo
             if (v == Ouro && id == 4) return "DIAMANTE";
             if (v == Ouro && id == 3) return "SOMBRA";
             if (v == Prata && id == 3) return "FANTASMA";   // o prateado ficava igual ao do Golden
-            return Nomes[Mathf.Clamp(v, 0, 2)];
+            if (v == Sombra && (id == 21 || id == 13)) return "IMPONENTE";   // v0.9p: Espectro e Magma (possuído pelo Espectro)
+            return Nomes[Mathf.Clamp(v, 0, Total - 1)];
         }
 
         // cores de cada versão: escuro, claro, metálico, cor da aura
@@ -222,6 +223,7 @@ namespace ITMJogo
         {
             if (v == Prata) return PlayerPrefs.GetInt("ITM_Prata_" + id, 0) == 1;
             if (v == Ouro) return ITMMaestria.Dourado(id) || ITMProgresso.Flag("adm_ouro_" + id);
+            if (v >= Sombra) return ITMEquipas.Tem(id, v);
             return true;
         }
 
@@ -239,15 +241,15 @@ namespace ITMJogo
 
         public static int Escolhida(int id)
         {
-            int v = Mathf.Clamp(PlayerPrefs.GetInt("ITM_VarP_" + id, 0), 0, 2);
+            int v = Mathf.Clamp(PlayerPrefs.GetInt("ITM_VarP_" + id, 0), 0, Total - 1);
             return Desbloqueada(id, v) ? v : Normal;
         }
 
-        public static void Escolher(int id, int v) { PlayerPrefs.SetInt("ITM_VarP_" + id, Mathf.Clamp(v, 0, 2)); PlayerPrefs.Save(); }
+        public static void Escolher(int id, int v) { PlayerPrefs.SetInt("ITM_VarP_" + id, Mathf.Clamp(v, 0, Total - 1)); PlayerPrefs.Save(); }
 
         public static string Carta(int id, int v)
         {
-            string pasta = v == Prata ? "CartasPrata/" : v == Ouro ? "CartasOuro/" : "Cartas/";
+            string pasta = v == Prata ? "CartasPrata/" : v == Ouro ? "CartasOuro/" : v == Sombra ? "CartasSombra/" : v == EqDino ? "CartasDino/" : v == EqMagma ? "CartasMagma/" : "Cartas/";
             return pasta + id.ToString("00") + "_" + ITMElenco.Ficheiros[id];
         }
 
@@ -255,6 +257,7 @@ namespace ITMJogo
         {
             if (v == Prata) return "custa " + PrecoPrata(id) + " moedas";
             if (v == Ouro) return "maestria nível 5 (" + ITMMaestria.XP(id) + "/" + ITMMaestria.XPNivel[ITMMaestria.NivelMax] + " XP)";
+            if (v >= Sombra) return ITMEquipas.Como(id, v);
             return "";
         }
 
@@ -264,6 +267,7 @@ namespace ITMJogo
         public static void Aplicar(GameObject go, int v, int id0)
         {
             if (go == null || v == Normal) return;
+            if (v >= Sombra) { ITMVisualVersao.Aplicar(go, v, id0); return; }   // v0.9p: possuído / imponente / equipas
             var joias = v == Ouro ? EscolherJoias(go) : null;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
