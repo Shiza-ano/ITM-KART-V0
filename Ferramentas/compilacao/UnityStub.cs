@@ -439,6 +439,7 @@ namespace UnityEngine
         public const int DefaultRaycastLayers = -5;
         public const int AllLayers = -1;
         public const int IgnoreRaycastLayer = 4;
+        public static int RaycastNonAlloc(Vector3 origin, Vector3 direction, RaycastHit[] results, float maxDistance, int layerMask, QueryTriggerInteraction q) { return 0; }
         public static bool Raycast(Vector3 o, Vector3 d) { return false; }
         public static bool Raycast(Vector3 o, Vector3 d, float m) { return false; }
         public static bool Raycast(Vector3 o, Vector3 d, float m, int l) { return false; }

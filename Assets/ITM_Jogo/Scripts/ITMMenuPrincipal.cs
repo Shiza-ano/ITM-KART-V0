@@ -21,7 +21,6 @@ namespace ITMJogo
         Button primeiro;
         readonly RectTransform[] hex = new RectTransform[NHex];
         const int NHex = 4;
-        RawImage xadrezMenu;
         RectTransform cartaoPesadelo;
         readonly RectTransform[] pilulas = new RectTransform[4];
 
@@ -32,40 +31,31 @@ namespace ITMJogo
             palco = ITMUI.NovoCanvas("UI Menu", 0, out cv);
             fundoMenu = ITMUI.Fundo(cv.transform, ITMAdmin.CaminhoFundo, Color.white);
 
-            // v0.9o MENU NO ESTILO NOVO (o fundo fica): faixa azul-noite à esquerda com o xadrez de corrida a deslizar e as
-            // riscas laranja e amarela (como no ecrã dos mapas), botões hexagonais grandes, ícones redondos em baixo e o
-            // MODO PESADELO como um cartão especial no canto (a pulsar).
-            var faixaR = ITMUI.Novo(cv.transform, "FaixaEsquerda");
-            faixaR.anchorMin = new Vector2(0, 0); faixaR.anchorMax = new Vector2(0, 1); faixaR.pivot = new Vector2(0, 0.5f);
-            faixaR.sizeDelta = new Vector2(640, 0); faixaR.anchoredPosition = Vector2.zero; faixaR.SetSiblingIndex(1);
-            var fx = faixaR.gameObject.AddComponent<Image>(); fx.color = new Color(0.05f, 0.07f, 0.25f, 0.88f); fx.raycastTarget = false;
-            var xm = ITMUI.Novo(faixaR, "Xadrez"); ITMUI.Encher(xm);
-            xadrezMenu = xm.gameObject.AddComponent<RawImage>(); xadrezMenu.raycastTarget = false;
-            var tx = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            var ca = new Color(1f, 1f, 1f, 0.07f); var cb = new Color(1f, 1f, 1f, 0f);
-            tx.SetPixels(new[] { ca, cb, cb, ca }); tx.filterMode = FilterMode.Point; tx.wrapMode = TextureWrapMode.Repeat; tx.Apply();
-            xadrezMenu.texture = tx; xadrezMenu.uvRect = new Rect(0, 0, 640f / 80f, 1080f / 80f);
-            for (int k = 0; k < 2; k++)
-            {
-                var r = ITMUI.Img(faixaR, "Risca" + k, null, k == 0 ? ITMUI.Laranja : ITMUI.Amarelo);
-                var rr = r.rectTransform; rr.anchorMin = new Vector2(1, 0); rr.anchorMax = new Vector2(1, 1); rr.pivot = new Vector2(0, 0.5f);
-                rr.sizeDelta = new Vector2(k == 0 ? 16 : 7, 0); rr.anchoredPosition = new Vector2(k * 22, 0);
-            }
+            // v0.9p MENU REFEITO: fundo 3D com 5 pilotos, gradiente suave à esquerda (para os botões se lerem), logo em cima à
+            // esquerda, ícones e moedas em cima à direita, "chips" com o que há para fazer hoje e o PASSE em faixa horizontal em
+            // baixo (como no FC Mobile: vês logo as próximas recompensas).
+            var grad = ITMUI.Novo(cv.transform, "Gradiente");
+            grad.anchorMin = new Vector2(0, 0); grad.anchorMax = new Vector2(0, 1); grad.pivot = new Vector2(0, 0.5f);
+            grad.sizeDelta = new Vector2(820, 0); grad.anchoredPosition = Vector2.zero; grad.SetSiblingIndex(1);
+            var gi = grad.gameObject.AddComponent<RawImage>(); gi.raycastTarget = false;
+            var gt = new Texture2D(64, 1, TextureFormat.RGBA32, false); gt.wrapMode = TextureWrapMode.Clamp;
+            for (int x = 0; x < 64; x++) { float u = x / 63f; gt.SetPixel(x, 0, new Color(0.04f, 0.03f, 0.16f, 0.82f * (1f - u * u))); }
+            gt.Apply(); gi.texture = gt;
 
             var logoImg = ITMUI.Img(palco, "Logo", "logo_itm_kart", Color.white);
-            logo = ITMUI.PosC(logoImg.rectTransform, 1672, 122, 480, 240);
+            logo = ITMUI.PosC(logoImg.rectTransform, 250, 112, 420, 200);
             logoImg.preserveAspect = true;
 
             string[] nomes = { "JOGAR", "2 JOGADORES", "DESAFIOS", "PERFIL" };
             string[] subs = { "garagem · pilotos · mapas · taças", "ecrã dividido no mesmo PC", "do dia e da semana", "maestria · conquistas · taças · recordes" };
-            float[] ys = { 330, 470, 580, 690 };
+            float[] ys = { 290, 522, 616, 710 };
             for (int i = 0; i < NHex; i++)
             {
                 int k = i;
                 bool grande = i == 0;
                 var cor = grande ? ITMUI.Hex("3cc43a") : ITMUI.Laranja;
                 var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/hexagono", cor, nomes[i], grande ? 66 : 42, grande ? Color.white : ITMUI.AzulEscuro, () => CarregouHex(k));
-                ITMUI.PosC((RectTransform)b.transform, 300, ys[i], grande ? 500 : 440, grande ? 130 : 88);
+                ITMUI.PosC((RectTransform)b.transform, 300, ys[i], grande ? 500 : 440, grande ? 130 : 84);
                 b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / (grande ? 130f : 88f);
                 var tb = ITMUI.TextoDe(b);
                 ITMUI.UmaLinha(tb, grande ? 66 : 42, 20);
@@ -79,17 +69,18 @@ namespace ITMJogo
 
             // v0.9o JOGAR JÁ (repete o último mapa, modo, piloto e kart: a corrida fica a 1 clique) e o painel da JORNADA
             BotaoJogarJa();
-            PainelJornada();
-            ITMEquipas.Painel(palco, 1660, 870);   // v0.9p evento de equipas
+            Chips();
+            FaixaPasse();
+            ITMEquipas.Painel(palco, 300, 843);   // v0.9p evento de equipas (por baixo dos botões)
 
             // MODO PESADELO: cartão especial (vermelho-escuro, a pulsar; cinzento e com cadeado enquanto está fechado)
             var pc = ITMUI.Botao(palco, "Pesadelo", "Sprites/painel", ITMPesadelo.Aberto ? ITMUI.Hex("5a0c16") : ITMUI.Hex("3a3440"), "", 0, Color.white, AbrirPesadelo);
-            cartaoPesadelo = (RectTransform)pc.transform; ITMUI.PosC(cartaoPesadelo, 1640, 880, 420, 170);
+            cartaoPesadelo = (RectTransform)pc.transform; ITMUI.PosC(cartaoPesadelo, 1740, 720, 320, 150);
             ITMUI.Contorno(pc.GetComponent<Image>(), ITMPesadelo.Aberto ? ITMUI.Hex("ff2a3a") : ITMUI.Hex("6a6470"), 4f);
             var tp1 = ITMUI.Txt(pc.transform, "T", "MODO PESADELO", 40, ITMPesadelo.Aberto ? ITMUI.Hex("ff4a5a") : ITMUI.Hex("9a94a0"), TextAnchor.MiddleCenter);
-            ITMUI.Local(tp1.rectTransform, 0, 24, 400, 54); ITMUI.Contorno(tp1, Color.black, 3f);
+            ITMUI.Local(tp1.rectTransform, 0, 22, 300, 54); ITMUI.UmaLinha(tp1, 40, 18); ITMUI.Contorno(tp1, Color.black, 3f);
             var tp2 = ITMUI.Txt(pc.transform, "S", ITMPesadelo.Aberto ? "foge da pizzaria... se conseguires" : "corre 10 vezes para abrir", 22, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter);
-            ITMUI.Local(tp2.rectTransform, 0, -30, 400, 30);
+            ITMUI.Local(tp2.rectTransform, 0, -30, 300, 30); ITMUI.UmaLinha(tp2, 22, 12);
             pc.gameObject.SetActive(ITMPesadelo.Aberto);   // v0.9o: o cartão só aparece com o comando de ADM
             if (!ITMPesadelo.Aberto)
             {
@@ -99,15 +90,15 @@ namespace ITMJogo
 
             string[] icones = { "icone_opcoes", "icone_controlos", "icone_creditos", "icone_sair" };
             string[] dicas = { "OPÇÕES", "TUTORIAL", "CRÉDITOS", "SAIR" };
-            float[] xs = { 120, 240, 360, 480 };
+            float[] xs = { 1578, 1674, 1770, 1866 };
             for (int i = 0; i < 4; i++)
             {
                 int k = i;
                 var b = ITMUI.Botao(palco, "Pilula_" + dicas[i], "Sprites/circulo", ITMUI.Hex("1a2170"), null, 0, Color.white, () => CarregouPilula(k));
-                ITMUI.PosC((RectTransform)b.transform, xs[i], 880, 92, 92);
+                ITMUI.PosC((RectTransform)b.transform, xs[i], 62, 78, 78);
                 ITMUI.Contorno(b.GetComponent<Image>(), ITMUI.Amarelo, 3f);
                 var ic = ITMUI.Img(b.transform, "Icone", "Sprites/" + icones[i], ITMUI.Amarelo);
-                ITMUI.Local(ic.rectTransform, 0, 0, 48, 48);
+                ITMUI.Local(ic.rectTransform, 0, 0, 42, 42);
                 ic.preserveAspect = true;
                 var dica = b.gameObject.AddComponent<ITMDica>();
                 dica.texto = dicas[i];
@@ -115,25 +106,25 @@ namespace ITMJogo
                 pilulas[i] = (RectTransform)b.transform;
             }
 
-            legenda = ITMUI.Txt(palco, "Legenda", "", 32, Color.white, TextAnchor.MiddleLeft);
-            ITMUI.Pos(legenda.rectTransform, 46, 928, 700, 970);
+            legenda = ITMUI.Txt(palco, "Legenda", "", 26, Color.white, TextAnchor.MiddleRight);
+            ITMUI.Pos(legenda.rectTransform, 1300, 106, 1906, 140);
             ITMUI.Sombra(legenda, new Color(0, 0, 0.25f, 0.9f), 2);
 
             aviso = ITMUI.Txt(palco, "Aviso", "", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter);
-            ITMUI.PosC(aviso.rectTransform, 960, 980, 1200, 80);
+            ITMUI.PosC(aviso.rectTransform, 1100, 880, 1100, 80);
             ITMUI.Contorno(aviso, ITMUI.AzulEscuro, 3);
 
             // carteira de moedas (debaixo do logo)
             var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.Hex("1e1f24"));
-            ITMUI.PosC(cart.rectTransform, 1672, 282, 210, 70);
-            cart.pixelsPerUnitMultiplier = 128f / 70f;
+            ITMUI.PosC(cart.rectTransform, 1410, 62, 210, 66);
+            cart.pixelsPerUnitMultiplier = 128f / 66f;
             var icMoeda = ITMUI.Img(cart.transform, "Moeda", "Sprites/moeda", Color.white);
             ITMUI.Local(icMoeda.rectTransform, -62, 0, 54, 54); icMoeda.preserveAspect = true;
             tCarteira = ITMUI.Txt(cart.transform, "Valor", "x " + ITMLoja.Moedas, 36, ITMUI.Amarelo, TextAnchor.MiddleLeft);
             ITMUI.Local(tCarteira.rectTransform, 30, 0, 130, 60);
 
-            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.9   ·   Augusto · João · Mourão · Paulo", 24, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight);
-            ITMUI.Pos(versao.rectTransform, 1100, 1030, 1900, 1070);
+            var versao = ITMUI.Txt(palco, "Versao", "ITM KART  v0.9   ·   Augusto · João · Mourão · Paulo", 18, new Color(1, 1, 1, 0.7f), TextAnchor.LowerRight);
+            ITMUI.Pos(versao.rectTransform, 1300, 902, 1906, 930);
             ITMUI.Sombra(versao, new Color(0, 0, 0, 0.8f), 2);
 
             // aviso de desafios novos (um ponto em cima do botão DESAFIOS)
@@ -163,7 +154,7 @@ namespace ITMJogo
             int m; ITMModo.Modo modo; string nomeModo;
             UltimaCorrida(out m, out modo, out nomeModo);
             var b = ITMUI.Botao(palco, "JogarJa", "Sprites/hexagono", ITMUI.Amarelo, "JOGAR JÁ ▶", 46, ITMUI.AzulEscuro, JogarJa);
-            ITMUI.PosC((RectTransform)b.transform, 300, 190, 460, 104);
+            ITMUI.PosC((RectTransform)b.transform, 300, 418, 460, 100);
             var tb = ITMUI.TextoDe(b); tb.rectTransform.offsetMin = new Vector2(20, 22); tb.rectTransform.offsetMax = new Vector2(-20, -4);
             var st = ITMUI.Txt(b.transform, "Sub", ITMMapas.Lista[m].nome + " · " + nomeModo, 18, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Local(st.rectTransform, 0, -30, 420, 24); ITMUI.UmaLinha(st, 18, 12);
@@ -200,36 +191,166 @@ namespace ITMJogo
             ITMCarregamento.Ir(ITMMapas.Lista[m].cena);
         }
 
-        // ------------------------------------------------------------ v0.9o painel da JORNADA (o que há para fazer hoje)
-        void PainelJornada()
+        // ------------------------------------------------------------ v0.9p "chips" do dia (à direita, por cima dos pilotos)
+        void Chips()
         {
-            var p = ITMUI.Img(palco, "Jornada", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.9f));
-            ITMUI.PosC(p.rectTransform, 1660, 560, 460, 430);
-            ITMUI.Contorno(p, ITMUI.Hex("B060FF"), 4f);
-            float y = 175f;
-            System.Func<string, int, Color, Text> L = (s, tam, c) =>
-            {
-                var t = ITMUI.Txt(p.transform, "L", s, tam, c, TextAnchor.MiddleLeft);
-                ITMUI.Local(t.rectTransform, 0, y, 410, tam + 12); ITMUI.Contorno(t, ITMUI.AzulEscuro, 2f);
-                y -= tam + 14; return t;
-            };
-            int nv = ITMJornada.NivelPasse;
-            L("PASSE DE " + ITMJornada.NomeMes, 30, ITMUI.Hex("C9A6FF"));
-            L("NÍVEL " + nv + " / " + ITMJornada.Niveis + (nv < ITMJornada.Niveis ? "  ·  próximo: " + ITMJornada.TextoPremio(nv + 1) : "  ·  COMPLETO!"), 20, Color.white);
-            var barra = ITMUI.Img(p.transform, "Barra", "Sprites/pilula", new Color(1, 1, 1, 0.15f));
-            ITMUI.Local(barra.rectTransform, 0, y + 4, 410, 20);
-            var enche = ITMUI.Img(barra.transform, "Enche", "Sprites/pilula", ITMUI.Hex("B060FF"));
-            var er = enche.rectTransform; er.anchorMin = Vector2.zero; er.anchorMax = new Vector2(Mathf.Max(0.04f, ITMJornada.ProgressoNivel), 1); er.offsetMin = er.offsetMax = Vector2.zero;
-            y -= 34;
             int ps = ITMJornada.ProgressoSemana;
-            L("MAPA DA SEMANA · PRÉMIOS ×2", 24, ITMUI.Amarelo);
-            L(ITMJornada.NomeMapaSemana + "  ·  pódios " + Mathf.Min(ps, ITMJornada.MetaSemana) + "/" + ITMJornada.MetaSemana + (ps >= ITMJornada.MetaSemana ? " ✔" : " (+" + ITMJornada.PremioSemana + ")"), 20, Color.white);
-            y -= 6;
-            L("1.ª VITÓRIA DO DIA: " + (ITMJornada.VitoriaDoDiaPorGanhar ? "+" + ITMJornada.BonusVitoriaDia + " por ganhar" : "feita ✔"), 22, ITMJornada.VitoriaDoDiaPorGanhar ? ITMUI.Laranja : ITMUI.Hex("3CB44B"));
             int g = ITMJornada.GomosGratis;
-            L((g > 0 ? g + " GOMO" + (g > 1 ? "S" : "") + " GRÁTIS na garagem" : "gomo grátis a cada " + ITMJornada.KmPorGomo.ToString("0") + " km") + "  ·  faltam " + ITMJornada.KmParaGomo.ToString("0") + " km", 20, ITMUI.Hex("7CE07A"));
             int porFazer = 0; foreach (var d in ITMDesafios.DoDia()) if (!d.feito) porFazer++;
-            L(porFazer > 0 ? porFazer + " DESAFIO" + (porFazer > 1 ? "S" : "") + " DE HOJE POR FAZER" : "DESAFIOS DE HOJE FEITOS ✔", 22, porFazer > 0 ? Color.white : ITMUI.Hex("3CB44B"));
+            Chip(0, "MAPA DA SEMANA ×2", ITMJornada.NomeMapaSemana + " · pódios " + Mathf.Min(ps, ITMJornada.MetaSemana) + "/" + ITMJornada.MetaSemana + (ps >= ITMJornada.MetaSemana ? " ✔" : ""), ITMUI.Amarelo, "Sprites/icone_modo_voltas");
+            Chip(1, "1.ª VITÓRIA DO DIA", ITMJornada.VitoriaDoDiaPorGanhar ? "+" + ITMJornada.BonusVitoriaDia + " moedas por ganhar" : "feita ✔", ITMJornada.VitoriaDoDiaPorGanhar ? ITMUI.Laranja : ITMUI.Hex("3CB44B"), "Sprites/medalha");
+            Chip(2, g > 0 ? g + " GOMO" + (g > 1 ? "S" : "") + " GRÁTIS" : "GOMO GRÁTIS", g > 0 ? "abre na garagem" : "faltam " + ITMJornada.KmParaGomo.ToString("0") + " km", ITMUI.Hex("7CE07A"), "Sprites/brilho");
+            Chip(3, "DESAFIOS DE HOJE", porFazer > 0 ? porFazer + " por fazer" : "todos feitos ✔", porFazer > 0 ? Color.white : ITMUI.Hex("3CB44B"), "Sprites/icone_modo_taca");
+        }
+
+        void Chip(int i, string titulo, string sub, Color cor, string icone)
+        {
+            var c = ITMUI.Img(palco, "Chip" + i, "Sprites/pilula", new Color(0.05f, 0.06f, 0.22f, 0.86f));
+            ITMUI.PosC(c.rectTransform, 1766, 210 + i * 92, 290, 80);
+            c.pixelsPerUnitMultiplier = 128f / 80f;
+            ITMUI.Contorno(c, new Color(cor.r, cor.g, cor.b, 0.7f), 2f);
+            var bola = ITMUI.Img(c.transform, "Bola", "Sprites/circulo", new Color(cor.r * 0.35f, cor.g * 0.35f, cor.b * 0.35f, 1f));
+            ITMUI.Local(bola.rectTransform, -108, 0, 62, 62);
+            var ic = ITMUI.Img(bola.transform, "Ic", icone, cor); ic.preserveAspect = true;
+            ITMUI.Local(ic.rectTransform, 0, 0, 38, 38);
+            var t = ITMUI.Txt(c.transform, "T", titulo, 20, cor, TextAnchor.MiddleLeft);
+            ITMUI.Local(t.rectTransform, 30, 13, 200, 28); ITMUI.UmaLinha(t, 20, 12); ITMUI.Contorno(t, ITMUI.AzulEscuro, 2f);
+            var s = ITMUI.Txt(c.transform, "S", sub, 16, new Color(1, 1, 1, 0.85f), TextAnchor.MiddleLeft);
+            ITMUI.Local(s.rectTransform, 30, -14, 200, 24); ITMUI.UmaLinha(s, 16, 10);
+        }
+
+        // ------------------------------------------------------------ v0.9p PASSE em faixa (estilo FC Mobile)
+        public static string PremioCurto(int n)
+        {
+            switch (n)
+            {
+                case 5: return "3 GOMOS";
+                case 10: return "EMOTE";
+                case 15: return "PILOTO";
+                case 20: return "5 GOMOS";
+                case 25: return "PRATA";
+                case 30: return "KART\n+3 000";
+            }
+            return "250";
+        }
+        static string IconePremio(int n)
+        {
+            switch (n)
+            {
+                case 5: case 20: return "Sprites/brilho";
+                case 10: return "Sprites/confeti";
+                case 15: return "Sprites/icone_cadeado";
+                case 25: return "Sprites/medalha";
+                case 30: return "Sprites/icone_modo_voltas";
+            }
+            return "Sprites/moeda";
+        }
+        static bool PremioGrande(int n) { return n % 5 == 0; }
+
+        // um quadrado de recompensa (usado na faixa do menu e no ecrã do passe)
+        static void Recompensa(Transform pai, int n, float x, float y, float w, float h, int nv)
+        {
+            bool feito = n <= nv, proximo = n == nv + 1, grande = PremioGrande(n);
+            Color fundo = feito ? new Color(0.12f, 0.36f, 0.2f, 0.95f) : grande ? new Color(0.36f, 0.16f, 0.55f, 0.97f) : new Color(0.08f, 0.1f, 0.32f, 0.95f);
+            var c = ITMUI.Img(pai, "Nivel" + n, "Sprites/painel", fundo);
+            ITMUI.Local(c.rectTransform, x, y, w, h);
+            c.pixelsPerUnitMultiplier = 2.5f;
+            ITMUI.Contorno(c, proximo ? ITMUI.Amarelo : grande ? ITMUI.Hex("C9A6FF") : new Color(1, 1, 1, 0.18f), proximo ? 4f : 2f);
+            if (proximo) c.gameObject.AddComponent<ITMPulsar>();
+            float lado = Mathf.Min(w, h) * 0.42f;
+            var ic = ITMUI.Img(c.transform, "Ic", IconePremio(n), n == 25 ? ITMUI.Hex("D8DCE6") : (n % 5 == 0 && n != 15 ? ITMUI.Amarelo : Color.white));
+            ic.preserveAspect = true;
+            ITMUI.Local(ic.rectTransform, 0, h * 0.14f, lado, lado);
+            if (feito) ic.color = new Color(ic.color.r, ic.color.g, ic.color.b, 0.45f);
+            var t = ITMUI.Txt(c.transform, "T", PremioCurto(n), Mathf.RoundToInt(h * 0.2f), feito ? new Color(1, 1, 1, 0.6f) : Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(t.rectTransform, 0, -h * 0.3f, w - 8, h * 0.36f); ITMUI.Contorno(t, ITMUI.AzulEscuro, 2f);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = Mathf.RoundToInt(h * 0.2f); t.lineSpacing = 0.8f;
+            if (feito)
+            {
+                var v = ITMUI.Txt(c.transform, "Ok", "✔", Mathf.RoundToInt(h * 0.34f), ITMUI.Hex("7CFF8A"), TextAnchor.MiddleCenter);
+                ITMUI.Local(v.rectTransform, w * 0.3f, h * 0.3f, 40, 40); ITMUI.Contorno(v, Color.black, 2f);
+            }
+        }
+
+        // a linha de progresso com os números dos níveis por baixo dos quadrados
+        static void Linha(Transform pai, int primeiro, int quantos, float x0, float passo, float y, int nv, float progresso, float raio)
+        {
+            var fundo = ITMUI.Img(pai, "Linha", null, new Color(1, 1, 1, 0.16f));
+            ITMUI.Local(fundo.rectTransform, x0 + passo * (quantos - 1) * 0.5f, y, passo * (quantos - 1), 8);
+            // parte cheia: até ao nível atual + a fração do próximo
+            float cheio = Mathf.Clamp((nv - primeiro) + progresso, 0f, quantos - 1);
+            if (cheio > 0f)
+            {
+                var ch = ITMUI.Img(pai, "Cheia", null, ITMUI.Hex("B060FF"));
+                ITMUI.Local(ch.rectTransform, x0 + passo * cheio * 0.5f, y, passo * cheio, 8);
+            }
+            for (int k = 0; k < quantos; k++)
+            {
+                int n = primeiro + k;
+                bool feito = n <= nv, proximo = n == nv + 1;
+                var bola = ITMUI.Img(pai, "No" + n, "Sprites/circulo", feito ? ITMUI.Hex("B060FF") : proximo ? ITMUI.Amarelo : ITMUI.Hex("232a66"));
+                ITMUI.Local(bola.rectTransform, x0 + k * passo, y, raio * 2, raio * 2);
+                ITMUI.Contorno(bola, ITMUI.AzulEscuro, 2f);
+                var tn = ITMUI.Txt(bola.transform, "N", n.ToString(), Mathf.RoundToInt(raio * 1.05f), proximo ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Encher(tn.rectTransform);
+            }
+        }
+
+        void FaixaPasse()
+        {
+            int nv = ITMJornada.NivelPasse;
+            var f = ITMUI.Botao(palco, "Passe", "Sprites/painel", new Color(0.04f, 0.05f, 0.2f, 0.9f), null, 0, Color.white, AbrirPasse);
+            var fr = (RectTransform)f.transform; ITMUI.PosC(fr, 960, 1006, 1890, 140);
+            f.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
+            ITMUI.Contorno(f.GetComponent<Image>(), ITMUI.Hex("B060FF"), 3f);
+            // cabeçalho à esquerda
+            var t1 = ITMUI.Txt(f.transform, "T", "PASSE DE " + ITMJornada.NomeMes, 26, ITMUI.Hex("C9A6FF"), TextAnchor.MiddleLeft);
+            ITMUI.Local(t1.rectTransform, -790, 34, 280, 34); ITMUI.UmaLinha(t1, 26, 14); ITMUI.Contorno(t1, ITMUI.AzulEscuro, 2f);
+            var t2 = ITMUI.Txt(f.transform, "N", "NÍVEL " + nv + "<size=24> / " + ITMJornada.Niveis + "</size>", 40, Color.white, TextAnchor.MiddleLeft);
+            ITMUI.Local(t2.rectTransform, -790, -6, 280, 48); ITMUI.Contorno(t2, ITMUI.AzulEscuro, 3f);
+            var t3 = ITMUI.Txt(f.transform, "V", "ver tudo ▶", 18, ITMUI.Amarelo, TextAnchor.MiddleLeft);
+            ITMUI.Local(t3.rectTransform, -790, -46, 280, 24);
+            // 8 recompensas seguintes (começa 1 antes do nível atual para se ver a última que ganhaste)
+            const int quantas = 8;
+            int primeiro = Mathf.Clamp(nv, 1, ITMJornada.Niveis - quantas + 1);
+            float x0 = -500f, passo = 186f;
+            for (int k = 0; k < quantas; k++) Recompensa(f.transform, primeiro + k, x0 + k * passo, 16, 166, 84, nv);
+            Linha(f.transform, primeiro, quantas, x0, passo, -46, nv, ITMJornada.ProgressoNivel, 15);
+        }
+
+        int paginaPasse;
+        RectTransform conteudoPasse;
+        void AbrirPasse()
+        {
+            if (painelAtual != null) return;
+            var p = NovoPainel("PASSE DE " + ITMJornada.NomeMes, 760);
+            p.sizeDelta = new Vector2(1780, 760);
+            int nv = ITMJornada.NivelPasse;
+            paginaPasse = Mathf.Clamp(nv / 10, 0, 2);
+            var info = ITMUI.Txt(p, "Info", "NÍVEL " + nv + " / " + ITMJornada.Niveis + "  ·  " + (nv < ITMJornada.Niveis ? Mathf.RoundToInt(ITMJornada.ProgressoNivel * ITMJornada.XPNivel) + " / " + ITMJornada.XPNivel + " XP para o próximo" : "COMPLETO!") +
+                "\n<size=22><color=#C9A6FF>ganhas XP em todas as corridas · as recompensas entram sozinhas · o passe recomeça no dia 1</color></size>", 32, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(info.rectTransform, 0, 250, 1500, 90); ITMUI.Contorno(info, ITMUI.AzulEscuro, 2f);
+            var esq = ITMUI.Botao(p, "Esq", "Sprites/circulo", ITMUI.Laranja, "◀", 40, ITMUI.AzulEscuro, () => { paginaPasse = Mathf.Max(0, paginaPasse - 1); PaginaPasse(p); });
+            ITMUI.Local((RectTransform)esq.transform, -830, 0, 80, 80);
+            var dir = ITMUI.Botao(p, "Dir", "Sprites/circulo", ITMUI.Laranja, "▶", 40, ITMUI.AzulEscuro, () => { paginaPasse = Mathf.Min(2, paginaPasse + 1); PaginaPasse(p); });
+            ITMUI.Local((RectTransform)dir.transform, 830, 0, 80, 80);
+            PaginaPasse(p);
+        }
+
+        void PaginaPasse(RectTransform p)
+        {
+            if (conteudoPasse != null) Destroy(conteudoPasse.gameObject);
+            conteudoPasse = ITMUI.Novo(p, "Pagina"); ITMUI.Local(conteudoPasse, 0, 0, 1600, 500);
+            int nv = ITMJornada.NivelPasse, primeiro = paginaPasse * 10 + 1;
+            float x0 = -702f, passo = 156f;
+            for (int k = 0; k < 10; k++) Recompensa(conteudoPasse, primeiro + k, x0 + k * passo, 40, 140, 190, nv);
+            Linha(conteudoPasse, primeiro, 10, x0, passo, -100, nv, ITMJornada.ProgressoNivel, 22);
+            var pg = ITMUI.Txt(conteudoPasse, "Pg", "níveis " + primeiro + "–" + (primeiro + 9) + "   ·   página " + (paginaPasse + 1) + "/3", 24, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter);
+            ITMUI.Local(pg.rectTransform, 0, -165, 800, 32);
+            // o prémio grande desta página, por extenso
+            int grande = primeiro + 9;
+            var tg = ITMUI.Txt(conteudoPasse, "Grande", "NÍVEL " + (primeiro + 4) + ": " + ITMJornada.TextoPremio(primeiro + 4) + "   ·   NÍVEL " + grande + ": " + ITMJornada.TextoPremio(grande), 26, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.Local(tg.rectTransform, 0, -205, 1500, 34); ITMUI.Contorno(tg, ITMUI.AzulEscuro, 2f);
         }
 
         // os botões entram a deslizar da esquerda
@@ -247,7 +368,7 @@ namespace ITMJogo
                     var r = i < NHex ? hex[i] : pilulas[i - NHex];
                     float u = Mathf.Clamp01((t - i * 0.07f) / 0.45f);
                     float e = 1f - Mathf.Pow(1f - u, 3f);
-                    r.anchoredPosition = finais[i] + (i < NHex ? new Vector2(-560f * (1f - e), 0) : new Vector2(0, -160f * (1f - e)));
+                    r.anchoredPosition = finais[i] + (i < NHex ? new Vector2(-560f * (1f - e), 0) : new Vector2(0, 160f * (1f - e)));
                 }
                 yield return null;
             }
@@ -258,7 +379,6 @@ namespace ITMJogo
         {
             // logo a "respirar"
             if (logo != null) logo.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 2.2f) * 0.025f);
-            if (xadrezMenu != null) { var r = xadrezMenu.uvRect; r.y = Mathf.Repeat(Time.unscaledTime * 0.25f, 2f); xadrezMenu.uvRect = r; }
             if (cartaoPesadelo != null && ITMPesadelo.Aberto) cartaoPesadelo.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 3f) * 0.025f);
 
             if (avisoT > 0f)
