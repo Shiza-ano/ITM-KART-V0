@@ -121,9 +121,11 @@ namespace ITMJogo
                 var l = new List<int>();
                 for (int i = 0; i < total; i++) if (!ITMSkins.Removido(i)) l.Add(i);
                 // ordem da grelha: da raridade mais comum para a mais rara (o Paulo, o principal, fica em 1.º)
+                // v0.9p: agrupadas pela CLASSE (Paulo, Dino, Malta do ITM, Memes, Rua, Lendas) e, dentro dela, por raridade
                 l.Sort((a, b) =>
                 {
-                    int c = RaridadeDe(a).CompareTo(RaridadeDe(b));
+                    int c = Classe(ITMSkins.Base(a)).CompareTo(Classe(ITMSkins.Base(b)));
+                    if (c == 0) c = RaridadeDe(a).CompareTo(RaridadeDe(b));
                     return c != 0 ? c : a.CompareTo(b);
                 });
                 ordem = l.ToArray();

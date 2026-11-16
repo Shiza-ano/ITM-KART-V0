@@ -152,8 +152,8 @@ def retrato(pg, i):
     bb = fig.getbbox() or (0, 0, 1372, 1372)
     alto = bb[3] - bb[1]
     # cabeça e ombros: o terço de cima da personagem
-    cy = bb[1] + alto * 0.30
-    crop = fig.crop((686 - 686, int(cy - 343), 686 + 686, int(cy + 343))).resize((686, 343), Image.LANCZOS)
+    cy = bb[1] + alto * 0.25
+    crop = fig.crop((0, int(cy - 330), 1372, int(cy + 356))).resize((686, 343), Image.LANCZOS)
     bg = fundo(686, 343, mix(cr, (255, 255, 255), 0.35), mix(cr, (0, 0, 0), 0.45))
     bg.alpha_composite(crop)
     out = os.path.join(UI, 'Retratos/%02d_%s.png' % (i, FICH[i]))
