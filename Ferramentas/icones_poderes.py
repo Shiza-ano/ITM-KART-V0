@@ -137,7 +137,7 @@ def simbolo(d, nome, cx, cy, r):
 def icone(i):
     """v0.9p: só o ÍCONE em grande (sem a cara): aro da raridade, fundo com as cores da carta do piloto e o símbolo."""
     carta = Image.open(os.path.join(UI, 'Cartas', '%02d_%s.png' % (i, FICHEIROS[i]))).convert('RGBA')
-    c1 = carta.getpixel((14, 14)); c2 = carta.getpixel((14, carta.height // 2 + 40))
+    c1 = carta.getpixel((60, 60)); c2 = carta.getpixel((60, carta.height // 2 + 40))
     im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     cr = hexc(CORES_RAR[RAR[i]])

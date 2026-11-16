@@ -1139,19 +1139,12 @@ def k_tanque_v9(M, P):
     return ''
 
 def k_chuveiro_v9(M, P):
-    # banheira de ouro com água azul, chuveiro com gotas, para-choques cromado, chassis preto
-    chassis_preto(M, P)
-    top = banheira(M, P, M['OURO'])
-    for (x, y) in ((22, 50), (-22, 50), (22, -62), (-22, -62)): P(esfera((x, y, 13), (5, 5, 5), 16, 8), M['OURO'])
-    P(tubo([(0, -76, 30), (0, -80, 74), (0, -78, 88), (0, -60, 94), (0, -50, 90)], 1.8, 'chuveiro'), M['METAL'])
-    P(cil((0, -50, 88), 8, 3, v=24, r2=5.5), M['METAL'])
-    for k in range(9): P(esfera((-12 + (k % 3) * 12, -54 + (k // 3) * 6, 78 - (k % 4) * 9), (1.6, 1.6, 2.6), 10, 6), M['AGUA'])
-    for (x, y, r) in ((-14, -30, 5), (-6, -36, 4), (12, 40, 4.5), (18, 30, 3.5)): P(esfera((x, y, top - 5), (r, r, r * 0.7), 16, 8), M['BRANCO'])
-    pato(M, P, (16, 52, top - 5), 1.2)
-    for s in (1, -1): P(tubo([(s * 8, -74, top - 2), (s * 8, -72, top + 6), (s * 8, -66, top + 6)], 1.2, 'torneira'), M['METAL'])
+    # v0.9p: os testers acharam o LENDA pior do que o nível 5 antigo (tinha perdido o nitro, o neon, a coroa, as gotas a
+    # brilhar e os autocolantes). Agora é o nível 5 completo + para-choques cromado, chuveiro maior e mais gotas a brilhar.
+    k_chuveiro(5, M, P)
     P(tubo([(-40, 76, 14), (-30, 90, 14), (0, 94, 14), (30, 90, 14), (40, 76, 14)], 3, 'pc'), M['METAL'])
-    farois(M, P, 70, 22, 14, 4.5); P(caixa((0, 62, 15), (30, 20, 8), 3), M['PRETO'])
-    escapes_tras(M, P, -84, 18, 16, 3.2, M['METAL']); farolins(M, P, -81.6, 24, 20)
+    P(cil((0, -50, 92), 10, 3, v=28, r2=7), M['OURO'])
+    for k in range(6): P(esfera((-10 + (k % 3) * 10, -48 + (k // 3) * 5, 60 - k * 4), (1.4, 1.4, 2.4), 10, 6), M['NEON'])
     return 'gorda'
 
 def k_broca(M, P):
@@ -1495,6 +1488,10 @@ if __name__ == '__main__':
                 pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))
                 if pasta: prever(pasta, k, N, tipo)
         sys.exit(0)
+    if args[:1] == ['chuveiro']:   # v0.9p: só o Chuveiro LENDA
+        pecas, tipo = construir('chuveiro', 5); exportar(pecas, 'kg_chuveiro_5')
+        if pasta: prever(pasta, 'chuveiro', 5, tipo)
+        print('RODA', tipo); sys.exit(0)
     if args[:1] == ['ultra']:   # v0.9o: só o Pesadelo LENDA ultra
         pecas, tipo = construir('pesadelo', 5); exportar(pecas, 'kg_pesadelo_5')
         if pasta: prever(pasta, 'pesadelo', 5, tipo)

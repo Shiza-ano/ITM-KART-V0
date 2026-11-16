@@ -767,7 +767,7 @@ namespace ITMJogo
         {
             atual = (atual + d + Karts.Length) % Karts.Length;
             selecionada = -1;
-            // v0.9p ELEVADOR (como no Angry Birds Go): o kart desce por um buraco no prato e o novo sobe numa base dourada
+            // v0.9p ELEVADOR (como no Angry Birds Go; mais lento a pedido dos testers: ~1,75 s): o kart desce por um buraco no prato e o novo sobe numa base dourada
             if (elevador != null) { StopCoroutine(elevador); LimparElevador(); }
             elevador = StartCoroutine(Elevador());
             AtualizarUI();
@@ -787,9 +787,9 @@ namespace ITMJogo
         {
             buraco = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, 0.138f, 0), new Vector3(0.1f, 0.002f, 0.1f), ITMUI.Hex("0c0d12"));
             float t = 0f;
-            while (t < 0.22f)   // abre o buraco e o kart afunda
+            while (t < 0.45f)   // abre o buraco e o kart afunda
             {
-                t += Time.unscaledDeltaTime; float u = Mathf.Clamp01(t / 0.22f);
+                t += Time.unscaledDeltaTime; float u = Mathf.Clamp01(t / 0.45f);
                 buraco.transform.localScale = new Vector3(2.7f * Mathf.Min(1f, u * 1.6f), 0.002f, 2.7f * Mathf.Min(1f, u * 1.6f));
                 kartRaiz.localPosition = new Vector3(0, Mathf.Lerp(alturaKart, -1.4f, u * u), 0);
                 yield return null;
@@ -797,9 +797,9 @@ namespace ITMJogo
             PorKart(false);
             baseOuro = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, -1.5f, 0), new Vector3(2.5f, 0.04f, 2.5f), ITMUI.Hex("ffc21f"));
             t = 0f;
-            while (t < 0.45f)   // sobe com a base dourada e dá um saltinho no fim
+            while (t < 0.85f)   // sobe com a base dourada e dá um saltinho no fim
             {
-                t += Time.unscaledDeltaTime; float u = Mathf.Clamp01(t / 0.45f);
+                t += Time.unscaledDeltaTime; float u = Mathf.Clamp01(t / 0.85f);
                 float e = 1f + 2.2f * Mathf.Pow(u - 1f, 3f) + 1.2f * Mathf.Pow(u - 1f, 2f);   // passa um pouco e volta
                 float y = Mathf.LerpUnclamped(-1.4f, alturaKart, e);
                 kartRaiz.localPosition = new Vector3(0, y, 0);
@@ -808,9 +808,9 @@ namespace ITMJogo
             }
             ITMSons.Moeda();
             t = 0f;
-            while (t < 0.3f)   // o buraco fecha e a base dourada encolhe
+            while (t < 0.45f)   // o buraco fecha e a base dourada encolhe
             {
-                t += Time.unscaledDeltaTime; float u = 1f - Mathf.Clamp01(t / 0.3f);
+                t += Time.unscaledDeltaTime; float u = 1f - Mathf.Clamp01(t / 0.45f);
                 buraco.transform.localScale = new Vector3(2.7f * u, 0.002f, 2.7f * u);
                 baseOuro.transform.localScale = new Vector3(2.5f * u, 0.04f, 2.5f * u);
                 yield return null;
