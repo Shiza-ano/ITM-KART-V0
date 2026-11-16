@@ -161,10 +161,20 @@ namespace ITMJogo
                     Color c = bc ? m.GetColor("_BaseColor") : m.GetColor("_Color");
                     float h, s, val; Color.RGBToHSV(c, out h, out s, out val);
                     float lum = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+                    string nm = m.name.ToLowerInvariant();
+                    bool olho = (nm.Contains("olho") && !nm.Contains("sobrolho")) || nm.Contains("pupila") || nm.Contains("iris");
+                    if (imponente && id == 21)
+                    {
+                        // ESPECTRO IMPONENTE: as cores dele ficam; as runas e o núcleo brilham o dobro e os olhos acendem
+                        if (m.HasProperty("_EmissionColor") && m.IsKeywordEnabled("_EMISSION")) { m.SetColor("_EmissionColor", m.GetColor("_EmissionColor") * 2.2f); brilha = true; }
+                        if (olho && m.HasProperty("_EmissionColor")) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(0.82f, 0.45f, 1f) * 1.8f); brilha = true; }
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", Mathf.Max(m.GetFloat("_Metallic"), 0.45f));
+                        continue;
+                    }
                     if (lum < 0.08f)
                     {
-                        // olhos, bocas: no possuído os olhos acendem
-                        if (v == ITMVariantes.Sombra && m.HasProperty("_EmissionColor")) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", pal.brilho * 1.4f); brilha = true; }
+                        // olhos: no possuído acendem (o cabelo e o resto do preto ficam pretos)
+                        if (v == ITMVariantes.Sombra && olho && m.HasProperty("_EmissionColor")) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", pal.brilho * 1.4f); brilha = true; }
                         continue;
                     }
                     Color n;
@@ -188,7 +198,7 @@ namespace ITMJogo
             var rig = go.GetComponent<ITMRig>();
             if (base0 != null && rig != null && !rig.plano)
             {
-                if (v == ITMVariantes.Sombra) Chifres(go, rig, base0, pal, imponente);
+                if (v == ITMVariantes.Sombra) Chifres(go, rig, base0, pal, imponente, id);
                 else Espinhos(go, rig, base0, pal);
             }
             if (go.GetComponent<ITMAuraDourada>() == null)
@@ -223,25 +233,26 @@ namespace ITMJogo
         }
 
         // chifres do Espectro na cabeça (o Imponente leva chifres maiores e uma coroa de espinhos)
-        static void Chifres(GameObject go, ITMRig rig, Material mBase, Paleta pal, bool imponente)
+        static void Chifres(GameObject go, ITMRig rig, Material mBase, Paleta pal, bool imponente, int id)
         {
             var cab = rig.cabeca != null ? rig.cabeca : go.transform;
             var b = Limites(cab);
             float hh = b.size.y, hw = Mathf.Max(b.size.x, b.size.z);
             var up = go.transform.up; var dir = go.transform.right;
-            Vector3 topo = b.center + up * (hh * 0.42f);
+            Vector3 topo = b.center + up * (hh * 0.30f);
             float k = imponente ? 1.6f : 1f;
-            foreach (float ld in new[] { -1f, 1f })
+            bool espectro = imponente && id == 21;
+            if (!espectro) foreach (float ld in new[] { -1f, 1f })
             {
                 var rot = Quaternion.AngleAxis(-ld * 24f, go.transform.forward) * go.transform.rotation;
-                Peca(cab, mBase, pal.escuro, pal.brilho * 0.25f, topo + dir * ld * hw * 0.3f, rot, new Vector3(hw * 0.16f, hh * 0.42f * k, hw * 0.16f));
+                Peca(cab, mBase, pal.escuro, pal.brilho * 0.25f, topo + dir * ld * hw * 0.24f, rot, new Vector3(hw * 0.16f, hh * 0.42f * k, hw * 0.16f));
             }
             if (!imponente) return;
             for (int i = 0; i < 5; i++)   // coroa de espinhos a brilhar
             {
                 float a = (i - 2) * 22f;
                 var rot = Quaternion.AngleAxis(a, go.transform.forward) * go.transform.rotation;
-                Peca(cab, mBase, pal.claro, pal.brilho * 1.2f, topo + dir * ((i - 2) * hw * 0.11f) - go.transform.forward * hw * 0.12f, rot, new Vector3(hw * 0.08f, hh * 0.22f, hw * 0.08f));
+                Peca(cab, mBase, pal.claro, pal.brilho * 1.2f, topo + up * (hh * 0.06f) + dir * ((i - 2) * hw * 0.11f) - go.transform.forward * hw * 0.12f, rot, new Vector3(hw * 0.08f, hh * 0.22f, hw * 0.08f));
             }
         }
 
