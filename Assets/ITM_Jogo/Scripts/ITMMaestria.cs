@@ -263,6 +263,13 @@ namespace ITMJogo
             return pasta + id.ToString("00") + "_" + ITMElenco.Ficheiros[id];
         }
 
+        // v0.9p: só a CABEÇA da personagem na versão (garagem); se faltar, usa a carta
+        public static string Cabeca(int id, int v)
+        {
+            string pasta = v == Prata ? "Prata" : v == Ouro ? "Ouro" : v == Sombra ? "Sombra" : v == EqDino ? "Dino" : v == EqMagma ? "Magma" : "Normal";
+            return "Cabecas/" + pasta + "/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id];
+        }
+
         public static string ComoDesbloquear(int id, int v)
         {
             if (v == Prata) return "custa " + PrecoPrata(id) + " moedas";

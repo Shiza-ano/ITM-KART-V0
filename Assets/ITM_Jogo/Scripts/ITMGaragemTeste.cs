@@ -270,7 +270,7 @@ namespace ITMJogo
             if (PlayerPrefs.GetInt("ITM_BonusGaragem", 0) == 0) { PlayerPrefs.SetInt("ITM_BonusGaragem", 1); ITMLoja.Ganhar(500); bonusAviso = true; }
             ambAntes = RenderSettings.ambientLight; modoAntes = RenderSettings.ambientMode; fogAntes = RenderSettings.fog;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.46f, 0.44f, 0.5f);   // cave: luz ambiente mais baixa e morna
+            RenderSettings.ambientLight = new Color(0.42f, 0.42f, 0.52f);   // v0.9p: oficina à noite (um pouco mais fria, para os néons se verem)
             RenderSettings.fog = false;
 
             estudio = new GameObject("Garagem Teste (3D)");
@@ -439,8 +439,11 @@ namespace ITMJogo
             tCor = corB.GetComponentInChildren<Text>();
             var piloto = ITMUI.Botao(palco, "Piloto", "Sprites/hexagono", ITMUI.Azul, "", 0, Color.white, () => AbrirPilotos(palco));
             ITMUI.PosC((RectTransform)piloto.transform, 1345, 990, 230, 100);
-            iconePiloto = ITMUI.Img(piloto.transform, "Carta", null, Color.white); iconePiloto.preserveAspect = true;
-            ITMUI.Local(iconePiloto.rectTransform, 0, 8, 96, 118);
+            // v0.9p: em vez da carta, a CABEÇA do piloto (na versão escolhida) a sair do botão
+            iconePiloto = ITMUI.Img(piloto.transform, "Cabeca", null, Color.white); iconePiloto.preserveAspect = true;
+            ITMUI.Local(iconePiloto.rectTransform, 0, 30, 150, 150);
+            var tpil = ITMUI.Txt(piloto.transform, "Rotulo", "PILOTO", 22, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(tpil.rectTransform, 0, -34, 200, 28); ITMUI.Contorno(tpil, ITMUI.AzulEscuro, 2f);
             // v0.9o: os EMOTES passaram do menu principal para aqui (o teu piloto faz o emote ao lado do kart)
             var emotes = ITMUI.Botao(palco, "Emotes", "Sprites/hexagono", ITMUI.Hex("b040ff"), "EMOTES", 34, Color.white, () => AbrirEmotes(palco));
             ITMUI.PosC((RectTransform)emotes.transform, 565, 990, 260, 100);
@@ -486,15 +489,15 @@ namespace ITMJogo
         static void Oficina(Transform t)
         {
             // chão de betão com juntas, manchas de óleo, a mancha de luz debaixo do prato e o círculo de segurança
-            Cubo(t, 0, -0.06f, -2f, 30f, 0.12f, 26f, "77726a", 0f);
+            Cubo(t, 0, -0.06f, -2f, 30f, 0.12f, 26f, "2b2c35", 0f);
             for (int k = -6; k <= 6; k++)
             {
-                Cubo(t, k * 2f, 0.002f, -2f, 0.04f, 0.01f, 26f, "5f5b55", 0f);
-                Cubo(t, 0, 0.002f, -2f + k * 2f, 30f, 0.01f, 0.04f, "5f5b55", 0f);
+                Cubo(t, k * 2f, 0.002f, -2f, 0.04f, 0.01f, 26f, "3a3c48", 0f);
+                Cubo(t, 0, 0.002f, -2f + k * 2f, 30f, 0.01f, 0.04f, "3a3c48", 0f);
             }
-            Forma(PrimitiveType.Cylinder, t, new Vector3(0, 0.003f, 0), new Vector3(5.6f, 0.003f, 5.6f), ITMUI.Hex("958f84"), 0f);
+            Forma(PrimitiveType.Cylinder, t, new Vector3(0, 0.003f, 0), new Vector3(5.6f, 0.003f, 5.6f), ITMUI.Hex("363946"), 0f);
             foreach (var m in new[] { new Vector4(-2.3f, -2.9f, 0.9f, 0.5f), new Vector4(1.7f, -3.6f, 0.6f, 0.35f), new Vector4(-1.4f, 2.2f, 0.7f, 0.4f) })
-                Forma(PrimitiveType.Cylinder, t, new Vector3(m.x, 0.006f, m.y), new Vector3(m.z, 0.002f, m.w), ITMUI.Hex("3e3a36"), 0f);
+                Forma(PrimitiveType.Cylinder, t, new Vector3(m.x, 0.006f, m.y), new Vector3(m.z, 0.002f, m.w), ITMUI.Hex("1d1e25"), 0f);
             for (int k = 0; k < 40; k++)   // círculo amarelo pintado no chão à volta do prato
             {
                 float a = k * Mathf.PI * 2f / 40f;
@@ -502,15 +505,15 @@ namespace ITMJogo
             }
 
             // parede do fundo (betão), faixa escura em baixo, pilares, rocha à mostra nos cantos
-            Cubo(t, 0, 2.2f, -6.2f, 30f, 4.4f, 0.4f, "6a665f", 0.012f);
-            Cubo(t, 0, 0.4f, -5.98f, 30f, 0.8f, 0.06f, "4c4944", 0f);
+            Cubo(t, 0, 2.2f, -6.2f, 30f, 4.4f, 0.4f, "343541", 0.012f);
+            Cubo(t, 0, 0.4f, -5.98f, 30f, 0.8f, 0.06f, "22232c", 0f);
             Cubo(t, 0, 0.82f, -5.95f, 30f, 0.06f, 0.06f, "e8b422", 0f);
             foreach (float x in new[] { -5.4f, -0.8f, 3.6f })
-                Cubo(t, x, 2.2f, -5.85f, 0.7f, 4.4f, 0.4f, "7b776f", 0.012f);
+                Cubo(t, x, 2.2f, -5.85f, 0.7f, 4.4f, 0.4f, "414352", 0.012f);
             foreach (var r in new[] { new Vector4(-5.2f, 2.9f, 1.4f, 0), new Vector4(-4.4f, 3.4f, 1.0f, 1), new Vector4(3.0f, 3.2f, 1.2f, 0), new Vector4(-1.8f, 3.6f, 0.9f, 1) })
-                Forma(PrimitiveType.Sphere, t, new Vector3(r.x, r.y, -6.0f), new Vector3(r.z * 1.4f, r.z, 0.6f), ITMUI.Hex(r.w > 0 ? "5a5048" : "665a4e"), 0.01f);
+                Forma(PrimitiveType.Sphere, t, new Vector3(r.x, r.y, -6.0f), new Vector3(r.z * 1.4f, r.z, 0.6f), ITMUI.Hex(r.w > 0 ? "2a2b36" : "30313d"), 0.01f);
             // parede da direita com o portão de enrolar e as escadas para a rua
-            Cubo(t, -6.2f, 2.2f, -1f, 0.4f, 4.4f, 14f, "625e57", 0.012f);
+            Cubo(t, -6.2f, 2.2f, -1f, 0.4f, 4.4f, 14f, "2f303b", 0.012f);
             // canos ao longo da parede, com uma válvula vermelha
             foreach (var c in new[] { new Vector3(2.45f, 0.09f, 0), new Vector3(2.62f, 0.06f, 1) })
             {
@@ -564,10 +567,10 @@ namespace ITMJogo
             // escadas para a rua encostadas à parede do fundo (sobem para a direita), com a porta de luz do dia lá em cima
             for (int k = 0; k < 6; k++)
             {
-                Cubo(t, -3.1f - k * 0.28f, (k + 1) * 0.15f, -5.5f, 0.28f, (k + 1) * 0.3f, 0.9f, "8a857c", 0.008f);
+                Cubo(t, -3.1f - k * 0.28f, (k + 1) * 0.15f, -5.5f, 0.28f, (k + 1) * 0.3f, 0.9f, "4a4c5a", 0.008f);
                 Cubo(t, -2.97f - k * 0.28f, (k + 1) * 0.3f + 0.01f, -5.5f, 0.05f, 0.02f, 0.9f, "e8b422", 0f);
             }
-            Cubo(t, -4.6f, 0.9f, -5.5f, 0.6f, 1.8f, 0.9f, "8a857c", 0.008f);                                  // patamar
+            Cubo(t, -4.6f, 0.9f, -5.5f, 0.6f, 1.8f, 0.9f, "4a4c5a", 0.008f);                                  // patamar
             var corr = Cubo(t, -3.7f, 1.95f, -5.02f, 2.05f, 0.05f, 0.05f, "e8b422", 0.004f);                 // corrimão
             corr.transform.localRotation = Quaternion.Euler(0, 0, -47f);
             foreach (float x in new[] { -3.0f, -4.4f }) Cubo(t, x, x < -4f ? 2.25f : 0.75f, -5.02f, 0.05f, 0.9f, 0.05f, "e8b422", 0.004f);
@@ -576,7 +579,51 @@ namespace ITMJogo
             var sol = new GameObject("Luz Rua"); sol.transform.SetParent(t, false); sol.transform.localPosition = new Vector3(-4.4f, 2.6f, -5.0f);
             var ls = sol.AddComponent<Light>(); ls.type = LightType.Point; ls.range = 4f; ls.intensity = 1.2f; ls.color = ITMUI.Hex("dff0ff");
             Brilho(t, PrimitiveType.Cube, new Vector3(-3.4f, 2.45f, -5.96f), new Vector3(0.5f, 0.2f, 0.04f), "2fd36a", 0.9f);              // placa de saída
+            Remodelacao(t);
         }
+
+        // v0.9p REMODELAÇÃO: oficina de tuning à noite — chão de epóxi escuro, néons azul e rosa ao longo das paredes, anel de LED
+        // por cima do prato com um foco, orla luminosa no prato, armário de ferramentas vermelho e moldura néon no letreiro.
+        // (só 1 luz nova: o resto são materiais que brilham com o bloom, para não pesar)
+        static void Remodelacao(Transform t)
+        {
+            Brilho(t, PrimitiveType.Cube, new Vector3(0, 0.04f, -5.9f), new Vector3(30f, 0.04f, 0.06f), "3aa0ff", 1.8f);     // néon do rodapé
+            Brilho(t, PrimitiveType.Cube, new Vector3(0, 3.95f, -5.96f), new Vector3(30f, 0.06f, 0.04f), "ff4fa0", 1.6f);    // néon de cima
+            Brilho(t, PrimitiveType.Cube, new Vector3(-5.96f, 0.04f, -1f), new Vector3(0.06f, 0.04f, 14f), "3aa0ff", 1.8f);  // parede da direita
+            // moldura néon à volta do letreiro ITM
+            foreach (var m in new[] { new Vector4(1.2f, 2.73f, 1.42f, 0.04f), new Vector4(1.2f, 2.17f, 1.42f, 0.04f), new Vector4(0.49f, 2.45f, 0.04f, 0.6f), new Vector4(1.91f, 2.45f, 0.04f, 0.6f) })
+                Brilho(t, PrimitiveType.Cube, new Vector3(m.x, m.y, -5.9f), new Vector3(m.z, m.w, 0.03f), "ff4fa0", 1.7f);
+            // anel de LED suspenso por cima do prato + foco
+            for (int k = 0; k < 28; k++)
+            {
+                float a = k * Mathf.PI * 2f / 28f;
+                var g = Brilho(t, PrimitiveType.Cube, new Vector3(Mathf.Sin(a) * 1.9f, 3.4f, Mathf.Cos(a) * 1.9f), new Vector3(0.36f, 0.05f, 0.1f), "d8f0ff", 1.5f);
+                g.transform.localRotation = Quaternion.Euler(0, a * Mathf.Rad2Deg, 0);
+            }
+            var fg = new GameObject("Foco Prato"); fg.transform.SetParent(t, false); fg.transform.localPosition = new Vector3(0, 4.2f, 0.6f);
+            fg.transform.localRotation = Quaternion.Euler(84f, 0, 0);
+            var fl = fg.AddComponent<Light>(); fl.type = LightType.Spot; fl.spotAngle = 62f; fl.range = 8f; fl.intensity = 2.2f; fl.color = ITMUI.Hex("e6f2ff"); fl.shadows = LightShadows.None;
+            // orla luminosa no chão à volta do prato (azul) — por dentro do círculo amarelo
+            for (int k = 0; k < 36; k++)
+            {
+                float a = k * Mathf.PI * 2f / 36f;
+                var g = Brilho(t, PrimitiveType.Cube, new Vector3(Mathf.Sin(a) * 1.82f, 0.012f, Mathf.Cos(a) * 1.82f), new Vector3(0.26f, 0.01f, 0.05f), "3aa0ff", 1.4f);
+                g.transform.localRotation = Quaternion.Euler(0, a * Mathf.Rad2Deg, 0);
+            }
+            // armário de ferramentas vermelho com gavetas (à direita no ecrã)
+            Cubo(t, -5.25f, 0.6f, -4.9f, 1.1f, 1.2f, 0.65f, "c8242c", 0.01f);
+            for (int k = 0; k < 4; k++)
+            {
+                Cubo(t, -5.25f, 0.25f + k * 0.26f, -4.56f, 1.0f, 0.02f, 0.02f, "6e0d12", 0f);
+                Cubo(t, -5.25f, 0.36f + k * 0.26f, -4.56f, 0.3f, 0.035f, 0.03f, "c9ced6", 0.003f);
+            }
+            Cubo(t, -5.25f, 1.23f, -4.9f, 1.14f, 0.05f, 0.7f, "1b1c22", 0.006f);
+            // bandeira de xadrez pintada na parede, entre os pilares (atrás do barril)
+            for (int i = 0; i < 6; i++)
+                for (int j = 0; j < 3; j++)
+                    Cubo(t, -0.2f + i * 0.2f, 3.2f + j * 0.2f, -5.98f, 0.2f, 0.2f, 0.02f, (i + j) % 2 == 0 ? "f2f2f2" : "15161c", 0f);
+        }
+
 
         static void Peca(Transform pai, string nome, Vector3 pos, float yaw, float esc)
         {
@@ -1060,7 +1107,10 @@ namespace ITMJogo
         void AtualizarPilotoIcone()
         {
             if (iconePiloto == null) return;
-            iconePiloto.sprite = ITMUI.Spr(ITMVariantes.Carta(pilotoAtual, ITMVariantes.Escolhida(pilotoAtual)));
+            int v = ITMVariantes.Escolhida(pilotoAtual);
+            var sp = ITMUI.Spr(ITMVariantes.Cabeca(pilotoAtual, v));
+            iconePiloto.sprite = sp != null ? sp : ITMUI.Spr(ITMVariantes.Carta(pilotoAtual, v));
+            iconePiloto.transform.localScale = Vector3.one * 1.25f;   // pequeno "pop" quando troca
         }
 
         void Melhorar(int s)
@@ -1178,6 +1228,7 @@ namespace ITMJogo
         void Update()
         {
             if (prato == null) return;
+            if (iconePiloto != null) { float e = iconePiloto.transform.localScale.x; if (e > 1.001f) iconePiloto.transform.localScale = Vector3.one * Mathf.Lerp(e, 1f, Time.unscaledDeltaTime * 10f); }
             if (tCarteira != null && Time.frameCount % 15 == 0) tCarteira.text = carteira.ToString("#,0").Replace(",", " ");   // (o admin pode dar moedas a meio)
             if (bonusAviso && tAviso != null) { bonusAviso = false; Aviso("BEM-VINDO À GARAGEM!\n<size=40>+500 MOEDAS PARA OS PRIMEIROS GOMOS</size>"); }
             float dt = Time.unscaledDeltaTime;

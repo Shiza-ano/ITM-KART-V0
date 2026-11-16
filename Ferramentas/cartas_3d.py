@@ -161,6 +161,38 @@ def retrato(pg, i):
     meta(os.path.join(UI, 'Retratos/00_Paulo.png'), out)
 
 
+SEM_FOCO = {28: 0.72}   # a Coxinha: a cara está no corpo, não no osso da cabeça
+EXISTE_EQ = lambda i, v: not (v >= 4 and base_de(i) in (5, 13, 21))   # = ITMVariantes.Existe
+
+
+def cabeca_img(pg, i, v):
+    """v0.9p: só a CABEÇA da personagem (com chifres/óculos da versão), fundo transparente e contorno escuro (garagem)."""
+    k = cabeca(i) if i not in SEM_FOCO else ''
+    q = dict(items=[dict(id=i, ry=-18)], el=6, fov=26, alpha=True)
+    if k: q.update(foco=k, margem=1.15)
+    if v: q.update(var=v, imp=(v == 3 and i in (13, 21)), cabeca=cabeca(i))
+    render(pg, q, 640, 640, '/tmp/cab.png')
+    fig = Image.open('/tmp/cab.png').convert('RGBA')
+    if not k:   # sem osso da cabeça: o terço de cima da figura
+        bb = fig.getbbox(); fig = fig.crop((bb[0], bb[1], bb[2], bb[1] + int((bb[3] - bb[1]) * SEM_FOCO.get(i, 0.4))))
+    bb = fig.getbbox()
+    if bb: fig = fig.crop(bb)
+    L = 256; m = 14
+    esc = min((L - 2 * m) / fig.width, (L - 2 * m) / fig.height)
+    fig = fig.resize((max(1, int(fig.width * esc)), max(1, int(fig.height * esc))), Image.LANCZOS)
+    out = Image.new('RGBA', (L, L), (0, 0, 0, 0))
+    pos = ((L - fig.width) // 2, L - m - fig.height)
+    a = Image.new('L', (L, L), 0); a.paste(fig.split()[3], pos)
+    cont = a.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.2))
+    out.paste((14, 16, 48, 255), (0, 0), cont)
+    out.alpha_composite(fig, pos)
+    pasta = os.path.join(UI, 'Cabecas'); os.makedirs(pasta, exist_ok=True); meta_pasta(pasta)
+    pasta = os.path.join(pasta, PASTAS[v].replace('Cartas', '') or 'Normal'); os.makedirs(pasta, exist_ok=True); meta_pasta(pasta)
+    dest = os.path.join(pasta, '%02d_%s.png' % (i, FICH[i]))
+    out.save(dest, optimize=True)
+    meta(os.path.join(UI, 'Cartas/00_Paulo.png'), dest)
+
+
 if __name__ == '__main__':
     vs = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else list(range(6))
     ids = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else [i for i in range(30) if i not in REMOVIDOS]
@@ -170,6 +202,9 @@ if __name__ == '__main__':
         for v in vs:
             for i in ids:
                 if v == -1: retrato(pg, i)
-                else: carta(pg, i, v)
+                elif v <= -10:   # cabeças: -10 = normal, -11 = prateada, ... -15 = equipa magma
+                    if EXISTE_EQ(i, -10 - v): cabeca_img(pg, i, -10 - v)
+                else:
+                    if EXISTE_EQ(i, v): carta(pg, i, v)
             print('versão', v, 'feita', flush=True)
         b.close()
