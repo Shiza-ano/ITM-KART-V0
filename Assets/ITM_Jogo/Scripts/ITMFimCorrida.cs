@@ -219,7 +219,8 @@ namespace ITMJogo
             else
             {
                 TabelaResultados(classif, kartJ, kartJ2);
-                ITMPresente.Por(palco, melhor, 260, 690);   // v0.9p presente para abrir (G no teclado)
+                // v0.9p: o presente aparece no pódio (top 3) ou de 4 em 4 corridas (todas as corridas tirava-lhe a graça)
+                if (melhor <= 3 || ITMProgresso.Contador("corridas") % 4 == 0) ITMPresente.Por(palco, melhor, 260, 690);
                 if (ITMTacasAB.EventoAtivo >= 0) FaixaTaca(ITMTacasAB.Avaliar(pos, 0, 0));
                 BotoesFim(SceneManager.GetActiveScene().name);
             }

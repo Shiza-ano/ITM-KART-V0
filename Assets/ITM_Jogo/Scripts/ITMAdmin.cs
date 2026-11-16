@@ -24,6 +24,32 @@ namespace ITMJogo
                 && (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt) || Input.GetKey(KeyCode.AltGr));
         }
 
+        // v0.9p CTRL+SHIFT+ALT+U = LIBERA TUDO · CTRL+SHIFT+ALT+B = TIRA TUDO (pilotos, versões, karts, emotes, taças e extras;
+        // a maestria e a fama ficam como estão). Funciona em qualquer ecrã.
+        public static void TudoOuNada(bool sim)
+        {
+            for (int id = 0; id < ITMElenco.Total; id++)
+            {
+                if (sim) PlayerPrefs.SetInt("ITM_Comprado_P_" + id, 1); else if (id != ITMLoja.PilotoGratis) PlayerPrefs.DeleteKey("ITM_Comprado_P_" + id);
+                if (sim) PlayerPrefs.SetInt("ITM_Prata_" + id, 1); else PlayerPrefs.DeleteKey("ITM_Prata_" + id);
+                if (sim) ITMProgresso.Marcar("adm_ouro_" + id); else ITMProgresso.Desmarcar("adm_ouro_" + id);
+                if (sim) ITMProgresso.Marcar("adm_excl_" + id); else ITMProgresso.Desmarcar("adm_excl_" + id);
+                for (int v = ITMVariantes.Sombra; v < ITMVariantes.Total; v++) { if (sim) ITMProgresso.Marcar("adm_ver_" + v + "_" + id); else ITMProgresso.Desmarcar("adm_ver_" + v + "_" + id); }
+                if (!sim) { PlayerPrefs.DeleteKey("ITM_VarS_" + id); PlayerPrefs.DeleteKey("ITM_EqPts_1_" + id); PlayerPrefs.DeleteKey("ITM_EqPts_2_" + id); PlayerPrefs.DeleteKey("ITM_VarP_" + id); }
+            }
+            for (int k = 0; k < ITMGaragemTeste.Total; k++) { string kid = ITMGaragemTeste.IdKart(k); if (sim) ITMGaragemTeste.Dar(kid); else if (k > 0) PlayerPrefs.DeleteKey("ITM_GaragemTem_" + kid); }
+            if (sim) ITMProgresso.Marcar("adm_kartouro"); else ITMProgresso.Desmarcar("adm_kartouro");
+            for (int e = 0; e < ITMEmote.Total; e++) { if (sim) PlayerPrefs.SetInt("ITM_Comprado_E_" + e, 1); else PlayerPrefs.DeleteKey("ITM_Comprado_E_" + e); }
+            for (int t = 0; t < ITMTacasAB.Lista.Length; t++)
+                for (int e = 0; e < 5; e++) { if (sim) ITMTacasAB.Marcar(t, e); else PlayerPrefs.DeleteKey("ITM_TacaAB2_" + ITMTacasAB.Lista[t].cena + "_" + e); }
+            foreach (var c in new[] { "adm_pesadelo", "adm_sexta", "pesadelo_1", "pesadelo_2", "limpo_ok", "adm_tacas", "adm_karts" })
+                if (sim) ITMProgresso.Marcar(c); else ITMProgresso.Desmarcar(c);
+            if (!sim) { PlayerPrefs.SetInt("ITM_Piloto", ITMLoja.PilotoGratis); }
+            PlayerPrefs.Save();
+            ITMSons.Compra();
+            ITMAvisos.Mostrar(sim ? "ADMIN: TUDO LIBERADO" : "ADMIN: TUDO BLOQUEADO", "a maestria e a fama ficaram como estavam", sim ? ITMUI.Hex("3CC43A") : ITMUI.Vermelho);
+        }
+
         // CTRL+SHIFT+ALT+F: troca o fundo do menu pelo fundo de teste (e volta ao original). Só para testes.
         public static bool TrocouFundo() { return Combo() && Input.GetKeyDown(KeyCode.F); }
         public static bool FundoTeste { get { return PlayerPrefs.GetInt("ITM_FundoTeste", 0) == 1; } }

@@ -30,7 +30,7 @@ namespace ITMJogo
         // aoEscolher: na garagem, ESCOLHER devolve o piloto e fecha (no 2 jogadores cada garagem guarda o seu)
         System.Action<int> aoEscolher;
         int escolhido;
-        const int PorPagina = 15, Colunas = 5;
+        const int PorPagina = 12, Colunas = 4;   // v0.9p: 12 + 10 (22 personagens)
         int pagina;
         Text tPagina;
 
@@ -99,10 +99,10 @@ namespace ITMJogo
             for (int i = 0; i < ordem.Length; i++)
             {
                 int k = i, id = ordem[i], j = i % PorPagina;
-                float x = 130 + (j % Colunas) * 145, y = 270 + (j / Colunas) * 222;
+                float x = 160 + (j % Colunas) * 170, y = 290 + (j / Colunas) * 210;
                 int sk = ITMSkins.Atual(id);
                 var b = ITMUI.Botao(palco, "Carta" + id, ITMVariantes.Carta(sk, ITMVariantes.Escolhida(sk)), Color.white, "", 0, Color.white, () => Escolher(k));
-                ITMUI.PosC((RectTransform)b.transform, x, y, 134, 164);
+                ITMUI.PosC((RectTransform)b.transform, x, y, 148, 180);
                 foreach (var sh in b.GetComponents<Shadow>()) if (!(sh is Outline)) Destroy(sh);
                 var ol = b.gameObject.AddComponent<Outline>();
                 ol.effectColor = ITMUI.Amarelo; ol.effectDistance = new Vector2(5f, -5f); ol.enabled = false;
@@ -219,13 +219,15 @@ namespace ITMJogo
             // versões
             var tv = L("VERSÕES", 24, ITMUI.Laranja, 32); ITMUI.Contorno(tv, ITMUI.AzulEscuro, 2f);
             int esc = ITMVariantes.Escolhida(id);
-            for (int v = 0; v < ITMVariantes.Total; v++)   // v0.9p: 6 versões numa fila (normal, prata, ouro, possuído, equipa dino, equipa magma)
+            int col = 0;
+            for (int v = 0; v < ITMVariantes.Total; v++)   // v0.9p: as versões numa fila (normal, prata, ouro, possuído, equipa dino, equipa magma)
             {
+                if (!ITMVariantes.Existe(id, v)) continue;
                 bool ok = ITMVariantes.Desbloqueada(id, v);
                 var c = ITMUI.Img(ficha, "Versao" + v, ITMVariantes.Carta(id, v), ok ? Color.white : new Color(0.35f, 0.35f, 0.4f));
                 if (c.sprite == null) c.sprite = ITMUI.Spr(ITMVariantes.Carta(id, 0));
                 var cr = c.rectTransform; cr.anchorMin = cr.anchorMax = new Vector2(0, 1); cr.pivot = new Vector2(0, 1);
-                cr.sizeDelta = new Vector2(66, 80); cr.anchoredPosition = new Vector2(30 + v * 78, -24 - y);
+                cr.sizeDelta = new Vector2(66, 80); cr.anchoredPosition = new Vector2(30 + (col++) * 78, -24 - y);
                 if (v == ITMVariantes.Ouro && ok) ITMBrilhoCarta.Por(c);   // a carta dourada brilha
                 if (v == esc) { var o = c.gameObject.AddComponent<Outline>(); o.effectColor = ITMUI.Amarelo; o.effectDistance = new Vector2(3f, -3f); }
                 var tt = ITMUI.Txt(c.transform, "N", ITMVariantes.Nome(id, v).Replace(" ", "\n"), 12, ok ? Color.white : new Color(1, 1, 1, 0.55f), TextAnchor.UpperCenter);
@@ -235,7 +237,7 @@ namespace ITMJogo
             }
             y += 122;
             for (int v = 1; v < ITMVariantes.Total; v++)
-                if (!ITMVariantes.Desbloqueada(id, v)) { L("<color=#C9A6FF>" + ITMVariantes.Nome(id, v) + ":</color> " + ITMVariantes.ComoDesbloquear(id, v), 17, new Color(1, 1, 1, 0.8f), 26); break; }
+                if (ITMVariantes.Existe(id, v) && !ITMVariantes.Desbloqueada(id, v)) { var lt = L("<color=#C9A6FF>" + ITMVariantes.Nome(id, v) + ":</color> " + ITMVariantes.ComoDesbloquear(id, v), 16, new Color(1, 1, 1, 0.8f), 46); lt.resizeTextForBestFit = true; lt.resizeTextMinSize = 12; lt.resizeTextMaxSize = 16; break; }
 
             int ex = ITMEmote.Exclusivo(id);
             bool exOk = ITMMaestria.EmoteExclusivo(id);

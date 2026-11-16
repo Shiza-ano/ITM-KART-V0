@@ -223,7 +223,17 @@ namespace ITMJogo
         {
             if (v == Prata) return PlayerPrefs.GetInt("ITM_Prata_" + id, 0) == 1;
             if (v == Ouro) return ITMMaestria.Dourado(id) || ITMProgresso.Flag("adm_ouro_" + id);
+            if (!Existe(id, v)) return false;
             if (v >= Sombra) return ITMEquipas.Tem(id, v);
+            return true;
+        }
+
+        // v0.9p: o Dino e o Mecha Dino (os líderes da Equipa Dino) não têm versões de equipa; o Magma e o Espectro só têm
+        // a IMPONENTE (o Magma é o líder da Equipa Magma e o Espectro está acima das equipas)
+        public static bool Existe(int id, int v)
+        {
+            int b = ITMSkins.Base(id);
+            if ((b == 5 || id == 13 || id == 21) && (v == EqDino || v == EqMagma)) return false;
             return true;
         }
 

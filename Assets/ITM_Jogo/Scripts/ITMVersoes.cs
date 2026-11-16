@@ -130,8 +130,8 @@ namespace ITMJogo
             if (v == ITMVariantes.Sombra)
                 return imponente ? new Paleta { escuro = new Color(0.05f, 0.01f, 0.08f), claro = new Color(0.62f, 0.32f, 0.95f), brilho = new Color(0.9f, 0.35f, 1f), pele = new Color(0.45f, 0.35f, 0.6f), metal = 0.5f }
                                  : new Paleta { escuro = new Color(0.07f, 0.03f, 0.11f), claro = new Color(0.5f, 0.3f, 0.78f), brilho = new Color(0.75f, 0.25f, 1f), pele = new Color(0.55f, 0.47f, 0.66f), metal = 0.3f };
-            if (v == ITMVariantes.EqDino)
-                return new Paleta { escuro = new Color(0.04f, 0.22f, 0.07f), claro = new Color(0.55f, 0.95f, 0.38f), brilho = new Color(0.45f, 1f, 0.45f), metal = 0.15f };
+            if (v == ITMVariantes.EqDino)   // v0.9p: as cores do Dino (azul, com os óculos cor-de-rosa)
+                return new Paleta { escuro = new Color(0.04f, 0.1f, 0.38f), claro = new Color(0.35f, 0.62f, 1f), brilho = new Color(1f, 0.35f, 0.62f), metal = 0.15f };
             return new Paleta { escuro = new Color(0.32f, 0.05f, 0.02f), claro = new Color(1f, 0.58f, 0.18f), brilho = new Color(1f, 0.45f, 0.08f), metal = 0.2f };
         }
 
@@ -270,6 +270,30 @@ namespace ITMJogo
                 var rot = Quaternion.AngleAxis(-40f, go.transform.right) * go.transform.rotation;
                 Peca(pai, mBase, pal.claro, pal.brilho * 0.5f, pos, rot, new Vector3(H * 0.07f, H * 0.12f * (i == 1 ? 1.25f : 1f), H * 0.07f));
             }
+            // Equipa Dino: os óculos de sol cor-de-rosa do Dino
+            if (pal.brilho.r > 0.9f && pal.brilho.b > 0.5f && rig.cabeca != null)
+            {
+                var hb = Limites(rig.cabeca); float hw = Mathf.Max(hb.size.x, hb.size.z);
+                var fr2 = go.transform.forward; var dir = go.transform.right;
+                Vector3 c = hb.center + go.transform.up * (hb.size.y * 0.08f) + fr2 * (hb.size.z * 0.5f);
+                Lente(rig.cabeca, mBase, c, go.transform.rotation, new Vector3(hw * 0.95f, hb.size.y * 0.07f, hw * 0.06f), new Color(1f, 0.35f, 0.62f));
+                foreach (float ld in new[] { -1f, 1f })
+                    Lente(rig.cabeca, mBase, c + dir * ld * hw * 0.22f + fr2 * hw * 0.02f, go.transform.rotation, new Vector3(hw * 0.36f, hb.size.y * 0.16f, hw * 0.05f), new Color(0.06f, 0.06f, 0.08f));
+            }
+        }
+
+        static void Lente(Transform pai, Material mBase, Vector3 pos, Quaternion rot, Vector3 esc, Color cor)
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.Destroy(g.GetComponent<Collider>());
+            g.name = "VersaoOculos"; g.layer = pai.gameObject.layer;
+            var m = new Material(mBase);
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", cor);
+            if (m.HasProperty("_Color")) m.SetColor("_Color", cor);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.85f);
+            g.GetComponent<Renderer>().sharedMaterial = m;
+            g.transform.SetParent(pai, true); g.transform.position = pos; g.transform.rotation = rot;
+            var ls = pai.lossyScale; g.transform.localScale = new Vector3(esc.x / Mathf.Max(1e-4f, ls.x), esc.y / Mathf.Max(1e-4f, ls.y), esc.z / Mathf.Max(1e-4f, ls.z));
         }
     }
 }
