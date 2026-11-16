@@ -127,9 +127,18 @@ namespace ITMJogo
                 Destroy(caixa.gameObject); caixa = null;
                 int n = lugar <= 1 ? Random.Range(40, 91) : lugar <= 3 ? Random.Range(25, 61) : Random.Range(10, 31);
                 if (dourado) n *= 3;
-                ITMLoja.Ganhar(n);
                 ITMSons.Fanfarra();
-                balao.text = "+" + n + " MOEDAS!"; balao.fontSize = 46;
+                // v0.9p: às vezes sai um gomo grátis (15 %) ou um emote que ainda não tens (5 %)
+                float sorte = Random.value; string premio = null;
+                if (sorte < 0.05f)
+                {
+                    var falta = new List<int>();
+                    for (int e = 0; e < ITMEmote.Total; e++) if (!ITMLoja.EmoteDesbloqueado(e)) falta.Add(e);
+                    if (falta.Count > 0) { int esc = falta[Random.Range(0, falta.Count)]; ITMLoja.DarEmote(esc); premio = "EMOTE " + ITMEmote.Nome(esc) + "!"; }
+                }
+                else if (sorte < 0.20f) { ITMJornada.GomosGratis = ITMJornada.GomosGratis + 1; premio = "+1 GOMO GRÁTIS!"; }
+                if (premio == null) ITMLoja.Ganhar(n);
+                balao.text = premio ?? "+" + n + " MOEDAS!"; balao.fontSize = premio != null && premio.Length > 16 ? 34 : 46;
                 ITMUI.Local(balao.rectTransform, 0, 20, 360, 90);
                 for (int i = 0; i < 14; i++)
                 {
@@ -160,7 +169,7 @@ namespace ITMJogo
     {
         RectTransform grupo; Transform onda; Renderer ondaR; Color cor; float t;
 
-        public static void Mostrar(string icone, string nome, Transform kart, Color cor)
+        public static void Mostrar(string icone, string nome, Transform kart, Color cor, string desc = null)
         {
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Poder", 40, out cv);
@@ -175,6 +184,13 @@ namespace ITMJogo
             var tx = ITMUI.Txt(a.grupo, "Nome", nome + "!", 54, ITMUI.Amarelo, TextAnchor.MiddleLeft);
             ITMUI.Local(tx.rectTransform, 250, 0, 520, 100); ITMUI.Contorno(tx, ITMUI.AzulEscuro, 4f);
             tx.resizeTextForBestFit = true; tx.resizeTextMinSize = 26; tx.resizeTextMaxSize = 54;
+            if (!string.IsNullOrEmpty(desc))   // v0.9p: o que o poder faz, numa frase curta
+            {
+                ITMUI.Local(tx.rectTransform, 250, 16, 520, 64);
+                var dd = ITMUI.Txt(a.grupo, "Desc", desc, 22, Color.white, TextAnchor.MiddleLeft);
+                ITMUI.Local(dd.rectTransform, 250, -30, 520, 34); ITMUI.Contorno(dd, ITMUI.AzulEscuro, 2f);
+                dd.resizeTextForBestFit = true; dd.resizeTextMinSize = 14; dd.resizeTextMaxSize = 22;
+            }
             if (kart != null)
             {
                 var g = ITMPowerups.Peca(PrimitiveType.Cylinder, null, kart.position + Vector3.up * 0.3f, new Vector3(1f, 0.02f, 1f), new Color(cor.r, cor.g, cor.b, 0.6f), true);

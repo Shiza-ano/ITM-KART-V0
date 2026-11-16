@@ -237,6 +237,10 @@ namespace ITMJogo
             var t = ITMUI.Txt(f.transform, "T", txt, 36, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(t.rectTransform); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f);
             if (ok) { ITMSons.Fanfarra(); StartCoroutine(Confetis(e == 4 ? 160 : 60)); }
+            // v0.9p: as 3 missões do evento
+            var classif = pista.Classificacao(); int lugarJ = Mathf.Clamp(classif.IndexOf(pista.KartJogador) + 1, 1, 99);
+            var tm = ITMUI.Txt(palco, "Missoes", ITMTacasAB.AvaliarMissoes(lugarJ), 24, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tm.rectTransform, 960, 112, 1700, 40); ITMUI.Contorno(tm, ITMUI.AzulEscuro, 3f);
             if (ok && e == 4) { ITMCartaoBoss.Mostrar(true); ITMEquipas.BossVencido(ITMTacasAB.TacaAtiva, Piloto(1)); }   // v0.9p: possuídos
         }
 

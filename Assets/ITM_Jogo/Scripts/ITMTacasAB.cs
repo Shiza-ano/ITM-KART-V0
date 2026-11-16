@@ -128,6 +128,51 @@ namespace ITMJogo
         public static string MapaDe(int t, int e) { var tc = Lista[Mathf.Clamp(t, 0, Lista.Length - 1)]; return e == 1 ? tc.voltas : tc.cena; }
 
         // fim de um evento: diz se passou (e guarda); lugar = posição (corridas), medalha (contra-relógio), estrelas (fruta)
+        // v0.9p MISSÕES (como no Angry Birds Go): cada evento de cada taça tem 3 mini-desafios; cada um dá 75 moedas da 1.ª vez
+        public static readonly string[] TextosMissao = { "faz 3 mini-turbos", "faz 2 truques no ar", "apanha 15 moedas", "acerta 2 vezes com poderes ou itens",
+            "arranque perfeito", "não saias da pista", "não leves com nada", "faz 4 saltos", "usa o poder 2 vezes", "ganha a corrida" };
+        public const int PremioMissao = 75;
+        public static int Missao(int t, int e, int k)
+        {
+            int m = (t * 7 + e * 3 + k * 4) % TextosMissao.Length;
+            if (e == 2 && (m == 3 || m == 6 || m == 9 || m == 8)) m = (m + 5) % TextosMissao.Length;   // contra-relógio: sozinho na pista
+            if (e == 2 && (m == 3 || m == 6 || m == 9 || m == 8)) m = 0;
+            return m;
+        }
+        public static bool MissaoFeita(int t, int e, int k) { return PlayerPrefs.GetInt("ITM_Mis_" + Lista[Mathf.Clamp(t, 0, Lista.Length - 1)].cena + "_" + e + "_" + k, 0) == 1; }
+        static bool Cumpre(int m, ITMStatsCorrida s, int lugar)
+        {
+            switch (m)
+            {
+                case 0: return s.miniTurbos + s.superTurbos + s.ultraTurbos >= 3;
+                case 1: return s.truques >= 2;
+                case 2: return s.moedas >= 15;
+                case 3: return s.acertos >= 2;
+                case 4: return s.arranque == 1;
+                case 5: return s.foraPista == 0;
+                case 6: return s.atingido == 0;
+                case 7: return s.saltos >= 4;
+                case 8: return s.itensUsados >= 2;
+                default: return lugar == 1;
+            }
+        }
+        // avalia as 3 missões do evento em curso; devolve o texto para o fim da corrida
+        public static string AvaliarMissoes(int lugar)
+        {
+            if (EventoAtivo < 0) return "";
+            int t = TacaAtiva, e = EventoAtivoIdx; var s = ITMEventos.De(1);
+            var partes = new System.Collections.Generic.List<string>(); int ganho = 0;
+            for (int k = 0; k < 3; k++)
+            {
+                int m = Missao(t, e, k);
+                bool ok = MissaoFeita(t, e, k) || Cumpre(m, s, lugar);
+                if (ok && !MissaoFeita(t, e, k)) { PlayerPrefs.SetInt("ITM_Mis_" + Lista[t].cena + "_" + e + "_" + k, 1); ganho += PremioMissao; }
+                partes.Add((ok ? "<color=#4CD964>✔</color> " : "<color=#FF6B6B>✘</color> ") + TextosMissao[m]);
+            }
+            if (ganho > 0) ITMLoja.Ganhar(ganho);
+            return "MISSÕES:  " + string.Join("   ", partes.ToArray()) + (ganho > 0 ? "   <color=#FFD23F>+" + ganho + "</color>" : "");
+        }
+
         public static bool Avaliar(int lugar, int medalha, int estrelas)
         {
             if (EventoAtivo < 0) return false;

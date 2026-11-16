@@ -144,8 +144,8 @@ namespace ITMJogo
             // v0.9o: drift MENOS APERTADO (com as pistas grandes de agora fechava demais a curva): a viragem extra ao
             // derrapar passa a ~40 % (2,4 → 0,9) e a correção é mais suave — o drift faz curvas largas e longas
             k.DriftAdditionalSteer = p.drift * 0.38f;
-            k.DriftControl = p.resposta * 0.7f;
-            k.DriftGrip = 0.6f;
+            k.DriftControl = p.resposta * 0.85f;   // v0.9p: drift mais preciso (fãs de karts: fugia a alta velocidade)
+            k.DriftGrip = 0.66f;
             k.MinSpeedPercentToFinishDrift = 0.3f;
             // v0.6.6: carroçaria sem atrito. Encostado a um muro (ex.: corredor do Setor D), o atrito da caixa do kart
             // contra a parede impedia-o de rodar: "acabei o drift e não conseguia virar outra vez, preso na trajetória".

@@ -297,7 +297,7 @@ namespace ITMJogo
             }
             else usarEm = Time.time + Random.Range(0.6f, 1.5f);
             Msg(p.nome + (cargas > 0 ? " (" + cargas + ")" : "") + "!");
-            if (!bot && kart != null) ITMPoderAnuncio.Mostrar(ITMPoderes.Icone(ITMPoderes.IdPara(this)), p.nome, kart.transform, new Color(1f, 0.82f, 0.25f));   // v0.9p
+            if (!bot && kart != null) ITMPoderAnuncio.Mostrar(ITMPoderes.Icone(ITMPoderes.IdPara(this)), p.nome, kart.transform, new Color(1f, 0.82f, 0.25f), p.desc);   // v0.9p
             var pj = ITMPista.Atual != null ? ITMPista.Atual.KartJogador : null;
             bool perto = !bot || (pj != null && kart != null && (kart.transform.position - pj.transform.position).sqrMagnitude < 1600f);
             if (perto && p.passos != null && p.passos.Length > 0) ITMSons.Poder(p.passos[0].tipo, !bot);   // v0.9o: som de cada poder (os bots só perto de ti)

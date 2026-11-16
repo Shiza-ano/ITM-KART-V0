@@ -66,7 +66,8 @@ namespace ITMJogo
             inicio = Time.time;
             if (fimIdx > 0) { ITMEfeitoVelocidade.Criar(); ITMBarraProgresso.Criar(); }   // v0.9j: riscas de velocidade nos mapas de ponto A a B
             if (KartJogador != null) ITMSomPiso.Ligar(KartJogador, ITMGaragemTeste.Raridade(ITMGaragemTeste.KartAtual()));   // v0.9o
-            if (ITMTacasAB.EmBoss) { ITMCartaoBoss.Mostrar(false); ITMBossCorrida.Criar(this); }   // v0.9p boss com HUD, aura e frases
+            if (ITMTacasAB.EmBoss) { ITMCartaoBoss.Mostrar(false); ITMBossCorrida.Criar(this); }
+            ITMMinimapa.Criar(this); ITMLegendaTeclas.Criar();   // v0.9p minimapa (voltas) e teclas nas 1.as corridas   // v0.9p boss com HUD, aura e frases
             foreach (var c in corredores) if (c.kart != null) ITMAnimPiloto.De(c.kart);   // v0.9o: caras com expressão em todos
             foreach (var c in corredores) { c.inicioVolta = 0f; if (c.kart != null) { c.kart.SetCanMove(true); ITMDano.De(c.kart); } }
             foreach (var tm in FindObjectsOfType<TimeManager>()) tm.StartRace();
@@ -666,7 +667,7 @@ namespace ITMJogo
             ajudaT = 10f;
             // v0.9o 1.ª CORRIDA GUIADA: nas 3 primeiras corridas de sempre, as dicas aparecem uma de cada vez, grandes e ao
             // centro, durante o primeiro minuto (aprende-se a jogar a jogar, em vez de ler o tutorial)
-            guiada = jogador2 == null && ITMProgresso.Contador("corridas") < 3;
+            guiada = jogador2 == null && ITMProgresso.Contador("corridas") < 5;   // v0.9p: 5 corridas guiadas (eram 3)
             if (guiada)
             {
                 ar.anchorMin = ar.anchorMax = new Vector2(0.5f, 0); ar.pivot = new Vector2(0.5f, 0);
