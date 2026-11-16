@@ -66,6 +66,7 @@ namespace ITMJogo
             int medalha = Mathf.Min(melhor, 4) - 1;
 
             if (pos == 1) { var ap = ITMAnimPiloto.De(kartJ); if (ap != null) ap.Tocar(ITMAnimPiloto.Tipo.Vencer, 4f); }   // v0.9o
+            if (kartJ != null && !ITMModo.ContraRelogio) ITMFogosMeta.Lancar(kartJ.transform, melhor);   // v0.9p fogos na meta
             yield return new WaitForSeconds(0.6f);
             if (kartJ != null) kartJ.SetCanMove(false);
             if (kartJ2 != null) kartJ2.SetCanMove(false);
@@ -218,6 +219,7 @@ namespace ITMJogo
             else
             {
                 TabelaResultados(classif, kartJ, kartJ2);
+                ITMPresente.Por(palco, melhor, 260, 690);   // v0.9p presente para abrir (G no teclado)
                 if (ITMTacasAB.EventoAtivo >= 0) FaixaTaca(ITMTacasAB.Avaliar(pos, 0, 0));
                 BotoesFim(SceneManager.GetActiveScene().name);
             }

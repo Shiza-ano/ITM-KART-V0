@@ -39,7 +39,7 @@ namespace ITMJogo
         // velocímetro
         Image arco; Text tVel;
         // item
-        Image icoItem, caixaItem, enchItem; Text tItem;
+        Image icoItem, caixaItem, enchItem; Text tItem, tPronto;
         ITMItens.Item itemMostrado = (ITMItens.Item)(-1);
         int cargasMostradas = -1;
         // música
@@ -348,6 +348,10 @@ namespace ITMJogo
             icoItem = ITMUI.Img(r, "Icone", null, Color.white);
             ITMUI.Local(icoItem.rectTransform, 0, 0, 96, 96);
             icoItem.preserveAspect = true;
+            // v0.9p "PRONTO!" por baixo da caixa quando o poder do piloto está carregado
+            tPronto = ITMUI.Txt(r, "Pronto", "PRONTO!", 30, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.Local(tPronto.rectTransform, 0, -132, 260, 44); ITMUI.Contorno(tPronto, ITMUI.AzulEscuro, 3);
+            tPronto.enabled = false;
             tItem = ITMUI.Txt(r, "Tecla", "", 22, Color.white, TextAnchor.UpperCenter);
             ITMUI.Local(tItem.rectTransform, 0, -88, 300, 40);
             ITMUI.Contorno(tItem, ITMUI.AzulEscuro, 2);
@@ -378,6 +382,12 @@ namespace ITMJogo
                 if (mostra) enchItem.fillAmount = it.CargaPoder;
             }
             if (atual != ITMItens.Item.Nada) icoItem.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 6f) * 8f);
+            if (tPronto != null)
+            {
+                bool pronto = it != null && it.poder != null && atual != ITMItens.Item.Nada;
+                tPronto.enabled = pronto;
+                if (pronto) tPronto.rectTransform.localScale = Vector3.one * (1f + 0.12f * Mathf.Abs(Mathf.Sin(Time.time * 5f)));
+            }
         }
 
         // ------------------------------------------------------------ música

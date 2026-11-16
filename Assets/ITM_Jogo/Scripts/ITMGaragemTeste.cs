@@ -767,8 +767,68 @@ namespace ITMJogo
         {
             atual = (atual + d + Karts.Length) % Karts.Length;
             selecionada = -1;
-            PorKart(false);
+            // v0.9p ELEVADOR (como no Angry Birds Go): o kart desce por um buraco no prato e o novo sobe numa base dourada
+            if (elevador != null) { StopCoroutine(elevador); LimparElevador(); }
+            elevador = StartCoroutine(Elevador());
             AtualizarUI();
+        }
+
+        Coroutine elevador; GameObject buraco, baseOuro;
+        void LimparElevador()
+        {
+            if (buraco != null) Destroy(buraco);
+            if (baseOuro != null) Destroy(baseOuro);
+            kartRaiz.localPosition = new Vector3(0, alturaKart, 0);
+            kartRaiz.localScale = Vector3.one * 0.01f * EscalaKart;
+            elevador = null;
+        }
+
+        System.Collections.IEnumerator Elevador()
+        {
+            buraco = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, 0.138f, 0), new Vector3(0.1f, 0.002f, 0.1f), ITMUI.Hex("0c0d12"));
+            float t = 0f;
+            while (t < 0.22f)   // abre o buraco e o kart afunda
+            {
+                t += Time.unscaledDeltaTime; float u = Mathf.Clamp01(t / 0.22f);
+                buraco.transform.localScale = new Vector3(2.7f * Mathf.Min(1f, u * 1.6f), 0.002f, 2.7f * Mathf.Min(1f, u * 1.6f));
+                kartRaiz.localPosition = new Vector3(0, Mathf.Lerp(alturaKart, -1.4f, u * u), 0);
+                yield return null;
+            }
+            PorKart(false);
+            baseOuro = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, -1.5f, 0), new Vector3(2.5f, 0.04f, 2.5f), ITMUI.Hex("ffc21f"));
+            t = 0f;
+            while (t < 0.45f)   // sobe com a base dourada e dá um saltinho no fim
+            {
+                t += Time.unscaledDeltaTime; float u = Mathf.Clamp01(t / 0.45f);
+                float e = 1f + 2.2f * Mathf.Pow(u - 1f, 3f) + 1.2f * Mathf.Pow(u - 1f, 2f);   // passa um pouco e volta
+                float y = Mathf.LerpUnclamped(-1.4f, alturaKart, e);
+                kartRaiz.localPosition = new Vector3(0, y, 0);
+                baseOuro.transform.localPosition = new Vector3(0, Mathf.Min(y - 0.02f, 0.13f), 0);
+                yield return null;
+            }
+            ITMSons.Moeda();
+            t = 0f;
+            while (t < 0.3f)   // o buraco fecha e a base dourada encolhe
+            {
+                t += Time.unscaledDeltaTime; float u = 1f - Mathf.Clamp01(t / 0.3f);
+                buraco.transform.localScale = new Vector3(2.7f * u, 0.002f, 2.7f * u);
+                baseOuro.transform.localScale = new Vector3(2.5f * u, 0.04f, 2.5f * u);
+                yield return null;
+            }
+            LimparElevador();
+        }
+
+        // v0.9p MELHORAR: nuvem de fumo à volta do kart e o número VL a subir à frente dos olhos
+        readonly List<Transform> fumo = new List<Transform>(); readonly List<Vector3> fumoV = new List<Vector3>(); float fumoT; int vlMostrado = -1;
+        void Nuvem()
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI * 2f / 12f;
+                var g = ITMPowerups.Peca(PrimitiveType.Sphere, prato, new Vector3(Mathf.Cos(a) * 0.6f, 0.4f, Mathf.Sin(a) * 0.9f), Vector3.one * 0.35f, new Color(0.95f, 0.93f, 0.88f, 0.9f), true);
+                fumo.Add(g.transform); fumoV.Add(new Vector3(Mathf.Cos(a) * 1.4f, Random.Range(0.4f, 1.1f), Mathf.Sin(a) * 1.4f));
+            }
+            fumoT = 0.7f;
         }
 
         void Jogar()
@@ -1009,6 +1069,7 @@ namespace ITMJogo
             valores[atual, s]++;
             var seg = barras[s][valores[atual, s] - 1];
             seg.rectTransform.localScale = Vector3.one * 1.5f;
+            Nuvem(); ITMSons.Compra(); if (pulo <= 0f) pulo = 0.45f;
             int novo = Karts[atual].soLenda ? 5 : NivelDeGomos(Total4(atual));
             if (novo > nivel)
             {
@@ -1064,7 +1125,8 @@ namespace ITMJogo
             }
             tNome.text = Karts[atual].nome + "  <size=24>L" + nivel + " · " + (atual + 1) + "/" + Karts.Length + "</size>";
             if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : DouradoAberto(atual) ? "DOURADO" : "DOURADO (L5)");
-            tCC.text = VLAtual() + " VL";
+            if (vlMostrado < 0 || !Aberto(atual) || Mathf.Abs(VLAtual() - vlMostrado) > 60) vlMostrado = VLAtual();
+            tCC.text = vlMostrado + " VL";
             tMais.text = selecionada >= 0 ? "+" + (VLAtual(selecionada) - VLAtual()) : "";
             // valor real de cada coluna ao lado do nome (os karts são todos diferentes)
             for (int s3 = 0; s3 < 4 && valoresTxt[s3] != null; s3++)
@@ -1136,6 +1198,25 @@ namespace ITMJogo
                 var v = confV[i]; v.y = Mathf.Max(v.y - 7f * dt, -1.2f); v.x *= 1f - dt * 0.8f; v.z *= 1f - dt * 0.8f; confV[i] = v;   // caem devagar, como papelinhos
                 conf[i].position += v * dt; conf[i].Rotate(300f * dt, 200f * dt, 0f);
                 if (conf[i].position.y < Origem.y + 0.02f) { Destroy(conf[i].gameObject); conf.RemoveAt(i); confV.RemoveAt(i); }
+            }
+            // v0.9p: o VL conta até ao valor novo e o fumo da melhoria espalha-se e desaparece
+            if (tCC != null && vlMostrado >= 0 && Aberto(atual) && vlMostrado != VLAtual())
+            {
+                vlMostrado = (int)Mathf.MoveTowards(vlMostrado, VLAtual(), Mathf.Max(1f, 40f * dt));
+                tCC.text = vlMostrado + " VL"; tCC.rectTransform.localScale = Vector3.one * 1.25f;
+            }
+            if (tCC != null) tCC.rectTransform.localScale = Vector3.Lerp(tCC.rectTransform.localScale, Vector3.one, dt * 8f);
+            if (fumo.Count > 0)
+            {
+                fumoT -= dt;
+                for (int i = fumo.Count - 1; i >= 0; i--)
+                {
+                    if (fumo[i] == null) { fumo.RemoveAt(i); fumoV.RemoveAt(i); continue; }
+                    fumo[i].localPosition += fumoV[i] * dt; fumoV[i] *= 1f - dt * 2.5f;
+                    fumo[i].localScale = Vector3.one * Mathf.Lerp(0.9f, 0.35f, Mathf.Clamp01(fumoT / 0.7f));
+                    var r = fumo[i].GetComponent<Renderer>(); if (r != null) ITMPowerups.CorTransp(r, new Color(0.95f, 0.93f, 0.88f, 0.9f * Mathf.Clamp01(fumoT / 0.7f)));
+                    if (fumoT <= 0f) { Destroy(fumo[i].gameObject); fumo.RemoveAt(i); fumoV.RemoveAt(i); }
+                }
             }
             // barras a voltar ao tamanho e o aviso a crescer/desaparecer
             for (int s = 0; s < 4; s++) foreach (var b in barras[s]) b.rectTransform.localScale = Vector3.Lerp(b.rectTransform.localScale, Vector3.one, dt * 10f);

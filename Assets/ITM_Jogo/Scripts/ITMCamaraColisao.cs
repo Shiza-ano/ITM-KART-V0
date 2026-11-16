@@ -41,7 +41,7 @@ namespace ITMJogo
         static float abanao;
         public static void Abanar(float forca) { abanao = Mathf.Max(abanao, Mathf.Clamp01(forca)); }
         Vector3 posGuardada; Quaternion rotGuardada; bool mexida;
-        float inclina, yawAnt, vyAnt, noArT;
+        float inclina, yawAnt, vyAnt, noArT, olhaCurva, drift, turboK;
 
         void Vida()
         {
@@ -52,15 +52,28 @@ namespace ITMJogo
             float yaw = kart.transform.eulerAngles.y;
             float rodar = Mathf.DeltaAngle(yawAnt, yaw) / dt; yawAnt = yaw;
             float vel = kart.Rigidbody.velocity.magnitude;
-            inclina = Mathf.Lerp(inclina, Mathf.Clamp(-rodar * 0.035f, -4f, 4f) * Mathf.Clamp01(vel / 20f), 1f - Mathf.Exp(-5f * dt));
+            inclina = Mathf.Lerp(inclina, Mathf.Clamp(-rodar * 0.05f, -6f, 6f) * Mathf.Clamp01(vel / 20f), 1f - Mathf.Exp(-5f * dt));
+            // v0.9p MAIS VIDA: olha um pouco para dentro da curva, no drift abre para fora e roda para o lado do drift,
+            // no turbo recua um bocadinho e vibra, e a alta velocidade a estrada faz a câmara tremer de leve
+            float kv = Mathf.Clamp01(vel / 30f);
+            olhaCurva = Mathf.Lerp(olhaCurva, Mathf.Clamp(rodar * 0.03f, -5f, 5f) * kv, 1f - Mathf.Exp(-4f * dt));
+            float alvoDrift = kart.IsDrifting ? Mathf.Sign(rodar == 0f ? 1f : rodar) : 0f;
+            drift = Mathf.Lerp(drift, alvoDrift, 1f - Mathf.Exp(-3f * dt));
+            int jn = ITMPista.EJogador(kart) ? 1 : 2;
+            float turbo = ITMConducao.FovExtra[Mathf.Clamp(jn, 0, ITMConducao.FovExtra.Length - 1)] > 0.5f ? 1f : 0f;
+            turboK = Mathf.Lerp(turboK, turbo, 1f - Mathf.Exp(-6f * dt));
             // aterrar depois de estar no ar
             float vy = kart.Rigidbody.velocity.y;
             if (vy < -6f) noArT += dt; else { if (noArT > 0.35f && vy > vyAnt + 4f) Abanar(Mathf.Clamp01(noArT * 0.6f)); noArT = 0f; }
             vyAnt = vy;
             abanao = Mathf.MoveTowards(abanao, 0f, dt * 2.2f);
             Vector3 tremor = abanao > 0.001f ? new Vector3(Mathf.PerlinNoise(Time.time * 30f, 0f) - 0.5f, Mathf.PerlinNoise(0f, Time.time * 30f) - 0.5f, 0f) * abanao * 0.5f : Vector3.zero;
-            transform.position += transform.rotation * tremor;
-            transform.rotation = transform.rotation * Quaternion.Euler(0f, 0f, inclina + tremor.x * 6f);
+            float t = Time.time;
+            Vector3 estrada = new Vector3(0f, (Mathf.PerlinNoise(t * 13f, 7f) - 0.5f) * 0.05f * kv * kv, 0f);
+            Vector3 turboV = new Vector3((Mathf.PerlinNoise(t * 22f, 3f) - 0.5f) * 0.06f, (Mathf.PerlinNoise(5f, t * 22f) - 0.5f) * 0.06f, -0.55f) * turboK;
+            Vector3 lado = new Vector3(-drift * 0.9f, 0f, 0f);
+            transform.position += transform.rotation * (tremor + estrada + turboV + lado);
+            transform.rotation = transform.rotation * Quaternion.Euler(0f, olhaCurva + drift * 5f, inclina + tremor.x * 6f);
         }
 
         void DepoisDeDesenhar(ScriptableRenderContext ctx, Camera c)
