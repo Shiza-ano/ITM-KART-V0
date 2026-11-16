@@ -1745,6 +1745,8 @@ namespace UnityEngine.Rendering
 namespace UnityEngine.Rendering.Universal
 {
     public class Bloom : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.MinFloatParameter threshold; public UnityEngine.Rendering.MinFloatParameter intensity; public UnityEngine.Rendering.ClampedFloatParameter scatter; public UnityEngine.Rendering.ColorParameter tint; }
+    public class ColorAdjustments : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.FloatParameter postExposure; public UnityEngine.Rendering.ClampedFloatParameter contrast; public UnityEngine.Rendering.ColorParameter colorFilter; public UnityEngine.Rendering.ClampedFloatParameter hueShift; public UnityEngine.Rendering.ClampedFloatParameter saturation; }
+    public class Vignette : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.ColorParameter color; public UnityEngine.Rendering.ClampedFloatParameter intensity; public UnityEngine.Rendering.ClampedFloatParameter smoothness; }
     public class UniversalAdditionalCameraData : MonoBehaviour { public bool renderPostProcessing { get; set; } }
     public static class CameraExtensions { public static UniversalAdditionalCameraData GetUniversalAdditionalCameraData(this Camera c) { return null; } }
 }

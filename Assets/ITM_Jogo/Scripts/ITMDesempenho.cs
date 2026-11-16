@@ -43,6 +43,7 @@ namespace ITMJogo
             Time.maximumDeltaTime = 0.1f;
             Physics.reuseCollisionCallbacks = true;
             gcAntes = System.GC.CollectionCount(0);
+            ITMLuz.Ligar();   // v0.9p luz, cor e sombra de contacto dos karts
             // v0.7.1: sem resolução dinâmica nem sombras cortadas (o jogo ficava desfocado/"morto"); se alguma versão
             // antiga deixou o URP a menos de 100 %, repõe a escala a 1
             asset = GraphicsSettings.currentRenderPipeline;

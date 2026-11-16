@@ -137,3 +137,85 @@ namespace ITMJogo
         }
     }
 }
+
+namespace ITMJogo
+{
+    // v0.9p LUZ E ACABAMENTO NAS CORRIDAS (leve, para não dar lag): pós-processamento global (brilho nas luzes, um pouco
+    // mais de contraste e cor, vinheta suave) e uma SOMBRA DE CONTACTO por baixo de cada kart (um disco escuro que segue o
+    // chão: os karts deixam de parecer a flutuar). Custa 1 raio por kart por frame.
+    public class ITMLuz : MonoBehaviour
+    {
+        class Sombra { public KartGame.KartSystems.ArcadeKart k; public Transform t; public Renderer r; }
+        readonly List<Sombra> sombras = new List<Sombra>();
+        float procura;
+        static readonly RaycastHit[] hits = new RaycastHit[4];
+
+        public static void Ligar()
+        {
+            if (FindObjectOfType<ITMLuz>() != null) return;
+            new GameObject("ITM Luz").AddComponent<ITMLuz>();
+        }
+
+        void Start()
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var dados = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam);
+                if (dados != null) dados.renderPostProcessing = true;
+            }
+            var vol = gameObject.AddComponent<UnityEngine.Rendering.Volume>();
+            vol.isGlobal = true; vol.priority = 10f; vol.weight = 1f;
+            var perfil = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>();
+            bool noite = RenderSettings.fog && (RenderSettings.fogColor.r + RenderSettings.fogColor.g + RenderSettings.fogColor.b) < 0.6f;
+            var bl = perfil.Add<UnityEngine.Rendering.Universal.Bloom>(true);
+            if (bl != null) { bl.threshold.Override(noite ? 0.8f : 1.05f); bl.intensity.Override(noite ? 0.9f : 0.45f); bl.scatter.Override(0.65f); }
+            var ca = perfil.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
+            if (ca != null) { ca.contrast.Override(12f); ca.saturation.Override(10f); ca.postExposure.Override(noite ? 0.15f : 0.05f); }
+            var vg = perfil.Add<UnityEngine.Rendering.Universal.Vignette>(true);
+            if (vg != null) { vg.intensity.Override(0.2f); vg.smoothness.Override(0.5f); vg.color.Override(Color.black); }
+            vol.sharedProfile = perfil;
+        }
+
+        void LateUpdate()
+        {
+            procura -= Time.deltaTime;
+            if (procura <= 0f)
+            {
+                procura = 2f;
+                foreach (var k in FindObjectsOfType<KartGame.KartSystems.ArcadeKart>())
+                {
+                    bool tem = false; foreach (var s in sombras) if (s.k == k) { tem = true; break; }
+                    if (tem) continue;
+                    var g = ITMPowerups.Peca(PrimitiveType.Cylinder, null, k.transform.position, new Vector3(1.9f, 0.005f, 2.7f), new Color(0f, 0f, 0f, 0.38f), true);
+                    g.name = "SombraKart";
+                    sombras.Add(new Sombra { k = k, t = g.transform, r = g.GetComponent<Renderer>() });
+                }
+            }
+            for (int i = sombras.Count - 1; i >= 0; i--)
+            {
+                var s = sombras[i];
+                if (s.k == null || s.t == null) { if (s.t != null) Destroy(s.t.gameObject); sombras.RemoveAt(i); continue; }
+                bool visivel = s.k.gameObject.activeInHierarchy;
+                Vector3 o = s.k.transform.position + Vector3.up * 0.8f;
+                int n = visivel ? Physics.RaycastNonAlloc(o, Vector3.down, hits, 6f, ~(1 << 2), QueryTriggerInteraction.Ignore) : 0;
+                float melhor = 99f; RaycastHit h = default(RaycastHit);
+                for (int j = 0; j < n; j++)
+                {
+                    if (hits[j].collider == null || hits[j].collider.GetComponentInParent<KartGame.KartSystems.ArcadeKart>() != null) continue;
+                    if (hits[j].distance < melhor) { melhor = hits[j].distance; h = hits[j]; }
+                }
+                if (melhor > 50f) { s.r.enabled = false; continue; }
+                s.r.enabled = true;
+                float alt = Mathf.Max(0f, melhor - 0.8f);
+                s.t.position = h.point + h.normal * 0.035f;
+                s.t.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(s.k.transform.forward, h.normal), h.normal);
+                float esc = 1f + alt * 0.25f;
+                s.t.localScale = new Vector3(1.9f * esc, 0.005f, 2.7f * esc);
+                ITMPowerups.CorTransp(s.r, new Color(0f, 0f, 0f, 0.38f * Mathf.Clamp01(1f - alt / 4f)));
+            }
+        }
+
+        void OnDestroy() { foreach (var s in sombras) if (s.t != null) Destroy(s.t.gameObject); }
+    }
+}
