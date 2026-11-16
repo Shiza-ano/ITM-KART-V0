@@ -153,7 +153,9 @@ namespace ITMJogo
         {
             var r = Novo(pai, nome);
             var im = r.gameObject.AddComponent<Image>();
+            if (sprite == "Sprites/hexagono") sprite = "Sprites/botao";   // v0.9p: botões novos em todo o lado
             if (!string.IsNullOrEmpty(sprite)) im.sprite = Spr(sprite);
+            if (sprite == "Sprites/botao") im.pixelsPerUnitMultiplier = 1.6f;
             im.color = cor;
             if (im.sprite != null && im.sprite.border != Vector4.zero) im.type = Image.Type.Sliced;
             im.raycastTarget = false;
@@ -210,8 +212,11 @@ namespace ITMJogo
         // Botão com imagem + texto + animação ao passar o rato.
         public static Button Botao(Transform pai, string nome, string sprite, Color cor, string texto, int tamanho, Color corTexto, System.Action aoCarregar)
         {
+            // v0.9p BOTÕES NOVOS: os hexágonos passaram a botões "gordos" arredondados, com lábio, contorno e brilho
+            if (sprite == "Sprites/hexagono") sprite = "Sprites/botao";
             var im = Img(pai, nome, sprite, cor);
             im.raycastTarget = true;
+            if (sprite == "Sprites/botao") { im.pixelsPerUnitMultiplier = 1.6f; im.gameObject.AddComponent<ITMBotaoVivo>(); }
             var b = im.gameObject.AddComponent<Button>();
             b.targetGraphic = im;
             var cb = b.colors;
@@ -274,6 +279,23 @@ namespace ITMJogo
         public static Text TextoDe(Button b)
         {
             return b.GetComponentInChildren<Text>(true);
+        }
+    }
+
+    // v0.9p: o botão cresce um pouco com o rato por cima e "afunda" ao carregar
+    public class ITMBotaoVivo : MonoBehaviour, UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler
+    {
+        float alvo = 1f, atual = 1f; Vector3 base0; bool tem;
+        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) { alvo = 1.06f; }
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) { alvo = 1f; }
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { alvo = 0.94f; }
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { alvo = 1.06f; }
+        void Update()
+        {
+            if (!tem) { base0 = transform.localScale; tem = true; }
+            if (Mathf.Abs(atual - alvo) < 0.002f) return;
+            atual = Mathf.Lerp(atual, alvo, Time.unscaledDeltaTime * 14f);
+            transform.localScale = base0 * atual;
         }
     }
 }
