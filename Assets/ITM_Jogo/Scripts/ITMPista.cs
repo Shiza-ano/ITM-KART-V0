@@ -58,6 +58,7 @@ namespace ITMJogo
             Atual = this;
             Moedas = 0;
             ITMEventos.Reset();
+            ITMMundoEspectro.Talvez();   // v0.9p gigantes, relâmpagos e brasas no Mundo do Espectro
         }
 
         // chamado pela contagem (ITMIntroCorrida) no "PARTIR!"

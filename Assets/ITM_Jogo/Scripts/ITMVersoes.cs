@@ -14,7 +14,7 @@ namespace ITMJogo
     {
         public const int Meta = 300, MetaSemana = 1500, PremioSemana = 1000;
         public static readonly string[] NomesEquipa = { "", "DINO", "MAGMA" };
-        public static readonly string[] CoresEquipa = { "FFFFFF", "4CD964", "FF7A1A" };
+        public static readonly string[] CoresEquipa = { "FFFFFF", "3A7AF0", "FF7A1A" };
 
         public static int Equipa { get { return PlayerPrefs.GetInt("ITM_Eq_" + ITMJornada.Semana, 0); } }
         public static void Escolher(int e)

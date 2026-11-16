@@ -218,4 +218,133 @@ namespace ITMJogo
 
         void OnDestroy() { foreach (var s in sombras) if (s.t != null) Destroy(s.t.gameObject); }
     }
+
+    // v0.9p MUNDO DO ESPECTRO: o fim do mundo. Ao longe, um ESPECTRO (Imponente) e um MAGMA gigantes a observar a corrida
+    // (os modelos das personagens a 45x: respiram e seguem o teu kart com a cabeça), relâmpagos de vez em quando e brasas
+    // a subir. Barato: 2 modelos sem sombras nem colisões, 1 sistema de partículas e a luz do sol a piscar.
+    public class ITMMundoEspectro : MonoBehaviour
+    {
+        public const string Cena = "ITM_Espectro", CenaEscritorio = "ITM_Escritorio";   // (o Escritório é o campo de batalha Dino vs Magma)
+        bool escritorio;
+        class Gigante { public Transform t, cabeca; public Quaternion cab0; public float fase; public Vector3 esc; }
+        readonly List<Gigante> gigantes = new List<Gigante>();
+        Light sol; float solBase, proxRaio, raioT; Color ambBase;
+
+        public static void Talvez()
+        {
+            string n = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (n != Cena && n != CenaEscritorio) return;
+            if (FindObjectOfType<ITMMundoEspectro>() != null) return;
+            new GameObject("Mundo do Espectro").AddComponent<ITMMundoEspectro>();
+        }
+
+        void Start()
+        {
+            escritorio = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == CenaEscritorio;
+            if (escritorio)
+            {
+                // ESCRITÓRIO: o Dino (oeste) e o Magma (este), peluches de 60 m frente a frente por cima do campo de batalha
+                Por(5, ITMVariantes.EqDino, new Vector3(-246f, 0f, -55f), 30f, new Vector3(0f, 0f, -55f), 60f);
+                Por(13, ITMVariantes.Normal, new Vector3(246f, 0f, -55f), 30f, new Vector3(0f, 0f, -55f), 60f);
+                foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
+                if (sol != null) solBase = sol.intensity;
+                ambBase = RenderSettings.ambientLight;
+                proxRaio = float.MaxValue;
+                return;
+            }
+            // o Espectro (Imponente) a norte, por trás da fenda; o Magma a sul, por trás do lago de lava
+            Por(21, ITMVariantes.Sombra, new Vector3(-20f, 0f, 300f), 45f, Vector3.zero, 400f);
+            Por(13, ITMVariantes.Normal, new Vector3(40f, 0f, -300f), 45f, Vector3.zero, 400f);
+            foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
+            if (sol != null) solBase = sol.intensity;
+            ambBase = RenderSettings.ambientLight;
+            proxRaio = Time.time + Random.Range(4f, 8f);
+            Brasas();
+        }
+
+        void Por(int id, int v, Vector3 pos, float escala, Vector3 olhaPara, float alturaRaio)
+        {
+            var go = ITMPersonagens.ITMElenco.Criar(id);
+            if (go == null) return;
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>(true)) if (!(mb is ITMMundoEspectro)) mb.enabled = false;
+            try { ITMVariantes.Aplicar(go, v, id); } catch { }
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; }
+            // assenta no chão (o terreno sobe nas bordas do mapa)
+            RaycastHit h;
+            if (Physics.Raycast(pos + Vector3.up * alturaRaio, Vector3.down, out h, alturaRaio * 2f, ~(1 << 2), QueryTriggerInteraction.Ignore)) pos.y = h.point.y - escala * 0.09f;
+            go.transform.position = pos;
+            var alvo = new Vector3(olhaPara.x, pos.y, olhaPara.z);
+            go.transform.rotation = Quaternion.LookRotation(alvo - pos);
+            go.transform.localScale = Vector3.one * escala;
+            var g = new Gigante { t = go.transform, fase = Random.Range(0f, 6f), esc = go.transform.localScale };
+            foreach (var tr in go.GetComponentsInChildren<Transform>(true))
+                if (tr.name.ToLowerInvariant().Contains("cabeca") || tr.name.ToLowerInvariant().Contains("head")) { g.cabeca = tr; g.cab0 = tr.localRotation; break; }
+            gigantes.Add(g);
+        }
+
+        void Brasas()
+        {
+            var go = new GameObject("Brasas"); go.layer = 2;
+            go.transform.position = new Vector3(0f, -4f, 0f);
+            go.transform.rotation = Quaternion.LookRotation(Vector3.up);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = true; main.duration = 4f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 9f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 4f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.15f, 0.45f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.45f, 0.1f), new Color(1f, 0.8f, 0.3f));
+            main.gravityModifier = -0.02f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 350;
+            var em = ps.emission; em.rateOverTime = 45f;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = new Vector3(340f, 340f, 2f);
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            var shd = Shader.Find("Sprites/Default"); if (shd != null && r != null) r.sharedMaterial = new Material(shd);
+            if (r != null) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ps.Play();
+        }
+
+        void Update()
+        {
+            // o alvo dos olhares: o kart do jogador
+            Vector3 alvo = Vector3.zero;
+            var pista = ITMPista.Atual;
+            if (pista != null && pista.KartJogador != null) alvo = pista.KartJogador.transform.position;
+            foreach (var g in gigantes)
+            {
+                if (g.t == null) continue;
+                float s = Mathf.Sin(Time.time * 0.6f + g.fase);
+                g.t.localScale = new Vector3(g.esc.x * (1f + s * 0.012f), g.esc.y * (1f + s * 0.02f), g.esc.z * (1f + s * 0.012f));   // a respirar
+                if (g.cabeca != null)
+                {
+                    // vira a cabeça (no máximo 35°) para o kart, devagar
+                    Vector3 d = alvo - g.cabeca.position; d.y *= 0.4f;
+                    if (d.sqrMagnitude < 1f) continue;
+                    var mundo = Quaternion.LookRotation(d.normalized, Vector3.up);
+                    var pai = g.cabeca.parent != null ? g.cabeca.parent.rotation : Quaternion.identity;
+                    var desejada = Quaternion.Inverse(pai) * mundo;
+                    var base0 = g.cab0;
+                    // limita o ângulo em relação à pose original
+                    float ang = Quaternion.Angle(base0, desejada);
+                    if (ang > 35f) desejada = Quaternion.Slerp(base0, desejada, 35f / ang);
+                    g.cabeca.localRotation = Quaternion.Slerp(g.cabeca.localRotation, desejada, Time.deltaTime * 1.2f);
+                }
+            }
+            // RELÂMPAGOS: dois clarões rápidos, de 6 a 14 s
+            if (Time.time >= proxRaio) { raioT = 0.55f; proxRaio = Time.time + Random.Range(6f, 14f); }
+            if (raioT > 0f)
+            {
+                raioT -= Time.deltaTime;
+                float k = (raioT > 0.4f || (raioT > 0.12f && raioT < 0.25f)) ? 1f : 0f;
+                if (sol != null) sol.intensity = solBase + k * 2.6f;
+                RenderSettings.ambientLight = Color.Lerp(ambBase, new Color(0.75f, 0.6f, 1f), k * 0.6f);
+                if (raioT <= 0f) { if (sol != null) sol.intensity = solBase; RenderSettings.ambientLight = ambBase; }
+            }
+        }
+
+        void OnDestroy() { if (sol != null) sol.intensity = solBase; RenderSettings.ambientLight = ambBase; }
+    }
 }

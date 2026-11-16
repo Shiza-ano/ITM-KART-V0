@@ -28,8 +28,7 @@ namespace ITMJogo.Editor
             { "ITM_Galactico", new Vector3(0.20f, 26f, 11f) },
             { "ITM_Natal", new Vector3(0.90f, 26f, 11f) },
             { "ITM_Canyon", new Vector3(0.68f, 30f, 13f) },
-            { "ITM_Submerso", new Vector3(0.10f, 22f, 9f) },
-            { "ITM_Nuvens", new Vector3(0.25f, 28f, 12f) },
+            { "ITM_Espectro", new Vector3(0.05f, 24f, 10f) },
             { "ITM_Escritorio", new Vector3(0.15f, 22f, 9f) },
             // v0.9p descidas remodeladas: cada foto num troço com cara do mapa (fração do traçado inteiro, com o regresso)
             { "ITM_PortoAB", new Vector3(0.262f, 34f, 14f) },     // ponte de ferro

@@ -23,7 +23,7 @@ REMOVIDOS = {7}
 PASTAS = ["Cartas", "CartasPrata", "CartasOuro", "CartasSombra", "CartasDino", "CartasMagma"]
 VERSAO = ["", "PRATEADO", "DOURADO", "POSSUÍDO", "EQUIPA DINO", "EQUIPA MAGMA"]
 # fundo de cada versão (cima, baixo); a normal usa a cor da raridade
-FUNDO_V = {1: ("E9EDF3", "6E7787"), 2: ("FFE48A", "A8700C"), 3: ("8A44D0", "12051E"), 4: ("7FE27A", "0F4E1C"), 5: ("FFA445", "5E1204")}
+FUNDO_V = {1: ("E9EDF3", "6E7787"), 2: ("FFE48A", "A8700C"), 3: ("8A44D0", "12051E"), 4: ("8AB8FF", "102A70"), 5: ("FFA445", "5E1204")}
 
 
 def base_de(i):

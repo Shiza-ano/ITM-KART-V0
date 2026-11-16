@@ -66,16 +66,14 @@ namespace ITMJogo
                        descricao = "Porto, iates, túnel e o gancho mais apertado.\n<size=22>3 voltas · 4 bots · turbos</size>" },
             new Mapa { cena = "ITM_Galactico", nome = "GALACTIC WAR", foto = "Mapas/galactico",
                        descricao = "Base espacial, naves e planetas no céu.\n<size=22>3 voltas · 4 bots · turbos</size>" },
-            new Mapa { cena = "ITM_Submerso", nome = "SUBMERSO", foto = "Mapas/submerso",
-                       descricao = "Corrida no fundo do mar entre corais e medusas.\n<size=22>3 voltas · 4 bots · turbos</size>" },
             new Mapa { cena = "ITM_Natal", nome = "LAPÓNIA · ROVANIEMI", foto = "Mapas/natal",
                        descricao = "A Aldeia do Pai Natal no Círculo Polar Ártico: aurora boreal, renas, huskies e iglus de vidro.\n<size=22>3 voltas · 4 bots · turbos</size>" },
             new Mapa { cena = "ITM_Canyon", nome = "CANYON", foto = "Mapas/canyon",
                        descricao = "Mesas de pedra vermelha e um arco natural.\n<size=22>3 voltas · 4 bots · turbos</size>" },
-            new Mapa { cena = "ITM_Escritorio", nome = "ESCRITÓRIO", foto = "Mapas/escritorio",
-                       descricao = "Os karts são brinquedos: pista laranja pelo chão e por cima da secretária.\n<size=22>3 voltas · 4 bots · turbos</size>" },
-            new Mapa { cena = "ITM_Nuvens", nome = "CIDADE DAS NUVENS", foto = "Mapas/nuvens",
-                       descricao = "Ilhas voadoras e ventiladores gigantes. Sem muros: quem sai, cai!\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_Escritorio", nome = "DINO vs MAGMA", foto = "Mapas/escritorio",
+                       descricao = "O escritório virou campo de batalha: o forte do Dino, o vulcão do Magma e a terra de ninguém no meio.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_Espectro", nome = "MUNDO DO ESPECTRO", foto = "Mapas/espectro",
+                       descricao = "O fim do mundo: cidade em ruínas, lagos de lava e cristais. O Espectro e o Magma gigantes estão a ver...\n<size=22>3 voltas · 4 bots · turbos</size>" },
         };
 
         public static int Indice(string cena)
