@@ -202,3 +202,101 @@ namespace ITMJogo
         }
     }
 }
+
+namespace ITMJogo
+{
+    // v0.9p BOSS COM MAIS PRESENÇA (inspirado no "Champion Chase" do Angry Birds Go):
+    //  - o kart do boss brilha na cor da taça e deixa um rasto;
+    //  - painel com a carta do boss e a distância ("BOSS 85 m À FRENTE" / "ESTÁS 40 m À FRENTE");
+    //  - o boss fala: quando o passas, quando te passa e perto do fim;
+    //  - MODO FÚRIA: no último quarto, se fores à frente, o boss dá um turbo forte (uma vez) — a perseguição aperta.
+    public class ITMBossCorrida : MonoBehaviour
+    {
+        ITMPista pista; KartGame.KartSystems.ArcadeKart boss, eu;
+        Text tDist, tFala; Image fundoFala; float falaT, proxAtual; int lider = 0; bool furia, ultimaFrase;
+        Color cor;
+
+        static readonly string[][] Falas =
+        {
+            new[] { "EI! ESSA FOI SÓ SORTE!", "TCHAU, LENTINHO! VAI COMER POEIRA DE PÃO RALADO!", "A META JÁ CHEIRA A COXINHA... MINHA!", "MODO FÚRIA: FRITURA MÁXIMA!" },
+            new[] { "CARAGO! ISSO NÃO SE FAZ!", "LEVA COM O MOLHO, QUE EU VOU À FRENTE!", "JÁ VEJO A RIBEIRA... É MINHA!", "MODO FÚRIA: MOLHO A FERVER!" },
+            new[] { "RRRAWR?! QUEM É ESTE?", "VOLTA PARA O JURÁSSICO, PEQUENINO!", "A CRATERA É MINHA DESDE SEMPRE!", "MODO FÚRIA: METEORITO!" },
+            new[] { "AI! QUEIMEI-ME COM ESSA!", "DERRETE AÍ ATRÁS!", "SENTE O CALOR DA META!", "MODO FÚRIA: ERUPÇÃO!" },
+            new[] { "...COMO ME VISTE?", "NEM ME VISTE PASSAR.", "A SOMBRA CHEGA SEMPRE PRIMEIRO.", "MODO FÚRIA: ESCURIDÃO TOTAL!" },
+        };
+
+        public static void Criar(ITMPista p)
+        {
+            if (p == null || FindObjectOfType<ITMBossCorrida>() != null) return;
+            var g = new GameObject("ITM Boss");
+            var b = g.AddComponent<ITMBossCorrida>();
+            b.pista = p;
+        }
+
+        int Taca { get { return Mathf.Clamp(ITMTacasAB.TacaAtiva, 0, Falas.Length - 1); } }
+
+        void Start()
+        {
+            eu = pista.KartJogador;
+            foreach (var k in pista.Classificacao()) if (k != null && k != eu) { boss = k; break; }
+            if (boss == null || eu == null) { Destroy(gameObject); return; }
+            cor = ITMUI.Hex(ITMTacasAB.Ativa.cor);
+            var au = boss.gameObject.AddComponent<ITMAuraDourada>(); au.cor = Color.Lerp(cor, Color.white, 0.2f);
+            Canvas cv;
+            var palco = ITMUI.NovoCanvas("UI Boss", 30, out cv);
+            var painel = ITMUI.Img(palco, "Painel", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.85f));
+            ITMUI.PosC(painel.rectTransform, 1640, 210, 470, 96);
+            var carta = ITMUI.Img(painel.transform, "Carta", ITMVariantes.Carta(ITMTacasAB.Ativa.piloto, 0), Color.white); carta.preserveAspect = true;
+            ITMUI.Local(carta.rectTransform, -180, 4, 84, 104);
+            var nome = ITMUI.Txt(painel.transform, "Nome", "BOSS · " + ITMTacasAB.Ativa.boss, 22, cor, TextAnchor.MiddleLeft);
+            ITMUI.Local(nome.rectTransform, 50, 22, 340, 30); ITMUI.Contorno(nome, ITMUI.AzulEscuro, 2f);
+            tDist = ITMUI.Txt(painel.transform, "Dist", "", 30, Color.white, TextAnchor.MiddleLeft);
+            ITMUI.Local(tDist.rectTransform, 50, -16, 340, 40); ITMUI.Contorno(tDist, ITMUI.AzulEscuro, 3f);
+            fundoFala = ITMUI.Img(palco, "Fala", "Sprites/pilula", Color.white);
+            ITMUI.PosC(fundoFala.rectTransform, 1560, 300, 640, 70);
+            tFala = ITMUI.Txt(fundoFala.transform, "T", "", 26, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+            ITMUI.Encher(tFala.rectTransform); tFala.resizeTextForBestFit = true; tFala.resizeTextMinSize = 16; tFala.resizeTextMaxSize = 26;
+            fundoFala.gameObject.SetActive(false);
+        }
+
+        void Falar(string s)
+        {
+            if (fundoFala == null) return;
+            fundoFala.gameObject.SetActive(true); tFala.text = s; falaT = 2.6f;
+            fundoFala.rectTransform.localScale = Vector3.one * 0.3f;
+        }
+
+        void Update()
+        {
+            if (boss == null || eu == null || tDist == null) return;
+            if (pista.JogadorTerminou) { if (tDist.transform.parent != null) tDist.transform.parent.gameObject.SetActive(false); fundoFala.gameObject.SetActive(false); return; }
+            float dt = Time.deltaTime;
+            if (falaT > 0f)
+            {
+                falaT -= dt;
+                fundoFala.rectTransform.localScale = Vector3.Lerp(fundoFala.rectTransform.localScale, Vector3.one, dt * 10f);
+                if (falaT <= 0f) fundoFala.gameObject.SetActive(false);
+            }
+            proxAtual -= dt;
+            if (proxAtual > 0f) return;
+            proxAtual = 0.2f;
+            if (!pista.Comecou) return;
+            float dif = pista.MetrosDe(boss) - pista.MetrosDe(eu);     // > 0: o boss vai à frente
+            int m = Mathf.RoundToInt(Mathf.Abs(dif));
+            tDist.text = dif > 0f ? "<color=#FF6B6B>" + m + " m À FRENTE</color>" : "<color=#6BFF8A>ESTÁS " + m + " m À FRENTE</color>";
+            int agora = dif > 3f ? 1 : dif < -3f ? -1 : lider;
+            var f = Falas[Taca];
+            if (agora != lider && lider != 0) Falar(agora < 0 ? f[0] : f[1]);
+            lider = agora;
+            float prog = pista.fimIdx > 0 ? pista.MetrosDe(eu) / (pista.fimIdx * 2f) : 0f;
+            if (!furia && prog > 0.75f && dif < -5f)
+            {
+                furia = true;
+                ITMMoeda.Turbo(boss, 9f, 2.5f, "boss");
+                Falar(f[3]);
+                ITMCamaraColisao.Abanar(0.4f);
+            }
+            if (!ultimaFrase && prog > 0.85f && dif > 0f) { ultimaFrase = true; Falar(f[2]); }
+        }
+    }
+}

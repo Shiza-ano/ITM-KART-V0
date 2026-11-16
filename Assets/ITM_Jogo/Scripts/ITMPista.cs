@@ -66,7 +66,7 @@ namespace ITMJogo
             inicio = Time.time;
             if (fimIdx > 0) { ITMEfeitoVelocidade.Criar(); ITMBarraProgresso.Criar(); }   // v0.9j: riscas de velocidade nos mapas de ponto A a B
             if (KartJogador != null) ITMSomPiso.Ligar(KartJogador, ITMGaragemTeste.Raridade(ITMGaragemTeste.KartAtual()));   // v0.9o
-            if (ITMTacasAB.EmBoss) ITMCartaoBoss.Mostrar(false);
+            if (ITMTacasAB.EmBoss) { ITMCartaoBoss.Mostrar(false); ITMBossCorrida.Criar(this); }   // v0.9p boss com HUD, aura e frases
             foreach (var c in corredores) if (c.kart != null) ITMAnimPiloto.De(c.kart);   // v0.9o: caras com expressão em todos
             foreach (var c in corredores) { c.inicioVolta = 0f; if (c.kart != null) { c.kart.SetCanMove(true); ITMDano.De(c.kart); } }
             foreach (var tm in FindObjectsOfType<TimeManager>()) tm.StartRace();
@@ -200,6 +200,13 @@ namespace ITMJogo
                 if ((a || b) && fimPrimeiro < 0f) fimPrimeiro = Time.time;
                 return (a && b) || (fimPrimeiro >= 0f && Time.time - fimPrimeiro > 25f);
             }
+        }
+        // v0.9p: metros percorridos (amostras de 2 m, voltas incluídas) — para a distância ao boss
+        public float MetrosDe(ArcadeKart k)
+        {
+            int n = pontos != null ? pontos.Length : 1;
+            foreach (var c in corredores) if (c.kart == k) return c.Progresso(n) * 2f;
+            return 0f;
         }
         public bool Terminou(ArcadeKart k)
         {
