@@ -107,6 +107,7 @@ namespace ITMJogo
                 var ol = b.gameObject.AddComponent<Outline>();
                 ol.effectColor = ITMUI.Amarelo; ol.effectDistance = new Vector2(5f, -5f); ol.enabled = false;
                 cartas.Add(b.GetComponent<Image>()); molduras.Add(ol);
+                ITMBrilhoCarta.Por(b.GetComponent<Image>(), () => ITMVariantes.Escolhida(ITMSkins.Atual(id)) == ITMVariantes.Ouro);   // v0.9p
                 var cad = ITMUI.Img(b.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
                 ITMUI.Local(cad.rectTransform, 0, 8, 64, 64);
                 cadeados.Add(cad.gameObject);
@@ -224,6 +225,7 @@ namespace ITMJogo
                 var c = ITMUI.Img(ficha, "Versao" + v, ITMVariantes.Carta(id, v), ok ? Color.white : new Color(0.35f, 0.35f, 0.4f));
                 var cr = c.rectTransform; cr.anchorMin = cr.anchorMax = new Vector2(0, 1); cr.pivot = new Vector2(0, 1);
                 cr.sizeDelta = new Vector2(96, 117); cr.anchoredPosition = new Vector2(28 + v * 158, -24 - y);
+                if (v == ITMVariantes.Ouro && ok) ITMBrilhoCarta.Por(c);   // v0.9p: a carta dourada brilha
                 if (v == esc) { var o = c.gameObject.AddComponent<Outline>(); o.effectColor = ITMUI.Amarelo; o.effectDistance = new Vector2(4f, -4f); }
                 var tt = ITMUI.Txt(c.transform, "N", ok ? ITMVariantes.Nome(id, v) : ITMVariantes.Nome(id, v) + "\n<size=13>" + ITMVariantes.ComoDesbloquear(id, v) + "</size>", 16, ok ? Color.white : new Color(1, 1, 1, 0.7f), TextAnchor.UpperCenter);
                 var trr = tt.rectTransform; trr.anchorMin = new Vector2(0.5f, 0); trr.anchorMax = new Vector2(0.5f, 0); trr.pivot = new Vector2(0.5f, 1);

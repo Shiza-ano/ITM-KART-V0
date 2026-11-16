@@ -264,15 +264,81 @@ namespace ITMJogo
         public static void Aplicar(GameObject go, int v, int id0)
         {
             if (go == null || v == Normal) return;
+            var joias = v == Ouro ? EscolherJoias(go) : null;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
+                if (joias != null && joias.Contains(r)) continue;
                 if (r == null || r is ParticleSystemRenderer) continue;
                 if (r.name.StartsWith("Contorno_")) continue;   // v0.9o: o contorno preto das HD fica preto (e o shader não tem cor)
                 var ms = r.materials;   // cópias só desta personagem
                 for (int i = 0; i < ms.Length; i++) if (ms[i] != null) Pintar(ms[i], EsquemaDe(id0, v));
                 r.materials = ms;
             }
-            if (v == Ouro && go.GetComponent<ITMAuraDourada>() == null) go.AddComponent<ITMAuraDourada>().cor = EsquemaDe(id0, v).aura;
+            if (v == Ouro && go.GetComponent<ITMAuraDourada>() == null)
+            {
+                var au = go.AddComponent<ITMAuraDourada>();
+                au.cor = EsquemaDe(id0, v).aura;
+                au.gema = Gema(id0);
+                au.joias = joias;
+                foreach (var r in joias)
+                {
+                    var ms = r.materials;
+                    for (int i = 0; i < ms.Length; i++) if (ms[i] != null) PintarGema(ms[i], au.gema);
+                    r.materials = ms;
+                }
+            }
+        }
+
+        // v0.9p JOIAS da versão dourada: 2 ou 3 peças pequenas de cor viva (olhos de cor, fivelas, botões, visores...)
+        // ficam com a pedra preciosa da raridade, a brilhar
+        static List<Renderer> EscolherJoias(GameObject go)
+        {
+            var cand = new List<KeyValuePair<float, Renderer>>();
+            float total = 0f;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r == null || r is ParticleSystemRenderer || r is TrailRenderer || r.name.StartsWith("Contorno_")) continue;
+                var sz = r.bounds.size; float vol = Mathf.Max(1e-6f, sz.x * sz.y * sz.z);
+                total += vol;
+                var m = r.sharedMaterial;
+                if (m == null || m.renderQueue >= 3000) continue;
+                Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.GetColor("_Color") : Color.black;
+                float h, sat, val; Color.RGBToHSV(c, out h, out sat, out val);
+                if (sat > 0.45f && val > 0.35f) cand.Add(new KeyValuePair<float, Renderer>(vol, r));
+            }
+            cand.Sort((a, b) => a.Key.CompareTo(b.Key));
+            var l = new List<Renderer>();
+            foreach (var kv in cand)
+            {
+                if (kv.Key > total * 0.04f) break;      // só peças pequenas (nunca a roupa ou o corpo)
+                l.Add(kv.Value);
+                if (l.Count >= 3) break;
+            }
+            return l;
+        }
+
+        static Color Gema(int id)
+        {
+            if (id < 0) return new Color(0.9f, 0.97f, 1f);
+            switch (ITMClasses.RaridadeDe(id))
+            {
+                case ITMClasses.Raridade.Comum: return new Color(0.92f, 0.97f, 1f);     // diamante
+                case ITMClasses.Raridade.Raro: return new Color(0.2f, 0.85f, 0.35f);    // esmeralda
+                case ITMClasses.Raridade.SuperRaro: return new Color(0.15f, 0.4f, 1f);  // safira
+                case ITMClasses.Raridade.Epico: return new Color(0.65f, 0.25f, 1f);     // ametista
+                case ITMClasses.Raridade.Mitico: return new Color(1f, 0.12f, 0.25f);    // rubi
+                case ITMClasses.Raridade.Lendario: return new Color(1f, 0.3f, 0.65f);   // turmalina rosa (o dourado não se via no ouro)
+                default: return new Color(0.45f, 0.95f, 1f);                            // celestial: azul-gelo
+            }
+        }
+
+        static void PintarGema(Material m, Color g)
+        {
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", g);
+            if (m.HasProperty("_Color")) m.SetColor("_Color", g);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.25f);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.95f);
+            if (m.HasProperty("_EmissionColor")) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", g * 0.6f); }
         }
 
         static void Pintar(Material m, Esquema e)
@@ -324,43 +390,64 @@ namespace ITMJogo
         }
     }
 
-    // Aura dourada (versão dourada): brilho a pulsar, estrelinhas em órbita e pó dourado a subir.
+    // Aura dourada (versão dourada). v0.9p: sem a bolha — REFLEXO que passa pelo corpo de 3 em 3 s (como num troféu),
+    // joias a brilhar, ANEL dourado no chão com uma onda, faíscas a subir; dentro do kart, RASTO de brilhos atrás dele.
     public class ITMAuraDourada : MonoBehaviour
     {
         public Color cor = new Color(1f, 0.82f, 0.25f);
-        readonly List<Transform> estrelas = new List<Transform>();
+        public Color gema = Color.white;
+        public List<Renderer> joias;
         readonly List<Transform> po = new List<Transform>();
         readonly List<float> fases = new List<float>();
-        Renderer brilho;
+        readonly List<Material> mats = new List<Material>();
+        readonly List<float> alturas = new List<float>();
+        readonly List<float> ultimo = new List<float>();
+        readonly List<Material> matsJoia = new List<Material>();
+        Renderer anel, onda;
         Transform raiz;
         float altura = 1.8f;
+        KartGame.KartSystems.ArcadeKart kart;
+        readonly List<Transform> rasto = new List<Transform>();
+        readonly List<float> vidaRasto = new List<float>();
+        int proximo; float espera;
 
         void Start()
         {
             var rs = GetComponentsInChildren<Renderer>();
-            if (rs.Length > 0)
+            if (rs.Length == 0) return;
+            Bounds b = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            float esc = Mathf.Max(0.0001f, transform.lossyScale.y);
+            altura = Mathf.Max(0.2f, b.size.y / esc);
+            // materiais (já são cópias desta personagem) e a altura de cada peça, para o reflexo descer pelo corpo
+            foreach (var r in rs)
             {
-                Bounds b = rs[0].bounds;
-                for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
-                float esc = Mathf.Max(0.0001f, transform.lossyScale.y);
-                altura = Mathf.Max(0.2f, b.size.y / esc);
+                if (r is ParticleSystemRenderer || r is TrailRenderer || r.name.StartsWith("Contorno_")) continue;
+                bool joia = joias != null && joias.Contains(r);
+                float h = Mathf.InverseLerp(b.min.y, b.max.y, r.bounds.center.y);
+                foreach (var m in r.materials)
+                {
+                    if (m == null || !m.HasProperty("_EmissionColor") || m.renderQueue >= 3000) continue;
+                    m.EnableKeyword("_EMISSION");
+                    if (joia) { matsJoia.Add(m); continue; }
+                    mats.Add(m); alturas.Add(h); ultimo.Add(-1f);
+                }
             }
+            kart = GetComponentInParent<KartGame.KartSystems.ArcadeKart>();
             raiz = new GameObject("AuraDourada").transform;
             raiz.SetParent(transform, false);
             int camada = gameObject.layer;
-            var g = ITMPowerups.Peca(PrimitiveType.Sphere, raiz, new Vector3(0, altura * 0.5f, 0), new Vector3(altura * 0.85f, altura * 1.05f, altura * 0.85f), new Color(cor.r, cor.g, cor.b, 0.12f), true);
-            brilho = g.GetComponent<Renderer>();
-            g.layer = camada;
-            for (int i = 0; i < 6; i++)
+            if (kart == null)
             {
-                var e = ITMPowerups.Peca(PrimitiveType.Cube, raiz, Vector3.zero, Vector3.one * altura * 0.06f, Color.Lerp(cor, Color.white, 0.6f), true);
-                e.transform.localRotation = Quaternion.Euler(45, 45, 0);
-                e.layer = camada;
-                estrelas.Add(e.transform);
+                var g = ITMPowerups.Peca(PrimitiveType.Cylinder, raiz, new Vector3(0, 0.02f, 0), new Vector3(altura * 0.8f, 0.006f, altura * 0.8f), new Color(cor.r, cor.g, cor.b, 0.45f), true);
+                anel = g.GetComponent<Renderer>(); g.layer = camada;
+                var o = ITMPowerups.Peca(PrimitiveType.Cylinder, raiz, new Vector3(0, 0.025f, 0), new Vector3(altura * 0.8f, 0.004f, altura * 0.8f), new Color(cor.r, cor.g, cor.b, 0.3f), true);
+                onda = o.GetComponent<Renderer>(); o.layer = camada;
             }
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 14; i++)
             {
-                var p = ITMPowerups.Peca(PrimitiveType.Sphere, raiz, Vector3.zero, Vector3.one * altura * 0.035f, new Color(cor.r, cor.g, cor.b, 0.9f), true);
+                var p = ITMPowerups.Peca(PrimitiveType.Cube, raiz, Vector3.zero, Vector3.one * altura * 0.03f, Color.Lerp(cor, Color.white, 0.5f), true);
+                p.transform.localRotation = Quaternion.Euler(45, 0, 45);
                 p.layer = camada;
                 po.Add(p.transform);
                 fases.Add(Random.value);
@@ -371,20 +458,108 @@ namespace ITMJogo
         {
             if (raiz == null) return;
             float t = Time.time;
-            if (brilho != null) ITMPowerups.CorTransp(brilho, new Color(cor.r, cor.g, cor.b, 0.1f + 0.06f * Mathf.Sin(t * 4f)));
-            for (int i = 0; i < estrelas.Count; i++)
+            // reflexo: uma faixa de luz desce pelo corpo em 0,8 s, de 3 em 3 s
+            float ciclo = Mathf.Repeat(t, 3f) / 0.8f;
+            float faixa = 1.25f - ciclo * 1.5f;
+            for (int i = 0; i < mats.Count; i++)
             {
-                float a = t * 2.2f + i * Mathf.PI * 2f / estrelas.Count;
-                estrelas[i].localPosition = new Vector3(Mathf.Cos(a) * altura * 0.45f, altura * (0.45f + 0.25f * Mathf.Sin(t * 1.7f + i)), Mathf.Sin(a) * altura * 0.45f);
-                estrelas[i].Rotate(0, 220f * Time.deltaTime, 0, Space.Self);
+                float d = (alturas[i] - faixa) / 0.13f;
+                float k = ciclo < 1.2f ? Mathf.Exp(-d * d) : 0f;
+                if (Mathf.Abs(k - ultimo[i]) < 0.02f) continue;
+                ultimo[i] = k;
+                if (mats[i] != null) mats[i].SetColor("_EmissionColor", Color.Lerp(cor, Color.white, 0.4f) * (k * 0.9f));
+            }
+            float pul = 0.5f + 0.35f * Mathf.Sin(t * 3f);
+            foreach (var m in matsJoia) if (m != null) m.SetColor("_EmissionColor", gema * pul);
+            if (anel != null)
+            {
+                ITMPowerups.CorTransp(anel, new Color(cor.r, cor.g, cor.b, 0.35f + 0.12f * Mathf.Sin(t * 4f)));
+                float w = Mathf.Repeat(t / 1.6f, 1f);
+                onda.transform.localScale = new Vector3(altura * (0.8f + 0.7f * w), 0.004f, altura * (0.8f + 0.7f * w));
+                ITMPowerups.CorTransp(onda, new Color(cor.r, cor.g, cor.b, 0.35f * (1f - w)));
             }
             for (int i = 0; i < po.Count; i++)
             {
                 float k = Mathf.Repeat(t * 0.45f + fases[i], 1f);
                 float a = fases[i] * 40f;
-                po[i].localPosition = new Vector3(Mathf.Cos(a) * altura * 0.35f, k * altura * 1.15f, Mathf.Sin(a) * altura * 0.35f);
-                po[i].localScale = Vector3.one * altura * 0.035f * (1f - k);
+                po[i].localPosition = new Vector3(Mathf.Cos(a) * altura * 0.38f, k * altura * 1.15f, Mathf.Sin(a) * altura * 0.38f);
+                po[i].localScale = Vector3.one * altura * 0.03f * Mathf.Sin(k * Mathf.PI);
+                po[i].Rotate(0, 200f * Time.deltaTime, 0, Space.World);
             }
+            if (kart != null) Rasto();
+        }
+
+        // brilhos dourados que ficam para trás do kart e vão caindo e encolhendo
+        void Rasto()
+        {
+            if (rasto.Count == 0)
+                for (int i = 0; i < 22; i++)
+                {
+                    var p = ITMPowerups.Peca(PrimitiveType.Cube, null, Vector3.zero, Vector3.one * 0.18f, Color.Lerp(cor, Color.white, 0.45f), true);
+                    p.name = "RastoDourado"; p.transform.rotation = Quaternion.Euler(45, 0, 45); p.SetActive(false);
+                    rasto.Add(p.transform); vidaRasto.Add(0f);
+                }
+            var rb = kart.Rigidbody;
+            float v = rb != null ? rb.velocity.magnitude : 0f;
+            espera -= Time.deltaTime;
+            if (v > 6f && espera <= 0f)
+            {
+                espera = 0.045f;
+                var tr = rasto[proximo]; vidaRasto[proximo] = 0.7f;
+                tr.gameObject.SetActive(true);
+                tr.position = kart.transform.position + Vector3.up * 0.45f - kart.transform.forward * 1.5f + kart.transform.right * Random.Range(-0.6f, 0.6f);
+                proximo = (proximo + 1) % rasto.Count;
+            }
+            for (int i = 0; i < rasto.Count; i++)
+            {
+                if (vidaRasto[i] <= 0f) continue;
+                vidaRasto[i] -= Time.deltaTime;
+                var tr = rasto[i];
+                if (vidaRasto[i] <= 0f) { tr.gameObject.SetActive(false); continue; }
+                tr.position += Vector3.down * 0.6f * Time.deltaTime;
+                tr.localScale = Vector3.one * 0.26f * (vidaRasto[i] / 0.7f);
+                tr.Rotate(0, 360f * Time.deltaTime, 0, Space.World);
+            }
+        }
+
+        void OnDestroy() { foreach (var r in rasto) if (r != null) Destroy(r.gameObject); }
+    }
+
+    // v0.9p BRILHO DA CARTA DOURADA: uma faixa de luz passa por cima da carta de 2,5 em 2,5 s
+    public class ITMBrilhoCarta : MonoBehaviour
+    {
+        public System.Func<bool> ativo;
+        RectTransform faixa; UnityEngine.UI.Image img; float fase;
+
+        public static void Por(UnityEngine.UI.Graphic carta, System.Func<bool> ativo = null)
+        {
+            if (carta == null || carta.GetComponent<ITMBrilhoCarta>() != null) return;
+            if (carta.GetComponent<UnityEngine.UI.RectMask2D>() == null) carta.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            var b = carta.gameObject.AddComponent<ITMBrilhoCarta>(); b.ativo = ativo; b.fase = Random.value * 2.5f;
+        }
+
+        void Start()
+        {
+            var rt = (RectTransform)transform;
+            img = ITMUI.Img(rt, "Brilho", null, new Color(1f, 0.97f, 0.8f, 0.4f));
+            img.raycastTarget = false;
+            faixa = img.rectTransform;
+            faixa.anchorMin = faixa.anchorMax = new Vector2(0.5f, 0.5f);
+            faixa.sizeDelta = new Vector2(rt.rect.width * 0.28f, rt.rect.height * 1.7f);
+            faixa.localRotation = Quaternion.Euler(0, 0, -22f);
+        }
+
+        void Update()
+        {
+            if (faixa == null) return;
+            bool on = ativo == null || ativo();
+            if (img.enabled != on) img.enabled = on;
+            if (!on) return;
+            fase += Time.unscaledDeltaTime;
+            float k = Mathf.Repeat(fase, 2.5f) / 0.7f;
+            float w = ((RectTransform)transform).rect.width;
+            faixa.anchoredPosition = new Vector2(Mathf.Lerp(-w, w, Mathf.Clamp01(k)), 0f);
+            img.color = new Color(1f, 0.97f, 0.8f, k < 1f ? 0.4f : 0f);
         }
     }
 }

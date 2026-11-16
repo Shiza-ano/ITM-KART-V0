@@ -290,6 +290,7 @@ namespace ITMJogo
                 var c = Caixa(x0, y0, x0 + 280, y0 + 238, n >= 5 ? new Color(1f, 0.78f, 0.2f, 0.9f) : new Color(0.03f, 0.04f, 0.15f, 0.6f));
                 var carta = ITMUI.Img(c, "Carta", ITMVariantes.Carta(id, n >= 5 ? ITMVariantes.Ouro : ITMVariantes.Normal), Color.white);
                 if (carta.sprite == null) carta.sprite = ITMUI.Spr(ITMVariantes.Carta(id, 0));
+                if (n >= 5) ITMBrilhoCarta.Por(carta);   // v0.9p
                 ITMUI.Local(carta.rectTransform, -78, -2, 100, 122);
                 var tn = Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 24, Color.white, TextAnchor.MiddleCenter, 0, 94, 262, 34);
                 tn.horizontalOverflow = HorizontalWrapMode.Wrap;

@@ -303,6 +303,7 @@ namespace ITMJogo
             ITMUI.Local(brilho.rectTransform, 0, 30, w * 1.6f, w * 1.6f);
             var carta = ITMUI.Img(g, "Carta", ITMVariantes.Carta(id, v), Color.white);
             if (carta.sprite == null) carta.sprite = ITMUI.Spr(ITMVariantes.Carta(id, 0));
+            if (v == ITMVariantes.Ouro) ITMBrilhoCarta.Por(carta);   // v0.9p
             ITMUI.Local(carta.rectTransform, 0, 40, w, h);
             ITMUI.Sombra(carta, new Color(0, 0, 0, 0.6f), 8);
             var faixa = ITMUI.Img(g, "Faixa", "Sprites/painel", jogador == 2 ? ITMUI.AzulTurbo : ITMUI.Laranja);
