@@ -43,9 +43,9 @@ namespace ITMJogo
             new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,"),   // v0.9r: LENDA "Tuneladora" feito por nós, com a broca a rodar
             new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }) { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } },
             new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
-            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
-            new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9o: LENDA "ultra" feito por nós (karts_garagem.py ultra)
             new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }),   // v0.9r: LENDA refeito peça a peça igual ao da IA (sem a malha da IA)
+            new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9o: LENDA "ultra" feito por nós (karts_garagem.py ultra)
+            new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
             new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 40.5f, 19.0f, 52.5f, 1.382f, 0.972f, 40.0f, 21.0f, -55.0f, 1.288f, 0.873f } },
         };
         public static readonly string[] NomesNivelIA = { "ESQUELETO", "CARROÇARIA", "PRIMÁRIO", "PINTURA", "LENDA" };
@@ -57,12 +57,13 @@ namespace ITMJogo
         //   3 voltas:  20 km/h abaixo (mínimo 90)
         public static readonly string[] NomesRaridade = { "COMUM", "RARO", "ÉPICO", "LENDÁRIO", "CELESTIAL" };
         public static readonly string[] CoresRaridade = { "B8C2CC", "4FA8FF", "B060FF", "FFB020", "7FE7FF" };
-        // v0.9o: 12 karts POR ORDEM DE RARIDADE: 3 Comuns, 3 Raros, 2 Épicos, 2 Lendários (Dragão, Pesadelo), 2 Celestiais (Trono, Coroa)
-        //                                           TACO PIZZA BANANA JDM CHUV. BROCA NINJA TANQUE DRAGÃO PESADELO TRONO COROA
+        // v0.9o: 12 karts POR ORDEM DE RARIDADE: 3 Comuns, 3 Raros, 2 Épicos, 2 Lendários (Trono, Pesadelo), 2 Celestiais (Dragão, Coroa)
+        // v0.9s: o Trono e o Dragão trocaram de lugar (e de estatísticas): Trono LENDÁRIO, Dragão CELESTIAL
+        //                                           TACO PIZZA BANANA JDM CHUV. BROCA NINJA TANQUE TRONO PESADELO DRAGÃO COROA
         static readonly int[] raridade =            { 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4 };
         static readonly string[] papel =
         {
-            "leve e fácil de levar", "ágil, um pouco lento", "rápido, demora a arrancar", "arranque brutal, lento", "equilibrado", "forte, demora a arrancar", "acelera e vira muito", "um muro: rápido e pesado", "rápido e forte", "assustador: rápido e forte", "celestial pesado e rápido", "o melhor em tudo",
+            "leve e fácil de levar", "ágil, um pouco lento", "rápido, demora a arrancar", "arranque brutal, lento", "equilibrado", "forte, demora a arrancar", "acelera e vira muito", "um muro: rápido e pesado", "rápido e pesado, um trono real", "assustador: rápido e forte", "celestial: fogo rápido e forte", "o melhor em tudo",
         };
         public static int Total { get { return Karts.Length; } }
 
@@ -118,7 +119,7 @@ namespace ITMJogo
         // ---- v0.9o QUEM TEM CADA KART: os Comuns estão abertos; os outros compram-se (Raro 2 000, Épico 5 000, Lendário 10 000)
         // ou ganham-se nos BOSSES das taças (cada boss dá um kart da raridade seguinte). Os Celestiais só se ganham.
         public static readonly int[] PrecoRaridade = { 0, 2000, 5000, 10000, -1 };
-        public static readonly string[] PremioBoss = { "jdm", "ninja", "pesadelo", "trono", "coroa" };
+        public static readonly string[] PremioBoss = { "jdm", "ninja", "pesadelo", "dragao", "coroa" };   // v0.9s: o Dragão passou a Celestial (só se ganha) e o Trono a Lendário (compra-se)
         public static bool Aberto(int k)
         {
             if (Raridade(k) == 0) return true;
@@ -158,7 +159,7 @@ namespace ITMJogo
         //   VL = (km/h A-B − 100) × 1,5 + aceleração × 4 + manobra × 12 + força × 30
         //   LENDA: Taco 166 · Pizza 169 · Banana 171 · JDM 174 · Chuveiro 181 · Broca 186 · Ninja 190 · Tanque 197 ·
         //          Dragão 205 · Pesadelo 208 · Trono 218 · Coroa 219
-        //                                        TACO   PIZZA  BANANA JDM    CHUV.  BROCA  NINJA  TANQUE DRAGÃO PESAD. TRONO  COROA
+        //                                        TACO   PIZZA  BANANA JDM    CHUV.  BROCA  NINJA  TANQUE TRONO  PESAD. DRAGÃO COROA
         static readonly float[] maxKmh =        { 123,   121,   128,   124,   128,   129,   130,   133,   137,   136,   141,   140 };
         static readonly float[] maxAcel =       { 11.5f, 11.8f, 10.6f, 13.4f, 11.9f, 10.9f, 13.2f, 11.0f, 12.4f, 13.2f, 12.6f, 13.6f };
         static readonly float[] maxMan =        { 4.15f, 4.25f, 3.95f, 4.20f, 4.10f, 3.95f, 4.55f, 3.85f, 4.30f, 4.45f, 4.25f, 4.60f };

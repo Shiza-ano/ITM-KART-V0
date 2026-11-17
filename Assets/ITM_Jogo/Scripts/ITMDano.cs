@@ -54,7 +54,7 @@ namespace ITMJogo
             var d = De(k);
             if (d == null || d.partido || Time.time - d.ultimoGolpe < 0.7f) return;
             var itn = k.GetComponent<ITMItens>();
-            if (itn != null && itn.imuneT > 0f) return;   // v0.9p: a piscar depois de renascer (ou intangível) não perde peças
+            if (itn != null && itn.Protegido) return;   // v0.9p: a piscar/intangível não perde peças; v0.9s: nem em MODO LENDA nem com escudo
             if (ITMPista.Atual != null && !ITMPista.Atual.Comecou) return;
             d.ultimoGolpe = Time.time;
             d.pecas--;

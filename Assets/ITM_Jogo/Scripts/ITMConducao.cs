@@ -139,6 +139,7 @@ namespace ITMJogo
             if (teste120 && !bot) Debug.Log("ITM teste: velocidade máxima do jogador " + Mathf.RoundToInt(s.TopSpeed * 3.6f) + " km/h, aceleração " + s.Acceleration);
             k.DriftSoBotao = true;
             ITMAderencia.Por(k, bot);   // v0.9q: cola nas curvas inclinadas, menos deslize de lado, rodas a rodar
+            SemMotor(k.gameObject);     // v0.9s: sem som de motor nas corridas (os sons tratam-se depois com as músicas)
             k.SuavizarViragem = !bot;
             // drift mais controlado (virava demais para o tamanho das pistas) e que começa logo
             // (v0.6.4: ângulo e resposta do drift dependem do kart)
@@ -711,6 +712,32 @@ namespace ITMJogo
         }
 
         void OnDestroy() { if (jogadorN > 0 && jogadorN < FovExtra.Length) FovExtra[jogadorN] = 0f; }
+
+        // v0.9s: cala o som do MOTOR (arranque, ralenti, a andar, marcha-atrás) do ArcadeEngineAudio/EngineAudio do Karting;
+        // o chiar do drift fica. Por reflexão: os scripts de áudio do Karting estão noutra assembly.
+        public static void SemMotor(GameObject kart)
+        {
+            if (kart == null) return;
+            foreach (var mb in kart.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null) continue;
+                string n = mb.GetType().Name;
+                if (n == "ArcadeEngineAudio")
+                {
+                    foreach (var campo in new[] { "StartSound", "IdleSound", "RunningSound", "ReverseSound" })
+                    {
+                        var f = mb.GetType().GetField(campo);
+                        var a = f != null ? f.GetValue(mb) as AudioSource : null;
+                        if (a != null) a.mute = true;
+                    }
+                }
+                else if (n.StartsWith("EngineAudio"))
+                {
+                    mb.enabled = false;
+                    foreach (var a in mb.GetComponentsInChildren<AudioSource>(true)) a.mute = true;
+                }
+            }
+        }
     }
 
     // Cor mais forte do kart (para as faíscas do drift e a chama do turbo).

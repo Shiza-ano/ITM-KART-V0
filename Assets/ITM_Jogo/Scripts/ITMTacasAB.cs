@@ -6,7 +6,7 @@ namespace ITMJogo
     //   1. CORRIDA A-B (acabar nos 3 primeiros) · 2. 3 VOLTAS no circuito da mesma terra (3 primeiros)
     //   3. CONTRA-RELÓGIO (medalha de PRATA) · 4. APANHA-FRUTA (2 estrelas) · 5. BOSS (ganhar-lhe, 1 contra 1)
     // O boss só abre com os 4 eventos feitos e só aceita um kart da raridade pedida (ou melhor) no nível LENDA:
-    // a 1.ª taça vence-se com um LENDA COMUM, a última só com um LENDA CELESTIAL. Prémios dos bosses: JDM, Ninja, Pesadelo, Trono, Coroa. Vencer o boss abre a taça seguinte.
+    // a 1.ª taça vence-se com um LENDA COMUM, a última só com um LENDA CELESTIAL. Prémios dos bosses: JDM, Ninja, Pesadelo, Dragão, Coroa. Vencer o boss abre a taça seguinte.
     public static class ITMTacasAB
     {
         public struct TacaAB

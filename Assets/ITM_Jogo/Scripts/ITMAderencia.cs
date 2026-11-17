@@ -83,36 +83,63 @@ namespace ITMJogo
             frente = Mathf.Asin(Mathf.Clamp(Mathf.Abs(Vector3.Dot(n, f)), 0f, 1f)) * Mathf.Rad2Deg;
         }
 
+        // v0.9s (feedback: "nas partes angulares, quando vais a direito e ela inclina, o kart 'bate' e parece que fica a
+        // flicar para trás"): (1) só se mexe na parte da velocidade que NÃO é para a frente — antes, ao passar uma aresta
+        // da estrada, a normal inclinava para a frente e o código tirava velocidade de avanço (o "bater"); (2) a normal é
+        // suavizada (média de 3 raios e filtro no tempo) para não saltar de face em face; (3) tudo entra aos poucos
+        // entre 3° e 9° de inclinação (antes ligava de repente aos 5°); (4) no ar já não roda o kart à força (lutava com
+        // a reorientação do ArcadeKart e dava o "flicar").
+        Vector3 nSuave = Vector3.up;
+
+        Vector3 NormalChao(out bool ok)
+        {
+            RaycastHit h; Vector3 soma = Vector3.zero; int n = 0;
+            Vector3 up = transform.up, o = transform.position + up * 0.3f;
+            foreach (var d in new[] { Vector3.zero, transform.forward * 0.6f, -transform.forward * 0.6f })
+                if (Physics.Raycast(o + d, -up, out h, 2.2f, mascara, QueryTriggerInteraction.Ignore)) { soma += h.normal; n++; }
+            ok = n > 0;
+            return ok ? soma.normalized : Vector3.up;
+        }
+
+        // a normal sem a componente na direção do movimento: empurrar/travar ao longo dela nunca rouba velocidade de avanço
+        static Vector3 SemFrente(Vector3 n, Vector3 v, Vector3 frente)
+        {
+            Vector3 f = v.sqrMagnitude > 1f ? v.normalized : frente;
+            Vector3 nl = n - f * Vector3.Dot(n, f);
+            return nl.sqrMagnitude < 1e-3f ? Vector3.up : nl.normalized;
+        }
+
         void FixedUpdate()
         {
             if (k == null || rb == null || rb.isKinematic) return;
             float dt = Time.fixedDeltaTime;
             Vector3 v = rb.velocity;
-            RaycastHit h;
             if (k.GroundPercent <= 0f)
             {
                 ColarNoAr(v, dt);
                 return;
             }
-            // normal do chão debaixo do kart
-            Vector3 n = Vector3.up;
-            if (Physics.Raycast(transform.position + transform.up * 0.3f, -transform.up, out h, 2.2f, mascara, QueryTriggerInteraction.Ignore)) n = h.normal;
+            bool ok; Vector3 n0 = NormalChao(out ok);
+            nSuave = Vector3.Slerp(nSuave, n0, 1f - Mathf.Exp(-14f * dt));
+            Vector3 n = nSuave;
             float lat, frente; Inclinacoes(n, v, out lat, out frente);
             nChao = n; tChao = Time.time; latChao = lat; frenteChao = frente;
             Vector3 dir = Vector3.ProjectOnPlane(transform.right, n).normalized;
-            // 1) curvas inclinadas: tira a gravidade "de lado", cola à estrada e ganha downforce com a velocidade
+            Vector3 nl = SemFrente(n, v, transform.forward);
+            // 1) curvas inclinadas: tira a gravidade "de lado", cola à estrada e ganha downforce com a velocidade (aos poucos)
             float incl = Vector3.Angle(n, Vector3.up);
-            if (incl > 5f && incl < 55f)
+            float w = Mathf.InverseLerp(3f, 9f, incl) * (1f - Mathf.InverseLerp(50f, 60f, incl));
+            if (w > 0f)
             {
                 Vector3 g = Physics.gravity;
-                rb.AddForce(-dir * Vector3.Dot(g, dir), ForceMode.Acceleration);
-                float baixo = Mathf.Lerp(4f, 14f, Mathf.InverseLerp(5f, 35f, incl)) + Mathf.Min(0.012f * v.sqrMagnitude, 22f);
-                rb.AddForce(-n * baixo, ForceMode.Acceleration);
-                // não deixa a estrada inclinada "atirar" o kart para cima: até 1.5 m/s de saída é normal (lombas)
+                rb.AddForce(-dir * Vector3.Dot(g, dir) * w, ForceMode.Acceleration);
+                float baixo = Mathf.Lerp(3f, 12f, Mathf.InverseLerp(5f, 35f, incl)) + Mathf.Min(0.01f * v.sqrMagnitude, 18f);
+                rb.AddForce(-nl * baixo * w, ForceMode.Acceleration);
+                // não deixa a estrada inclinada "atirar" o kart para cima (só a parte para fora, nunca a de avanço)
                 if (lat > 4f && frente < 8f)
                 {
-                    float sai = Vector3.Dot(v, n);
-                    if (sai > 1.5f) { v -= n * (sai - 1.5f); rb.velocity = v; }
+                    float sai = Vector3.Dot(v, nl);
+                    if (sai > 2f) { v -= nl * (sai - 2f) * (1f - Mathf.Exp(-10f * dt)) * w; rb.velocity = v; }
                 }
             }
             // 2) menos deslize de lado (só sem derrapar: o drift continua a escorregar como deve)
@@ -134,24 +161,17 @@ namespace ITMJogo
             bool ok = Physics.Raycast(o, -nChao, out h, SnapDist + 0.4f, mascara, QueryTriggerInteraction.Ignore)
                    || Physics.Raycast(transform.position + Vector3.up * 0.4f, Vector3.down, out h, SnapDist + 0.4f, mascara, QueryTriggerInteraction.Ignore);
             if (!ok) return;
-            Vector3 hn = h.normal;
+            Vector3 hn = Vector3.Slerp(nChao, h.normal, 0.5f).normalized;
             float incl = Vector3.Angle(hn, Vector3.up);
             if (incl > 55f) return;                     // parede/muro: não cola
             float lat, frente; Inclinacoes(hn, v, out lat, out frente);
             if (latChao < 4f && lat < 4f) return;       // nem vinha nem vai para estrada inclinada de lado
             if (frente > 10f) return;
-            float vel = v.magnitude;
-            float sai = Vector3.Dot(v, hn);
-            if (sai > 0f && vel > 0.1f)
-            {
-                v = (v - hn * sai).normalized * vel;    // mesma rapidez, agora ao longo da estrada
-                rb.velocity = v;
-            }
-            // puxa de volta (mais forte quanto mais longe), e endireita o kart com a estrada
+            Vector3 hl = SemFrente(hn, v, transform.forward);
+            float sai = Vector3.Dot(v, hl);
+            if (sai > 0f) { v -= hl * sai * (1f - Mathf.Exp(-18f * dt)); rb.velocity = v; }   // tira só a parte "para fora"
             float perto = Mathf.InverseLerp(SnapDist, 0.3f, h.distance - 0.4f);
-            rb.AddForce(-hn * Mathf.Lerp(45f, 20f, perto), ForceMode.Acceleration);
-            Quaternion alvo = Quaternion.FromToRotation(transform.up, hn) * rb.rotation;
-            rb.MoveRotation(Quaternion.Slerp(rb.rotation, alvo, 1f - Mathf.Exp(-10f * dt)));
+            rb.AddForce(-hl * Mathf.Lerp(40f, 18f, perto), ForceMode.Acceleration);
         }
 
         void Update()

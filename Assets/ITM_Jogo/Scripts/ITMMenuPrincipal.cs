@@ -715,7 +715,7 @@ namespace ITMJogo
 
         void AbrirOpcoes()
         {
-            var p = NovoPainel("OPÇÕES", 720);
+            var p = NovoPainel("OPÇÕES", 840);   // v0.9s: mais alto, o REPOR já não fica por cima do VOLTAR
             float vol = PlayerPrefs.GetFloat("ITM_Volume", 1f);
 
             Text tVol = null, tEcra = null, tQual = null, tAssist = null;
@@ -725,17 +725,17 @@ namespace ITMJogo
                 tEcra.text = "ECRÃ INTEIRO:  " + (Screen.fullScreen ? "SIM" : "NÃO");
                 var q = QualitySettings.names;
                 tQual.text = "GRÁFICOS:  " + (q.Length > 0 ? q[QualitySettings.GetQualityLevel()].ToUpper() : "-");
-                tAssist.text = "CONDUÇÃO ASSISTIDA:  " + (ITMAssistencia.Ligada ? "SIM" : "NÃO") + "  <size=22>(acelera sozinho e não sai da estrada)</size>";
+                tAssist.text = "CONDUÇÃO ASSISTIDA:  " + (ITMAssistencia.Ligada ? "SIM" : "NÃO") + "\n<size=22>(acelera sozinho e não sai da estrada)</size>";
             };
 
-            tVol = Linha(p, 120, null);
+            tVol = Linha(p, 250, null);
             var menos = ITMUI.Botao(p, "Menos", "Sprites/pilula", ITMUI.Laranja, "-", 50, ITMUI.AzulEscuro, () => { MudarVolume(-0.1f); atualizar(); });
-            ITMUI.Local((RectTransform)menos.transform, -330, 120, 90, 62);
+            ITMUI.Local((RectTransform)menos.transform, -330, 250, 90, 62);
             var mais = ITMUI.Botao(p, "Mais", "Sprites/pilula", ITMUI.Laranja, "+", 50, ITMUI.AzulEscuro, () => { MudarVolume(0.1f); atualizar(); });
-            ITMUI.Local((RectTransform)mais.transform, 330, 120, 90, 62);
+            ITMUI.Local((RectTransform)mais.transform, 330, 250, 90, 62);
 
             var ecra = ITMUI.Botao(p, "Ecra", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(DepoisDeUmFrame(atualizar)); });
-            ITMUI.Local((RectTransform)ecra.transform, 0, 20, 760, 70);
+            ITMUI.Local((RectTransform)ecra.transform, 0, 160, 760, 70);
             tEcra = Linha(ecra.transform, 0, null);
 
             var qual = ITMUI.Botao(p, "Qualidade", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () =>
@@ -744,12 +744,13 @@ namespace ITMJogo
                 if (n > 0) QualitySettings.SetQualityLevel((QualitySettings.GetQualityLevel() + 1) % n, true);
                 atualizar();
             });
-            ITMUI.Local((RectTransform)qual.transform, 0, -80, 760, 70);
+            ITMUI.Local((RectTransform)qual.transform, 0, 70, 760, 70);
             tQual = Linha(qual.transform, 0, null);
 
             var assist = ITMUI.Botao(p, "Assistida", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { ITMAssistencia.Ligada = !ITMAssistencia.Ligada; atualizar(); });
-            ITMUI.Local((RectTransform)assist.transform, 0, -180, 760, 70);
+            ITMUI.Local((RectTransform)assist.transform, 0, -40, 760, 96);
             tAssist = Linha(assist.transform, 0, null);
+            ITMUI.Local(tAssist.rectTransform, 0, 0, 740, 90);
 
             // só para testes: volta a 0 moedas e bloqueia tudo outra vez
             var repor = ITMUI.Botao(p, "Repor", "Sprites/painel", new Color(0.9f, 0.22f, 0.27f, 0.9f), "REPOR PROGRESSO (TESTE)", 28, Color.white, () =>
@@ -758,7 +759,7 @@ namespace ITMJogo
                 tCarteira.text = "x " + ITMLoja.Moedas;
                 Avisar("PROGRESSO REPOSTO: 0 MOEDAS");
             });
-            ITMUI.Local((RectTransform)repor.transform, 0, -270, 560, 58);
+            ITMUI.Local((RectTransform)repor.transform, 0, -160, 560, 58);
 
             AudioListener.volume = vol;
             atualizar();

@@ -49,7 +49,7 @@ namespace ITMJogo
             var cartoes = MontarCartoes();
             // entrar
             float t = 0f;
-            while (t < 4.8f)
+            while (t < 3.2f)   // v0.9s: era 4,8 s ("o semáforo demora muito")
             {
                 t += Time.deltaTime;
                 foreach (var c in cartoes) c.Animar(t);
@@ -74,7 +74,7 @@ namespace ITMJogo
             //  - acelerar ANTES do verde  = o motor EXPLODE (fica parado 1,5 s depois da partida);
             //  - acelerar logo no verde    = TURBO DE ARRANQUE (janela depende de t: t 0,5 s -> 70 ms · t 1,1 s -> 118 ms);
             //  - acelerar tarde            = arranque normal.
-            float passo = Random.Range(0.5f, 1.1f);
+            float passo = Random.Range(0.35f, 0.7f);   // v0.9s: era 0,5-1,1 s por luz (até 5,5 s de semáforo); agora 1,75-3,5 s
             janela = Mathf.Clamp(0.08f * passo + 0.03f, 0.06f, 0.12f);   // v0.6.6: era 0,28-0,49 s (largo demais); agora 70-118 ms
             var num = ITMUI.Txt(palco, "Contagem", "", 200, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(num.rectTransform, 960, 470, 1400, 300);
@@ -104,7 +104,7 @@ namespace ITMJogo
             var res = new int[] { -9, -9, -9 };          // -9 = ainda não decidido
             var queimou = new bool[3];
             // meio segundo para largarem o acelerador antes da primeira luz (não conta)
-            yield return new WaitForSeconds(0.5f);
+            yield return new WaitForSeconds(0.3f);
             float t0 = Time.time;
             int acesas = 0;
             while (true)

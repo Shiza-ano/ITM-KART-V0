@@ -48,8 +48,22 @@ namespace ITMJogo.Editor
             // v0.9q: os mapas novos vistos do sítio que os caracteriza
             { "ITM_Batalha", new[] { new Vector3(-20f, 38f, -70f), new Vector3(-130f, 10f, 36f) } },        // terra de ninguém -> forte do Dino
             { "ITM_Mecha", new[] { new Vector3(70f, 16f, -95f), new Vector3(0f, 14f, 8f) } },              // sala de planeamento (mesa e gigantes)
+            { "ITM_EspectroAB", new[] { new Vector3(-70f, 322f, 190f), new Vector3(-184f, 272f, 284f) } },   // v0.9s: a espiral da torre vista de fora
             { "ITM_Espectro", new[] { new Vector3(30f, 30f, -95f), new Vector3(0f, 22f, 10f) } },          // cemitério, catedral e o espinho de cristal
         };
+
+        // v0.9s: fotos a voltar a tirar porque a câmara mudou (o 2b tira-as uma vez, mesmo sem refazer o mapa)
+        static readonly Dictionary<string, string> FotosRefazer = new Dictionary<string, string> { { "ITM_EspectroAB", "v09s" } };
+        public static List<string> Pendentes()
+        {
+            var l = new List<string>();
+            foreach (var kv in FotosRefazer) if (EditorPrefs.GetString("ITM_Foto_" + kv.Key, "") != kv.Value) l.Add(kv.Key);
+            return l;
+        }
+        public static void MarcarFeitas(ICollection<string> cenas)
+        {
+            foreach (var c in cenas) { string v; if (FotosRefazer.TryGetValue(c, out v)) EditorPrefs.SetString("ITM_Foto_" + c, v); }
+        }
 
         [MenuItem("ITM/Jogo/6. Tirar fotos dos mapas", false, 25)]
         static void Tirar()
