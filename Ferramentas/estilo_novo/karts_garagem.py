@@ -1280,6 +1280,157 @@ def k_pesadelo_ultra(M, P):
     neon_baixo(M, P, 30)
     return 'gorda'
 
+# ================================================================== v0.9r · TRONO e BROCA LENDA refeitos por nós (sem malha da IA)
+def gema(M, P, loc, r, rot=(0, 0, 0), m=None):
+    """gema facetada (poucas faces = brilha às facetas)"""
+    P(esfera(loc, (r, r * 0.6, r * 1.15), 6, 4, rot=rot), m or M['GEMA'], 5)
+
+def rebites(M, P, pts, r=1.3, m=None):
+    for q in pts: P(esfera(q, (r, r, r), 10, 6), m or M['OURO'])
+
+def k_trono_lenda(M, P):
+    # o Trono da IA refeito peça a peça: corpo vermelho baixo, para-choques de ouro largo com rebites e gemas e "presas"
+    # nas pontas, escudo de ouro com uma gema enorme no nariz, guarda-lamas em arco de ouro, saias de ouro com gemas,
+    # trono alto acolchoado com moldura de ouro, bolas nas pontas e coroa, braços do trono, baú real atrás.
+    O, V, G = M['OURO'], M['VERM'], M['GEMA']
+    chassis_preto(M, P)
+    c = caixa((0, -2, 20), (62, 176, 20), 8, seg=5); aplicar(c)
+    boole(c, esfera((0, 76, 22), (33, 34, 14), 36, 18), 'UNION')                                       # nariz
+    cv = caixa((0, -26, 34), (44, 78, 24), 8, seg=4); aplicar(cv); boole(c, cv, 'DIFFERENCE')           # habitáculo
+    P(c, V, 50)
+    P(caixa((0, 58, 32), (44, 50, 6), 3, rot=(-7, 0, 0)), V)                                             # capô alto
+    for s in (1, -1):                                                                                    # filetes de ouro no capô e nos lados
+        P(tubo([(s * 23, 34, 34.5), (s * 23, 60, 32.5), (s * 18, 84, 29)], 1.3, 'filete'), O)
+        P(tubo([(s * 31.5, 96, 20), (s * 31.5, 40, 31), (s * 31.5, -20, 31), (s * 31.5, -88, 29)], 1.5, 'filete'), O)
+    rebites(M, P, [(sx * 19, y, 34.6 - (y - 34) * 0.12) for sx in (1, -1) for y in (40, 52, 64, 76)], 1.1)
+    # para-choques da frente: barra larga de ouro com rebites, 4 gemas e as "presas" curvas nas pontas
+    P(caixa((0, 108, 13), (100, 11, 11), 2.5, seg=3), O)
+    P(caixa((0, 104, 6.5), (92, 12, 3), 1, seg=2), M['ESC'])
+    rebites(M, P, [(x, 113.7, 16.5) for x in (-44, -33, -22, -11, 0, 11, 22, 33, 44)], 1.2, M['ESC'])
+    for x in (-27, -9, 9, 27): gema(M, P, (x, 113.8, 11), 3.2, rot=(90, 0, 0))
+    for s in (1, -1):
+        P(tubo([(s * 46, 109, 15), (s * 49, 111, 26), (s * 47, 106, 35), (s * 42, 101, 39)], 3.4, 'presa', raios=[1.0, 0.9, 0.7, 0.4]), O)
+        P(esfera((s * 49, 108, 17), (6.5, 6.5, 6.5), 16, 10), O)
+    # escudo de ouro no nariz (pentágono) com a gema grande
+    esc = cil((0, 99, 31), 13, 3.5, rot=(-72, 0, 0), v=5); bevel(esc, 0.8, 2); P(esc, O, 20)
+    P(cil((0, 100.2, 31.4), 10, 3, rot=(-72, 0, 0), v=5), M['ESC'], 20)
+    gema(M, P, (0, 101.4, 31.8), 7, rot=(18, 0, 0))
+    # guarda-lamas da frente: arcos largos de ouro com faixa vermelha
+    for s in (1, -1):
+        a = toro((s * 41, 58.6, 16), 22, 3.6, rot=(0, 90, 0), seg=48, mseg=10); boole(a, cubo((s * 41, 56, -14), (30, 80, 60)), 'DIFFERENCE'); P(a, O, 30)
+        b = cil((s * 41, 58.6, 16), 21.5, 13, rot=(0, 90, 0), v=48); boole(b, cil((s * 41, 58.6, 16), 19.5, 16, rot=(0, 90, 0), v=48), 'DIFFERENCE')
+        boole(b, cubo((s * 41, 56, -14), (30, 80, 60)), 'DIFFERENCE'); P(b, V, 30)
+        a2 = toro((s * 41, -68.1, 19), 24.5, 3, rot=(0, 90, 0), seg=48, mseg=10); boole(a2, cubo((s * 41, -68, -12), (34, 80, 62)), 'DIFFERENCE')
+        boole(a2, cubo((s * 41, -100, 30), (34, 30, 60)), 'DIFFERENCE'); P(a2, O, 30)
+        # saias laterais de ouro com 3 gemas e rebites
+        P(caixa((s * 45, -6, 13.5), (8, 62, 12), 2.5), O)
+        for y in (-24, -6, 12): gema(M, P, (s * 49.2, y, 14), 3, rot=(0, 0, 90))
+        rebites(M, P, [(s * 49.4, y, 18.6) for y in (-33, -15, 3, 21)] + [(s * 49.4, y, 8.6) for y in (-33, -15, 3, 21)], 1.0)
+    # trono: assento, encosto alto acolchoado (botões de ouro), moldura em arco, bolas e coroa
+    P(caixa((0, -36, 25), (40, 34, 9), 3), M['VEL'])
+    P(caixa((0, -57, 62), (42, 10, 64), 4), M['VEL'])
+    for i in range(3):
+        for j in range(5):
+            if (i + j) % 2 == 0: P(esfera(((i - 1) * 11, -62.4, 37 + j * 11), (1.4, 1.4, 1.4), 8, 6), O)
+            else: P(esfera(((i - 1) * 11 + 5.5, -62.4, 42.5 + (j - 0.5) * 11), (1.1, 1.1, 1.1), 8, 6), O) if j < 4 else None
+    P(tubo([(-24, -55, 24), (-24, -57, 88), (-17, -57, 96), (-8, -57, 99), (0, -57, 104), (8, -57, 99), (17, -57, 96), (24, -57, 88), (24, -55, 24)], 3.8, 'moldura'), O)
+    P(caixa((0, -57, 24), (52, 14, 6), 2), O)                                                            # base do trono
+    for s in (1, -1):
+        P(esfera((s * 25, -57, 92), (4.6, 4.6, 4.6), 16, 10), O); gema(M, P, (s * 25, -52.6, 92), 2)
+        P(caixa((s * 25, -38, 36), (7, 34, 6), 2), M['VEL'])                                            # braços do trono
+        P(caixa((s * 25, -38, 39.6), (8, 36, 2), 0.8, seg=2), O)
+        P(esfera((s * 25, -20, 37), (4.4, 4.4, 4.4), 16, 10), O)
+        P(cil((s * 25, -22, 30), 2.4, 12, v=12), O)
+    coroa(M, P, (0, -57, 107), 11, 13, O, pontas=5)
+    gema(M, P, (0, -46.4, 110), 2.6, rot=(90, 0, 0))
+    volante(M, P, 14, 52, m=O)
+    # baú real atrás (vermelho, molduras de ouro, bolas nas pontas, gema no meio), assente numa base de ouro
+    P(caixa((0, -90, 31), (70, 22, 10), 2.5), O)
+    P(caixa((0, -93, 44), (100, 24, 16), 3), V)
+    for z in (35.6, 52.4): P(caixa((0, -93, z), (104, 27, 3), 1.2, seg=2), O)
+    for s in (1, -1):
+        P(esfera((s * 50, -93, 56), (5.5, 5.5, 5.5), 16, 10), O)
+        P(caixa((s * 50.6, -93, 44), (3, 27, 15), 1, seg=2), O)
+        gema(M, P, (s * 30, -106, 44), 2.6, rot=(90, 0, 0))
+    gema(M, P, (0, -106.4, 44), 5, rot=(90, 0, 0))
+    rebites(M, P, [(x, -106.2, 37.5) for x in (-42, -14, 14, 42)] + [(x, -106.2, 50.5) for x in (-42, -14, 14, 42)], 1.1)
+    for s in (1, -1):                                                                                    # painéis de ouro dos lados do trono
+        P(caixa((s * 22.5, -57, 60), (3, 12, 60), 1.2, seg=2), O)
+    P(caixa((0, 8, 34), (30, 14, 12), 3), M['ESC'])                                                     # tablier por baixo do volante
+    P(caixa((0, -104, 12), (80, 10, 9), 2), O)                                                          # para-choques de trás
+    for x in (-24, 0, 24): gema(M, P, (x, -109.4, 12), 2.6, rot=(90, 0, 0))
+    farolins(M, P, -90.6, 22, 22)
+    return 'gorda'
+
+def broca_gira(M, P):
+    """a broca que RODA (exportada à parte, com o eixo em Y e a base na origem): cone de aço, espiral de ouro com
+    dentes de corte e ponta de diamante"""
+    P(cil((0, 34, 0), 24, 68, rot=(-90, 0, 0), v=40, r2=3), M['METAL'], 30)
+    pts, raios = [], []
+    for k in range(73):
+        u = k / 72.0; a = u * 4 * 2 * math.pi; r = 24 * (1 - u) + 3 * u + 1.2
+        pts.append((math.cos(a) * r, u * 66 + 1, math.sin(a) * r)); raios.append(1.0 - 0.6 * u)
+    P(tubo(pts, 3.2, 'espiral', res=4, raios=raios), M['OURO'])
+    for k in range(0, 72, 6):
+        u = (k + 3) / 72.0; a = u * 4 * 2 * math.pi; r = 24 * (1 - u) + 3 * u + 4.4
+        P(cubo((math.cos(a) * r, u * 66 + 1, math.sin(a) * r), (3.6 - 2 * u, 3.6 - 2 * u, 3.6 - 2 * u), rot=(0, -math.degrees(a), 45)), M['PRETO'])
+    P(esfera((0, 70, 0), (3.6, 6, 3.6), 6, 4), M['NEON'], 5)
+    P(cil((0, -2, 0), 25.5, 4, rot=(-90, 0, 0), v=40), M['OURO'])
+
+def k_broca_lenda(M, P):
+    # v0.9r A TUNELADORA: um kart de mineiro. Lagartas dos dois lados, casco laranja anguloso com riscas de perigo,
+    # anel de ouro onde encaixa a BROCA (rodaa à parte no jogo), engrenagens trituradoras de lado, santantónio rosa com
+    # faróis de mina, banco rosa, 2 chaminés, e atrás um vagão de mina cheio de cristais.
+    L, LE, R, O = M['LARANJA'], M['LARANJA_ESC'], M['ROSA'], M['OURO']
+    for s in (1, -1):                                                                                    # lagartas
+        P(caixa((s * 42, -18, 15), (20, 168, 28), 12, seg=6), M['PNEU'])
+        for k in range(13): P(cubo((s * 42, -88 + k * 11.6, 1.2), (19, 4, 2.4)), M['PRETO'])
+        for k in range(5): P(cil((s * 52.4, -78 + k * 30, 13), 8, 3, rot=(0, 90, 0), v=24), M['METAL'])
+        for y in (60, -96):
+            P(cil((s * 52.6, y, 17), 9, 3.6, rot=(0, 90, 0), v=12), O)                                 # rodas dentadas
+            P(cil((s * 54.6, y, 17), 3.4, 2, rot=(0, 90, 0), v=16), M['PRETO'])
+        P(caixa((s * 42, -18, 30.5), (24, 172, 3), 1, seg=2), L)
+        P(caixa((s * 54.2, -18, 24), (1.2, 150, 7), 0.5, seg=2), LE)
+    c = caixa((0, -14, 30), (58, 132, 24), 5, seg=3); aplicar(c)
+    boole(c, cubo((0, 56, 46), (80, 40, 30), rot=(-35, 0, 0)), 'DIFFERENCE')                            # frente chanfrada
+    cv = caixa((0, -26, 44), (42, 60, 24), 6, seg=3); aplicar(cv); boole(c, cv, 'DIFFERENCE')
+    P(c, L, 30)
+    P(cil((0, 50, 30), 27, 10, rot=(-90, 0, 0), v=40), O)                                              # anel da broca
+    P(cil((0, 46, 30), 24, 6, rot=(-90, 0, 0), v=40), M['PRETO'])
+    for k in range(8):
+        a = k * math.pi / 4; P(esfera((math.cos(a) * 25.6, 55.2, 30 + math.sin(a) * 25.6), (1.6, 1.6, 1.6), 8, 6), M['METAL'])
+    for k in range(8):                                                                                   # riscas de perigo
+        x = -26 + k * 7.4
+        P(cubo((x, 52.6, 7.5), (4.6, 1.2, 9), rot=(0, 30, 0)), M['MOST'] if k % 2 == 0 else M['PRETO'])
+    P(caixa((0, 52, 7.5), (60, 1, 10), 0.4, seg=2), M['PRETO'])
+    for s in (1, -1):                                                                                    # engrenagens trituradoras
+        g = cil((s * 31, 36, 34), 11, 4, rot=(0, 90, 0), v=24)
+        for k in range(10):
+            a = k * 2 * math.pi / 10; boole(g, cubo((s * 31, 36 + math.cos(a) * 11.5, 34 + math.sin(a) * 11.5), (5, 4, 4), rot=(math.degrees(a), 0, 0)), 'UNION')
+        P(g, O, 20); P(cil((s * 33.4, 36, 34), 3, 2, rot=(0, 90, 0), v=12), M['PRETO'])
+        decal_lado(M, P, s * 29.2, -14, 30, 18, 12, s)
+        P(caixa((s * 29.4, -60, 34), (1.2, 26, 6), 0.4, seg=2), M['MOST'])
+    P(caixa((0, -4, 40), (44, 12, 6), 2), LE)                                                           # painel
+    banco(M, P, -40, 30, m=R, larg=38)
+    P(caixa((0, -58, 60), (40, 6, 32), 3, rot=(-12, 0, 0)), R)
+    P(tubo([(-24, -66, 42), (-24, -64, 88), (-20, -56, 96), (20, -56, 96), (24, -64, 88), (24, -66, 42)], 2.4, 'santantonio'), R)
+    P(tubo([(-23, -58, 92), (-22, -10, 70), (-22, 6, 40)], 1.8, 'santantonio'), R)
+    P(tubo([(23, -58, 92), (22, -10, 70), (22, 6, 40)], 1.8, 'santantonio'), R)
+    for s in (1, -1):                                                                                    # faróis de mina
+        P(cil((s * 12, -50, 99), 5, 7, rot=(-80, 0, 0), v=16), M['PRETO']); P(cil((s * 12, -46.6, 99.6), 4, 1, rot=(-80, 0, 0), v=16), M['LUZ'])
+        P(cil((s * 22, -80, 66), 3.2, 40, v=16), M['METAL'])                                             # chaminés
+        P(cil((s * 22, -80, 87), 4, 3, v=16), M['PRETO'])
+    volante(M, P, 12, 54)
+    # vagão de mina atrás, cheio de cristais
+    v = caixa((0, -98, 44), (50, 26, 20), 3); boole(v, caixa((0, -98, 50), (44, 21, 20), 2), 'DIFFERENCE'); P(v, M['CHAPA'])
+    for z in (37, 51): P(caixa((0, -98, z), (52, 28, 2), 0.8, seg=2), M['FERR'])
+    for i, (x, y, h, m) in enumerate(((-12, -96, 16, 'GEMA'), (0, -100, 20, 'NEON'), (12, -95, 14, 'AZUL'), (-4, -92, 12, 'OURO'), (8, -103, 12, 'GEMA'), (-16, -104, 10, 'NEON'))):
+        P(cil((x, y, 52 + h * 0.5), 4, h + 8, rot=((i % 3 - 1) * 14, (i % 2) * 18 - 9, 0), v=6, r2=0.4), M[m], 5)
+    neon_baixo(M, P, 30, 120, -14)
+    return ''
+
+LENDA5 = dict(trono=k_trono_lenda, broca=k_broca_lenda)
+
 LENDAS = dict(coroa=k_coroa_v9, taco=k_taco, dragao=k_dragao, pizza=k_pizza, ninja=k_ninja, 
               banana=k_banana, trono=k_trono, jdm=k_jdm_v9, tanque=k_tanque_v9, chuveiro=k_chuveiro_v9, broca=k_broca, pesadelo=k_pesadelo_ultra)
 
@@ -1360,7 +1511,7 @@ def construir(kart, N):
     if kart in NOVOS and N < 5:
         pecas, roda = construir_montagem(kart, N, M, pecas)
     else:
-        roda = LENDAS[kart](M, P) if (N == 5 and kart in LENDAS) else CONSTR[kart](N, M, P)
+        roda = LENDA5[kart](M, P) if (N == 5 and kart in LENDA5) else (LENDAS[kart](M, P) if (N == 5 and kart in LENDAS) else CONSTR[kart](N, M, P))
     if kart not in ('tanque', 'chuveiro') and (N < 5 or kart in ('taco',)):
         n = ligar_soltos(pecas, M, N)
         if n: print('  %s L%d: %d grupos soltos ligados' % (kart, N, n))
@@ -1487,6 +1638,15 @@ if __name__ == '__main__':
             for N in range(1, 5):
                 pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))
                 if pasta: prever(pasta, k, N, tipo)
+        sys.exit(0)
+    if args[:1] == ['v09r']:   # v0.9r: Trono e Broca LENDA refeitos à mão + a broca que roda
+        for k in ('trono', 'broca'):
+            pecas, tipo = construir(k, 5); exportar(pecas, 'kg_%s_5' % k)
+            if pasta: prever(pasta, k, 5, tipo)
+        limpar(); M = materiais(); ps = []
+        def P2(o, m, ang=45):
+            dar(o, m); suave(o, ang); ps.append(o); return o
+        broca_gira(M, P2); exportar(ps, 'kg_broca_5_broca')
         sys.exit(0)
     if args[:1] == ['chuveiro']:   # v0.9p: só o Chuveiro LENDA
         pecas, tipo = construir('chuveiro', 5); exportar(pecas, 'kg_chuveiro_5')

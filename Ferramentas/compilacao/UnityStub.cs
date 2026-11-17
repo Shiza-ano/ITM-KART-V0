@@ -74,6 +74,7 @@ namespace UnityEngine
         public void StopCoroutine(IEnumerator c) { }
         public void StopAllCoroutines() { }
         public void Invoke(string m, float t) { }
+        public void InvokeRepeating(string m, float t, float r) { }
         public void CancelInvoke() { }
         public static void print(object o) { }
         public bool useGUILayout { get; set; }

@@ -27,17 +27,32 @@ namespace ITMJogo
         void Start()
         {
             k = GetComponent<ArcadeKart>(); rb = GetComponent<Rigidbody>();
-            Invoke(nameof(AcharRodas), 0.5f);   // o modelo do kart é posto depois
+            InvokeRepeating(nameof(AcharRodas), 0.5f, 1.5f);   // o modelo do kart é posto depois (e pode mudar)
         }
 
+        int assinatura = -1;
         void AcharRodas()
         {
+            // só refaz a lista quando o modelo muda
+            int sig = transform.GetComponentsInChildren<Renderer>(true).Length;
+            if (sig == assinatura && rodas != null) return;
+            assinatura = sig;
+            // as rodas que já rodam com o kart (eixos RodaITM e as rodas do KartAnimation) ficam de fora: não rodar a dobrar
+            var jaRodam = new System.Collections.Generic.HashSet<Transform>();
+            var anim = GetComponentInChildren<KartGame.KartSystems.KartAnimation>();
+            if (anim != null)
+                foreach (var w in new[] { anim.frontLeftWheel, anim.frontRightWheel, anim.rearLeftWheel, anim.rearRightWheel })
+                    if (w != null && w.wheelTransform != null) jaRodam.Add(w.wheelTransform);
             var l = new System.Collections.Generic.List<Transform>();
             foreach (var t in GetComponentsInChildren<Transform>(true))
             {
                 string n = t.name.ToLowerInvariant();
                 if (t.GetComponent<Renderer>() == null) continue;
-                if ((n.Contains("roda") || n.Contains("pneu") || n.Contains("wheel") || n.Contains("tyre") || n.Contains("tire")) && !n.Contains("volante") && !n.Contains("steer")) l.Add(t);
+                if (!((n.Contains("roda") || n.Contains("pneu") || n.Contains("wheel") || n.Contains("tyre") || n.Contains("tire")) && !n.Contains("volante") && !n.Contains("steer"))) continue;
+                bool dentro = false;
+                for (var a = t; a != null && a != transform; a = a.parent)
+                    if (jaRodam.Contains(a) || (a != t && a.name.Contains("RodaITM"))) { dentro = true; break; }
+                if (!dentro) l.Add(t);
             }
             rodas = l.ToArray(); raios = new float[rodas.Length];
             for (int i = 0; i < rodas.Length; i++)

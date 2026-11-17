@@ -40,12 +40,12 @@ namespace ITMJogo
             new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
             new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }) { ia = true, pivosIA = new[] { 40.5f, 21.0f, 52.5f, 1.527f, 0.972f, 40.0f, 21.0f, -62.5f, 1.288f, 0.800f } },
             new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
-            new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,") { ia = true },
+            new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,"),   // v0.9r: LENDA "Tuneladora" feito por nós, com a broca a rodar
             new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }) { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } },
             new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
             new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
             new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9o: LENDA "ultra" feito por nós (karts_garagem.py ultra)
-            new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 56.0f, 22.0f, 40.0f, 1.600f, 1.019f, 55.0f, 25.0f, -67.5f, 1.534f, 0.945f } },
+            new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }),   // v0.9r: LENDA refeito peça a peça igual ao da IA (sem a malha da IA)
             new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 40.5f, 19.0f, 52.5f, 1.382f, 0.972f, 40.0f, 21.0f, -55.0f, 1.288f, 0.873f } },
         };
         public static readonly string[] NomesNivelIA = { "ESQUELETO", "CARROÇARIA", "PRIMÁRIO", "PINTURA", "LENDA" };
@@ -671,6 +671,7 @@ namespace ITMJogo
             }
             if (lendaIA) cor = ComTexturaIA(k, dourado[atual], cor);
             var modelo = ITMEstiloNovo.Por(kartRaiz, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, 0);
+            if (modelo != null && k.id == "broca" && nivel == 5) BrocaQueGira(kartRaiz, cor, 0);
             if (modelo == null)
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
             if (lendaIA && k.pivosIA != null)
@@ -689,7 +690,7 @@ namespace ITMJogo
             }
             string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             // v0.8f: o ITM Coroa LENDA tem rodas 20% maiores (ar de brinquedo); o kart sobe para as rodas tocarem no prato
-            float escRoda = nivel == 5 && !k.ia ? 1.2f : 1f;   // (no LENDA da IA as rodas vão nos pivôs medidos)      // v0.9: todos os LENDA com rodas grandes (os da IA já trazem as rodas)
+            float escRoda = nivel == 5 && !k.ia && !string.IsNullOrEmpty(roda) ? 1.2f : 1f;   // (no LENDA da IA as rodas vão nos pivôs medidos)      // v0.9: todos os LENDA com rodas grandes (os da IA já trazem as rodas)
             alturaKart = 0.14f + (escRoda - 1f) * 0.165f * EscalaKart;
             kartRaiz.localPosition = new Vector3(0, alturaKart, 0);
             // pivôs das rodas (cm): frente z 58,6 · trás z -68,1 (o Tanque usa lagartas do nível 2 em diante)
@@ -703,6 +704,15 @@ namespace ITMJogo
                         go.transform.localScale = new Vector3(s < 0 ? -escRoda : escRoda, escRoda, escRoda);
                     }
             if (festa) { pulo = 1f; Confetis(); }
+        }
+
+        // v0.9r: a broca do Broca LENDA é uma peça à parte (kg_broca_5_broca, eixo à frente) que roda sem parar
+        static void BrocaQueGira(Transform pai, System.Func<string, Material> cor, int camada)
+        {
+            var b = ITMEstiloNovo.Por(pai, "kg_broca_5_broca", cor, camada);
+            if (b == null) return;
+            b.transform.localPosition = new Vector3(0f, 30f, 58f);   // cm, no centro do anel de ouro
+            b.AddComponent<ITMGirar>().grausPorSegundo = 540f;
         }
 
         // v0.9h: o LENDA da IA usa a textura dele (estilizada em cores chapadas) com sombreado toon e sem linha
@@ -785,20 +795,39 @@ namespace ITMJogo
             if (lendaIA) cor = ComTexturaIA(k, ouro, cor);
             kit.localScale *= EscalaKart;     // a origem do kit é o chão: as rodas continuam a tocar no chão
             if (ITMEstiloNovo.Por(kit, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, camada) == null) return;
+            if (k.id == "broca" && nivel == 5) BrocaQueGira(kit, cor, camada);
             string roda = lendaIA ? k.rodaIA : k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             if (string.IsNullOrEmpty(roda)) return;
             if (lendaIA && k.pivosIA != null)
             {
+                // v0.9r: cada roda vai num eixo "RodaITM" que copia o rodar e o virar das rodas reais do kart
+                // (ITMRodasFalsas, como nos carros especiais): antes ficavam paradas na corrida
+                var eixos = new List<Transform>();
                 for (int r = 0; r < 2; r++)
                     foreach (float s in new[] { 1f, -1f })
                     {
                         var p = k.pivosIA; int i = r * 5;
-                        var go = ITMEstiloNovo.Por(kit, "roda_" + roda + "_" + (r == 0 ? "f" : "t"), cor, camada);
-                        if (go == null) continue;
-                        go.transform.localPosition = new Vector3(s * p[i], p[i + 1], p[i + 2]);
+                        var eixo = new GameObject("RodaITM").transform;
+                        eixo.SetParent(kit, false);
+                        eixo.localPosition = new Vector3(s * p[i], p[i + 1], p[i + 2]);
+                        var go = ITMEstiloNovo.Por(eixo, "roda_" + roda + "_" + (r == 0 ? "f" : "t"), cor, camada);
+                        if (go == null) { Destroy(eixo.gameObject); continue; }
+                        go.name = "EstiloNovo_pneuIA";   // não é apanhada pelo ITMAderencia (quem a faz rodar é o eixo)
                         float kr = p[i + 3] / (roda == "velha" ? 0.86f : roda == "media" ? 0.9f : 0.93f);
                         go.transform.localScale = new Vector3(s * p[i + 4], kr, kr);
+                        eixo.name = "EstiloNovo_RodaITM";   // apagado com o resto do kit quando o kart muda
+                        eixos.Add(eixo);
                     }
+                var anim = kart.GetComponentInChildren<KartGame.KartSystems.KartAnimation>();
+                if (anim != null && eixos.Count > 0)
+                {
+                    var reais = new List<Transform>();
+                    foreach (var w in new[] { anim.frontLeftWheel, anim.frontRightWheel, anim.rearLeftWheel, anim.rearRightWheel })
+                        if (w != null && w.wheelTransform != null) reais.Add(w.wheelTransform);
+                    var rf = kart.GetComponent<ITMRodasFalsas>();
+                    if (rf != null) Destroy(rf);
+                    kart.AddComponent<ITMRodasFalsas>().Ligar(eixos, reais);
+                }
                 return;
             }
             float esc = nivel == 5 ? 1.2f : 1f;

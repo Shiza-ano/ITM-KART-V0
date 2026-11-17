@@ -12,3 +12,13 @@ public class GameFlowManager : MonoBehaviour
 }
 public class TimeManager : MonoBehaviour { public bool IsFinite { get; private set; } public bool IsOver { get; private set; } public void StartRace() { } public void StopRace() { } }
 public class InGameMenuManager : MonoBehaviour { public GameObject menuRoot; }
+
+// v0.9r: KartAnimation (Assets/Karting/.../KartAnimation.cs) — só o que o ITM usa
+namespace KartGame.KartSystems
+{
+    public class KartAnimation : UnityEngine.MonoBehaviour
+    {
+        [System.Serializable] public class Wheel { public UnityEngine.Transform wheelTransform; }
+        public Wheel frontLeftWheel, frontRightWheel, rearLeftWheel, rearRightWheel;
+    }
+}
