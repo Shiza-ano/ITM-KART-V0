@@ -80,6 +80,39 @@ namespace ITMJogo.Editor
             return malhaPiramide;
         }
 
+        // v0.9t PROPS DO KENNEY (Racing Kit, CC0): bancadas, boxes, tendas, torres de faixas, outdoors, pórticos de luzes...
+        // A malha vem de Resources/ITM_Teste/kr_<nome>.bytes (Ferramentas/kenney/kr.py) com uma submalha por cor ("c_rrggbb")
+        // ou por textura ("t_<nome>" -> Resources/ITM_Teste/kr_t_<nome>.png). Escala uniforme = sx. A frente é o +Z local.
+        static void PropKenney(Transform raiz, Juntador j, O o, string nome)
+        {
+            if (string.IsNullOrEmpty(nome)) return;
+            var d = ITMJogo.ITMEstiloNovo.Malha("kr_" + nome);
+            if (d == null || d.malha == null) return;
+            float e = Mathf.Max(0.01f, o.sx);
+            var r = Yaw(o.yaw);
+            var p = new Vector3(o.x, o.y, o.z);
+            var b = d.malha.bounds;
+            Vector3 centro = p + r * (b.center * e), tam = b.size * e;
+            float yP;
+            if (ITMConstrutorMapa.InvadePista(new Vector3(centro.x, p.y, centro.z), o.yaw, tam.x, tam.z, p.y + b.min.y * e, p.y + b.max.y * e, out yP)) { ignorados++; return; }
+            var mtx = TRS(p, r, Vector3.one * e);
+            for (int i = 0; i < d.malha.subMeshCount && i < d.materiais.Length; i++)
+            {
+                string mn = d.materiais[i];
+                Material mat;
+                if (mn.StartsWith("t_")) mat = Mat("KR_" + mn, Color.white, "Assets/ITM_Jogo/Resources/ITM_Teste/kr_" + mn + ".png", 0.15f);
+                else
+                {
+                    int c = 0xcccccc;
+                    if (mn.StartsWith("c_") && mn.Length >= 8) int.TryParse(mn.Substring(2, 6), System.Globalization.NumberStyles.HexNumber, null, out c);
+                    mat = MatGenerico(c, null);
+                }
+                j.Add(d.malha, mtx, mat, i);
+            }
+            if ((o.cor & Colide) != 0)
+                Bloqueio(raiz, "Colisor_kr_" + nome, centro, r, new Vector3(Mathf.Max(0.3f, tam.x), tam.y, Mathf.Max(0.3f, tam.z)));
+        }
+
         static bool ObjetoGenerico(Transform raiz, Juntador j, O o)
         {
             if (!o.t.StartsWith("g_")) return false;
@@ -89,6 +122,8 @@ namespace ITMJogo.Editor
             var p = new Vector3(o.x, o.y, o.z);
             var r = Yaw(o.yaw);
             var s = new Vector3(o.sx, o.sy, o.sz);
+
+            if (tipo == "g_kr") { PropKenney(raiz, j, o, tex); return true; }   // v0.9t: props do Racing Kit do Kenney (CC0)
 
             if (tipo == "g_luz")
             {

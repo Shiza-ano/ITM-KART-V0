@@ -13,6 +13,7 @@ namespace ITMJogo
     //   CTRL+SHIFT+ALT+C  +10 000 moedas em QUALQUER ecrã (garagem, corrida...) — v0.9o, ver ITMFoto
     //   CTRL+SHIFT+ALT+T  título de admin brilhante (só para o jogador 1)
     //   CTRL+SHIFT+ALT+G  liga/desliga o TESTE do estilo novo (ITMEstiloNovo)
+    //   CTRL+SHIFT+ALT+N  liga/desliga o TESTE do estilo Kenney em 5 personagens (ITMKenney)
     //   CTRL+SHIFT+ALT+K  GARAGEM de teste: o kart novo a evoluir em 5 níveis (ITMGaragemTeste)
     // Não aparecem em lado nenhum do jogo.
     public static class ITMAdmin
@@ -68,6 +69,15 @@ namespace ITMJogo
                 bool abriu = ITMGaragemTeste.AlternarTodos();
                 ITMAvisos.Mostrar(abriu ? "TODOS OS KARTS ABERTOS" : "KARTS FECHADOS",
                     abriu ? "Os 12 karts da garagem (e o dourado) estão livres. CTRL+SHIFT+ALT+L outra vez para fechar." : "Voltou ao normal: só os Comuns, os comprados... e o resto ganha-se nos bosses.", ITMUI.Amarelo);
+                return null;
+            }
+            if (Input.GetKeyDown(KeyCode.N))
+            {
+                // v0.9t: TESTE do estilo Kenney em 5 personagens (Mourão, João o Sujo, Hélder, Guna do Porto, Paula)
+                bool on = ITMKenney.Alternar();
+                ITMKit.LimparCache();
+                ITMAvisos.Mostrar(on ? "ESTILO KENNEY LIGADO" : "ESTILO KENNEY DESLIGADO",
+                    on ? "Mourão, João o Sujo, Hélder, Guna do Porto e Paula no estilo Kenney (sai e volta a entrar no ecrã). CTRL+SHIFT+ALT+N outra vez para desligar." : "As 5 personagens voltaram ao estilo normal.", ITMUI.Amarelo);
                 return null;
             }
             if (Input.GetKeyDown(KeyCode.P))

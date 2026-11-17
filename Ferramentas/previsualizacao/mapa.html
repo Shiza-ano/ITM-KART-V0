@@ -77,8 +77,27 @@ function mat(c) { const k = c; if (mats[k]) return mats[k]; const col = new THRE
   if (c & (1<<24)) { m.emissive = col; m.emissiveIntensity = 1.6; } return mats[k] = m; }
 const sm = (c) => new THREE.MeshStandardMaterial({color:c, roughness:0.8});
 function caixa(x,y,z,sx,sy,sz,cor,yaw=0){ const m=new THREE.Mesh(geo.caixa, typeof cor==='number'?sm(cor):cor); m.position.set(x,y+sy/2,z); m.scale.set(sx,sy,sz); m.rotation.y=yaw*Math.PI/180; mundo.add(m); return m; }
+// v0.9t: props do Kenney (g_kr:<nome>) a partir dos .bytes do jogo
+const KR = {};
+async function lerKR(nome) {
+  if (KR[nome] !== undefined) return KR[nome];
+  try {
+    const b = await (await fetch('/itm-kart-v0/Assets/ITM_Jogo/Resources/ITM_Teste/kr_' + nome + '.bytes')).arrayBuffer();
+    const dv = new DataView(b); let o = 4; const nv = dv.getInt32(o, true), ns = dv.getInt32(o + 4, true); o += 8;
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3);
+    for (let i = 0; i < nv; i++) { for (let k = 0; k < 3; k++) { pos[i*3+k] = dv.getFloat32(o + k*4, true); nor[i*3+k] = dv.getFloat32(o + 12 + k*4, true); } o += 36; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    const idx = [], ms = [];
+    for (let s = 0; s < ns; s++) { const L = dv.getInt32(o, true); o += 4; const nm = new TextDecoder().decode(new Uint8Array(b, o, L)); o += L;
+      const n = dv.getInt32(o, true); o += 4; g.addGroup(idx.length, n, s); for (let k = 0; k < n; k++) idx.push(dv.getInt32(o + k*4, true)); o += n * 4;
+      ms.push(nm.startsWith('c_') ? sm(parseInt(nm.slice(2, 8), 16)) : sm(nm === 't_checkers' ? 0x888888 : 0x1a2a70)); }
+    g.setIndex(idx); return KR[nome] = {g, ms};
+  } catch (e) { return KR[nome] = null; }
+}
+for (const o of D.objs) if (o.t.startsWith('g_kr:')) await lerKR(o.t.slice(5));
 for (const o of D.objs) {
   const [x,y,z] = o.p, [sx,sy,sz] = o.s, yaw = o.r * Math.PI / 180;
+  if (o.t.startsWith('g_kr:')) { const k = KR[o.t.slice(5)]; if (k) { const m = new THREE.Mesh(k.g, k.ms); m.position.set(x, y, z); m.rotation.y = yaw; m.scale.setScalar(sx); mundo.add(m); } continue; }
   let t = o.t, tex = null; if (t.includes(':')) { [t, tex] = t.split(':'); }
   if (t.startsWith('g_')) {
     const f = t.slice(2); if (f === 'luz') continue;

@@ -176,7 +176,8 @@ namespace ITMJogo.Editor
             // o mapa inteiro de uma vez (o Unity só corta o que está fora do ecrã por objeto).
             const float Zona = 80f;
             readonly Dictionary<Material, Dictionary<Vector2Int, List<CombineInstance>>> grupos = new Dictionary<Material, Dictionary<Vector2Int, List<CombineInstance>>>();
-            public void Add(Mesh m, Matrix4x4 mtx, Material mat)
+            public void Add(Mesh m, Matrix4x4 mtx, Material mat) { Add(m, mtx, mat, 0); }
+            public void Add(Mesh m, Matrix4x4 mtx, Material mat, int sub)
             {
                 Dictionary<Vector2Int, List<CombineInstance>> porZona;
                 if (!grupos.TryGetValue(mat, out porZona)) grupos[mat] = porZona = new Dictionary<Vector2Int, List<CombineInstance>>();
@@ -184,7 +185,7 @@ namespace ITMJogo.Editor
                 var zona = new Vector2Int(Mathf.FloorToInt(c.x / Zona), Mathf.FloorToInt(c.z / Zona));
                 List<CombineInstance> l;
                 if (!porZona.TryGetValue(zona, out l)) porZona[zona] = l = new List<CombineInstance>();
-                l.Add(new CombineInstance { mesh = m, transform = mtx });
+                l.Add(new CombineInstance { mesh = m, transform = mtx, subMeshIndex = sub });
             }
             public void Criar(Transform pai, string nome)
             {

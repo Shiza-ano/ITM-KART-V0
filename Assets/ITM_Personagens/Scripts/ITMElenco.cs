@@ -15,6 +15,12 @@ namespace ITMPersonagens
 
         public static GameObject Criar(int id)
         {
+            // v0.9t: teste do estilo Kenney (5 personagens, CTRL+SHIFT+ALT+N)
+            if (ITMJogo.ITMKenney.Ligado && ITMJogo.ITMKenney.Tem(id))
+            {
+                var kn = ITMJogo.ITMKenney.Criar(id);
+                if (kn != null) { ITMJogo.ITMEstiloNovo.Contornar(kn, 0.006f); return kn; }
+            }
             var hd = CriarHD(id) ?? CriarHD(0);
             if (hd != null) ITMJogo.ITMEstiloNovo.Contornar(hd, 0.006f);
             return hd;
