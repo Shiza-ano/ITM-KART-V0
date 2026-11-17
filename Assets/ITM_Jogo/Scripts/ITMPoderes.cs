@@ -83,6 +83,10 @@ namespace ITMJogo
             /* 27 Gavião · CELESTIAL */     P("VOO RASANTE", "mergulha para a frente do kart da frente e fá-lo rodar", MERG, 1, Fx(MERG)),
             /* 28 Coxinha · MÍTICO */       P("CROCÂNCIA", "coxinha gigante a rolar 5 s: empurra os karts para os lados", ROLO, 1, Fx(ROLO, 0f, 5f)),
             /* 29 Paula · S. RARO */        P("CARACÓIS", "bolha 6 s que protege e puxa as moedas a 6 m", BOLHA, 1, Fx(BOLHA, 6f, 6f)),
+            /* 30 Mei Vox · MÍTICO */       P("NOTA ALTA", "onda de som: roda quem estiver a 10 m + turbo", ONDA, 1, Fx(ONDA, 10f, 9f)),
+            /* 31 Rui Turbo · ÉPICO */      P("PIT STOP PERFEITO", "turbo longo de 3 s com escudo (pneus novos!)", TURBO, 1, Turbo(11.5f, 3f), Escudo(3f)),
+            /* 32 Mei Sakura · skin */      P("NOTA ALTA", "onda de som: roda quem estiver a 10 m + turbo", ONDA, 1, Fx(ONDA, 10f, 9f)),
+            /* 33 Rui Retro · skin */       P("PIT STOP PERFEITO", "turbo longo de 3 s com escudo (pneus novos!)", TURBO, 1, Turbo(11.5f, 3f), Escudo(3f)),
         };
 
         // v0.9o EQUILÍBRIO: os poderes mais fortes recarregam mais devagar (Comum 45 s ... Celestial 70 s), para todos usarem o

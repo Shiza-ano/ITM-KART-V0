@@ -13,12 +13,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 UI = os.path.join(RAIZ, 'Assets/ITM_Jogo/Resources/ITM_UI/')
 FONTE = os.path.join(RAIZ, 'Assets/ITM_Jogo/Resources/ITM_Fonte/LilitaOne-Regular.ttf')
-NOMES = ["Paulo", "Paulo Judo", "Mecha Paulo", "Paulo Animatronic", "Paulo Golden Animatronic", "Dino", "Mecha Dino", "Indian Pride", "Team Dino Guy", "Team Magma Guy", "Mourão", "Jhonny B.", "Santos", "Magma", ".PNG Guy", "MJC", "Francesinha", "João o Sujo", "Vicente", "Santos Gym", "Hélder", "Espectro", "Cria do Rio", "Guna do Porto", "João o Limpo", "Mentelisa", "Dragão Azul", "Gavião", "Coxinha", "Paula"]
-FICH = ["Paulo", "PauloJudo", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride", "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy", "MJC", "Francesinha", "JoaoSujo", "Vicente", "SantosGym", "Helder", "Espectro", "CriaRio", "GunaPorto", "JoaoLimpo", "Mentelisa", "Dragao", "Gaviao", "Coxinha", "Paula"]
-RAR = [0, 1, 3, 2, 4, 5, 5, 3, 1, 1, 0, 0, 0, 5, 2, 3, 4, 6, 0, 2, 1, 6, 1, 1, 6, 5, 6, 6, 4, 2]   # = ITMClasses
+NOMES = ["Paulo", "Paulo Judo", "Mecha Paulo", "Paulo Animatronic", "Paulo Golden Animatronic", "Dino", "Mecha Dino", "Indian Pride", "Team Dino Guy", "Team Magma Guy", "Mourão", "Jhonny B.", "Santos", "Magma", ".PNG Guy", "MJC", "Francesinha", "João o Sujo", "Vicente", "Santos Gym", "Hélder", "Espectro", "Cria do Rio", "Guna do Porto", "João o Limpo", "Mentelisa", "Dragão Azul", "Gavião", "Coxinha", "Paula", "Mei Vox", "Rui Turbo", "Mei Sakura", "Rui Retro"]
+FICH = ["Paulo", "PauloJudo", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride", "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy", "MJC", "Francesinha", "JoaoSujo", "Vicente", "SantosGym", "Helder", "Espectro", "CriaRio", "GunaPorto", "JoaoLimpo", "Mentelisa", "Dragao", "Gaviao", "Coxinha", "Paula", "MeiVox", "RuiTurbo", "MeiSakura", "RuiRetro"]
+RAR = [0, 1, 3, 2, 4, 5, 5, 3, 1, 1, 0, 0, 0, 5, 2, 3, 4, 6, 0, 2, 1, 6, 1, 1, 6, 5, 6, 6, 4, 2, 4, 3, 4, 3]   # = ITMClasses
 NOMES_RAR = ["COMUM", "RARO", "SUPER RARO", "ÉPICO", "MÍTICO", "LENDÁRIO", "CELESTIAL"]
 CORES_RAR = ["9AA3AD", "3CB44B", "2F6BEA", "9B4DFF", "E63946", "FFB000", "7FE7FF"]
-SKINS = [[0, 1], [3, 4], [12, 19], [17, 24], [8, 9], [22, 23], [5, 6]]   # = ITMSkins (a primeira é a base)
+SKINS = [[0, 1], [3, 4], [12, 19], [17, 24], [8, 9], [22, 23], [5, 6], [30, 32], [31, 33]]   # = ITMSkins (a primeira é a base)
 REMOVIDOS = {7}
 PASTAS = ["Cartas", "CartasPrata", "CartasOuro", "CartasSombra", "CartasDino", "CartasMagma"]
 VERSAO = ["", "PRATEADO", "DOURADO", "POSSUÍDO", "EQUIPA DINO", "EQUIPA MAGMA"]
@@ -195,7 +195,7 @@ def cabeca_img(pg, i, v):
 
 if __name__ == '__main__':
     vs = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else list(range(6))
-    ids = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else [i for i in range(30) if i not in REMOVIDOS]
+    ids = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else [i for i in range(len(NOMES)) if i not in REMOVIDOS]
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
         pg = b.new_page()

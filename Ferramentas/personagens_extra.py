@@ -191,10 +191,10 @@ def francesinha():
 if __name__ == '__main__':
     cs = ['// Personagens acrescentadas depois (feitas com Ferramentas/personagens_extra.py).',
           'using UnityEngine;', '', 'namespace ITMPersonagens', '{', '    public static partial class ITMElenco', '    {']
-    import personagens_novas, personagens_lote3, personagens_magma, personagens_extra as _pe
+    import personagens_novas, personagens_lote3, personagens_lote4, personagens_magma, personagens_extra as _pe
     novas = personagens_novas.novas
     MATS.update(_pe.MATS)
-    for c in [dt(), francesinha()] + novas() + personagens_lote3.lote3():
+    for c in [dt(), francesinha()] + novas() + personagens_lote3.lote3() + personagens_lote4.lote4():
         cs.append(c.fim())
     cs += ['    }', '}', '']
     open(SC + '/ITMElencoExtra.cs', 'w').write('\n'.join(cs))

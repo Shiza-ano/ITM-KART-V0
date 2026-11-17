@@ -24,6 +24,7 @@ namespace ITMJogo
             2, 3, 2, 2, 2,      // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
             2, 5, 4, 4, 2,      // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
             3, 5, 5, 3, 0,      // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
+            3, 4, 3, 4,         // v0.9q Mei Vox, Rui Turbo, Mei Sakura (skin), Rui Retro (skin)
         };
         // raridades escolhidas pelo grupo (folha de 20/10)
         static readonly Raridade[] raridade =
@@ -34,6 +35,7 @@ namespace ITMJogo
             Raridade.Epico, Raridade.Mitico, Raridade.Celestial, Raridade.Comum, Raridade.SuperRaro,     // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
             Raridade.Raro, Raridade.Celestial, Raridade.Raro, Raridade.Raro, Raridade.Celestial,         // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
             Raridade.Lendario, Raridade.Celestial, Raridade.Celestial, Raridade.Mitico, Raridade.SuperRaro, // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
+            Raridade.Mitico, Raridade.Epico, Raridade.Mitico, Raridade.Epico,                           // v0.9q Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
         };
 
         // ------------------------------------------------------------ PESO (v0.6.2, estilo Mario Kart Wii)
@@ -51,6 +53,7 @@ namespace ITMJogo
             Peso.Medio, Peso.Pesado, Peso.Medio, Peso.Leve, Peso.Pesado,       // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
             Peso.Medio, Peso.Leve, Peso.Leve, Peso.Medio, Peso.Medio,          // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
             Peso.Leve, Peso.Pesado, Peso.Leve, Peso.Leve, Peso.Leve,           // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
+            Peso.Leve, Peso.Medio, Peso.Leve, Peso.Medio,                       // v0.9q Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
         };
         //                                         leve   médio  pesado
         public static readonly float[] PesoVelocidade = { 0.98f, 1f, 1.02f };   // v0.6.4: diferenças pequenas (velocidades comparáveis)
@@ -171,6 +174,8 @@ namespace ITMJogo
             new[] { 8, 9 },     // Team Dino Guy · Team Magma Guy
             new[] { 22, 23 },   // Cria do Rio · Guna do Porto
             new[] { 5, 6 },     // v0.9p: Dino · Mecha Dino (os dois Lendários: a raridade não muda)
+            new[] { 30, 32 },   // v0.9q: Mei Vox · Mei Sakura
+            new[] { 31, 33 },   // v0.9q: Rui Turbo · Rui Retro
         };
 
         // v0.9p: personagens que saíram do jogo (o número fica, para não estragar escolhas e compras guardadas)

@@ -19,6 +19,11 @@ MATS.update({
     'gv_cinza': ('#8a8e98', 0.4, 0), 'gv_lapela': ('#26262c', 0.6, 0.1), 'gv_botao': ('#d8dce4', 0.9, 0.9),
     'gv_sobrolho': ('#6e727c', 0.3, 0), 'gv_unha': ('#2a2a2e', 0.6, 0), 'gv_garra_esc': ('#c98d10', 0.5, 0),
     'gv_bico_esc': ('#d99a10', 0.6, 0.1), 'gv_garra': ('#e6a91a', 0.6, 0), 'gv_iris': ('#ffcf3a', 0.9, 0, None, '#ffb000', 0.6),
+    # v0.9q Gavião remodelado: blusão de aviador, cachecol, óculos de aviador
+    'gv_castanho': ('#7a4a26', 0.4, 0), 'gv_castanho_esc': ('#40261a', 0.4, 0), 'gv_creme': ('#f2e6d0', 0.4, 0),
+    'gv_blusao': ('#6a3e22', 0.55, 0.05), 'gv_blusao_esc': ('#3e2416', 0.5, 0.05), 'gv_pelo': ('#efe2c8', 0.2, 0),
+    'gv_cachecol': ('#d4312b', 0.4, 0), 'gv_ouro': ('#e8b019', 0.9, 0.9), 'gv_lente': ('#ffb347', 0.95, 0.3, None, '#ff9a20', 0.4),
+    'gv_luva': ('#2a1a12', 0.5, 0), 'gv_metal': ('#c8ccd4', 0.9, 0.9),
     # Coxinha
     'cx_massa': ('#d48a2c', 0.35, 0), 'cx_massa_esc': ('#a8621c', 0.3, 0), 'cx_pao': ('#e6a854', 0.3, 0),
     'cx_frango': ('#f0d7a6', 0.3, 0), 'cx_catupiry': ('#fbf6e8', 0.6, 0), 'cx_perna': ('#e8b06a', 0.35, 0),
@@ -182,14 +187,18 @@ def dragao():
 
 # ------------------------------------------------------------------ 28. Gavião (preto e branco)
 def gaviao():
-    # v0.7.1: remodelado como a carta: cabeça branca com tufos fofos e CAPUZ cinzento, olhos amarelos com sobrolho
-    # carregado, bico amarelo grande e adunco, casaco preto aberto sobre a t-shirt branca às setas pretas,
-    # gola de penas brancas, asas com penas compridas, calções pretos e garras amarelas grandes
+    # v0.9q REMODELADO DE RAIZ ("ainda fazem bullying com o coitado do gavião"): gavião-piloto a sério —
+    # cabeça branca com a coroa de penas castanhas penteada para trás em pontas, sobrolho de rapina, olhos dourados,
+    # bico amarelo adunco com ponta escura, óculos de aviador em cima da testa, blusão de aviador castanho com gola
+    # de pelo, cachecol vermelho a voar, peito branco às riscas, asas grandes castanhas com pontas brancas,
+    # cauda em leque às riscas, calças de penas e garras amarelas.
     c = Ch(27, 'C27_Gaviao', 'Gavião'); esqueleto(c, abrir=16)
-    PR, BR, CZ, AM = 'gv_preto', 'gv_branco', 'gv_capuz', 'gv_garra'
+    CA, CE, BR, CR, AM = 'gv_castanho', 'gv_castanho_esc', 'gv_branco', 'gv_creme', 'gv_garra'
     for lado, s_ in (('E', -1), ('D', 1)):
-        c.p('perna' + lado, 'Calca' + lado, 'Capsula', (0, -0.08, 0), (0, 0, 0), (0.21, 0.12, 0.21), PR)
-        c.p('perna' + lado, 'Perna' + lado, 'Capsula', (0, -0.17, 0), (0, 0, 0), (0.11, 0.1, 0.11), AM)
+        # calças de penas (às camadas) e patas amarelas com garras
+        c.p('perna' + lado, 'Calca' + lado, 'Capsula', (0, -0.09, 0), (0, 0, 0), (0.22, 0.13, 0.22), CA)
+        for k in range(3):
+            c.p('perna' + lado, 'PenaCalca%d' % k + lado, 'Cone', (s_ * 0.03 + (k - 1) * 0.06, -0.2, 0.02), (180, 0, (k - 1) * 10), (0.1, 0.1, 0.08), CE)
         c.p('canela' + lado, 'Canela' + lado, 'Capsula', (0, -0.1, 0), (0, 0, 0), (0.1, 0.12, 0.1), AM)
         for k in range(4):
             c.p('canela' + lado, 'Escama%d' % k + lado, 'Cilindro', (0, -0.04 - k * 0.045, 0), (0, 0, 0), (0.115, 0.006, 0.115), 'gv_garra_esc')
@@ -198,67 +207,78 @@ def gaviao():
             c.p('canela' + lado, 'Dedo%d' % k + lado, 'Capsula', ((k - 1) * 0.07, -0.235, 0.11), (82, (k - 1) * 22, 0), (0.06, 0.09, 0.06), AM)
             c.p('canela' + lado, 'Unha%d' % k + lado, 'Cone', ((k - 1) * 0.095, -0.25, 0.22), (105, 0, 0), (0.04, 0.07, 0.04), 'gv_unha')
         c.p('canela' + lado, 'DedoTras' + lado, 'Capsula', (0, -0.235, -0.07), (-80, 0, 0), (0.055, 0.08, 0.055), AM)
-        # mangas do casaco + ASA: penas compridas por fora (pretas com pontas cinzentas) e "mão" de penas brancas
-        c.p('braco' + lado, 'Braco' + lado, 'Capsula', (0, -0.1, 0), (0, 0, 0), (0.17, 0.14, 0.17), PR)
-        c.p('antebraco' + lado, 'Antebraco' + lado, 'Capsula', (0, -0.06, 0), (0, 0, 0), (0.15, 0.08, 0.15), PR)
-        c.p('antebraco' + lado, 'Punho' + lado, 'Cilindro', (0, -0.12, 0), (0, 0, 0), (0.16, 0.02, 0.16), 'gv_cinza')
-        for k in range(6):
-            c.p('braco' + lado, 'PenaAlta%d' % k + lado, 'CaixaRedonda', (s_ * 0.08, -0.08 - k * 0.025, -0.06 + k * 0.01), (0, 0, s_ * (8 + k * 4)), (0.06, 0.3 + k * 0.03, 0.02), 'gv_pena', 0.5)
+        # braços = mangas do blusão + ASAS: 3 camadas de penas (castanho escuro, castanho, pontas brancas)
+        c.p('braco' + lado, 'Braco' + lado, 'Capsula', (0, -0.1, 0), (0, 0, 0), (0.18, 0.14, 0.18), CA)
+        c.p('braco' + lado, 'Ombro' + lado, 'Esfera', (s_ * 0.02, -0.02, 0), (0, 0, 0), (0.22, 0.2, 0.22), CA)
+        c.p('antebraco' + lado, 'Antebraco' + lado, 'Capsula', (0, -0.06, 0), (0, 0, 0), (0.16, 0.08, 0.16), CA)
+        c.p('antebraco' + lado, 'Punho' + lado, 'Cilindro', (0, -0.12, 0), (0, 0, 0), (0.17, 0.025, 0.17), 'gv_pelo')
         for k in range(5):
-            c.p('antebraco' + lado, 'Pena%d' % k + lado, 'CaixaRedonda', (s_ * 0.06, -0.2 - k * 0.012, -0.07 + k * 0.035), (0, 0, s_ * (6 + k * 5)), (0.065, 0.36, 0.02), 'gv_pena', 0.5)
-            c.p('antebraco' + lado, 'PenaPonta%d' % k + lado, 'CaixaRedonda', (s_ * (0.07 + k * 0.004), -0.36 - k * 0.012, -0.07 + k * 0.035), (0, 0, s_ * (6 + k * 5)), (0.06, 0.07, 0.022), 'gv_cinza', 0.5)
-        c.p('antebraco' + lado, 'Mao' + lado, 'Esfera', (0, -0.17, 0.04), (0, 0, 0), (0.14, 0.15, 0.14), BR)
+            c.p('braco' + lado, 'PenaAlta%d' % k + lado, 'CaixaRedonda', (s_ * 0.09, -0.1 - k * 0.02, -0.07 + k * 0.012), (0, 0, s_ * (10 + k * 5)), (0.07, 0.3 + k * 0.03, 0.022), CE, 0.5)
+        for k in range(6):
+            c.p('antebraco' + lado, 'Pena%d' % k + lado, 'CaixaRedonda', (s_ * 0.07, -0.21 - k * 0.012, -0.08 + k * 0.032), (0, 0, s_ * (6 + k * 5)), (0.075, 0.4, 0.022), CA, 0.5)
+            c.p('antebraco' + lado, 'PenaPonta%d' % k + lado, 'CaixaRedonda', (s_ * (0.08 + k * 0.005), -0.39 - k * 0.012, -0.08 + k * 0.032), (0, 0, s_ * (6 + k * 5)), (0.072, 0.09, 0.024), BR, 0.5)
+        c.p('antebraco' + lado, 'Mao' + lado, 'Esfera', (0, -0.17, 0.04), (0, 0, 0), (0.14, 0.15, 0.14), 'gv_luva')
         for k in range(3):
-            c.p('antebraco' + lado, 'Dedo%d' % k + lado, 'Esfera', ((k - 1) * 0.04, -0.25, 0.06), (0, 0, (k - 1) * 12), (0.045, 0.09, 0.045), BR)
-    c.p('raiz', 'Anca', 'CaixaRedonda', (0, 0.55, 0), (0, 0, 0), (0.44, 0.24, 0.32), PR, 0.45)
-    # casaco preto aberto e t-shirt branca às setas
-    c.p('tronco', 'Corpo', 'CaixaRedonda', (0, 0.17, 0), (0, 0, 0), (0.52, 0.52, 0.36), PR, 0.5)
-    c.p('tronco', 'Tshirt', 'CaixaRedonda', (0, 0.15, 0.13), (0, 0, 0), (0.26, 0.46, 0.14), BR, 0.45)
-    for k in range(6):
-        x = (-0.06 + (k % 2) * 0.12) if k < 4 else 0.0
-        y = 0.3 - (k // 2) * 0.12 if k < 4 else 0.06 - (k - 4) * 0.12
-        c.p('tronco', 'Seta%d' % k, 'Cone', (x, y, 0.205), (180, 0, 0), (0.06, 0.06, 0.012), PR)
+            c.p('antebraco' + lado, 'Dedo%d' % k + lado, 'Esfera', ((k - 1) * 0.04, -0.25, 0.06), (0, 0, (k - 1) * 12), (0.045, 0.09, 0.045), 'gv_luva')
+    c.p('raiz', 'Anca', 'CaixaRedonda', (0, 0.55, 0), (0, 0, 0), (0.44, 0.24, 0.32), CA, 0.45)
+    # blusão de aviador castanho, aberto: peito branco às riscas castanhas, fecho, bolsos, gola de pelo
+    c.p('tronco', 'Corpo', 'CaixaRedonda', (0, 0.17, 0), (0, 0, 0), (0.52, 0.52, 0.36), 'gv_blusao', 0.5)
+    c.p('tronco', 'Peito', 'CaixaRedonda', (0, 0.15, 0.13), (0, 0, 0), (0.27, 0.46, 0.14), BR, 0.45)
+    for k in range(4):
+        c.p('tronco', 'Risca%d' % k, 'CaixaRedonda', (0, 0.28 - k * 0.1, 0.205), (0, 0, 0), (0.16 - k * 0.015, 0.025, 0.012), CA, 0.5)
     for s, lado in ((-1, 'E'), (1, 'D')):
-        c.p('tronco', 'Lapela' + lado, 'CaixaRedonda', (s * 0.15, 0.24, 0.17), (0, s * -12, s * 10), (0.09, 0.36, 0.035), 'gv_lapela', 0.5)
-        c.p('tronco', 'Bolso' + lado, 'CaixaRedonda', (s * 0.18, 0.02, 0.18), (0, 0, 0), (0.1, 0.012, 0.02), 'gv_cinza', 0.5)
-        for k in range(2):
-            c.p('tronco', 'Botao%d' % k + lado, 'Esfera', (s * 0.15, 0.18 - k * 0.14, 0.195), (0, 0, 0), (0.025, 0.025, 0.012), 'gv_botao')
-    c.p('tronco', 'Bainha', 'CaixaRedonda', (0, -0.08, 0), (0, 0, 0), (0.54, 0.05, 0.38), 'gv_lapela', 0.5)
-    # gola de penas brancas fofas
-    for k in range(9):
-        a = math.radians(-120 + k * 30)
-        c.p('tronco', 'Gola%d' % k, 'Esfera', (math.sin(a) * 0.17, 0.42, math.cos(a) * 0.12), (0, 0, 0), (0.15, 0.12, 0.13), BR)
-    # cauda em leque (branca, como a da águia)
-    for k in range(5):
-        a = (k - 2) * 16
-        c.p('raiz', 'Cauda%d' % k, 'CaixaRedonda', (math.sin(math.radians(a)) * 0.13, 0.46, -0.3), (-62, a, 0), (0.1, 0.38, 0.03), BR, 0.5)
+        c.p('tronco', 'Lapela' + lado, 'CaixaRedonda', (s * 0.155, 0.17, 0.17), (0, s * -12, s * 4), (0.08, 0.44, 0.035), 'gv_blusao_esc', 0.5)
+        c.p('tronco', 'Fecho' + lado, 'CaixaRedonda', (s * 0.125, 0.15, 0.19), (0, 0, 0), (0.012, 0.4, 0.012), 'gv_metal', 0.5)
+        c.p('tronco', 'Bolso' + lado, 'CaixaRedonda', (s * 0.19, 0.0, 0.18), (0, 0, 0), (0.11, 0.09, 0.02), 'gv_blusao_esc', 0.4)
+        c.p('tronco', 'Emblema' + lado, 'Cilindro', (s * 0.2, 0.27, 0.18), (90, 0, 0), (0.07, 0.006, 0.07), 'gv_ouro' if s > 0 else 'gv_cachecol')
+    c.p('tronco', 'Bainha', 'CaixaRedonda', (0, -0.08, 0), (0, 0, 0), (0.54, 0.06, 0.38), 'gv_blusao_esc', 0.5)
+    for k in range(11):   # gola de pelo de carneiro
+        a = math.radians(-140 + k * 28)
+        c.p('tronco', 'Gola%d' % k, 'Esfera', (math.sin(a) * 0.19, 0.41, math.cos(a) * 0.13), (0, 0, 0), (0.15, 0.12, 0.13), 'gv_pelo')
+    # cachecol vermelho de piloto: à volta do pescoço e duas pontas a voar para trás
+    c.p('tronco', 'Cachecol', 'Cilindro', (0, 0.44, 0), (0, 0, 0), (0.26, 0.04, 0.24), 'gv_cachecol')
+    c.p('tronco', 'CachecolPonta1', 'CaixaRedonda', (0.08, 0.36, -0.2), (-60, 15, 10), (0.09, 0.32, 0.02), 'gv_cachecol', 0.5)
+    c.p('tronco', 'CachecolPonta2', 'CaixaRedonda', (0.16, 0.3, -0.26), (-70, 30, 20), (0.08, 0.26, 0.02), 'gv_cachecol', 0.5)
+    # cauda em leque às riscas
+    for k in range(7):
+        a = (k - 3) * 13
+        x = math.sin(math.radians(a)) * 0.14
+        c.p('raiz', 'Cauda%d' % k, 'CaixaRedonda', (x, 0.46, -0.3), (-62, a, 0), (0.1, 0.4, 0.03), CA, 0.5)
+        c.p('raiz', 'CaudaRisca%d' % k, 'CaixaRedonda', (x * 1.25, 0.32, -0.38), (-62, a, 0), (0.104, 0.05, 0.034), CE, 0.5)
+        c.p('raiz', 'CaudaPonta%d' % k, 'CaixaRedonda', (x * 1.55, 0.24, -0.44), (-62, a, 0), (0.104, 0.07, 0.034), BR, 0.5)
     c.p('tronco', 'Pescoco', 'Cilindro', (0, 0.38, 0), (0, 0, 0), (0.18, 0.05, 0.18), BR)
     K = 'cabeca'
-    c.p(K, 'Cabeca', 'Esfera', (0, 0.34, 0.01), (0, 0, 0), (0.64, 0.62, 0.62), BR)
-    for s, lado in ((-1, 'E'), (1, 'D')):
-        c.p(K, 'Tufo' + lado, 'Esfera', (s * 0.24, 0.24, 0.08), (0, 0, s * 20), (0.24, 0.26, 0.24), BR)
-        c.p(K, 'TufoPena' + lado, 'Cone', (s * 0.31, 0.16, 0.06), (0, 0, s * 140), (0.1, 0.14, 0.08), BR)
-    # capuz cinzento à volta da cara
-    c.p(K, 'Capuz', 'Esfera', (0, 0.4, -0.08), (0, 0, 0), (0.78, 0.7, 0.66), CZ)
-    for s, lado in ((-1, 'E'), (1, 'D')):
-        c.p(K, 'CapuzLado' + lado, 'CaixaRedonda', (s * 0.33, 0.33, 0.04), (0, s * 12, 0), (0.12, 0.5, 0.36), CZ, 0.6)
-    c.p(K, 'CapuzAba', 'CaixaRedonda', (0, 0.66, 0.08), (12, 0, 0), (0.56, 0.12, 0.3), CZ, 0.6)
-    c.p(K, 'CapuzBico', 'Cone', (0, 0.74, -0.12), (-60, 0, 0), (0.18, 0.2, 0.1), CZ)
-    for s, lado in ((-1, 'E'), (1, 'D')):
-        c.p(K, 'Olho' + lado, 'Esfera', (s * 0.13, 0.4, 0.27), (0, s * 22, 0), (0.13, 0.13, 0.06), 'gv_iris')
-        c.p(K, 'Pupila' + lado, 'Esfera', (s * 0.127, 0.4, 0.298), (0, s * 22, 0), (0.06, 0.075, 0.02), 'olho')
-        c.p(K, 'Brilho' + lado, 'Esfera', (s * 0.14 - 0.02, 0.425, 0.31), (0, 0, 0), (0.025, 0.025, 0.015), 'brilho')
-        c.p(K, 'Sobrolho' + lado, 'CaixaRedonda', (s * 0.14, 0.48, 0.27), (-10, s * 22, s * -20), (0.2, 0.055, 0.07), 'gv_sobrolho', 0.5)
-    # bico amarelo grande e adunco
-    c.p(K, 'Bico', 'Esfera', (0, 0.29, 0.34), (0, 0, 0), (0.2, 0.17, 0.24), 'gv_bico')
-    c.p(K, 'BicoTopo', 'Capsula', (0, 0.33, 0.36), (75, 0, 0), (0.1, 0.08, 0.1), 'gv_bico')
-    c.p(K, 'BicoGancho', 'Cone', (0, 0.24, 0.47), (155, 0, 0), (0.08, 0.12, 0.08), 'gv_bico')
-    c.p(K, 'BicoBaixo', 'Esfera', (0, 0.22, 0.32), (0, 0, 0), (0.13, 0.06, 0.13), 'gv_bico_esc')
-    for s, lado in ((-1, 'E'), (1, 'D')):
-        c.p(K, 'Narina' + lado, 'Esfera', (s * 0.04, 0.33, 0.44), (0, 0, 0), (0.02, 0.012, 0.02), 'gv_bico_ponta')
+    # cabeça branca, bochechas de penas e a coroa castanha penteada para trás em pontas
+    c.p(K, 'Cabeca', 'Esfera', (0, 0.34, 0.01), (0, 0, 0), (0.66, 0.62, 0.64), BR)
+    c.p(K, 'Coroa', 'Esfera', (0, 0.44, -0.06), (0, 0, 0), (0.7, 0.52, 0.66), CA)
+    c.p(K, 'Nuca', 'Esfera', (0, 0.3, -0.16), (0, 0, 0), (0.62, 0.5, 0.42), CA)
     for k in range(5):
-        c.p(K, 'Crista%d' % k, 'Esfera', ((k - 2) * 0.06, 0.6 - abs(k - 2) * 0.03, -0.3), (-55, 0, (k - 2) * -12), (0.07, 0.22, 0.05), CZ if k % 2 == 0 else BR)
-    c.efeito = 'AuraPB'
+        x = (k - 2) * 0.11
+        c.p(K, 'PenaCoroa%d' % k, 'Cone', (x, 0.56 - abs(k - 2) * 0.03, -0.24), (-115, (k - 2) * 12, 0), (0.12, 0.3 - abs(k - 2) * 0.04, 0.06), CE if k % 2 else CA)
+    for s, lado in ((-1, 'E'), (1, 'D')):
+        c.p(K, 'Faixa' + lado, 'CaixaRedonda', (s * 0.27, 0.36, 0.1), (0, s * 30, s * 12), (0.08, 0.06, 0.24), CE, 0.6)   # risca escura atrás do olho
+        c.p(K, 'Bochecha' + lado, 'Esfera', (s * 0.22, 0.24, 0.12), (0, 0, s * 18), (0.22, 0.2, 0.22), CR)
+        c.p(K, 'BochechaPena' + lado, 'Cone', (s * 0.3, 0.18, 0.08), (0, 0, s * 125), (0.1, 0.13, 0.08), CR)
+    # olhos dourados com sobrolho de rapina
+    for s, lado in ((-1, 'E'), (1, 'D')):
+        c.p(K, 'Olho' + lado, 'Esfera', (s * 0.13, 0.4, 0.27), (0, s * 22, 0), (0.14, 0.13, 0.06), 'gv_iris')
+        c.p(K, 'Pupila' + lado, 'Esfera', (s * 0.127, 0.4, 0.298), (0, s * 22, 0), (0.06, 0.08, 0.02), 'olho')
+        c.p(K, 'Brilho' + lado, 'Esfera', (s * 0.14 - 0.02, 0.43, 0.31), (0, 0, 0), (0.028, 0.028, 0.015), 'brilho')
+        c.p(K, 'Sobrolho' + lado, 'CaixaRedonda', (s * 0.13, 0.475, 0.285), (-12, s * 22, s * -22), (0.21, 0.06, 0.08), CE, 0.5)
+    # bico amarelo grande e adunco, com a ponta escura
+    c.p(K, 'Cera', 'CaixaRedonda', (0, 0.34, 0.31), (0, 0, 0), (0.17, 0.07, 0.08), 'gv_bico_esc', 0.5)
+    c.p(K, 'Bico', 'Esfera', (0, 0.29, 0.36), (0, 0, 0), (0.19, 0.16, 0.24), 'gv_bico')
+    c.p(K, 'BicoTopo', 'Capsula', (0, 0.32, 0.4), (78, 0, 0), (0.1, 0.08, 0.1), 'gv_bico')
+    c.p(K, 'BicoGancho', 'Cone', (0, 0.25, 0.49), (155, 0, 0), (0.08, 0.13, 0.08), 'gv_bico_ponta')
+    c.p(K, 'BicoBaixo', 'Esfera', (0, 0.22, 0.33), (0, 0, 0), (0.12, 0.06, 0.13), 'gv_bico_esc')
+    for s, lado in ((-1, 'E'), (1, 'D')):
+        c.p(K, 'Narina' + lado, 'Esfera', (s * 0.035, 0.34, 0.355), (0, 0, 0), (0.02, 0.012, 0.02), 'gv_bico_ponta')
+    # óculos de aviador em cima da testa (aro dourado, lentes âmbar) e a fita
+    c.p(K, 'OculosFita', 'Cilindro', (0, 0.56, -0.04), (8, 0, 0), (0.71, 0.03, 0.68), 'gv_blusao_esc')
+    for s, lado in ((-1, 'E'), (1, 'D')):
+        c.p(K, 'OculosAro' + lado, 'Cilindro', (s * 0.11, 0.6, 0.25), (62, s * 14, 0), (0.17, 0.035, 0.17), 'gv_ouro')
+        c.p(K, 'OculosLente' + lado, 'Cilindro', (s * 0.11, 0.605, 0.262), (62, s * 14, 0), (0.13, 0.04, 0.13), 'gv_lente')
+    c.p(K, 'OculosPonte', 'CaixaRedonda', (0, 0.6, 0.27), (62, 0, 0), (0.06, 0.03, 0.025), 'gv_ouro', 0.5)
     return c
 
 # ------------------------------------------------------------------ 29. Coxinha (meme, como a Francesinha)

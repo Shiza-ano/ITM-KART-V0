@@ -116,7 +116,7 @@ if(Q.var>=3 && Q.cabeca){
     if(hb.isEmpty()) hb.setFromObject(cabObj);
     const hs=hb.getSize(new THREE.Vector3()), hc=hb.getCenter(new THREE.Vector3()); const hw=Math.max(hs.x,hs.z);
     const ray=new THREE.Raycaster(); const full=new THREE.Box3().setFromObject(cabObj);
-    const topo=(p)=>{ ray.set(new THREE.Vector3(p.x, full.max.y+1, p.z), new THREE.Vector3(0,-1,0)); const h=ray.intersectObject(cabObj,true); return h.length? h[0].point : null; };
+    const topo=(p)=>{ ray.set(new THREE.Vector3(p.x, full.max.y+1, p.z), new THREE.Vector3(0,-1,0)); const ms=[]; cabObj.traverse(o=>{ if(o.isMesh && !o.isSprite) ms.push(o); }); let h=[]; for(const mm of ms){ try{ h=h.concat(ray.intersectObject(mm,false)); }catch(e){} } h.sort((a,b)=>a.distance-b.distance); return h.length? h[0].point.clone() : null; };
     const add=(geo_,m,pos,quat,esc)=>{ const g=new THREE.Mesh(geo_,m); g.position.copy(pos); g.quaternion.copy(quat); g.scale.copy(esc); scene.add(g); return g; };
     const base=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1), f);
     const cone=new THREE.ConeGeometry(0.5,1,18).translate(0,0.5,0), cubo=new THREE.BoxGeometry(1,1,1);

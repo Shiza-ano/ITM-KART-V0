@@ -28,7 +28,8 @@ namespace ITMJogo
                 case "ITM_Espectro": return "cobalt";
                 case "ITM_Natal": return "aerie_peaks";
                 case "ITM_Canyon": return "rocky_roads";
-                case "ITM_Escritorio": return "go_theme";
+                case "ITM_Batalha": return "go_theme";
+                case "ITM_Mecha": return "go_theme";
                 case "ITM_Descida": return "songbird";
                 case "ITM_PortoAB": return "hot_streak";
                 case "ITM_RioAB": return "samba_quadra";

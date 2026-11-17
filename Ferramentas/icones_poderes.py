@@ -9,17 +9,17 @@ UI = os.path.join(AQUI, '..', 'Assets', 'ITM_Jogo', 'Resources', 'ITM_UI')
 FICHEIROS = ["Paulo", "PauloJudo", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride",
              "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy", "MJC", "Francesinha", "JoaoSujo",
              "Vicente", "SantosGym", "Helder", "Espectro", "CriaRio", "GunaPorto", "JoaoLimpo", "Mentelisa", "Dragao", "Gaviao",
-             "Coxinha", "Paula"]
+             "Coxinha", "Paula", "MeiVox", "RuiTurbo", "MeiSakura", "RuiRetro"]
 # raridade da base (0 Comum ... 6 Celestial) — igual ao ITMClasses (as skins usam a da base)
-RAR = [0, 0, 3, 2, 2, 5, 5, 3, 1, 1, 0, 0, 0, 5, 2, 3, 4, 6, 0, 0, 1, 6, 1, 1, 6, 5, 6, 6, 4, 2]
+RAR = [0, 0, 3, 2, 2, 5, 5, 3, 1, 1, 0, 0, 0, 5, 2, 3, 4, 6, 0, 0, 1, 6, 1, 1, 6, 5, 6, 6, 4, 2, 4, 3, 4, 3]
 CORES_RAR = ["9AA3AD", "3CB44B", "2F6BEA", "9B4DFF", "E63946", "FFB000", "7FE7FF"]
 # símbolo do efeito de cada piloto (o mesmo da base nas skins)
 SIMB = {0: 'escudo', 1: 'escudo', 2: 'missil', 3: 'onda', 4: 'onda', 5: 'orbita', 6: 'laser', 7: 'escudo_turbo', 8: 'picos', 9: 'picos',
         10: 'nata', 11: 'oleo', 12: 'triplo', 13: 'lava', 14: 'intangivel', 15: 'cartao', 16: 'tornado', 17: 'nuvem', 18: 'bola',
         19: 'triplo', 20: 'turbo2', 21: 'tempo', 22: 'chinelo', 23: 'chinelo', 24: 'nuvem', 25: 'hipnose', 26: 'asas', 27: 'mergulho',
-        28: 'rolo', 29: 'bolha'}
+        28: 'rolo', 29: 'bolha', 30: 'onda', 31: 'escudo_turbo', 32: 'onda', 33: 'escudo_turbo'}
 # recorte da cara na carta (420x512): (x do centro, y do centro, lado)
-CARA = {i: (210, 150, 250) for i in range(30)}
+CARA = {i: (210, 150, 250) for i in range(len(FICHEIROS))}
 CARA.update({14: (210, 150, 220), 16: (210, 150, 270), 28: (210, 170, 260), 25: (215, 160, 230), 26: (210, 170, 260), 21: (210, 165, 260)})
 
 S = 4                     # supersampling
@@ -170,13 +170,13 @@ def main():
     pasta = os.path.join(UI, 'Poderes'); os.makedirs(pasta, exist_ok=True)
     if not os.path.exists(pasta + '.meta'):
         open(pasta + '.meta', 'w').write("fileFormatVersion: 2\nguid: %s\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n" % uuid.uuid4().hex)
-    for i in range(30):
+    for i in range(len(FICHEIROS)):
         f = os.path.join(pasta, '%02d_%s.png' % (i, FICHEIROS[i]))
         icone(i).save(f, optimize=True)
         if not os.path.exists(f + '.meta'):
             linhas = META.split('\n'); linhas[1] = 'guid: ' + uuid.uuid4().hex
             open(f + '.meta', 'w').write('\n'.join(linhas))
-    print('30 ícones em', pasta)
+    print(len(FICHEIROS), 'ícones em', pasta)
 
 
 if __name__ == '__main__':

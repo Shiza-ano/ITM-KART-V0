@@ -70,8 +70,10 @@ namespace ITMJogo
                        descricao = "A Aldeia do Pai Natal no Círculo Polar Ártico: aurora boreal, renas, huskies e iglus de vidro.\n<size=22>3 voltas · 4 bots · turbos</size>" },
             new Mapa { cena = "ITM_Canyon", nome = "CANYON", foto = "Mapas/canyon",
                        descricao = "Mesas de pedra vermelha e um arco natural.\n<size=22>3 voltas · 4 bots · turbos</size>" },
-            new Mapa { cena = "ITM_Escritorio", nome = "DINO vs MAGMA", foto = "Mapas/escritorio",
-                       descricao = "O escritório virou campo de batalha: o forte do Dino, o vulcão do Magma e a terra de ninguém no meio.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_Batalha", nome = "DINO vs MAGMA", foto = "Mapas/batalha",
+                       descricao = "O campo de batalha: a selva e o forte do Dino, as terras queimadas e o vulcão do Magma, e a terra de ninguém no meio.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_Mecha", nome = "BASE MECHA", foto = "Mapas/mecha",
+                       descricao = "O quartel do Mecha Paulo e do Mecha Dino: hangar dos robôs, fosso dos reatores e a mesa onde planeiam a queda do Magma e do Espectro.\n<size=22>3 voltas · 4 bots · turbos</size>" },
             new Mapa { cena = "ITM_Espectro", nome = "MUNDO DO ESPECTRO", foto = "Mapas/espectro",
                        descricao = "O fim do mundo: cidade em ruínas, lagos de lava e cristais. O Espectro e o Magma gigantes estão a ver...\n<size=22>3 voltas · 4 bots · turbos</size>" },
         };

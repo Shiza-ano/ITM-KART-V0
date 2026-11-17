@@ -35,6 +35,7 @@ namespace ITMJogo
             "FALTA DE MATERIAL", "MOLHO PICANTE", "NUVEM DE MOSCAS", "PÉ NA TÁBUA", "FLEXÕES",
             "BRILHO DA CARECA", "LEVITAÇÃO", "PASSINHO DO FLUXO", "TÁS A OLHAR?", "BOLHAS DE SABÃO",
             "POSE DE QUADRO", "SOPRO AZUL", "VOO RASANTE", "CROCÂNCIA", "CARACÓIS AO VENTO",
+            "CONCERTO", "CHAMPANHE NO PÓDIO", "CONCERTO", "CHAMPANHE NO PÓDIO",
         };
 
         public static string Nome(int i)
@@ -699,6 +700,20 @@ namespace ITMJogo
                     p.pD = new Vector3(-10, 0, 10); p.cD = new Vector3(20, 0, 0);
                     break;
                 }
+                case 30: case 32: // CONCERTO (Mei): microfone na mão, balança e salta ao ritmo
+                {
+                    float b = S(t * 6f);
+                    p.bD = new Vector3(-60, 0, 30); p.aD = new Vector3(-110, 0, 0);
+                    p.bE = new Vector3(0, 0, -150 + 20 * b); p.aE = new Vector3(0, 0, -20);
+                    p.raiz = new Vector3(0, 0, 8 * b); p.cab = new Vector3(-8, 12 * S(t * 3f), 10 * b);
+                    p.salto = 0.08f * Abs(t * 6f); p.pE = new Vector3(15 * b, 0, 0); p.pD = new Vector3(-15 * b, 0, 0);
+                    break;
+                }
+                case 31: case 33: // CHAMPANHE NO PÓDIO (Rui): braços no ar a abanar a garrafa e a saltar
+                    p.bE = new Vector3(0, 0, -160 + 15 * S(t * 12f)); p.bD = new Vector3(0, 0, 160 - 15 * S(t * 12f));
+                    p.aE = new Vector3(0, 0, -20); p.aD = new Vector3(0, 0, 20);
+                    p.salto = 0.15f * Abs(t * 4f); p.cab = new Vector3(-20, 0, 0); p.tr = new Vector3(-8, 0, 0);
+                    break;
             }
             return p;
         }

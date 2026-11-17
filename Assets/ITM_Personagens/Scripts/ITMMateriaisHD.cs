@@ -49,6 +49,13 @@ namespace ITMPersonagens
             { "hd_jl_tunica_esc", new DefMaterial("#d2c688", 0.55f, 0.0f, null, 0f, null, false) },
             { "hd_ml_veu_esc", new DefMaterial("#17100b", 0.3f, 0.0f, null, 0f, null, false) },
             { "hd_cx_tenis_esc", new DefMaterial("#248c3f", 0.4f, 0.0f, null, 0f, null, false) },
+            { "hd_mv_preto_esc", new DefMaterial("#15161c", 0.45f, 0.0f, null, 0f, null, false) },
+            { "hd_mv_top_esc", new DefMaterial("#838a9d", 0.4f, 0.0f, null, 0f, null, false) },
+            { "hd_rt_bota_esc", new DefMaterial("#16161c", 0.6f, 0.1f, null, 0f, null, false) },
+            { "hd_rt_fato_esc", new DefMaterial("#9a1119", 0.55f, 0.05f, null, 0f, null, false) },
+            { "hd_ms_preto_esc", new DefMaterial("#4a2132", 0.45f, 0.0f, null, 0f, null, false) },
+            { "hd_ms_top_esc", new DefMaterial("#d5859c", 0.4f, 0.0f, null, 0f, null, false) },
+            { "hd_rr_fato_esc", new DefMaterial("#c2b487", 0.5f, 0.0f, null, 0f, null, false) },
         };
     }
 }

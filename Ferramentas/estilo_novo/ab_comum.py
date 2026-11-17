@@ -102,7 +102,7 @@ def ajustar_trocos(d, L, trocos):
     return res
 
 
-def tracado(ordens, regresso_lado=-1, folga=230.0, pontos3d=None, saltos=3, trocos=()):
+def tracado(ordens, regresso_lado=-1, folga=230.0, pontos3d=None, saltos=3, trocos=(), salto_alt=8.0, ondas=None):
     """Pontos 4D (x, y, z, w) da descida + regresso. O regresso sai em frente da meta e contorna o traçado por fora
     (invólucro convexo afastado 'folga' metros) até chegar à partida por trás (-z).
     v0.9o: 'pontos3d' (em vez das ordens) para traçados dados ponto a ponto (Montes Verdes) e LOMBAS de salto."""
@@ -128,7 +128,13 @@ def tracado(ordens, regresso_lado=-1, folga=230.0, pontos3d=None, saltos=3, troc
     sitios = lugares_salto(d, L, saltos, evitar) if saltos else []
     alvo = np.arange(0, L, 9.0)
     xs = np.interp(alvo, s, d[:, 0]); zs = np.interp(alvo, s, d[:, 1]); ys = np.interp(alvo, s, y)
-    for sc in sitios: ys = ys + lomba(alvo, sc)
+    for sc in sitios: ys = ys + lomba(alvo, sc, A=salto_alt)
+    # v0.9q MONTANHA-RUSSA: ondas seguidas na estrada (sobe-e-desce) entre as frações f0 e f1 da descida
+    if ondas:
+        f0, f1, amp, comp_onda = ondas
+        u = (alvo - f0 * L) / max(1.0, (f1 - f0) * L)
+        env = np.clip(np.minimum(u, 1 - u) * 6, 0, 1) * ((u > 0) & (u < 1))
+        ys = ys + env * amp * (1 - np.cos(2 * math.pi * (alvo - f0 * L) / comp_onda)) * 0.5
     def larg(m_):
         for t in T:
             if t['f0'] * L <= m_ <= t['f1'] * L: return t.get('w', LARG.get(t['tipo'], W))
@@ -193,9 +199,9 @@ def validar(P, fim, nome):
 
 class MapaAB:
     def __init__(s, cena, tema, ordens, seed, extra, regresso_lado=-1, mar=None, parede=45.0, camadas_fn=None, pontos3d=None, atalhos=0,
-                 trocos=(), canal=4.0):   # v0.9o: sem atalhos · v0.9p: troços (gruta, túnel, fenda, ruela, ponte, vau, floresta, vale) e canal
+                 trocos=(), canal=4.0, incl_max=0.0, saltos=3, salto_alt=8.0, ondas=None):   # v0.9q: curvas inclinadas, saltos, ondas · v0.9o: sem atalhos · v0.9p: troços (gruta, túnel, fenda, ruela, ponte, vau, floresta, vale) e canal
         s.rng = random.Random(seed)
-        pts, s.Ldesc = tracado(ordens, regresso_lado, pontos3d=pontos3d, trocos=trocos)
+        pts, s.Ldesc = tracado(ordens, regresso_lado, pontos3d=pontos3d, trocos=trocos, saltos=saltos, salto_alt=salto_alt, ondas=ondas)
         s.sitios_salto = list(tracado.sitios_salto)
         s.ndesc = tracado.ndesc
         s.trocos = [dict(t) for t in tracado.trocos]
@@ -204,6 +210,18 @@ class MapaAB:
         ult = pts[s.ndesc - 1]
         s.fim = int(np.argmin(np.hypot(P.P[:, 0] - ult[0], P.P[:, 2] - ult[2]) + (np.arange(P.N) > P.N * 0.9) * 1e6))
         validar(P, s.fim, cena)
+        # v0.9q CURVAS INCLINADAS (como no Angry Birds Go): o lado de fora da curva sobe até incl_max graus
+        if incl_max > 0:
+            c = np.radians(P.curva) * 40.0          # 1 = curva de raio 40 m
+            b = -np.clip(c * incl_max * 1.15, -incl_max, incl_max)
+            b[s.fim - 10:] = 0.0
+            for t in s.trocos:
+                if t['tipo'] in ('vau', 'ponte'): b[max(0, int(t['f0'] * s.fim) - 15):int(t['f1'] * s.fim) + 15] = 0.0
+            for sc in s.sitios_salto:
+                k = int(round(sc / 2.0)); b[max(0, k - 50):k + 15] = 0.0
+            kk = np.ones(31) / 31
+            P.incl = np.convolve(np.pad(b, 15, mode='edge'), kk, mode='valid')
+            print('  curvas inclinadas: máx %.0f°' % np.abs(P.incl).max())
         s.saltos = [int(round(sc / 2.0)) for sc in s.sitios_salto]          # amostra do pico de cada lomba
         s.atalhos = s.procurar_atalhos(atalhos) if atalhos else []
         print('  saltos nas amostras', s.saltos, '· atalhos', [(a[0], a[2]) for a in s.atalhos])

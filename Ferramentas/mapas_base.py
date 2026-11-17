@@ -59,6 +59,7 @@ class Pista:
         s.curva = dy / (6 * passo)
         s.flags = np.zeros(s.N, int)
         s.arvore = cKDTree(s.P[:, [0, 2]])
+        s.incl = np.zeros(s.N)   # v0.9q: inclinação lateral da estrada (graus; + = lado direito mais alto) — curvas inclinadas
 
     def info(s):
         dist = np.linalg.norm(np.diff(np.vstack([s.P, s.P[:1]]), axis=0), axis=1)
@@ -83,7 +84,7 @@ class Pista:
     def ponto(s, i, lat=0.0, alto=0.0):
         i %= s.N
         p = s.P[i] + s.D[i] * lat
-        return [float(p[0]), float(p[1] + alto), float(p[2])]
+        return [float(p[0]), float(p[1] + alto + lat * math.tan(math.radians(s.incl[i]))), float(p[2])]
 
 # ------------------------------------------------------------------ mapa
 class Mapa:
@@ -196,6 +197,7 @@ class Mapa:
         if fim > 0: voltas = [int(fim * f) for f in (0.3, 0.6, 0.9)]     # ponto A -> B: os controlos ficam antes da meta
         d = dict(nome=s.nome, tema=s.tema, amostras=am, flags=[int(f) for f in P.flags], ia=ia, voltas=voltas, grelha=grelha, fim=int(fim),
                  objs=s.objs, extra=json.dumps(s.extra, ensure_ascii=False),
+                 inclina=[round(float(v), 1) for v in P.incl] if np.any(P.incl != 0) else [],
                  terreno=s.ter.json() if s.ter else dict(x0=0, z0=0, tam=0, res=0, hmin=0, hmax=0))
         caminho = os.path.join(PASTA, s.nome + '.json')
         json.dump(d, open(caminho, 'w'), ensure_ascii=False)
@@ -234,6 +236,11 @@ class Terreno:
                 sep = max(min(abs(a - b), P.N - abs(a - b)) for a in l for b in l)
                 if sep > 25: alvo_r[k] = min(P.P[j, 1] for j in l) - folga_baixo
         alvo = alvo_r.reshape(X.shape)
+        # v0.9q curvas INCLINADAS: o chão acompanha a inclinação da estrada (o lado de fora da curva sobe)
+        if np.any(P.incl != 0):
+            lat = (X - P.P[idx, 0]) * P.D[idx, 0] + (Z - P.P[idx, 2]) * P.D[idx, 2]
+            lat = np.clip(lat, -(w + faixa), w + faixa)
+            alvo = alvo + lat * np.tan(np.radians(P.incl[idx]))
         # troços em ponte (sem aterro): o terreno fica como está por baixo
         if sem_aterro:
             livre = np.zeros(P.N, bool)

@@ -224,7 +224,7 @@ namespace ITMJogo
     // a subir. Barato: 2 modelos sem sombras nem colisões, 1 sistema de partículas e a luz do sol a piscar.
     public class ITMMundoEspectro : MonoBehaviour
     {
-        public const string Cena = "ITM_Espectro", CenaEscritorio = "ITM_Escritorio";   // (o Escritório é o campo de batalha Dino vs Magma)
+        public const string Cena = "ITM_Espectro", CenaEscritorio = "ITM_Batalha", CenaMecha = "ITM_Mecha";   // v0.9q: Dino vs Magma e Base Mecha
         bool escritorio;
         class Gigante { public Transform t, cabeca; public Quaternion cab0; public float fase; public Vector3 esc; }
         readonly List<Gigante> gigantes = new List<Gigante>();
@@ -241,7 +241,7 @@ namespace ITMJogo
         public static void Talvez()
         {
             string n = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            if (n != Cena && n != CenaEscritorio) return;
+            if (n != Cena && n != CenaEscritorio && n != CenaMecha) return;
             if (FindObjectOfType<ITMMundoEspectro>() != null) return;
             new GameObject("Mundo do Espectro").AddComponent<ITMMundoEspectro>();
         }
@@ -262,12 +262,27 @@ namespace ITMJogo
                 Brasas();
                 return;
             }
-            escritorio = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == CenaEscritorio;
+            string cena = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            escritorio = cena == CenaEscritorio || cena == CenaMecha;
+            if (cena == CenaMecha)
+            {
+                // BASE MECHA: o Mecha Paulo e o Mecha Dino à volta da mesa holográfica, a olhar para os HOLOGRAMAS do Magma e
+                // do Espectro (mais pequenos, a rodar devagar) — estão a planear a queda deles
+                var mesa = new Vector3(-62f, 0f, -46.5f);
+                Por(2, ITMVariantes.Normal, mesa + new Vector3(-23f, 0f, 6f), 9f, mesa, 40f);
+                Por(6, ITMVariantes.Normal, mesa + new Vector3(23f, 0f, -6f), 9f, mesa, 40f);
+                var h1 = Por(13, ITMVariantes.Normal, mesa + new Vector3(-5f, 0f, -4f), 3.2f, mesa, 40f);
+                var h2 = Por(21, ITMVariantes.Sombra, mesa + new Vector3(5f, 0f, 4f), 3.2f, mesa, 40f);
+                Holograma(h1, new Color(1f, 0.5f, 0.15f)); Holograma(h2, new Color(0.75f, 0.35f, 1f));
+            }
+            else if (escritorio)
+            {
+                // DINO vs MAGMA: o Dino (oeste) e o Magma (este), gigantes de 70 m frente a frente por cima do campo de batalha
+                Por(5, ITMVariantes.Normal, new Vector3(-262f, 0f, 30f), 34f, new Vector3(0f, 0f, 25f), 200f);
+                Por(13, ITMVariantes.Normal, new Vector3(272f, 0f, 20f), 34f, new Vector3(0f, 0f, 25f), 200f);
+            }
             if (escritorio)
             {
-                // ESCRITÓRIO: o Dino (oeste) e o Magma (este), peluches de 60 m frente a frente por cima do campo de batalha
-                Por(5, ITMVariantes.Normal, new Vector3(-246f, 0f, -55f), 30f, new Vector3(0f, 0f, -55f), 60f);
-                Por(13, ITMVariantes.Normal, new Vector3(246f, 0f, -55f), 30f, new Vector3(0f, 0f, -55f), 60f);
                 foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
                 if (sol != null) solBase = sol.intensity;
                 ambBase = RenderSettings.ambientLight;
@@ -284,10 +299,10 @@ namespace ITMJogo
             Brasas();
         }
 
-        void Por(int id, int v, Vector3 pos, float escala, Vector3 olhaPara, float alturaRaio)
+        Gigante Por(int id, int v, Vector3 pos, float escala, Vector3 olhaPara, float alturaRaio)
         {
             var go = ITMPersonagens.ITMElenco.Criar(id);
-            if (go == null) return;
+            if (go == null) return null;
             foreach (var c in go.GetComponentsInChildren<Collider>(true)) Destroy(c);
             foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>(true)) if (!(mb is ITMMundoEspectro)) mb.enabled = false;
             try { ITMVariantes.Aplicar(go, v, id); } catch { }
@@ -303,6 +318,33 @@ namespace ITMJogo
             foreach (var tr in go.GetComponentsInChildren<Transform>(true))
                 if (tr.name.ToLowerInvariant().Contains("cabeca") || tr.name.ToLowerInvariant().Contains("head")) { g.cabeca = tr; g.cab0 = tr.localRotation; break; }
             gigantes.Add(g);
+            return g;
+        }
+
+        // holograma: a personagem fica toda numa cor a brilhar (sobe um pouco, roda devagar e "falha" de vez em quando)
+        readonly List<Transform> hologramas = new List<Transform>();
+        void Holograma(Gigante g, Color cor)
+        {
+            if (g == null || g.t == null) return;
+            foreach (var r in g.t.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer) { r.enabled = false; continue; }
+                var ms = r.materials;
+                foreach (var m in ms)
+                {
+                    if (m == null) continue;
+                    Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : (m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white);
+                    float l = Mathf.Clamp01(c.r * 0.3f + c.g * 0.59f + c.b * 0.11f);
+                    var n = Color.Lerp(cor * 0.25f, cor, 0.35f + l * 0.65f); n.a = 1f;
+                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", n);
+                    if (m.HasProperty("_Color")) m.SetColor("_Color", n);
+                    if (m.HasProperty("_EmissionColor")) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", cor * (0.6f + l)); }
+                }
+                r.materials = ms;
+            }
+            g.t.position += Vector3.up * 0.8f;   // a flutuar um pouco acima da mesa
+            g.cabeca = null;                      // os hologramas não seguem o jogador
+            hologramas.Add(g.t);
         }
 
         void Brasas()
@@ -332,6 +374,13 @@ namespace ITMJogo
         void Update()
         {
             if (modoBoss && seguir != null && brasas != null) brasas.position = seguir.position + Vector3.down * 3f;
+            for (int i = 0; i < hologramas.Count; i++)
+            {
+                var h = hologramas[i]; if (h == null) continue;
+                h.Rotate(0f, Time.deltaTime * 25f, 0f, Space.World);
+                bool falha = Mathf.PerlinNoise(Time.time * 3f, i * 7f) > 0.82f;
+                h.gameObject.SetActive(!falha || Time.frameCount % 3 != 0);
+            }
             // o alvo dos olhares: o kart do jogador
             Vector3 alvo = Vector3.zero;
             var pista = ITMPista.Atual;

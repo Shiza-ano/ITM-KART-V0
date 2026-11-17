@@ -53,7 +53,8 @@ def fim_e_tangente(ordens):
 
 # ====================================================================== PORTO
 def porto():
-    ordens = [('r', 200), ('c', 90, 45), ('r', 160), ('c', -90, 45), ('r', 200), ('c', 90, 45), ('r', 140), ('c', -90, 45),
+    # v0.9q: a ESPIRAL das caves (1,25 voltas a descer por cima de si própria: o andar de cima vai em ponte)
+    ordens = [('r', 200), ('c', 90, 45), ('r', 160), ('c', -450, 46), ('r', 200), ('c', 90, 45), ('r', 140), ('c', -90, 45),
               ('r', 220), ('c', -120, 40), ('r', 120), ('c', 150, 38), ('r', 200), ('c', 60, 60), ('r', 260), ('c', -90, 50),
               ('r', 300), ('c', 30, 80), ('r', 200)]
     e, t = fim_e_tangente(ordens)
@@ -66,7 +67,7 @@ def porto():
         ceu='tarde', camadas=['relva', 'calcada_cinza', 'granito', 'areia'], muro='granito', estrada='calcada_cinza', estradaCor='e9e4dc',
         sol='ff9a55', solInt=1.9, solAlt=9, solRumo=80, ceuTopo='7a6ab0', ceuChao='ffb070', ceuExposicao=1.1, ambiente='a87e70',
         nevoeiroCor='f2a878', nevIni=260, nevFim=1300),
-        regresso_lado=-1, mar=mar, parede=40.0, trocos=trocos, canal=1.5)
+        regresso_lado=-1, mar=mar, parede=40.0, trocos=trocos, canal=1.5, incl_max=14.0)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     _, centro, yaw_mar, tam = ab.mar_info
     m.add('mar', (centro[0], 0.0, centro[1]), yaw_mar, (tam[1], 1, tam[0]))
@@ -143,7 +144,7 @@ def rio():
         ceu='noite', camadas=['relva', 'terra', 'calcada_ondas', 'areia'], estrada='asfalto', muro='tijolo', muroCor='f0d8c0',
         sol='9ab0ff', solInt=0.5, solAlt=38, solRumo=-40, ceuTopo='0c1440', ceuChao='3a2a60', ceuExposicao=0.22, ambiente='303a6a',
         nevoeiroCor='161c3c', nevIni=160, nevFim=1100),
-        regresso_lado=-1, mar=mar, parede=50.0, trocos=trocos, canal=4.0, camadas_fn=cam_rio)
+        regresso_lado=-1, mar=mar, parede=50.0, trocos=trocos, canal=4.0, camadas_fn=cam_rio, incl_max=20.0)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     _, centro, yaw_mar, tam = ab.mar_info
     m.add('mar', (centro[0], 0.0, centro[1]), yaw_mar, (tam[1], 1, tam[0]))
@@ -209,6 +210,18 @@ def rio():
         p = e + nr * a + tt * b
         m.g('esf', p[0], -h * 0.9, p[1], r * 1.25, h * 2.0, r, '7a7366')
         m.g('esf', p[0], h * 0.25, p[1], r * 0.9, h * 0.55, r * 0.75, '4e7a34')
+    # v0.9q SAMBÓDROMO: arcos de Carnaval por cima da estrada (cores a mudar), com luzes, na reta antes de Copacabana
+    cores_c = ['ff2f7a', 'ffd23f', '2fd8ff', '7cff3b', 'b04aff', 'ff8a1a']
+    i0, i1 = int(fim * 0.72), int(fim * 0.82)
+    for n_, i_ in enumerate(range(i0, i1, 14)):
+        if ab.em_troco(i_, tipos=('tunel', 'vau', 'ponte'), folga=8): continue
+        c_ = cores_c[n_ % len(cores_c)]; w_ = P.W[i_]; a_ = float(P.yaw[i_])
+        for sd in (-1, 1):
+            q = P.ponto(i_, sd * (w_ + 1.6)); m.g('cil', q[0], q[1] - 0.5, q[2], 0.9, 10.5, 0.9, c_, 0, COLIDE)
+            m.g('esf', q[0], q[1] + 10, q[2], 1.6, 1.6, 1.6, c_, 0, BRILHA)
+        q = P.ponto(i_, 0, 9.6); m.g('caixa', q[0], q[1], q[2], 2 * w_ + 4.5, 1.0, 1.2, c_, a_)
+        q = P.ponto(i_, 0, 9.4); m.g('caixa', q[0], q[1], q[2], 2 * w_ + 3, 0.25, 1.3, 'fff2c0', a_, BRILHA)
+        if n_ % 2 == 0: m.add('g_luz', P.ponto(i_, 0, 8), 0, (26, 1.4, 1), int(c_, 16))
     ab.estrada_viva(cores=('2e9e4a', 'ffd23f'), faixas=('2e9e4a', 'ffd23f', '2f6bea', 'f4f4f4'))
     ab.corrida(tipo_bola=2, estilos=dict(poste=6, bomba=4, esmag=3, comboio=6))   # pranchas, cocos, rochedos, pão de forma
     ab.gravar()
@@ -228,7 +241,7 @@ def monaco():
         ceu='dia', camadas=['relva', 'calcada_cinza', 'pedra_areia', 'areia'], estrada='asfalto', muro='barreira',
         sol='ffb0c8', solInt=1.8, solAlt=7, solRumo=110, ceuTopo='9a86d0', ceuChao='ffc0d0', ceuExposicao=1.2, ambiente='9a88b8',
         nevoeiroCor='f0c0d4', nevIni=300, nevFim=1500),
-        regresso_lado=0, mar=mar, parede=55.0, trocos=trocos, canal=3.0)
+        regresso_lado=0, mar=mar, parede=55.0, trocos=trocos, canal=3.0, incl_max=30.0)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     _, centro, yaw_mar, tam = ab.mar_info
     m.add('mar', (centro[0], 0.0, centro[1]), yaw_mar, (tam[1], 1, tam[0]))
@@ -292,7 +305,7 @@ def canyon():
         ceu='dia', camadas=['areia_deserto', 'terra', 'rocha_vermelha', 'pedra_areia'], estrada='terra', estradaCor='e8b088', muro='tabuas',
         sol='fff6e0', solInt=3.0, solAlt=76, solRumo=-20, ceuTopo='3f9cff', ceuChao='f6dcb0', ambiente='c8a888',
         nevoeiroCor='f2dab0', nevIni=300, nevFim=1600),
-        regresso_lado=-1, parede=75.0, camadas_fn=cam, trocos=trocos, canal=7.0)
+        regresso_lado=-1, parede=75.0, camadas_fn=cam, trocos=trocos, canal=7.0, saltos=5, salto_alt=13.0, incl_max=10.0)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     # vedações de tábuas no exterior das curvas, cactos, rochas, torres de vigia e acampamentos de mineiros
     for i_ in range(0, fim, 3):
@@ -372,7 +385,8 @@ def montes():
         ceu='dia', camadas=['relva', 'terra', 'granito', 'areia'], muro='granito', estrada='asfalto',
         sol='ffeccc', solInt=1.5, solAlt=16, solRumo=-100, ceuTopo='9ab4cc', ceuChao='eef2f4', ambiente='98a6ae',
         nevoeiroCor='dde4e8', nevIni=40, nevFim=480),
-        regresso_lado=-1, mar=lagoas, parede=45.0, camadas_fn=cam, pontos3d=DESCIDA, trocos=trocos, canal=5.0)
+        regresso_lado=-1, mar=lagoas, parede=45.0, camadas_fn=cam, pontos3d=DESCIDA, trocos=trocos, canal=5.0,
+        ondas=(0.215, 0.4, 4.5, 64.0), incl_max=8.0)
     m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
     # as duas lagoas (a Azul à direita, a Verde à esquerda da reta final)
     _, centro, yaw_l, tam = ab.mar_info
