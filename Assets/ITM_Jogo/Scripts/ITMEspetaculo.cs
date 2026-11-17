@@ -169,6 +169,17 @@ namespace ITMJogo
     {
         RectTransform grupo; Transform onda; Renderer ondaR; Color cor; float t;
 
+        // v0.9q: ao usar o poder é usar e pronto — só a onda no chão e o abanão, sem cartão a explicar
+        public static void Onda(Transform kart, Color cor)
+        {
+            if (kart == null) return;
+            var a = new GameObject("Onda do poder").AddComponent<ITMPoderAnuncio>();
+            a.cor = cor;
+            var g = ITMPowerups.Peca(PrimitiveType.Cylinder, null, kart.position + Vector3.up * 0.3f, new Vector3(1f, 0.02f, 1f), new Color(cor.r, cor.g, cor.b, 0.6f), true);
+            a.onda = g.transform; a.ondaR = g.GetComponent<Renderer>();
+            ITMCamaraColisao.Abanar(0.25f);
+        }
+
         public static void Mostrar(string icone, string nome, Transform kart, Color cor, string desc = null)
         {
             Canvas cv;
@@ -205,8 +216,11 @@ namespace ITMJogo
             float u = Mathf.Clamp01(t / 0.25f);
             float e = 1f + 2.2f * Mathf.Pow(u - 1f, 3f) + 1.2f * Mathf.Pow(u - 1f, 2f);
             float sai = Mathf.Clamp01((t - 1.0f) / 0.25f);
-            grupo.localScale = Vector3.one * e * (1f - sai);
-            grupo.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(-8f, 0f, u));
+            if (grupo != null)
+            {
+                grupo.localScale = Vector3.one * e * (1f - sai);
+                grupo.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(-8f, 0f, u));
+            }
             if (onda != null)
             {
                 float k = Mathf.Clamp01(t / 0.55f);

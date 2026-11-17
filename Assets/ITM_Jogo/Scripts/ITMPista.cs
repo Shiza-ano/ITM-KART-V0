@@ -68,7 +68,7 @@ namespace ITMJogo
             if (fimIdx > 0) { ITMEfeitoVelocidade.Criar(); ITMBarraProgresso.Criar(); }   // v0.9j: riscas de velocidade nos mapas de ponto A a B
             if (KartJogador != null) ITMSomPiso.Ligar(KartJogador, ITMGaragemTeste.Raridade(ITMGaragemTeste.KartAtual()));   // v0.9o
             if (ITMTacasAB.EmBoss) { ITMCartaoBoss.Mostrar(false); ITMBossCorrida.Criar(this); }
-            ITMMinimapa.Criar(this); ITMLegendaTeclas.Criar();   // v0.9p minimapa (voltas) e teclas nas 1.as corridas   // v0.9p boss com HUD, aura e frases
+            ITMLegendaTeclas.Criar();   // v0.9p teclas nas 1.as corridas (v0.9q: o minimapa extra saiu — o HUD já tinha um)
             foreach (var c in corredores) if (c.kart != null) ITMAnimPiloto.De(c.kart);   // v0.9o: caras com expressão em todos
             foreach (var c in corredores) { c.inicioVolta = 0f; if (c.kart != null) { c.kart.SetCanMove(true); ITMDano.De(c.kart); } }
             foreach (var tm in FindObjectsOfType<TimeManager>()) tm.StartRace();

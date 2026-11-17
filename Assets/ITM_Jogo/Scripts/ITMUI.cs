@@ -285,17 +285,22 @@ namespace ITMJogo
     // v0.9p: o botão cresce um pouco com o rato por cima e "afunda" ao carregar
     public class ITMBotaoVivo : MonoBehaviour, UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler
     {
-        float alvo = 1f, atual = 1f; Vector3 base0; bool tem;
+        // v0.9q: não briga com outros scripts que também mexem na escala (ITMPulsar, a entrada do ecrã dos mapas...):
+        // antes guardava a escala só uma vez e as duas escalas alternavam (o botão JOGAR "piscava" e ficava pequeno).
+        // Agora, se outro script mudou a escala neste frame, essa passa a ser a base; o efeito é aplicado por cima.
+        float alvo = 1f, atual = 1f; Vector3 base0, escrita; bool tem;
         public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) { alvo = 1.06f; }
         public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) { alvo = 1f; }
         public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { alvo = 0.94f; }
         public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { alvo = 1.06f; }
-        void Update()
+        void LateUpdate()
         {
-            if (!tem) { base0 = transform.localScale; tem = true; }
-            if (Mathf.Abs(atual - alvo) < 0.002f) return;
-            atual = Mathf.Lerp(atual, alvo, Time.unscaledDeltaTime * 14f);
-            transform.localScale = base0 * atual;
+            var agora = transform.localScale;
+            if (!tem || (agora - escrita).sqrMagnitude > 1e-8f) { base0 = agora; tem = true; }
+            atual = Mathf.Abs(atual - alvo) < 0.002f ? alvo : Mathf.Lerp(atual, alvo, Time.unscaledDeltaTime * 14f);
+            escrita = base0 * atual;
+            transform.localScale = escrita;
         }
+        void OnDisable() { if (tem) transform.localScale = base0; atual = alvo = 1f; tem = false; }
     }
 }
