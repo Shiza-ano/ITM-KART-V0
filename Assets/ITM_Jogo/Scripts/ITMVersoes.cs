@@ -342,38 +342,63 @@ namespace ITMJogo
             if (dino && rig.cabeca != null) Oculos(go, rig.cabeca, mBase);
         }
 
-        // v0.9q ÓCULOS DA EQUIPA DINO (como os do Dino: aro cor-de-rosa e lentes pretas), postos POR CIMA DOS OLHOS
-        // (antes iam para o meio da caixa da cabeça e ficavam tortos ou longe da cara) e com a fita à volta da cabeça
+        // o ponto mais à FRENTE da personagem numa linha (para os óculos assentarem na cara e não ficarem a flutuar)
+        static bool Frente(Transform raiz, Vector3 ponto, float raio, Vector3 fr, out float melhor)
+        {
+            melhor = float.MinValue; bool achou = false;
+            foreach (var mf in raiz.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null || mf.name.StartsWith("Versao") || mf.name.StartsWith("Imp") || mf.name.StartsWith("Contorno_")) continue;
+                var vs = mf.sharedMesh.vertices; var tr = mf.transform;
+                for (int i = 0; i < vs.Length; i++)
+                {
+                    var w = tr.TransformPoint(vs[i]); var d = w - ponto; d -= fr * Vector3.Dot(d, fr);
+                    if (d.sqrMagnitude > raio * raio) continue;
+                    float h = Vector3.Dot(w, fr); if (h > melhor) { melhor = h; achou = true; }
+                }
+            }
+            return achou;
+        }
+
+        // v0.9q ÓCULOS DA EQUIPA DINO (como os do Dino: aro cor-de-rosa e lentes pretas): procurados os OLHOS em toda a
+        // personagem (a Coxinha tem a cara na barriga), do tamanho dos olhos (antes a Francesinha ficava com uns óculos
+        // do tamanho da cabeça) e encostados à frente da cara (antes flutuavam à frente dos capacetes)
         static void Oculos(GameObject go, Transform cab, Material mBase)
         {
-            var hb = LimitesCabeca(cab); float hw = Mathf.Max(hb.size.x, hb.size.z);
             var fr = go.transform.forward; var dir = go.transform.right; var up = go.transform.up; var rot = go.transform.rotation;
-            Bounds eb = new Bounds(); bool tem = false;
-            foreach (var r in cab.GetComponentsInChildren<Renderer>())
+            Bounds eb = new Bounds(); bool tem = false; Transform pai = cab;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
-                var m = r.sharedMaterial; if (m == null) continue;
+                var m = r.sharedMaterial; if (m == null || r.name.StartsWith("Contorno_")) continue;
                 string nm = m.name.ToLowerInvariant();
                 bool olho = (nm.Contains("olho") && !nm.Contains("sobrolho")) || nm.Contains("pupila") || nm.Contains("iris");
-                if (!olho) continue;
-                if (!tem) { eb = r.bounds; tem = true; } else eb.Encapsulate(r.bounds);
+                if (!olho || r.bounds.size.magnitude < 0.01f) continue;
+                if (!tem) { eb = r.bounds; tem = true; pai = r.transform.parent != null ? r.transform.parent : cab; } else eb.Encapsulate(r.bounds);
             }
-            Vector3 c; float larg, alt;
+            if (!tem)   // capacete sem olhos à vista (Team Dino/Magma Guy): os óculos vão por cima da viseira
+                foreach (var r in cab.GetComponentsInChildren<Renderer>())
+                    if (r.name.StartsWith("Viseira") || r.name.StartsWith("Visor")) { if (!tem) { eb = r.bounds; tem = true; } else eb.Encapsulate(r.bounds); }
+            var hb = LimitesCabeca(cab); float hw = Mathf.Min(Mathf.Max(hb.size.x, hb.size.z), hb.size.y * 1.4f);
+            Vector3 absDir = new Vector3(Mathf.Abs(dir.x), Mathf.Abs(dir.y), Mathf.Abs(dir.z));
+            float larg, alt; Vector3 c;
             if (tem)
             {
-                larg = Mathf.Max(Vector3.Dot(eb.size, new Vector3(Mathf.Abs(dir.x), Mathf.Abs(dir.y), Mathf.Abs(dir.z))) * 1.3f, hw * 0.42f);
-                alt = Mathf.Max(larg * 0.34f, hb.size.y * 0.12f);
-                c = eb.center + fr * (hw * 0.05f);
+                float vao = Vector3.Dot(eb.size, absDir);
+                larg = Mathf.Clamp(vao * 1.3f, hw * 0.3f, hw * 0.85f);
+                alt = Mathf.Clamp(Vector3.Dot(eb.size, new Vector3(Mathf.Abs(up.x), Mathf.Abs(up.y), Mathf.Abs(up.z))) * 1.15f, larg * 0.28f, larg * 0.45f);
+                c = eb.center;
             }
-            else
-            {
-                larg = hw * 0.6f; alt = larg * 0.34f;
-                c = hb.center + up * (hb.size.y * 0.05f) + fr * (hb.size.z * 0.5f);
-            }
+            else { larg = hw * 0.6f; alt = larg * 0.34f; c = hb.center + up * (hb.size.y * 0.06f); }
+            // encosta à superfície mais à frente naquela zona (capacetes, visores, focinhos)
+            float frente;
+            if (Frente(go.transform, c, larg * 0.5f, fr, out frente)) c += fr * (frente - Vector3.Dot(c, fr) + hw * 0.015f);
+            else c += fr * (hw * 0.5f);
             var rosa = new Color(1f, 0.35f, 0.62f); var preto = new Color(0.05f, 0.05f, 0.07f);
-            Lente(cab, mBase, c, rot, new Vector3(larg, alt, hw * 0.05f), rosa);                                         // aro
+            float esp = Mathf.Max(0.01f, hw * 0.035f);
+            Lente(pai, mBase, c, rot, new Vector3(larg, alt, esp), rosa);                                                        // aro
             foreach (float ld in new[] { -1f, 1f })
-                Lente(cab, mBase, c + dir * ld * larg * 0.24f + fr * hw * 0.012f, rot, new Vector3(larg * 0.4f, alt * 0.66f, hw * 0.04f), preto);   // lentes
-            Lente(cab, mBase, c + up * alt * 0.28f + fr * hw * 0.018f, rot, new Vector3(larg * 0.85f, alt * 0.1f, hw * 0.02f), new Color(1f, 0.7f, 0.85f));   // brilho
+                Lente(pai, mBase, c + dir * ld * larg * 0.24f + fr * esp * 0.4f, rot, new Vector3(larg * 0.4f, alt * 0.66f, esp), preto);   // lentes
+            Lente(pai, mBase, c + up * alt * 0.28f + fr * esp * 0.7f, rot, new Vector3(larg * 0.85f, alt * 0.1f, esp * 0.5f), new Color(1f, 0.7f, 0.85f));   // brilho
         }
 
         static void Lente(Transform pai, Material mBase, Vector3 pos, Quaternion rot, Vector3 esc, Color cor)

@@ -12,7 +12,7 @@ namespace ITMJogo
         class Peca { public Transform t; public Renderer r; public Vector3 vel; public float vida, dur, tam; public Color cor; }
         readonly List<Peca> pecas = new List<Peca>();
         readonly List<Transform> fixos = new List<Transform>();
-        Transform raiz, boca;
+        Transform raiz, boca, volante, bandeira;
         float h = 1.8f, prox, t;
         int camada;
 
@@ -48,6 +48,26 @@ namespace ITMJogo
                     Fixo(PrimitiveType.Cube, new Vector3(h * 0.12f, h * 1.05f, h * 0.05f), Vector3.one * h * 0.09f, new Color(1f, 1f, 0.85f, 1f));
                     Fixo(PrimitiveType.Sphere, new Vector3(h * 0.12f, h * 1.05f, h * 0.05f), Vector3.one * h * 0.22f, new Color(1f, 1f, 0.8f, 0.3f));
                     break;
+                case 31: case 33: // VOLTA DE HONRA: volante nas mãos e bandeira de xadrez
+                {
+                    volante = new GameObject("Volante").transform; volante.SetParent(raiz, false); volante.localPosition = new Vector3(0, h * 0.42f, h * 0.36f);
+                    for (int i = 0; i < 12; i++)
+                    {
+                        float a = i * Mathf.PI * 2f / 12f;
+                        var g = ITMPowerups.Peca(PrimitiveType.Cube, volante, new Vector3(Mathf.Cos(a) * h * 0.13f, Mathf.Sin(a) * h * 0.13f, 0), new Vector3(h * 0.07f, h * 0.07f, h * 0.05f), new Color(0.1f, 0.1f, 0.12f, 1f), true);
+                        g.layer = camada;
+                    }
+                    var hub = ITMPowerups.Peca(PrimitiveType.Cube, volante, Vector3.zero, new Vector3(h * 0.2f, h * 0.05f, h * 0.04f), new Color(0.85f, 0.1f, 0.15f, 1f), true); hub.layer = camada;
+                    bandeira = new GameObject("Bandeira").transform; bandeira.SetParent(raiz, false); bandeira.localPosition = new Vector3(h * 0.32f, h * 1.05f, 0);
+                    var pau = ITMPowerups.Peca(PrimitiveType.Cylinder, bandeira, new Vector3(0, h * 0.2f, 0), new Vector3(h * 0.025f, h * 0.3f, h * 0.025f), new Color(0.85f, 0.85f, 0.88f, 1f), true); pau.layer = camada;
+                    for (int x = 0; x < 4; x++)
+                        for (int y = 0; y < 3; y++)
+                        {
+                            var q = ITMPowerups.Peca(PrimitiveType.Cube, bandeira, new Vector3(h * (0.05f + x * 0.08f), h * (0.36f + y * 0.08f), 0), new Vector3(h * 0.08f, h * 0.08f, h * 0.01f), (x + y) % 2 == 0 ? Color.white : new Color(0.05f, 0.05f, 0.05f, 1f), true);
+                            q.layer = camada;
+                        }
+                    break;
+                }
                 case 25: // moldura dourada do quadro
                 {
                     var c = new Color(0.85f, 0.65f, 0.2f, 1f);
@@ -170,6 +190,10 @@ namespace ITMJogo
                     }
                     case 27: if (Random.value < 0.3f) Emitir(new Vector3(Random.Range(-0.6f, 0.6f) * h, h * 0.8f, 0), new Vector3(0, -h * 0.3f, 0) + Ao(h * 0.2f), h * 0.05f, Random.value < 0.5f ? Color.white : new Color(0.1f, 0.1f, 0.1f, 1f), 1.5f, PrimitiveType.Cube); break;
                     case 28: if (Random.value < 0.6f) Emitir(new Vector3(Random.Range(-0.25f, 0.25f) * h, h * 0.5f, Random.Range(-0.2f, 0.2f) * h), new Vector3(0, -h * 0.8f, 0) + Ao(h * 0.3f), h * 0.03f, new Color(0.85f, 0.55f, 0.2f, 1f), 0.7f, PrimitiveType.Cube); break;
+                    case 31: case 33:   // fumo dos pneus a acelerar (enquanto "conduz")
+                        if (t % 4f < 2.2f) Emitir(new Vector3(Random.Range(-0.25f, 0.25f) * h, h * 0.05f, -h * 0.35f), new Vector3(0, h * 0.35f, -h * 1.1f) + Ao(h * 0.2f), h * 0.12f, new Color(0.8f, 0.8f, 0.82f, 0.55f), 0.8f);
+                        else if (Random.value < 0.4f) Emitir(new Vector3(0, h * 1.3f, 0) + Ao(h * 0.4f), new Vector3(0, -h * 0.4f, 0) + Ao(h * 0.3f), h * 0.04f, Random.value < 0.5f ? new Color(1f, 0.85f, 0.2f, 1f) : new Color(0.9f, 0.15f, 0.2f, 1f), 1.2f, PrimitiveType.Cube);
+                        break;
                     case 29: if (Random.value < 0.5f) Emitir(new Vector3(0, h * 0.9f, 0) + Ao(h * 0.4f), Ao(h * 0.3f), h * 0.04f, new Color(1f, 0.55f, 0.8f, 1f), 0.8f, PrimitiveType.Cube); break;
                 }
             }
@@ -194,6 +218,13 @@ namespace ITMJogo
                 }
             if (id == 6)
                 foreach (var f in fixos) f.gameObject.SetActive(Mathf.Repeat(t, 0.6f) < 0.45f);
+            if ((id == 31 || id == 33) && volante != null)
+            {
+                float c = t % 4f;
+                volante.gameObject.SetActive(c < 2.2f); bandeira.gameObject.SetActive(c >= 2.6f);
+                volante.localRotation = Quaternion.Euler(-25f, 0, -40f * Mathf.Sin(c * 5.5f));
+                bandeira.localRotation = Quaternion.Euler(0, 25f * Mathf.Sin((c - 2.6f) * 12f), 0);
+            }
             if (id == 20 && fixos.Count > 0) fixos[0].Rotate(0, 0, 360f * Time.deltaTime, Space.Self);
             if (id == 14) foreach (var f in fixos) f.gameObject.SetActive(Mathf.Repeat(t * 1.6f, 1f) < 0.5f);
         }

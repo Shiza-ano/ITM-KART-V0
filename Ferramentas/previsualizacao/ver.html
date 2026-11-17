@@ -114,7 +114,7 @@ if(Q.var>=3 && Q.cabeca){
     const dx=new THREE.Vector3(-f.z,0,f.x); const up=new THREE.Vector3(0,1,0);
     let hb=new THREE.Box3(); cabObj.traverse(o=>{ if(o.isMesh && (o.name==='Cabeca'||o.name==='Cara'||o.name==='Elmo') && hb.isEmpty()) hb.setFromObject(o); });
     if(hb.isEmpty()) hb.setFromObject(cabObj);
-    const hs=hb.getSize(new THREE.Vector3()), hc=hb.getCenter(new THREE.Vector3()); const hw=Math.max(hs.x,hs.z);
+    const hs=hb.getSize(new THREE.Vector3()), hc=hb.getCenter(new THREE.Vector3()); let hw=Math.max(hs.x,hs.z);
     const ray=new THREE.Raycaster(); const full=new THREE.Box3().setFromObject(cabObj);
     const topo=(p)=>{ ray.set(new THREE.Vector3(p.x, full.max.y+1, p.z), new THREE.Vector3(0,-1,0)); const ms=[]; cabObj.traverse(o=>{ if(o.isMesh && !o.isSprite) ms.push(o); }); let h=[]; for(const mm of ms){ try{ h=h.concat(ray.intersectObject(mm,false)); }catch(e){} } h.sort((a,b)=>a.distance-b.distance); return h.length? h[0].point.clone() : null; };
     const add=(geo_,m,pos,quat,esc)=>{ const g=new THREE.Mesh(geo_,m); g.position.copy(pos); g.quaternion.copy(quat); g.scale.copy(esc); scene.add(g); return g; };
@@ -141,16 +141,22 @@ if(Q.var>=3 && Q.cabeca){
       if(!jaTem) for(let i=0;i<n;i++){ const fr=0.25+i*(0.55/n); const p=new THREE.Vector3(bc2.x, b.min.y+bs.y*fr, bc2.z).addScaledVector(f,-D*0.45);
         const q=new THREE.Quaternion().setFromAxisAngle(dx, -0.7).multiply(base); const s=(i==Math.floor(n/2))?1.25:1; add(cone,me,p,q,new THREE.Vector3(H*0.07,H*0.12*s,H*0.07)); }
       if(dino){
-        const eb=new THREE.Box3(); cabObj.traverse(m=>{ if(m.isMesh && m.material && m.material.userData && m.material.userData.olho) eb.expandByObject(m); });
-        let c, larg, alt;
-        if(!eb.isEmpty()){ const es=eb.getSize(new THREE.Vector3()); larg=Math.max((Math.abs(es.x*dx.x)+Math.abs(es.z*dx.z))*1.3, hw*0.42); alt=Math.max(larg*0.34, hs.y*0.12); c=eb.getCenter(new THREE.Vector3()).addScaledVector(f,hw*0.05); }
-        else { larg=hw*0.6; alt=larg*0.34; c=hc.clone().add(new THREE.Vector3(0,hs.y*0.05,0)).addScaledVector(f,hs.z*0.5); }
+        const eb=new THREE.Box3(); r.traverse(m=>{ if(m.isMesh && m.material && m.material.userData && m.material.userData.olho) eb.expandByObject(m); });
+        if(eb.isEmpty()) r.traverse(m=>{ if(m.isMesh && /^(Viseira|Visor)/.test(m.name)) eb.expandByObject(m); });   // capacete: os óculos vão na viseira
+        const hw2=Math.min(hw, hs.y*1.4); let c, larg, alt;
+        if(!eb.isEmpty()){ const es=eb.getSize(new THREE.Vector3()); const vao=Math.abs(es.x*dx.x)+Math.abs(es.z*dx.z);
+          larg=Math.min(Math.max(vao*1.3, hw2*0.3), hw2*0.85); alt=Math.min(Math.max(es.y*1.15, larg*0.28), larg*0.45); c=eb.getCenter(new THREE.Vector3()); }
+        else { larg=hw2*0.6; alt=larg*0.34; c=hc.clone().add(new THREE.Vector3(0,hs.y*0.06,0)); }
+        { const ms=[]; r.traverse(o=>{ if(o.isMesh && !o.isSprite) ms.push(o); }); const rc=new THREE.Raycaster(c.clone().addScaledVector(f,5), f.clone().negate()); let h=[];
+          for(const mm of ms){ try{ h=h.concat(rc.intersectObject(mm,false)); }catch(e){} } h.sort((a,b)=>a.distance-b.distance);
+          if(h.length){ const d=h[0].point.clone().sub(c).dot(f); c.addScaledVector(f, d+hw2*0.015); } else c.addScaledVector(f,hw2*0.5); }
+        const hwA=hw; hw=hw2;
         const rosa=new THREE.MeshStandardMaterial({color:new THREE.Color().setRGB(1,0.35,0.62,THREE.SRGBColorSpace), roughness:0.15, metalness:0.2});
         const preto=new THREE.MeshStandardMaterial({color:0x0c0c12, roughness:0.1, metalness:0.3});
         const brilho=new THREE.MeshStandardMaterial({color:0xffb6d8, emissive:0xff8ac0, emissiveIntensity:0.4});
-        add(cubo,rosa,c,base,new THREE.Vector3(larg,alt,hw*0.05));
-        for(const ld of [-1,1]) add(cubo,preto,c.clone().addScaledVector(dx,ld*larg*0.24).addScaledVector(f,hw*0.012),base,new THREE.Vector3(larg*0.4,alt*0.66,hw*0.04));
-        add(cubo,brilho,c.clone().add(new THREE.Vector3(0,alt*0.28,0)).addScaledVector(f,hw*0.018),base,new THREE.Vector3(larg*0.85,alt*0.1,hw*0.02));
+        const esp=Math.max(0.01,hw*0.035); add(cubo,rosa,c,base,new THREE.Vector3(larg,alt,esp));
+        for(const ld of [-1,1]) add(cubo,preto,c.clone().addScaledVector(dx,ld*larg*0.24).addScaledVector(f,esp*0.4),base,new THREE.Vector3(larg*0.4,alt*0.66,esp));
+        add(cubo,brilho,c.clone().add(new THREE.Vector3(0,alt*0.28,0)).addScaledVector(f,esp*0.7),base,new THREE.Vector3(larg*0.85,alt*0.1,esp*0.5));
       }
     }
   }

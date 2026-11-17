@@ -559,7 +559,9 @@ class MapaAB:
 
     # ---------------------------------------------------------------- ajudas
     def lado(s, i, dist):
-        return s.P.P[i] + s.P.D[i] * dist
+        # v0.9q: com a estrada inclinada, a altura muda de lado para lado (antes ficavam a voar ou enterradas)
+        q = s.P.P[i] + s.P.D[i] * dist
+        return q + np.array([0.0, min(abs(dist), s.P.W[i] + 2.0) * math.copysign(1, dist) * math.tan(math.radians(s.P.incl[i])), 0.0])
 
     def peca(s, nome, x, z, yaw=0.0, esc=1.0, colide=True, folga=2.5, y=None):
         d, i = s.P.arvore.query([x, z])
@@ -753,7 +755,7 @@ class MapaAB:
                 for lat in np.linspace(-w_ * 0.85, w_ * 0.85, 5) + rng.uniform(-1.2, 1.2):
                     if abs(lat - passagem) < 2.6: continue
                     qq = q + rng.choice((0, 1, 2))
-                    pos = P.P[qq] + P.D[qq] * lat
+                    pos = s.lado(qq, lat)
                     m.objs.append(dict(t='poste', p=[round(float(v), 3) for v in pos], r=round(float(P.yaw[qq]), 2), s=[1.6, 0, 0], c=e['poste']))
         def bomba(i_, fase):
             m.objs.append(dict(t='bomba', p=[round(float(v), 3) for v in P.P[i_]], r=round(float(P.yaw[i_]), 2), s=[round(float(P.W[i_]), 2), 4.0, round(fase, 2)], c=e['bomba']))
@@ -766,14 +768,14 @@ class MapaAB:
                 for col in (-1, 0, 1):
                     if col == buraco or (fila == 1 and col == -buraco): continue
                     q = i_ + fila * 7
-                    pos = P.P[q] + P.D[q] * (col * w_ * 0.55 + rng.uniform(-1.5, 1.5))
+                    pos = s.lado(q, col * w_ * 0.55 + rng.uniform(-1.5, 1.5))
                     m.objs.append(dict(t='tnt', p=[round(float(v), 3) for v in pos], r=round(float(P.yaw[q]), 2), s=[1, 4, 0], c=0))
                 buraco = -buraco if buraco else rng.choice((-1, 1))
         def comboio(i_):
             m.objs.append(dict(t='comboio', p=[round(float(v), 3) for v in P.P[i_]], r=round(float(P.yaw[i_]), 2), s=[round(float(P.W[i_]), 2), 7.0, rng.random()], c=e['comboio']))
         k = 0; i = 70
         while i < fim - 60:
-            if abs(P.curva[i]) > 0.6 or any(-40 < i - j < 30 for j in s.saltos) or any(a[0] - 20 < i < a[2] + 10 for a in s.atalhos) or s.em_troco(i, folga=30) or s.em_troco(i + 30, folga=10): i += 5; continue
+            if abs(P.curva[i]) > 0.6 or abs(P.incl[i]) > 2.5 or abs(P.incl[min(i + 30, P.N - 1)]) > 2.5 or any(-40 < i - j < 30 for j in s.saltos) or any(a[0] - 20 < i < a[2] + 10 for a in s.atalhos) or s.em_troco(i, folga=30) or s.em_troco(i + 30, folga=10): i += 5; continue
             t = tipos[k % len(tipos)]
             if t == 'bolas':
                 for j, (fase, vel) in enumerate(((0.0, 3.0), (0.5, 3.6), (0.25, 4.2))): bola(i + j * 9, fase, vel)

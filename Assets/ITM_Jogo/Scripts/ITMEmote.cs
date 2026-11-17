@@ -35,7 +35,7 @@ namespace ITMJogo
             "FALTA DE MATERIAL", "MOLHO PICANTE", "NUVEM DE MOSCAS", "PÉ NA TÁBUA", "FLEXÕES",
             "BRILHO DA CARECA", "LEVITAÇÃO", "PASSINHO DO FLUXO", "TÁS A OLHAR?", "BOLHAS DE SABÃO",
             "POSE DE QUADRO", "SOPRO AZUL", "VOO RASANTE", "CROCÂNCIA", "CARACÓIS AO VENTO",
-            "CONCERTO", "CHAMPANHE NO PÓDIO", "CONCERTO", "CHAMPANHE NO PÓDIO",
+            "CONCERTO", "VOLTA DE HONRA", "CONCERTO", "VOLTA DE HONRA",
         };
 
         public static string Nome(int i)
@@ -709,11 +709,33 @@ namespace ITMJogo
                     p.salto = 0.08f * Abs(t * 6f); p.pE = new Vector3(15 * b, 0, 0); p.pD = new Vector3(-15 * b, 0, 0);
                     break;
                 }
-                case 31: case 33: // CHAMPANHE NO PÓDIO (Rui): braços no ar a abanar a garrafa e a saltar
-                    p.bE = new Vector3(0, 0, -160 + 15 * S(t * 12f)); p.bD = new Vector3(0, 0, 160 - 15 * S(t * 12f));
-                    p.aE = new Vector3(0, 0, -20); p.aD = new Vector3(0, 0, 20);
-                    p.salto = 0.15f * Abs(t * 4f); p.cab = new Vector3(-20, 0, 0); p.tr = new Vector3(-8, 0, 0);
+                case 31: case 33: // VOLTA DE HONRA (Rui): agarra no volante e faz as curvas todo inclinado, salta e agita a bandeira de xadrez
+                {
+                    float c = t % 4f;
+                    if (c < 2.2f)
+                    {
+                        float v = Mathf.Sin(c * 5.5f);                        // a virar o volante
+                        p.bE = new Vector3(-70, 0, -12 + 22 * v); p.bD = new Vector3(-70, 0, 12 + 22 * v);
+                        p.aE = new Vector3(-35, 0, 10); p.aD = new Vector3(-35, 0, -10);
+                        p.tr = new Vector3(12, 0, -14 * v); p.raiz = new Vector3(0, 10 * v, -6 * v); p.cab = new Vector3(-5, 15 * v, 8 * v);
+                        p.pE = new Vector3(-55, 0, 0); p.pD = new Vector3(-55, 0, 0); p.cE = new Vector3(70, 0, 0); p.cD = new Vector3(70, 0, 0);   // sentado no kart imaginário
+                        p.salto = -0.25f + 0.03f * Abs(c * 18f);
+                    }
+                    else if (c < 2.6f)
+                    {
+                        float u = (c - 2.2f) / 0.4f;                           // salta do "kart"
+                        p.salto = Mathf.Sin(u * PI) * 0.45f; p.raiz = new Vector3(0, u * 360f, 0);
+                        p.bE = new Vector3(0, 0, -120); p.bD = new Vector3(0, 0, 120);
+                    }
+                    else
+                    {
+                        float w = Mathf.Sin((c - 2.6f) * 12f);                  // agita a bandeira por cima da cabeça
+                        p.bD = new Vector3(0, 0, 160 + 15 * w); p.aD = new Vector3(0, 0, 20);
+                        p.bE = new Vector3(-20, 0, -40); p.aE = new Vector3(-100, 0, 40);   // mão na anca
+                        p.tr = new Vector3(-6, 0, 5 * w); p.cab = new Vector3(-15, 0, 0); p.salto = 0.05f * Abs((c - 2.6f) * 6f);
+                    }
                     break;
+                }
             }
             return p;
         }
