@@ -138,6 +138,7 @@ namespace ITMJogo
             k.baseStats = s;
             if (teste120 && !bot) Debug.Log("ITM teste: velocidade máxima do jogador " + Mathf.RoundToInt(s.TopSpeed * 3.6f) + " km/h, aceleração " + s.Acceleration);
             k.DriftSoBotao = true;
+            ITMAderencia.Por(k, bot);   // v0.9q: cola nas curvas inclinadas, menos deslize de lado, rodas a rodar
             k.SuavizarViragem = !bot;
             // drift mais controlado (virava demais para o tamanho das pistas) e que começa logo
             // (v0.6.4: ângulo e resposta do drift dependem do kart)

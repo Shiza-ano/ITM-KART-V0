@@ -380,7 +380,10 @@ namespace ITMJogo
             caixaTNT.localScale = Vector3.Lerp(caixaTNT.localScale, Vector3.one, Time.deltaTime * 6f);
             foreach (var k in ITMPowerups.Karts())
             {
-                if (k == null || !Perto(k, 2.7f)) continue;
+                if (k == null) continue;
+                // v0.9q: hitbox do tamanho da caixa (antes era uma esfera de 2,7 m: rebentava sem se tocar)
+                Vector3 d = k.transform.position - transform.position;
+                if (Mathf.Abs(d.y) > 2.2f || new Vector2(d.x, d.z).sqrMagnitude > 1.65f * 1.65f) continue;
                 ITMPowerups.Atingir(k, null, "tnt", 1.6f);
                 if (k.Rigidbody != null) k.Rigidbody.velocity = k.Rigidbody.velocity * 0.35f + Vector3.up * 7f;
                 if (ITMPista.EJogador(k)) { ITMPista.Mensagem("BUUUM!"); ITMSons.Erro(); ITMCamaraColisao.Abanar(0.9f); }
