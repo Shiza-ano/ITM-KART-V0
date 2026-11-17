@@ -7,6 +7,7 @@ import numpy as np
 PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../Assets/ITM_Jogo/Editor/Mapas')
 COLIDE = 1 << 25
 # nível: 3 = tudo (circuito), 2 = partida + faixas + tendas, 1 = só o pórtico e as bandeiras
+CARROS = {'ITM_Monaco', 'ITM_Porto', 'ITM_Favela'}   # cidades: carros estacionados
 MAPAS = {'ITM_Monaco': 3, 'ITM_Canyon': 3, 'ITM_Arena': 3, 'ITM_Natal': 2, 'ITM_CanyonAB': 2, 'ITM_MonacoAB': 2, 'ITM_Descida': 2,
          'ITM_Porto': 1, 'ITM_Favela': 1, 'ITM_RioAB': 1, 'ITM_PortoAB': 1}
 
@@ -71,6 +72,22 @@ def decorar(nome, nivel):
             i = em(m); x, y, z, yaw = lado(i, A[i, 3] + 4.5); add('lightPostLarge', x, y, z, yaw, 9.0)
         i = em(-55); x, y, z, yaw = lado(i, -(A[i, 3] + 16)); add('radarEquipment', x, y, z, yaw, 8.0)
         i = em(20); x, y, z, yaw = lado(i, -(A[i, 3] + 5)); add('camera_exclusive', x, y, z, yaw, 9.0)
+    if nome in CARROS:   # filas de carros estacionados (Car Kit do Kenney) ao longo das ruas, fora da partida
+        rng = np.random.RandomState(len(nome) * 7)
+        m = 120.0
+        while m < N * passo - 120:
+            if rng.rand() < 0.35:
+                s = rng.choice((-1, 1)); n = rng.randint(2, 5)
+                for k in range(n):
+                    i = em(m + k * 6.0); fr = frente(i)
+                    x, y, z, _ = lado(i, s * (A[i, 3] + 3.2))
+                    yaw = math.degrees(math.atan2(fr[0], fr[1])) + (180 if rng.rand() < 0.5 else 0)
+                    r = 2.4
+                    if len(ocup) and np.any(np.hypot(ocup[:, 0] - x, ocup[:, 1] - z) < ocup[:, 2] + r): continue
+                    novos.append(dict(t='carro', p=[round(x, 3), round(A[i, 1] - 0.1, 3), round(z, 3)], r=round(yaw, 2), s=[1, 1, 1], c=int(rng.randint(0, 48)), kn=1))
+                m += n * 6.0 + 30
+            else:
+                m += 40
     d['objs'] += novos
     json.dump(d, open(f, 'w'), separators=(',', ':'))
     print('%-14s nível %d: %d props' % (nome, nivel, len(novos)))

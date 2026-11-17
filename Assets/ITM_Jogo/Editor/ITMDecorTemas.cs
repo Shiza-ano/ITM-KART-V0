@@ -141,8 +141,36 @@ namespace ITMJogo.Editor
             new Color(0.2f, 0.35f, 0.75f), new Color(0.65f, 0.67f, 0.7f), new Color(0.95f, 0.75f, 0.15f),
         };
 
+        // v0.9t: os carros estacionados passam a ser os do Car Kit do Kenney (CC0): sedan, desportivos, SUV, táxi, polícia,
+        // carrinha (Ferramentas/kenney/kr.py --carros -> kc_<nome>.bytes). A pintura (submalha "p_") muda de cor de carro
+        // para carro; os vidros (w_) ficam escuros. Se faltar a malha, fica o carro de caixas de antes.
+        static readonly string[] CarrosKenney = { "sedan", "sedanSports", "hatchbackSports", "suv", "suvLuxury", "taxi", "police", "van" };
         static void Carro(Juntador j, O o)
         {
+            int c = Mathf.Abs(o.cor & 0xFFFFFF);
+            var d = ITMJogo.ITMEstiloNovo.Malha("kc_" + CarrosKenney[c % CarrosKenney.Length]);
+            if (d != null && d.malha != null)
+            {
+                var r0 = Yaw(o.yaw);
+                float e = 4.2f / Mathf.Max(0.5f, d.malha.bounds.size.z);
+                var mtx = TRS(new Vector3(o.x, o.y, o.z), r0, Vector3.one * e);
+                bool fixo = CarrosKenney[c % CarrosKenney.Length] == "taxi" || CarrosKenney[c % CarrosKenney.Length] == "police";
+                for (int i = 0; i < d.malha.subMeshCount && i < d.materiais.Length; i++)
+                {
+                    string mn = d.materiais[i];
+                    Material mat;
+                    if (mn.StartsWith("w_")) mat = Mat("VidroCarroK", new Color(0.13f, 0.18f, 0.26f), null, 0.92f);
+                    else if (mn.StartsWith("p_") && !fixo) mat = Mat("Carro_" + ((c / CarrosKenney.Length) % 6), CoresCarros[(c / CarrosKenney.Length) % 6], null, 0.75f, null, null, false, 0.3f);
+                    else
+                    {
+                        int cc = 0xcccccc;
+                        if (mn.Length >= 8) int.TryParse(mn.Substring(2, 6), System.Globalization.NumberStyles.HexNumber, null, out cc);
+                        mat = MatGenerico(cc, null);
+                    }
+                    j.Add(d.malha, mtx, mat, i);
+                }
+                return;
+            }
             var p = new Vector3(o.x, o.y, o.z); var r = Yaw(o.yaw);
             var pint = Mat("Carro_" + (o.cor % 6), CoresCarros[o.cor % 6], null, 0.75f, null, null, false, 0.3f);
             var vidro = Mat("VidroCarro", new Color(0.12f, 0.16f, 0.22f), null, 0.9f);
