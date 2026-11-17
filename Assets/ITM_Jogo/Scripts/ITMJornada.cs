@@ -155,18 +155,42 @@ namespace ITMJogo
             return "250 MOEDAS";
         }
 
-        // soma XP ao passe; devolve os níveis novos (com o prémio) para mostrar
+        // v0.9q RECOLHER (como no FC Mobile): os prémios dos níveis ficam à espera e recolhem-se no passe, carregando no quadrado
+        // (antes entravam sozinhos e não havia nada para "coletar"). Os níveis ganhos antes disto contam como recolhidos.
+        static string ChaveRec { get { return "ITM_PasseRec_" + Mes; } }
+        static long Rec
+        {
+            get
+            {
+                if (!PlayerPrefs.HasKey(ChaveRec)) { long m0 = 0; for (int n = 1; n <= NivelPasse; n++) m0 |= 1L << n; PlayerPrefs.SetString(ChaveRec, m0.ToString()); }
+                long v; return long.TryParse(PlayerPrefs.GetString(ChaveRec, "0"), out v) ? v : 0;
+            }
+            set { PlayerPrefs.SetString(ChaveRec, value.ToString()); }
+        }
+        public static bool Recolhido(int n) { return (Rec & (1L << n)) != 0; }
+        public static bool PorRecolher(int n) { return n >= 1 && n <= NivelPasse && !Recolhido(n); }
+        public static int QuantosPorRecolher { get { int k = 0; for (int n = 1; n <= NivelPasse; n++) if (!Recolhido(n)) k++; return k; } }
+        public static string Recolher(int n)
+        {
+            if (!PorRecolher(n)) return null;
+            Rec = Rec | (1L << n);
+            string p = DarPremio(n);
+            PlayerPrefs.Save();
+            return p;
+        }
+
+        // soma XP ao passe; devolve os níveis novos (o prémio fica por recolher no passe)
         public static List<string> GanharXP(int xp)
         {
             var novos = new List<string>();
             if (xp <= 0) return novos;
+            long r0 = Rec;   // (garante a migração antes de subir de nível)
             int antes = NivelPasse;
             XPPasse = Mathf.Min(XPPasse + xp, Niveis * XPNivel);
             for (int n = antes + 1; n <= NivelPasse; n++)
             {
-                string p = DarPremio(n);
-                novos.Add("PASSE NÍVEL " + n + ": " + p);
-                ITMAvisos.Mostrar("PASSE DE " + NomeMes + " · NÍVEL " + n + "!", p, ITMUI.Hex("B060FF"));
+                novos.Add("PASSE NÍVEL " + n + ": " + TextoPremio(n) + " (recolhe no passe)");
+                ITMAvisos.Mostrar("PASSE DE " + NomeMes + " · NÍVEL " + n + "!", TextoPremio(n) + " — recolhe no passe, no menu", ITMUI.Hex("B060FF"));
             }
             PlayerPrefs.Save();
             return novos;

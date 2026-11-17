@@ -23,6 +23,9 @@ namespace ITMJogo
         // v0.9p: pancada há pouco tempo (o kart pode estar a ser atirado para trás: isso não é contramão)
         public static bool Abanado(ArcadeKart k, float s = 2.5f) { var d = k != null ? k.GetComponent<ITMDano>() : null; return d != null && (d.partido || Time.time - d.ultimoGolpe < s); }
 
+        // v0.9q: só a pancada RECENTE (o 'partido' dura a corrida toda e desligava a contramão para sempre)
+        public static bool GolpeRecente(ArcadeKart k, float s = 2.0f) { var d = k != null ? k.GetComponent<ITMDano>() : null; return d != null && Time.time - d.ultimoGolpe < s; }
+
         public static bool Partido(ArcadeKart k) { var d = k != null ? k.GetComponent<ITMDano>() : null; return d != null && d.partido; }
 
         public static ITMDano De(ArcadeKart k)

@@ -188,8 +188,9 @@ namespace ITMJogo
                 return t;
             };
             var nome = L(ITMElenco.Nomes[id].ToUpperInvariant(), 52, Color.white, 64); ITMUI.UmaLinha(nome, 52, 26); ITMUI.Contorno(nome, ITMUI.AzulEscuro, 3f);
-            L("<color=#" + ColorUtility.ToHtmlStringRGB(cor) + ">" + ITMClasses.NomeRaridade(id) + "</color>  ·  " + ITMMaestria.Titulo(id) +
+            var sub = L("<color=#" + ColorUtility.ToHtmlStringRGB(cor) + ">" + ITMClasses.NomeRaridade(id) + "</color>  ·  " + ITMMaestria.Titulo(id) +
               (ITMSkins.Quantas(id) > 1 ? "  ·  SKIN " + (ITMSkins.Indice(id) + 1) + "/" + ITMSkins.Quantas(id) : ""), 26, ITMUI.Amarelo, 40);
+            ITMUI.UmaLinha(sub, 26, 14);   // v0.9q: numa linha só (no João o Limpo passava para baixo da descrição)
             var frase = L(id < ITMSelecaoPersonagem.Descricoes.Length ? ITMSelecaoPersonagem.Descricoes[id] : "", 24, new Color(1, 1, 1, 0.85f), 66);
             frase.fontStyle = FontStyle.Italic;
             y += 10;
@@ -343,9 +344,10 @@ namespace ITMJogo
             if (rig != null && rig.sentado) rig.Sentar(false);
             var t = go.transform;
             t.SetParent(suporte, false);
-            ITMVariantes.Aplicar(go, ITMVariantes.Escolhida(id), id);
-            var rs = go.GetComponentsInChildren<Renderer>();
-            if (rs.Length > 0)
+            // v0.9q: o tamanho conta só o CORPO (antes auras, auréolas, molduras, asas da versão e partículas entravam na
+            // altura e essas personagens ficavam mais pequenas do que as outras)
+            var rs = Corpo(go);
+            if (rs.Count > 0)
             {
                 Bounds b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
                 t.localScale = Vector3.one * (2.2f / Mathf.Max(0.01f, b.size.y));
@@ -354,15 +356,40 @@ namespace ITMJogo
                 float baseY = suporte.InverseTransformPoint(b.min).y;
                 t.localPosition -= new Vector3(c.x, baseY, c.z);
             }
+            ITMVariantes.Aplicar(go, ITMVariantes.Escolhida(id), id);
             if (emote >= 0) { go.AddComponent<ITMEmote>().emote = emote; rodar = 0f; }
         }
+
+        static System.Collections.Generic.List<Renderer> Corpo(GameObject go)
+        {
+            var l = new System.Collections.Generic.List<Renderer>();
+            string[] fora = { "moldura", "tela", "aureola", "auréola", "halo", "aura", "imp", "versao", "contorno_", "brilhofx", "asa" };
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                if (r is ParticleSystemRenderer || r is TrailRenderer) continue;
+                string n = r.name.ToLowerInvariant(); bool ok = true;
+                foreach (var f in fora) if (n.StartsWith(f) || n.Contains(f)) { ok = false; break; }
+                if (ok) l.Add(r);
+            }
+            if (l.Count == 0) l.AddRange(go.GetComponentsInChildren<Renderer>());
+            return l;
+        }
+
+        bool aRodar; float yawManual = 180f, soltouT = -10f;
 
         void Update()
         {
             Animar();
             if (tSaida >= 0f) return;
             rodar += Time.deltaTime;
-            if (suporte != null) suporte.localRotation = Quaternion.Euler(0, 180f + Mathf.Sin(rodar * 0.6f) * 40f, 0);
+            // v0.9q: arrasta com o rato por cima da personagem para a rodar 360°; largada, volta sozinha a virar de um lado ao outro
+            bool sobre = Input.mousePosition.x > Screen.width * 0.44f && Input.mousePosition.x < Screen.width * 0.71f && Input.mousePosition.y > Screen.height * 0.15f && Input.mousePosition.y < Screen.height * 0.82f;
+            if (Input.GetMouseButtonDown(0) && sobre) { aRodar = true; }
+            if (!Input.GetMouseButton(0)) { if (aRodar) soltouT = Time.time; aRodar = false; }
+            if (aRodar) { yawManual -= Input.GetAxis("Mouse X") * 9f; soltouT = Time.time; }
+            float auto = 180f + Mathf.Sin(rodar * 0.6f) * 40f;
+            if (!aRodar && Time.time - soltouT > 2.5f) yawManual = Mathf.LerpAngle(yawManual, auto, Time.deltaTime * 2f);
+            if (suporte != null) suporte.localRotation = Quaternion.Euler(0, yawManual, 0);
             if (avisoT > 0f) { avisoT -= Time.deltaTime; if (avisoT <= 0f) tAviso.text = ""; }
             if (Input.GetKeyDown(KeyCode.Escape)) { Fechar(); return; }
             int d = 0;

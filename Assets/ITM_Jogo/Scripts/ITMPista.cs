@@ -401,7 +401,7 @@ namespace ITMJogo
                     if (contramao)
                     {
                         var itc = c.kart.GetComponent<ITMItens>();
-                        bool atordoado = (itc != null && itc.giroT > 0f) || ITMDano.Abanado(c.kart);
+                        bool atordoado = (itc != null && itc.giroT > 0f) || ITMDano.GolpeRecente(c.kart);
                         bool deFrente = Vector3.Dot(frente.normalized, dirPista.normalized) > 0.2f;
                         if (atordoado || (deFrente && !c.kart.Input.Brake)) { contramao = false; c.contramaoT = 0f; }
                     }

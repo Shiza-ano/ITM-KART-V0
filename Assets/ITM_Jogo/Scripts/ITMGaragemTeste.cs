@@ -1135,7 +1135,7 @@ namespace ITMJogo
         void ComprarKart()
         {
             int r = Raridade(atual), preco = PrecoRaridade[r];
-            if (preco < 0) { ITMSons.Erro(); Aviso("SÓ SE GANHA\n<size=40>VENCE O BOSS DA TAÇA MÓNACO OU CANYON</size>"); return; }
+            if (preco < 0) { ITMSons.Erro(); Aviso("SÓ SE GANHA\n<size=40>VENCE O BOSS DA TAÇA ESPECTRO OU CANYON</size>"); return; }
             if (!ITMLoja.Gastar(preco)) { ITMSons.Erro(); Aviso("FALTAM " + (preco - carteira) + " MOEDAS"); return; }
             Dar(Karts[atual].id);
             ITMSons.Compra();

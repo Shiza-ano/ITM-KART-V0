@@ -25,7 +25,7 @@ namespace ITMJogo
             new TacaAB { nome = "TAÇA PORTO", cena = "ITM_PortoAB", voltas = "ITM_Porto", boss = "FRANCESINHA", piloto = 16, raridade = 1, cor = "2F6BEA" },
             new TacaAB { nome = "TAÇA AÇORES", cena = "ITM_Descida", voltas = "ITM_Colgaia", boss = "DINO", piloto = 5, raridade = 2, cor = "7CC44A" },
             new TacaAB { nome = "TAÇA CANYON", cena = "ITM_CanyonAB", voltas = "ITM_Canyon", boss = "MAGMA", piloto = 13, raridade = 3, cor = "E8742A" },
-            new TacaAB { nome = "TAÇA MÓNACO", cena = "ITM_MonacoAB", voltas = "ITM_Monaco", boss = "ESPECTRO", piloto = 21, raridade = 4, cor = "B040FF", cenaBoss = "ITM_EspectroAB" },
+            new TacaAB { nome = "TAÇA ESPECTRO", cena = "ITM_EspectroAB", voltas = "ITM_Espectro", boss = "ESPECTRO", piloto = 21, raridade = 4, cor = "B040FF" },   // v0.9q: era a Taça Mónaco
         };
         // ordem antiga (o progresso guardado era pelo número da taça; agora é pelo mapa)
         static readonly string[] OrdemAntiga = { "ITM_Descida", "ITM_RioAB", "ITM_PortoAB", "ITM_CanyonAB", "ITM_MonacoAB" };
@@ -73,6 +73,8 @@ namespace ITMJogo
         {
             string cena = Lista[Mathf.Clamp(t, 0, Lista.Length - 1)].cena;
             if (PlayerPrefs.GetInt("ITM_TacaAB2_" + cena + "_" + e, 0) == 1) return true;
+            if (cena == "ITM_EspectroAB" && PlayerPrefs.GetInt("ITM_TacaAB2_ITM_MonacoAB_" + e, 0) == 1) return true;   // progresso da antiga Taça Mónaco
+            if (cena == "ITM_EspectroAB") cena = "ITM_MonacoAB";
             int velho = System.Array.IndexOf(OrdemAntiga, cena);   // progresso da versão anterior (pelo número)
             return velho >= 0 && PlayerPrefs.GetInt("ITM_TacaAB_" + velho + "_" + e, 0) == 1;
         }

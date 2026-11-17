@@ -45,7 +45,7 @@ namespace ITMJogo
             if (v == ITMVariantes.Sombra)
             {
                 if (id == 21) return "vence os 5 bosses com o Espectro (" + BossesVencidos(21) + "/5)";
-                return "vence o boss ESPECTRO (Taça Mónaco) com esta personagem";
+                return "vence o boss ESPECTRO (Taça Espectro) com esta personagem";
             }
             int eq = EqDe(v);
             return "evento de equipas: " + Pontos(id, eq) + "/" + Meta + " pontos pela EQUIPA " + NomesEquipa[eq];

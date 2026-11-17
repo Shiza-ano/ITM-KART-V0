@@ -29,6 +29,7 @@ namespace ITMJogo.Editor
             { "ITM_Natal", new Vector3(0.90f, 26f, 11f) },
             { "ITM_Canyon", new Vector3(0.68f, 30f, 13f) },
             { "ITM_Espectro", new Vector3(0.05f, 24f, 10f) },
+            { "ITM_EspectroAB", new Vector3(0.012f, 26f, 11f) },
             { "ITM_Batalha", new Vector3(0.05f, 24f, 10f) },
             { "ITM_Mecha", new Vector3(0.12f, 22f, 9f) },
             // v0.9p descidas remodeladas: cada foto num troço com cara do mapa (fração do traçado inteiro, com o regresso)
@@ -44,6 +45,10 @@ namespace ITMJogo.Editor
         static readonly Dictionary<string, Vector3[]> Manual = new Dictionary<string, Vector3[]>
         {
             { "ITM_Porto", new[] { new Vector3(92f, 50f, -165f), new Vector3(8f, 22f, -18f) } },
+            // v0.9q: os mapas novos vistos do sítio que os caracteriza
+            { "ITM_Batalha", new[] { new Vector3(-20f, 38f, -70f), new Vector3(-130f, 10f, 36f) } },        // terra de ninguém -> forte do Dino
+            { "ITM_Mecha", new[] { new Vector3(-20f, 18f, -20f), new Vector3(-62f, 4f, -46f) } },          // sala de planeamento
+            { "ITM_Espectro", new[] { new Vector3(40f, 40f, -40f), new Vector3(-10f, 18f, 0f) } },          // cratera e cristal
         };
 
         [MenuItem("ITM/Jogo/6. Tirar fotos dos mapas", false, 25)]
