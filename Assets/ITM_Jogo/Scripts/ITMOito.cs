@@ -269,11 +269,13 @@ namespace ITMJogo
             {
                 // BASE MECHA: o Mecha Paulo e o Mecha Dino à volta da mesa holográfica, a olhar para os HOLOGRAMAS do Magma e
                 // do Espectro (mais pequenos, a rodar devagar) — estão a planear a queda deles
-                var mesa = new Vector3(-62f, 0f, -46.5f);
-                Por(2, ITMVariantes.Normal, mesa + new Vector3(-23f, 0f, 6f), 9f, mesa, 40f);
-                Por(6, ITMVariantes.Normal, mesa + new Vector3(23f, 0f, -6f), 9f, mesa, 40f);
-                var h1 = Por(13, ITMVariantes.Normal, mesa + new Vector3(-5f, 0f, -4f), 3.2f, mesa, 40f);
-                var h2 = Por(21, ITMVariantes.Sombra, mesa + new Vector3(5f, 0f, 4f), 3.2f, mesa, 40f);
+                // v0.9r: a base passou a ser o INTERIOR (sala de planeamento): mesa no centro e os dois com 35 m de altura,
+                // bem visíveis de todo o salão e do passadiço (que passa à altura do peito deles)
+                var mesa = new Vector3(0f, 0f, 8f);
+                Por(2, ITMVariantes.Normal, mesa + new Vector3(-31f, 0f, 5f), 17f, mesa, 30f);
+                Por(6, ITMVariantes.Normal, mesa + new Vector3(31f, 0f, -5f), 17f, mesa, 30f);
+                var h1 = Por(13, ITMVariantes.Normal, mesa + new Vector3(-6f, 0f, -5f), 4.5f, mesa, 30f);
+                var h2 = Por(21, ITMVariantes.Sombra, mesa + new Vector3(6f, 0f, 5f), 4.5f, mesa, 30f);
                 Holograma(h1, new Color(1f, 0.5f, 0.15f)); Holograma(h2, new Color(0.75f, 0.35f, 1f));
             }
             else if (escritorio)
@@ -293,9 +295,9 @@ namespace ITMJogo
             if (cena == CenaAB) StartCoroutine(GiganteAB());   // QUEDA DO ESPECTRO: o Espectro gigante à espera junto à cratera
             else
             {
-                // o Espectro (Imponente) a norte, por trás da fenda; o Magma a sul, por trás do lago de lava
+                // v0.9r REINO DO ESPECTRO (já não é mapa do Magma): a SOMBRA do Espectro a norte e o REFLEXO dele a sul
                 Por(21, ITMVariantes.Sombra, new Vector3(-20f, 0f, 300f), 45f, Vector3.zero, 400f);
-                Por(13, ITMVariantes.Normal, new Vector3(40f, 0f, -300f), 45f, Vector3.zero, 400f);
+                Por(21, ITMVariantes.Normal, new Vector3(40f, 0f, -300f), 45f, Vector3.zero, 400f);
             }
             foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
             if (sol != null) solBase = sol.intensity;

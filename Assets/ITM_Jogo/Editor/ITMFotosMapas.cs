@@ -47,8 +47,8 @@ namespace ITMJogo.Editor
             { "ITM_Porto", new[] { new Vector3(92f, 50f, -165f), new Vector3(8f, 22f, -18f) } },
             // v0.9q: os mapas novos vistos do sítio que os caracteriza
             { "ITM_Batalha", new[] { new Vector3(-20f, 38f, -70f), new Vector3(-130f, 10f, 36f) } },        // terra de ninguém -> forte do Dino
-            { "ITM_Mecha", new[] { new Vector3(-20f, 18f, -20f), new Vector3(-62f, 4f, -46f) } },          // sala de planeamento
-            { "ITM_Espectro", new[] { new Vector3(40f, 40f, -40f), new Vector3(-10f, 18f, 0f) } },          // cratera e cristal
+            { "ITM_Mecha", new[] { new Vector3(70f, 16f, -95f), new Vector3(0f, 14f, 8f) } },              // sala de planeamento (mesa e gigantes)
+            { "ITM_Espectro", new[] { new Vector3(30f, 30f, -95f), new Vector3(0f, 22f, 10f) } },          // cemitério, catedral e o espinho de cristal
         };
 
         [MenuItem("ITM/Jogo/6. Tirar fotos dos mapas", false, 25)]
