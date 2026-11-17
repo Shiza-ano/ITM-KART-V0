@@ -74,7 +74,7 @@ def cabeca_base(c, pele, sob, boca='sorriso', olhos_y=0.36):
 
 def cabeca_de(c, cid):
     """Copia as peças da cabeça de uma personagem que já existe (ITMElenco.cs)."""
-    d = json.load(open('/home/claude/prev/elenco.json'))['chars'][str(cid)]
+    d = json.load(open('/home/claude/prev/elenco.json.base.json'))['chars'][str(cid)]
     gk = [k for k, n in d['nodes'].items() if n['nome'] == 'Cabeca'][0]
     for p in d['parts']:
         if p['pai'] == gk and not p['nome'].startswith('Mullet'):

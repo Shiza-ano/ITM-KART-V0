@@ -3122,8 +3122,12 @@ namespace ITMPersonagens
             ITMKit.Parte(g8, "Braco_18_B", Forma.Capsula, 0f, -0.0587f, 0f, 0f, 0f, 0f, 0.13f, 0.0687f, 0.13f, "manga_preta", 0f);
             ITMKit.Parte(g1, "PernaE", Forma.Capsula, 0f, -0.1269f, 0f, 0f, 0f, 0f, 0.15f, 0.1519f, 0.15f, "paulo_pele", 0f);
             ITMKit.Parte(g2, "CanelaE", Forma.Capsula, 0f, -0.1081f, 0f, 0f, 0f, 0f, 0.15f, 0.1181f, 0.15f, "paulo_pele", 0f);
+            ITMKit.Parte(g1, "SaiaCoxaE", Forma.Capsula, 0f, -0.085f, 0.005f, 0f, 0f, 0f, 0.175f, 0.115f, 0.175f, "calca_ganga", 0f);
+            ITMKit.Parte(g1, "SaiaBainhaE", Forma.Cilindro, 0f, -0.19f, 0.005f, 0f, 0f, 0f, 0.19f, 0.018f, 0.19f, "calca_ganga", 0f);
             ITMKit.Parte(g3, "PernaD", Forma.Capsula, 0f, -0.1269f, 0f, 0f, 0f, 0f, 0.15f, 0.1519f, 0.15f, "paulo_pele", 0f);
             ITMKit.Parte(g4, "CanelaD", Forma.Capsula, 0f, -0.1081f, 0f, 0f, 0f, 0f, 0.15f, 0.1181f, 0.15f, "paulo_pele", 0f);
+            ITMKit.Parte(g3, "SaiaCoxaD", Forma.Capsula, 0f, -0.085f, 0.005f, 0f, 0f, 0f, 0.175f, 0.115f, 0.175f, "calca_ganga", 0f);
+            ITMKit.Parte(g3, "SaiaBainhaD", Forma.Cilindro, 0f, -0.19f, 0.005f, 0f, 0f, 0f, 0.19f, 0.018f, 0.19f, "calca_ganga", 0f);
             ITMKit.Parte(raiz, "Saia", Forma.Cone, 0f, 0.36f, 0f, 0f, 0f, 0f, 0.64f, 0.37f, 0.52f, "calca_ganga", 0f);
             ITMKit.Parte(raiz, "Cos", Forma.CaixaRedonda, 0f, 0.6f, 0f, 0f, 0f, 0f, 0.44f, 0.08f, 0.31f, "calca_ganga", 0.5f);
             ITMKit.Parte(g9, "SobrancelhaE", Forma.CaixaRedonda, -0.125f, 0.48f, 0.2873f, -18f, -21.3f, 14f, 0.12f, 0.018f, 0.03f, "pa_cabelo", 0.5f);

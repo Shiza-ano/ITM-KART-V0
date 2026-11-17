@@ -171,6 +171,15 @@ namespace ITMJogo
                         if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", Mathf.Max(m.GetFloat("_Metallic"), 0.45f));
                         continue;
                     }
+                    // v0.9q EQUIPA DINO: o cabelo / boné / capuz fica AMARELO (como o boné do Dino); a roupa azul
+                    if (v == ITMVariantes.EqDino && (nm.Contains("cabelo") || nm.Contains("bone") || nm.Contains("veu") || nm.Contains("capuz")))
+                    {
+                        var am = Color.Lerp(new Color(0.85f, 0.55f, 0.05f), new Color(1f, 0.85f, 0.2f), Mathf.Clamp01(lum * 1.6f + 0.35f)); am.a = c.a;
+                        if (bc) m.SetColor("_BaseColor", am);
+                        if (cc) m.SetColor("_Color", am);
+                        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.55f);
+                        continue;
+                    }
                     if (lum < 0.08f)
                     {
                         // olhos: no possuído acendem (o cabelo e o resto do preto ficam pretos)
@@ -195,6 +204,7 @@ namespace ITMJogo
                 r.materials = ms;
                 if (brilha) brilham.Add(r);
             }
+            if (imponente && id == 21) ITMImponente.Montar(go);   // v0.9q: asas, ombreiras, lâminas, coroa, halo, capa
             var rig = go.GetComponent<ITMRig>();
             if (base0 != null && rig != null && !rig.plano)
             {
@@ -232,54 +242,138 @@ namespace ITMJogo
             g.transform.localScale = new Vector3(escMundo.x / Mathf.Max(1e-4f, ls.x), escMundo.y / Mathf.Max(1e-4f, ls.y), escMundo.z / Mathf.Max(1e-4f, ls.z));
         }
 
-        // chifres do Espectro na cabeça (o Imponente leva chifres maiores e uma coroa de espinhos)
+        // a "bola" principal da cabeça (peça Cabeca), para a largura; se não houver, a cabeça toda
+        static Bounds LimitesCabeca(Transform cab)
+        {
+            foreach (var r in cab.GetComponentsInChildren<Renderer>())
+                if (r.name == "Cabeca" || r.name == "Cara" || r.name == "Elmo") return r.bounds;
+            return Limites(cab);
+        }
+
+        // v0.9q: o ponto mais alto da cabeça (cabelo, boné, elmo...) numa coluna à volta de "ponto" (no plano da cabeça):
+        // os chifres assentam AÍ (antes ficavam a voar quando a caixa da cabeça era maior do que a cabeça)
+        static bool Topo(Transform cab, Vector3 ponto, float raio, Vector3 up, out Vector3 topo)
+        {
+            topo = ponto; float melhor = float.MinValue; bool achou = false;
+            foreach (var mf in cab.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null || mf.name.StartsWith("Versao") || mf.name.StartsWith("Imp") || mf.name.StartsWith("Contorno_")) continue;
+                var vs = mf.sharedMesh.vertices; var tr = mf.transform;
+                for (int i = 0; i < vs.Length; i++)
+                {
+                    var w = tr.TransformPoint(vs[i]);
+                    var d = w - ponto; d -= up * Vector3.Dot(d, up);
+                    if (d.sqrMagnitude > raio * raio) continue;
+                    float h = Vector3.Dot(w, up);
+                    if (h > melhor) { melhor = h; topo = w; achou = true; }
+                }
+            }
+            if (achou) topo = ponto + up * (melhor - Vector3.Dot(ponto, up));
+            return achou;
+        }
+
+        // chifres do possuído na cabeça (o Imponente leva chifres maiores e uma coroa de espinhos)
         static void Chifres(GameObject go, ITMRig rig, Material mBase, Paleta pal, bool imponente, int id)
         {
             var cab = rig.cabeca != null ? rig.cabeca : go.transform;
-            var b = Limites(cab);
+            var b = LimitesCabeca(cab);
             float hh = b.size.y, hw = Mathf.Max(b.size.x, b.size.z);
             var up = go.transform.up; var dir = go.transform.right;
-            Vector3 topo = b.center + up * (hh * 0.30f);
             float k = imponente ? 1.6f : 1f;
-            bool espectro = imponente && id == 21;
+            bool espectro = id == 21;
+            float alto = hh * 0.42f * k;
             if (!espectro) foreach (float ld in new[] { -1f, 1f })
             {
+                var col = b.center + dir * ld * hw * 0.22f;
+                Vector3 topo;
+                if (!Topo(cab, col, hw * 0.1f, up, out topo)) topo = b.center + up * (hh * 0.30f) + dir * ld * hw * 0.24f;
+                topo -= up * (alto * 0.18f);   // enterra um pouco a base (fica "a sair" do cabelo)
                 var rot = Quaternion.AngleAxis(-ld * 24f, go.transform.forward) * go.transform.rotation;
-                Peca(cab, mBase, pal.escuro, pal.brilho * 0.25f, topo + dir * ld * hw * 0.24f, rot, new Vector3(hw * 0.16f, hh * 0.42f * k, hw * 0.16f));
+                Peca(cab, mBase, pal.escuro, pal.brilho * 0.25f, topo, rot, new Vector3(hw * 0.16f, alto, hw * 0.16f));
             }
-            if (!imponente) return;
+            if (!imponente || espectro) return;
+            Vector3 meio;
+            if (!Topo(cab, b.center, hw * 0.12f, up, out meio)) meio = b.center + up * (hh * 0.4f);
             for (int i = 0; i < 5; i++)   // coroa de espinhos a brilhar
             {
                 float a = (i - 2) * 22f;
                 var rot = Quaternion.AngleAxis(a, go.transform.forward) * go.transform.rotation;
-                Peca(cab, mBase, pal.claro, pal.brilho * 1.2f, topo + up * (hh * 0.06f) + dir * ((i - 2) * hw * 0.11f) - go.transform.forward * hw * 0.12f, rot, new Vector3(hw * 0.08f, hh * 0.22f, hw * 0.08f));
+                Peca(cab, mBase, pal.claro, pal.brilho * 1.2f, meio - up * (hh * 0.04f) + dir * ((i - 2) * hw * 0.11f) - go.transform.forward * hw * 0.12f, rot, new Vector3(hw * 0.08f, hh * 0.22f, hw * 0.08f));
             }
         }
 
-        // espinhos nas costas, na cor da equipa (Dino: verdes; Magma: laranja a brilhar como chamas)
+        // espinhos nas costas, na cor da equipa (Dino: AMARELOS como os do Dino; Magma: laranja a brilhar como chamas)
         static void Espinhos(GameObject go, ITMRig rig, Material mBase, Paleta pal)
         {
-            var b = Limites(go.transform);
+            bool dino = pal.brilho.r > 0.9f && pal.brilho.b > 0.5f;
             var pai = rig.tronco != null ? rig.tronco : go.transform;
             var up = go.transform.up; var fr = go.transform.forward;
-            float H = b.size.y, D = b.size.z;
-            for (int i = 0; i < 3; i++)
+            // v0.9q: pelas peças do TRONCO (antes era o corpo todo: com asas ou cauda os espinhos iam parar fora do corpo)
+            Bounds b = new Bounds(); bool tem = false;
+            foreach (Transform ch in pai)
             {
-                float f = 0.48f + i * 0.12f;
-                Vector3 pos = new Vector3(b.center.x, b.min.y + H * f, b.center.z) - fr * (D * 0.42f);
+                var r = ch.GetComponent<Renderer>(); if (r == null || ch.name.StartsWith("Contorno_")) continue;
+                if (!tem) { b = r.bounds; tem = true; } else b.Encapsulate(r.bounds);
+            }
+            if (!tem) b = Limites(go.transform);
+            float H = Limites(go.transform).size.y, D = Mathf.Abs(Vector3.Dot(b.size, new Vector3(Mathf.Abs(fr.x), Mathf.Abs(fr.y), Mathf.Abs(fr.z))));
+            float bh = b.size.y;
+            { var corpo = Limites(go.transform); var dr = go.transform.right; b.center += dr * Vector3.Dot(corpo.center - b.center, dr); }   // centrado de lado pelo corpo
+            var corEsp = dino ? new Color(1f, 0.8f, 0.12f) : pal.claro;
+            var brEsp = dino ? new Color(0.25f, 0.18f, 0f) : pal.brilho * 0.5f;
+            int n = dino ? 4 : 3;
+            // quem já tem espinhos/crista (Dragão, Gavião...): na Equipa Dino ficam AMARELOS e não leva espinhos extra
+            bool jaTem = false;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                string rn = r.name;
+                if (!(rn.StartsWith("Espinho") || rn.StartsWith("CaudaEsp") || rn.StartsWith("Crista"))) continue;
+                jaTem = true;
+                if (dino) { var m = r.material; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", corEsp); if (m.HasProperty("_Color")) m.SetColor("_Color", corEsp); }
+            }
+            if (jaTem) n = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float f = 0.25f + i * (0.55f / n);
+                Vector3 pos = b.center + up * (b.min.y - b.center.y + bh * f) - fr * (D * 0.45f);
                 var rot = Quaternion.AngleAxis(-40f, go.transform.right) * go.transform.rotation;
-                Peca(pai, mBase, pal.claro, pal.brilho * 0.5f, pos, rot, new Vector3(H * 0.07f, H * 0.12f * (i == 1 ? 1.25f : 1f), H * 0.07f));
+                Peca(pai, mBase, corEsp, brEsp, pos, rot, new Vector3(H * 0.07f, H * 0.12f * (i == n / 2 ? 1.25f : 1f), H * 0.07f));
             }
-            // Equipa Dino: os óculos de sol cor-de-rosa do Dino
-            if (pal.brilho.r > 0.9f && pal.brilho.b > 0.5f && rig.cabeca != null)
+            if (dino && rig.cabeca != null) Oculos(go, rig.cabeca, mBase);
+        }
+
+        // v0.9q ÓCULOS DA EQUIPA DINO (como os do Dino: aro cor-de-rosa e lentes pretas), postos POR CIMA DOS OLHOS
+        // (antes iam para o meio da caixa da cabeça e ficavam tortos ou longe da cara) e com a fita à volta da cabeça
+        static void Oculos(GameObject go, Transform cab, Material mBase)
+        {
+            var hb = LimitesCabeca(cab); float hw = Mathf.Max(hb.size.x, hb.size.z);
+            var fr = go.transform.forward; var dir = go.transform.right; var up = go.transform.up; var rot = go.transform.rotation;
+            Bounds eb = new Bounds(); bool tem = false;
+            foreach (var r in cab.GetComponentsInChildren<Renderer>())
             {
-                var hb = Limites(rig.cabeca); float hw = Mathf.Max(hb.size.x, hb.size.z);
-                var fr2 = go.transform.forward; var dir = go.transform.right;
-                Vector3 c = hb.center + go.transform.up * (hb.size.y * 0.08f) + fr2 * (hb.size.z * 0.5f);
-                Lente(rig.cabeca, mBase, c, go.transform.rotation, new Vector3(hw * 0.95f, hb.size.y * 0.07f, hw * 0.06f), new Color(1f, 0.35f, 0.62f));
-                foreach (float ld in new[] { -1f, 1f })
-                    Lente(rig.cabeca, mBase, c + dir * ld * hw * 0.22f + fr2 * hw * 0.02f, go.transform.rotation, new Vector3(hw * 0.36f, hb.size.y * 0.16f, hw * 0.05f), new Color(0.06f, 0.06f, 0.08f));
+                var m = r.sharedMaterial; if (m == null) continue;
+                string nm = m.name.ToLowerInvariant();
+                bool olho = (nm.Contains("olho") && !nm.Contains("sobrolho")) || nm.Contains("pupila") || nm.Contains("iris");
+                if (!olho) continue;
+                if (!tem) { eb = r.bounds; tem = true; } else eb.Encapsulate(r.bounds);
             }
+            Vector3 c; float larg, alt;
+            if (tem)
+            {
+                larg = Mathf.Max(Vector3.Dot(eb.size, new Vector3(Mathf.Abs(dir.x), Mathf.Abs(dir.y), Mathf.Abs(dir.z))) * 1.3f, hw * 0.42f);
+                alt = Mathf.Max(larg * 0.34f, hb.size.y * 0.12f);
+                c = eb.center + fr * (hw * 0.05f);
+            }
+            else
+            {
+                larg = hw * 0.6f; alt = larg * 0.34f;
+                c = hb.center + up * (hb.size.y * 0.05f) + fr * (hb.size.z * 0.5f);
+            }
+            var rosa = new Color(1f, 0.35f, 0.62f); var preto = new Color(0.05f, 0.05f, 0.07f);
+            Lente(cab, mBase, c, rot, new Vector3(larg, alt, hw * 0.05f), rosa);                                         // aro
+            foreach (float ld in new[] { -1f, 1f })
+                Lente(cab, mBase, c + dir * ld * larg * 0.24f + fr * hw * 0.012f, rot, new Vector3(larg * 0.4f, alt * 0.66f, hw * 0.04f), preto);   // lentes
+            Lente(cab, mBase, c + up * alt * 0.28f + fr * hw * 0.018f, rot, new Vector3(larg * 0.85f, alt * 0.1f, hw * 0.02f), new Color(1f, 0.7f, 0.85f));   // brilho
         }
 
         static void Lente(Transform pai, Material mBase, Vector3 pos, Quaternion rot, Vector3 esc, Color cor)

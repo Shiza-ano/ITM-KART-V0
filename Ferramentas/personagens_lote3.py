@@ -26,9 +26,12 @@ MATS.update({
     # Paula
     'pa_cabelo': ('#120c08', 0.35, 0), 'pa_batom': ('#c2245a', 0.7, 0), 'pa_bochecha': ('#e57a7a', 0.3, 0),
     'pa_brinco': ('#f2c230', 0.9, 0.9), 'pa_unha': ('#e8306e', 0.8, 0), 'pa_saia': ('#2b4a88', 0.3, 0),
+    # v0.9q Espectro IMPONENTE (peças de Ferramentas/imponente.py)
+    'imp_obsidiana': ('#140a1e', 0.85, 0.6), 'imp_capa': ('#1c0a2c', 0.3, 0), 'imp_brilho': ('#c060ff', 0.9, 0, None, '#b040ff', 2.5),
+    'imp_cristal': ('#d9a0ff', 0.95, 0.2, None, '#c050ff', 1.8), 'imp_nucleo': ('#ffffff', 0.95, 0, None, '#e0b0ff', 4.0),
 })
 
-ELENCO = '/home/claude/prev/elenco.json'
+ELENCO = '/home/claude/prev/elenco.json.base.json'   # (o das personagens BASE, nao o das HD)
 
 def copia_de(c, cid, excluir=lambda n: False):
     """Copia as peças de uma personagem existente (mesmo esqueleto do Paulo)."""
@@ -314,6 +317,9 @@ def paula():
     for lado in 'ED':
         c.p('perna' + lado, 'Perna' + lado, 'Capsula', (0, -0.1269, 0), (0, 0, 0), (0.15, 0.1519, 0.15), 'paulo_pele')
         c.p('canela' + lado, 'Canela' + lado, 'Capsula', (0, -0.1081, 0), (0, 0, 0), (0.15, 0.1181, 0.15), 'paulo_pele')
+        # v0.9q: a saia continua por cima das coxas (presa às pernas): sentada no kart, as coxas já não saem da saia
+        c.p('perna' + lado, 'SaiaCoxa' + lado, 'Capsula', (0, -0.085, 0.005), (0, 0, 0), (0.175, 0.115, 0.175), 'calca_ganga')
+        c.p('perna' + lado, 'SaiaBainha' + lado, 'Cilindro', (0, -0.19, 0.005), (0, 0, 0), (0.19, 0.018, 0.19), 'calca_ganga')
     # saia de ganga
     c.p('raiz', 'Saia', 'Cone', (0, 0.36, 0), (0, 0, 0), (0.64, 0.37, 0.52), 'calca_ganga')   # v0.7.1: mais larga e comprida (as pernas e a mão saíam da saia)
     c.p('raiz', 'Cos', 'CaixaRedonda', (0, 0.6, 0), (0, 0, 0), (0.44, 0.08, 0.31), 'calca_ganga', 0.5)

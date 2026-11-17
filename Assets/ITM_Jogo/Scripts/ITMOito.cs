@@ -244,7 +244,7 @@ namespace ITMJogo
             if (escritorio)
             {
                 // ESCRITÓRIO: o Dino (oeste) e o Magma (este), peluches de 60 m frente a frente por cima do campo de batalha
-                Por(5, ITMVariantes.EqDino, new Vector3(-246f, 0f, -55f), 30f, new Vector3(0f, 0f, -55f), 60f);
+                Por(5, ITMVariantes.Normal, new Vector3(-246f, 0f, -55f), 30f, new Vector3(0f, 0f, -55f), 60f);
                 Por(13, ITMVariantes.Normal, new Vector3(246f, 0f, -55f), 30f, new Vector3(0f, 0f, -55f), 60f);
                 foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
                 if (sol != null) solBase = sol.intensity;
