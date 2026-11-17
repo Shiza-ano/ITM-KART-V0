@@ -45,6 +45,7 @@ namespace ITMJogo
             motor = gameObject.AddComponent<AudioSource>();
             motor.loop = true; motor.spatialBlend = 0f; motor.volume = 0f; motor.playOnAwake = false;
             motor.clip = Motor(raridade); motor.Play();
+            motor.mute = true;   // v0.9s: sem som de motor nas corridas (trata-se depois com as músicas)
         }
 
         bool ForaDaEstrada()

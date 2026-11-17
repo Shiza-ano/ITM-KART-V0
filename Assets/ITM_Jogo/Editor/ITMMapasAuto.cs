@@ -57,11 +57,18 @@ namespace ITMJogo.Editor
         static void MenuSoNovos()
         {
             var falta = PorFazer();
+            if (falta.Count == 0 && ITMFotosMapas.Pendentes().Count > 0)
+            {   // v0.9s: só há fotos novas para tirar (câmara mudada), sem refazer mapas
+                var fs = ITMFotosMapas.Pendentes();
+                ITMFotosMapas.TirarDe(fs); ITMFotosMapas.MarcarFeitas(fs);
+                EditorUtility.DisplayDialog("ITM Kart", "Mapas já atualizados. Fotos novas:\n\n" + string.Join("\n", fs), "Bora!");
+                return;
+            }
             if (falta.Count == 0) { EditorUtility.DisplayDialog("ITM Kart", "Todos os mapas já estão atualizados.", "OK"); return; }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             foreach (var m in falta) ITMConstrutorMapa.Construir(m);
             AtualizarBuild();
-            ITMFotosMapas.TirarDe(falta);   // v0.9p: fotos (capas) dos mapas refeitos, logo a seguir
+            { var fs = new List<string>(falta); foreach (var f in ITMFotosMapas.Pendentes()) if (!fs.Contains(f)) fs.Add(f); ITMFotosMapas.TirarDe(fs); ITMFotosMapas.MarcarFeitas(fs); }   // v0.9p: fotos dos mapas refeitos (v0.9s: e das câmaras novas)
             var menu = ITMJogoMenu.PastaCenas + "/" + ITMMenuPrincipal.Cena + ".unity";
             if (File.Exists(menu)) EditorSceneManager.OpenScene(menu);
             EditorUtility.DisplayDialog("ITM Kart", "Mapas criados:\n\n" + string.Join("\n", falta), "Bora!");
@@ -83,7 +90,7 @@ namespace ITMJogo.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             foreach (var m in falta) ITMConstrutorMapa.Construir(m);
             AtualizarBuild();
-            ITMFotosMapas.TirarDe(falta);   // v0.9p: fotos (capas) dos mapas refeitos, logo a seguir
+            { var fs = new List<string>(falta); foreach (var f in ITMFotosMapas.Pendentes()) if (!fs.Contains(f)) fs.Add(f); ITMFotosMapas.TirarDe(fs); ITMFotosMapas.MarcarFeitas(fs); }   // v0.9p: fotos dos mapas refeitos (v0.9s: e das câmaras novas)
             var menu = ITMJogoMenu.PastaCenas + "/" + ITMMenuPrincipal.Cena + ".unity";
             if (File.Exists(menu)) EditorSceneManager.OpenScene(menu);
             EditorUtility.DisplayDialog("ITM Kart", "Mapas criados e postos nas Build Settings:\n\n" + string.Join("\n", falta), "Bora!");
