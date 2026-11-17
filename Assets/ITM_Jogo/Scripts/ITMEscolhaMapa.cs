@@ -222,6 +222,7 @@ namespace ITMJogo
             foreach (var n in minis) if (n.rt != null) Destroy(n.rt.gameObject);
             cartoes.Clear(); minis.Clear();
             idx = ITMMapas.DoModo(ModoAB(modo));
+            if (modo == 4) idx.RemoveAll(i => ITMTacasAB.IndiceDe(ITMMapas.Lista[i].cena) < 0);   // v0.9q: só as descidas que são taças
             var lista = ITMMapas.Lista;
             disp = new bool[idx.Count];
             for (int k = 0; k < idx.Count; k++)

@@ -28,6 +28,8 @@ namespace ITMJogo
                        descricao = "Rocha vermelha, curvas largas, mesas de pedra, cactos e o acampamento dos mineiros.\n<size=22>A-B · 3,5 km a descer</size>" },
             new Mapa { cena = "ITM_MonacoAB", nome = "MÓNACO · CORNICHE", foto = "Mapas/monaco_ab", ab = true,
                        descricao = "Estrada de falésia com ganchos apertados, moradias, um túnel e o porto dos iates.\n<size=22>A-B · 3,5 km a descer</size>" },
+            new Mapa { cena = "ITM_EspectroAB", nome = "QUEDA DO ESPECTRO", foto = "Mapas/espectro_ab", ab = true,
+                       descricao = "Do altar à cratera: espiral pela torre em ruínas, mina de cristais, fenda de lava e curvas inclinadas.\n<size=22>A-B · 3,5 km a descer · a corrida do boss Espectro</size>" },
         };
         static Mapa[] todos;
         public static Mapa[] Lista

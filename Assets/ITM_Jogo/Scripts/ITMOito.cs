@@ -224,7 +224,7 @@ namespace ITMJogo
     // a subir. Barato: 2 modelos sem sombras nem colisões, 1 sistema de partículas e a luz do sol a piscar.
     public class ITMMundoEspectro : MonoBehaviour
     {
-        public const string Cena = "ITM_Espectro", CenaEscritorio = "ITM_Batalha", CenaMecha = "ITM_Mecha";   // v0.9q: Dino vs Magma e Base Mecha
+        public const string Cena = "ITM_Espectro", CenaEscritorio = "ITM_Batalha", CenaMecha = "ITM_Mecha", CenaAB = "ITM_EspectroAB";   // v0.9q: Dino vs Magma e Base Mecha
         bool escritorio;
         class Gigante { public Transform t, cabeca; public Quaternion cab0; public float fase; public Vector3 esc; }
         readonly List<Gigante> gigantes = new List<Gigante>();
@@ -241,7 +241,8 @@ namespace ITMJogo
         public static void Talvez()
         {
             string n = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            if (n != Cena && n != CenaEscritorio && n != CenaMecha) return;
+            if (n != Cena && n != CenaEscritorio && n != CenaMecha && n != CenaAB) return;
+            if (n == CenaAB && ITMTacasAB.EmBoss) return;   // na corrida do boss quem trata da atmosfera é o ITMBossCorrida
             if (FindObjectOfType<ITMMundoEspectro>() != null) return;
             new GameObject("Mundo do Espectro").AddComponent<ITMMundoEspectro>();
         }
@@ -289,9 +290,13 @@ namespace ITMJogo
                 proxRaio = float.MaxValue;
                 return;
             }
-            // o Espectro (Imponente) a norte, por trás da fenda; o Magma a sul, por trás do lago de lava
-            Por(21, ITMVariantes.Sombra, new Vector3(-20f, 0f, 300f), 45f, Vector3.zero, 400f);
-            Por(13, ITMVariantes.Normal, new Vector3(40f, 0f, -300f), 45f, Vector3.zero, 400f);
+            if (cena == CenaAB) StartCoroutine(GiganteAB());   // QUEDA DO ESPECTRO: o Espectro gigante à espera junto à cratera
+            else
+            {
+                // o Espectro (Imponente) a norte, por trás da fenda; o Magma a sul, por trás do lago de lava
+                Por(21, ITMVariantes.Sombra, new Vector3(-20f, 0f, 300f), 45f, Vector3.zero, 400f);
+                Por(13, ITMVariantes.Normal, new Vector3(40f, 0f, -300f), 45f, Vector3.zero, 400f);
+            }
             foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
             if (sol != null) solBase = sol.intensity;
             ambBase = RenderSettings.ambientLight;
@@ -319,6 +324,20 @@ namespace ITMJogo
                 if (tr.name.ToLowerInvariant().Contains("cabeca") || tr.name.ToLowerInvariant().Contains("head")) { g.cabeca = tr; g.cab0 = tr.localRotation; break; }
             gigantes.Add(g);
             return g;
+        }
+
+        System.Collections.IEnumerator GiganteAB()
+        {
+            ITMPista pista = null;
+            for (int k = 0; k < 120; k++) { pista = ITMPista.Atual; if (pista != null && pista.pontos != null && pista.pontos.Length > 20) break; yield return null; }
+            if (pista == null || pista.pontos == null || pista.fimIdx <= 130) yield break;
+            int f = Mathf.Min(pista.fimIdx, pista.pontos.Length - 3);
+            Vector3 fr = pista.pontos[f] - pista.pontos[f - 6]; fr.y = 0; fr.Normalize();
+            Vector3 dir = Vector3.Cross(Vector3.up, fr);
+            Por(21, ITMVariantes.Sombra, pista.pontos[f] - dir * 95f + fr * 40f, 55f, pista.pontos[f - 120], 600f);
+            while (pista.KartJogador == null) yield return null;
+            seguir = pista.KartJogador.transform;
+            if (brasas != null) { var sh = brasas.GetComponent<ParticleSystem>().shape; sh.scale = new Vector3(90f, 90f, 2f); }
         }
 
         // holograma: a personagem fica toda numa cor a brilhar (sobe um pouco, roda devagar e "falha" de vez em quando)
@@ -364,7 +383,7 @@ namespace ITMJogo
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 350;
             var em = ps.emission; em.rateOverTime = 45f;
-            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = modoBoss ? new Vector3(90f, 90f, 2f) : new Vector3(340f, 340f, 2f);
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = (modoBoss || seguir != null) ? new Vector3(90f, 90f, 2f) : new Vector3(340f, 340f, 2f);
             var r = go.GetComponent<ParticleSystemRenderer>();
             var shd = Shader.Find("Sprites/Default"); if (shd != null && r != null) r.sharedMaterial = new Material(shd);
             if (r != null) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -373,7 +392,7 @@ namespace ITMJogo
 
         void Update()
         {
-            if (modoBoss && seguir != null && brasas != null) brasas.position = seguir.position + Vector3.down * 3f;
+            if (seguir != null && brasas != null) brasas.position = seguir.position + Vector3.down * 3f;
             for (int i = 0; i < hologramas.Count; i++)
             {
                 var h = hologramas[i]; if (h == null) continue;

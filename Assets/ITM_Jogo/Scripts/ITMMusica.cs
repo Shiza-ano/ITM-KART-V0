@@ -25,7 +25,7 @@ namespace ITMJogo
                 case "ITM_Arena": return "hino_corinthians";
                 case "ITM_Monaco": return "races_high";
                 case "ITM_Galactico": return "big_stunt";
-                case "ITM_Espectro": return "cobalt";
+                case "ITM_Espectro": case "ITM_EspectroAB": return "cobalt";
                 case "ITM_Natal": return "aerie_peaks";
                 case "ITM_Canyon": return "rocky_roads";
                 case "ITM_Batalha": return "go_theme";

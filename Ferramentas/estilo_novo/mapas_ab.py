@@ -463,6 +463,75 @@ def montes():
     ab.gravar()
 
 
-MAPAS = dict(montes=montes, porto=porto, rio=rio, monaco=monaco, canyon=canyon)
+def espectro():
+    """v0.9q QUEDA DO ESPECTRO (descida do boss Espectro): do ALTAR no topo da falésia, a descer em ESPIRAL pela torre
+    em ruínas, pelas ruelas da cidade destruída, pela mina de cristais roxos, saltos sobre a fenda de lava e curvas
+    inclinadas, até à cratera do cristal gigante. Noite roxa, relâmpagos e brasas (ITMMundoEspectro) e o Espectro
+    gigante a observar lá em baixo."""
+    ordens = [('r', 160), ('c', -90, 60), ('r', 120), ('c', 540, 48), ('r', 200), ('c', -100, 50), ('r', 180), ('c', 120, 45),
+              ('r', 260), ('c', -150, 44), ('r', 220), ('c', 160, 44), ('r', 240), ('c', -60, 90), ('r', 280), ('c', 40, 120), ('r', 260)]
+    trocos = [dict(tipo='ruela', f0=0.22, f1=0.32, arcos=False, roupa=['3a2a4a', '5a1a2a', '2a2a32']),       # cidade em ruínas
+              dict(tipo='gruta', f0=0.40, f1=0.48, rocha='rocha_vulcanica', cor='1e1428', cristais=['b040ff', 'd070ff', 'ff4fd8']),   # mina de cristais
+              dict(tipo='ponte', f0=0.58, f1=0.61, estilo='pedra', fundo=46.0, agua=False),            # ponte partida sobre a fenda
+              dict(tipo='fenda', f0=0.70, f1=0.78),                                                      # fenda de lava
+              dict(tipo='vale', f0=0.88, f1=0.97)]                                                       # a cratera
+    def cam(ter):
+        C = np.zeros(ter.X.shape + (4,))
+        k = ter.d - ter.w
+        C[..., 2] = 1
+        C[(k < 14)] = (0, 0.6, 0.4, 0)
+        C[(k < 3)] = (0, 1, 0, 0)
+        C[(k > 50)] = (0, 0, 0.5, 0.5)
+        return C
+    ab = MapaAB('ITM_EspectroAB', 'espectro_ab', ajustar(ordens), 6606, dict(
+        ceu='noite', camadas=['rocha_vulcanica', 'terra', 'rocha_vulcanica', 'lama'], estrada='asfalto', estradaCor='4a4652', muro='pedra_castelo', muroCor='3a3044',
+        sol='ff6a3a', solInt=0.9, solAlt=10, solRumo=160, ceuTopo='12041e', ceuChao='8a2412', ceuExposicao=0.5, ambiente='3a2046',
+        nevoeiroCor='2a0d22', nevIni=90, nevFim=700),
+        regresso_lado=-1, parede=60.0, camadas_fn=cam, trocos=trocos, canal=5.0, saltos=4, salto_alt=11.0, incl_max=22.0)
+    m, P, rng, fim = ab.m, ab.P, ab.rng, ab.fim
+    CRIS = ['b040ff', '8a2be2', 'd070ff', '5a1a9a']
+    # cristais, prédios partidos, rochas e poças de lava ao longo da descida
+    for _ in range(900):
+        i_ = rng.randrange(20, fim); ld = rng.choice((-1, 1))
+        q = ab.lado(i_, ld * (P.W[i_] + rng.uniform(5, 45)))
+        r = rng.random()
+        if r < 0.35:
+            k = rng.uniform(0.6, 1.6)
+            if ab.g('cone', q[0], q[2], 1.6 * k, rng.uniform(4, 13) * k, 1.6 * k, rng.choice(CRIS), rng.uniform(0, 90), BRILHA, folga=3, dy=-0.5):
+                y = m.chao(q[0], q[2])
+                for c_ in range(2): m.g('cone', q[0] + rng.uniform(-1.5, 1.5) * k, y - 0.5, q[2] + rng.uniform(-1.5, 1.5) * k, 1.0 * k, rng.uniform(2, 6) * k, 1.0 * k, rng.choice(CRIS), 0, BRILHA)
+        elif r < 0.55:
+            larg, alto = rng.uniform(7, 13), rng.uniform(12, 34)
+            ab.g('caixa', q[0], q[2], larg, alto, larg, rng.choice(['2e2a34', '3a3640', '262230']), rng.uniform(0, 90), COLIDE, 'betao', folga=6, assentar=True)
+        elif r < 0.75:
+            ab.peca(rng.choice(('rocha_a', 'rocha_b')), q[0], q[2], rng.uniform(0, 360), rng.uniform(1.6, 3.4))
+        else:
+            if ab.g('cil', q[0], q[2], rng.uniform(4, 9), 0.3, rng.uniform(4, 9), 'ff5a14', 0, BRILHA, folga=4, dy=0.05):
+                pass
+    # obeliscos com runas à volta do ALTAR, na partida
+    for k in range(8):
+        a = k * math.pi * 2 / 8
+        x, z = math.cos(a) * 28, -40 + math.sin(a) * 28
+        ab.g('pir', x, z, 2.2, 14, 2.2, '15101c', math.degrees(a), 0, folga=3)
+        ab.g('caixa', x, z, 0.4, 1.4, 2.3, 'c050ff', math.degrees(-a), BRILHA, folga=3, dy=6)
+    m.add('g_luz', (0, P.P[0, 1] + 10, -40), 0, (50, 2.4, 1), 0xb050ff)
+    # a CRATERA lá em baixo: lava e o cristal gigante do Espectro
+    i_ = int(fim * 0.95); q = ab.lado(i_, -(P.W[i_] + 60))
+    y = m.chao(q[0], q[2])
+    m.g('cil', q[0], y - 0.5, q[2], 50, 0.6, 50, 'ff5a14', 0, BRILHA)
+    m.g('cone', q[0], y - 2, q[2], 9, 46, 9, 'c060ff', 0, BRILHA)
+    for k in range(6):
+        a = k * 1.047
+        m.g('cone', q[0] + math.cos(a) * 7, y - 2, q[2] + math.sin(a) * 7, 5, rng.uniform(16, 26), 5, rng.choice(CRIS), math.degrees(a), BRILHA)
+    m.add('g_luz', (q[0], y + 12, q[2]), 0, (90, 3.0, 1), 0xb050ff)
+    # luzes roxas e laranja pelo caminho
+    for f in np.linspace(0.05, 0.95, 14):
+        i_ = int(fim * f); m.add('g_luz', P.ponto(i_, 0, 8), 0, (45, 1.6, 1), 0xb050ff if int(f * 14) % 2 else 0xff6a20)
+    ab.estrada_viva(cores=('5a1a9a', 'c060ff'), faixas=('b040ff', 'ff6a20', '3a3044', 'd070ff'))
+    ab.corrida(tipo_bola=7, estilos=dict(poste=4, bomba=2, esmag=3, comboio=-1))
+    ab.gravar()
+
+
+MAPAS = dict(espectro=espectro, montes=montes, porto=porto, rio=rio, monaco=monaco, canyon=canyon)
 if __name__ == '__main__':
     for n in (sys.argv[1:] or list(MAPAS)): MAPAS[n]()

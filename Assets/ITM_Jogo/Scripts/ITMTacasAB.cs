@@ -12,6 +12,7 @@ namespace ITMJogo
         public struct TacaAB
         {
             public string nome, cena, voltas, boss, cor;
+            public string cenaBoss;   // v0.9q: descida própria para a corrida do boss (o Espectro tem a QUEDA DO ESPECTRO)
             public int piloto, raridade;
         }
 
@@ -24,7 +25,7 @@ namespace ITMJogo
             new TacaAB { nome = "TAÇA PORTO", cena = "ITM_PortoAB", voltas = "ITM_Porto", boss = "FRANCESINHA", piloto = 16, raridade = 1, cor = "2F6BEA" },
             new TacaAB { nome = "TAÇA AÇORES", cena = "ITM_Descida", voltas = "ITM_Colgaia", boss = "DINO", piloto = 5, raridade = 2, cor = "7CC44A" },
             new TacaAB { nome = "TAÇA CANYON", cena = "ITM_CanyonAB", voltas = "ITM_Canyon", boss = "MAGMA", piloto = 13, raridade = 3, cor = "E8742A" },
-            new TacaAB { nome = "TAÇA MÓNACO", cena = "ITM_MonacoAB", voltas = "ITM_Monaco", boss = "ESPECTRO", piloto = 21, raridade = 4, cor = "B040FF" },
+            new TacaAB { nome = "TAÇA MÓNACO", cena = "ITM_MonacoAB", voltas = "ITM_Monaco", boss = "ESPECTRO", piloto = 21, raridade = 4, cor = "B040FF", cenaBoss = "ITM_EspectroAB" },
         };
         // ordem antiga (o progresso guardado era pelo número da taça; agora é pelo mapa)
         static readonly string[] OrdemAntiga = { "ITM_Descida", "ITM_RioAB", "ITM_PortoAB", "ITM_CanyonAB", "ITM_MonacoAB" };
@@ -127,7 +128,7 @@ namespace ITMJogo
             return e == 2 ? ITMModo.Modo.ContraRelogio : e == 3 ? ITMModo.Modo.Fruta : ITMModo.Modo.Corrida;
         }
 
-        public static string MapaDe(int t, int e) { var tc = Lista[Mathf.Clamp(t, 0, Lista.Length - 1)]; return e == 1 ? tc.voltas : tc.cena; }
+        public static string MapaDe(int t, int e) { var tc = Lista[Mathf.Clamp(t, 0, Lista.Length - 1)]; return e == 1 ? tc.voltas : (e == 4 && !string.IsNullOrEmpty(tc.cenaBoss) ? tc.cenaBoss : tc.cena); }
 
         // fim de um evento: diz se passou (e guarda); lugar = posição (corridas), medalha (contra-relógio), estrelas (fruta)
         // v0.9p MISSÕES (como no Angry Birds Go): cada evento de cada taça tem 3 mini-desafios; cada um dá 75 moedas da 1.ª vez
