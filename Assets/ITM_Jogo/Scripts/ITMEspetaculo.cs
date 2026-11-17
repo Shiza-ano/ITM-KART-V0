@@ -243,8 +243,14 @@ namespace ITMJogo
     public class ITMBossCorrida : MonoBehaviour
     {
         ITMPista pista; KartGame.KartSystems.ArcadeKart boss, eu;
-        Text tDist, tFala; Image fundoFala; float falaT, proxAtual; int lider = 0; bool furia, ultimaFrase;
+        Text tDist, tFala; Image fundoFala; float falaT, proxAtual; int lider = 0; bool furia, furia2, ultimaFrase;
         Color cor;
+        // v0.9q: BOSS MAIS DIFÍCIL — se ficar para trás, dá turbos de perseguição (não te deixa fugir só por teres o kart certo).
+        // O ESPECTRO é o pior de todos: quando o deixas longe, TELETRANSPORTA-SE para mesmo atrás (ou ao lado) de ti, com um
+        // clarão roxo. Faz isto no máximo 5 vezes por corrida, por isso continua a dar para ganhar.
+        float proxPerseguir, proxTele; int teles; Image clarao; float claraoT;
+        bool Espectro { get { return ITMTacasAB.Ativa.piloto == 21; } }
+        static readonly string[] FalasTele = { "...NÃO ME ESCAPAS.", "ESTOU MESMO ATRÁS DE TI.", "A SOMBRA NÃO FICA PARA TRÁS.", "OLHA PARA O ESPELHO...", "AINDA AQUI ESTOU." };
 
         static readonly string[][] Falas =
         {
@@ -287,6 +293,8 @@ namespace ITMJogo
             tFala = ITMUI.Txt(fundoFala.transform, "T", "", 26, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Encher(tFala.rectTransform); tFala.resizeTextForBestFit = true; tFala.resizeTextMinSize = 16; tFala.resizeTextMaxSize = 26;
             fundoFala.gameObject.SetActive(false);
+            clarao = ITMUI.Img(palco, "Clarao", null, new Color(0.55f, 0.1f, 0.9f, 0f)); ITMUI.Encher(clarao.rectTransform); clarao.raycastTarget = false;
+            if (Espectro) ITMMundoEspectro.Atmosfera(boss.transform, eu.transform);   // céu escuro, nevoeiro roxo, relâmpagos e brasas
         }
 
         void Falar(string s)
@@ -307,6 +315,7 @@ namespace ITMJogo
                 fundoFala.rectTransform.localScale = Vector3.Lerp(fundoFala.rectTransform.localScale, Vector3.one, dt * 10f);
                 if (falaT <= 0f) fundoFala.gameObject.SetActive(false);
             }
+            if (claraoT > 0f) { claraoT -= dt; var cc = clarao.color; cc.a = Mathf.Clamp01(claraoT / 0.5f) * 0.55f; clarao.color = cc; }
             proxAtual -= dt;
             if (proxAtual > 0f) return;
             proxAtual = 0.2f;
@@ -319,9 +328,25 @@ namespace ITMJogo
             if (agora != lider && lider != 0) Falar(agora < 0 ? f[0] : f[1]);
             lider = agora;
             float prog = pista.fimIdx > 0 ? pista.MetrosDe(eu) / (pista.fimIdx * 2f) : 0f;
-            if (!furia && prog > 0.75f && dif < -5f)
+            // perseguição: atrás de ti mais de 25 m -> turbo curto a cada 3,5 s
+            if (dif < -25f && Time.time >= proxPerseguir) { proxPerseguir = Time.time + 3.5f; ITMMoeda.Turbo(boss, 6f, 1.4f, "boss"); }
+            // ESPECTRO: teletransporte quando fica longe (mais de 30 m atrás), de 9 em 9 s, até 5 vezes
+            if (Espectro && dif < -30f && teles < 5 && Time.time >= proxTele && prog < 0.97f)
             {
-                furia = true;
+                bool lado = teles % 2 == 1;
+                if (pista.Teletransportar(boss, eu, lado ? 0f : 6f, lado ? (teles % 4 == 1 ? 3f : -3f) : 0f))
+                {
+                    teles++; proxTele = Time.time + 9f;
+                    claraoT = 0.6f; ITMCamaraColisao.Abanar(0.55f);
+                    ITMSons.Poder(ITMItens.Item.Intangivel, false);
+                    ITMMoeda.Turbo(boss, 5f, 1.2f, "boss");
+                    Falar(FalasTele[(teles - 1) % FalasTele.Length]);
+                }
+            }
+            // MODO FÚRIA: aos 60% e aos 88%, se fores à frente
+            if ((!furia && prog > 0.6f && dif < -5f) || (furia && !furia2 && prog > 0.88f && dif < -3f))
+            {
+                if (furia) furia2 = true; furia = true;
                 ITMMoeda.Turbo(boss, 9f, 2.5f, "boss");
                 Falar(f[3]);
                 ITMCamaraColisao.Abanar(0.4f);

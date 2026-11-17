@@ -107,8 +107,10 @@ namespace ITMJogo
         // com drifts e turbos dá para o apanhar — com um kart pior, não.
         public static float KmhBoss()
         {
+            // v0.9q: o boss anda TANTO quanto o melhor kart LENDA da raridade pedida (antes ia 3 km/h abaixo e bastava ter
+            // o kart certo). Para o ganhar é preciso conduzir bem: mini-turbos, truques, vácuo e itens.
             int r = Ativa.raridade;
-            return ITMGaragemTeste.KmhMaxRaridade(r, true) - 3f;
+            return ITMGaragemTeste.KmhMaxRaridade(r, true) + 1f + (Ativa.piloto == 21 ? 2f : 0f);
         }
 
         public static void Marcar(int t, int e)

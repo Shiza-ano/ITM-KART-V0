@@ -127,7 +127,7 @@ namespace ITMJogo
                 s.Acceleration = bot ? (ITMTacasAB.EmBoss ? 15f : ITMGaragemTeste.Acel(kartG, gomos[1]) * ITMDificuldade.FatorAcelBots) : ITMGaragemTeste.Acel(kartG, gomos[1]);
                 s.AccelerationCurve = 1f;
                 if (!bot) p.viragem = ITMGaragemTeste.Viragem(kartG, gomos[2]);
-                else if (ITMTacasAB.EmBoss) p.viragem = 4.9f;
+                else if (ITMTacasAB.EmBoss) p.viragem = 5.4f;   // v0.9q: o boss já não perde tempo nas curvas
             }
             s.Steer = p.viragem;
             s.Grip = p.aderencia;

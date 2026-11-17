@@ -210,6 +210,34 @@ namespace ITMJogo
             foreach (var c in corredores) if (c.kart == k) return c.Progresso(n) * 2f;
             return 0f;
         }
+        // v0.9q: o ESPECTRO (boss) teletransporta-se para perto de "alvo": metrosAtras < 0 = à frente; lateral em metros
+        public bool Teletransportar(ArcadeKart k, ArcadeKart alvo, float metrosAtras, float lateral)
+        {
+            if (pontos == null || pontos.Length < 4 || k == null || alvo == null) return false;
+            Corredor ck = null, ca = null;
+            foreach (var c in corredores) { if (c.kart == k) ck = c; if (c.kart == alvo) ca = c; }
+            if (ck == null || ca == null) return false;
+            int n = pontos.Length;
+            int i = ca.idx - Mathf.RoundToInt(metrosAtras / 2f);
+            if (fimIdx > 0) i = Mathf.Clamp(i, 1, Mathf.Max(1, fimIdx - 3)); else i = (i % n + n) % n;
+            int j = fimIdx > 0 ? Mathf.Min(i + 2, n - 1) : (i + 2) % n;
+            Vector3 fr = pontos[j] - pontos[i]; fr.y = 0f; if (fr.sqrMagnitude < 1e-4f) fr = alvo.transform.forward; fr.Normalize();
+            Vector3 dir = Vector3.Cross(Vector3.up, fr);
+            float w = larguras != null && i < larguras.Length ? larguras[i] : 5f;
+            Vector3 pos = pontos[i] + dir * Mathf.Clamp(lateral, -w + 1.5f, w - 1.5f) + Vector3.up * 0.6f;
+            var rb = k.GetComponent<Rigidbody>(); var rba = alvo.GetComponent<Rigidbody>();
+            k.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(fr, Vector3.up));
+            if (rb != null)
+            {
+                rb.position = pos; rb.rotation = k.transform.rotation;
+                float v = rba != null ? rba.velocity.magnitude : 25f;
+                rb.velocity = fr * Mathf.Max(v, 20f); rb.angularVelocity = Vector3.zero;
+            }
+            if (ck.voltas == ca.voltas || fimIdx > 0) { ck.idx = i; ck.melhorProg = ck.Progresso(n); }
+            ck.presoT = ck.foraT = ck.contramaoT = ck.viradoT = 0f;
+            return true;
+        }
+
         public bool Terminou(ArcadeKart k)
         {
             foreach (var c in corredores) if (c.kart == k) return c.voltas >= voltas;

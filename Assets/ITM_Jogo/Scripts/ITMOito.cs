@@ -230,6 +230,14 @@ namespace ITMJogo
         readonly List<Gigante> gigantes = new List<Gigante>();
         Light sol; float solBase, proxRaio, raioT; Color ambBase;
 
+        // v0.9q CORRIDA DO BOSS ESPECTRO: o mapa escurece (céu e nevoeiro roxos, sol fraco), relâmpagos e brasas à tua volta
+        Transform seguir; bool modoBoss; Color fogAntes, ambAntes2; float fogIni, fogFim; Transform brasas;
+        public static void Atmosfera(Transform boss, Transform jogador)
+        {
+            var m = new GameObject("Atmosfera do Espectro").AddComponent<ITMMundoEspectro>();
+            m.modoBoss = true; m.seguir = jogador;
+        }
+
         public static void Talvez()
         {
             string n = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
@@ -240,6 +248,20 @@ namespace ITMJogo
 
         void Start()
         {
+            if (modoBoss)
+            {
+                foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
+                fogAntes = RenderSettings.fogColor; fogIni = RenderSettings.fogStartDistance; fogFim = RenderSettings.fogEndDistance; ambAntes2 = RenderSettings.ambientLight;
+                RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
+                RenderSettings.fogColor = new Color(0.16f, 0.05f, 0.22f); RenderSettings.fogStartDistance = 35f; RenderSettings.fogEndDistance = 240f;
+                RenderSettings.ambientLight = new Color(0.32f, 0.22f, 0.42f);
+                if (sol != null) { sol.intensity *= 0.45f; sol.color = new Color(0.75f, 0.55f, 1f); solBase = sol.intensity; }
+                var cam = Camera.main; if (cam != null && cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = RenderSettings.fogColor;
+                ambBase = RenderSettings.ambientLight;
+                proxRaio = Time.time + 3f;
+                Brasas();
+                return;
+            }
             escritorio = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == CenaEscritorio;
             if (escritorio)
             {
@@ -285,7 +307,7 @@ namespace ITMJogo
 
         void Brasas()
         {
-            var go = new GameObject("Brasas"); go.layer = 2;
+            var go = new GameObject("Brasas"); go.layer = 2; brasas = go.transform;
             go.transform.position = new Vector3(0f, -4f, 0f);
             go.transform.rotation = Quaternion.LookRotation(Vector3.up);
             var ps = go.AddComponent<ParticleSystem>();
@@ -300,7 +322,7 @@ namespace ITMJogo
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 350;
             var em = ps.emission; em.rateOverTime = 45f;
-            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = new Vector3(340f, 340f, 2f);
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = modoBoss ? new Vector3(90f, 90f, 2f) : new Vector3(340f, 340f, 2f);
             var r = go.GetComponent<ParticleSystemRenderer>();
             var shd = Shader.Find("Sprites/Default"); if (shd != null && r != null) r.sharedMaterial = new Material(shd);
             if (r != null) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -309,6 +331,7 @@ namespace ITMJogo
 
         void Update()
         {
+            if (modoBoss && seguir != null && brasas != null) brasas.position = seguir.position + Vector3.down * 3f;
             // o alvo dos olhares: o kart do jogador
             Vector3 alvo = Vector3.zero;
             var pista = ITMPista.Atual;
@@ -345,6 +368,10 @@ namespace ITMJogo
             }
         }
 
-        void OnDestroy() { if (sol != null) sol.intensity = solBase; RenderSettings.ambientLight = ambBase; }
+        void OnDestroy()
+        {
+            if (sol != null) sol.intensity = solBase; RenderSettings.ambientLight = ambBase;
+            if (modoBoss) { RenderSettings.fogColor = fogAntes; RenderSettings.fogStartDistance = fogIni; RenderSettings.fogEndDistance = fogFim; RenderSettings.ambientLight = ambAntes2; }
+        }
     }
 }
