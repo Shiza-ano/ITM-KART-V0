@@ -198,7 +198,8 @@ namespace ITMJogo
             if (v == Ouro && id == 4) return "DIAMANTE";
             if (v == Ouro && id == 3) return "SOMBRA";
             if (v == Prata && id == 3) return "FANTASMA";   // o prateado ficava igual ao do Golden
-            if (v == Sombra && (id == 21 || id == 13)) return "IMPONENTE";   // v0.9p: Espectro e Magma (possuído pelo Espectro)
+            if (v == Sombra && (id == 21 || id == 13)) return "IMPONENTE";
+            if ((id == 8 && v == EqMagma) || (id == 9 && v == EqDino)) return "VIRA-CASACA";   // v0.9u   // v0.9p: Espectro e Magma (possuído pelo Espectro)
             return Nomes[Mathf.Clamp(v, 0, Total - 1)];
         }
 
@@ -234,6 +235,9 @@ namespace ITMJogo
         {
             int b = ITMSkins.Base(id);
             if ((b == 5 || id == 13 || id == 21) && (v == EqDino || v == EqMagma)) return false;
+            // v0.9u: o Team Dino Guy já É da Equipa Dino (e o Team Magma Guy da Magma): a versão da própria equipa ficava igual
+            // à normal; fica só a da equipa rival ("vira-casacas")
+            if ((id == 8 && v == EqDino) || (id == 9 && v == EqMagma)) return false;
             return true;
         }
 

@@ -854,7 +854,7 @@ namespace ITMPersonagens
             return raiz.gameObject;
         }
 
-        // 9. TeamDinoGuy (+19 peças)
+        // 9. TeamDinoGuy (+55 peças)
         static GameObject H8()
         {
             var raiz = ITMKit.Raiz("Team Dino Guy");
@@ -927,12 +927,48 @@ namespace ITMPersonagens
             ITMKit.Parte(g8, "HD_Dedo0", Forma.Esfera, 0.0192f, -0.193f, 0.0516f, 0f, 0f, 0f, 0.048f, 0.0576f, 0.048f, "team_amarelo", 0f);
             ITMKit.Parte(g8, "HD_Dedo1", Forma.Esfera, -0.0032f, -0.193f, 0.0516f, 0f, 0f, 0f, 0.048f, 0.0576f, 0.048f, "team_amarelo", 0f);
             ITMKit.Parte(g8, "HD_Dedo2", Forma.Esfera, -0.0256f, -0.193f, 0.0516f, 0f, 0f, 0f, 0.048f, 0.0576f, 0.048f, "team_amarelo", 0f);
+            ITMKit.Parte(g9, "Capuz_Mandibula", Forma.CaixaRedonda, 0f, 0.5f, 0.31f, -8f, 0f, 0f, 0.62f, 0.1f, 0.3f, "team_azul", 0.5f);
+            ITMKit.Parte(g9, "Dente0", Forma.Cone, -0.24f, 0.43f, 0.398f, 180f, 0f, 0f, 0.055f, 0.08f, 0.055f, "branco", 0f);
+            ITMKit.Parte(g9, "Dente1", Forma.Cone, -0.16f, 0.43f, 0.422f, 180f, 0f, 0f, 0.055f, 0.08f, 0.055f, "branco", 0f);
+            ITMKit.Parte(g9, "Dente2", Forma.Cone, -0.08f, 0.43f, 0.446f, 180f, 0f, 0f, 0.055f, 0.08f, 0.055f, "branco", 0f);
+            ITMKit.Parte(g9, "Dente3", Forma.Cone, 0f, 0.43f, 0.47f, 180f, 0f, 0f, 0.055f, 0.08f, 0.055f, "branco", 0f);
+            ITMKit.Parte(g9, "Dente4", Forma.Cone, 0.08f, 0.43f, 0.446f, 180f, 0f, 0f, 0.055f, 0.08f, 0.055f, "branco", 0f);
+            ITMKit.Parte(g9, "Dente5", Forma.Cone, 0.16f, 0.43f, 0.422f, 180f, 0f, 0f, 0.055f, 0.08f, 0.055f, "branco", 0f);
+            ITMKit.Parte(g9, "Dente6", Forma.Cone, 0.24f, 0.43f, 0.398f, 180f, 0f, 0f, 0.055f, 0.08f, 0.055f, "branco", 0f);
+            ITMKit.Parte(g9, "OlhoDinoE", Forma.Esfera, -0.17f, 0.66f, 0.26f, 0f, 0f, 0f, 0.13f, 0.13f, 0.11f, "branco", 0f);
+            ITMKit.Parte(g9, "PupilaDinoE", Forma.Esfera, -0.17f, 0.67f, 0.31f, 0f, 0f, 0f, 0.06f, 0.07f, 0.04f, "preto", 0f);
+            ITMKit.Parte(g9, "NarinaE", Forma.Esfera, -0.07f, 0.56f, 0.46f, 0f, 0f, 0f, 0.04f, 0.03f, 0.03f, "hd_team_azul_esc", 0f);
+            ITMKit.Parte(g9, "OlhoDinoD", Forma.Esfera, 0.17f, 0.66f, 0.26f, 0f, 0f, 0f, 0.13f, 0.13f, 0.11f, "branco", 0f);
+            ITMKit.Parte(g9, "PupilaDinoD", Forma.Esfera, 0.17f, 0.67f, 0.31f, 0f, 0f, 0f, 0.06f, 0.07f, 0.04f, "preto", 0f);
+            ITMKit.Parte(g9, "NarinaD", Forma.Esfera, 0.07f, 0.56f, 0.46f, 0f, 0f, 0f, 0.04f, 0.03f, 0.03f, "hd_team_azul_esc", 0f);
+            ITMKit.Parte(g0, "Placa0", Forma.CaixaRedonda, 0f, 0.36f, -0.2f, 45f, 0f, 0f, 0.045f, 0.175f, 0.175f, "team_amarelo", 0.3f);
+            ITMKit.Parte(g0, "Placa1", Forma.CaixaRedonda, 0f, 0.2f, -0.2f, 45f, 0f, 0f, 0.045f, 0.15f, 0.15f, "team_amarelo", 0.3f);
+            ITMKit.Parte(g0, "Placa2", Forma.CaixaRedonda, 0f, 0.04f, -0.2f, 45f, 0f, 0f, 0.045f, 0.125f, 0.125f, "team_amarelo", 0.3f);
+            ITMKit.Parte(raiz, "CaudaBase", Forma.Esfera, 0f, 0.5f, -0.16f, 0f, 0f, 0f, 0.22f, 0.2f, 0.2f, "team_azul", 0f);
+            ITMKit.Parte(raiz, "Cauda", Forma.Cone, 0f, 0.47f, -0.3f, -100f, 0f, 0f, 0.2f, 0.24f, 0.2f, "team_azul", 0f);
+            ITMKit.Parte(raiz, "CaudaRisca", Forma.Cilindro, 0f, 0.465f, -0.33f, -100f, 0f, 0f, 0.15f, 0.02f, 0.15f, "team_amarelo", 0f);
+            ITMKit.Parte(raiz, "Cinto", Forma.CaixaRedonda, 0f, 0.64f, 0f, 0f, 0f, 0f, 0.445f, 0.055f, 0.31f, "preto", 0.4f);
+            ITMKit.Parte(raiz, "Fivela", Forma.CaixaRedonda, 0f, 0.64f, 0.16f, 0f, 0f, 0f, 0.11f, 0.075f, 0.025f, "team_amarelo", 0.3f);
+            ITMKit.Parte(g5, "OmbreiraE", Forma.CaixaRedonda, 0f, 0.02f, 0f, 0f, 0f, 0f, 0.18f, 0.09f, 0.18f, "team_amarelo", 0.5f);
+            ITMKit.Parte(g6, "Garra0", Forma.Cone, -0.0192f, -0.225f, 0.06f, 160f, 0f, 0f, 0.025f, 0.04f, 0.025f, "osso", 0f);
+            ITMKit.Parte(g6, "Garra1", Forma.Cone, 0.0032f, -0.225f, 0.06f, 160f, 0f, 0f, 0.025f, 0.04f, 0.025f, "osso", 0f);
+            ITMKit.Parte(g6, "Garra2", Forma.Cone, 0.0256f, -0.225f, 0.06f, 160f, 0f, 0f, 0.025f, 0.04f, 0.025f, "osso", 0f);
+            ITMKit.Parte(g2, "GarraPe0", Forma.Cone, -0.06f, -0.22f, 0.215f, 90f, 0f, 0f, 0.035f, 0.05f, 0.035f, "osso", 0f);
+            ITMKit.Parte(g2, "GarraPe1", Forma.Cone, 0f, -0.22f, 0.215f, 90f, 0f, 0f, 0.035f, 0.05f, 0.035f, "osso", 0f);
+            ITMKit.Parte(g2, "GarraPe2", Forma.Cone, 0.06f, -0.22f, 0.215f, 90f, 0f, 0f, 0.035f, 0.05f, 0.035f, "osso", 0f);
+            ITMKit.Parte(g7, "OmbreiraD", Forma.CaixaRedonda, 0f, 0.02f, 0f, 0f, 0f, 0f, 0.18f, 0.09f, 0.18f, "team_amarelo", 0.5f);
+            ITMKit.Parte(g8, "Garra0", Forma.Cone, 0.0192f, -0.225f, 0.06f, 160f, 0f, 0f, 0.025f, 0.04f, 0.025f, "osso", 0f);
+            ITMKit.Parte(g8, "Garra1", Forma.Cone, -0.0032f, -0.225f, 0.06f, 160f, 0f, 0f, 0.025f, 0.04f, 0.025f, "osso", 0f);
+            ITMKit.Parte(g8, "Garra2", Forma.Cone, -0.0256f, -0.225f, 0.06f, 160f, 0f, 0f, 0.025f, 0.04f, 0.025f, "osso", 0f);
+            ITMKit.Parte(g4, "GarraPe0", Forma.Cone, -0.06f, -0.22f, 0.215f, 90f, 0f, 0f, 0.035f, 0.05f, 0.035f, "osso", 0f);
+            ITMKit.Parte(g4, "GarraPe1", Forma.Cone, 0f, -0.22f, 0.215f, 90f, 0f, 0f, 0.035f, 0.05f, 0.035f, "osso", 0f);
+            ITMKit.Parte(g4, "GarraPe2", Forma.Cone, 0.06f, -0.22f, 0.215f, 90f, 0f, 0f, 0.035f, 0.05f, 0.035f, "osso", 0f);
             ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
             ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
             return raiz.gameObject;
         }
 
-        // 10. TeamMagmaGuy (+19 peças)
+        // 10. TeamMagmaGuy (+43 peças)
         static GameObject H9()
         {
             var raiz = ITMKit.Raiz("Team Magma Guy");
@@ -1004,6 +1040,30 @@ namespace ITMPersonagens
             ITMKit.Parte(g8, "HD_Dedo0", Forma.Esfera, 0.0192f, -0.193f, 0.0516f, 0f, 0f, 0f, 0.048f, 0.0576f, 0.048f, "team_preto", 0f);
             ITMKit.Parte(g8, "HD_Dedo1", Forma.Esfera, -0.0032f, -0.193f, 0.0516f, 0f, 0f, 0f, 0.048f, 0.0576f, 0.048f, "team_preto", 0f);
             ITMKit.Parte(g8, "HD_Dedo2", Forma.Esfera, -0.0256f, -0.193f, 0.0516f, 0f, 0f, 0f, 0.048f, 0.0576f, 0.048f, "team_preto", 0f);
+            ITMKit.Parte(g9, "Capuz", Forma.CaixaRedonda, 0f, 0.12f, -0.2f, 12f, 0f, 0f, 0.7f, 0.34f, 0.36f, "hd_team_vermelho_esc", 0.5f);
+            ITMKit.Parte(g9, "FendaLava0", Forma.CaixaRedonda, -0.405f, 0.36f, 0.08f, 0f, 0f, 18f, 0.018f, 0.19f, 0.035f, "laranja_brilho", 0.3f);
+            ITMKit.Parte(g9, "FendaLava1", Forma.CaixaRedonda, 0.405f, 0.3f, 0.05f, 0f, 0f, -22f, 0.018f, 0.19f, 0.035f, "laranja_brilho", 0.3f);
+            ITMKit.Parte(g9, "FendaLava2", Forma.CaixaRedonda, 0.12f, 0.73f, -0.02f, 0f, 0f, 70f, 0.018f, 0.19f, 0.035f, "laranja_brilho", 0.3f);
+            ITMKit.Parte(g9, "FendaLava3", Forma.CaixaRedonda, -0.22f, 0.5f, -0.33f, 0f, 0f, 40f, 0.018f, 0.19f, 0.035f, "laranja_brilho", 0.3f);
+            ITMKit.Parte(g0, "Peitoral", Forma.CaixaRedonda, 0f, 0.21f, 0.15f, 0f, 0f, 0f, 0.36f, 0.34f, 0.06f, "team_preto", 0.4f);
+            ITMKit.Parte(g0, "EstampaPeitoral", Forma.Quad, 0f, 0.22f, 0.183f, 0f, 0f, 0f, 0.2f, 0.2f, 1f, "emblema_magma", 0f);
+            ITMKit.Parte(g0, "VeioLava0", Forma.CaixaRedonda, -0.15f, 0.24f, 0.182f, 0f, 0f, 8f, 0.016f, 0.22f, 0.012f, "laranja_brilho", 0.3f);
+            ITMKit.Parte(g0, "VeioLava1", Forma.CaixaRedonda, 0.15f, 0.22f, 0.182f, 0f, 0f, -12f, 0.016f, 0.2f, 0.012f, "laranja_brilho", 0.3f);
+            ITMKit.Parte(g0, "VeioLava2", Forma.CaixaRedonda, 0f, 0.07f, 0.182f, 0f, 0f, 90f, 0.016f, 0.18f, 0.012f, "laranja_brilho", 0.3f);
+            ITMKit.Parte(g5, "OmbreiraE", Forma.Cone, 0f, 0.03f, 0f, 0f, 0f, 0f, 0.21f, 0.11f, 0.21f, "team_preto", 0f);
+            ITMKit.Parte(g5, "OmbreiraECratera", Forma.Esfera, 0f, 0.11f, 0f, 0f, 0f, 0f, 0.08f, 0.04f, 0.08f, "laranja_brilho", 0f);
+            ITMKit.Parte(g6, "BracadeiraE", Forma.Cilindro, 0f, -0.09f, 0f, 0f, 0f, 0f, 0.155f, 0.022f, 0.155f, "laranja_brilho", 0f);
+            ITMKit.Parte(g2, "SolaLava", Forma.CaixaRedonda, 0f, -0.255f, 0.045f, 0f, 0f, 0f, 0.22f, 0.012f, 0.33f, "laranja_brilho", 0.3f);
+            ITMKit.Parte(g7, "OmbreiraD", Forma.Cone, 0f, 0.03f, 0f, 0f, 0f, 0f, 0.21f, 0.11f, 0.21f, "team_preto", 0f);
+            ITMKit.Parte(g7, "OmbreiraDCratera", Forma.Esfera, 0f, 0.11f, 0f, 0f, 0f, 0f, 0.08f, 0.04f, 0.08f, "laranja_brilho", 0f);
+            ITMKit.Parte(g8, "BracadeiraD", Forma.Cilindro, 0f, -0.09f, 0f, 0f, 0f, 0f, 0.155f, 0.022f, 0.155f, "laranja_brilho", 0f);
+            ITMKit.Parte(g4, "SolaLava", Forma.CaixaRedonda, 0f, -0.255f, 0.045f, 0f, 0f, 0f, 0.22f, 0.012f, 0.33f, "laranja_brilho", 0.3f);
+            ITMKit.Parte(raiz, "Cinto", Forma.CaixaRedonda, 0f, 0.64f, 0f, 0f, 0f, 0f, 0.445f, 0.055f, 0.31f, "team_preto", 0.4f);
+            ITMKit.Parte(raiz, "Fivela", Forma.CaixaRedonda, 0f, 0.64f, 0.16f, 0f, 0f, 0f, 0.1f, 0.075f, 0.025f, "laranja_brilho", 0.3f);
+            ITMKit.Parte(g0, "Mochila", Forma.CaixaRedonda, 0f, 0.2f, -0.22f, 0f, 0f, 0f, 0.3f, 0.32f, 0.14f, "team_preto", 0.6f);
+            ITMKit.Parte(g0, "MochilaJanela", Forma.Cilindro, 0f, 0.2f, -0.295f, 90f, 0f, 0f, 0.14f, 0.01f, 0.14f, "laranja_brilho", 0f);
+            ITMKit.Parte(g0, "MochilaTuboE", Forma.Cilindro, -0.12f, 0.42f, -0.22f, 0f, 0f, 0f, 0.045f, 0.06f, 0.045f, "metal_escuro", 0f);
+            ITMKit.Parte(g0, "MochilaTuboD", Forma.Cilindro, 0.12f, 0.42f, -0.22f, 0f, 0f, 0f, 0.045f, 0.06f, 0.045f, "metal_escuro", 0f);
             ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
             ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
             return raiz.gameObject;

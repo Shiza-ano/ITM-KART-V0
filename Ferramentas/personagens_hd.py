@@ -251,6 +251,84 @@ def _pulseira(lado_nome):
     return fn
 
 
+# v0.9u REMODEL das duas personagens das equipas (peças a mais por cima do modelo base)
+def _gt(gr):
+    m = {'raiz': 'raiz'}
+    for k, v in gr.items():
+        n = v['nome']
+        if n.startswith('Tronco'): m['T'] = k
+        elif n in ('Cabeca', 'BracoE', 'BracoD', 'AntebracoE', 'AntebracoD', 'CanelaE', 'CanelaD'): m[n] = k
+    return m
+
+
+def _pp(g, nome, forma, pos, rot, esc, mat, param=0):
+    return dict(g=g, nome=nome, forma=forma, pos=list(pos), rot=list(rot), esc=list(esc), mat=mat, param=param)
+
+
+def _team_dino(gr, pa):
+    """capuz com boca de dino (dentes, olhos, narinas), placas de estegossauro nas costas, cauda, cinto com fivela,
+    ombreiras e garras nas luvas e nas botas"""
+    g = _gt(gr); C, T = g.get('Cabeca'), g.get('T')
+    if C is None or T is None: return []
+    o = [_pp(C, 'Capuz_Mandibula', 'CaixaRedonda', (0, 0.5, 0.31), (-8, 0, 0), (0.62, 0.1, 0.3), 'team_azul', 0.5)]
+    for i in range(7):
+        x = -0.24 + i * 0.08
+        o.append(_pp(C, 'Dente%d' % i, 'Cone', (x, 0.43, 0.47 - abs(x) * 0.3), (180, 0, 0), (0.055, 0.08, 0.055), 'branco'))
+    for sx, l in ((-1, 'E'), (1, 'D')):
+        o.append(_pp(C, 'OlhoDino' + l, 'Esfera', (sx * 0.17, 0.66, 0.26), (0, 0, 0), (0.13, 0.13, 0.11), 'branco'))
+        o.append(_pp(C, 'PupilaDino' + l, 'Esfera', (sx * 0.17, 0.67, 0.31), (0, 0, 0), (0.06, 0.07, 0.04), 'preto'))
+        o.append(_pp(C, 'Narina' + l, 'Esfera', (sx * 0.07, 0.56, 0.46), (0, 0, 0), (0.04, 0.03, 0.03), 'hd_team_azul_esc'))
+    for i, y in enumerate((0.36, 0.2, 0.04)):
+        t = 0.14 - 0.02 * i
+        o.append(_pp(T, 'Placa%d' % i, 'CaixaRedonda', (0, y, -0.2), (45, 0, 0), (0.045, t * 1.25, t * 1.25), 'team_amarelo', 0.3))
+    o.append(_pp('raiz', 'CaudaBase', 'Esfera', (0, 0.5, -0.16), (0, 0, 0), (0.22, 0.2, 0.2), 'team_azul'))
+    o.append(_pp('raiz', 'Cauda', 'Cone', (0, 0.47, -0.3), (-100, 0, 0), (0.2, 0.24, 0.2), 'team_azul'))
+    o.append(_pp('raiz', 'CaudaRisca', 'Cilindro', (0, 0.465, -0.33), (-100, 0, 0), (0.15, 0.02, 0.15), 'team_amarelo'))
+    o.append(_pp('raiz', 'Cinto', 'CaixaRedonda', (0, 0.64, 0), (0, 0, 0), (0.445, 0.055, 0.31), 'preto', 0.4))
+    o.append(_pp('raiz', 'Fivela', 'CaixaRedonda', (0, 0.64, 0.16), (0, 0, 0), (0.11, 0.075, 0.025), 'team_amarelo', 0.3))
+    for l in 'ED':
+        if g.get('Braco' + l): o.append(_pp(g['Braco' + l], 'Ombreira' + l, 'CaixaRedonda', (0, 0.02, 0), (0, 0, 0), (0.18, 0.09, 0.18), 'team_amarelo', 0.5))
+        a = g.get('Antebraco' + l); sg = 1 if l == 'E' else -1
+        if a:
+            for i, x in enumerate((-0.0192, 0.0032, 0.0256)):
+                o.append(_pp(a, 'Garra%d' % i, 'Cone', (x * sg, -0.225, 0.06), (160, 0, 0), (0.025, 0.04, 0.025), 'osso'))
+        c = g.get('Canela' + l)
+        if c:
+            for i, x in enumerate((-0.06, 0, 0.06)):
+                o.append(_pp(c, 'GarraPe%d' % i, 'Cone', (x, -0.22, 0.215), (90, 0, 0), (0.035, 0.05, 0.035), 'osso'))
+    return o
+
+
+def _team_magma(gr, pa):
+    """capuz de pedra vulcânica com fendas de lava, peitoral preto com veios a brilhar (e o emblema por cima),
+    ombreiras-vulcão, braçadeiras de lava, cinto, mochila-tanque e solas a brilhar"""
+    g = _gt(gr); C, T = g.get('Cabeca'), g.get('T')
+    if C is None or T is None: return []
+    o = [_pp(C, 'Capuz', 'CaixaRedonda', (0, 0.12, -0.2), (12, 0, 0), (0.7, 0.34, 0.36), 'hd_team_vermelho_esc', 0.5)]
+    for i, (x, y, z, rz) in enumerate([(-0.405, 0.36, 0.08, 18), (0.405, 0.3, 0.05, -22), (0.12, 0.73, -0.02, 70), (-0.22, 0.5, -0.33, 40)]):
+        o.append(_pp(C, 'FendaLava%d' % i, 'CaixaRedonda', (x, y, z), (0, 0, rz), (0.018, 0.19, 0.035), 'laranja_brilho', 0.3))
+    o.append(_pp(T, 'Peitoral', 'CaixaRedonda', (0, 0.21, 0.15), (0, 0, 0), (0.36, 0.34, 0.06), 'team_preto', 0.4))
+    o.append(_pp(T, 'EstampaPeitoral', 'Quad', (0, 0.22, 0.183), (0, 0, 0), (0.2, 0.2, 1), 'emblema_magma', 0))
+    for i, (x, y, rz, l) in enumerate([(-0.15, 0.24, 8, 0.22), (0.15, 0.22, -12, 0.2), (0, 0.07, 90, 0.18)]):
+        o.append(_pp(T, 'VeioLava%d' % i, 'CaixaRedonda', (x, y, 0.182), (0, 0, rz), (0.016, l, 0.012), 'laranja_brilho', 0.3))
+    for l in 'ED':
+        b = g.get('Braco' + l)
+        if b:
+            o.append(_pp(b, 'Ombreira' + l, 'Cone', (0, 0.03, 0), (0, 0, 0), (0.21, 0.11, 0.21), 'team_preto'))
+            o.append(_pp(b, 'Ombreira%sCratera' % l, 'Esfera', (0, 0.11, 0), (0, 0, 0), (0.08, 0.04, 0.08), 'laranja_brilho'))
+        a = g.get('Antebraco' + l)
+        if a: o.append(_pp(a, 'Bracadeira' + l, 'Cilindro', (0, -0.09, 0), (0, 0, 0), (0.155, 0.022, 0.155), 'laranja_brilho'))
+        c = g.get('Canela' + l)
+        if c: o.append(_pp(c, 'SolaLava', 'CaixaRedonda', (0, -0.255, 0.045), (0, 0, 0), (0.22, 0.012, 0.33), 'laranja_brilho', 0.3))
+    o.append(_pp('raiz', 'Cinto', 'CaixaRedonda', (0, 0.64, 0), (0, 0, 0), (0.445, 0.055, 0.31), 'team_preto', 0.4))
+    o.append(_pp('raiz', 'Fivela', 'CaixaRedonda', (0, 0.64, 0.16), (0, 0, 0), (0.1, 0.075, 0.025), 'laranja_brilho', 0.3))
+    o.append(_pp(T, 'Mochila', 'CaixaRedonda', (0, 0.2, -0.22), (0, 0, 0), (0.3, 0.32, 0.14), 'team_preto', 0.6))
+    o.append(_pp(T, 'MochilaJanela', 'Cilindro', (0, 0.2, -0.295), (90, 0, 0), (0.14, 0.01, 0.14), 'laranja_brilho'))
+    for sx, l in ((-1, 'E'), (1, 'D')):
+        o.append(_pp(T, 'MochilaTubo' + l, 'Cilindro', (sx * 0.12, 0.42, -0.22), (0, 0, 0), (0.045, 0.06, 0.045), 'metal_escuro'))
+    return o
+
+
 def juntar(*fs):
     return lambda gr, pa: [e for fn in fs for e in fn(gr, pa)]
 
@@ -259,6 +337,8 @@ EXTRA = {
     0: _relogio('D'),                               # Paulo: relógio inteligente
     1: _pulseira('E'),                              # Paulo Judo
     7: _pulseira('D'),                              # Indian Pride
+    8: _team_dino,                                  # v0.9u Team Dino Guy (remodel)
+    9: _team_magma,                                 # v0.9u Team Magma Guy (remodel)
     10: _relogio('E'),                              # Mourão
     11: juntar(_corrente, _pulseira('E')),          # Jhonny B.
     12: _relogio('D'),                              # Santos
