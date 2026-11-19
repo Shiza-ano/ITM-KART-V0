@@ -415,13 +415,6 @@ namespace ITMJogo
         }
     }
 
-    // v0.9o modo ELIMINAÇÃO: ligado pela escolha do mapa (ou pelo JOGAR JÁ); a lógica está no ITMPista
-    public static class ITMEliminacao
-    {
-        public static bool Ativo;
-        public static readonly float[] Portoes = { 0.3f, 0.5f, 0.7f, 0.85f };
-    }
-
     // v0.9o CONDUÇÃO ASSISTIDA (como no Mario Kart 8 Deluxe, para quem joga pouco): acelera sozinho (a não ser que estejas
     // a travar) e, perto da berma, puxa a direção com suavidade para dentro da estrada. Liga-se nas OPÇÕES; nas 3
     // primeiras corridas de sempre já vem ligada.

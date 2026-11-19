@@ -41,7 +41,7 @@ namespace ITMJogo
                 new Pagina { titulo = "MODOS DE JOGO", teclas = new string[0],
                     texto = Y + "CORRIDA A-B" + F + " · descer a montanha até à meta, contra 4 bots\n" + Y + "3 VOLTAS" + F + " · circuitos de cerca de 1 km\n" +
                             Y + "CONTRA-RELÓGIO" + F + " · bater o teu recorde e ganhar medalhas\n" + Y + "APANHA-FRUTA" + F + " · apanhar as filas de fruta (estrelas a 22, 40 e 60 % da fruta)\n" +
-                            Y + "TAÇAS" + F + " · 4 eventos e um BOSS no fim. Vencer o boss dá-te um kart novo.\n" + Y + "ELIMINAÇÃO" + F + " · numa descida, em cada um dos 4 portões sai o último\n\n<size=28>Na corrida livre escolhes a dificuldade com Q e E. Nas taças é fixa.</size>" },
+                            Y + "TAÇAS" + F + " · 4 eventos e um BOSS no fim. Vencer o boss dá-te um kart novo.\n\n<size=28>Na corrida livre escolhes a dificuldade com Q e E. Nas taças é fixa.</size>" },
                 new Pagina { titulo = "A GARAGEM", teclas = new string[0],
                     texto = "Antes de cada corrida escolhes o " + Y + "PILOTO" + F + " e o " + Y + "KART" + F + " na garagem.\nRaridades: <color=#B8C2CC>COMUM</color> · <color=#4FA8FF>RARO</color> · <color=#B060FF>ÉPICO</color> · <color=#FFB020>LENDÁRIO</color> · <color=#7FE7FF>CELESTIAL</color>\n" +
                             "<size=28>" + precos + ". Os Celestiais só se ganham nos bosses.</size>\n\n" +

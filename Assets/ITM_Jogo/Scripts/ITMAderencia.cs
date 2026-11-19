@@ -142,6 +142,23 @@ namespace ITMJogo
                     if (sai > 2f) { v -= nl * (sai - 2f) * (1f - Mathf.Exp(-10f * dt)) * w; rb.velocity = v; }
                 }
             }
+            // 3) v0.9u ENDIREITAR (feedback: "o kart fica torto mesmo com a pista reta"): se o kart estiver tombado para um lado
+            // em relação à estrada (bateu num lancil, numa pedra, aterrou mal), uma mola suave roda-o de volta à volta do eixo
+            // da frente. Não mexe no "nariz" (subidas e descidas) nem na direção.
+            if (ok)
+            {
+                Vector3 f = transform.forward;
+                Vector3 upP = Vector3.ProjectOnPlane(transform.up, f), nP = Vector3.ProjectOnPlane(n, f);
+                if (upP.sqrMagnitude > 1e-4f && nP.sqrMagnitude > 1e-4f)
+                {
+                    float rolar = Vector3.SignedAngle(upP, nP, f);          // graus que faltam para ficar direito
+                    if (Mathf.Abs(rolar) > 2f && Mathf.Abs(rolar) < 60f)
+                    {
+                        float wf = Vector3.Dot(rb.angularVelocity, f);
+                        rb.AddTorque(f * (rolar * Mathf.Deg2Rad * 30f - wf * 6f), ForceMode.Acceleration);
+                    }
+                }
+            }
             // 2) menos deslize de lado (só sem derrapar: o drift continua a escorregar como deve)
             if (!k.IsDrifting)
             {

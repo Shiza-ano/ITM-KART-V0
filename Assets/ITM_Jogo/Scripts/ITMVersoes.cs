@@ -391,7 +391,10 @@ namespace ITMJogo
             else { larg = hw * 0.6f; alt = larg * 0.34f; c = hb.center + up * (hb.size.y * 0.06f); }
             // encosta à superfície mais à frente naquela zona (capacetes, visores, focinhos)
             float frente;
-            if (Frente(go.transform, c, larg * 0.5f, fr, out frente)) c += fr * (frente - Vector3.Dot(c, fr) + hw * 0.015f);
+            // v0.9u: com olhos, os óculos ficam à frente dos olhos e nunca vão parar à pala de um boné (Cria do Rio)
+            float frenteOlhos = tem ? Vector3.Dot(c, fr) + Vector3.Dot(eb.extents, new Vector3(Mathf.Abs(fr.x), Mathf.Abs(fr.y), Mathf.Abs(fr.z))) : 0f;
+            if (Frente(go.transform, c, larg * 0.5f, fr, out frente) && (!tem || frente - frenteOlhos < hw * 0.08f)) c += fr * (frente - Vector3.Dot(c, fr) + hw * 0.015f);
+            else if (tem) c += fr * (frenteOlhos - Vector3.Dot(c, fr) + hw * 0.02f);
             else c += fr * (hw * 0.5f);
             var rosa = new Color(1f, 0.35f, 0.62f); var preto = new Color(0.05f, 0.05f, 0.07f);
             float esp = Mathf.Max(0.01f, hw * 0.035f);

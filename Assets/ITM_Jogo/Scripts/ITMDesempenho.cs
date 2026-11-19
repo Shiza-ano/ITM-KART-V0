@@ -44,6 +44,8 @@ namespace ITMJogo
             Physics.reuseCollisionCallbacks = true;
             gcAntes = System.GC.CollectionCount(0);
             ITMLuz.Ligar();   // v0.9p luz, cor e sombra de contacto dos karts
+            var nuv = GameObject.Find("Clouds");   // v0.9u: nuvens que a câmara atravessa nas descidas A-B (manchas cor-de-rosa no ecrã)
+            if (nuv != null && nuv.GetComponent<ITMNuvensLonge>() == null) nuv.AddComponent<ITMNuvensLonge>();
             // v0.7.1: sem resolução dinâmica nem sombras cortadas (o jogo ficava desfocado/"morto"); se alguma versão
             // antiga deixou o URP a menos de 100 %, repõe a escala a 1
             asset = GraphicsSettings.currentRenderPipeline;
@@ -117,5 +119,27 @@ namespace ITMJogo
         void OnApplicationQuit() { Repor(); }
 
         static void Repor() { }
+    }
+
+    // v0.9u: esconde as nuvens que ficam perto da câmara (nas descidas A-B a estrada passa ao nível delas e a câmara
+    // entrava-lhes por dentro: apareciam formas cor-de-rosa enormes a tapar o ecrã)
+    public class ITMNuvensLonge : MonoBehaviour
+    {
+        Renderer[] rs; float prox;
+        void Start() { rs = GetComponentsInChildren<Renderer>(true); }
+        void Update()
+        {
+            if (Time.time < prox || rs == null) return;
+            prox = Time.time + 0.2f;
+            var cam = Camera.main; if (cam == null) return;
+            var p = cam.transform.position;
+            foreach (var r in rs)
+            {
+                if (r == null) continue;
+                var b = r.bounds;
+                float d = Mathf.Sqrt(b.SqrDistance(p));
+                r.enabled = d > 60f;
+            }
+        }
     }
 }

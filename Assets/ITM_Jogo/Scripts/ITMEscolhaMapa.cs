@@ -12,7 +12,7 @@ namespace ITMJogo
     {
         public static bool Aberta;
 
-        public static readonly string[] NomesModo = { "CORRIDA A-B", "3 VOLTAS", "CONTRA-RELÓGIO", "APANHA-FRUTA", "TAÇAS", "ELIMINAÇÃO" };
+        public static readonly string[] NomesModo = { "CORRIDA A-B", "3 VOLTAS", "CONTRA-RELÓGIO", "APANHA-FRUTA", "TAÇAS" };   // v0.9u: o modo ELIMINAÇÃO saiu do jogo
         static readonly string[] DicasModo =
         {
             "4 bots · poder único · chega primeiro à meta lá em baixo",
@@ -236,7 +236,7 @@ namespace ITMJogo
             fitaX = -sel * PassoM;
             tModo.text = NomesModo[modo];
             icModo.sprite = ITMUI.Spr("Sprites/" + IconesModo[modo]);
-            caixaDif.gameObject.SetActive(modo == 0 || modo == 1 || modo == 5);
+            caixaDif.gameObject.SetActive(modo == 0 || modo == 1);
             MostrarDif();
             tDicaModo.text = DicasModo[modo];
             pilulaCor.color = ITMUI.Hex(CoresModo[modo]);
@@ -537,8 +537,8 @@ namespace ITMJogo
             // teclado
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Mudar(sel + 1, true);
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Mudar(sel - 1, true);
-            if ((modo == 0 || modo == 1 || modo == 5) && Input.GetKeyDown(KeyCode.Q)) MudarDif(-1);
-            if ((modo == 0 || modo == 1 || modo == 5) && Input.GetKeyDown(KeyCode.E)) MudarDif(1);
+            if ((modo == 0 || modo == 1) && Input.GetKeyDown(KeyCode.Q)) MudarDif(-1);
+            if ((modo == 0 || modo == 1) && Input.GetKeyDown(KeyCode.E)) MudarDif(1);
             if (caixaDif != null) caixaDif.localScale = Vector3.Lerp(caixaDif.localScale, Vector3.one, 1f - Mathf.Exp(-12f * dt));
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) MudarModo(-1);
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MudarModo(1);

@@ -289,6 +289,7 @@ namespace ITMJogo
         // antes guardava a escala só uma vez e as duas escalas alternavam (o botão JOGAR "piscava" e ficava pequeno).
         // Agora, se outro script mudou a escala neste frame, essa passa a ser a base; o efeito é aplicado por cima.
         float alvo = 1f, atual = 1f; Vector3 base0, escrita; bool tem;
+        void Start() { if (GetComponent<ITMBotaoAnimado>() != null) Destroy(this); }   // v0.9u: só um efeito por botão
         public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) { alvo = 1.06f; }
         public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) { alvo = 1f; }
         public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { alvo = 0.94f; }

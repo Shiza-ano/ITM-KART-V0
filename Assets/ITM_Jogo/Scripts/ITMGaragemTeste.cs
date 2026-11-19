@@ -160,10 +160,10 @@ namespace ITMJogo
         //   LENDA: Taco 166 · Pizza 169 · Banana 171 · JDM 174 · Chuveiro 181 · Broca 186 · Ninja 190 · Tanque 197 ·
         //          Dragão 205 · Pesadelo 208 · Trono 218 · Coroa 219
         //                                        TACO   PIZZA  BANANA JDM    CHUV.  BROCA  NINJA  TANQUE TRONO  PESAD. DRAGÃO COROA
-        static readonly float[] maxKmh =        { 123,   121,   128,   124,   128,   129,   130,   133,   137,   136,   141,   140 };
-        static readonly float[] maxAcel =       { 11.5f, 11.8f, 10.6f, 13.4f, 11.9f, 10.9f, 13.2f, 11.0f, 12.4f, 13.2f, 12.6f, 13.6f };
-        static readonly float[] maxMan =        { 4.15f, 4.25f, 3.95f, 4.20f, 4.10f, 3.95f, 4.55f, 3.85f, 4.30f, 4.45f, 4.25f, 4.60f };
-        static readonly float[] maxForca =      { 1.20f, 1.30f, 1.30f, 1.15f, 1.40f, 1.70f, 1.25f, 1.90f, 1.60f, 1.60f, 1.85f, 1.65f };
+        static readonly float[] maxKmh =        { 123,   121,   128,   124,   128,   129,   130,   133,   137,   136,   139,   141 };   // v0.9u: a Coroa é a melhor em tudo (o Dragão já não a passa)
+        static readonly float[] maxAcel =       { 11.5f, 11.8f, 10.6f, 13.4f, 11.9f, 10.9f, 13.2f, 11.0f, 12.4f, 13.2f, 12.9f, 13.6f };
+        static readonly float[] maxMan =        { 4.15f, 4.25f, 3.95f, 4.20f, 4.10f, 3.95f, 4.55f, 3.85f, 4.30f, 4.45f, 4.35f, 4.60f };
+        static readonly float[] maxForca =      { 1.20f, 1.30f, 1.30f, 1.15f, 1.40f, 1.70f, 1.25f, 1.90f, 1.60f, 1.60f, 1.80f, 1.95f };
         static int K(int kart) { return Mathf.Clamp(kart, 0, raridade.Length - 1); }
         static float G(int gomos) { return Mathf.Clamp(gomos, 0, Segmentos) / (float)Segmentos; }
 

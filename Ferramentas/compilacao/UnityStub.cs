@@ -393,7 +393,7 @@ namespace UnityEngine
         public bool Contains(Vector2 p) { return false; }
     }
     public struct Bounds
-    {
+    { public float SqrDistance(Vector3 p) { return 0f; }
         public Bounds(Vector3 c, Vector3 s) : this() { center = c; size = s; extents = s; min = c; max = c; }
         public Vector3 center { get; set; }
         public Vector3 size { get; set; }

@@ -164,17 +164,15 @@ namespace ITMJogo
         }
 
         // o último mapa e modo jogados (ou, na 1.ª vez, a 1.ª descida A-B)
-        static bool elim;
         static void UltimaCorrida(out int m, out ITMModo.Modo modo, out string nomeModo)
         {
             m = ITMMapas.Indice(PlayerPrefs.GetString("ITM_Mapa", ""));
             if (m < 0 || m >= ITMMapas.Lista.Length || !ITMMapas.Lista[m].Disponivel) m = 0;
             int mm = PlayerPrefs.HasKey("ITM_Mapa") ? ITMEscolhaMapa.ModoEscolhido : 0;
             if (mm == 4) mm = ITMMapas.Lista[m].ab ? 0 : 1;   // (as taças não se repetem assim: corrida normal nesse mapa)
-            if (mm == 5 && !ITMMapas.Lista[m].ab) mm = 1;
-            elim = mm == 5;
+            if (mm >= 5) mm = 1;   // v0.9u: sem ELIMINAÇÃO
             modo = mm == 2 ? ITMModo.Modo.ContraRelogio : mm == 3 ? ITMModo.Modo.Fruta : ITMModo.Modo.Corrida;
-            nomeModo = mm == 2 ? "CONTRA-RELÓGIO" : mm == 3 ? "APANHA-FRUTA" : mm == 5 ? "ELIMINAÇÃO" : ITMMapas.Lista[m].ab ? "CORRIDA A-B" : "3 VOLTAS";
+            nomeModo = mm == 2 ? "CONTRA-RELÓGIO" : mm == 3 ? "APANHA-FRUTA" : ITMMapas.Lista[m].ab ? "CORRIDA A-B" : "3 VOLTAS";
         }
 
         void JogarJa()
@@ -185,7 +183,6 @@ namespace ITMJogo
             PlayerPrefs.SetInt(ITMMultijogador.ChaveJogadores, 1);
             ITMTacasAB.EventoAtivo = -1;
             ITMModo.Atual = modo;
-            ITMEliminacao.Ativo = elim;
             ITMSelecaoPersonagem.GuardarChassis();
             PlayerPrefs.SetString("ITM_Mapa", ITMMapas.Lista[m].cena);
             PlayerPrefs.Save();
