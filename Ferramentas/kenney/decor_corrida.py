@@ -8,7 +8,8 @@ PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../Assets/I
 COLIDE = 1 << 25
 # nível: 3 = tudo (circuito), 2 = partida + faixas + tendas, 1 = só o pórtico e as bandeiras
 CARROS = {'ITM_Monaco', 'ITM_Porto', 'ITM_Favela'}   # cidades: carros estacionados
-MAPAS = {'ITM_Monaco': 3, 'ITM_Canyon': 3, 'ITM_Arena': 3, 'ITM_Natal': 2, 'ITM_CanyonAB': 2, 'ITM_MonacoAB': 2, 'ITM_Descida': 2,
+MAPAS = {'ITM_Monaco': 3, 'ITM_Canyon': 1, 'ITM_Arena': 3, 'ITM_Natal': 2, 'ITM_CanyonAB': 1,   # v0.9u: o Canyon volta a ser faroeste (sem boxes nem torres)
+         'ITM_MonacoAB': 2, 'ITM_Descida': 2,
          'ITM_Porto': 1, 'ITM_Favela': 1, 'ITM_RioAB': 1, 'ITM_PortoAB': 1}
 
 
