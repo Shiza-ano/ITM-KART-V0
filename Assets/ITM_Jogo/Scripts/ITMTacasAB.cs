@@ -37,10 +37,10 @@ namespace ITMJogo
         // v0.9o BOSS COM PERSONALIDADE: a frase do boss no início (no auge) e quando perde (ao estilo do AB Go)
         public static readonly string[] FraseInicio =
         {
-            "SOU PANADINHA POR FORA E RÁPIDA POR DENTRO. NO MORRO NINGUÉM ME APANHA!",
-            "AQUI NO PORTO QUEM MANDA É O MOLHO. VAIS SAIR DAQUI A ARDER!",
+            "SOU PANADINHA POR FORA E RÁPIDA POR DENTRO. NO MORRO, ENTRE PIPAS E BANDEIRINHAS, NINGUÉM ME APANHA!",
+            "AQUI NO PORTO QUEM MANDA É O MOLHO. NOITE DE SÃO JOÃO E VAIS SAIR DAQUI A ARDER!",
             "ESTAS CRATERAS SÃO DO TEMPO DOS DINOSSAUROS... E EU AINDA CÁ ESTOU!",
-            "SENTES O CALOR? É O CANYON A DERRETER O TEU KART!",
+            "SENTES O CALOR, COWBOY? É O CANYON A DERRETER O TEU KART!",
             "NINGUÉM ME VÊ PASSAR... SÓ ME VÊEM A CORTAR A META.",
         };
         public static readonly string[] FraseDerrota =

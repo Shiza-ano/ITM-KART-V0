@@ -50,10 +50,19 @@ namespace ITMJogo.Editor
             { "ITM_Mecha", new[] { new Vector3(70f, 16f, -95f), new Vector3(0f, 14f, 8f) } },              // sala de planeamento (mesa e gigantes)
             { "ITM_EspectroAB", new[] { new Vector3(-70f, 322f, 190f), new Vector3(-184f, 272f, 284f) } },   // v0.9s: a espiral da torre vista de fora
             { "ITM_Espectro", new[] { new Vector3(30f, 30f, -95f), new Vector3(0f, 22f, 10f) } },          // cemitério, catedral e o espinho de cristal
+            // v0.9u: o Colégio visto da Rua de Pádua Correia, por cima das casas: o complexo todo ligado (Setor D, torre, capela)
+            { "ITM_Colgaia", new[] { new Vector3(-10f, 42f, -165f), new Vector3(-12f, 6f, -40f) } },
+            // v0.9u: o morro da favela com as bandeirinhas, as pipas e o Cristo ao fundo
+            { "ITM_Favela", new[] { new Vector3(-70f, 42f, -70f), new Vector3(-30f, 38f, 200f) } },
         };
 
         // v0.9s: fotos a voltar a tirar porque a câmara mudou (o 2b tira-as uma vez, mesmo sem refazer o mapa)
-        static readonly Dictionary<string, string> FotosRefazer = new Dictionary<string, string> { { "ITM_EspectroAB", "v09s" } };
+        // v0.9u: os mapas remodelados (Rio, Rio A-B, Porto, Colégio, Canyon, Canyon A-B) e os de obstáculos novos
+        static readonly Dictionary<string, string> FotosRefazer = new Dictionary<string, string>
+        {
+            { "ITM_EspectroAB", "v09s" }, { "ITM_Favela", "v09u" }, { "ITM_RioAB", "v09u" }, { "ITM_Porto", "v09u" }, { "ITM_Colgaia", "v09u" },
+            { "ITM_Canyon", "v09u" }, { "ITM_CanyonAB", "v09u" }, { "ITM_Espectro", "v09u" }, { "ITM_Mecha", "v09u" },
+        };
         public static List<string> Pendentes()
         {
             var l = new List<string>();
