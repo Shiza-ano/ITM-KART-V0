@@ -67,14 +67,21 @@ namespace ITMJogo
                 case Item.Trovoada: return "Itens/trovoada";
                 case Item.Fumo: return "Itens/fumo";
                 case Item.Picos: return "Itens/picos";
-                // v0.9o: os poderes novos usam o ícone mais parecido dos itens que já existem
-                case Item.Onda: case Item.Bomba: return "Itens/picos";
-                case Item.Intangivel: case Item.TempoParado: return "Itens/lenda";
-                case Item.BolhaIma: case Item.Orbita: return "Itens/escudo";
-                case Item.Tornado: case Item.Hipnose: return "Itens/fumo";
+                // v0.9u: cada poder tem o seu ícone 3D (antes repetiam os dos itens)
+                case Item.Onda: return "Itens/onda";
+                case Item.Bomba: return "Itens/bomba";
+                case Item.Intangivel: return "Itens/intangivel";
+                case Item.TempoParado: return "Itens/tempo";
+                case Item.BolhaIma: return "Itens/bolhaima";
+                case Item.Orbita: return "Itens/orbita";
+                case Item.Tornado: return "Itens/tornado";
+                case Item.Hipnose: return "Itens/hipnose";
                 case Item.BolaRolante: return "Itens/bola";
-                case Item.Laser: case Item.Nuvem: return "Itens/trovoada";
-                case Item.Lava: case Item.Voo: case Item.Mergulho: return "Itens/turbo";
+                case Item.Laser: return "Itens/laser";
+                case Item.Nuvem: return "Itens/nuvem";
+                case Item.Lava: return "Itens/lava";
+                case Item.Voo: return "Itens/voo";
+                case Item.Mergulho: return "Itens/mergulho";
             }
             return null;
         }
@@ -101,11 +108,11 @@ namespace ITMJogo
         // v0.9o: as caixas dos circuitos também dão algumas MECÂNICAS NOVAS dos poderes (onda, bolha, bomba, tornado, órbita;
         // e o VOO e o MERGULHO para quem vai lá atrás, para apanhar os da frente)
         static readonly Item[] Frente = { Item.Oleo, Item.Bola, Item.Muro, Item.Escudo, Item.Fumo, Item.Turbo, Item.Onda, Item.BolhaIma };
-        static readonly float[] PFrente = { 18, 18, 13, 13, 13, 9, 5, 7, 6 };
+        static readonly float[] PFrente = { 18, 18, 13, 13, 13, 5, 7, 6 };   // v0.9u: sem o peso do Super Saco
         static readonly Item[] Meio = { Item.Bola, Item.Nata, Item.Turbo, Item.TriploTurbo, Item.Oleo, Item.Fumo, Item.Muro, Item.Escudo, Item.Picos, Item.Bomba, Item.Tornado, Item.Orbita };
-        static readonly float[] PMeio = { 15, 13, 10, 9, 9, 8, 7, 6, 5, 4, 7, 6, 5 };
+        static readonly float[] PMeio = { 15, 13, 10, 9, 9, 8, 7, 6, 5, 7, 6, 5 };
         static readonly Item[] Tras = { Item.TriploTurbo, Item.Lenda, Item.Picos, Item.Nata, Item.Turbo, Item.Bola, Item.Trovoada, Item.Escudo, Item.Voo, Item.Mergulho, Item.Hipnose };
-        static readonly float[] PTras = { 17, 11, 10, 12, 10, 8, 7, 4, 4, 7, 6, 5 };
+        static readonly float[] PTras = { 17, 11, 10, 12, 10, 8, 7, 4, 7, 6, 5 };
 
         static Item Pesar(Item[] itens, float[] pesos)
         {
