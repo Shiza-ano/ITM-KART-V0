@@ -15,6 +15,10 @@ namespace ITMJogo
         Transform raiz, boca, volante, bandeira;
         // v0.9r: adereços dos emotes novos (malagueta, esponja, frigideira, bolha, microfone, equalizador, onda de choque)
         Transform adereco, frigideira, bolha, onda, estrela;
+        // v0.9u: adereços dos emotes remodelados (bandeira Dino, punho de lava, prancheta + caneta + carimbo da MJC, fendas de lava)
+        Transform adereco2, carimbo, fendas;
+        bool aderecoEsq;
+        float ondaCiclo = 4.6f, ondaIni = 2.65f, ondaDur = 0.75f, ondaRaio = 2.6f; Color ondaCor = new Color(1f, 0.95f, 0.8f, 0.5f);
         readonly List<Transform> barras = new List<Transform>();
         ITMPersonagens.ITMRig rig;
         float fase0 = -1f;
@@ -64,6 +68,58 @@ namespace ITMJogo
                     Parte(estrela, PrimitiveType.Cube, Vector3.zero, new Vector3(h * 0.035f, h * 0.26f, h * 0.02f), new Color(1f, 1f, 0.85f, 1f));
                     Parte(estrela, PrimitiveType.Sphere, Vector3.zero, Vector3.one * h * 0.09f, new Color(1f, 1f, 0.7f, 0.5f));
                     break;
+                case 8: // bandeira azul da Team Dino (com o dino verde) na mão esquerda
+                    adereco = Grupo("BandeiraDino"); aderecoEsq = true;
+                    Parte(adereco, PrimitiveType.Cylinder, new Vector3(0, -h * 0.2f, 0), new Vector3(h * 0.025f, h * 0.32f, h * 0.025f), new Color(0.85f, 0.85f, 0.88f, 1f));
+                    Parte(adereco, PrimitiveType.Sphere, new Vector3(0, -h * 0.53f, 0), Vector3.one * h * 0.045f, new Color(1f, 0.85f, 0.2f, 1f));
+                    Parte(adereco, PrimitiveType.Cube, new Vector3(h * 0.15f, -h * 0.4f, 0), new Vector3(h * 0.28f, h * 0.18f, h * 0.012f), new Color(0.15f, 0.4f, 0.95f, 1f));
+                    Parte(adereco, PrimitiveType.Sphere, new Vector3(h * 0.15f, -h * 0.4f, 0), new Vector3(h * 0.09f, h * 0.09f, h * 0.02f), new Color(0.3f, 0.85f, 0.3f, 1f));
+                    Parte(adereco, PrimitiveType.Cube, new Vector3(h * 0.15f, -h * 0.315f, 0), new Vector3(h * 0.28f, h * 0.012f, h * 0.014f), Color.white);
+                    break;
+                case 9: // punho a ferver em lava (cresce enquanto carrega) + onda de lava no chão ao esmurrar
+                    adereco = Grupo("PunhoLava");
+                    Parte(adereco, PrimitiveType.Sphere, Vector3.zero, Vector3.one * h * 0.12f, new Color(1f, 0.55f, 0.08f, 1f));
+                    Parte(adereco, PrimitiveType.Sphere, Vector3.zero, Vector3.one * h * 0.07f, new Color(1f, 0.95f, 0.5f, 1f));
+                    Parte(adereco, PrimitiveType.Sphere, Vector3.zero, Vector3.one * h * 0.2f, new Color(1f, 0.25f, 0.05f, 0.3f));
+                    onda = Grupo("OndaLava");
+                    Parte(onda, PrimitiveType.Cylinder, Vector3.zero, new Vector3(1f, 0.01f, 1f), new Color(1f, 0.45f, 0.05f, 0.6f));
+                    ondaCiclo = 4.4f; ondaIni = 1.45f; ondaDur = 0.6f; ondaRaio = 2.2f; ondaCor = new Color(1f, 0.45f, 0.05f, 0.7f);
+                    break;
+                case 13: // fendas de lava no chão (crescem enquanto treme) + onda na aterragem
+                    fendas = Grupo("Fendas");
+                    for (int i = 0; i < 10; i++)
+                    {
+                        float a = i * Mathf.PI * 2f / 10f + (i % 2) * 0.2f, rr = h * (0.35f + 0.15f * (i % 3));
+                        var g = Parte(fendas, PrimitiveType.Cube, new Vector3(Mathf.Cos(a) * rr, h * 0.008f, Mathf.Sin(a) * rr), new Vector3(h * 0.38f, h * 0.012f, h * 0.035f), new Color(1f, 0.45f, 0.05f, 1f));
+                        g.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg + 10f * (i % 3), 0);
+                    }
+                    Parte(fendas, PrimitiveType.Cylinder, new Vector3(0, h * 0.005f, 0), new Vector3(h * 0.6f, h * 0.006f, h * 0.6f), new Color(0.12f, 0.08f, 0.06f, 1f));
+                    onda = Grupo("OndaAterragem");
+                    Parte(onda, PrimitiveType.Cylinder, Vector3.zero, new Vector3(1f, 0.01f, 1f), new Color(1f, 0.5f, 0.1f, 0.6f));
+                    ondaCiclo = 4.2f; ondaIni = 2.3f; ondaDur = 0.6f; ondaRaio = 2.8f; ondaCor = new Color(1f, 0.5f, 0.1f, 0.6f);
+                    break;
+                case 15: // prancheta (mão esquerda), caneta (mão direita) e carimbo vermelho de FALTA por cima da cabeça
+                {
+                    adereco = Grupo("Prancheta"); aderecoEsq = true;
+                    Parte(adereco, PrimitiveType.Cube, new Vector3(0, -h * 0.05f, h * 0.02f), new Vector3(h * 0.17f, h * 0.22f, h * 0.012f), new Color(0.55f, 0.36f, 0.18f, 1f));
+                    Parte(adereco, PrimitiveType.Cube, new Vector3(0, -h * 0.06f, h * 0.028f), new Vector3(h * 0.15f, h * 0.18f, h * 0.004f), new Color(0.97f, 0.97f, 0.95f, 1f));
+                    Parte(adereco, PrimitiveType.Cube, new Vector3(0, h * 0.055f, h * 0.03f), new Vector3(h * 0.07f, h * 0.025f, h * 0.012f), new Color(0.7f, 0.72f, 0.75f, 1f));
+                    for (int i = 0; i < 4; i++)
+                        Parte(adereco, PrimitiveType.Cube, new Vector3(0, -h * (0.01f + i * 0.035f), h * 0.031f), new Vector3(h * 0.11f, h * 0.006f, h * 0.002f), new Color(0.35f, 0.45f, 0.75f, 1f));
+                    adereco2 = Grupo("Caneta");
+                    Parte(adereco2, PrimitiveType.Cylinder, new Vector3(0, -h * 0.04f, 0), new Vector3(h * 0.014f, h * 0.06f, h * 0.014f), new Color(0.15f, 0.3f, 0.85f, 1f));
+                    carimbo = Grupo("Carimbo");
+                    var disco = Parte(carimbo, PrimitiveType.Cylinder, Vector3.zero, new Vector3(h * 0.32f, h * 0.012f, h * 0.32f), new Color(0.9f, 0.1f, 0.1f, 1f));
+                    disco.localRotation = Quaternion.Euler(90, 0, 0);
+                    var aro = Parte(carimbo, PrimitiveType.Cylinder, new Vector3(0, 0, h * 0.008f), new Vector3(h * 0.25f, h * 0.012f, h * 0.25f), Color.white);
+                    aro.localRotation = Quaternion.Euler(90, 0, 0);
+                    foreach (float a in new[] { 45f, -45f })
+                    {
+                        var x = Parte(carimbo, PrimitiveType.Cube, new Vector3(0, 0, h * 0.016f), new Vector3(h * 0.2f, h * 0.045f, h * 0.01f), new Color(0.9f, 0.1f, 0.1f, 1f));
+                        x.localRotation = Quaternion.Euler(0, 0, a);
+                    }
+                    break;
+                }
                 case 27: // onda de choque da aterragem
                     onda = Grupo("Onda");
                     Parte(onda, PrimitiveType.Cylinder, Vector3.zero, new Vector3(1f, 0.01f, 1f), new Color(1f, 0.95f, 0.8f, 0.45f));
@@ -112,7 +168,7 @@ namespace ITMJogo
                                  (x + y) % 2 == 0 ? new Color(0.85f, 0.85f, 0.85f, 0.7f) : new Color(1f, 1f, 1f, 0.7f));
                     break;
                 case 17: // moscas em órbita
-                    for (int i = 0; i < 6; i++) Fixo(PrimitiveType.Sphere, Vector3.zero, Vector3.one * h * 0.04f, new Color(0.08f, 0.08f, 0.08f, 1f));
+                    for (int i = 0; i < 8; i++) Fixo(PrimitiveType.Sphere, Vector3.zero, Vector3.one * h * 0.04f, new Color(0.08f, 0.08f, 0.08f, 1f));
                     break;
                 case 20: // brilho na careca
                     Fixo(PrimitiveType.Cube, new Vector3(h * 0.12f, h * 1.05f, h * 0.05f), Vector3.one * h * 0.09f, new Color(1f, 1f, 0.85f, 1f));
@@ -338,8 +394,81 @@ namespace ITMJogo
                     case 2: Emitir(new Vector3(Random.Range(-0.1f, 0.1f) * h, h * 0.02f, 0), new Vector3(0, -h * 1.4f, 0) + Ao(h * 0.2f), h * 0.08f, Random.value < 0.5f ? new Color(0.3f, 0.8f, 1f, 0.9f) : new Color(1f, 0.6f, 0.1f, 0.9f), 0.35f); break;
                     case 4: if (Random.value < 0.5f) Emitir(new Vector3(0, h * 0.6f, 0) + Ao(h * 0.3f), Ao(h * 1.2f), h * 0.03f, new Color(1f, 0.85f, 0.2f, 1f), 0.4f, PrimitiveType.Cube); break;
                     case 7: Emitir(new Vector3(Random.Range(-h, h) * 0.4f, h * 1.3f, Random.Range(-h, h) * 0.3f), new Vector3(0, -h * 0.4f, 0), h * 0.05f, new Color(1f, 0.55f, 0.05f, 1f), 2f); break;
-                    case 9: Emitir(new Vector3(Random.Range(-0.3f, 0.3f) * h, h * 1.1f, 0), new Vector3(0, h * 0.9f, 0) + Ao(h * 0.15f), h * 0.09f, Random.value < 0.5f ? new Color(1f, 0.35f, 0.05f, 0.9f) : new Color(1f, 0.8f, 0.1f, 0.9f), 0.5f); break;
-                    case 13: Emitir(new Vector3(Random.Range(-0.3f, 0.3f) * h, h * 0.2f, Random.Range(-0.3f, 0.3f) * h), new Vector3(0, h * 1.6f, 0) + Ao(h * 0.3f), h * 0.08f, new Color(1f, 0.4f + Random.value * 0.3f, 0.05f, 1f), 0.8f); break;
+                    case 8:
+                    {
+                        float c = t % 4.6f;
+                        if (c < 1.8f && Random.value < 0.25f)   // pó dos passos da marcha
+                            Emitir(new Vector3(Random.Range(-0.15f, 0.15f) * h, h * 0.03f, Random.Range(-0.1f, 0.1f) * h), new Vector3(0, h * 0.2f, 0) + Ao(h * 0.25f), h * 0.07f, new Color(0.75f, 0.7f, 0.6f, 0.5f), 0.5f);
+                        else if (c >= 3.1f && c < 4.3f)          // RUGIDO: ondas azuis a sair da boca
+                        {
+                            Vector3 d; Vector3 o = BocaLocal(out d);
+                            Emitir(o, (d + Vector3.up * 0.6f).normalized * h * 2.2f + Ao(h * 0.3f), h * Random.Range(0.08f, 0.14f), Random.value < 0.5f ? new Color(0.3f, 0.6f, 1f, 0.6f) : new Color(0.6f, 0.95f, 0.6f, 0.6f), 0.5f);
+                        }
+                        if (c >= 2.8f && Random.value < 0.3f)    // pó das patadas do T-rex
+                            Emitir(new Vector3(Random.Range(-0.3f, 0.3f) * h, h * 0.03f, Random.Range(-0.2f, 0.2f) * h), new Vector3(0, h * 0.3f, 0) + Ao(h * 0.4f), h * 0.09f, new Color(0.7f, 0.62f, 0.5f, 0.55f), 0.6f);
+                        break;
+                    }
+                    case 9:
+                    {
+                        float c = t % 4.4f;
+                        if (c < 1.45f)   // brasas à volta do punho a carregar
+                        {
+                            Vector3 m = raiz.InverseTransformPoint(Mao(true));
+                            Emitir(m + Ao(h * 0.12f), new Vector3(0, h * 0.5f, 0) + Ao(h * 0.2f), h * Random.Range(0.025f, 0.05f), Random.value < 0.5f ? new Color(1f, 0.5f, 0.05f, 1f) : new Color(1f, 0.85f, 0.2f, 1f), 0.45f, PrimitiveType.Cube);
+                        }
+                        if (c >= 1.45f && !aterrou)
+                        {   // MURRO NO CHÃO: lava a saltar em coroa
+                            aterrou = true;
+                            for (int i = 0; i < 26; i++)
+                            {
+                                float a = i * Mathf.PI * 2f / 26f;
+                                Emitir(new Vector3(Mathf.Cos(a) * h * 0.25f, h * 0.05f, h * 0.35f + Mathf.Sin(a) * h * 0.25f), new Vector3(Mathf.Cos(a) * h * 0.9f, h * Random.Range(1.2f, 2.2f), Mathf.Sin(a) * h * 0.9f), h * Random.Range(0.06f, 0.11f), Random.value < 0.5f ? new Color(1f, 0.35f, 0.05f, 1f) : new Color(1f, 0.8f, 0.1f, 1f), 0.8f);
+                            }
+                        }
+                        if (c < 1.45f) aterrou = false;
+                        if (c >= 1.8f && c < 3.2f)   // vapor de lava a subir à volta (bíceps)
+                            Emitir(new Vector3(Random.Range(-0.4f, 0.4f) * h, h * 0.1f, Random.Range(-0.3f, 0.3f) * h), new Vector3(0, h * 1.2f, 0) + Ao(h * 0.15f), h * 0.08f, Random.value < 0.5f ? new Color(1f, 0.35f, 0.05f, 0.85f) : new Color(1f, 0.8f, 0.1f, 0.85f), 0.6f);
+                        else if (c >= 3.2f && Random.value < 0.5f)
+                            Emitir(raiz.InverseTransformPoint(Mao(true)) + Ao(h * 0.08f), new Vector3(0, h * 0.6f, 0) + Ao(h * 0.2f), h * 0.04f, new Color(1f, 0.6f, 0.1f, 1f), 0.5f, PrimitiveType.Cube);
+                        break;
+                    }
+                    case 13:
+                    {
+                        float c = t % 4.2f;
+                        if (c < 1.5f && Random.value < 0.4f + 0.4f * c)   // brasas a sair das fendas
+                        {
+                            float a = Random.value * Mathf.PI * 2f, rr = h * Random.Range(0.3f, 0.65f);
+                            Emitir(new Vector3(Mathf.Cos(a) * rr, h * 0.02f, Mathf.Sin(a) * rr), new Vector3(0, h * Random.Range(0.4f, 1f), 0) + Ao(h * 0.1f), h * 0.05f, new Color(1f, 0.45f + Random.value * 0.35f, 0.05f, 1f), 0.6f, PrimitiveType.Cube);
+                        }
+                        else if (c >= 1.5f && c < 2.3f)   // GÉISER de lava por baixo
+                            for (int i = 0; i < 3; i++)
+                                Emitir(new Vector3(Random.Range(-0.2f, 0.2f) * h, h * 0.05f, Random.Range(-0.2f, 0.2f) * h), new Vector3(0, h * Random.Range(2.5f, 3.6f), 0) + Ao(h * 0.3f), h * Random.Range(0.1f, 0.16f), Random.value < 0.4f ? new Color(1f, 0.85f, 0.2f, 1f) : new Color(1f, 0.35f + Random.value * 0.2f, 0.05f, 1f), 0.55f);
+                        if (c >= 2.3f && !aterrou)
+                        {   // aterragem: pedras e lava em anel
+                            aterrou = true;
+                            for (int i = 0; i < 22; i++)
+                            {
+                                float a = i * Mathf.PI * 2f / 22f;
+                                Emitir(new Vector3(Mathf.Cos(a) * h * 0.3f, h * 0.05f, Mathf.Sin(a) * h * 0.3f), new Vector3(Mathf.Cos(a), 0.5f, Mathf.Sin(a)) * h * 1.7f, h * 0.1f, i % 3 == 0 ? new Color(0.25f, 0.2f, 0.18f, 1f) : new Color(1f, 0.5f, 0.08f, 1f), 0.7f, i % 3 == 0 ? PrimitiveType.Cube : PrimitiveType.Sphere);
+                            }
+                        }
+                        if (c < 2.3f) aterrou = false;
+                        if (c >= 2.9f && Random.value < 0.5f)   // fumo cinzento no fim
+                            Emitir(new Vector3(Random.Range(-0.4f, 0.4f) * h, h * 0.1f, Random.Range(-0.4f, 0.4f) * h), new Vector3(0, h * 0.5f, 0) + Ao(h * 0.1f), h * 0.14f, new Color(0.45f, 0.42f, 0.4f, 0.45f), 1.2f);
+                        break;
+                    }
+                    case 15:
+                    {
+                        float c = t % 4.8f;
+                        if (c >= 2.5f && !dropou)
+                        {   // carimbo: pedacinhos vermelhos
+                            dropou = true;
+                            Vector3 cb = Cabeca() + new Vector3(0, h * 0.32f, 0);
+                            for (int i = 0; i < 16; i++) Emitir(cb, Random.onUnitSphere * h * 1.1f, h * 0.035f, new Color(0.95f, 0.15f, 0.15f, 1f), 0.45f, PrimitiveType.Cube);
+                        }
+                        if (c < 2.5f) dropou = false;
+                        break;
+                    }
                     case 16:
                     {
                         float c = t % 4.6f;
@@ -353,6 +482,17 @@ namespace ITMJogo
                             Vector3 d; Vector3 o = BocaLocal(out d);
                             for (int i = 0; i < 3; i++)
                                 Emitir(o, d * h * 2.6f + Ao(h * 0.25f), h * Random.Range(0.07f, 0.12f), Random.value < 0.4f ? new Color(1f, 0.85f, 0.15f, 0.9f) : (Random.value < 0.5f ? new Color(1f, 0.4f, 0.05f, 0.9f) : new Color(0.9f, 0.1f, 0.05f, 0.9f)), 0.4f);
+                        }
+                        break;
+                    }
+                    case 17:
+                    {
+                        float c = t % 4.8f;
+                        bool cheiro = (c >= 1.4f && c < 2.4f) || c >= 3.6f;
+                        if (cheiro && Random.value < 0.7f)   // nuvem verde de mau cheiro
+                        {
+                            Vector3 o = c < 2.4f ? raiz.InverseTransformPoint(Mao(false)) + new Vector3(0, -h * 0.25f, 0) : new Vector3(0, h * 0.6f, 0) + Ao(h * 0.25f);
+                            Emitir(o + Ao(h * 0.08f), new Vector3(0, h * 0.35f, 0) + Ao(h * 0.2f), h * Random.Range(0.08f, 0.14f), new Color(0.45f, 0.65f, 0.15f, 0.45f), 1.1f);
                         }
                         break;
                     }
@@ -468,11 +608,15 @@ namespace ITMJogo
             }
             // peças fixas animadas
             if (id == 17)
+            {
+                // v0.9u: quando ele as enxota, as moscas afastam-se e aceleram; depois voltam
+                float c = t % 4.8f, enx = c >= 2.4f && c < 3.6f ? Mathf.Sin((c - 2.4f) / 1.2f * Mathf.PI) : 0f;
                 for (int i = 0; i < fixos.Count; i++)
                 {
-                    float a = t * 6f + i * 1.05f;
-                    fixos[i].localPosition = new Vector3(Mathf.Cos(a) * h * 0.4f, h * (0.9f + 0.15f * Mathf.Sin(t * 9f + i)), Mathf.Sin(a) * h * 0.4f);
+                    float a = t * (6f + 6f * enx) + i * 0.785f, rr = h * (0.4f + 0.45f * enx + 0.05f * (i % 3));
+                    fixos[i].localPosition = new Vector3(Mathf.Cos(a) * rr, h * (0.9f + 0.15f * Mathf.Sin(t * 9f + i) + 0.2f * enx * Mathf.Sin(i * 2.1f)), Mathf.Sin(a) * rr);
                 }
+            }
             if (id == 6)
                 foreach (var f in fixos) f.gameObject.SetActive(Mathf.Repeat(t, 0.6f) < 0.45f);
             if ((id == 31 || id == 33) && volante != null)
@@ -485,14 +629,44 @@ namespace ITMJogo
             if (adereco != null)   // adereço na mão direita
             {
                 float c16 = t % 4.6f;
-                bool ver = id == 16 ? c16 < 1.3f : id == 24 ? (t % 4.8f) < 2.0f : true;
+                bool ver = id == 16 ? c16 < 1.3f : id == 24 ? (t % 4.8f) < 2.0f : id == 8 ? (t % 4.6f) < 2.8f
+                         : id == 9 ? (t % 4.4f) < 1.55f : id == 15 ? (t % 4.8f) < 3.6f : true;
                 adereco.gameObject.SetActive(ver);
                 if (ver)
                 {
-                    adereco.position = Mao(true);
-                    if (rig != null && rig.antebracoD != null) adereco.rotation = rig.antebracoD.rotation;
+                    adereco.position = Mao(!aderecoEsq);
+                    var ante = rig != null ? (aderecoEsq ? rig.antebracoE : rig.antebracoD) : null;
+                    if (ante != null) adereco.rotation = ante.rotation;
+                    if (id == 9) adereco.localScale = Vector3.one * (0.4f + 0.9f * Mathf.SmoothStep(0, 1, Mathf.Min(1f, (t % 4.4f) / 1.3f))) * (1f + 0.08f * Mathf.Sin(t * 25f));
                     if (id == 16) { adereco.localScale = Vector3.one * (c16 > 0.4f ? Mathf.Lerp(1f, 0.55f, (c16 - 0.4f) / 0.8f) : 1f); }   // vai encolhendo às dentadas
                 }
+            }
+            if (adereco2 != null)   // caneta da MJC na mão direita
+            {
+                bool ver = (t % 4.8f) < 3.6f;
+                adereco2.gameObject.SetActive(ver);
+                if (ver) { adereco2.position = Mao(true); if (rig != null && rig.antebracoD != null) adereco2.rotation = rig.antebracoD.rotation; }
+            }
+            if (carimbo != null)   // carimbo vermelho "FALTA" por cima da cabeça
+            {
+                float c = t % 4.8f;
+                bool ver = c >= 2.5f && c < 3.7f;
+                carimbo.gameObject.SetActive(ver);
+                if (ver)
+                {
+                    float u = (c - 2.5f) / 1.2f;
+                    float pop = u < 0.15f ? Mathf.Lerp(1.6f, 1f, u / 0.15f) : u > 0.85f ? Mathf.Lerp(1f, 0.01f, (u - 0.85f) / 0.15f) : 1f;
+                    carimbo.localPosition = Cabeca() + new Vector3(0, h * 0.32f, 0);
+                    carimbo.localScale = Vector3.one * pop;
+                    carimbo.localRotation = Quaternion.Euler(0, 0, -12f);
+                }
+            }
+            if (fendas != null)   // fendas de lava (Erupção): aparecem enquanto o chão treme e brilham até à aterragem
+            {
+                float c = t % 4.2f;
+                bool ver = c < 3.2f;
+                fendas.gameObject.SetActive(ver);
+                if (ver) fendas.localScale = Vector3.one * Mathf.Max(0.05f, (c < 1f ? Mathf.SmoothStep(0.2f, 1f, c) : 1f) * (c > 2.9f ? (3.2f - c) / 0.3f : 1f));
             }
             if (bolha != null)
             {
@@ -523,16 +697,17 @@ namespace ITMJogo
             }
             if (onda != null)
             {
-                float c = t % 4.6f;
-                bool ver = c >= 2.65f && c < 3.4f;
+                float c = t % ondaCiclo;
+                bool ver = c >= ondaIni && c < ondaIni + ondaDur;
                 onda.gameObject.SetActive(ver);
                 if (ver)
                 {
-                    float u = (c - 2.65f) / 0.75f;
-                    float r = h * (0.4f + 2.6f * u);
-                    onda.localPosition = new Vector3(0, h * 0.02f, 0);
+                    float u = (c - ondaIni) / ondaDur;
+                    float r = h * (0.4f + ondaRaio * u);
+                    onda.localPosition = new Vector3(0, h * 0.02f, id == 9 ? h * 0.35f : 0f);
                     onda.localScale = new Vector3(r, 1f, r);
-                    foreach (var ren in onda.GetComponentsInChildren<Renderer>()) ITMPowerups.CorTransp(ren, new Color(1f, 0.95f, 0.8f, 0.5f * (1f - u)));
+                    var oc = ondaCor; oc.a *= 1f - u;
+                    foreach (var ren in onda.GetComponentsInChildren<Renderer>()) ITMPowerups.CorTransp(ren, oc);
                 }
             }
             if (frigideira != null)

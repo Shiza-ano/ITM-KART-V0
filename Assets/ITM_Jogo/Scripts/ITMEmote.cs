@@ -30,7 +30,7 @@ namespace ITMJogo
         static readonly string[] NomesExclusivos =
         {
             "BAIANO DE GEMA", "IPPON", "MODO TURBO", "SUSTO DA 6.ª NOITE", "SPRINGLOCK",
-            "RUGIDO", "LASER DO VISOR", "DANÇA BHANGRA", "CONTINÊNCIA DINO", "PUNHO DE MAGMA",
+            "RUGIDO", "LASER DO VISOR", "DANÇA BHANGRA", "DESFILE DINO", "PUNHO DE MAGMA",
             "ESTILO", "HEADBANG", "AJEITAR O CASACO", "ERUPÇÃO", "CTRL+Z",
             "FALTA DE MATERIAL", "PICANTE A SÉRIO", "NUVEM DE MOSCAS", "PÉ NA TÁBUA", "FLEXÕES",
             "BRILHO DA CARECA", "LEVITAÇÃO", "PASSINHO DO FLUXO", "TÁS A OLHAR?", "BRILHO TOTAL",
@@ -417,6 +417,227 @@ namespace ITMJogo
 
         static float Ruido(float t, float s) { return Mathf.PerlinNoise(t * s, s * 3.1f) - 0.5f; }
 
+        // v0.9u: emotes "com história" (várias fases) — cada fase é uma pose; na entrada de cada fase há uma transição
+        // suave de 0,25 s a partir do fim da fase anterior (antes as poses saltavam de uma para a outra)
+        static Pose Mistura(Pose a, Pose b, float k)
+        {
+            var p = new Pose();
+            p.tr = Vector3.Lerp(a.tr, b.tr, k); p.cab = Vector3.Lerp(a.cab, b.cab, k);
+            p.bE = Vector3.Lerp(a.bE, b.bE, k); p.bD = Vector3.Lerp(a.bD, b.bD, k);
+            p.aE = Vector3.Lerp(a.aE, b.aE, k); p.aD = Vector3.Lerp(a.aD, b.aD, k);
+            p.pE = Vector3.Lerp(a.pE, b.pE, k); p.pD = Vector3.Lerp(a.pD, b.pD, k);
+            p.cE = Vector3.Lerp(a.cE, b.cE, k); p.cD = Vector3.Lerp(a.cD, b.cD, k);
+            p.raiz = Vector3.Lerp(a.raiz, b.raiz, k); p.salto = Mathf.Lerp(a.salto, b.salto, k);
+            p.desloc = Vector3.Lerp(a.desloc, b.desloc, k);
+            return p;
+        }
+
+        static Pose Fases(float t, float[] fim, System.Func<int, float, Pose> fase, float trans = 0.25f)
+        {
+            int n = fim.Length;
+            float c = t % fim[n - 1];
+            int i = 0; while (i < n - 1 && c >= fim[i]) i++;
+            float ini = i == 0 ? 0f : fim[i - 1], u = c - ini;
+            var p = fase(i, u);
+            if (u < trans)
+            {
+                int j = (i + n - 1) % n; float iniJ = j == 0 ? 0f : fim[j - 1];
+                p = Mistura(fase(j, fim[j] - iniJ), p, Mathf.SmoothStep(0f, 1f, u / trans));
+            }
+            return p;
+        }
+
+        static readonly float[] FimDino = { 1.8f, 2.8f, 4.6f }, FimPunho = { 1.3f, 1.8f, 3.2f, 4.4f },
+            FimErupcao = { 1.0f, 1.5f, 2.3f, 2.9f, 4.2f }, FimMJC = { 1.2f, 2.4f, 3.6f, 4.8f }, FimSujo = { 1.4f, 2.4f, 3.6f, 4.8f };
+
+        static void BracosCruzados(ref Pose p)
+        {
+            p.bE = new Vector3(-45, 0, 28); p.aE = new Vector3(-105, 0, 25);
+            p.bD = new Vector3(-45, 0, -28); p.aD = new Vector3(-105, 0, -25);
+        }
+
+        // DESFILE DINO (Team Dino Guy): marcha com a bandeira da equipa no ar, continência e rugido de T-rex com bracinhos
+        static Pose DesfileDino(int f, float u)
+        {
+            var p = new Pose(); float PI = Mathf.PI;
+            if (f == 0)
+            {
+                float r = u * 6f;
+                p.bE = new Vector3(0, 0, -160); p.aE = new Vector3(0, 0, -10);
+                p.bD = new Vector3(-35 * S(r), 0, 6); p.aD = new Vector3(-25, 0, 0);
+                p.pE = new Vector3(-55 * Pos(r), 0, 0); p.pD = new Vector3(-55 * Pos(r + PI), 0, 0);
+                p.cE = new Vector3(65 * Pos(r), 0, 0); p.cD = new Vector3(65 * Pos(r + PI), 0, 0);
+                p.tr = new Vector3(0, 6 * S(r), 0); p.cab = new Vector3(-6, 0, 0); p.salto = 0.03f * Abs(r);
+            }
+            else if (f == 1)
+            {
+                p.bD = new Vector3(-70, 0, 60); p.aD = new Vector3(-110, 0, 0);
+                p.bE = new Vector3(-10, 0, -15); p.aE = new Vector3(-100, 0, 0);
+                p.cab = new Vector3(-12, 0, 0); p.tr = new Vector3(-4, 0, 0);
+            }
+            else
+            {
+                float r = u * 7f, ruge = Mathf.Clamp01((u - 0.3f) / 0.2f) * Mathf.Clamp01((1.5f - u) / 0.2f);
+                p.bE = new Vector3(-75, 0, -12); p.bD = new Vector3(-75, 0, 12);
+                p.aE = new Vector3(-95 + 15 * S(u * 14f), 0, 0); p.aD = new Vector3(-95 + 15 * S(u * 14f + 1f), 0, 0);
+                p.pE = new Vector3(-20 - 25 * Pos(r), 0, -8); p.pD = new Vector3(-20 - 25 * Pos(r + PI), 0, 8);
+                p.cE = new Vector3(35 + 30 * Pos(r), 0, 0); p.cD = new Vector3(35 + 30 * Pos(r + PI), 0, 0);
+                p.tr = new Vector3(10 - 30 * ruge, 0, 0); p.cab = new Vector3(-45 * ruge + 6 * Ruido(u, 30f) * ruge, 0, 0);
+                p.salto = -0.06f;
+            }
+            return p;
+        }
+
+        // PUNHO DE MAGMA (Team Magma Guy): carrega o punho em lava, esmurra o chão (onda de lava), bíceps duplo e punho no ar
+        static Pose PunhoMagma(int f, float u)
+        {
+            var p = new Pose();
+            if (f == 0)
+            {
+                float k = Mathf.SmoothStep(0, 1, u / 1.3f);
+                p.bD = new Vector3(30 * k, 0, 20); p.aD = new Vector3(-120 * k, 0, 0);
+                p.bE = new Vector3(-60, 0, -20); p.aE = new Vector3(-90, 0, 0);
+                p.cE = p.cD = new Vector3(40 * k, 0, 0); p.pE = p.pD = new Vector3(-25 * k, 0, 0);
+                p.tr = new Vector3(15 * k, -25 * k, 0); p.salto = -0.08f * k;
+                p.raiz = new Vector3(0, 0, 2.5f * Ruido(u, 40f) * k * 2f);
+            }
+            else if (f == 1)
+            {
+                float v = Mathf.SmoothStep(0, 1, Mathf.Clamp01(u / 0.2f));
+                p.bD = new Vector3(-60 * v, 0, 10); p.aD = new Vector3(-20 * (1 - v), 0, 0);
+                p.bE = new Vector3(20, 0, -40); p.aE = new Vector3(-40, 0, 0);
+                p.tr = new Vector3(45 * v, 0, 0); p.cE = p.cD = new Vector3(70 * v, 0, 0); p.pE = p.pD = new Vector3(-50 * v, 0, 0);
+                p.salto = -0.25f * v; p.cab = new Vector3(-15 * v, 0, 0);
+            }
+            else if (f == 2)
+            {
+                float b = 8 * S(u * 10f);
+                p.bE = new Vector3(0, 0, -90); p.aE = new Vector3(0, 0, -80 - b);
+                p.bD = new Vector3(0, 0, 90); p.aD = new Vector3(0, 0, 80 + b);
+                p.tr = new Vector3(-6, 0, 0); p.cab = new Vector3(-10, 0, 0); p.salto = 0.02f * Abs(u * 10f);
+                p.pE = new Vector3(0, 0, -12); p.pD = new Vector3(0, 0, 12);
+            }
+            else
+            {
+                p.bD = new Vector3(0, 0, 165); p.aD = new Vector3(0, 0, 10);
+                p.bE = new Vector3(10, 0, -35); p.aE = new Vector3(-70, 0, 40);
+                p.cab = new Vector3(-12, 10, 0); p.salto = 0.05f * Abs(u * 6f);
+            }
+            return p;
+        }
+
+        // ERUPÇÃO (Magma): o chão treme e racha, agacha, sai disparado num géiser de lava, aterra em pose de herói e cruza os braços
+        static Pose Erupcao(int f, float u)
+        {
+            var p = new Pose();
+            switch (f)
+            {
+                case 0:
+                    p.pE = new Vector3(0, 0, -12); p.pD = new Vector3(0, 0, 12);
+                    p.bE = new Vector3(0, 0, -35); p.bD = new Vector3(0, 0, 35);
+                    p.raiz = new Vector3(4 * Ruido(u, 35f), 0, 6 * Ruido(u, 41f)); p.cab = new Vector3(18, 0, 0);
+                    break;
+                case 1:
+                {
+                    float k = Mathf.SmoothStep(0, 1, u / 0.5f);
+                    p.cE = p.cD = new Vector3(80 * k, 0, 0); p.pE = p.pD = new Vector3(-50 * k, 0, 0);
+                    p.tr = new Vector3(30 * k, 0, 0); p.bE = new Vector3(30 * k, 0, -20); p.bD = new Vector3(30 * k, 0, 20);
+                    p.salto = -0.2f * k; p.cab = new Vector3(-10 * k, 0, 0);
+                    break;
+                }
+                case 2:
+                {
+                    float s = Mathf.Sin(Mathf.Clamp01(u / 0.8f) * Mathf.PI);
+                    p.salto = 1.1f * s; p.bE = new Vector3(0, 0, -150); p.bD = new Vector3(0, 0, 150);
+                    p.cE = p.cD = new Vector3(50 * s, 0, 0); p.pE = p.pD = new Vector3(-30 * s, 0, 0);
+                    p.raiz = new Vector3(0, 360f * Mathf.SmoothStep(0, 1, u / 0.8f), 0); p.cab = new Vector3(-15, 0, 0);
+                    break;
+                }
+                case 3:
+                    p.pE = new Vector3(-70, 0, 0); p.cE = new Vector3(100, 0, 0);
+                    p.pD = new Vector3(15, 0, 0); p.cD = new Vector3(105, 0, 0);
+                    p.bD = new Vector3(-50, 0, 10); p.aD = Vector3.zero;
+                    p.bE = new Vector3(40, 0, -40); p.aE = new Vector3(-20, 0, 0);
+                    p.tr = new Vector3(35, 0, 0); p.cab = new Vector3(-25, 0, 0); p.salto = -0.35f;
+                    break;
+                default:
+                    BracosCruzados(ref p);
+                    p.cab = new Vector3(-8, 10 * S(u * 1.5f), 0); p.raiz = new Vector3(0, -15, 0); p.tr = new Vector3(-4, 0, 0);
+                    p.pE = new Vector3(0, 0, -8); p.pD = new Vector3(0, 0, 8);
+                    break;
+            }
+            return p;
+        }
+
+        // FALTA DE MATERIAL (MJC): consulta a prancheta, olha para ti e aponta a abanar a cabeça, escreve a falta (carimbo vermelho)
+        // e fica de braços cruzados a bater o pé
+        static Pose FaltaMaterial(int f, float u)
+        {
+            var p = new Pose();
+            switch (f)
+            {
+                case 0:
+                    p.bE = new Vector3(-55, 0, -15); p.aE = new Vector3(-75, 0, 15);
+                    p.bD = new Vector3(-30, 0, 10); p.aD = new Vector3(-70, 0, 0);
+                    p.cab = new Vector3(25 + 4 * S(u * 3f), 0, 0);
+                    break;
+                case 1:
+                    p.bD = new Vector3(-85, 0, 10); p.aD = new Vector3(-5, 0, 0);
+                    p.bE = new Vector3(-35, 0, -10); p.aE = new Vector3(-80, 0, 10);
+                    p.cab = new Vector3(-5, 18 * S(u * 7f), 0); p.tr = new Vector3(-3, 0, 0);
+                    break;
+                case 2:
+                    p.bE = new Vector3(-55, 0, -15); p.aE = new Vector3(-75, 0, 15);
+                    p.bD = new Vector3(-45, 0, -5); p.aD = new Vector3(-95 + 10 * S(u * 25f), 12 * S(u * 18f), 0);
+                    p.cab = new Vector3(25, 0, 0);
+                    break;
+                default:
+                    BracosCruzados(ref p);
+                    p.pD = new Vector3(-15 * Pos(u * 12f), 0, 8); p.cD = new Vector3(15 * Pos(u * 12f), 0, 0);
+                    p.cab = new Vector3(-5, 0, 6 * S(u * 2f)); p.raiz = new Vector3(0, -10, 0);
+                    break;
+            }
+            return p;
+        }
+
+        // NUVEM DE MOSCAS (João o Sujo): coça a cabeça, cheira o sovaco (e recua), enxota as moscas aos pulos e encolhe os ombros
+        static Pose NuvemMoscas(int f, float u)
+        {
+            var p = new Pose();
+            switch (f)
+            {
+                case 0:
+                    p.bD = new Vector3(0, 0, 150); p.aD = new Vector3(0, 0, 90 + 25 * S(u * 16f));
+                    p.bE = new Vector3(0, 0, -10); p.cab = new Vector3(10, 0, -12 + 6 * S(u * 8f));
+                    p.tr = new Vector3(5, 0, 6); p.raiz = new Vector3(0, 8 * S(u * 2f), 0);
+                    break;
+                case 1:
+                {
+                    float recua = Mathf.SmoothStep(0, 1, (u - 0.6f) / 0.2f);
+                    p.bE = new Vector3(0, 0, -150); p.aE = new Vector3(0, 0, -60);
+                    p.bD = new Vector3(0, 0, 10);
+                    p.cab = Vector3.Lerp(new Vector3(25, -40, -15), new Vector3(-20, 15, 5), recua);
+                    p.tr = Vector3.Lerp(new Vector3(0, -10, -10), new Vector3(-12, 0, 0), recua);
+                    p.desloc = new Vector3(0, 0, -0.08f * recua);
+                    break;
+                }
+                case 2:
+                {
+                    float r = u * 14f;
+                    p.bE = new Vector3(-60 + 50 * S(r), 0, -40); p.bD = new Vector3(-60 + 50 * S(r + Mathf.PI), 0, 40);
+                    p.aE = p.aD = new Vector3(-40, 0, 0);
+                    p.cab = new Vector3(0, 25 * S(u * 9f), 0); p.salto = 0.05f * Abs(r);
+                    break;
+                }
+                default:
+                    p.bE = new Vector3(5, 0, -25); p.aE = new Vector3(-85, 0, -30);
+                    p.bD = new Vector3(5, 0, 25); p.aD = new Vector3(-85, 0, 30);
+                    p.cab = new Vector3(0, 0, 12); p.salto = 0.03f * Pos(u * 4f);
+                    break;
+            }
+            return p;
+        }
+
         // ------------------------------------------------------------ os 30 emotes exclusivos
         static Pose Exclusivo(int id, float t)
         {
@@ -513,24 +734,8 @@ namespace ITMJogo
                     p.salto = 0.06f * Abs(r);
                     break;
                 }
-                case 8: // CONTINÊNCIA DINO (Team Dino Guy): continência e marcha no lugar
-                {
-                    float r = t * 6f;
-                    p.bD = new Vector3(-70, 0, 60); p.aD = new Vector3(-110, 0, 0);
-                    p.bE = new Vector3(0, 0, -6);
-                    p.pE = new Vector3(-50 * Pos(r), 0, 0); p.pD = new Vector3(-50 * Pos(r + PI), 0, 0);
-                    p.cE = new Vector3(60 * Pos(r), 0, 0); p.cD = new Vector3(60 * Pos(r + PI), 0, 0);
-                    p.cab = new Vector3(-8, 0, 0); p.salto = 0.03f * Abs(r);
-                    break;
-                }
-                case 9: // PUNHO DE MAGMA (Team Magma Guy): socos para o ar, um de cada vez
-                {
-                    float r = t * 5f;
-                    p.bE = new Vector3(0, 0, -100 - 60 * Pos(r)); p.bD = new Vector3(0, 0, 100 + 60 * Pos(r + PI));
-                    p.aE = new Vector3(0, 0, -30 * (1 - Pos(r))); p.aD = new Vector3(0, 0, 30 * (1 - Pos(r + PI)));
-                    p.cab = new Vector3(-15, 0, 0); p.salto = 0.08f * Abs(r);
-                    break;
-                }
+                case 8: return Fases(t, FimDino, DesfileDino);      // v0.9u remodelado
+                case 9: return Fases(t, FimPunho, PunhoMagma);      // v0.9u remodelado
                 case 10: // ESTILO (Mourão): encostado, ajeita a gola e acena com a cabeça
                     p.raiz = new Vector3(0, -15, 4); p.tr = new Vector3(-8, 10, 0);
                     p.bE = new Vector3(10, 0, -12); p.aE = new Vector3(-25, 0, 0);
@@ -565,17 +770,7 @@ namespace ITMJogo
                     }
                     break;
                 }
-                case 13: // ERUPÇÃO (Magma): agacha e salta com lava
-                {
-                    float c = t % 2f;
-                    float agacha = c < 0.7f ? Mathf.SmoothStep(0, 1, c / 0.7f) : 0f;
-                    float salto = c >= 0.7f && c < 1.4f ? Mathf.Sin((c - 0.7f) / 0.7f * PI) : 0f;
-                    p.cE = p.cD = new Vector3(70 * agacha, 0, 0); p.pE = p.pD = new Vector3(-40 * agacha, 0, 0);
-                    p.tr = new Vector3(25 * agacha - 10 * salto, 0, 0);
-                    p.bE = new Vector3(0, 0, -30 - 130 * salto); p.bD = new Vector3(0, 0, 30 + 130 * salto);
-                    p.salto = 0.7f * salto - 0.15f * agacha;
-                    break;
-                }
+                case 13: return Fases(t, FimErupcao, Erupcao);      // v0.9u remodelado
                 case 14: // CTRL+Z (.PNG Guy): vira de lado como uma imagem e "teletransporta-se"
                 {
                     float q = Mathf.Floor(t * 1.6f);
@@ -586,11 +781,7 @@ namespace ITMJogo
                     p.bD = new Vector3(0, 0, 40 + 20 * S(t * 8f));
                     break;
                 }
-                case 15: // FALTA DE MATERIAL (MJC): mão na anca e dedo a abanar
-                    p.bE = new Vector3(10, 0, -35); p.aE = new Vector3(-70, 0, 40);
-                    p.bD = new Vector3(-80, 0, 15); p.aD = new Vector3(-60 + 25 * S(t * 12f), 0, 0);
-                    p.cab = new Vector3(-5, 14 * S(t * 6f), 0); p.tr = new Vector3(0, 0, -5);
-                    break;
+                case 15: return Fases(t, FimMJC, FaltaMaterial);     // v0.9u remodelado
                 case 16: // PICANTE A SÉRIO (Francesinha, v0.9r): trinca uma malagueta gigante, fica a fumegar e cospe fogo aos pulos
                 {
                     float c = t % 4.6f;
@@ -626,11 +817,7 @@ namespace ITMJogo
                     }
                     break;
                 }
-                case 17: // NUVEM DE MOSCAS (João o Sujo): coça a cabeça
-                    p.bD = new Vector3(0, 0, 150); p.aD = new Vector3(0, 0, 90 + 25 * S(t * 16f));
-                    p.bE = new Vector3(0, 0, -10); p.cab = new Vector3(10, 0, -12 + 6 * S(t * 8f));
-                    p.tr = new Vector3(5, 0, 6); p.raiz = new Vector3(0, 8 * S(t * 2f), 0);
-                    break;
+                case 17: return Fases(t, FimSujo, NuvemMoscas);     // v0.9u remodelado
                 case 18: // PÉ NA TÁBUA (Vicente): volante imaginário e pé a fundo
                     p.bE = new Vector3(-70, 0, -15 + 25 * S(t * 2.5f)); p.bD = new Vector3(-70, 0, 15 + 25 * S(t * 2.5f));
                     p.aE = p.aD = new Vector3(-30, 0, 0);
