@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rio_brasil import Mapa, rodar, COLIDE, BRILHA, METAL
 
 RODA_Z = 1 << 28
+BASE = '288e612a'   # commit com as mesas lisas originais
 ESTRATOS = [0xb4502c, 0xc8643a, 0xa84426, 0xd27848, 0x9a3e22, 0xc05a34]
 
 
@@ -86,11 +87,16 @@ def caveira(m, x, z, rng):
 def ambiente(nome, n_hoodoo, n_arco, n_moinho, n_mato):
     rng = random.Random(1851)
     m = Mapa(nome)
-    mesas = [o for o in m.d['objs'] if o['t'] == 'g_cil:rocha_vermelha' and o['s'][1] > 30]
+    # as mesas originais vêm sempre do commit BASE (antes deste script as trocar), para se poder correr outra vez
+    import subprocess, json as _j
+    orig = _j.loads(subprocess.run(['git', '-C', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'), 'show',
+                                    BASE + ':Assets/ITM_Jogo/Editor/Mapas/' + nome + '.json'], capture_output=True, check=True).stdout)
+    mesas = [o for o in orig['objs'] if o['t'] == 'g_cil:rocha_vermelha' and o['s'][1] > 30]
+    m.d['objs'] = [o for o in m.d['objs'] if not (o['t'] == 'g_cil:rocha_vermelha' and o['s'][1] > 30)]
     tops = {(round(o['p'][0]), round(o['p'][2])) for o in mesas}
     def tampa(o):   # a tampa lisa (cilindro baixo) que estava em cima de cada mesa
         return o['t'] == 'g_cil' and o['s'][1] <= 2.5 and max(o['s']) > 12 and (round(o['p'][0]), round(o['p'][2])) in tops
-    m.d['objs'] = [o for o in m.d['objs'] if not (o in mesas or tampa(o))]
+    m.d['objs'] = [o for o in m.d['objs'] if not tampa(o)]
     for o in mesas: mesa(m, o, rng)
     for o in mesas: m.ocupar(o['p'][0], o['p'][2], 0.75 * max(o['s'][0], o['s'][2]))
     t = m.t
