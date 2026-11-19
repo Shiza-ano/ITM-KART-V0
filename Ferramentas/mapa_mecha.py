@@ -269,7 +269,7 @@ for _ in range(160):
 m.corrida(rampas=((0.05, 10),), moedas=(0.05, 0.2, 0.36, 0.53, 0.7, 0.86), caixas=(0.13, 0.46, 0.79), candeeiros=0, dirigivel=False)
 for f in (0.86, 0.91):   # prensas no ziguezague de treino
     i = int(N * f)
-    m.add('esmagador', [round(float(v), 3) for v in P.P[i]], round(float(P.yaw[i]), 2), (round(float(P.W[i]), 2), 4.6, f), 1)
+    m.add('esmagador', [round(float(v), 3) for v in P.P[i]], round(float(P.yaw[i]), 2), (round(float(P.W[i]), 2), 4.6, f), 6)
 m.gravar()
 print(P.info())
 print('cruzamentos:', len(P.auto_cruzamentos()), '· peças tiradas:', len(K.tirados), '· inclinação máx %.0f°' % np.abs(P.incl).max())

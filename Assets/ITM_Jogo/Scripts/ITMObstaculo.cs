@@ -17,7 +17,9 @@ namespace ITMJogo
         public enum Tipo { Esmagador, Bomba, Comboio, Poste, TNT }
         public Tipo tipo;
         // esmagador: 0 prensa de pizza · 1 medusa · 2 agrafador · 3 rochedo · 4 pipa de vinho do Porto · 5 âncora
+        //            6 prensa robótica (Mecha) · 7 cristal de sombra (Espectro) · 8 pata do Dino (Dino vs Magma)
         // bomba:     0 presente · 1 raio · 2 meteoro · 3 vaso de flores · 4 coco · 5 pedra · 6 garrafa de champanhe
+        //            7 míssil da Equipa Mecha · 8 orbe de sombra do Espectro
         // comboio:   0 metro do Porto · 1 comboio do faroeste · 2 carrinho de praia · 3 elétrico do Porto · 4 carro desportivo
         //            5 vagoneta da mina · 6 carrinha "pão de forma" (2, 4 e 6 sem carris nem cancelas)
         // poste:     0 manequim de treino · 1 pilha de pneus · 2 boneco de neve · 3 cone de obras · 4 cacto · 5 barril · 6 prancha de surf
@@ -45,6 +47,9 @@ namespace ITMJogo
         {
             { "ITM_Descida", new[] { 3, 2, 1, 1 } }, { "ITM_PortoAB", new[] { 4, 3, 3, 3 } }, { "ITM_RioAB", new[] { 3, 4, 6, 6 } },
             { "ITM_MonacoAB", new[] { 5, 6, 4, 5 } }, { "ITM_CanyonAB", new[] { 3, 5, 5, 4 } },
+            // v0.9u obstáculos temáticos dos mapas novos (as medusas eram do antigo Submerso)
+            { "ITM_Mecha", new[] { 6, 7, 4, 3 } }, { "ITM_Espectro", new[] { 7, 8, 5, 5 } }, { "ITM_EspectroAB", new[] { 7, 8, 5, 5 } },
+            { "ITM_Batalha", new[] { 8, 2, 1, 1 } },
         };
 
         void Start()
@@ -128,6 +133,27 @@ namespace ITMJogo
                             P(PrimitiveType.Cube, cab, new Vector3(xs * w * 0.45f, 0.9f, 0), new Vector3(0.6f, 1.6f, 1.2f), new Color(0.2f, 0.22f, 0.26f), new Vector3(0, 0, xs * 25f));
                         P(PrimitiveType.Cylinder, cab, new Vector3(0, 7f, 0), new Vector3(0.18f, 3f, 0.18f), new Color(0.75f, 0.75f, 0.7f));
                         break;
+                    case 6: // prensa robótica da base Mecha: bloco de aço com riscas de perigo, néon azul e pistão duplo
+                        P(PrimitiveType.Cube, cab, new Vector3(0, 0.55f, 0), new Vector3(w, 1.1f, 4.4f), new Color(0.32f, 0.35f, 0.42f));
+                        for (int k = 0; k < 6; k++)
+                            P(PrimitiveType.Cube, cab, new Vector3((k - 2.5f) * w / 6f, 0.12f, 2.22f), new Vector3(w / 12f, 0.24f, 0.05f), k % 2 == 0 ? new Color(1f, 0.82f, 0.1f) : new Color(0.08f, 0.08f, 0.1f), new Vector3(0, 0, 35));
+                        P(PrimitiveType.Cube, cab, new Vector3(0, 1.12f, 0), new Vector3(w * 0.9f, 0.08f, 4.2f), new Color(0.25f, 0.85f, 1f));
+                        foreach (float xs in new[] { -0.25f, 0.25f })
+                            P(PrimitiveType.Cylinder, cab, new Vector3(xs * w, 5.6f, 0), new Vector3(0.55f, 4.6f, 0.55f), new Color(0.7f, 0.74f, 0.8f));
+                        break;
+                    case 7: // cristal de sombra do Espectro: monólito de obsidiana com cristais roxos a brilhar
+                        P(PrimitiveType.Cube, cab, new Vector3(0, 1.0f, 0), new Vector3(w, 2.0f, 4.2f), new Color(0.08f, 0.05f, 0.12f));
+                        for (int k = 0; k < 5; k++)
+                            P(PrimitiveType.Cube, cab, new Vector3((k - 2f) * w / 5.5f, -0.15f, (k % 2 == 0 ? 0.9f : -0.9f)), new Vector3(0.5f, 1.4f, 0.5f), new Color(0.75f, 0.3f, 1f), new Vector3(0, k * 30f, 45f));
+                        P(PrimitiveType.Sphere, cab, new Vector3(0, 1.0f, 2.12f), new Vector3(1.2f, 1.2f, 0.2f), new Color(0.85f, 0.5f, 1f));
+                        P(PrimitiveType.Cylinder, cab, new Vector3(0, 6f, 0), new Vector3(0.14f, 4f, 0.14f), new Color(0.35f, 0.2f, 0.5f));
+                        break;
+                    case 8: // pata do Dino (azul, com garras amarelas) que desce do céu
+                        P(PrimitiveType.Sphere, cab, new Vector3(0, 0.9f, 0), new Vector3(w, 1.8f, 4.4f), new Color(0.18f, 0.42f, 0.92f));
+                        P(PrimitiveType.Cylinder, cab, new Vector3(0, 4.5f, -0.3f), new Vector3(w * 0.55f, 3.2f, 2.6f), new Color(0.15f, 0.36f, 0.85f));
+                        for (int k = 0; k < 3; k++)
+                            P(PrimitiveType.Sphere, cab, new Vector3((k - 1) * w * 0.32f, 0.35f, 2.1f), new Vector3(0.6f, 0.6f, 1.1f), new Color(1f, 0.85f, 0.2f));
+                        break;
                     default: // prensa de pizza: disco de aço com pistão
                         P(PrimitiveType.Cylinder, cab, new Vector3(0, 0.3f, 0), new Vector3(w, 0.3f, 4.6f), new Color(0.7f, 0.72f, 0.75f));
                         P(PrimitiveType.Cylinder, cab, new Vector3(0, 0.75f, 0), new Vector3(w * 0.7f, 0.15f, 3.4f), new Color(0.8f, 0.15f, 0.1f));
@@ -167,6 +193,18 @@ namespace ITMJogo
                 case 6: // garrafa de champanhe
                     P(PrimitiveType.Cylinder, cai, Vector3.zero, new Vector3(1.4f, 2f, 1.4f), new Color(0.1f, 0.35f, 0.15f));
                     P(PrimitiveType.Cylinder, cai, new Vector3(0, 2.6f, 0), new Vector3(0.6f, 0.8f, 0.6f), new Color(1f, 0.82f, 0.3f));
+                    break;
+                case 7: // míssil da Equipa Mecha (branco e azul, aletas, ponta vermelha)
+                    P(PrimitiveType.Cylinder, cai, new Vector3(0, 1.5f, 0), new Vector3(1.1f, 1.6f, 1.1f), new Color(0.92f, 0.94f, 0.98f));
+                    P(PrimitiveType.Sphere, cai, new Vector3(0, -0.1f, 0), new Vector3(1.1f, 1.1f, 1.1f), new Color(0.9f, 0.15f, 0.15f));
+                    P(PrimitiveType.Cylinder, cai, new Vector3(0, 2.2f, 0), new Vector3(1.15f, 0.25f, 1.15f), new Color(0.18f, 0.42f, 0.92f));
+                    foreach (float a in new[] { 0f, 90f })
+                        P(PrimitiveType.Cube, cai, new Vector3(0, 3.0f, 0), new Vector3(2.0f, 0.8f, 0.12f), new Color(0.18f, 0.42f, 0.92f), new Vector3(0, a, 0));
+                    break;
+                case 8: // orbe de sombra do Espectro (núcleo roxo com aro de fumo escuro)
+                    P(PrimitiveType.Sphere, cai, Vector3.zero, Vector3.one * 2.6f, new Color(0.12f, 0.05f, 0.18f));
+                    P(PrimitiveType.Sphere, cai, Vector3.zero, Vector3.one * 1.6f, new Color(0.8f, 0.4f, 1f));
+                    P(PrimitiveType.Cylinder, cai, Vector3.zero, new Vector3(3.6f, 0.08f, 3.6f), new Color(0.45f, 0.2f, 0.7f));
                     break;
                 default: // presente de Natal
                     P(PrimitiveType.Cube, cai, Vector3.zero, Vector3.one * 2.4f, new Color(0.8f, 0.1f, 0.12f));

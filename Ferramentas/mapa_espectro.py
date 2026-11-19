@@ -286,7 +286,7 @@ for _ in range(12):   # espíritos a voar (rasto branco-roxo)
 # obstáculos: esmagadores na saída da catedral e no salão dos espelhos, pedregulho no desfiladeiro
 for f in (0.2, 0.55):
     i = int(N * f)
-    m.add('esmagador', [round(float(v), 3) for v in P.P[i]], round(float(P.yaw[i]), 2), (round(float(P.W[i]), 2), 4.8, f), 1)
+    m.add('esmagador', [round(float(v), 3) for v in P.P[i]], round(float(P.yaw[i]), 2), (round(float(P.W[i]), 2), 4.8, f), 7)
 i_b = DC[len(DC) // 2]
 m.add('bola_gigante', [round(float(v), 3) for v in P.P[i_b]], round(float(P.yaw[i_b]), 2), (3.8, round(float(P.W[i_b]) - 2.3, 2), 4.6), 7)
 m.corrida(moedas=(0.05, 0.2, 0.36, 0.53, 0.7, 0.86), caixas=(0.13, 0.46, 0.79), candeeiros=0, dirigivel=False)
