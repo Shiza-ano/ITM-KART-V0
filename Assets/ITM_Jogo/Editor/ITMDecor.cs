@@ -211,25 +211,82 @@ namespace ITMJogo.Editor
             }
         }
 
+        // v0.9u CASAS DA FAVELA refeitas: fachadas pintadas com janelas de grade, portas, lojas e grafitis (4 texturas),
+        // casas por acabar em tijolo baiano, um 2.º andar recuado em quase metade, lajes com ferros à espera,
+        // caixas de água azuis, antenas parabólicas, estendais com roupa e toldos.
+        static readonly Color[] CoresFavela =
+        {
+            new Color(0.98f, 0.55f, 0.70f), new Color(1f, 0.86f, 0.35f), new Color(0.40f, 0.85f, 0.82f), new Color(1f, 0.64f, 0.32f),
+            new Color(0.62f, 0.88f, 0.45f), new Color(0.72f, 0.58f, 0.92f), new Color(0.96f, 0.42f, 0.38f), new Color(0.48f, 0.68f, 0.98f),
+            new Color(0.97f, 0.95f, 0.90f), new Color(0.98f, 0.78f, 0.62f),
+        };
+
+        static Material ParedeFavela(int cor, out bool bloco)
+        {
+            bloco = rnd.NextDouble() < 0.18;
+            if (bloco) return Mat("Favela_Bloco", Color.white, "favela_bloco", 0.05f);
+            int v = rnd.Next(4), c = cor % CoresFavela.Length;
+            return Mat("Favela_" + c + "_" + v, CoresFavela[c], "favela_casa" + v, 0.08f);
+        }
+
         static void Casa(Juntador j, O o)
         {
             var rot = Yaw(o.yaw);
             var basePos = new Vector3(o.x, o.y, o.z);
-            Material parede = Mat("Casa_" + o.cor, CoresCasas[o.cor % CoresCasas.Length], "fachada", 0.1f);
-            // corpo
+            bool bloco;
+            var parede = ParedeFavela(o.cor + rnd.Next(3), out bloco);
+            var laje = Mat("Laje", new Color(0.62f, 0.60f, 0.57f), null, 0.05f);
+            var ferro = Mat("Vergalhao", new Color(0.30f, 0.20f, 0.16f), null, 0.3f, null, null, false, 0.4f);
+            // corpo (rés-do-chão) + laje
             j.Add(malhaCubo, Matrix4x4.TRS(basePos + Vector3.up * (o.sy * 0.5f), rot, new Vector3(o.sx, o.sy, o.sz)), parede);
-            // laje / telhado
-            bool telha = rnd.NextDouble() < 0.35;
-            var mLaje = telha ? Mat("Telha", new Color(0.70f, 0.32f, 0.18f), null, 0.2f) : Mat("Laje", new Color(0.62f, 0.60f, 0.57f), null, 0.05f);
-            j.Add(malhaCubo, Matrix4x4.TRS(basePos + Vector3.up * (o.sy + 0.12f), rot, new Vector3(o.sx + 0.35f, 0.25f, o.sz + 0.35f)), mLaje);
-            // caixa de água azul (clássico das favelas)
-            if (rnd.NextDouble() < 0.33)
+            j.Add(malhaCubo, Matrix4x4.TRS(basePos + Vector3.up * (o.sy + 0.12f), rot, new Vector3(o.sx + 0.35f, 0.25f, o.sz + 0.35f)), laje);
+            float topo = o.sy + 0.25f;
+            Vector3 cimaOff = Vector3.zero; float cx = o.sx, cz = o.sz;
+            // 2.º andar recuado (muitas vezes ainda em tijolo)
+            if (rnd.NextDouble() < 0.45)
             {
-                var off = rot * new Vector3(R(-o.sx * 0.25f, o.sx * 0.25f), 0, R(-o.sz * 0.25f, o.sz * 0.25f));
-                j.Add(malhaCilindro, Matrix4x4.TRS(basePos + off + Vector3.up * (o.sy + 0.7f), Quaternion.identity, new Vector3(1.1f, 0.45f, 1.1f)), Mat("CaixaAgua", new Color(0.18f, 0.48f, 0.82f), null, 0.4f));
+                cx = o.sx * R(0.55f, 0.85f); cz = o.sz * R(0.55f, 0.85f);
+                float h2 = R(2.5f, 3.2f);
+                cimaOff = rot * new Vector3(R(-(o.sx - cx) * 0.5f, (o.sx - cx) * 0.5f), 0, R(-(o.sz - cz) * 0.5f, (o.sz - cz) * 0.5f));
+                bool b2;
+                var p2 = rnd.NextDouble() < 0.5 ? Mat("Favela_Bloco", Color.white, "favela_bloco", 0.05f) : ParedeFavela(o.cor + 3, out b2);
+                j.Add(malhaCubo, Matrix4x4.TRS(basePos + cimaOff + Vector3.up * (topo + h2 * 0.5f), rot, new Vector3(cx, h2, cz)), p2);
+                j.Add(malhaCubo, Matrix4x4.TRS(basePos + cimaOff + Vector3.up * (topo + h2 + 0.1f), rot, new Vector3(cx + 0.3f, 0.2f, cz + 0.3f)), laje);
+                topo += h2 + 0.2f;
+            }
+            // ferros à espera do próximo andar (nos 4 cantos)
+            if (rnd.NextDouble() < 0.32)
+                for (int k = 0; k < 4; k++)
+                {
+                    var c = rot * new Vector3((k % 2 == 0 ? -0.5f : 0.5f) * (cx - 0.3f), 0, (k < 2 ? -0.5f : 0.5f) * (cz - 0.3f));
+                    j.Add(malhaCilindro, Matrix4x4.TRS(basePos + cimaOff + c + Vector3.up * (topo + 0.45f), Quaternion.identity, new Vector3(0.08f, 0.45f, 0.08f)), ferro);
+                }
+            // caixa de água azul (clássico das favelas)
+            if (rnd.NextDouble() < 0.4)
+            {
+                var off = rot * new Vector3(R(-cx * 0.25f, cx * 0.25f), 0, R(-cz * 0.25f, cz * 0.25f));
+                j.Add(malhaCilindro, Matrix4x4.TRS(basePos + cimaOff + off + Vector3.up * (topo + 0.55f), Quaternion.identity, new Vector3(1.1f, 0.45f, 1.1f)), Mat("CaixaAgua", new Color(0.18f, 0.48f, 0.82f), null, 0.4f));
+                j.Add(malhaCilindro, Matrix4x4.TRS(basePos + cimaOff + off + Vector3.up * (topo + 1.03f), Quaternion.identity, new Vector3(1.15f, 0.04f, 1.15f)), Mat("CaixaAguaTampa", new Color(0.12f, 0.36f, 0.68f), null, 0.4f));
+            }
+            // antena parabólica
+            if (rnd.NextDouble() < 0.12)
+            {
+                var off = rot * new Vector3(cx * 0.35f, 0, -cz * 0.3f);
+                j.Add(malhaCilindro, Matrix4x4.TRS(basePos + cimaOff + off + Vector3.up * (topo + 0.5f), rot * Quaternion.Euler(-55, 0, 0), new Vector3(0.9f, 0.04f, 0.9f)), Mat("Parabolica", new Color(0.88f, 0.88f, 0.86f), null, 0.3f));
+            }
+            // estendal com roupa colorida na laje de baixo
+            if (rnd.NextDouble() < 0.14)
+            {
+                var a = rot * new Vector3(0, 0, -o.sz * 0.5f - 0.35f);
+                j.Add(malhaCubo, Matrix4x4.TRS(basePos + a + Vector3.up * (o.sy * 0.78f), rot, new Vector3(o.sx * 0.8f, 0.03f, 0.03f)), ferro);
+                for (int k = 0; k < 3; k++)
+                {
+                    var c = CoresCasas[(o.cor + k * 3) % CoresCasas.Length];
+                    j.Add(malhaCubo, Matrix4x4.TRS(basePos + a + rot * new Vector3((k - 1) * o.sx * 0.25f, 0, 0) + Vector3.up * (o.sy * 0.78f - 0.35f), rot, new Vector3(0.6f, 0.65f, 0.03f)), Mat("Roupa_" + ((o.cor + k * 3) % 8), c, null, 0.1f));
+                }
             }
             // toldo / varanda colorida de vez em quando
-            if (rnd.NextDouble() < 0.25)
+            else if (rnd.NextDouble() < 0.18)
             {
                 var c = CoresCasas[(o.cor + 3) % CoresCasas.Length];
                 j.Add(malhaCubo, Matrix4x4.TRS(basePos + rot * new Vector3(0, o.sy * 0.55f, -o.sz * 0.5f - 0.5f), rot * Quaternion.Euler(-15, 0, 0), new Vector3(o.sx * 0.7f, 0.12f, 1.1f)), Mat("Toldo_" + ((o.cor + 3) % 8), c * 0.85f, null, 0.2f));
@@ -258,20 +315,49 @@ namespace ITMJogo.Editor
             }
         }
 
-        // Estátua estilizada de braços abertos no topo da montanha.
+        // Estátua de braços abertos no topo da montanha. v0.9u: mais parecida com o Cristo Redentor (art déco): pedestal
+        // em degraus com a capela, túnica que alarga em baixo com pregas, mangas largas a cair dos braços, mãos abertas,
+        // cabeça ligeiramente inclinada com cabelo e o coração no peito; projetores à noite.
         static void Cristo(Transform pai, O o)
         {
             var g = Grupo(pai, "Estatua_Cristo", o.x, o.y, o.z, o.yaw);
             g.localScale = Vector3.one * 3f;
             var pedra = Mat("Pedra", new Color(0.90f, 0.88f, 0.83f), null, 0.2f);
-            Prim(PrimitiveType.Cube, g, "Pedestal", new Vector3(0, 2f, 0), Vector3.zero, new Vector3(3.2f, 4f, 3.2f), pedra);
-            Prim(PrimitiveType.Cylinder, g, "Manto", new Vector3(0, 9f, 0), Vector3.zero, new Vector3(2.4f, 5f, 2.2f), pedra);
-            Prim(PrimitiveType.Cylinder, g, "MantoBaixo", new Vector3(0, 5.5f, 0), Vector3.zero, new Vector3(3f, 1.5f, 2.6f), pedra);
-            Prim(PrimitiveType.Cube, g, "Bracos", new Vector3(0, 12.6f, 0), Vector3.zero, new Vector3(15f, 1.4f, 1.5f), pedra);
-            Prim(PrimitiveType.Sphere, g, "Ombros", new Vector3(0, 12.8f, 0), Vector3.zero, new Vector3(3.4f, 2f, 2.2f), pedra);
-            Prim(PrimitiveType.Sphere, g, "Cabeca", new Vector3(0, 14.9f, 0), Vector3.zero, new Vector3(1.7f, 2f, 1.8f), pedra);
-            Prim(PrimitiveType.Sphere, g, "MaoE", new Vector3(-7.6f, 12.5f, 0), Vector3.zero, new Vector3(1f, 1.3f, 1f), pedra);
-            Prim(PrimitiveType.Sphere, g, "MaoD", new Vector3(7.6f, 12.5f, 0), Vector3.zero, new Vector3(1f, 1.3f, 1f), pedra);
+            var sombra = Mat("PedraSombra", new Color(0.74f, 0.72f, 0.68f), null, 0.15f);
+            // pedestal em degraus + capela
+            Prim(PrimitiveType.Cube, g, "Degrau0", new Vector3(0, 0.4f, 0), Vector3.zero, new Vector3(6.5f, 0.8f, 6.5f), sombra);
+            Prim(PrimitiveType.Cube, g, "Degrau1", new Vector3(0, 1.1f, 0), Vector3.zero, new Vector3(5.2f, 0.6f, 5.2f), sombra);
+            Prim(PrimitiveType.Cube, g, "Pedestal", new Vector3(0, 3.2f, 0), Vector3.zero, new Vector3(3.6f, 3.6f, 3.6f), pedra);
+            Prim(PrimitiveType.Cube, g, "Cornija", new Vector3(0, 5.1f, 0), Vector3.zero, new Vector3(4f, 0.3f, 4f), sombra);
+            Prim(PrimitiveType.Cube, g, "PortaCapela", new Vector3(0, 2.2f, 1.81f), Vector3.zero, new Vector3(1.1f, 1.8f, 0.05f), Mat("PortaCapela", new Color(0.3f, 0.22f, 0.15f), null, 0.1f));
+            // túnica: alarga em baixo, com pregas verticais
+            Prim(PrimitiveType.Cylinder, g, "TunicaBaixo", new Vector3(0, 6.6f, 0), Vector3.zero, new Vector3(3.0f, 1.3f, 2.5f), pedra);
+            Prim(PrimitiveType.Cylinder, g, "Tunica", new Vector3(0, 9.4f, 0), Vector3.zero, new Vector3(2.5f, 2.2f, 2.1f), pedra);
+            Prim(PrimitiveType.Cylinder, g, "Peito", new Vector3(0, 12.0f, 0), Vector3.zero, new Vector3(2.7f, 1.0f, 2.0f), pedra);
+            for (int k = -2; k <= 2; k++)
+                Prim(PrimitiveType.Cube, g, "Prega", new Vector3(k * 0.45f, 8.2f, 1.05f + (2 - Mathf.Abs(k)) * 0.04f), new Vector3(0, 0, k * 2f), new Vector3(0.12f, 5.2f, 0.12f), sombra);
+            Prim(PrimitiveType.Cube, g, "Cinto", new Vector3(0, 10.4f, 0), Vector3.zero, new Vector3(2.6f, 0.25f, 2.15f), sombra);
+            // braços abertos com mangas largas a cair
+            Prim(PrimitiveType.Cube, g, "Bracos", new Vector3(0, 12.7f, 0), Vector3.zero, new Vector3(15.5f, 1.1f, 1.2f), pedra);
+            foreach (float sd in new[] { -1f, 1f })
+            {
+                Prim(PrimitiveType.Cube, g, "Manga", new Vector3(sd * 4.2f, 11.6f, 0), new Vector3(0, 0, sd * 6f), new Vector3(4.8f, 1.6f, 1.15f), pedra);
+                Prim(PrimitiveType.Cube, g, "MangaPonta", new Vector3(sd * 6.0f, 11.3f, 0), new Vector3(0, 0, sd * 12f), new Vector3(1.6f, 1.8f, 1.2f), sombra);
+                Prim(PrimitiveType.Sphere, g, "Mao", new Vector3(sd * 7.9f, 12.6f, 0), Vector3.zero, new Vector3(0.9f, 1.25f, 0.45f), pedra);
+            }
+            Prim(PrimitiveType.Sphere, g, "Ombros", new Vector3(0, 12.9f, 0), Vector3.zero, new Vector3(3.2f, 1.6f, 2.0f), pedra);
+            Prim(PrimitiveType.Cube, g, "Coracao", new Vector3(0, 12.1f, 1.0f), new Vector3(0, 0, 45), new Vector3(0.45f, 0.45f, 0.1f), sombra);
+            // cabeça inclinada, cabelo e barba
+            var cab = Grupo(g, "Cabeca", 0, 14.4f, 0, 0);
+            cab.localRotation = Quaternion.Euler(12f, 0, 0);
+            Prim(PrimitiveType.Cylinder, cab, "Pescoco", new Vector3(0, -0.3f, 0), Vector3.zero, new Vector3(0.8f, 0.5f, 0.8f), pedra);
+            Prim(PrimitiveType.Sphere, cab, "Cara", new Vector3(0, 0.75f, 0.05f), Vector3.zero, new Vector3(1.35f, 1.7f, 1.45f), pedra);
+            Prim(PrimitiveType.Sphere, cab, "Cabelo", new Vector3(0, 0.95f, -0.2f), Vector3.zero, new Vector3(1.55f, 1.75f, 1.5f), sombra);
+            Prim(PrimitiveType.Sphere, cab, "Barba", new Vector3(0, 0.15f, 0.35f), Vector3.zero, new Vector3(0.95f, 0.8f, 0.8f), sombra);
+            // projetores (acendem com a luz da cena)
+            var luz = new GameObject("Projetor").AddComponent<Light>();
+            luz.transform.SetParent(g, false); luz.transform.localPosition = new Vector3(0, 9f, 7f);
+            luz.type = LightType.Point; luz.range = 45f; luz.intensity = 1.2f; luz.color = new Color(1f, 0.95f, 0.85f); luz.shadows = LightShadows.None;
         }
 
         static void Rocha(Transform pai, O o)
