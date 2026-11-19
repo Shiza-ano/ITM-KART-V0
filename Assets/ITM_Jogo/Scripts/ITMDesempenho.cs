@@ -35,8 +35,10 @@ namespace ITMJogo
             foreach (var t in FindObjectsOfType<Terrain>())
             {
                 t.drawInstanced = true;
-                t.heightmapPixelError = Mathf.Max(t.heightmapPixelError, 8f);
-                t.basemapDistance = Mathf.Min(t.basemapDistance, 150f);
+                // v0.9u: menos agressivo (com 8 de erro e o "basemap" a 150 m as paisagens ficavam desfocadas e a mudar de
+                // forma ao longe — era a queixa de "o cenário não renderiza como antes")
+                t.heightmapPixelError = Mathf.Clamp(t.heightmapPixelError, 1f, 3f);
+                t.basemapDistance = Mathf.Max(t.basemapDistance, 650f);
                 t.shadowCastingMode = ShadowCastingMode.Off;
             }
             // depois de um pico, o Unity tentava "apanhar" a física com até 16 passos seguidos (ainda mais lag)

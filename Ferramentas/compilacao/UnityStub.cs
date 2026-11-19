@@ -1160,6 +1160,7 @@ namespace UnityEngine
         public float innerSpotAngle { get; set; }
         public LightShadows shadows { get; set; }
         public float shadowStrength { get; set; }
+        public float shadowNormalBias { get; set; }   // v0.9u
         public float bounceIntensity { get; set; }
         public LightRenderMode renderMode { get; set; }
         public int cullingMask { get; set; }
@@ -1740,6 +1741,7 @@ namespace UnityEngine.Rendering
     public class MinFloatParameter : FloatParameter { }
     public class ClampedFloatParameter : FloatParameter { }
     public class ColorParameter : VolumeParameter<Color> { }
+    public class Vector4Parameter : VolumeParameter<Vector4> { }   // v0.9u
     public class VolumeComponent : ScriptableObject { public bool active; }
     public class VolumeProfile : ScriptableObject { public T Add<T>(bool overrides = false) where T : VolumeComponent { return null; } }
     public class Volume : MonoBehaviour { public bool isGlobal; public float priority; public float weight; public VolumeProfile profile; public VolumeProfile sharedProfile; }
@@ -1749,6 +1751,11 @@ namespace UnityEngine.Rendering.Universal
     public class Bloom : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.MinFloatParameter threshold; public UnityEngine.Rendering.MinFloatParameter intensity; public UnityEngine.Rendering.ClampedFloatParameter scatter; public UnityEngine.Rendering.ColorParameter tint; }
     public class ColorAdjustments : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.FloatParameter postExposure; public UnityEngine.Rendering.ClampedFloatParameter contrast; public UnityEngine.Rendering.ColorParameter colorFilter; public UnityEngine.Rendering.ClampedFloatParameter hueShift; public UnityEngine.Rendering.ClampedFloatParameter saturation; }
     public class Vignette : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.ColorParameter color; public UnityEngine.Rendering.ClampedFloatParameter intensity; public UnityEngine.Rendering.ClampedFloatParameter smoothness; }
+    public enum TonemappingMode { None, Neutral, ACES }   // v0.9u
+    public class TonemappingModeParameter : UnityEngine.Rendering.VolumeParameter<TonemappingMode> { }
+    public class Tonemapping : UnityEngine.Rendering.VolumeComponent { public TonemappingModeParameter mode; }
+    public class WhiteBalance : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.ClampedFloatParameter temperature; public UnityEngine.Rendering.ClampedFloatParameter tint; }
+    public class LiftGammaGain : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.Vector4Parameter lift; public UnityEngine.Rendering.Vector4Parameter gamma; public UnityEngine.Rendering.Vector4Parameter gain; }
     public class UniversalAdditionalCameraData : MonoBehaviour { public bool renderPostProcessing { get; set; } }
     public static class CameraExtensions { public static UniversalAdditionalCameraData GetUniversalAdditionalCameraData(this Camera c) { return null; } }
 }

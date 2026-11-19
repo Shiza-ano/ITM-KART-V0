@@ -167,14 +167,48 @@ namespace ITMJogo
             var vol = gameObject.AddComponent<UnityEngine.Rendering.Volume>();
             vol.isGlobal = true; vol.priority = 10f; vol.weight = 1f;
             var perfil = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>();
-            bool noite = RenderSettings.fog && (RenderSettings.fogColor.r + RenderSettings.fogColor.g + RenderSettings.fogColor.b) < 0.6f;
+            // v0.9u ILUMINAÇÃO DO JOGO TODO: cada mapa é classificado pela luz que tem (noite / fim de tarde / dia) e leva
+            // um "grading" próprio — tonemapping neutro (as luzes fortes e o néon já não "queimam" para branco), balanço de
+            // brancos (dia neutro, tarde quente, noite fria), sombras levemente levantadas (os cantos escuros e as caras das
+            // personagens à sombra já se veem), contraste e saturação mais suaves que antes e bloom só nas luzes a sério.
+            Light sol = null;
+            foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
+            float lumFog = RenderSettings.fog ? (RenderSettings.fogColor.r + RenderSettings.fogColor.g + RenderSettings.fogColor.b) / 3f : 0.6f;
+            float altSol = sol != null ? Vector3.Angle(sol.transform.forward, Vector3.down) : 40f;   // 0 = sol a pique
+            bool noite = lumFog < 0.2f || (sol != null && sol.intensity < 0.7f);
+            bool tarde = !noite && (altSol > 62f || (sol != null && sol.color.r > sol.color.b * 1.35f));
             var bl = perfil.Add<UnityEngine.Rendering.Universal.Bloom>(true);
-            if (bl != null) { bl.threshold.Override(noite ? 0.8f : 1.05f); bl.intensity.Override(noite ? 0.9f : 0.45f); bl.scatter.Override(0.65f); }
+            if (bl != null) { bl.threshold.Override(noite ? 0.85f : 1.1f); bl.intensity.Override(noite ? 0.8f : 0.35f); bl.scatter.Override(0.6f); }
+            var tm = perfil.Add<UnityEngine.Rendering.Universal.Tonemapping>(true);
+            if (tm != null) tm.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.Neutral);
             var ca = perfil.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
-            if (ca != null) { ca.contrast.Override(12f); ca.saturation.Override(10f); ca.postExposure.Override(noite ? 0.15f : 0.05f); }
+            if (ca != null) { ca.contrast.Override(noite ? 10f : 8f); ca.saturation.Override(noite ? 8f : 14f); ca.postExposure.Override(noite ? 0.3f : tarde ? 0.12f : 0.18f); }
+            var wb = perfil.Add<UnityEngine.Rendering.Universal.WhiteBalance>(true);
+            if (wb != null) { wb.temperature.Override(noite ? -10f : tarde ? 12f : 3f); wb.tint.Override(noite ? 4f : 0f); }
+            var lgg = perfil.Add<UnityEngine.Rendering.Universal.LiftGammaGain>(true);
+            if (lgg != null)
+            {
+                lgg.lift.Override(noite ? new Vector4(0.95f, 0.97f, 1.05f, 0.04f) : new Vector4(1f, 1f, 1f, 0.03f));
+                lgg.gamma.Override(new Vector4(1f, 1f, 1f, 0.03f));
+                lgg.gain.Override(tarde ? new Vector4(1.03f, 1f, 0.96f, 0f) : new Vector4(1f, 1f, 1f, 0f));
+            }
             var vg = perfil.Add<UnityEngine.Rendering.Universal.Vignette>(true);
-            if (vg != null) { vg.intensity.Override(0.2f); vg.smoothness.Override(0.5f); vg.color.Override(Color.black); }
+            if (vg != null) { vg.intensity.Override(noite ? 0.24f : 0.16f); vg.smoothness.Override(0.55f); vg.color.Override(Color.black); }
             vol.sharedProfile = perfil;
+            // sol: sombras suaves com força certa (antes umas sombras eram pretas de mais e escondiam o cenário)
+            if (sol != null)
+            {
+                if (sol.shadows == LightShadows.None || sol.shadows == LightShadows.Hard) sol.shadows = LightShadows.Soft;
+                sol.shadowStrength = noite ? 0.6f : 0.78f;
+                sol.shadowNormalBias = Mathf.Max(sol.shadowNormalBias, 0.4f);
+            }
+            // luz ambiente: nunca demasiado escura (os mapas de noite ficavam com o cenário "apagado")
+            if (RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Flat)
+            {
+                var a = RenderSettings.ambientLight; float lum = a.r * 0.3f + a.g * 0.59f + a.b * 0.11f;
+                float min = noite ? 0.22f : 0.38f;
+                if (lum < min && lum > 0.001f) RenderSettings.ambientLight = a * (min / lum);
+            }
         }
 
         void LateUpdate()
