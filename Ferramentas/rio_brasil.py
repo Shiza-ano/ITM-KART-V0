@@ -141,7 +141,7 @@ class Mapa:
     def gravar(s):
         s.d['objs'] += s.novos
         json.dump(s.d, open(s.f, 'w'), ensure_ascii=False)
-        print(s.nome, '+%d peças brasileiras' % len(s.novos))
+        print(s.nome, '+%d peças de ambiente' % len(s.novos))
 
 
 def rodar(dx, dz, yaw):
