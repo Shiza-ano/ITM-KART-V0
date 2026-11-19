@@ -1280,6 +1280,130 @@ def k_pesadelo_ultra(M, P):
     neon_baixo(M, P, 30)
     return 'gorda'
 
+
+# ================================================================== v0.9u · PESADELO LENDA refeito ("carro foda")
+def loft(seccoes, nome='loft'):
+    """casco a partir de secções transversais: lista de (y, [(x, z), ...]) com o mesmo número de pontos (contorno fechado)"""
+    me = bpy.data.meshes.new(nome); bm = bmesh.new()
+    aneis = [[bm.verts.new((x, y, z)) for (x, z) in pts] for (y, pts) in seccoes]
+    n = len(aneis[0])
+    for a, b in zip(aneis, aneis[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    bm.faces.new(aneis[0]); bm.faces.new(list(reversed(aneis[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(nome, me); bpy.context.collection.objects.link(o)
+    return o
+
+def placa(pts, esp, nome='placa'):
+    """polígono 2D no plano XY extrudido em Z (espessura esp, centrado)"""
+    me = bpy.data.meshes.new(nome); bm = bmesh.new()
+    vs = [bm.verts.new((x, y, -esp / 2)) for (x, y) in pts]
+    f = bm.faces.new(vs)
+    r = bmesh.ops.extrude_face_region(bm, geom=[f])
+    for v in r['geom']:
+        if isinstance(v, bmesh.types.BMVert): v.co.z += esp
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(nome, me); bpy.context.collection.objects.link(o)
+    return o
+
+def seccao(w, z0, zs, zt, wt):
+    """contorno de uma secção do casco: fundo plano, flanco, ombro arredondado e tejadilho"""
+    m1 = (w * 0.96, zs + (zt - zs) * 0.45); m2 = (wt + (w - wt) * 0.45, zt - (zt - zs) * 0.08)
+    meio = [(w, z0 + 1.5), (w, zs), m1, m2, (wt, zt)]
+    lado = [(x, z) for (x, z) in meio]
+    return [(-w * 0.9, z0), (w * 0.9, z0)] + lado + [(-x, z) for (x, z) in reversed(lado)]
+
+def k_pesadelo_lenda(M, P):
+    """v0.9u PESADELO LENDA: hipercarro demoníaco em cunha — casco esculpido (loft), cara com olhos-LED rasgados e
+    grelha de dentes, chifres nos guarda-lamas da frente, ancas largas por cima das rodas de trás com entradas de ar,
+    barbatana dorsal com néon, ASA DE MORCEGO traseira em pescoço de cisne, turbina central, 4 escapes com chamas,
+    difusor, splitter de carbono e néon vermelho por baixo."""
+    pele = M['CORPO']; esc = M['ESC']; neon = M['NEON']; det = M['DET']; carb = M['CARB']; laca = M['LACA']
+    chassis_preto(M, P)
+    # --- casco em cunha
+    est = [(114, 13, 9.5, 12, 14, 7), (104, 22, 8, 14.5, 19, 11), (88, 27, 8, 17.5, 24, 13), (70, 27.5, 8, 19, 27, 14),
+           (50, 29, 8, 20, 30, 15), (30, 33, 8, 21, 32.5, 16), (8, 35.5, 8, 21.5, 33.5, 17), (-16, 36, 8, 22, 33, 17),
+           (-38, 34, 8, 23, 34, 16), (-52, 28, 8, 24, 36, 14), (-72, 26, 8, 25, 38, 13), (-92, 26, 8, 25, 38, 13),
+           (-106, 24.5, 9, 24.5, 35, 13.5), (-114, 21, 10.5, 22.5, 30, 12)]
+    c = loft([(y, seccao(w, z0, zs, zt, wt)) for (y, w, z0, zs, zt, wt) in est], 'casco')
+    boole(c, caixa((0, -27, 41), (32, 52, 30), 7), 'DIFFERENCE')            # cockpit
+    for s_ in (1, -1):                                                        # entradas de ar laterais
+        boole(c, caixa((s_ * 37, -30, 17), (10, 26, 7), 3, rot=(0, 0, s_ * -4)), 'DIFFERENCE')
+    bevel(c, 1.2, 3, 40); P(c, pele, 35)
+    for s_ in (1, -1):
+        P(caixa((s_ * 33.5, -30, 17), (2, 24, 5.5), 1.5, rot=(0, 0, s_ * -4)), M['PRETO'])
+        for k in range(4): P(caixa((s_ * 34.5, -40 + k * 6.5, 17), (2.4, 1.2, 5.6), 0.4, seg=2), M['METAL'])
+    # capô: duas nervuras e uma tomada de ar escura
+    for s_ in (1, -1): P(caixa((s_ * 8, 62, 27.5), (2.4, 50, 1.6), 0.8, rot=(-6, 0, s_ * -3)), det)
+    P(caixa((0, 40, 31.5), (12, 18, 3), 2, rot=(-5, 0, 0)), M['PRETO'])
+    # --- a CARA: olhos-LED rasgados, grelha com dentes de metal, splitter de carbono
+    for s_ in (1, -1):
+        P(caixa((s_ * 13, 103, 17.5), (13, 3, 2.6), 1.2, rot=(0, s_ * 14, s_ * 18)), M['OLHO'])
+        P(caixa((s_ * 13, 102, 15.6), (15, 3, 1.2), 0.5, rot=(0, s_ * 14, s_ * 18)), laca)
+    P(caixa((0, 110, 11.5), (22, 6, 5), 2), M['PRETO'])
+    for k in range(7):
+        x = -9 + k * 3; h = 4.6 - abs(x) * 0.12
+        P(cil((x, 112.5, 12.8 - (4.6 - h) / 2), 1.0, h, v=4, r2=0.15, rot=(180, 0, 45)), M['METAL'], 20)
+    P(caixa((0, 108, 6.5), (56, 16, 1.6), 0.6), carb)
+    for s_ in (1, -1): P(caixa((s_ * 27, 104, 8.5), (1.6, 12, 4.5), 0.5), carb)
+    # --- guarda-lamas da frente (armadura sobre as rodas) com néon e CHIFRES curvos
+    for s_ in (1, -1):
+        g = esfera((s_ * 40.5, 58.6, 25), (14.5, 22, 9.5), 32, 14); boole(g, cubo((s_ * 40.5, 58.6, 12), (40, 60, 22)), 'DIFFERENCE')
+        boole(g, esfera((s_ * 40.5, 58.6, 22), (13, 20.5, 8), 32, 14), 'DIFFERENCE'); bevel(g, 0.5, 2); P(g, pele, 35)
+        P(tubo([(s_ * 53.5, 74, 25.5), (s_ * 55, 58.6, 27), (s_ * 53.5, 43, 25.5)], 0.6, 'neon'), neon)
+        P(tubo([(s_ * 38, 66, 33), (s_ * 42, 62, 41), (s_ * 46, 55, 47), (s_ * 44, 46, 51)], 3.0, 'chifre', raios=[1.0, 0.8, 0.5, 0.08]), laca, 35)
+        P(toro((s_ * 38.5, 65.5, 34), 3.4, 0.7, rot=(0, 30 * s_, 0), seg=20, mseg=6), det)
+    # --- ancas largas sobre as rodas de trás, com entrada de ar e picos
+    for s_ in (1, -1):
+        a = esfera((s_ * 40, -68, 30), (16, 30, 10), 32, 14); boole(a, cubo((s_ * 40, -68, 16), (40, 70, 20)), 'DIFFERENCE')
+        bevel(a, 0.6, 2); P(a, pele, 35)
+        P(caixa((s_ * 31, -46, 27), (6, 8, 6), 2, rot=(0, 0, s_ * 20)), M['PRETO'])
+        P(tubo([(s_ * 55, -48, 28), (s_ * 56.5, -68, 30), (s_ * 55, -90, 28)], 0.6, 'neon'), neon)
+        for k in range(3):
+            P(cil((s_ * (43 + k * 1.5), -78 + k * 10, 39.5 - k * 0.5), 2.0, 7, v=4, r2=0.1, rot=(-25, 0, 45)), laca, 20)
+    # --- barbatana dorsal atrás do banco, com aresta de néon
+    bar = placa([(0, 0), (0, -46), (26, -58), (12, -30)], 2.2, 'barbatana')
+    bar.rotation_euler = (0, math.radians(-90), 0); bar.location = (0, -52, 33); ativo(bar)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bevel(bar, 0.5, 2); P(bar, esc, 30)
+    P(tubo([(0, -52, 34.5), (0, -82, 46.5), (0, -110, 59)], 0.55, 'neon'), neon)
+    # --- ASA DE MORCEGO traseira (pescoço de cisne): membrana recortada, nervuras e aresta de néon
+    for s_ in (1, -1):
+        asa = [(0, 0), (20, 4), (40, 8), (60, 14), (64, 8), (58, 2), (56, -6), (48, -10), (44, -4), (36, -12), (30, -8), (22, -16), (16, -10), (6, -14), (0, -14)]
+        w = placa([(s_ * x * 0.85, y) for (x, y) in asa], 2.0, 'asa')
+        w.rotation_euler = (math.radians(-10), math.radians(-12 * s_), 0); w.location = (0, -100, 66); ativo(w)
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bevel(w, 0.6, 2); P(w, esc, 30)
+        P(tubo([(s_ * 1, -100, 67.5), (s_ * 25.5, -96.5, 69.5 + 6 * 0.18), (s_ * 52.7, -88, 72 + 12 * 0.18)], 0.7, 'neon'), neon)
+        for (lx, ly) in ((58, 2), (44, -4), (30, -8), (16, -10)):
+            P(tubo([(s_ * 2, -102, 67), (s_ * lx * 0.82, -100 + ly, 66.5 + lx * 0.17)], 0.9, 'nerv', raios=[1.2, 0.5]), M['METAL'], 30)
+        P(cil((s_ * 52.7, -87, 74), 1.6, 6, v=4, r2=0.1, rot=(-60, 0, 0)), det, 20)          # garra na ponta
+        P(tubo([(s_ * 14, -84, 36), (s_ * 15, -96, 50), (s_ * 13, -104, 62), (s_ * 9, -102, 67)], 1.6, 'pescoco'), carb, 35)
+    # --- traseira: turbina central, difusor, 4 escapes com chamas, farolins rasgados
+    tb = cil((0, -110, 26), 10, 12, rot=(90, 0, 0), v=40); boole(tb, cil((0, -110, 26), 8, 20, rot=(90, 0, 0), v=40), 'DIFFERENCE'); P(tb, M['METAL'], 35)
+    P(toro((0, -116.2, 26), 9, 1.0, rot=(90, 0, 0), seg=40, mseg=8), neon)
+    P(cil((0, -106, 26), 6.5, 4, rot=(90, 0, 0), v=32), neon)
+    for k in range(8):
+        a = k * math.pi / 4; P(cubo((math.cos(a) * 4.5, -108, 26 + math.sin(a) * 4.5), (2.2, 0.8, 6.5), rot=(25, math.degrees(a), 0)), M['PRETO'])
+    chama(M, P, (0, -118, 26), 22, 5.5)
+    P(caixa((0, -110, 8.5), (50, 10, 3), 1), carb)
+    for k in range(5): P(caixa((-16 + k * 8, -113, 11), (1.4, 8, 5), 0.4), carb)
+    for s_ in (1, -1):
+        for dx in (14, 21):
+            P(cil((s_ * dx, -113, 15), 2.6, 10, rot=(90, 0, 0), v=20, r2=2.2), M['METAL'])
+            P(cil((s_ * dx, -118.2, 15), 1.9, 0.5, rot=(90, 0, 0), v=20), neon)
+            chama(M, P, (s_ * dx, -119, 15), 13, 2.4)
+        P(caixa((s_ * 18, -112.5, 22.5), (16, 2, 2.2), 0.8, rot=(0, s_ * -8, 0)), M['FAROLIN'])
+    # --- cockpit
+    banco(M, P, -34, 18, larg=32); volante(M, P, 8, 42)
+    vd = esfera((0, -8, 31), (16, 14, 8), 32, 12); boole(vd, cubo((0, -8, 22), (40, 40, 18)), 'DIFFERENCE'); boole(vd, cubo((0, -22, 31), (40, 20, 30)), 'DIFFERENCE')
+    P(vd, M['VIDRO'], 40)
+    for s_ in (1, -1): P(tubo([(s_ * 30, 36, 21.5), (s_ * 36.5, -10, 22.5), (s_ * 34, -50, 23.5), (s_ * 27, -100, 24)], 0.5, 'neon'), neon)
+    neon_baixo(M, P, 28)
+    return 'gorda'
+
 # ================================================================== v0.9r · TRONO e BROCA LENDA refeitos por nós (sem malha da IA)
 def gema(M, P, loc, r, rot=(0, 0, 0), m=None):
     """gema facetada (poucas faces = brilha às facetas)"""
@@ -1429,7 +1553,7 @@ def k_broca_lenda(M, P):
     neon_baixo(M, P, 30, 120, -14)
     return ''
 
-LENDA5 = dict(trono=k_trono_lenda, broca=k_broca_lenda)
+LENDA5 = dict(trono=k_trono_lenda, broca=k_broca_lenda, pesadelo=k_pesadelo_lenda)   # v0.9u: Pesadelo LENDA refeito
 
 LENDAS = dict(coroa=k_coroa_v9, taco=k_taco, dragao=k_dragao, pizza=k_pizza, ninja=k_ninja, 
               banana=k_banana, trono=k_trono, jdm=k_jdm_v9, tanque=k_tanque_v9, chuveiro=k_chuveiro_v9, broca=k_broca, pesadelo=k_pesadelo_ultra)
