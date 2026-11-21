@@ -3,6 +3,7 @@
 Jogo de karts escolar (curso de ITM do Colégio de Gaia), **Unity 2022.3 URP**. Dono: Augusto.
 Escrever sempre em **português de Portugal (PT-PT)** e explicar com **números concretos** (ex.: "141 km/h contra 139", não "mais rápido").
 Mais detalhe sobre as ferramentas em `Ferramentas/LEIA-ME.md` (só abrir se for preciso).
+Tarefas e estado do trabalho a partir de 21/11/2026: `NovodeChats.md` (ler e atualizar).
 
 ## Regra n.º 1: nada que ponha o Unity em modo seguro
 - Depois de QUALQUER mudança em C#: `bash Ferramentas/compilacao/compilar.sh` (sem linhas `error` = compila) e
@@ -19,7 +20,8 @@ No fim, dizer ao Augusto o que testar e se tem de correr no Unity: **ITM > Jogo 
 e **6. Tirar fotos dos mapas** (se mudou cenário de um mapa com foto).
 
 ## Decisões em vigor
-- Música, som do motor e outros sons: ficam para o FIM (não mexer). Online também é para o fim.
+- v0.9v: banda sonora, efeitos e vozes já estão no jogo (`ITMMusica`, `ITMSons`, `ITMVozes`; ver `Ferramentas/sons/`).
+  O som do motor e o online continuam para o fim.
 - O estilo "Paulo suave" foi rejeitado — não voltar a ele.
 - Semáforo: o das corridas A-B fica como está; só o de 3 voltas foi acelerado (luzes 0,45–0,85 s).
 - Super Saco e modo Eliminação foram removidos de vez (o valor do enum `SuperSaco` fica, para não estragar saves).

@@ -5,28 +5,33 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 
 ## Bloco 1 (v0.9v) — 21/11/2026
 
-- [ ] **Dragão Azul**: asas refeitas (novo modelo) e cabeça melhorada. O corpo fica como está.
-- [ ] **HUD de personagens**: ao escolher uma versão (dourada, prateada, possuído, equipas...), muda só a imagem
-      do personagem; o fundo da carta mantém SEMPRE a cor da raridade original.
-- [ ] **Kart Taco LENDA**: melhorado.
-- [ ] **Kart Pizza LENDA**: refeito de raiz (modelo nosso, já não o da IA).
-- [ ] **Personagem Coxinha**: melhorada.
-- [ ] **Kart JDM LENDA**: refeito de raiz, mais bonito e sem partes mal feitas.
-- [ ] **Kart Trono LENDA**: mais detalhado e mais bonito.
-- [ ] **Kart Pesadelo LENDA**: refeito de raiz como um supercarro escuro e imponente (capô comprido, guarda-lamas
-      largos, turbina à frente, aileron), com os detalhes vermelhos do kart. Desenho original, não é cópia de nenhum carro de filme.
-- [ ] **Kart Coroa LENDA**: refeito (estava "derretido"); tem de ser o LENDA mais bonito do jogo.
-- [ ] **Banda sonora** (zip `ITM_Kart_SoundTracks.zip`):
-  - música do menu, músicas dos mapas (aleatórias por tipo: 3 voltas, A-B, todas; Rio; Arena; bosses);
-  - o ficheiro `For All Maps(Random)(4.43).mp3` é cortado: a música só começa aos 4:43;
-  - efeitos (clique, kart destruído, perder, ganhar, intro da corrida, power-ups);
-  - voice lines por personagem (ao escolher, durante a corrida e ao ganhar). As versões usam as falas do original;
-    as skins sem ficheiro próprio usam as do personagem original; skins com ficheiro próprio (Guna do Porto, Cria do Rio...) usam as suas;
-  - skins MECHA: a fala é passada por um efeito de robô;
-  - personagens que partilham a mesma fala sem serem skin um do outro ficam com um mp3 próprio, com outra entoação
-    (ex.: Santos Gym = Santos mais "maromba");
-  - sem roncos nem sons de pássaros nas falas (só o Gavião pode ter som de pássaro).
-  - NOTA: isto substitui a decisão antiga "música e sons ficam para o fim".
-- [ ] **Fundo do menu principal**: junção das duas imagens (logo ITM KART + karts/personagens bem proporcionados
-      da 1.ª; Magma e Espectro a desvanecer no céu da 2.ª), a bater certo com a posição atual dos botões.
-- [ ] **Comentário sobre as raridades**: comparar os modelos 3D dos 24 personagens e propor a distribuição pelas raridades.
+- [x] **Dragão Azul**: asas novas (braço, pulso com garra, 4 dedos, 3 membranas em leque com veios + membrana da frente)
+      e cabeça melhorada (chifres curvos em 3 cones, barbatanas de lado, ponte do nariz, narinas, língua, presas de
+      baixo, bigodes, pálpebras). O corpo ficou igual. Código: `_dragao` em `Ferramentas/personagens_hd.py`.
+- [x] **HUD de personagens**: as cartas das versões (prateado, dourado, possuído, equipas) têm agora SEMPRE o fundo e a
+      moldura da raridade; só muda a personagem e o selo da versão (`Ferramentas/cartas_3d.py`, cartas refeitas).
+- [x] **Kart Taco LENDA**: tortilha dobrada a sério, piloto sentado dentro, recheio, sombreiro, malaguetas-escape, nacho-asa.
+- [x] **Kart Pizza LENDA**: refeito de raiz (fatia em camadas, borda, caixa da pizza com a tampa como asa). Já não usa a malha da IA.
+- [x] **Personagem Coxinha**: forma de gota, crosta de pão ralado, dentada com frango e catupiry, guardanapo com folhos.
+- [x] **Kart JDM LENDA**: refeito de raiz (faróis escamoteáveis, alargadores, asa GT, número 09, escape de titânio). Sem IA.
+- [x] **Kart Trono LENDA**: + capa real com arminho, encosto capitonado, volutas, trombetas-escape, cetro, orbe, brasões.
+- [x] **Kart Pesadelo LENDA**: refeito do zero como carro-jato preto, comprido e imponente com os detalhes vermelhos.
+      Desenho nosso, inspirado no "ar" de carro-jato escuro (não é cópia do Batmóvel, que é um desenho protegido).
+- [x] **Kart Coroa LENDA**: refeito de raiz, o mais trabalhado (asa da frente em coroa, louros, halo de ouro, coroa real na asa). Sem IA.
+      Os LENDA novos estão em `Ferramentas/estilo_novo/lendas_v09v.py`; Pizza, JDM e Coroa já não têm `ia = true` no `ITMGaragemTeste.cs`.
+- [x] **Banda sonora** (zip `ITM_Kart_SoundTracks.zip`):
+  - músicas em `Resources/ITM_Musica` (menu, 3 voltas, A-B, "todos" aleatórias; Arena e Rio só com a sua; bosses);
+    o `For All Maps(Random)(4.43)` foi cortado e começa aos 4:43 (`todos_3`);
+  - efeitos em `Resources/ITM_Sons` (clique, kart partido, 26 power-ups/poderes) e jingles intro/ganhar/perder;
+  - vozes em `Resources/ITM_Vozes/<voz>/` (`esc` ao escolher, `cor` ao usar item, `dan` ao ser atingido, `vit` no pódio),
+    `ITMVozes.cs`. Versões usam a voz da personagem; skins sem ficheiro usam a do original; quem partilha falas tem
+    versão editada (Santos Gym maromba, MECHA robô, Coxinha mais aguda, Magma grave com lava, Dragão celestial, etc.);
+    tirados roncos (Hélder, Team Dino) e o pedaço que soava a pássaro no PNG Guy. Ferramentas: `Ferramentas/sons/`.
+  - NOTA: isto substitui a decisão antiga "música e sons ficam para o fim". O som do motor continua por fazer.
+  - [~] A ligação de cada som de power-up ao item foi escolhida pelo "tipo" de som (o ficheiro não tem nomes); se algum
+    não bater certo, troca-se o número no `MAPA` (ver `Ferramentas/sons/LEIA-ME.md`).
+- [x] **Fundo do menu principal**: pilotos e karts da arte com o logo + céu com o Magma e o Espectro da outra arte;
+      sem o logo (o menu já o desenha); cena a 86% encostada à direita para não ficar debaixo dos botões
+      (`Ferramentas/fundo_menu_v09v/`). O `fundo_menu.py` antigo já não deve ser corrido (apagava este).
+- [x] **Comentário sobre as raridades**: dado no chat (proposta 5 Comum / 4 Raro / 4 Super Raro / 3 Épico / 3 Mítico /
+      3 Lendário / 2 Celestial). Não foi aplicado no jogo — à espera da decisão do Augusto.
