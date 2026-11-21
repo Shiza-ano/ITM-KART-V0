@@ -1558,6 +1558,11 @@ LENDA5 = dict(trono=k_trono_lenda, broca=k_broca_lenda, pesadelo=k_pesadelo_lend
 LENDAS = dict(coroa=k_coroa_v9, taco=k_taco, dragao=k_dragao, pizza=k_pizza, ninja=k_ninja, 
               banana=k_banana, trono=k_trono, jdm=k_jdm_v9, tanque=k_tanque_v9, chuveiro=k_chuveiro_v9, broca=k_broca, pesadelo=k_pesadelo_ultra)
 
+# v0.9v: LENDAS refeitos (lendas_v09v.py): Taco, Pizza, JDM, Trono, Pesadelo e Coroa — já sem malhas da IA
+import lendas_v09v as _L09v
+_L09v.registar(globals())
+LENDA5.update({k: getattr(_L09v, f) for k, f in _L09v.LENDAS_V09V.items() if hasattr(_L09v, f)})
+
 CONSTR = dict(itm=lambda N, M, P: k_itm(N, M, P), coroa=lambda N, M, P: k_itm(N, M, P, True), furia=k_furia, tacho=k_tacho,
               foguete=k_foguete, jdm=k_jdm, hotdog=k_hotdog, fusca=k_fusca, bolha=k_bolha, chuveiro=k_chuveiro, tanque=k_tanque, pesadelo=k_pesadelo)
 
@@ -1636,7 +1641,7 @@ def construir(kart, N):
         pecas, roda = construir_montagem(kart, N, M, pecas)
     else:
         roda = LENDA5[kart](M, P) if (N == 5 and kart in LENDA5) else (LENDAS[kart](M, P) if (N == 5 and kart in LENDAS) else CONSTR[kart](N, M, P))
-    if kart not in ('tanque', 'chuveiro') and (N < 5 or kart in ('taco',)):
+    if kart not in ('tanque', 'chuveiro') and N < 5:   # v0.9v: o Taco LENDA novo já não precisa de suportes automáticos
         n = ligar_soltos(pecas, M, N)
         if n: print('  %s L%d: %d grupos soltos ligados' % (kart, N, n))
     return pecas, roda

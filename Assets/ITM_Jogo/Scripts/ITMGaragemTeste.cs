@@ -36,17 +36,17 @@ namespace ITMJogo
         static readonly KartG[] Karts =
         {
             new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),
-            new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }) { ia = true, pivosIA = new[] { 35.0f, 17.0f, 42.5f, 1.236f, 0.926f, 35.0f, 19.5f, -52.5f, 1.196f, 0.800f } },
+            new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
             new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
-            new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }) { ia = true, pivosIA = new[] { 40.5f, 21.0f, 52.5f, 1.527f, 0.972f, 40.0f, 21.0f, -62.5f, 1.288f, 0.800f } },
+            new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
             new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
             new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,"),   // v0.9r: LENDA "Tuneladora" feito por nós, com a broca a rodar
             new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }) { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } },
             new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
-            new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }),   // v0.9r: LENDA refeito peça a peça igual ao da IA (sem a malha da IA)
-            new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9o: LENDA "ultra" feito por nós (karts_garagem.py ultra)
+            new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }),   // v0.9r: LENDA peça a peça; v0.9v: + capa, trombetas, cetro, brasões
+            new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9v: LENDA novo, carro-jato imponente (lendas_v09v.py)
             new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
-            new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }) { ia = true, pivosIA = new[] { 40.5f, 19.0f, 52.5f, 1.382f, 0.972f, 40.0f, 21.0f, -55.0f, 1.288f, 0.873f } },
+            new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
         };
         public static readonly string[] NomesNivelIA = { "ESQUELETO", "CARROÇARIA", "PRIMÁRIO", "PINTURA", "LENDA" };
 

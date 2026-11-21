@@ -333,6 +333,198 @@ def juntar(*fs):
     return lambda gr, pa: [e for fn in fs for e in fn(gr, pa)]
 
 
+# ------------------------------------------------------------------ v0.9v: peças orientadas entre pontos
+import math as _m
+
+
+def _sub(a, b): return [a[i] - b[i] for i in range(3)]
+def _add(a, b): return [a[i] + b[i] for i in range(3)]
+def _mul(a, k): return [x * k for x in a]
+def _dot(a, b): return sum(a[i] * b[i] for i in range(3))
+def _cross(a, b): return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+def _len(a): return _m.sqrt(_dot(a, a))
+def _nor(a): l = _len(a) or 1; return [x / l for x in a]
+
+
+def _euler(ex, ey, ez):
+    """eixos locais (colunas) -> ângulos de Quaternion.Euler do Unity (ordem YXZ, em graus)"""
+    m13, m23, m33 = ez[0], ez[1], ez[2]
+    m21, m22, m11, m31 = ex[1], ey[1], ex[0], ex[2]
+    x = _m.asin(max(-1, min(1, -m23)))
+    if abs(m23) < 0.9999: y = _m.atan2(m13, m33); z = _m.atan2(m21, m22)
+    else: y = _m.atan2(-m31, m11); z = 0
+    return [round(_m.degrees(v), 2) for v in (x, y, z)]
+
+
+def _eixos(ey, dica):
+    ey = _nor(ey); ex = _sub(dica, _mul(ey, _dot(dica, ey)))
+    if _len(ex) < 1e-4: ex = _cross(ey, [0, 0, 1])
+    ex = _nor(ex); ez = _cross(ex, ey)
+    return ex, ey, ez
+
+
+def _osso(g, nome, a, b, raio, mat):
+    """cápsula de a até b (pontas redondas incluídas)"""
+    d = _sub(b, a); L = _len(d)
+    ex, ey, ez = _eixos(d, [1, 0, 0] if abs(d[0]) < 0.9 * L else [0, 0, 1])
+    return _pp(g, nome, 'Capsula', [round(v, 4) for v in _mul(_add(a, b), 0.5)], _euler(ex, ey, ez), (raio * 2, max(L / 2, raio), raio * 2), mat)
+
+
+def _espinho(g, nome, base, ponta, raio, mat):
+    """cone com a base em 'base' e o bico em 'ponta'"""
+    d = _sub(ponta, base); ex, ey, ez = _eixos(d, [1, 0, 0] if abs(d[0]) < 0.9 * _len(d) else [0, 0, 1])
+    return _pp(g, nome, 'Cone', [round(v, 4) for v in base], _euler(ex, ey, ez), (raio * 2, _len(d), raio * 2), mat)
+
+
+def _pano(g, nome, bico, p1, p2, esp, mat):
+    """membrana em triângulo: cone achatado com o bico em 'bico' e a base de p1 a p2"""
+    c = _mul(_add(p1, p2), 0.5); d = _sub(bico, c)
+    ex, ey, ez = _eixos(d, _sub(p2, p1))
+    return _pp(g, nome, 'Cone', [round(v, 4) for v in c], _euler(ex, ey, ez), (_len(_sub(p2, p1)), _len(d), esp), mat)
+
+
+def _espelho(p):
+    q = dict(p); q['pos'] = [-p['pos'][0], p['pos'][1], p['pos'][2]]; q['rot'] = [p['rot'][0], -p['rot'][1], -p['rot'][2]]
+    q['nome'] = p['nome'][:-1] + 'D' if p['nome'].endswith('E') else p['nome'] + 'D'
+    return q
+
+
+novos['hd_dr_membrana'] = dict(cor='#3b78e0', liso=0.35, metal=0.05, em=None, emi=0, tex=None, rec=False)
+novos['hd_dr_veio'] = dict(cor='#1d4fb8', liso=0.45, metal=0.05, em=None, emi=0, tex=None, rec=False)
+novos['hd_dr_lingua'] = dict(cor='#ff6f8a', liso=0.6, metal=0, em=None, emi=0, tex=None, rec=False)
+novos['hd_dr_bigode'] = dict(cor='#bfe6ff', liso=0.6, metal=0, em='#7fc8ff', emi=0.6, tex=None, rec=False)
+
+
+def _dragao(gr, pa):
+    """v0.9v Dragão Azul: ASAS NOVAS (braço, pulso com garra, 4 dedos e 3 membranas em leque, com veios) e CABEÇA
+    melhorada (chifres curvos em 3 segmentos com anéis, barbatanas de lado com espinhos, ponte do nariz, narinas com
+    rebordo, língua e presas de baixo, bigodes celestiais e pálpebras). Só de um lado; o outro é o espelho."""
+    g = _gt(gr); C, T = g.get('Cabeca'), g.get('T')
+    if C is None or T is None: return []
+    E = []
+    # ---- asa esquerda (no Tronco; x negativo)
+    R, Co, Pu = [-0.15, 0.36, -0.2], [-0.38, 0.6, -0.3], [-0.6, 0.76, -0.36]
+    dedos = [[-0.96, 0.62, -0.44], [-0.98, 0.32, -0.45], [-0.84, 0.06, -0.42], [-0.58, -0.06, -0.36]]
+    corpo = [-0.24, 0.0, -0.24]
+    E.append(_pp(T, 'AsaRaizE', 'Esfera', R, (0, 0, 0), (0.15, 0.15, 0.13), 'dr_azul'))
+    E.append(_osso(T, 'AsaBracoE', R, Co, 0.055, 'dr_azul'))
+    E.append(_pp(T, 'AsaCotoveloE', 'Esfera', Co, (0, 0, 0), (0.1, 0.1, 0.1), 'dr_azul'))
+    E.append(_osso(T, 'AsaAntebracoE', Co, Pu, 0.045, 'dr_azul'))
+    E.append(_pp(T, 'AsaPulsoE', 'Esfera', Pu, (0, 0, 0), (0.095, 0.095, 0.095), 'dr_azul'))
+    E.append(_espinho(T, 'AsaPolegarE', _add(Pu, [0.0, 0.03, 0]), _add(Pu, [-0.03, 0.15, 0.02]), 0.03, 'dr_garra'))
+    pontos = dedos + [corpo]
+    for i, d in enumerate(dedos):
+        E.append(_osso(T, 'AsaDedo%dE' % i, Pu, d, 0.026 - i * 0.003, 'dr_azul'))
+        E.append(_espinho(T, 'AsaUnha%dE' % i, d, _add(d, _mul(_nor(_sub(d, Pu)), 0.07)), 0.022, 'dr_garra'))
+    for i in range(4):
+        a, b = pontos[i], pontos[i + 1]
+        # a membrana fica um pouco atrás dos ossos e "cai" a meio (fica côncava como uma vela)
+        E.append(_pano(T, 'AsaMembrana%dE' % i, _add(Pu, [0, -0.02, 0.005]), _add(a, [0, 0.0, 0.01]), _add(b, [0, 0.0, 0.01]), 0.022, 'hd_dr_membrana'))
+        # veio a meio de cada membrana (mais escuro)
+        m = _mul(_add(a, b), 0.5)
+        E.append(_osso(T, 'AsaVeio%dE' % i, _add(Pu, _mul(_sub(m, Pu), 0.18)), _add(Pu, _mul(_sub(m, Pu), 0.86)), 0.008, 'hd_dr_veio'))
+    # membrana da frente (entre o braço e o primeiro dedo)
+    E.append(_pano(T, 'AsaFrenteE', Co, Pu, _add(dedos[0], _mul(_sub(Pu, dedos[0]), 0.35)), 0.02, 'hd_dr_membrana'))
+    # ---- cabeça (lado esquerdo)
+    H = []
+    # chifres curvos: 3 segmentos a afinar + anéis + ponta
+    cp = [[-0.19, 0.6, -0.02], [-0.25, 0.78, -0.09], [-0.28, 0.92, -0.22], [-0.26, 0.98, -0.36]]
+    for i, rr in enumerate((0.078, 0.058, 0.04)):   # 3 cones encaixados: afinam sem degraus
+        a, b = cp[i], cp[i + 1]
+        H.append(_espinho(C, 'ChifreSeg%dE' % i, a, _add(b, _mul(_sub(b, a), 0.55 if i < 2 else 0.9)), rr, 'dr_chifre'))
+    H.append(_pp(C, 'ChifreBaseE', 'Esfera', cp[0], (0, 0, 0), (0.17, 0.08, 0.17), escuro('dr_chifre', 0.8)))
+    # barbatana de lado (no lugar das orelhas): 3 espinhos brancos com membrana
+    fb = [-0.35, 0.42, -0.05]
+    fp = [[-0.6, 0.62, -0.18], [-0.66, 0.42, -0.22], [-0.56, 0.22, -0.18]]
+    for i, p in enumerate(fp):
+        H.append(_espinho(C, 'BarbatanaEsp%dE' % i, fb, p, 0.032, 'dr_barriga'))
+    for i in range(2):
+        H.append(_pano(C, 'BarbatanaPele%dE' % i, fb, fp[i], fp[i + 1], 0.018, 'hd_dr_membrana'))
+    # narina com rebordo, presa de baixo, bigode, escamas e pálpebra
+    H.append(_pp(C, 'NarinaRebordoE', 'Esfera', (-0.085, 0.305, 0.42), (0, -15, 0), (0.1, 0.075, 0.06), 'dr_azul'))
+    H.append(_pp(C, 'PresaBaixoE', 'Cone', (-0.14, 0.13, 0.415), (16, 0, 0), (0.036, 0.055, 0.036), 'dr_garra'))
+    bg = [[-0.22, 0.24, 0.37], [-0.42, 0.18, 0.4], [-0.55, 0.26, 0.32]]
+    H.append(_osso(C, 'Bigode0E', bg[0], bg[1], 0.014, 'hd_dr_bigode'))
+    H.append(_osso(C, 'Bigode1E', bg[1], bg[2], 0.012, 'hd_dr_bigode'))
+    H.append(_pp(C, 'PalpebraE', 'Esfera', (-0.15, 0.515, 0.265), (-4, -20, 0), (0.185, 0.09, 0.095), 'dr_azul'))
+    out = E + [_espelho(p) for p in E] + H + [_espelho(p) for p in H]
+    # peças do meio
+    out.append(_pp(C, 'NarizPonte', 'CaixaRedonda', (0, 0.37, 0.36), (-38, 0, 0), (0.13, 0.17, 0.08), 'dr_azul', 0.6))
+    out.append(_pp(C, 'Lingua', 'Esfera', (0, 0.145, 0.418), (16, 0, 0), (0.16, 0.04, 0.05), 'hd_dr_lingua'))
+    return out
+
+
+novos['hd_cx_crosta'] = dict(cor='#c97a26', liso=0.25, metal=0, em=None, emi=0, tex=None, rec=False)
+novos['hd_cx_pao_claro'] = dict(cor='#f2c27a', liso=0.25, metal=0, em=None, emi=0, tex=None, rec=False)
+novos['hd_cx_lingua'] = dict(cor='#ff7f8f', liso=0.5, metal=0, em=None, emi=0, tex=None, rec=False)
+
+
+def _coxinha(gr, pa):
+    """v0.9v Coxinha: forma de gota a sério (bico redondo e um pouco torto, em vez do cone direito), crosta de pão
+    ralado com grãos de vários tamanhos, DENTADA de lado com o frango desfiado à vista e catupiry a escorrer,
+    guardanapo de papel com folhos e língua na boca."""
+    g = _gt(gr); C, T = g.get('Cabeca'), g.get('T')
+    if C is None or T is None: return []
+    o = []
+    # gota: esferas encadeadas (do corpo até ao bico), o bico tomba um pouco para trás e para a direita
+    N = 11; perfil = []
+    for i in range(N):
+        t = i / (N - 1)
+        r = 0.3 * (1 - t) ** 0.9 + 0.045
+        c = [0.05 * t * t, -0.16 + 0.6 * t, -0.04 * t * t]
+        perfil.append((c, r))
+        o.append(_pp(C, 'Gota%d' % i, 'Esfera', c, (0, 0, 0), (r * 2, r * 2.1, r * 2), 'cx_massa'))
+    o.append(_pp(C, 'Bico', 'Esfera', _add(perfil[-1][0], [0.015, 0.035, -0.01]), (0, 0, 0), (0.1, 0.11, 0.1), 'hd_cx_crosta'))
+    # grãos de pão ralado (crosta): em espiral à volta da gota, tamanhos alternados
+    k = 0
+    for i in range(2, N - 1):
+        c, r = perfil[i]
+        for j in range(3):
+            a = (i * 2.4 + j * 2.09)
+            if 0.2 < (a % 6.283) < 1.1 and 4 <= i <= 7: continue   # deixa livre o sítio da dentada
+            p = [c[0] + _m.sin(a) * r * 0.97, c[1] + (j - 1) * 0.02, c[2] + _m.cos(a) * r * 0.97]
+            s = 0.03 + 0.018 * ((i + j) % 3)
+            o.append(_pp(C, 'Grao%d' % k, 'Esfera', [round(v, 4) for v in p], (0, 0, 0), (s, s * 0.7, s), 'hd_cx_pao_claro' if k % 3 == 0 else 'cx_massa_esc'))
+            k += 1
+    # dentada (lado direito, de frente): frango à vista, rebordo da massa com marcas dos dentes e catupiry
+    c, r = perfil[5]
+    a = 0.62; n = [_m.sin(a), 0, _m.cos(a)]
+    centro = [c[0] + n[0] * r * 0.93, c[1], c[2] + n[2] * r * 0.93]
+    rot = (0, round(_m.degrees(a), 1), 0)
+    o.append(_pp(C, 'DentadaFrango', 'Esfera', centro, rot, (0.3, 0.25, 0.1), 'cx_frango'))
+    for i in range(7):   # frango desfiado
+        b = i * 0.9
+        p = _add(centro, [n[0] * 0.03 + _m.cos(b) * 0.06 * n[2], _m.sin(b) * 0.06, n[2] * 0.03 - _m.cos(b) * 0.06 * n[0]])
+        o.append(_pp(C, 'Fiapo%d' % i, 'Capsula', [round(v, 4) for v in p], (0, round(_m.degrees(a), 1), 40 + i * 47), (0.022, 0.035, 0.022), 'hd_cx_pao_claro' if i % 2 else 'cx_frango'))
+    for i in range(7):   # marcas dos dentes à volta
+        b = i / 7 * 6.283
+        p = _add(centro, [_m.cos(b) * 0.155 * n[2] + n[0] * 0.01, _m.sin(b) * 0.13, -_m.cos(b) * 0.155 * n[0] + n[2] * 0.01])
+        o.append(_pp(C, 'Rebordo%d' % i, 'Esfera', [round(v, 4) for v in p], rot, (0.075, 0.07, 0.05), 'hd_cx_crosta'))
+    cat = _add(centro, [n[0] * 0.04, -0.07, n[2] * 0.04])
+    o.append(_pp(C, 'Catupiry', 'Esfera', cat, rot, (0.14, 0.08, 0.08), 'cx_catupiry'))
+    o.append(_osso(C, 'Escorre0', cat, _add(cat, [0.02, -0.12, 0.03]), 0.022, 'cx_catupiry'))
+    o.append(_pp(C, 'Pingo0', 'Esfera', _add(cat, [0.02, -0.13, 0.03]), (0, 0, 0), (0.06, 0.07, 0.06), 'cx_catupiry'))
+    o.append(_osso(C, 'Escorre1', _add(cat, [-0.04, 0, 0]), _add(cat, [-0.05, -0.07, 0.03]), 0.018, 'cx_catupiry'))
+    # guardanapo: folhos (ondas) na borda de cima
+    for i in range(24):
+        b = i / 24 * 6.283
+        o.append(_pp(T, 'Folho%d' % i, 'Esfera', (round(_m.sin(b) * 0.385, 4), -0.262, round(_m.cos(b) * 0.355, 4)), (0, round(_m.degrees(b), 1), 0), (0.1, 0.045, 0.03), 'cx_guardanapo'))
+    # língua na boca
+    o.append(_pp(T, 'Lingua', 'Esfera', (0, -0.02, 0.327), (10, 0, 0), (0.08, 0.03, 0.02), 'hd_cx_lingua'))
+    return o
+
+
+# v0.9v: peças das personagens base que saem (substituídas pelas novas do EXTRA)
+REMOVER = {
+    26: re.compile(r'^(Asa\w+|Orelha2?[ED]|Chifre[ED]|ChifrePonta[ED])$'),
+    28: re.compile(r'^(Bico|Dentada|Fio\d|Catupiry|Escorre\d|Ponta)$'),
+}
+for _cid, _rx in REMOVER.items():
+    if _cid in chars:
+        chars[_cid]['body'] = '\n'.join(l for l in chars[_cid]['body'].split('\n')
+                                        if not (PARTE.search(l) and _rx.match(PARTE.search(l).group(2))))
+
+
 EXTRA = {
     0: _relogio('D'),                               # Paulo: relógio inteligente
     1: _pulseira('E'),                              # Paulo Judo
@@ -351,6 +543,8 @@ EXTRA = {
     23: _corrente,                                  # Guna do Porto
     24: _relogio('E'),                              # João o Limpo
     25: juntar(_brincos, _pestanas),                # Mentelisa
+    26: _dragao,                                    # v0.9v Dragão Azul: asas novas + cabeça
+    28: _coxinha,                                   # v0.9v Coxinha: gota, crosta, dentada
     29: juntar(_brincos, _pestanas),                # Paula
 }
 
@@ -407,6 +601,8 @@ if len(sys.argv) > 1:
     d = json.load(open(tmp))
     for k, v in novos.items(): d['mats'][k] = v
     for cid, (fn, extra) in dados_prev.items():
+        if cid in REMOVER:
+            d['chars'][str(cid)]['parts'] = [p for p in d['chars'][str(cid)]['parts'] if not REMOVER[cid].match(p['nome'])]
         for e in extra:
             d['chars'][str(cid)]['parts'].append(dict(pai=e['g'], nome=e['nome'], forma=e['forma'], pos=e['pos'], rot=e['rot'], esc=e['esc'], mat=e['mat'], param=e['param']))
     json.dump(d, open(sys.argv[1], 'w'))

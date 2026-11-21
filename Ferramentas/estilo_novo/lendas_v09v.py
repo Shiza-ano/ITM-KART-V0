@@ -1,0 +1,679 @@
+# v0.9v · LENDAS REFEITOS por nós (sem malhas da IA): TACO (melhorado), PIZZA, JDM 09, TRONO (mais detalhe),
+# PESADELO (jato imponente) e KART ITM COROA (o LENDA mais trabalhado do jogo).
+# Usa as ajudas do karts_garagem.py (registar(globals()) chamado lá no fim). Medidas em cm, X direita, Y frente, Z cima.
+# Rodas (pivôs): frente y 58,6 r 13,75 · trás y -68,1 r 16,3 · x ±40,4. No jogo os LENDA têm rodas 20% maiores.
+import math, random
+from mathutils import Vector, Quaternion
+
+
+def registar(g):
+    globals().update({k: v for k, v in g.items() if not k.startswith('__')})
+
+
+# ------------------------------------------------------------------ ajudas
+def orientar(o, n, extra_rot=None):
+    """roda o objeto (já com a escala aplicada) para o eixo Z local apontar para n"""
+    o.rotation_mode = 'QUATERNION'
+    q = Vector((0, 0, 1)).rotation_difference(Vector(n).normalized())
+    if extra_rot is not None: q = q @ Quaternion((0, 0, 1), extra_rot)
+    o.rotation_quaternion = q
+    ativo(o); bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+    return o
+
+
+def malha(nome, vs, fs):
+    me = bpy.data.meshes.new(nome); me.from_pydata(vs, [], fs); me.update()
+    o = bpy.data.objects.new(nome, me); bpy.context.collection.objects.link(o)
+    return o
+
+
+def solidificar(o, esp, off=0.0):
+    md = o.modifiers.new('sol', 'SOLIDIFY'); md.thickness = esp; md.offset = off; md.use_even_offset = True
+    aplicar(o); return o
+
+
+def grelha(nome, nu, nv, f):
+    """superfície a partir de f(i/nu, j/nv) -> (x, y, z)"""
+    vs = [f(i / nu, j / nv) for i in range(nu + 1) for j in range(nv + 1)]
+    fs = [(i * (nv + 1) + j, (i + 1) * (nv + 1) + j, (i + 1) * (nv + 1) + j + 1, i * (nv + 1) + j + 1) for i in range(nu) for j in range(nv)]
+    return malha(nome, vs, fs)
+
+
+def pino(M, P, a, b, r, m, r2=None):
+    """cilindro (ou cone) de a até b"""
+    a, b = Vector(a), Vector(b); d = b - a
+    o = cil((a + b) / 2, r, d.length, v=16, r2=r2)
+    o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
+    ativo(o); bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+    return P(o, m, 30)
+
+
+def espiral(M, P, c, r0, voltas, raio, m, plano='XZ', s=1, nome='voluta'):
+    """voluta (espiral) de ouro no plano indicado"""
+    pts = []
+    n = int(voltas * 14)
+    for k in range(n + 1):
+        t = k / n; a = t * voltas * 2 * math.pi; r = r0 * (1 - 0.8 * t)
+        u, v = math.cos(a) * r * s, math.sin(a) * r
+        pts.append((c[0] + u, c[1], c[2] + v) if plano == 'XZ' else ((c[0], c[1] + u, c[2] + v) if plano == 'YZ' else (c[0] + u, c[1] + v, c[2])))
+    P(tubo(pts, raio, nome, raios=[1.0 - 0.6 * k / n for k in range(n + 1)]), m, 40)
+
+
+def pintas(M, P, pts_normais, tam, m, achatar=0.25, seed=1):
+    random.seed(seed)
+    for (p, n) in pts_normais:
+        s = tam * random.uniform(0.6, 1.2)
+        o = esfera((0, 0, 0), (s, s * random.uniform(0.6, 1.0), s * achatar), 10, 6)
+        orientar(o, n, random.uniform(0, 3.14)); o.location = p; P(o, m, 30)
+
+
+# ================================================================== TACO LENDA (melhorado)
+def taco_ponto(u, v, yc, Rd, Rf, z0, fmax):
+    """tortilha dobrada: u ao longo do kart, v de lado a lado (|v| <= Rd); devolve ponto e normal de fora"""
+    f = fmax * v / Rd
+    p = Vector((Rf * math.sin(f), yc + u, z0 + Rf * (1 - math.cos(f))))
+    n = Vector((math.sin(f), 0, -math.cos(f)))
+    return p, n
+
+
+def k_taco_lenda(M, P):
+    """v0.9v TACO LENDA: tortilha a sério (dobrada em U, mais alta ao meio, borda ondulada e pintas tostadas dos dois
+    lados), o piloto vai SENTADO DENTRO do taco; recheio à frente e atrás (carne, alface aos folhos a sair pela borda,
+    tomate aos cubos, queijo ralado, natas e rodelas de jalapeño), sombreiro com faixa aos ziguezagues e pompons,
+    faróis de lima, escapes em malagueta com chamas, molho picante como nitro, asa em nacho com salsa e néon."""
+    yc, Rd, Rf, z0, fm = 10.0, 102.0, 28.0, 11.0, math.radians(100)
+    chassis_preto(M, P)
+    # --- a tortilha (superfície ondulada na borda, com espessura)
+    def sup(a, b):
+        u = (a * 2 - 1) * Rd * 0.995
+        vm = math.sqrt(max(0.0, Rd * Rd - u * u))
+        th = math.atan2(b * 2 - 1, a * 2 - 1)
+        vm *= 1 + 0.03 * math.sin(16 * th)
+        v = (b * 2 - 1) * vm
+        p, n = taco_ponto(u, v, yc, Rd, Rf, z0, fm)
+        return tuple(p)
+    t = grelha('tortilha', 90, 40, sup); solidificar(t, 2.8, 0)
+    P(t, M['TORT'], 60)
+    random.seed(11)
+    fora, dentro = [], []
+    for k in range(70):
+        u = random.uniform(-Rd * 0.85, Rd * 0.85); vm = math.sqrt(Rd * Rd - u * u)
+        v = random.uniform(-vm * 0.92, vm * 0.92)
+        if abs(v) < vm * 0.12: continue
+        p, n = taco_ponto(u, v, yc, Rd, Rf, z0, fm)
+        fora.append((p + n * 1.45, n))
+        if k % 2: dentro.append((p - n * 1.45, -n))
+    pintas(M, P, fora, 2.6, M['TORT_ESC'], 0.25, 3)
+    pintas(M, P, dentro, 2.2, M['TORT_ESC'], 0.25, 4)
+    # --- banco (com pedestal) e volante dentro do taco
+    P(caixa((0, -38, 15), (26, 26, 8), 2), M['PRETO'])
+    banco(M, P, -38, 21.5, larg=36); volante(M, P, 4, 47)
+    P(caixa((0, 10, 30), (22, 10, 10), 3, rot=(-20, 0, 0)), M['PRETO'])
+    # --- recheio (zona da frente e de trás)
+    def recheio(u0, u1, seed, chapeu=False):
+        random.seed(seed)
+        for k in range(int((u1 - u0) / 7)):
+            u = u0 + (k + 0.5) * (u1 - u0) / int((u1 - u0) / 7)
+            fe = fm * math.sqrt(max(0, 1 - (u / Rd) ** 2))
+            zt = z0 + Rf * (1 - math.cos(fe * 0.8))
+            w = Rf * math.sin(fe * 0.8) * 0.92
+            P(esfera((0, yc + u, (zt + z0) / 2 + 2), (w, 5.5, (zt - z0) / 2 + 1), 16, 8), M['CARNE'], 30)
+            # alface aos folhos a sair por cima da borda (dos dois lados)
+            for s in (1, -1):
+                pe, ne = taco_ponto(u, s * Rd * math.sqrt(max(0, 1 - (u / Rd) ** 2)) * 0.9, yc, Rd, Rf, z0, fm)
+                for j in range(2):
+                    q = esfera((0, 0, 0), (random.uniform(3.5, 5), random.uniform(4, 5.5), 1.3), 10, 6)
+                    orientar(q, (s * 0.6, 0, 0.8), random.uniform(0, 3)); q.location = pe - ne * 3 + Vector((0, j * 3.5 - 1.7, 2.2 + j))
+                    P(q, M['ALF'], 30)
+            for j in range(3):
+                x = random.uniform(-w * 0.7, w * 0.7); y = yc + u + random.uniform(-3, 3); z = zt + random.uniform(0.5, 2.5)
+                r_ = random.random()
+                if r_ < 0.4: P(caixa((x, y, z), (3.4, 3.4, 3.0), 0.8, rot=(random.uniform(0, 40), random.uniform(0, 40), random.uniform(0, 90)), seg=2), M['VERM'])
+                elif r_ < 0.75: P(esfera((x, y, z + 0.5), (0.9, 5, 0.9), 8, 6, rot=(random.uniform(-20, 20), 0, random.uniform(0, 180))), M['MOST'])
+                else: P(toro((x, y, z + 0.6), 2.4, 0.9, rot=(random.uniform(-15, 15), random.uniform(-15, 15), 0), seg=16, mseg=6), M['PIMENTO'])
+        # natas em espiral
+        u = (u0 + u1) / 2 + (8 if not chapeu else -14); fe = fm * math.sqrt(max(0, 1 - (u / Rd) ** 2)); zt = z0 + Rf * (1 - math.cos(fe * 0.8))
+        for j, (r_, h) in enumerate(((5.5, 0), (4.2, 2.6), (2.8, 4.8), (1.4, 6.5))):
+            P(esfera((2, yc + u, zt + 2 + h), (r_, r_, 2.2), 16, 8), M['BRANCO'], 30)
+    recheio(14, 92, 5, True)
+    recheio(-92, -66, 6)
+    # --- sombreiro no recheio da frente
+    sy, sz = 66, 46
+    aba = cil((0, sy, sz), 24, 1.6, v=56, rot=(-8, 0, 0)); P(aba, M['PALHA'])
+    P(toro((0, sy - 0.4, sz + 2.4), 24, 2.2, rot=(-8, 0, 0), seg=56, mseg=10), M['PALHA'])
+    P(cil((0, sy + 0.9, sz + 8.5), 9.5, 13, v=40, r2=5.8, rot=(-8, 0, 0)), M['PALHA'])
+    P(cil((0, sy + 1.8, sz + 15.2), 5.9, 1.4, v=40, rot=(-8, 0, 0)), M['PALHA'])
+    for k in range(18):   # faixa aos ziguezagues (vermelho / verde / amarelo)
+        a = k / 18 * 2 * math.pi
+        x, y = math.cos(a) * 9.6, math.sin(a) * 9.6
+        m_ = (M['VERM'], M['PIMENTO'], M['MOST'])[k % 3]
+        P(caixa((x, sy + y * math.cos(math.radians(8)), sz + 3.6 - y * math.sin(math.radians(8)) * 0.15), (3.6, 1.6, 3.2), 0.5, rot=(-8, 0, math.degrees(a) + 90), seg=2), m_)
+    for k in range(10):   # pompons pendurados na aba
+        a = k / 10 * 2 * math.pi
+        x, y = math.cos(a) * 25.5, math.sin(a) * 25.5
+        zz = sz + 1.5 - y * math.sin(math.radians(8))
+        P(cil((x, sy + y, zz - 2.2), 0.3, 3.6, v=6), M['PALHA'])
+        P(esfera((x, sy + y, zz - 4.6), (1.6, 1.6, 1.6), 10, 6), (M['VERM'], M['PIMENTO'], M['MOST'])[k % 3])
+    # --- frente: para-choques de ouro, faróis de lima, splitter
+    P(caixa((0, 113, 12), (78, 6, 6), 2.5, seg=3), M['OURO'])
+    P(caixa((0, 111, 7.5), (70, 12, 2), 0.8, seg=2), M['CARB'])
+    for s in (1, -1):
+        P(cil((s * 30, 116.5, 14), 6.2, 3.2, rot=(90, 0, 0), v=32), M['PIMENTO'])
+        P(cil((s * 30, 118.3, 14), 5.2, 0.6, rot=(90, 0, 0), v=32), M['LUZ'])
+        for k in range(4):
+            P(cubo((s * 30, 118.7, 14), (0.5, 0.3, 9.6), rot=(0, k * 45, 0)), M['BRANCO'])
+        P(caixa((s * 18, 103, 9), (5, 22, 4), 1.2, seg=2), M['PRETO'])
+    # --- traseira: malaguetas como escapes (com chamas), para-choques, farolins
+    for s in (1, -1):
+        mal = tubo([(s * 18, -86, 16), (s * 20, -96, 15), (s * 19, -106, 17), (s * 16, -114, 21)], 4.0, 'malagueta', raios=[1.0, 0.95, 0.7, 0.15])
+        P(mal, M['VERM'], 40)
+        P(cil((s * 18, -84, 16.5), 3, 4, rot=(90, 0, 0), v=12), M['PIMENTO'])
+        P(tubo([(s * 18, -82, 16.5), (s * 18, -79, 19), (s * 16, -77, 22)], 0.9, 'pe'), M['PIMENTO'])
+        chama(M, P, (s * 16, -115, 21.5), 16, 3.2, (0, -1, 0.35))
+    P(caixa((0, -100, 10), (74, 8, 6), 2), M['OURO'])
+    farolins(M, P, -103, 13.5, 30)
+    # --- molho picante (nitro) atrás do banco
+    for s in (1, -1):
+        x = s * 13
+        P(cil((x, -60, 34), 4.2, 18, v=24), M['VERM']); P(cil((x, -60, 34), 4.35, 6, v=24), M['BRANCO'])
+        P(cil((x, -60, 45), 4.2, 4, v=24, r2=1.8), M['VERM']); P(cil((x, -60, 48.5), 2.0, 3.5, v=16), M['PIMENTO'])
+        P(tubo([(x, -60, 25), (x * 0.6, -50, 22)], 0.8, 'mang'), M['METAL'])
+    # --- asa em NACHO: chip triangular tostado, com salsa, jalapeños e bordas de ouro
+    nacho = placa([(-42, 11), (42, 11), (0, -17)], 2.4, 'nacho')
+    nacho.rotation_euler = (math.radians(-6), 0, 0); nacho.location = (0, -104, 63); ativo(nacho)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bevel(nacho, 1.2, 3, 30); P(nacho, M['TORT'], 30)
+    random.seed(21)
+    for k in range(9):
+        x = random.uniform(-22, 22); y = -104 + random.uniform(-8, 8)
+        P(esfera((x, y, 64.4 + (y + 104) * 0.1), (random.uniform(2, 3.4),) * 2 + (0.8,), 10, 6), M['TORT_ESC'] if k % 3 else M['KET'])
+    for x in (-14, 0, 14): P(toro((x, -100, 65), 2.6, 0.9, rot=(-6, 0, 0), seg=16, mseg=6), M['PIMENTO'])
+    for s in (1, -1):
+        P(caixa((s * 40, -103, 60), (2.4, 20, 12), 1, seg=2), M['OURO'])
+        P(tubo([(s * 15, -82, 28), (s * 15, -92, 46), (s * 15, -102, 62)], 1.6, 'apoio'), M['OURO'])
+    neon_baixo(M, P, 26, 170)
+    return 'gorda'
+
+
+
+
+
+# ================================================================== PIZZA LENDA (refeito de raiz)
+def k_pizza_lenda(M, P):
+    """v0.9v PIZZA LENDA (feito por nós, no espírito do da IA): a carroçaria é uma FATIA grossa com o bico à frente
+    — massa, molho e queijo em camadas, queijo a escorrer pelos lados com pingos, pepperoni, azeitonas, manjericão e
+    pimento — com a BORDA fofa e tostada atrás (partida ao meio onde o piloto se senta). A fatia sai da CAIXA DA PIZZA
+    (cartão com faixa vermelha e toalha aos quadrados), e a tampa aberta da caixa é a ASA, com a fatia desenhada.
+    Corta-pizzas no capô, faróis na massa, escapes de ouro com chamas e néon por baixo."""
+    chassis_preto(M, P)
+    A, B, C = Vector((0, 124, 0)), Vector((-40, -36, 0)), Vector((40, -36, 0))
+    cen = (A + B + C) / 3
+
+    def tri(k):
+        return [tuple(cen + (q - cen) * k)[:2] for q in (A, B, C)]
+    massa = placa(tri(1.0), 10, 'massa'); massa.location.z = 14; ativo(massa); bpy.ops.object.transform_apply(location=True)
+    molho = placa(tri(0.975), 1.8, 'molho'); molho.location.z = 19.6; ativo(molho); bpy.ops.object.transform_apply(location=True)
+    queijo = placa(tri(0.955), 3.4, 'queijo'); queijo.location.z = 21.6; ativo(queijo); bpy.ops.object.transform_apply(location=True)
+    for o in (massa, molho, queijo):
+        boole(o, caixa((0, -24, 24), (34, 40, 34), 6), 'DIFFERENCE')     # lugar do piloto
+    bevel(massa, 2.4, 3, 40); bevel(molho, 0.8, 2, 40); bevel(queijo, 1.4, 3, 40)
+    P(massa, M['PAO'], 40); P(molho, M['KET'], 40); P(queijo, M['MOST'], 40)
+    # borda fofa e tostada (duas metades, de cada lado do piloto)
+    random.seed(31)
+    for s in (1, -1):
+        P(tubo([(s * 18, -37.5, 23), (s * 30, -37, 24), (s * 41, -35, 22.5)], 8, 'borda', raios=[0.9, 1.05, 0.9]), M['PAO'], 40)
+        P(esfera((s * 18, -37.5, 23), (7.2, 7.2, 7.2), 20, 10), M['PAO']); P(esfera((s * 41.5, -35, 22.5), (7.2, 7.2, 7.2), 20, 10), M['PAO'])
+        for k in range(5):
+            x = s * (19 + k * 5.4); a = random.uniform(-0.9, 1.1)
+            n = Vector((0, -math.cos(a) * 0.7, math.sin(a) + 0.5)).normalized()
+            o = esfera((0, 0, 0), (2.2, 1.5, 0.5), 10, 6); orientar(o, n, random.uniform(0, 3)); o.location = (x, -37 + n.y * 8.2, 23.5 + n.z * 8.0); P(o, M['TORT_ESC'])
+    # coberturas: pepperoni (com pintas), azeitonas, manjericão, pimento
+    for (x, y) in ((0, 100), (-7, 78), (8, 74), (-15, 50), (15, 50), (0, 34), (-24, 18), (24, 16), (-30, -18), (30, -20)):
+        P(cil((x, y, 23.9), 6.2, 1.6, v=32), M['SALS'])
+        for j in range(3):
+            a = j * 2.1 + x
+            P(esfera((x + math.cos(a) * 3, y + math.sin(a) * 3, 24.75), (0.9, 0.9, 0.2), 8, 4), M['CARNE'])
+    for (x, y) in ((-3, 88), (5, 60), (-10, 28), (13, 34), (-18, 2), (20, 0)):
+        P(toro((x, y, 24.0), 2.2, 0.9, seg=16, mseg=6), M['PRETO'])
+    for (x, y, r) in ((5, 90, 30), (-9, 62, 120), (17, 4, 60), (-16, 8, 160), (-2, 46, 10)):
+        P(esfera((x, y, 24.1), (2.2, 4.6, 0.5), 10, 6, rot=(0, 0, r)), M['ALF'])
+        P(cubo((x, y, 24.4), (0.3, 7, 0.3), rot=(0, 0, r)), M['PIMENTO'])
+    for (x, y) in ((-5, 42), (9, 20), (-26, -2), (26, -6)):
+        P(toro((x, y, 24.0), 2.6, 0.7, seg=16, mseg=6), M['PIMENTO'])
+    # queijo a escorrer pelos lados (pingos de tamanhos diferentes)
+    for k in range(7):
+        t = (k + 0.6) / 7.6
+        for s in (1, -1):
+            q = A + (Vector((s * 40, -36, 0)) - A) * t
+            x, y = q.x + s * 1.0, q.y
+            comp = (4, 9, 6, 12, 5, 8, 10)[(k + (s > 0) * 3) % 7]
+            P(tubo([(x, y, 23.2), (x + s * 1.4, y, 20.5), (x + s * 1.6, y, 22 - comp)], 2.0, 'pingo', raios=[1.3, 1.0, 0.85]), M['MOST'], 40)
+            P(esfera((x + s * 1.6, y, 22 - comp - 1.0), (2.4, 2.4, 2.9), 14, 8), M['MOST'])
+    for k in range(4):   # fios de queijo esticados na beira do buraco do piloto
+        x = -11 + k * 7.3
+        P(tubo([(x, -3.6, 23.4), (x + 1, -6, 17.5), (x, -8.5, 22)], 0.6, 'fio'), M['MOST'])
+    # frente: faróis na massa, splitter de ouro e o CORTA-PIZZAS no capô
+    for s in (1, -1):
+        q = A + (Vector((s * 40, -36, 0)) - A) * 0.16
+        P(esfera((q.x + s * 1.2, q.y, 14), (2.6, 4.2, 2.6), 16, 8), M['LUZ'])
+    P(caixa((0, 114, 8), (44, 20, 2), 0.8, seg=2), M['OURO'])
+    for s in (1, -1): P(caixa((s * 22, 110, 10.5), (2, 14, 5), 0.6, seg=2), M['OURO'])
+    P(cil((0, 92, 33.5), 8, 1.2, rot=(0, 90, 0), v=40), M['INOX']); P(cil((0, 92, 33.5), 2.4, 3, rot=(0, 90, 0), v=16), M['OURO'])
+    P(tubo([(0, 88, 30), (0, 80, 26.5), (0, 72, 25)], 1.8, 'cabo'), M['VERM'])
+    for s in (1, -1): P(tubo([(s * 1.6, 92, 33.5), (s * 1.6, 89, 28), (s * 1.6, 86, 24.5)], 0.7, 'garfo'), M['OURO'])
+    # piloto: banco e volante
+    banco(M, P, -26, 18, larg=32); volante(M, P, 10, 44)
+    P(caixa((0, 14, 28), (20, 8, 8), 3, rot=(-20, 0, 0)), M['PRETO'])
+    # CAIXA DA PIZZA atrás (de onde sai a fatia), com toalha aos quadrados à volta e faixa vermelha
+    P(caixa((0, -74, 16), (46, 54, 12), 1.2, seg=2), M['CART'])
+    P(caixa((0, -74, 22.4), (46.6, 54.6, 1.2), 0.5, seg=2), M['VERM'])
+    for s in (1, -1):
+        for i in range(9):
+            P(cubo((s * 23.6, -50 - i * 6, 13), (0.8, 6, 6)), M['VERM'] if i % 2 == 0 else M['BRANCO'])
+    for i in range(8):
+        P(cubo((-21 + i * 6, -101.6, 13), (6, 0.8, 6)), M['VERM'] if i % 2 else M['BRANCO'])
+    # tampa aberta = ASA (dobradiça na beira de trás, quase de pé), com moldura vermelha e a fatia desenhada por fora
+    ang = math.radians(74)
+    dobr = Vector((0, -101, 23))
+    d = Vector((0, math.cos(ang) * -1, math.sin(ang)))          # da dobradiça para cima e um pouco para trás
+    nrm = Vector((0, -math.sin(ang), -math.cos(ang))) * -1      # face de fora (virada para trás)
+    nrm = Vector((0, -math.sin(ang), math.cos(ang) * -1))
+    nrm = Vector((0, -math.sin(ang), -math.cos(ang)))
+    nrm = -nrm if nrm.y > 0 else nrm
+    cen_t = dobr + d * 28
+    rx = -(90 - 74)
+    P(caixa(tuple(cen_t), (74, 56, 2.6), 1, rot=(90 - 74 + 90, 0, 0), seg=2), M['CART'])
+    for s in (1, -1): P(caixa(tuple(cen_t + Vector((s * 37.5, 0, 0))), (2, 56, 6), 0.6, rot=(90 - 74 + 90, 0, 0), seg=2), M['OURO'])
+    fora = cen_t + nrm * 1.4
+    P(caixa(tuple(fora), (66, 48, 0.6), 0.3, rot=(90 - 74 + 90, 0, 0), seg=1), M['VERM'])
+    P(caixa(tuple(fora + nrm * 0.4), (58, 40, 0.6), 0.3, rot=(90 - 74 + 90, 0, 0), seg=1), M['BRANCO'])
+    ic = malha('icone', [(0, -14, 0), (-12, 12, 0), (12, 12, 0)], [(0, 1, 2)]); solidificar(ic, 0.8)
+    orientar(ic, nrm); ic.location = fora + nrm * 0.9; P(ic, M['MOST'], 20)
+    up = d.normalized()
+    P(tubo([tuple(fora + nrm * 1.3 + up * 12 + Vector((-12, 0, 0))), tuple(fora + nrm * 1.8 + up * 13.4), tuple(fora + nrm * 1.3 + up * 12 + Vector((12, 0, 0)))], 1.6, 'bordaIcone'), M['PAO'])
+    for (dx, du) in ((0, 4), (-4, -4), (5, -2)):
+        o = cil((0, 0, 0), 2.2, 0.6, v=16); orientar(o, nrm); o.location = fora + nrm * 1.5 + Vector((dx, 0, 0)) + up * du; P(o, M['SALS'])
+    for s in (1, -1):   # braços da tampa (para não abanar)
+        P(tubo([(s * 22, -84, 22.5), (s * 22, -96, 40), tuple(cen_t + Vector((s * 22, 0, 0)) + nrm * 1.2)], 1.2, 'braco'), M['OURO'])
+    escapes_tras(M, P, -104, 12, 16, 3.0, M['OURO'])
+    for s in (1, -1): chama(M, P, (s * 16, -112, 12), 12, 2.6)
+    farolins(M, P, -102.4, 18.5, 14)
+    neon_baixo(M, P, 26, 170)
+    return 'gorda'
+
+
+# ================================================================== JDM 09 LENDA (refeito de raiz)
+def secao_jdm(w, z0, zs, zt, wt, n=6):
+    """secção de carro desportivo: fundo, flanco a "barriga" para fora, ombro redondo e tejadilho/capô quase plano"""
+    lado = []
+    for k in range(n + 1):
+        t = k / n
+        a = t * math.pi / 2
+        x = wt + (w - wt) * math.cos(a) ** 0.6
+        z = zs + (zt - zs) * math.sin(a) ** 1.4
+        lado.append((x, z))
+    lado = [(w * 0.97, z0 + 1), (w, z0 + (zs - z0) * 0.5)] + lado
+    return [(-w * 0.85, z0), (w * 0.85, z0)] + lado + [(-x, z) for (x, z) in reversed(lado)]
+
+
+def k_jdm_lenda(M, P):
+    """v0.9v JDM 09 LENDA: desportivo japonês dos anos 90 em ponto pequeno — carroçaria esculpida e baixa (loft), FARÓIS
+    ESCAMOTEÁVEIS levantados, lábio e canards de carbono, gancho de reboque, capô com respiros, alargadores
+    aparafusados, saias, riscas brancas, número 09 nas portas, para-brisas e meia gaiola, garrafas de nitro, asa GT em
+    pescoço de cisne, farolins redondos (4), difusor e um escape grande em titânio queimado. Coroa dourada no capô."""
+    pele, D, carb = M['CORPO'], M['DET'], M['CARB']
+    tit = mat('titanio', hexc('6a5acd'), 0.9, 0.3)
+    chassis_preto(M, P, 200)
+    est = [(117, 24, 9, 12.5, 17.5, 16), (112, 36, 8, 13.5, 20, 26), (102, 40, 8, 14.5, 23, 30), (86, 41, 8, 15.5, 25, 31),
+           (66, 41, 8, 16, 26, 31), (46, 40, 8, 16.5, 27, 30), (28, 39, 8, 17, 28.5, 29), (8, 38.5, 8, 17, 29, 28),
+           (-14, 38.5, 8, 17.5, 29.5, 28), (-36, 39.5, 8, 18, 30.5, 29), (-56, 41, 8, 18.5, 31.5, 31), (-76, 41.5, 8, 18.5, 32, 31.5),
+           (-94, 40.5, 8.5, 18.5, 31.5, 30.5), (-106, 37, 9.5, 18.5, 30, 28), (-113, 31, 11, 18, 28, 24)]
+    c = loft([(y, secao_jdm(w, z0, zs, zt, wt)) for (y, w, z0, zs, zt, wt) in est], 'carrocaria')
+    arcos(c, 4.5, 40)
+    boole(c, caixa((0, -26, 40), (40, 64, 30), 7), 'DIFFERENCE')                          # habitáculo descapotável
+    bevel(c, 1.0, 3, 40); P(c, pele, 35)
+    # alargadores aparafusados (frente e trás)
+    for s in (1, -1):
+        for (y, R) in ((58.6, 19.5), (-68.1, 22.5)):
+            f = cil((s * 42, y, 15), R + 3.2, 12, rot=(0, 90, 0), v=48); boole(f, cil((s * 42, y, 15), R + 0.5, 16, rot=(0, 90, 0), v=48), 'DIFFERENCE')
+            boole(f, cubo((s * 42, y, 15 - R - 10), (30, 80, 40)), 'DIFFERENCE'); bevel(f, 0.8, 2, 40); P(f, pele, 35)
+            for k in range(7):
+                a = math.radians(15 + k * 25)
+                P(esfera((s * 48.2, y + math.cos(a) * (R + 1.8), 15 + math.sin(a) * (R + 1.8)), (1.0, 1.0, 1.0), 8, 6), M['METAL'])
+        P(caixa((s * 41, -5, 9.5), (6, 86, 5), 1.5, seg=2), carb)                          # saias
+        P(caixa((s * 40.2, -5, 22), (1.2, 90, 2.2), 0.5, seg=2), D)                        # risca branca de lado
+        # número 09 na porta: disco branco com os algarismos a preto
+        o = cil((s * 40.2, -14, 22), 7, 0.8, rot=(0, 90, 0), v=32); P(o, M['BRANCO'])
+        P(toro((s * 40.8, -11.4, 22), 2.6, 0.8, rot=(0, 90, 0), seg=20, mseg=6), M['PRETO'])
+        P(toro((s * 40.8, -16.6, 23.2), 1.8, 0.8, rot=(0, 90, 0), seg=20, mseg=6), M['PRETO'])
+        P(tubo([(s * 40.9, -15.0 + 0.5 * s * 0, 23.0), (s * 40.9, -15.1, 19.0)], 0.8, 'nove'), M['PRETO'])
+    # riscas brancas duplas no capô e na tampa de trás (acompanham o tejadilho)
+    for x in (-5, 5):
+        P(tubo([(x, 116, 18.0), (x, 102, 23.4), (x, 86, 25.4), (x, 66, 26.4), (x, 46, 27.4), (x, 30, 28.6)], 1.6, 'risca'), D)
+        P(tubo([(x, -60, 31.9), (x, -76, 32.4), (x, -94, 31.9), (x, -106, 30.4)], 1.6, 'risca'), D)
+    # FARÓIS ESCAMOTEÁVEIS levantados
+    for s in (1, -1):
+        P(caixa((s * 22, 97, 26.5), (15, 10, 5), 1.5, rot=(32, 0, 0)), pele)
+        P(caixa((s * 22, 101.4, 27.8), (13, 0.8, 4), 1, rot=(32 - 90 + 90, 0, 0), seg=2), M['PRETO'])
+        o = caixa((s * 22, 102.0, 27.7), (12, 1.0, 3.4), 0.8, rot=(-58 + 90, 0, 0), seg=2); P(o, M['LUZ'])
+        P(caixa((s * 30, 113, 15), (9, 2, 3), 0.8, seg=2), M['LARANJA'] if 'LARANJA' in M else M['MOST'])   # piscas
+    # frente: grelha, lábio de carbono, canards, gancho de reboque, coroa no capô e respiros
+    P(caixa((0, 115.6, 13), (30, 2, 5), 1, seg=2), M['PRETO'])
+    for k in range(5): P(cubo((-12 + k * 6, 116.4, 13), (0.8, 0.6, 4.4)), M['METAL'])
+    P(caixa((0, 117, 7.5), (84, 12, 1.8), 0.6, seg=2), carb)
+    for s in (1, -1):
+        P(caixa((s * 38, 112, 14), (10, 6, 1.2), 0.4, rot=(0, s * 12, 0), seg=2), carb)
+        P(caixa((s * 38, 112, 18), (8, 5, 1.2), 0.4, rot=(0, s * 12, 0), seg=2), carb)
+    P(toro((12, 117.5, 10), 2.2, 0.8, rot=(90, 0, 0), seg=16, mseg=6), M['VERM'])
+    coroa(M, P, (0, 78, 26.6), 4.6, 5, M['OURO'], pontas=5)
+    for s in (1, -1):
+        P(caixa((s * 16, 58, 26.6), (10, 16, 1.2), 0.6, rot=(-4, 0, 0), seg=2), M['PRETO'])
+        for k in range(4): P(cubo((s * 16, 52 + k * 4, 27.3), (9, 0.6, 0.6)), carb)
+    # para-brisas, pilares e meia gaiola
+    P(caixa((0, 10, 37), (54, 1.6, 15), 0.8, rot=(-28, 0, 0), seg=2), M['VIDRO'])
+    for s in (1, -1):
+        P(tubo([(s * 28, 14, 29), (s * 27, 8, 40), (s * 25, 4, 44)], 1.0, 'pilar'), M['PRETO'])
+        P(caixa((s * 31, 8, 37), (6, 3, 4), 1, seg=2), D)                                    # espelhos
+        P(tubo([(s * 18, -54, 31), (s * 17, -54, 54), (s * 10, -54, 60)], 1.6, 'gaiola'), M['METAL'])
+        P(tubo([(s * 17, -54, 54), (s * 18, -76, 32)], 1.3, 'gaiola'), M['METAL'])
+    P(tubo([(-10, -54, 60), (10, -54, 60)], 1.6, 'gaiola'), M['METAL'])
+    banco(M, P, -30, 20, larg=34); volante(M, P, 6, 44)
+    P(caixa((0, 14, 29), (40, 10, 8), 3, rot=(-15, 0, 0)), carb)
+    # nitro (2 garrafas azuis) atrás do banco
+    for s in (1, -1):
+        P(cil((s * 8, -64, 38), 3.4, 16, rot=(-70, 0, 0), v=20), M['AZUL'])
+        P(cil((s * 8, -57, 40.5), 1.8, 3, rot=(-70, 0, 0), v=12), M['METAL'])
+    # asa GT em pescoço de cisne
+    P(caixa((0, -102, 62), (98, 20, 2.6), 1.2, rot=(-8, 0, 0), seg=3), carb)
+    P(caixa((0, -110, 64), (98, 6, 1.6), 0.6, rot=(-30, 0, 0), seg=2), carb)
+    for s in (1, -1):
+        P(caixa((s * 49.5, -104, 58), (2, 26, 16), 0.8, seg=2), pele)
+        P(tubo([(s * 16, -88, 32), (s * 16, -96, 48), (s * 16, -102, 66), (s * 16, -98, 64)], 1.4, 'cisne'), M['METAL'])
+    # traseira: 4 farolins redondos, difusor e escape grande de titânio
+    for s in (1, -1):
+        for dx in (14, 26):
+            P(cil((s * dx, -113.6, 22), 4.2, 1.6, rot=(90, 0, 0), v=32), M['FAROLIN'])
+            P(toro((s * dx, -114.4, 22), 4.4, 0.6, rot=(90, 0, 0), seg=32, mseg=6), M['METAL'])
+    P(caixa((0, -112, 9), (70, 12, 3), 1, seg=2), carb)
+    for k in range(6): P(caixa((-20 + k * 8, -114, 12), (1.2, 10, 6), 0.4, seg=2), carb)
+    P(cil((22, -116, 12), 4.6, 12, rot=(90, 0, 0), v=32, r2=5.4), tit)
+    P(cil((22, -122, 12), 4.0, 0.6, rot=(90, 0, 0), v=32), M['PRETO'])
+    chama(M, P, (22, -123, 12), 16, 3.8)
+    neon_baixo(M, P, 30, 180)
+    return 'gorda'
+
+
+# ================================================================== TRONO LENDA (mais detalhe)
+def k_trono_lenda2(M, P):
+    """v0.9v TRONO LENDA: o da v0.9r com muito mais detalhe — CAPA real de veludo com pregas e arminho (branco com
+    pintas pretas) a cair do trono até ao baú, encosto capitonado (losangos), volutas de ouro nos cantos do trono,
+    TROMBETAS de ouro como escapes (com estandartes e chamas), cetro e orbe nos braços do trono, brasões nos lados,
+    coroa no capô e tapete vermelho com franja de ouro no habitáculo."""
+    k_trono_lenda(M, P)
+    O, V, G = M['OURO'], M['VERM'], M['GEMA']
+    # capitonado: losangos entre os botões do encosto
+    for i in range(-1, 2):
+        for j in range(4):
+            a = (i * 11, -62.3, 37 + j * 11); b = ((i + 1) * 11 - 5.5, -62.3, 42.5 + j * 11)
+            if i < 1: P(tubo([a, b], 0.35, 'prega'), M['VEL'])
+            b2 = ((i - 1) * 11 + 5.5, -62.3, 42.5 + j * 11)
+            if i > -1: P(tubo([a, b2], 0.35, 'prega'), M['VEL'])
+    # volutas no alto da moldura do trono
+    for s in (1, -1):
+        espiral(M, P, (s * 30, -57, 82), 6, 1.6, 1.1, O, 'XZ', s)
+        espiral(M, P, (s * 30, -57, 34), 5, 1.4, 1.0, O, 'XZ', s)
+    # CAPA de veludo com pregas (do alto do trono até ao baú), gola e barra de arminho
+    def capa(a, b):
+        y = -62.5 - b * 30; z = 96 - b * 42
+        w = 22 + b * 12
+        x = (a * 2 - 1) * w
+        y += math.sin(a * math.pi * 7) * (0.8 + 2.2 * b)
+        return (x, y, z)
+    cp = grelha('capa', 28, 10, capa); solidificar(cp, 1.4); P(cp, M['VEL'], 50)
+    gola = [((a * 2 - 1) * 23, -63, 96.5) for a in (0, 0.25, 0.5, 0.75, 1)]
+    P(tubo(gola, 3.0, 'gola'), M['BRANCO'])
+    barra = [((a * 2 - 1) * 34.5, -92.5 + math.sin(a * math.pi * 7) * 3.0, 54) for a in [k / 14 for k in range(15)]]
+    P(tubo(barra, 3.0, 'arminho'), M['BRANCO'])
+    random.seed(41)
+    for (x, y, z) in [gola[1], gola[3]] + [barra[k] for k in range(1, 15, 2)]:
+        P(esfera((x + random.uniform(-2, 2), y - 2.8, z + random.uniform(-1, 1)), (0.8, 0.5, 1.4), 8, 6), M['PRETO'])
+    P(tubo([(-8, -64.5, 94), (0, -66, 92), (8, -64.5, 94)], 0.8, 'fecho'), O); gema(M, P, (0, -66.6, 92), 1.8, rot=(90, 0, 0))
+    # TROMBETAS de ouro (escapes) com estandartes e chamas
+    for s in (1, -1):
+        P(tubo([(s * 30, -84, 26), (s * 38, -96, 28), (s * 42, -108, 32)], 1.6, 'trombeta'), O)
+        for k in range(2): P(toro((s * (33 + k * 5), -88 - k * 9, 26.8 + k * 1.5), 2.0, 0.6, rot=(70, 0, s * 30), seg=16, mseg=6), O)
+        pino(M, P, (s * 42, -108, 32), (s * 44.5, -118, 35.5), 1.8, O, r2=7.5)
+        P(toro((s * 44.6, -118.2, 35.6), 7.5, 0.7, rot=(74, 0, s * 14), seg=32, mseg=6), O)
+        chama(M, P, (s * 45, -120, 36), 14, 4, (s * 0.25, -1, 0.3))
+        band = grelha('estandarte', 8, 4, lambda a, b, s=s: (s * (36 + a * 2), -92 - a * 12 + math.sin(a * 6) * 1.5, 26 - b * 14 - a * 1.5))
+        solidificar(band, 0.6); P(band, V, 40)
+        P(tubo([(s * 36, -92, 12), (s * 38, -104, 10.5)], 0.6, 'franja'), O)
+        coroa(M, P, (s * 37.4, -98, 19), 2.2, 2.4, O, pontas=3, rot=(0, s * 90, 0))
+    # cetro (braço direito) e orbe (braço esquerdo) do trono
+    pino(M, P, (25, -24, 40), (27, -40, 76), 1.0, O)
+    P(esfera((27.2, -41, 78), (2.6, 2.6, 2.6), 16, 10), O); gema(M, P, (27.4, -41.3, 81.5), 1.8)
+    for k in range(3): P(toro((25.8 + k * 0.5, -30 - k * 4, 52 + k * 8), 1.5, 0.45, rot=(-25, 0, 0), seg=14, mseg=4), O)
+    P(esfera((-25, -22, 44), (4.2, 4.2, 4.2), 20, 12), O)
+    P(toro((-25, -22, 44), 4.3, 0.5, rot=(90, 0, 0), seg=24, mseg=6), G)
+    P(cubo((-25, -22, 50), (0.9, 0.9, 4)), O); P(cubo((-25, -22, 50.6), (3, 0.9, 0.9)), O)
+    # brasões nos lados (escudo de ouro, fundo vermelho, coroa) e coroa no capô
+    for s in (1, -1):
+        esc_ = placa([(-6, 6), (6, 6), (6, -1), (0, -8), (-6, -1)], 1.2, 'brasao'); orientar(esc_, (s, 0, 0)); esc_.location = (s * 32.8, 22, 25); P(esc_, O, 20)
+        dentro = placa([(-4.6, 4.6), (4.6, 4.6), (4.6, -0.8), (0, -6.2), (-4.6, -0.8)], 0.6, 'brasaoV'); orientar(dentro, (s, 0, 0)); dentro.location = (s * 33.6, 22, 25); P(dentro, V, 20)
+        coroa(M, P, (s * 34.2, 22, 25.4), 2.2, 2.4, O, pontas=3, rot=(0, s * 90, 0))
+    coroa(M, P, (0, 84, 33), 4.4, 5, O, pontas=5, rot=(-7, 0, 0))
+    # tapete vermelho com franja de ouro no habitáculo
+    P(caixa((0, -6, 15.2), (34, 34, 0.8), 0.3, seg=1), V)
+    for x in (-17.6, 17.6): P(tubo([(x, 10, 15.4), (x, -22, 15.4)], 0.5, 'franja'), O)
+    return 'gorda'
+
+
+# ================================================================== PESADELO LENDA (jato imponente, refeito do zero)
+def k_pesadelo_lenda2(M, P):
+    """v0.9v PESADELO LENDA: carro-jato preto, comprido e imponente (desenho nosso) — capô muito comprido com espinha
+    central e respiros a brilhar a vermelho, TURBINA de jato no nariz (aro cromado, pás, núcleo vermelho), cápsulas
+    blindadas por cima das rodas da frente com olhos-LED vermelhos rasgados, ancas largas atrás com entradas de ar,
+    habitáculo recuado com para-brisas envolvente fumado, DUAS BARBATANAS altas inclinadas para trás com aresta
+    vermelha, reator traseiro enorme com chama, placas de blindagem aparafusadas, néon vermelho dos lados e por baixo."""
+    pele, R, carb, laca = M['CORPO'], M['DET'], M['CARB'], M['LACA']
+    neon = M['NEON']
+    chassis_preto(M, P, 204)
+    # --- casco comprido e baixo (loft): nariz alto (para a turbina), capô comprido a descer até ao habitáculo
+    est = [(122, 15, 10, 15, 28, 10), (116, 19, 9, 15, 30, 13), (104, 22, 8, 15, 30, 15), (86, 24, 8, 15, 29, 16),
+           (66, 25, 8, 15.5, 28.5, 17), (46, 26, 8, 16, 28, 17.5), (26, 28, 8, 16, 27.5, 18), (6, 30, 8, 16.5, 27, 19),
+           (-14, 32, 8, 17, 27, 20), (-34, 33, 8, 17.5, 28, 21), (-54, 32, 8, 18, 31, 20), (-74, 30, 8, 18, 33, 19),
+           (-94, 28, 8.5, 18, 33, 18), (-108, 26, 9, 18, 31, 17), (-116, 23, 10, 18, 29, 15)]
+    c = loft([(y, secao_jdm(w, z0, zs, zt, wt)) for (y, w, z0, zs, zt, wt) in est], 'casco')
+    boole(c, cil((0, 124, 20), 10.5, 30, rot=(90, 0, 0), v=40), 'DIFFERENCE')                  # boca da turbina
+    boole(c, caixa((0, -34, 40), (34, 56, 30), 7), 'DIFFERENCE')                               # habitáculo
+    bevel(c, 1.0, 3, 40); P(c, laca, 35)
+    # espinha central no capô com respiros vermelhos
+    P(tubo([(0, 112, 30.6), (0, 86, 29.8), (0, 56, 28.8), (0, 26, 28.2), (0, 6, 27.8)], 2.6, 'espinha'), pele)
+    for s in (1, -1):
+        for k in range(4):
+            y = 84 - k * 12
+            P(caixa((s * 9, y, 29.0 - k * 0.3), (6, 8, 1.6), 0.6, rot=(-3, 0, s * -8), seg=2), M['PRETO'])
+            P(caixa((s * 9, y, 29.4 - k * 0.3), (4.6, 6.4, 0.8), 0.3, rot=(-3, 0, s * -8), seg=1), M['OLHO'])
+    # --- TURBINA no nariz
+    P(toro((0, 122.5, 20), 10.6, 1.8, rot=(90, 0, 0), seg=48, mseg=10), M['METAL'])
+    P(cil((0, 114, 20), 9.4, 2, rot=(90, 0, 0), v=40), M['PRETO'])
+    for k in range(12):
+        a = k * math.pi / 6
+        P(cubo((math.cos(a) * 5.2, 116, 20 + math.sin(a) * 5.2), (2.6, 0.6, 8.6), rot=(30, math.degrees(a) + 90, 0)), M['METAL'])
+    P(cil((0, 118.5, 20), 3.6, 7, rot=(-90, 0, 0), v=24, r2=0.6), M['OLHO'])
+    P(toro((0, 123.5, 20), 12.4, 0.6, rot=(90, 0, 0), seg=48, mseg=6), neon)
+    # --- cápsulas blindadas sobre as rodas da frente, com olhos-LED vermelhos
+    for s in (1, -1):
+        g = esfera((s * 40.5, 58.6, 24), (15, 30, 13), 40, 16); boole(g, cubo((s * 40.5, 58.6, 6), (40, 70, 26)), 'DIFFERENCE')
+        boole(g, esfera((s * 40.5, 58.6, 22), (13.5, 28, 11), 40, 16), 'DIFFERENCE'); bevel(g, 0.5, 2); P(g, laca, 35)
+        P(caixa((s * 40.5, 86.5, 21), (16, 4, 3.2), 1.2, rot=(10, 0, s * 8)), M['PRETO'])
+        P(caixa((s * 40.5, 88.0, 21.4), (13, 1.6, 1.6), 0.6, rot=(10, 0, s * 8), seg=2), M['OLHO'])
+        P(tubo([(s * 30, 64, 22), (s * 34, 54, 30), (s * 34, 40, 30)], 1.6, 'braco'), carb)           # ligação ao casco
+        P(tubo([(s * 55.2, 76, 22), (s * 55.8, 58.6, 24.5), (s * 55.2, 41, 22)], 0.6, 'neon'), neon)
+        for k in range(5):
+            a = math.radians(20 + k * 35)
+            P(esfera((s * 40.5 + s * math.sin(a) * 0.5, 58.6 + math.cos(a) * 26, 24 + math.sin(a) * 11.6), (1.0, 1.0, 1.0), 8, 6), M['METAL'])
+    # --- ancas largas sobre as rodas de trás (com entradas de ar) e placas de blindagem
+    for s in (1, -1):
+        a_ = esfera((s * 40, -68, 27), (17, 34, 14), 40, 16); boole(a_, cubo((s * 40, -68, 7), (44, 80, 26)), 'DIFFERENCE')
+        boole(a_, esfera((s * 40, -68, 25), (15.5, 32, 12), 40, 16), 'DIFFERENCE'); bevel(a_, 0.5, 2); P(a_, laca, 35)
+        P(caixa((s * 30, -40, 26), (8, 10, 7), 2, rot=(0, 0, s * 15)), M['PRETO'])
+        P(caixa((s * 30.5, -39, 26), (6, 8, 1.2), 0.4, rot=(0, 0, s * 15), seg=1), R)
+        P(tubo([(s * 56.6, -44, 24), (s * 57.4, -68, 27), (s * 56.6, -92, 24)], 0.6, 'neon'), neon)
+        for (y, z) in ((20, 19), (-4, 19.5), (-28, 20)):
+            P(caixa((s * (30.5 + (y + 30) * 0.03), y, z), (2, 18, 8), 0.8, rot=(0, 0, 0), seg=2), carb)
+            for dy in (-7, 7):
+                for dz in (-2.6, 2.6): P(esfera((s * (31.6 + (y + 30) * 0.03), y + dy, z + dz), (0.7, 0.7, 0.7), 8, 6), M['METAL'])
+        P(tubo([(s * 30, 104, 14), (s * 32, 40, 17.5), (s * 34, -30, 18.5)], 0.6, 'neonLado'), neon)
+    # --- habitáculo recuado, para-brisas envolvente fumado
+    banco(M, P, -40, 18, larg=30); volante(M, P, 0, 42)
+    P(caixa((0, -2, 30), (26, 10, 8), 3, rot=(-18, 0, 0)), carb)
+    vd = esfera((0, -10, 29), (20, 16, 11), 40, 14); boole(vd, cubo((0, -10, 18), (50, 50, 22)), 'DIFFERENCE')
+    boole(vd, cubo((0, -28, 30), (50, 30, 40)), 'DIFFERENCE'); boole(vd, esfera((0, -10, 29), (18.6, 14.6, 9.6), 40, 14), 'DIFFERENCE')
+    P(vd, M['VIDRO'], 40)
+    # --- DUAS BARBATANAS altas, inclinadas para trás, com aresta vermelha
+    for s in (1, -1):
+        bar = placa([(0, 0), (-60, 0), (-74, 54), (-60, 50), (-30, 20)], 2.4, 'barbatana')
+        bar.rotation_euler = (math.radians(90), 0, math.radians(90))
+        ativo(bar); bpy.ops.object.transform_apply(rotation=True)
+        bar.rotation_euler = (0, math.radians(s * 12), 0); bar.location = (s * 22, -46, 30); ativo(bar)
+        bpy.ops.object.transform_apply(location=True, rotation=True); bevel(bar, 0.6, 2); P(bar, laca, 30)
+        tp = lambda y, z: (s * (22 + z * math.sin(math.radians(12))), -46 + y, 30 + z * math.cos(math.radians(12)))
+        P(tubo([tp(-30, 20), tp(-60, 50), tp(-74, 54)], 0.8, 'aresta'), neon)
+        P(tubo([tp(-74, 54), tp(-60, 0)], 0.5, 'aresta2'), R)
+    # --- traseira: reator enorme com chama, difusor, farolins rasgados
+    tb = cil((0, -116, 24), 13, 12, rot=(90, 0, 0), v=48); boole(tb, cil((0, -116, 24), 10.6, 20, rot=(90, 0, 0), v=48), 'DIFFERENCE'); P(tb, M['METAL'], 35)
+    P(toro((0, -122.2, 24), 11.8, 1.2, rot=(90, 0, 0), seg=48, mseg=8), neon)
+    for r_ in (8.5, 5.5): P(toro((0, -114 - (8.5 - r_), 24), r_, 0.8, rot=(90, 0, 0), seg=40, mseg=6), M['PRETO'])
+    P(cil((0, -112, 24), 8, 3, rot=(90, 0, 0), v=40), M['OLHO'])
+    chama(M, P, (0, -124, 24), 30, 8)
+    P(caixa((0, -114, 8.5), (60, 12, 3), 1), carb)
+    for k in range(7): P(caixa((-21 + k * 7, -117, 11.5), (1.4, 8, 6), 0.4), carb)
+    for s in (1, -1):
+        P(caixa((s * 21, -114.4, 30.5), (14, 2, 2), 0.8, rot=(0, s * -14, 0)), M['FAROLIN'])
+        P(cil((s * 22, -116, 13.5), 2.4, 8, rot=(90, 0, 0), v=20), M['METAL'])
+        chama(M, P, (s * 22, -120.5, 13.5), 11, 2.2)
+    neon_baixo(M, P, 28, 190)
+    return 'gorda'
+
+
+# ================================================================== KART ITM COROA LENDA (o melhor LENDA do jogo)
+def k_coroa_lenda2(M, P):
+    """v0.9v KART ITM COROA LENDA, refeito de raiz e o mais trabalhado de todos: monolugar em laca preta com nariz
+    afiado de ponta de ouro, ASA DA FRENTE em dois andares com placas laterais em forma de coroa, pontões com entradas
+    de ar vermelhas emolduradas a ouro e LOUROS de ouro dos lados, frisos de ouro por todo o casco, faróis-diamante,
+    HALO de ouro por cima do piloto, banco de veludo capitonado com coroa no encosto, volante de ouro, barbatana com o
+    brasão da coroa, compressor cromado com cornetas de ouro, 4 escapes de ouro com chamas, e a ASA DE TRÁS com uma
+    COROA REAL grande (veludo, arminho, gemas e cruz) em cima. Néon dourado por baixo."""
+    L, D, O, V, G = M['LACA'], M['DET'], M['OURO'], M['VERM'], M['GEMA']
+    chassis_preto(M, P, 200)
+    # --- casco (loft): nariz fino e comprido, alarga nos pontões, afina atrás
+    est = [(122, 6, 13, 15, 18, 4), (114, 9, 12, 15, 20, 6), (100, 12, 11, 15, 22.5, 8), (84, 14, 10, 15.5, 25, 10),
+           (66, 16, 9, 16, 27, 12), (46, 19, 8.5, 16.5, 28.5, 14), (28, 21, 8, 17, 30, 15), (10, 22, 8, 17, 31, 16),
+           (-10, 22, 8, 17, 31.5, 16), (-30, 21, 8, 17.5, 33, 15), (-50, 20, 8, 18, 35, 14), (-70, 19, 8, 18, 36, 13),
+           (-88, 17, 8.5, 18, 35, 12), (-102, 15, 9.5, 18, 32, 11), (-112, 12, 11, 18, 28, 8)]
+    c = loft([(y, secao_jdm(w, z0, zs, zt, wt)) for (y, w, z0, zs, zt, wt) in est], 'casco')
+    boole(c, caixa((0, -28, 42), (30, 56, 30), 7), 'DIFFERENCE')
+    bevel(c, 0.8, 3, 40); P(c, L, 35)
+    # pontões laterais (entre as rodas) com entradas de ar vermelhas emolduradas a ouro e louros
+    for s in (1, -1):
+        p_ = esfera((s * 26, -10, 21), (10, 44, 10), 40, 16); P(p_, L, 35)
+        P(caixa((s * 26, 31, 22), (12, 4, 11), 3), M['PRETO'])
+        P(caixa((s * 26, 32.6, 22), (9, 1.2, 8), 2, seg=2), V)
+        P(toro((s * 26, 33.2, 22), 6.4, 0.9, rot=(90, 0, 0), seg=32, mseg=6), O)
+        # louros: dois ramos de folhas de ouro em arco na ilharga do pontão
+        for lado in (1, -1):
+            for k in range(7):
+                a = math.radians(-60 + k * 20)
+                y = -10 + lado * (math.cos(a) * 14 - 2)
+                z = 21 + math.sin(a) * 6
+                o = esfera((s * 35.9, y, z), (0.6, 2.6, 1.2), 10, 6, rot=(lado * (40 - k * 12), 0, 0)); P(o, O)
+        coroa(M, P, (s * 36.2, -10, 25.5), 2.6, 3, O, pontas=5, rot=(0, s * 90, 0))
+        P(tubo([(s * 36.2, 24, 19), (s * 36.2, -40, 19.5)], 0.6, 'frisoPontao'), O)
+        P(tubo([(s * 16, 22, 21.5), (s * 34.2, 20, 26.5), (s * 35.5, -44, 27), (s * 26, -56, 24)], 0.7, 'frisoTopo'), O)
+    # frisos de ouro do casco
+    for s in (1, -1):
+        P(tubo([(s * 4, 121, 18.5), (s * 7.6, 100, 23), (s * 11, 66, 27.6), (s * 14.4, 30, 30.6)], 0.7, 'friso'), O)
+        P(tubo([(s * 13, -58, 35.6), (s * 11.5, -86, 35.4), (s * 9, -106, 32.2)], 0.7, 'friso'), O)
+    # nariz: ponta de ouro, coroa e faróis-diamante
+    P(cil((0, 124, 16), 3.8, 7, rot=(-90, 0, 0), v=24, r2=1.2), O)
+    coroa(M, P, (0, 86, 25.6), 4.4, 5, O, pontas=5, rot=(-8, 0, 0))
+    gema(M, P, (0, 90.4, 28.4), 1.8, rot=(90, 0, 0))
+    for s in (1, -1):
+        P(esfera((s * 9.5, 106, 18.5), (3.2, 4.2, 2.6), 8, 4), M['LUZ'], 5)
+        P(toro((s * 9.5, 106, 18.5), 3.4, 0.5, rot=(70, 0, s * 10), seg=24, mseg=6), O)
+    # ASA DA FRENTE em dois andares, placas em forma de coroa
+    P(caixa((0, 116, 8.5), (100, 14, 2.4), 1, rot=(4, 0, 0), seg=2), L)
+    P(caixa((0, 109, 12.5), (92, 9, 2), 0.8, rot=(14, 0, 0), seg=2), V)
+    P(tubo([(-50, 123, 8.4), (0, 123.4, 8.4), (50, 123, 8.4)], 0.6, 'labio'), O)
+    for s in (1, -1):
+        pl = placa([(0, 0), (16, 0), (16, 10), (12, 14), (10, 9), (8, 15), (6, 9), (4, 14), (0, 10)], 1.4, 'placaCoroa')
+        orientar(pl, (s, 0, 0)); pl.location = (s * 50.6, 110, 7.5)
+        ativo(pl); bpy.ops.object.transform_apply(location=True); P(pl, O, 20)
+        P(tubo([(s * 4, 112, 13), (s * 4, 106, 16)], 1.0, 'pilar'), O)
+    # habitáculo: banco de veludo capitonado com coroa, volante de ouro, HALO de ouro
+    banco(M, P, -36, 19, m=M['VEL'], larg=30)
+    for i in range(3):
+        for j in range(4): P(esfera(((i - 1) * 8.5, -58.2 - j * 0.2, 28 + j * 8), (0.9, 0.9, 0.9), 10, 6), O)
+    coroa(M, P, (0, -61, 63), 5, 5, O, pontas=5)
+    volante(M, P, 4, 44, m=O)
+    P(caixa((0, 12, 31), (24, 10, 8), 3, rot=(-20, 0, 0)), M['CARB'])
+    P(tubo([(-14, -48, 34), (-13, -30, 52), (-6, -6, 58), (0, 4, 57), (6, -6, 58), (13, -30, 52), (14, -48, 34)], 1.4, 'halo'), O)
+    P(tubo([(0, 4, 57), (0, 12, 44), (0, 16, 33)], 1.4, 'haloPe'), O)
+    # barbatana atrás com o brasão da coroa
+    bar = placa([(0, 0), (-50, 0), (-56, 18), (-10, 18)], 1.8, 'barbatana')
+    bar.rotation_euler = (math.radians(90), 0, math.radians(90)); ativo(bar); bpy.ops.object.transform_apply(rotation=True)
+    bar.location = (0, -56, 34); ativo(bar); bpy.ops.object.transform_apply(location=True); bevel(bar, 0.5, 2); P(bar, L, 30)
+    P(tubo([(0, -56, 52.6), (0, -102, 52.6), (0, -112, 35)], 0.7, 'frisoBarb'), O)
+    for s in (1, -1): coroa(M, P, (s * 1.6, -84, 44), 3.4, 3.8, O, pontas=5, rot=(0, s * 90, 0))
+    # compressor cromado com tampa e cornetas de ouro
+    P(caixa((0, -74, 38), (20, 18, 8), 2.4), M['METAL'])
+    for k in range(3): P(caixa((0, -68 - k * 5, 38), (21, 1, 7), 0.3, seg=2), O)
+    for x in (-5, 5):
+        P(cil((x, -74, 45), 3.2, 8, v=24, r2=4.4), O); P(cil((x, -74, 49.1), 3.6, 0.4, v=24), M['PRETO'])
+    # 4 escapes de ouro com chamas
+    for s in (1, -1):
+        for k in range(2):
+            x = s * (7 + k * 6)
+            P(cil((x, -112, 22 - k * 2), 2.6, 10, rot=(90, 0, 0), v=20, r2=3.2), O)
+            P(cil((x, -117.2, 22 - k * 2), 2.4, 0.5, rot=(90, 0, 0), v=20), M['PRETO'])
+            chama(M, P, (x, -118, 22 - k * 2), 13, 2.4)
+    farolins(M, P, -110.5, 29, 16)
+    P(caixa((0, -110, 9), (56, 12, 3), 1), M['CARB'])
+    # ASA DE TRÁS: laca preta, flap vermelho, placas de ouro e a COROA REAL grande
+    P(caixa((0, -108, 66), (92, 20, 2.8), 1.2, rot=(-8, 0, 0), seg=3), L)
+    P(caixa((0, -117, 68.5), (90, 7, 1.8), 0.6, rot=(-30, 0, 0), seg=2), V)
+    P(tubo([(-46, -98.2, 67.3), (0, -97.8, 67.6), (46, -98.2, 67.3)], 0.8, 'bordaAsa'), O)
+    for s in (1, -1):
+        pl = placa([(0, 0), (28, 0), (28, 14), (22, 20), (19, 13), (14, 21), (9, 13), (6, 20), (0, 14)], 1.8, 'placaAsa')
+        orientar(pl, (s, 0, 0)); pl.location = (s * 47, -94, 56); ativo(pl); bpy.ops.object.transform_apply(location=True); P(pl, O, 20)
+        gema(M, P, (s * 48.2, -108, 64), 2.2, rot=(0, 0, 90))
+        P(tubo([(s * 13, -96, 36), (s * 13, -104, 52), (s * 13, -108, 64.5)], 1.6, 'pescoco'), O)
+    # coroa real: aro de ouro com gemas, 8 arcos, barrete de veludo, arminho por baixo, orbe e cruz no topo
+    cx, cy, cz = 0, -108, 70
+    P(toro((cx, cy, cz + 1.5), 12, 2.4, seg=48, mseg=10), M['BRANCO'])
+    random.seed(51)
+    for k in range(10):
+        a = k * math.pi / 5
+        P(esfera((cx + math.cos(a) * 12.5, cy + math.sin(a) * 12.5, cz + 1.5), (0.7, 0.7, 1.1), 8, 6), M['PRETO'])
+    P(cil((cx, cy, cz + 5.6), 11.2, 5, v=48), O)
+    for k in range(8):
+        a = k * math.pi / 4
+        gema(M, P, (cx + math.cos(a) * 11.4, cy + math.sin(a) * 11.4, cz + 5.6), 1.6, rot=(0, 0, math.degrees(a) + 90)) if k % 2 == 0 else \
+            P(esfera((cx + math.cos(a) * 11.5, cy + math.sin(a) * 11.5, cz + 5.6), (1.2, 1.2, 1.2), 10, 6), M['AZUL'])
+        P(cil((cx + math.cos(a) * 10.6, cy + math.sin(a) * 10.6, cz + 10), 1.6, 4.2, v=4, r2=0.3), O)
+        P(esfera((cx + math.cos(a) * 10.6, cy + math.sin(a) * 10.6, cz + 12.6), (0.9, 0.9, 0.9), 8, 6), M['BRANCO'])
+    P(esfera((cx, cy, cz + 10), (10, 10, 8.5), 32, 14), M['VEL'])
+    for k in range(4):
+        a = k * math.pi / 4
+        P(tubo([(cx + math.cos(a) * 10.6, cy + math.sin(a) * 10.6, cz + 8), (cx + math.cos(a) * 7.6, cy + math.sin(a) * 7.6, cz + 16.5),
+                (cx, cy, cz + 19), (cx - math.cos(a) * 7.6, cy - math.sin(a) * 7.6, cz + 16.5), (cx - math.cos(a) * 10.6, cy - math.sin(a) * 10.6, cz + 8)], 0.9, 'arco'), O)
+    P(esfera((cx, cy, cz + 21), (2.6, 2.6, 2.6), 20, 10), O)
+    P(cubo((cx, cy, cz + 25.2), (1.1, 1.1, 5)), O); P(cubo((cx, cy, cz + 25.8), (4, 1.1, 1.1)), O)
+    gema(M, P, (cx, cy - 1.0, cz + 25.8), 0.9, rot=(90, 0, 0))
+    P(caixa((0, -4, 4.6), (60, 196, 1.2), 0.5, seg=2), M['NEON'])
+    return 'gorda'
+
+
+# kart -> função do LENDA (karts_garagem.py junta isto ao LENDA5)
+LENDAS_V09V = dict(taco='k_taco_lenda', pizza='k_pizza_lenda', jdm='k_jdm_lenda', trono='k_trono_lenda2',
+                   pesadelo='k_pesadelo_lenda2', coroa='k_coroa_lenda2')

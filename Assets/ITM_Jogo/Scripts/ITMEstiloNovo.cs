@@ -252,6 +252,7 @@ namespace ITMJogo
                     case "aureola": return Toon(H("ffd84a"), null, 1.3f, 0.006f, 0.9f);
                     case "gema": return Toon(H("d0103a"), null, 0.3f, 0.006f, 0.95f, 0f, 0.6f);
                     case "olho_neon": return Toon(H("ff2020"), null, 1.5f, 0f);
+                    case "titanio": return Toon(H("6a5acd"), null, 0.05f, 0.008f, 0.9f, 0f, 0.7f);   // v0.9v: escape de titânio queimado (JDM)
                 }
                 return Toon(Color.magenta);
             };

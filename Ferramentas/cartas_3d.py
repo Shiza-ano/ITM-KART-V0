@@ -1,5 +1,5 @@
 # v0.9p CARTAS DAS PERSONAGENS feitas a partir dos MODELOS 3D do jogo (todas com o mesmo molde, sem imagens de IA):
-# fundo na cor da raridade (ou da versão), raios atrás da personagem, placa com o nome e a raridade, fita "SKIN DE …"
+# fundo SEMPRE na cor da raridade (v0.9v; a versão só muda a personagem e o selo), raios atrás da personagem, placa com o nome e a raridade, fita "SKIN DE …"
 # nas skins e selo da versão (prateado, dourado, possuído, imponente, equipa dino, equipa magma).
 # Também refaz os RETRATOS (cabeça e ombros) com o mesmo fundo.
 # Precisa da pré-visualização: python3 Ferramentas/personagens_hd.py /home/claude/prev/elenco.json (e three.js em node_modules).
@@ -104,8 +104,9 @@ def fita(d, x, y, txt, cor_f, cor_t, f):
 def carta(pg, i, v):
     W, H = 420, 512
     rr = RAR[base_de(i)]; cr = rgb(CORES_RAR[rr])
-    if v == 0: cima, baixo = mix(cr, (255, 255, 255), 0.35), mix(cr, (0, 0, 0), 0.5)
-    else: cima, baixo = rgb(FUNDO_V[v][0]), rgb(FUNDO_V[v][1])
+    # v0.9v: o fundo é SEMPRE o da raridade (a versão muda só a personagem e o selo), para as cartas ficarem coesas
+    cima, baixo = mix(cr, (255, 255, 255), 0.35), mix(cr, (0, 0, 0), 0.5)
+    cv = rgb(FUNDO_V[v][0]) if v else cima   # cor do selo da versão
     q = dict(items=[dict(id=i, ry=-22)], el=6, fov=30, alpha=True)
     if v: q.update(var=v, imp=(v == 3 and i in (13, 21)), cabeca=cabeca(i))
     render(pg, q, 840, 900, '/tmp/fig.png')
@@ -128,11 +129,11 @@ def carta(pg, i, v):
     if b != i: fita(d, 16, 16, "SKIN DE " + NOMES[b].upper(), (255, 210, 63), (20, 24, 60), fs)
     if v:
         t = nome_versao(i, v); tw = d.textlength(t, font=fs)
-        fita(d, W - 16 - tw - 22, 16 if b == i else 54, t, cima, (20, 24, 60) if sum(cima) > 380 else (255, 255, 255), fs)
+        fita(d, W - 16 - tw - 22, 16 if b == i else 54, t, cv, (20, 24, 60) if sum(cv) > 380 else (255, 255, 255), fs)
     # moldura
     mol = Image.new('RGBA', (W, H), (0, 0, 0, 0)); md = ImageDraw.Draw(mol)
     md.rounded_rectangle([1, 1, W - 2, H - 2], radius=26, outline=(16, 20, 60, 255), width=4)
-    md.rounded_rectangle([5, 5, W - 6, H - 6], radius=22, outline=(cr if v == 0 else mix(cima, (255, 255, 255), 0.2)) + (255,), width=5)
+    md.rounded_rectangle([5, 5, W - 6, H - 6], radius=22, outline=cr + (255,), width=5)
     bg.alpha_composite(mol)
     # cantos transparentes
     m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, W - 1, H - 1], radius=26, fill=255)
