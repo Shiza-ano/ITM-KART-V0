@@ -193,8 +193,7 @@ namespace ITMJogo
                 if ((p.base_ - kp).sqrMagnitude < 4f * 4f)   // v0.9o: íman de 4 m
                 {
                     p.apanhada = true; p.morte = t;
-                    Apanhadas++;
-                    ITMSons.Moeda();
+                    Apanhadas++;   // v0.9v: sem som de moeda
                     pulo = 1f;
                     Atualizar();
                 }

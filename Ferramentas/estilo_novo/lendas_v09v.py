@@ -319,7 +319,7 @@ def k_jdm_lenda(M, P):
     """v0.9v JDM 09 LENDA: desportivo japonês dos anos 90 em ponto pequeno — carroçaria esculpida e baixa (loft), FARÓIS
     ESCAMOTEÁVEIS levantados, lábio e canards de carbono, gancho de reboque, capô com respiros, alargadores
     aparafusados, saias, riscas brancas, número 09 nas portas, para-brisas e meia gaiola, garrafas de nitro, asa GT em
-    pescoço de cisne, farolins redondos (4), difusor e um escape grande em titânio queimado. Coroa dourada no capô."""
+    pescoço de cisne, farolins redondos (4), difusor e um escape grande em titânio queimado (sem coroa no capô)."""
     pele, D, carb = M['CORPO'], M['DET'], M['CARB']
     tit = mat('titanio', hexc('6a5acd'), 0.9, 0.3)
     chassis_preto(M, P, 200)
@@ -364,7 +364,6 @@ def k_jdm_lenda(M, P):
         P(caixa((s * 38, 112, 14), (10, 6, 1.2), 0.4, rot=(0, s * 12, 0), seg=2), carb)
         P(caixa((s * 38, 112, 18), (8, 5, 1.2), 0.4, rot=(0, s * 12, 0), seg=2), carb)
     P(toro((12, 117.5, 10), 2.2, 0.8, rot=(90, 0, 0), seg=16, mseg=6), M['VERM'])
-    coroa(M, P, (0, 78, 26.6), 4.6, 5, M['OURO'], pontas=5)
     for s in (1, -1):
         P(caixa((s * 16, 58, 26.6), (10, 16, 1.2), 0.6, rot=(-4, 0, 0), seg=2), M['PRETO'])
         for k in range(4): P(cubo((s * 16, 52 + k * 4, 27.3), (9, 0.6, 0.6)), carb)
@@ -472,8 +471,8 @@ def k_pesadelo_lenda2(M, P):
     """v0.9v PESADELO LENDA: carro-jato preto, comprido e imponente (desenho nosso) — capô muito comprido com espinha
     central e respiros a brilhar a vermelho, TURBINA de jato no nariz (aro cromado, pás, núcleo vermelho), cápsulas
     blindadas por cima das rodas da frente com olhos-LED vermelhos rasgados, ancas largas atrás com entradas de ar,
-    habitáculo recuado com para-brisas envolvente fumado, DUAS BARBATANAS altas inclinadas para trás com aresta
-    vermelha, reator traseiro enorme com chama, placas de blindagem aparafusadas, néon vermelho dos lados e por baixo."""
+    habitáculo recuado com para-brisas envolvente fumado, DUAS ASAS DE MORCEGO altas (v0.9v: mistura com o Pesadelo
+    antigo: borda recortada, nervuras, aresta vermelha e garras), chifres nas cápsulas, dentes de metal no nariz, reator traseiro enorme com chama, placas de blindagem aparafusadas, néon vermelho dos lados e por baixo."""
     pele, R, carb, laca = M['CORPO'], M['DET'], M['CARB'], M['LACA']
     neon = M['NEON']
     chassis_preto(M, P, 204)
@@ -530,16 +529,30 @@ def k_pesadelo_lenda2(M, P):
     vd = esfera((0, -10, 29), (20, 16, 11), 40, 14); boole(vd, cubo((0, -10, 18), (50, 50, 22)), 'DIFFERENCE')
     boole(vd, cubo((0, -28, 30), (50, 30, 40)), 'DIFFERENCE'); boole(vd, esfera((0, -10, 29), (18.6, 14.6, 9.6), 40, 14), 'DIFFERENCE')
     P(vd, M['VIDRO'], 40)
-    # --- DUAS BARBATANAS altas, inclinadas para trás, com aresta vermelha
+    # --- DUAS ASAS DE MORCEGO (junta o Pesadelo antigo com o novo): barbatanas altas para trás com a borda de trás
+    #     recortada, nervuras de carbono, aresta da frente em néon vermelho e garras nas pontas
+    asa = [(0, 0), (-24, 20), (-50, 44), (-74, 62), (-69, 47), (-73, 37), (-63, 31), (-67, 20), (-58, 14), (-62, 4), (-55, 0)]
     for s in (1, -1):
-        bar = placa([(0, 0), (-60, 0), (-74, 54), (-60, 50), (-30, 20)], 2.4, 'barbatana')
+        inc = math.radians(s * 12)
+        bar = placa(asa, 2.4, 'asaMorcego')
         bar.rotation_euler = (math.radians(90), 0, math.radians(90))
         ativo(bar); bpy.ops.object.transform_apply(rotation=True)
-        bar.rotation_euler = (0, math.radians(s * 12), 0); bar.location = (s * 22, -46, 30); ativo(bar)
+        bar.rotation_euler = (0, inc, 0); bar.location = (s * 22, -46, 30); ativo(bar)
         bpy.ops.object.transform_apply(location=True, rotation=True); bevel(bar, 0.6, 2); P(bar, laca, 30)
-        tp = lambda y, z: (s * (22 + z * math.sin(math.radians(12))), -46 + y, 30 + z * math.cos(math.radians(12)))
-        P(tubo([tp(-30, 20), tp(-60, 50), tp(-74, 54)], 0.8, 'aresta'), neon)
-        P(tubo([tp(-74, 54), tp(-60, 0)], 0.5, 'aresta2'), R)
+        tp = lambda y, z, s=s: (s * (22 + z * math.sin(math.radians(12))) + s * 1.6, -46 + y, 30 + z * math.cos(math.radians(12)))
+        P(tubo([tp(0, 1), tp(-24, 20), tp(-50, 44), tp(-74, 62)], 0.8, 'aresta'), neon)
+        for (y, z) in ((-73, 37), (-67, 20), (-62, 4)):
+            P(tubo([tp(-6, 3), tp(y, z)], 0.9, 'nervura', raios=[1.3, 0.5]), carb, 30)
+        P(tubo([tp(-74, 62), tp(-69, 47), tp(-73, 37), tp(-63, 31), tp(-67, 20), tp(-58, 14), tp(-62, 4)], 0.45, 'bordaTras'), R)
+        pino(M, P, tp(-74, 62), tp(-82, 70), 1.6, R, r2=0.15)                                   # garra na ponta
+    # chifres curvos em cima das cápsulas da frente (do Pesadelo antigo) e dentes de metal por baixo da turbina
+    for s in (1, -1):
+        P(tubo([(s * 38, 68, 35), (s * 43, 63, 43), (s * 47, 55, 49), (s * 45, 46, 53)], 3.0, 'chifre', raios=[1.0, 0.8, 0.5, 0.08]), laca, 35)
+        P(toro((s * 38.5, 67.5, 36), 3.4, 0.7, rot=(0, 30 * s, 0), seg=20, mseg=6), R)
+    P(caixa((0, 117, 9.5), (26, 6, 4), 1.5), M['PRETO'])
+    for k in range(7):
+        x = -9 + k * 3; h = 4.2 - abs(x) * 0.12
+        P(cil((x, 119.5, 9.5 - (4.2 - h) / 2), 1.0, h, v=4, r2=0.15, rot=(180, 0, 45)), M['METAL'], 20)
     # --- traseira: reator enorme com chama, difusor, farolins rasgados
     tb = cil((0, -116, 24), 13, 12, rot=(90, 0, 0), v=48); boole(tb, cil((0, -116, 24), 10.6, 20, rot=(90, 0, 0), v=48), 'DIFFERENCE'); P(tb, M['METAL'], 35)
     P(toro((0, -122.2, 24), 11.8, 1.2, rot=(90, 0, 0), seg=48, mseg=8), neon)

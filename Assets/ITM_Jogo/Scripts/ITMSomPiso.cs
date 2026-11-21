@@ -74,9 +74,9 @@ namespace ITMJogo
             var piso = fora ? Piso.Relva : PisoDoMapa(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             if (piso != atual) { atual = piso; rolar.clip = Clip(piso); rolar.Play(); }
             float f = Mathf.Clamp01(v / 38f);
-            rolar.volume = Mathf.Lerp(rolar.volume, noChao ? 0.05f + 0.22f * f : 0f, Time.deltaTime * 8f);
+            rolar.volume = Mathf.Lerp(rolar.volume, noChao ? (0.05f + 0.22f * f) * 0.45f : 0f, Time.deltaTime * 8f);
             rolar.pitch = 0.7f + 0.7f * f;
-            motor.volume = Mathf.Lerp(motor.volume, 0.06f + 0.1f * f, Time.deltaTime * 6f);
+            motor.volume = Mathf.Lerp(motor.volume, (0.06f + 0.1f * f) * 0.45f, Time.deltaTime * 6f);
             motor.pitch = (0.6f + 0.15f * raridade) + (0.8f + 0.1f * raridade) * f;
             // rasto da raridade (só a andar depressa)
             if (v > 18f && noChao)

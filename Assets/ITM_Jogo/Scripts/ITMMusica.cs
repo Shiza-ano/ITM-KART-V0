@@ -60,14 +60,31 @@ namespace ITMJogo
             gestor.fonte = go.AddComponent<AudioSource>();
             gestor.fonte.playOnAwake = false;
             gestor.fonte.spatialBlend = 0f;
-            gestor.fonte.volume = 0.4f;
+            gestor.fonte.volume = 0.85f;
         }
 
         AudioSource fonte;
         int cenaAtual = -1;
         AudioClip musica;
         bool corrida, comecou, acabou;
-        float volume = 0.4f;
+        float volume = 0.85f;   // v0.9v: a música é o som mais alto (era 0,4)
+        float volAlvo = 0.85f, abafarAte, abafarNivel = 1f, abafarAtual = 1f;
+
+        // v0.9v: baixa a música enquanto o piloto fala ou um power-up é ativado; depois volta sozinha
+        public static void Abafar(float segundos, float nivel = 0.35f)
+        {
+            if (gestor == null) return;
+            bool jaAbafada = Time.unscaledTime < gestor.abafarAte;
+            gestor.abafarNivel = jaAbafada ? Mathf.Min(gestor.abafarNivel, nivel) : nivel;
+            gestor.abafarAte = Mathf.Max(gestor.abafarAte, Time.unscaledTime + segundos);
+        }
+
+        void LateUpdate()
+        {
+            float alvo = Time.unscaledTime < abafarAte ? abafarNivel : 1f;
+            abafarAtual = Mathf.MoveTowards(abafarAtual, alvo, Time.unscaledDeltaTime * (alvo < abafarAtual ? 6f : 1.5f));
+            if (fonte != null && fonte.clip != null) fonte.volume = volAlvo * abafarAtual;
+        }
 
         void Update()
         {
@@ -133,7 +150,7 @@ namespace ITMJogo
             if (c.loadState != AudioDataLoadState.Loaded) c.LoadAudioData();
             float limite = Time.realtimeSinceStartup + 5f;
             while (c.loadState == AudioDataLoadState.Loading && Time.realtimeSinceStartup < limite) yield return null;
-            fonte.Stop(); fonte.clip = c; fonte.loop = loop; fonte.volume = vol; fonte.Play();
+            fonte.Stop(); fonte.clip = c; fonte.loop = loop; volAlvo = vol; fonte.volume = vol * abafarAtual; fonte.Play();
         }
 
         // fim da corrida: jingle de vitória (pódio) ou de derrota, e depois a música do mapa mais baixinha

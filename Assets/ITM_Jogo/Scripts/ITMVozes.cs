@@ -65,13 +65,39 @@ namespace ITMJogo
             var c = cs[Random.Range(0, cs.Length)];
             var f = Fonte();
             f.Stop(); f.clip = c; f.Play();
-            livreEm = Time.unscaledTime + c.length + (forcar ? 0.2f : 2.5f);   // na corrida: não fala sem parar
+            livreEm = Time.unscaledTime + c.length + (forcar ? 0.2f : 0.8f);   // v0.9v: pausa curta entre falas (era 2,5 s)
+            ITMMusica.Abafar(c.length + 0.25f, 0.35f);                          // a música baixa enquanto fala
+            Conversa.Garantir();
             return true;
+        }
+
+        // v0.9v: durante a corrida o piloto também fala sozinho: na partida, quando ultrapassa e de vez em quando
+        class Conversa : MonoBehaviour
+        {
+            static Conversa eu;
+            int ultimaPos = 99; bool partiu; float proxima;
+            public static void Garantir()
+            {
+                if (eu != null) return;
+                var go = new GameObject("ITM_VozesConversa"); Object.DontDestroyOnLoad(go); eu = go.AddComponent<Conversa>();
+            }
+            void Update()
+            {
+                var p = ITMPista.Atual;
+                if (p == null || p.KartJogador == null) { partiu = false; ultimaPos = 99; return; }
+                if (!p.Comecou) return;
+                if (!partiu) { partiu = true; proxima = Time.time + Random.Range(10f, 16f); Jogador(1, "esc", 1f); }
+                int pos = p.Posicao(p.KartJogador);
+                if (pos < ultimaPos && ultimaPos != 99) Jogador(1, "cor", 0.7f);   // ultrapassou alguém
+                ultimaPos = pos;
+                if (Time.time > proxima) { proxima = Time.time + Random.Range(12f, 20f); Jogador(1, Random.value < 0.6f ? "cor" : "esc", 1f); }
+            }
         }
 
         // fala do piloto do jogador 1 ou 2, com uma probabilidade
         public static void Jogador(int n, string momento, float chance = 1f)
         {
+            Conversa.Garantir();
             if (Random.value > chance) return;
             int id = PlayerPrefs.GetInt(n == 2 ? ITMMultijogador.ChavePiloto2 : "ITM_Piloto", 0);
             Tocar(id, momento, momento == "vit");

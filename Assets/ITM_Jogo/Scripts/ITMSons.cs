@@ -8,6 +8,9 @@ namespace ITMJogo
         static AudioSource fonte;
         static AudioClip clique, passar, moeda, caixa, fanfarra, triste, compra, erro;
         static float ultimoPassar;
+        // v0.9v: volume dos efeitos (deriva, caixas, avisos...) abaixo da música; o clique dos botões está desligado por agora
+        public const float Efeitos = 0.5f;
+        public static bool CliqueLigado = false;
 
         static AudioSource Fonte()
         {
@@ -19,6 +22,7 @@ namespace ITMJogo
                 fonte.playOnAwake = false;
                 fonte.spatialBlend = 0f;
                 fonte.ignoreListenerPause = true;
+                fonte.volume = Efeitos;
             }
             return fonte;
         }
@@ -55,6 +59,7 @@ namespace ITMJogo
 
         public static void Clique()
         {
+            if (!CliqueLigado) return;   // v0.9v: desligado a pedido (o som continua em Resources/ITM_Sons/clique.ogg)
             var f = Ficheiro("clique");
             if (f != null) { Fonte().PlayOneShot(f, 0.8f); return; }
             if (clique == null) clique = Bip("clique", 0.09f, 880f, 1320f, 0.35f, false);
@@ -225,7 +230,10 @@ namespace ITMJogo
         public static void Poder(ITMItens.Item i, bool meu)
         {
             var f = Ficheiro("Poderes/" + i.ToString().ToLowerInvariant());   // v0.9v: sons do ficheiro dos power-ups
-            Fonte().PlayOneShot(f != null ? f : SomDe(i), meu ? 1f : 0.35f);
+            var c = f != null ? f : SomDe(i);
+            // o power-up do jogador passa por cima da música (que baixa e depois volta); os dos outros ficam baixinhos
+            Fonte().PlayOneShot(c, meu ? 1f / Efeitos : 0.35f);
+            if (meu && c != null) ITMMusica.Abafar(Mathf.Min(c.length, 2.5f), 0.4f);
         }
     }
 }

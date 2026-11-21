@@ -604,7 +604,7 @@ namespace ITMJogo
             if (j == 1) Moedas += quantas;
             ITMEventos.De(j).moedas += quantas;
             ITMLoja.Ganhar(quantas); // fica guardada na carteira para comprar pilotos e karts
-            ITMSons.Moeda();
+            // v0.9v: apanhar moedas na corrida já não faz som
         }
 
         public static bool EJogador(ArcadeKart k)

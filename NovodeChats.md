@@ -35,3 +35,20 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       (`Ferramentas/fundo_menu_v09v/`). O `fundo_menu.py` antigo já não deve ser corrido (apagava este).
 - [x] **Comentário sobre as raridades**: dado no chat (proposta 5 Comum / 4 Raro / 4 Super Raro / 3 Épico / 3 Mítico /
       3 Lendário / 2 Celestial). Não foi aplicado no jogo — à espera da decisão do Augusto.
+
+## Bloco 2 (v0.9w) — 21/11/2026
+
+- [x] **Interface do menu em PNG com fundo branco** (para desenhar fundos certos): `Ferramentas/fundo_menu_v09v/menu_interface_fundo_branco.png`
+      (1920x1080, tirado da captura do Augusto; a captura tinha 1038 px de altura, por isso há 21 px brancos em cima e em baixo).
+- [x] **Pesadelo LENDA**: mistura do de agora (carro-jato) com o antigo: as 2 barbatanas passaram a ASAS DE MORCEGO (borda
+      de trás recortada, nervuras, aresta em néon e garras nas pontas), chifres nas cápsulas da frente e dentes de metal no nariz.
+- [x] **JDM 09 LENDA**: tirada a coroa do capô.
+- [x] **Clique dos botões**: desligado (não apagado): `ITMSons.CliqueLigado = false` volta a ligar com `true`.
+- [x] **Moedas**: apanhar moedas na corrida já não faz som (`ITMPista`, `ITMFruta`). As moedas da garagem e do espetáculo mantêm o som.
+- [x] **Mistura de som**: música a 0,85 (era 0,4); efeitos (deriva, caixas, avisos) a 50%; rolar e motor a 45%.
+      Quando o piloto fala a música baixa para 35% e quando ativas um power-up para 40%; volta sozinha depois (`ITMMusica.Abafar`).
+- [x] **Pilotos falam mais na corrida**: ao usar item 90% (era 40%), atingido 100% (era 70%), na partida, ao ultrapassar (70%),
+      ao acertar noutro (riso, 80%) e sozinhos de 12 em 12-20 s. Pausa entre falas 0,8 s (era 2,5 s).
+- [x] **Zip com todos os sons organizados** (nomes claros, variantes separadas por personagem e LEIA-ME de onde/quem usa cada um): entregue no chat.
+- [x] **Raridades dos karts**: proposta dada no chat (3 Comum / 3 Raro / 2 Épico / 2 Lendário / 2 Celestial). Não aplicada — à espera do Augusto.
+- [ ] **Raridades das personagens** (bloco 1): ainda à espera da decisão.
