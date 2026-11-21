@@ -446,19 +446,19 @@ namespace ITMJogo
             switch (clip)
             {
                 case "Music": return new[] { "Karting Theme", "Unity Karting Microgame" };
-                case "race_intro": return new[] { "Race Intro", "Banda sonora ITM Kart" };
-                case "go_theme": return new[] { "Go! Theme", "Banda sonora ITM Kart" };
-                case "songbird": return new[] { "Songbird", "Banda sonora ITM Kart" };
-                case "hot_streak": return new[] { "Hot Streak", "Banda sonora ITM Kart" };
-                case "races_high": return new[] { "Races High", "Banda sonora ITM Kart" };
-                case "breeze_away": return new[] { "Let's Breeze Away", "Banda sonora ITM Kart" };
-                case "boss_battle": return new[] { "Boss Battle", "Banda sonora ITM Kart" };
-                case "rocky_roads": return new[] { "Rocky Roads", "Banda sonora ITM Kart" };
-                case "big_stunt": return new[] { "The Big Stunt", "Banda sonora ITM Kart" };
-                case "aerie_peaks": return new[] { "Aerie Peaks", "Banda sonora ITM Kart" };
-                case "cobalt": return new[] { "Cobalt", "Banda sonora ITM Kart" };
-                case "hino_corinthians": return new[] { "Hino do Corinthians (instrumental)", "Neo Química Arena" };
-                case "samba_quadra": return new[] { "Samba de Quadra (instrumental)", "Rio de Janeiro" };
+                // v0.9v: banda sonora do ITM Kart
+                case "menu": return new[] { "ITM Kart (tema principal)", "Banda sonora ITM Kart" };
+                case "voltas_1": return new[] { "3 Voltas I", "Banda sonora ITM Kart" };
+                case "voltas_2": return new[] { "3 Voltas II", "Banda sonora ITM Kart" };
+                case "ab_1": return new[] { "Ponto A-B I", "Banda sonora ITM Kart" };
+                case "ab_2": return new[] { "Ponto A-B II", "Banda sonora ITM Kart" };
+                case "todos_1": return new[] { "Pista I", "Banda sonora ITM Kart" };
+                case "todos_2": return new[] { "Pista II", "Banda sonora ITM Kart" };
+                case "todos_3": return new[] { "Pista III", "Banda sonora ITM Kart" };
+                case "arena": return new[] { "Arena", "Banda sonora ITM Kart" };
+                case "rio": return new[] { "Rio", "Banda sonora ITM Kart" };
+                case "boss": return new[] { "Boss", "Banda sonora ITM Kart" };
+                case "intro": return new[] { "Race Intro", "Banda sonora ITM Kart" };
             }
             return new[] { clip, "ITM Kart" };
         }

@@ -212,7 +212,7 @@ namespace ITMJogo
                 if (i == Item.Trovoada && pista != null && kart != null && pista.Posicao(kart) >= pista.TotalCorredores) st.trovoadaEmUltimo = true;
             }
             cargas--;
-            if (!bot) ITMSons.Poder(i, true);   // v0.9o: som do item
+            if (!bot) { ITMSons.Poder(i, true); ITMVozes.Jogador(jogadorN, "cor", 0.4f); }   // v0.9o: som do item; v0.9v: às vezes o piloto fala
             if (cargas <= 0) item = Item.Nada;
             if (cargas <= 0 && ITMPoderes.Ativo) { inicioRecarga = ITMPista.TempoCorrida; proximoPoder = inicioRecarga + 55f; }
             else usarEm = Time.time + Random.Range(0.6f, 1.5f);
@@ -364,7 +364,7 @@ namespace ITMJogo
             }
             if (giroT > 0f) return;
             ITMDano.Golpe(kart, arma == "tnt" || arma == "esmagador" || arma == "comboio" ? 1.2f : 1f);   // v0.9o: pancada forte = perde uma peça
-            if (!bot) ITMEventos.De(jogadorN).atingido++;
+            if (!bot) { ITMEventos.De(jogadorN).atingido++; ITMVozes.Jogador(jogadorN, "dan", 0.7f); }   // v0.9v: o piloto queixa-se
             int quem = ITMEventos.Jogador(atacante);
             if (quem > 0 && atacante != kart)
             {

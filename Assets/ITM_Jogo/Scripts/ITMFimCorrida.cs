@@ -160,7 +160,7 @@ namespace ITMJogo
             ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3);
 
             ITMMusica.Fim(medalha < 3);
-            if (medalha < 3) { ITMSons.Fanfarra(); StartCoroutine(Confetis(medalha == 0 ? 120 : 70)); }
+            if (medalha < 3) { ITMSons.Fanfarra(); StartCoroutine(Confetis(medalha == 0 ? 120 : 70)); ITMVozes.Jogador(1, "vit"); }   // v0.9v: grito de vitória
             else ITMSons.Triste();
 
             // aparecer: cresce com "salto" e gira como uma moeda

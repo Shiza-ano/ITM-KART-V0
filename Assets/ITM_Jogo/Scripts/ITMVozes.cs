@@ -1,0 +1,80 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ITMJogo
+{
+    // v0.9v VOZES DAS PERSONAGENS (Resources/ITM_Vozes/<voz>/<momento>_<n>.ogg, feitas a partir dos ficheiros de falas do
+    // Augusto). Momentos: "esc" (ao escolher a personagem), "cor" (durante a corrida, ao usar um item), "dan" (quando é
+    // atingida) e "vit" (pódio no fim da corrida). As versões (prateado, dourado, possuído, equipas) usam a voz da personagem;
+    // as skins sem ficheiro próprio usam a da personagem original. Quem partilha a mesma fala sem ser skin tem uma pasta
+    // própria com a fala editada (ex.: Santos Gym = Santos mais grave e "maromba"; os MECHA soam a robô).
+    public static class ITMVozes
+    {
+        // id da personagem (ITMElenco) -> pasta da voz
+        static readonly string[] Pastas =
+        {
+            "paulo", "paulo", "mecha_paulo", "animatronic", "animatronic",      // 0 Paulo · 1 Paulo Judo · 2 Mecha Paulo · 3 Animatronic · 4 Golden
+            "dino", "mecha_dino", "paulo", "team_dino", "team_magma",           // 5 Dino · 6 Mecha Dino · 7 (Indian Pride) · 8 Team Dino · 9 Team Magma
+            "mourao", "jhonny", "santos", "magma", "png",                       // 10 Mourão · 11 Jhonny B. · 12 Santos · 13 Magma · 14 .PNG Guy
+            "mjc", "francesinha", "joao_sujo", "vicente", "santos_gym",         // 15 MJC · 16 Francesinha · 17 João o Sujo · 18 Vicente · 19 Santos Gym
+            "helder", "espectro", "cria", "guna", "joao_limpo",                 // 20 Hélder · 21 Espectro · 22 Cria do Rio · 23 Guna do Porto · 24 João o Limpo
+            "mentelisa", "dragao", "gaviao", "coxinha", "paula",                // 25 Mentelisa · 26 Dragão Azul · 27 Gavião · 28 Coxinha · 29 Paula
+            "mei", "rui", "mei", "rui",                                         // 30 Mei Vox · 31 Rui Turbo · 32 Mei Sakura · 33 Rui Retro
+        };
+
+        static AudioSource fonte;
+        static float livreEm;
+        static readonly Dictionary<string, AudioClip[]> cache = new Dictionary<string, AudioClip[]>();
+
+        static AudioSource Fonte()
+        {
+            if (fonte == null)
+            {
+                var go = new GameObject("ITM_Vozes");
+                Object.DontDestroyOnLoad(go);
+                fonte = go.AddComponent<AudioSource>();
+                fonte.playOnAwake = false;
+                fonte.spatialBlend = 0f;
+                fonte.volume = 0.9f;
+            }
+            return fonte;
+        }
+
+        public static string Pasta(int id) { return id >= 0 && id < Pastas.Length ? Pastas[id] : null; }
+
+        static AudioClip[] Clips(string voz, string momento)
+        {
+            string k = voz + "/" + momento;
+            AudioClip[] r;
+            if (cache.TryGetValue(k, out r)) return r;
+            var lista = new List<AudioClip>();
+            foreach (var c in Resources.LoadAll<AudioClip>("ITM_Vozes/" + voz))
+                if (c != null && c.name.StartsWith(momento + "_")) lista.Add(c);
+            r = lista.ToArray();
+            cache[k] = r;
+            return r;
+        }
+
+        // toca uma fala da personagem. "forcar" corta a fala anterior (ao escolher no menu); sem isso espera que acabe.
+        public static bool Tocar(int id, string momento, bool forcar = false)
+        {
+            string voz = Pasta(id);
+            if (voz == null || (!forcar && Time.unscaledTime < livreEm)) return false;
+            var cs = Clips(voz, momento);
+            if (cs.Length == 0) return false;
+            var c = cs[Random.Range(0, cs.Length)];
+            var f = Fonte();
+            f.Stop(); f.clip = c; f.Play();
+            livreEm = Time.unscaledTime + c.length + (forcar ? 0.2f : 2.5f);   // na corrida: não fala sem parar
+            return true;
+        }
+
+        // fala do piloto do jogador 1 ou 2, com uma probabilidade
+        public static void Jogador(int n, string momento, float chance = 1f)
+        {
+            if (Random.value > chance) return;
+            int id = PlayerPrefs.GetInt(n == 2 ? ITMMultijogador.ChavePiloto2 : "ITM_Piloto", 0);
+            Tocar(id, momento, momento == "vit");
+        }
+    }
+}

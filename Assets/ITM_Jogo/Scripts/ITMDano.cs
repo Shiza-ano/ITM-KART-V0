@@ -68,7 +68,8 @@ namespace ITMJogo
         {
             partido = true;
             bool jog = ITMPista.EJogador(kart);
-            if (jog) { ITMPista.Mensagem("KART PARTIDO!"); ITMSons.Erro(); ITMCamaraColisao.Abanar(1f); }
+            ITMSons.KartDestruido(jog);   // v0.9v: som do kart a partir-se
+            if (jog) { ITMPista.Mensagem("KART PARTIDO!"); ITMCamaraColisao.Abanar(1f); }
             var ap = ITMAnimPiloto.De(kart); if (ap != null) ap.Tocar(ITMAnimPiloto.Tipo.Tonto, TempoPartido);
             Estilhacos(16, 11f);
             Bola(transform.position + Vector3.up * 0.8f);

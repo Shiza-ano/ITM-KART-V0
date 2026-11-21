@@ -152,6 +152,7 @@ namespace ITMJogo
         {
             if (k == sel) { Selecionar(); return; }
             sel = k; ITMSons.Clique(); Atualizar(true);
+            ITMVozes.Tocar(Id, "esc", true);   // v0.9v: a personagem fala quando a escolhes
         }
 
         // ------------------------------------------------------------ ficha
@@ -282,6 +283,7 @@ namespace ITMJogo
             escolhido = id;
             if (aoEscolher != null) { var a = aoEscolher; aoEscolher = null; a(id); Fechar(); return; }   // garagem: volta com este piloto
             Avisar("PILOTO ESCOLHIDO");
+            ITMVozes.Tocar(id, "esc", true);
             PlayerPrefs.SetInt("ITM_Piloto", id); PlayerPrefs.Save();
             Atualizar(false);
         }

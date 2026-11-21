@@ -44,10 +44,29 @@ namespace ITMJogo
             return c;
         }
 
+        // v0.9v: sons gravados (Resources/ITM_Sons); se faltar o ficheiro fica o som sintetizado
+        static readonly System.Collections.Generic.Dictionary<string, AudioClip> ficheiros = new System.Collections.Generic.Dictionary<string, AudioClip>();
+        static AudioClip Ficheiro(string nome)
+        {
+            AudioClip c;
+            if (!ficheiros.TryGetValue(nome, out c)) { c = Resources.Load<AudioClip>("ITM_Sons/" + nome); ficheiros[nome] = c; }
+            return c;
+        }
+
         public static void Clique()
         {
+            var f = Ficheiro("clique");
+            if (f != null) { Fonte().PlayOneShot(f, 0.8f); return; }
             if (clique == null) clique = Bip("clique", 0.09f, 880f, 1320f, 0.35f, false);
             Fonte().PlayOneShot(clique);
+        }
+
+        // v0.9v: o kart partiu-se (o do jogador alto; os outros mais baixo)
+        public static void KartDestruido(bool meu)
+        {
+            var f = Ficheiro("kart_destruido");
+            if (f != null) Fonte().PlayOneShot(f, meu ? 1f : 0.35f);
+            else if (meu) Erro();
         }
 
         static AudioClip bipContagem, bipPartir;
@@ -205,7 +224,8 @@ namespace ITMJogo
         // toca o som de um poder ou item (o do jogador alto; o dos outros mais baixo)
         public static void Poder(ITMItens.Item i, bool meu)
         {
-            Fonte().PlayOneShot(SomDe(i), meu ? 1f : 0.35f);
+            var f = Ficheiro("Poderes/" + i.ToString().ToLowerInvariant());   // v0.9v: sons do ficheiro dos power-ups
+            Fonte().PlayOneShot(f != null ? f : SomDe(i), meu ? 1f : 0.35f);
         }
     }
 }

@@ -12,31 +12,35 @@ namespace ITMJogo
     public class ITMMusica : MonoBehaviour
     {
         public const string Pasta = "ITM_Musica/";
-        public const string Menu = "go_theme";
+        public const string Menu = "menu";
+
+        // v0.9v BANDA SONORA NOVA (zip do Augusto): menu, músicas aleatórias por tipo de mapa (3 voltas / A-B / todos),
+        // e mapas com música própria (Arena, os do Rio) e as corridas contra os BOSSES. A escolha aleatória fica guardada
+        // por cena carregada (o HUD mostra o título da mesma música que está a tocar).
+        static readonly string[] Voltas = { "voltas_1", "voltas_2", "todos_1", "todos_2", "todos_3" };
+        static readonly string[] AB = { "ab_1", "ab_2", "todos_1", "todos_2", "todos_3" };
+        static int escolhaCena = -1; static string escolha;
+
+        static bool EMapa(string cena)
+        {
+            if (string.IsNullOrEmpty(cena)) return false;
+            if (ITMMapas.EAB(cena)) return true;
+            foreach (var m in ITMMapas.Lista) if (m.cena == cena) return true;
+            return false;
+        }
 
         public static string DoMapa(string cena)
         {
-            switch (cena)
-            {
-                case "ITM_Favela": return "samba_quadra";
-                case "ITM_Colgaia": return "hot_streak";
-                case "ITM_Porto": return "songbird";
-                case "ITM_Pizzaria": return "boss_battle";
-                case "ITM_Arena": return "hino_corinthians";
-                case "ITM_Monaco": return "races_high";
-                case "ITM_Galactico": return "big_stunt";
-                case "ITM_Espectro": case "ITM_EspectroAB": return "cobalt";
-                case "ITM_Natal": return "aerie_peaks";
-                case "ITM_Canyon": return "rocky_roads";
-                case "ITM_Batalha": return "go_theme";
-                case "ITM_Mecha": return "go_theme";
-                case "ITM_Descida": return "songbird";
-                case "ITM_PortoAB": return "hot_streak";
-                case "ITM_RioAB": return "samba_quadra";
-                case "ITM_MonacoAB": return "races_high";
-                case "ITM_CanyonAB": return "rocky_roads";
-            }
-            return null;
+            if (!EMapa(cena)) return null;   // menus e cenas que não são corridas
+            var s = SceneManager.GetActiveScene();
+            if (s.name == cena && s.handle == escolhaCena) return escolha;
+            string r;
+            if (ITMTacasAB.EmBoss) r = "boss";
+            else if (cena == "ITM_Arena") r = "arena";
+            else if (cena == "ITM_Favela" || cena == "ITM_RioAB") r = "rio";
+            else { var lista = ITMMapas.EAB(cena) ? AB : Voltas; r = lista[Random.Range(0, lista.Length)]; }
+            if (s.name == cena) { escolhaCena = s.handle; escolha = r; }
+            return r;
         }
 
         public static AudioClip Clip(string nome)
@@ -80,7 +84,7 @@ namespace ITMJogo
                 if (corrida && musica != null)
                 {
                     musica.LoadAudioData();
-                    var intro = Clip("race_intro");
+                    var intro = Clip("intro");
                     StartCoroutine(intro != null ? Tocar(intro, false, volume) : Tocar(musica, true, volume));
                 }
             }
@@ -143,7 +147,7 @@ namespace ITMJogo
 
         System.Collections.IEnumerator Jingle(bool ganhou)
         {
-            var j = Clip(ganhou ? "win_race" : "lose_race");
+            var j = Clip(ganhou ? "ganhar" : "perder");
             if (j != null)
             {
                 yield return Tocar(j, false, volume);
