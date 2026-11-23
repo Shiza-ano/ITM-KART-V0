@@ -98,3 +98,16 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [ ] **Rio A-B**: parte da vegetação (parece Açores) → Rio a sério (Mata Atlântica, Corcovado, Pão de Açúcar, calçadão…) + nova foto.
 - [ ] **Obstáculos antigos** dos mapas de 3 voltas: refazer, únicos por mapa.
 - [ ] Mais SFX (bater, clicar, apanhar caixa) — o tester vai estudar.
+
+## Bloco 5 (V2) — 23/11/2026
+- [x] **Preços justos dos gomos**: LENDA de um Comum 10 600 → 7 860 moedas; Celestial 27 550 → 15 720; os 12 karts 216 250 → 135 580.
+- [x] **Bots por dificuldade** (`KartAgent.Habilidade`: Fácil 0,35 · Normal 0,6 · Difícil 0,82 · Insano/boss 1): travam mais
+      cedo/tarde, linha mais ou menos limpa, reflexos e erros de vez em quando (só nos fáceis).
+- [x] **Reflexos reais nos karts** (`ITMReflexo` + `ITM_Toon` com `GlossyEnvironmentReflection`).
+- [x] **Menus novos**: ITM > V2 > 2 (SSAO + Forward+ + GPU Resident Drawer), 3 (PC fraco: 77 % + STP), 4 (build de PC).
+- [x] **2 comandos para 2 jogadores** (Input Manager com eixos "J1/J2 Horizontal"; A acelera, X trava, B item, Y salto, RB/LB drift).
+      Não instalei o pacote Input System novo: a versão errada no manifest pode impedir o projeto de abrir.
+- [x] **Apanha-fruta**: combo, fruta dourada (vale 3), fila perfeita (+3), cada fruta dá um empurrão de velocidade.
+- [x] **Ninja LENDA "Shinobi GT"** (`k_ninja_lenda2`): hipercarro largo com cavas, katanas nas soleiras e atrás. [~] pode precisar de mais uma volta.
+- [ ] Luz cozinhada (APV): precisa de "bake" no Editor por mapa — fazer num bloco com o Augusto no Unity.
+- [ ] Garagem com mais vida · possuídos melhorados · vegetação do Rio A-B + foto · obstáculos antigos únicos por mapa.
