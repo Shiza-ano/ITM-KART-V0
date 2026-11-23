@@ -67,7 +67,7 @@ namespace ITMJogo
         void Update()
         {
             if (kart == null || kart.Rigidbody == null) return;
-            float v = kart.Rigidbody.velocity.magnitude;
+            float v = kart.Rigidbody.linearVelocity.magnitude;
             checarT -= Time.deltaTime;
             if (checarT <= 0f) { checarT = 0.25f; fora = ForaDaEstrada(); }
             bool noChao = kart.GroundPercent > 0.3f;

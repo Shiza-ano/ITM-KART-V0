@@ -50,7 +50,7 @@ namespace ITMJogo
             RenderSettings.fog = false;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.56f, 0.53f, 0.6f);
-            foreach (var l in FindObjectsOfType<Light>()) l.enabled = false;
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.InstanceID)) l.enabled = false;
             var lg = new GameObject("Luz Capa");
             lg.transform.rotation = Quaternion.Euler(32f, 150f, 0f);
             var luz = lg.AddComponent<Light>();

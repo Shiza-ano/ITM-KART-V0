@@ -121,7 +121,7 @@ namespace ITMJogo.Editor
         public static void Ambiente(string tema, ExtraMapa ex)
         {
             Light sol = null;
-            foreach (var l in Object.FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
+            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.InstanceID)) if (l.type == LightType.Directional) { sol = l; break; }
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             switch (tema)

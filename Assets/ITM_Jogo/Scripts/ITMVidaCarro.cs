@@ -103,7 +103,7 @@ namespace ITMJogo
             if (mpb == null) mpb = new MaterialPropertyBlock();
             float dt = Mathf.Max(Time.deltaTime, 0.0001f), t = Time.time;
             var rb = kart.Rigidbody;
-            Vector3 lv = transform.InverseTransformDirection(rb.velocity);
+            Vector3 lv = transform.InverseTransformDirection(rb.linearVelocity);
             float fwd = lv.z;
             acel = Mathf.Lerp(acel, (fwd - vAnt) / dt, 1f - Mathf.Exp(-dt * 6f));
             vAnt = fwd;

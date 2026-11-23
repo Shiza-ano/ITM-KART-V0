@@ -216,7 +216,7 @@ namespace ITMJogo
         void ArranqueBots()
         {
             int dif = ITMDificuldade.Atual;
-            foreach (var k in FindObjectsOfType<ArcadeKart>())
+            foreach (var k in FindObjectsByType<ArcadeKart>(FindObjectsSortMode.InstanceID))
             {
                 if (ITMEventos.Jogador(k) > 0) continue;
                 var c = k.GetComponent<ITMConducao>();

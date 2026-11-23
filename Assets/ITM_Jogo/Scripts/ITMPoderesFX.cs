@@ -120,7 +120,7 @@ namespace ITMJogo
         {
             var k = it.kart;
             it.imuneT = Mathf.Max(it.imuneT, dur);
-            var moedas = Object.FindObjectsOfType<ITMMoeda>();
+            var moedas = Object.FindObjectsByType<ITMMoeda>(FindObjectsSortMode.InstanceID);
             var g = Raiz("Poder_Bolha", k.transform);
             var b = P(PrimitiveType.Sphere, g.transform, new Vector3(0, 0.7f, 0), new Vector3(3.2f, 2.8f, 3.6f), new Color(1f, 0.6f, 0.95f, 0.3f), true);
             ITMDurante.Correr(g, dur, t =>
@@ -183,7 +183,7 @@ namespace ITMJogo
             var jaAtingidos = new HashSet<ArcadeKart>();
             ITMDurante.Correr(g, dur, t =>
             {
-                float v = k.Rigidbody != null ? k.Rigidbody.velocity.magnitude : 10f;
+                float v = k.Rigidbody != null ? k.Rigidbody.linearVelocity.magnitude : 10f;
                 rolo.transform.Rotate(Vector3.right, v * 40f * Time.deltaTime, Space.Self);
                 foreach (var o in Outros(k))
                 {
@@ -191,7 +191,7 @@ namespace ITMJogo
                     if (d.sqrMagnitude > 3.4f * 3.4f || jaAtingidos.Contains(o)) continue;
                     jaAtingidos.Add(o);
                     var lado = Vector3.Dot(d, k.transform.right) >= 0f ? k.transform.right : -k.transform.right;
-                    if (o.Rigidbody != null) o.Rigidbody.velocity += lado * 9f + Vector3.up * 3f;
+                    if (o.Rigidbody != null) o.Rigidbody.linearVelocity += lado * 9f + Vector3.up * 3f;
                     ITMPowerups.Atingir(o, k, "bola_rolante", 1.1f);
                 }
             });
@@ -315,7 +315,7 @@ namespace ITMJogo
                 {
                     espiral.transform.Rotate(0, 400f * Time.deltaTime, 0);
                     var rb = o.Rigidbody;
-                    if (rb != null) rb.velocity += o.transform.right * (Mathf.Sin(t * 4.5f + fase) * 16f * Time.deltaTime);
+                    if (rb != null) rb.linearVelocity += o.transform.right * (Mathf.Sin(t * 4.5f + fase) * 16f * Time.deltaTime);
                 });
             }
             if (EJogador(k)) ITMPista.Mensagem(feitos > 0 ? "HIPNOSE!" : "NINGUÉM À FRENTE");
@@ -373,9 +373,9 @@ namespace ITMJogo
                 foreach (var o in lentos)
                 {
                     if (o == null || o.Rigidbody == null) continue;
-                    var v = o.Rigidbody.velocity;
+                    var v = o.Rigidbody.linearVelocity;
                     var plano = new Vector3(v.x, 0f, v.z);
-                    if (plano.magnitude > 7f) o.Rigidbody.velocity = plano.normalized * 7f + Vector3.up * v.y;
+                    if (plano.magnitude > 7f) o.Rigidbody.linearVelocity = plano.normalized * 7f + Vector3.up * v.y;
                 }
             });
         }
@@ -393,7 +393,7 @@ namespace ITMJogo
                 var asa = P(PrimitiveType.Sphere, g.transform, new Vector3(s * 1.9f, 1.2f, -0.3f), new Vector3(2.6f, 0.15f, 1.2f), new Color(0.35f, 0.7f, 1f, 0.7f), true);
                 asa.name = "Asa";
             }
-            float v0 = k.Rigidbody != null ? k.Rigidbody.velocity.magnitude : 20f;
+            float v0 = k.Rigidbody != null ? k.Rigidbody.linearVelocity.magnitude : 20f;
             it.StartCoroutine(PeloAr(k, p, Mathf.Max(v0, 30f), dur, 4.5f, -1, null, g));
         }
 
@@ -408,7 +408,7 @@ namespace ITMJogo
             var alvo = cl[eu - 1];
             int destino = AndarPista(p, Idx(p, alvo.transform.position), 8f);
             it.imuneT = Mathf.Max(it.imuneT, 1.4f);
-            float v0 = k.Rigidbody != null ? k.Rigidbody.velocity.magnitude : 20f;
+            float v0 = k.Rigidbody != null ? k.Rigidbody.linearVelocity.magnitude : 20f;
             it.StartCoroutine(PeloAr(k, p, Mathf.Max(v0, 28f), 0.7f, 6f, destino, alvo, null));
         }
 
@@ -420,7 +420,7 @@ namespace ITMJogo
             if (rb == null) yield break;
             var restricoes = rb.constraints;
             isentoAte[k] = Time.time + dur + 1f;
-            rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+            rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
             rb.constraints = RigidbodyConstraints.FreezeAll;
             int n = p.pontos.Length;
             int i = Idx(p, k.transform.position);
@@ -471,7 +471,7 @@ namespace ITMJogo
             }
             if (k == null) yield break;
             rb.constraints = restricoes;
-            rb.velocity = dir * v;
+            rb.linearVelocity = dir * v;
             if (visual != null) Object.Destroy(visual);
             if (alvo != null) ITMPowerups.Atingir(alvo, k, "mergulho", 1.6f);
             // o bot tem de saber qual é o próximo checkpoint (senão dá meia-volta)

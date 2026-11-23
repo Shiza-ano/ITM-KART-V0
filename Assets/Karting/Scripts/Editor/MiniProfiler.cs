@@ -187,11 +187,11 @@ public class MiniProfiler : EditorWindow
     {
         ClearAnalysis();
         EditorStyles.textArea.wordWrap = true;
-        MeshCombiner mainMeshCombiner = GameObject.FindObjectOfType<MeshCombiner>();
+        MeshCombiner mainMeshCombiner = GameObject.FindFirstObjectByType<MeshCombiner>();
 
         // Analyze
-        MeshFilter[] meshFilters = GameObject.FindObjectsOfType<MeshFilter>();
-        SkinnedMeshRenderer[] skinnedMeshes = GameObject.FindObjectsOfType<SkinnedMeshRenderer>();
+        MeshFilter[] meshFilters = GameObject.FindObjectsByType<MeshFilter>(FindObjectsSortMode.InstanceID);
+        SkinnedMeshRenderer[] skinnedMeshes = GameObject.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.InstanceID);
         int skinnedMeshesCount = skinnedMeshes.Length;
         int meshCount = meshFilters.Length;
         int nonCombinedMeshCount = 0;
@@ -230,14 +230,14 @@ public class MiniProfiler : EditorWindow
         }
 
         int rigidbodiesCount = 0;
-        foreach (var r in GameObject.FindObjectsOfType<Rigidbody>())
+        foreach (var r in GameObject.FindObjectsByType<Rigidbody>(FindObjectsSortMode.InstanceID))
         {
             if (!r.isKinematic)
             {
                 rigidbodiesCount++;
             }
         }
-        int lightsCount = GameObject.FindObjectsOfType<Light>().Length;
+        int lightsCount = GameObject.FindObjectsByType<Light>(FindObjectsSortMode.InstanceID).Length;
 
         // Level analysis 
         m_LevelAnalysisString += "- Meshes count: " + meshCount;
@@ -264,7 +264,7 @@ public class MiniProfiler : EditorWindow
         m_CellDatas.Clear();
         List<BoundsAndCount> meshBoundsAndCount = new List<BoundsAndCount>();
         Bounds levelBounds = new Bounds();
-        Renderer[] allRenderers = GameObject.FindObjectsOfType<Renderer>();
+        Renderer[] allRenderers = GameObject.FindObjectsByType<Renderer>(FindObjectsSortMode.InstanceID);
 
         // Get level bounds and list of bounds & polycount
         for (int i = 0; i < allRenderers.Length; i++)

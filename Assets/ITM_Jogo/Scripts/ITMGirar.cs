@@ -15,7 +15,7 @@ namespace ITMJogo
         void Update()
         {
             float k = 1f;
-            if (rb != null) k = 1f + Mathf.Clamp(rb.velocity.magnitude / 12f, 0f, 2.5f);
+            if (rb != null) k = 1f + Mathf.Clamp(rb.linearVelocity.magnitude / 12f, 0f, 2.5f);
             transform.Rotate(eixo * grausPorSegundo * k * Time.deltaTime, Space.Self);
         }
     }

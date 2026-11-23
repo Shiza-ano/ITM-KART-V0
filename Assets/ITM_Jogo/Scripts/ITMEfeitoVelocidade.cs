@@ -18,7 +18,7 @@ namespace ITMJogo
 
         public static void Criar()
         {
-            if (FindObjectOfType<ITMEfeitoVelocidade>() != null) return;
+            if (FindFirstObjectByType<ITMEfeitoVelocidade>() != null) return;
             var go = new GameObject("ITM Efeito Velocidade");
             var cv = go.AddComponent<Canvas>(); cv.renderMode = RenderMode.ScreenSpaceOverlay; cv.sortingOrder = 5;
             var e = go.AddComponent<ITMEfeitoVelocidade>();
@@ -58,7 +58,7 @@ namespace ITMJogo
             float alvo = 0f;
             if (k != null && k.Rigidbody != null && ITMPista.TempoCorrida > 0f && !pista.JogadorTerminou && !ITMPausa.Pausado)
             {
-                float f = k.Rigidbody.velocity.magnitude / Mathf.Max(1f, k.baseStats.TopSpeed);
+                float f = k.Rigidbody.linearVelocity.magnitude / Mathf.Max(1f, k.baseStats.TopSpeed);
                 alvo = Mathf.Clamp01((f - 0.55f) / 0.4f) + (k.GetMaxSpeed() > k.baseStats.TopSpeed + 1.5f ? 0.6f : 0f);
             }
             float dt = Time.deltaTime;

@@ -43,14 +43,14 @@ namespace ITMJogo
             k2 = pista != null ? pista.KartJogador2 : null;
             if (k2 == null)
             {
-                var m = FindObjectOfType<ITMJogador2>();
+                var m = FindFirstObjectByType<ITMJogador2>();
                 if (m != null) k2 = m.GetComponent<ArcadeKart>();
             }
             if (k1 == null || k2 == null) { Debug.LogWarning("ITM: 2 jogadores, mas falta um dos karts"); enabled = false; return; }
 
             // duas câmaras nossas (uma por kart), lado a lado; a câmara original do Karting fica desligada
             principal = Camera.main;
-            if (principal == null) principal = FindObjectOfType<Camera>();
+            if (principal == null) principal = FindFirstObjectByType<Camera>();
             cam1 = NovaCamara("Camara Jogador 1", new Rect(0f, 0f, 0.5f, 1f), k1);
             cam1.gameObject.tag = "MainCamera";   // para o Camera.main continuar a funcionar
             cam2 = NovaCamara("Camara Jogador 2", new Rect(0.5f, 0f, 0.5f, 1f), k2);

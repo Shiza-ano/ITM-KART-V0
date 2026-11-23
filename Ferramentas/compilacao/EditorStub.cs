@@ -80,6 +80,7 @@ namespace UnityEditor
     {
         public static void SetStaticEditorFlags(GameObject g, StaticEditorFlags f) { }
         public static StaticEditorFlags GetStaticEditorFlags(GameObject g) { return 0; }
+        public static int RemoveMonoBehavioursWithMissingScript(GameObject g) { return 0; }
     }
 
     public static class EditorApplication

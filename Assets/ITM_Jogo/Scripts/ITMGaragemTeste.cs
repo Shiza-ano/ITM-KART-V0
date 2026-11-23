@@ -327,7 +327,7 @@ namespace ITMJogo
             var bl = perfilBrilho.Add<Bloom>(true);
             if (bl != null) { bl.threshold.Override(1.0f); bl.intensity.Override(0.75f); bl.scatter.Override(0.6f); }
             vol.sharedProfile = perfilBrilho;
-            foreach (var c in FindObjectsOfType<Canvas>())
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.InstanceID))
                 if (c != cv && c.enabled && c.isRootCanvas) { c.enabled = false; escondidos.Add(c); }
 
             // ------------------------------------------------------------ interface

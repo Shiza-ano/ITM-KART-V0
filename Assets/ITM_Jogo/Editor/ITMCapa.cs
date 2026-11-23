@@ -86,7 +86,7 @@ namespace ITMJogo.Editor
                 var g = GameObject.Find(nome);
                 if (g != null) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
             }
-            foreach (var k in Object.FindObjectsOfType<KartGame.KartSystems.ArcadeKart>())
+            foreach (var k in Object.FindObjectsByType<KartGame.KartSystems.ArcadeKart>(FindObjectsSortMode.InstanceID))
                 foreach (var r in k.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
         }
 
@@ -102,7 +102,7 @@ namespace ITMJogo.Editor
         static void PorDoSol()
         {
             sol = RenderSettings.sun;
-            if (sol == null) foreach (var l in Object.FindObjectsOfType<Light>()) if (l.type == LightType.Directional && l.enabled) { sol = l; break; }
+            if (sol == null) foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.InstanceID)) if (l.type == LightType.Directional && l.enabled) { sol = l; break; }
             if (sol != null) { sol.color = new Color(1f, 0.64f, 0.38f); sol.intensity = 1.5f; }
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.56f, 0.44f, 0.7f);

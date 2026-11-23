@@ -51,7 +51,7 @@ namespace ITMJogo
         public static List<ArcadeKart> Karts()
         {
             if (ITMPista.Atual != null) return ITMPista.Atual.Classificacao();
-            return new List<ArcadeKart>(Object.FindObjectsOfType<ArcadeKart>());
+            return new List<ArcadeKart>(Object.FindObjectsByType<ArcadeKart>(FindObjectsSortMode.InstanceID));
         }
 
         // v0.9o BOTS MAIS ESPERTOS nos obstáculos do mapa (esmagador, comboio, TNT, bola gigante, bombas): cada bot tem
@@ -218,7 +218,7 @@ namespace ITMJogo
                     var it = k.GetComponent<ITMItens>();
                     bool protegido = it != null && it.Protegido;
                     Atingir(k, poupar, "picos", k == alvo ? 1.8f : 1.0f);
-                    if (k == alvo && !protegido && k.Rigidbody != null) k.Rigidbody.velocity = Vector3.up * 6f;
+                    if (k == alvo && !protegido && k.Rigidbody != null) k.Rigidbody.linearVelocity = Vector3.up * 6f;
                 }
             if (ITMPista.Atual != null && ITMPista.Atual.KartJogador != null &&
                 (ITMPista.Atual.KartJogador.transform.position - p).sqrMagnitude < 900f) ITMSons.Erro();
@@ -480,7 +480,7 @@ namespace ITMJogo
             apanhados.Add(k);
             var it = k.GetComponent<ITMItens>();
             if (it != null && it.Protegido) return;
-            if (k.Rigidbody != null) k.Rigidbody.velocity *= 0.45f;
+            if (k.Rigidbody != null) k.Rigidbody.linearVelocity *= 0.45f;
             k.AddPowerup(new ArcadeKart.StatPowerup
             {
                 PowerUpID = "fumo", MaxTime = 2.5f,

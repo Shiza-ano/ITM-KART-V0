@@ -323,7 +323,7 @@ namespace ITMJogo
         void AtualizarVelocimetro()
         {
             var k = Eu;
-            float v = k != null && k.Rigidbody != null ? k.Rigidbody.velocity.magnitude * 3.6f : 0f;
+            float v = k != null && k.Rigidbody != null ? k.Rigidbody.linearVelocity.magnitude * 3.6f : 0f;
             // só reescreve o texto quando o número muda (antes refazia o texto TODOS os frames)
             int vi = Mathf.RoundToInt(v);
             if (vi != velMostrada) { velMostrada = vi; tVel.text = vi.ToString(); }
@@ -396,7 +396,7 @@ namespace ITMJogo
             string titulo = "Karting Theme", autor = "Unity Karting Microgame";
             string chave = ITMMusica.DoMapa(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             if (chave != null && ITMMusica.Clip(chave) != null) { var i0 = ITMMusicas.Info(chave); titulo = i0[0]; autor = i0[1]; }
-            else foreach (var a in FindObjectsOfType<AudioSource>())
+            else foreach (var a in FindObjectsByType<AudioSource>(FindObjectsSortMode.InstanceID))
                 if (a.clip != null && a.loop && a.gameObject.name.Contains("Music"))
                 {
                     var info = ITMMusicas.Info(a.clip.name);
@@ -501,7 +501,7 @@ namespace ITMJogo
         void Update()
         {
             var k = hud != null ? hud.KartDoHud : null;
-            float v = k != null && k.Rigidbody != null ? k.Rigidbody.velocity.magnitude : 0f;
+            float v = k != null && k.Rigidbody != null ? k.Rigidbody.linearVelocity.magnitude : 0f;
             float turbo = ITMConducao.FovExtra[1] > 0.5f ? 0.6f : 0f;
             float forca = Mathf.Clamp01(Mathf.InverseLerp(28f, 42f, v) + turbo);
             if (ITMPausa.Pausado) forca = 0f;

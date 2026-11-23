@@ -113,7 +113,7 @@ namespace ITMJogo
         {
             if (k == null || rb == null || rb.isKinematic) return;
             float dt = Time.fixedDeltaTime;
-            Vector3 v = rb.velocity;
+            Vector3 v = rb.linearVelocity;
             if (k.GroundPercent <= 0f)
             {
                 ColarNoAr(v, dt);
@@ -139,7 +139,7 @@ namespace ITMJogo
                 if (lat > 4f && frente < 8f)
                 {
                     float sai = Vector3.Dot(v, nl);
-                    if (sai > 2f) { v -= nl * (sai - 2f) * (1f - Mathf.Exp(-10f * dt)) * w; rb.velocity = v; }
+                    if (sai > 2f) { v -= nl * (sai - 2f) * (1f - Mathf.Exp(-10f * dt)) * w; rb.linearVelocity = v; }
                 }
             }
             // 3) v0.9u ENDIREITAR (feedback: "o kart fica torto mesmo com a pista reta"): se o kart estiver tombado para um lado
@@ -164,7 +164,7 @@ namespace ITMJogo
             {
                 float latv = Vector3.Dot(v, dir);
                 float forca = bot ? 7f : 4f;
-                rb.velocity = v - dir * latv * (1f - Mathf.Exp(-forca * dt));
+                rb.linearVelocity = v - dir * latv * (1f - Mathf.Exp(-forca * dt));
             }
         }
 
@@ -186,7 +186,7 @@ namespace ITMJogo
             if (frente > 10f) return;
             Vector3 hl = SemFrente(hn, v, transform.forward);
             float sai = Vector3.Dot(v, hl);
-            if (sai > 0f) { v -= hl * sai * (1f - Mathf.Exp(-18f * dt)); rb.velocity = v; }   // tira só a parte "para fora"
+            if (sai > 0f) { v -= hl * sai * (1f - Mathf.Exp(-18f * dt)); rb.linearVelocity = v; }   // tira só a parte "para fora"
             float perto = Mathf.InverseLerp(SnapDist, 0.3f, h.distance - 0.4f);
             rb.AddForce(-hl * Mathf.Lerp(40f, 18f, perto), ForceMode.Acceleration);
         }
@@ -194,7 +194,7 @@ namespace ITMJogo
         void Update()
         {
             if (rodas == null || rb == null) return;
-            float v = Vector3.Dot(rb.velocity, transform.forward);
+            float v = Vector3.Dot(rb.linearVelocity, transform.forward);
             for (int i = 0; i < rodas.Length; i++)
             {
                 if (rodas[i] == null) continue;

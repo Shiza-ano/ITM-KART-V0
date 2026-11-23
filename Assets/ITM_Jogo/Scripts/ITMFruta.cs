@@ -101,7 +101,7 @@ namespace ITMJogo
         void Espalhar()
         {
             // v0.9o: no apanha-fruta não há moedas — cada moeda da pista passa a ser uma fruta
-            foreach (var m in FindObjectsOfType<ITMMoeda>())
+            foreach (var m in FindObjectsByType<ITMMoeda>(FindObjectsSortMode.InstanceID))
             {
                 var pos = m.transform.position;
                 var t = NovaFruta(Random.Range(0, 4), pos);

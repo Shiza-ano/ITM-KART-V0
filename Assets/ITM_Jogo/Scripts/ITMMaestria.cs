@@ -525,7 +525,7 @@ namespace ITMJogo
                     rasto.Add(p.transform); vidaRasto.Add(0f);
                 }
             var rb = kart.Rigidbody;
-            float v = rb != null ? rb.velocity.magnitude : 0f;
+            float v = rb != null ? rb.linearVelocity.magnitude : 0f;
             espera -= Time.deltaTime;
             if (v > 6f && espera <= 0f)
             {

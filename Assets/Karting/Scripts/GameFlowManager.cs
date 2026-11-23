@@ -52,7 +52,7 @@ public class GameFlowManager : MonoBehaviour
     {
         if (autoFindKarts)
         {
-            karts = FindObjectsOfType<ArcadeKart>();
+            karts = FindObjectsByType<ArcadeKart>(FindObjectsSortMode.InstanceID);
             if (karts.Length > 0)
             {
                 if (!playerKart) playerKart = karts[0];
@@ -60,10 +60,10 @@ public class GameFlowManager : MonoBehaviour
             DebugUtility.HandleErrorIfNullFindObject<ArcadeKart, GameFlowManager>(playerKart, this);
         }
 
-        m_ObjectiveManager = FindObjectOfType<ObjectiveManager>();
+        m_ObjectiveManager = FindFirstObjectByType<ObjectiveManager>();
 		DebugUtility.HandleErrorIfNullFindObject<ObjectiveManager, GameFlowManager>(m_ObjectiveManager, this);
 
-        m_TimeManager = FindObjectOfType<TimeManager>();
+        m_TimeManager = FindFirstObjectByType<TimeManager>();
         DebugUtility.HandleErrorIfNullFindObject<TimeManager, GameFlowManager>(m_TimeManager, this);
 
         AudioUtility.SetMasterVolume(1);

@@ -97,7 +97,7 @@ namespace ITMPersonagens
 #if UNITY_2022_2_OR_NEWER
             return Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
 #else
-            return Object.FindObjectsOfType<MonoBehaviour>();
+            return Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.InstanceID);
 #endif
         }
 

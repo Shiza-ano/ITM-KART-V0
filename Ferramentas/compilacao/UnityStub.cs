@@ -23,11 +23,13 @@ namespace UnityEngine
         public static T Instantiate<T>(T o, Vector3 p, Quaternion r) where T : Object { return o; }
         public static T Instantiate<T>(T o, Vector3 p, Quaternion r, Transform pai) where T : Object { return o; }
         public static Object Instantiate(Object o) { return o; }
-        public static T FindObjectOfType<T>() where T : Object { return null; }
-        public static T FindObjectOfType<T>(bool inc) where T : Object { return null; }
-        public static T[] FindObjectsOfType<T>() where T : Object { return null; }
-        public static T[] FindObjectsOfType<T>(bool inc) where T : Object { return null; }
-        public static Object[] FindObjectsOfType(Type t) { return null; }
+        // Unity 6: FindObjectOfType/FindObjectsOfType estão obsoletos — só existem as versões ByType
+        public static T FindAnyObjectByType<T>() where T : Object { return null; }
+        public static T FindAnyObjectByType<T>(FindObjectsInactive i) where T : Object { return null; }
+        public static T FindFirstObjectByType<T>(FindObjectsInactive i) where T : Object { return null; }
+        public static Object FindAnyObjectByType(Type t) { return null; }
+        public static Object[] FindObjectsByType(Type t, FindObjectsSortMode m) { return null; }
+        public static Object[] FindObjectsByType(Type t, FindObjectsInactive i, FindObjectsSortMode m) { return null; }
         public static T FindFirstObjectByType<T>() where T : Object { return null; }
         public static T[] FindObjectsByType<T>(FindObjectsSortMode m) where T : Object { return null; }
         public static T[] FindObjectsByType<T>(FindObjectsInactive i, FindObjectsSortMode m) where T : Object { return null; }
@@ -469,14 +471,14 @@ namespace UnityEngine
 
     public class Rigidbody : Component
     {
-        public Vector3 velocity { get; set; }
+        public Vector3 linearVelocity { get; set; }   // Unity 6 (era velocity)
         public Vector3 angularVelocity { get; set; }
         public Vector3 position { get; set; }
         public Quaternion rotation { get; set; }
         public Vector3 centerOfMass { get; set; }
         public float mass { get; set; }
-        public float drag { get; set; }
-        public float angularDrag { get; set; }
+        public float linearDamping { get; set; }    // Unity 6 (era drag)
+        public float angularDamping { get; set; }   // Unity 6 (era angularDrag)
         public float maxAngularVelocity { get; set; }
         public bool useGravity { get; set; }
         public bool isKinematic { get; set; }
@@ -503,8 +505,8 @@ namespace UnityEngine
         public bool isTrigger { get; set; }
         public Bounds bounds { get { return default(Bounds); } }
         public Rigidbody attachedRigidbody { get { return null; } }
-        public PhysicMaterial sharedMaterial { get; set; }
-        public PhysicMaterial material { get; set; }
+        public PhysicsMaterial sharedMaterial { get; set; }
+        public PhysicsMaterial material { get; set; }
         public Vector3 ClosestPoint(Vector3 p) { return p; }
         public bool Raycast(Ray r, out RaycastHit h, float m) { h = default(RaycastHit); return false; }
     }
@@ -513,8 +515,8 @@ namespace UnityEngine
     public class HingeJoint : Joint { }
     public class ConfigurableJoint : Joint { }
     public class SpringJoint : Joint { }
-    public class PhysicMaterial : Object { public PhysicMaterial() { } public PhysicMaterial(string n) { } public float dynamicFriction, staticFriction, bounciness; public PhysicMaterialCombine frictionCombine, bounceCombine; }
-    public enum PhysicMaterialCombine { Average, Minimum, Multiply, Maximum }
+    public class PhysicsMaterial : Object { public PhysicsMaterial() { } public PhysicsMaterial(string n) { } public float dynamicFriction, staticFriction, bounciness; public PhysicsMaterialCombine frictionCombine, bounceCombine; }
+    public enum PhysicsMaterialCombine { Average, Minimum, Multiply, Maximum }
     [System.Flags] public enum CollisionFlags { None = 0, Sides = 1, Above = 2, Below = 4 }
     public class CharacterController : Collider
     {

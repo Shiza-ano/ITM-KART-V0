@@ -79,18 +79,18 @@ namespace ITMJogo
             kart.SetCanMove(false);
             var rb = kart.Rigidbody;
             var restricoes = rb != null ? rb.constraints : RigidbodyConstraints.None;
-            if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.constraints = RigidbodyConstraints.FreezeAll; }
+            if (rb != null) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.constraints = RigidbodyConstraints.FreezeAll; }
             float t = 0f;
             while (t < TempoPartido)
             {
                 t += Time.deltaTime;
                 kart.SetCanMove(false);   // nenhum outro sistema (fim do pião, fim de um poder) o põe a andar antes do tempo
-                if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+                if (rb != null) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
                 if (Random.value < 0.15f) Fumo(transform.position + Vector3.up * 0.3f, new Color(0.55f, 0.55f, 0.58f));
                 yield return null;
             }
             ITMPista.ResgatarKart(kart, 20f);   // v0.9o: volta ao último checkpoint (20 m atrás, no meio da estrada)
-            if (rb != null) { rb.constraints = restricoes; rb.velocity = Vector3.zero; }
+            if (rb != null) { rb.constraints = restricoes; rb.linearVelocity = Vector3.zero; }
             if (kit != null) kit.gameObject.SetActive(true);
             pecas = maximo;
             partido = false;
@@ -156,8 +156,8 @@ namespace ITMJogo
                 g.layer = 2;   // não colide com os karts nem com as câmaras
                 var rb = g.AddComponent<Rigidbody>();
                 rb.mass = 0.2f;
-                var v = kart != null && kart.Rigidbody != null ? kart.Rigidbody.velocity * 0.6f : Vector3.zero;
-                rb.velocity = v + (Random.onUnitSphere + Vector3.up * 1.2f) * forca;
+                var v = kart != null && kart.Rigidbody != null ? kart.Rigidbody.linearVelocity * 0.6f : Vector3.zero;
+                rb.linearVelocity = v + (Random.onUnitSphere + Vector3.up * 1.2f) * forca;
                 rb.angularVelocity = Random.onUnitSphere * 12f;
                 Destroy(g, 2.5f);
             }

@@ -55,6 +55,7 @@ namespace ITMJogo
         void Awake()
         {
             Atual = this;
+            KartGame.AI.KartAgent.DefinirPista(pontos, larguras, fimIdx <= 0);   // V2: os bots seguem a linha da pista
             Moedas = 0;
             ITMEventos.Reset();
             ITMMundoEspectro.Talvez();   // v0.9p gigantes, relâmpagos e brasas no Mundo do Espectro
@@ -70,13 +71,13 @@ namespace ITMJogo
             ITMLegendaTeclas.Criar();   // v0.9p teclas nas 1.as corridas (v0.9q: o minimapa extra saiu — o HUD já tinha um)
             foreach (var c in corredores) if (c.kart != null) ITMAnimPiloto.De(c.kart);   // v0.9o: caras com expressão em todos
             foreach (var c in corredores) { c.inicioVolta = 0f; if (c.kart != null) { c.kart.SetCanMove(true); ITMDano.De(c.kart); } }
-            foreach (var tm in FindObjectsOfType<TimeManager>()) tm.StartRace();
+            foreach (var tm in FindObjectsByType<TimeManager>(FindObjectsSortMode.InstanceID)) tm.StartRace();
         }
 
         IEnumerator Start()
         {
             if (ITMModo.Fruta && fimIdx > 0) ITMFruta.Criar(this);   // v0.9n: apanha-fruta
-            foreach (var k in FindObjectsOfType<ArcadeKart>())
+            foreach (var k in FindObjectsByType<ArcadeKart>(FindObjectsSortMode.InstanceID))
             {
                 var c = new Corredor { kart = k, bot = TemComponente(k.gameObject, "KartAgent") };
                 c.idx = MaisProximo(k.transform.position, -1, out _);
@@ -106,7 +107,7 @@ namespace ITMJogo
             // a contagem e o fim da corrida passam a ser nossos (cartões + 3-2-1 + pódio):
             // desliga o fim e a contagem do Karting (já correu o Start dele)
             yield return null;
-            foreach (var g in FindObjectsOfType<GameFlowManager>())
+            foreach (var g in FindObjectsByType<GameFlowManager>(FindObjectsSortMode.InstanceID))
             {
                 g.StopAllCoroutines();
                 if (g.raceCountdownTrigger != null)
@@ -132,7 +133,7 @@ namespace ITMJogo
             OffsetCamara = teste && ab ? new Vector3(0f, 1.9f, -5.6f) :   // v0.9o: ainda mais baixa e perto (como no vídeo do AB Go)
                            teste ? new Vector3(0f, 2.9f, -10.6f) : new Vector3(0f, 3.8f, -8.8f);
             const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
-            foreach (var mb in FindObjectsOfType<MonoBehaviour>())
+            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.InstanceID))
             {
                 if (mb == null || mb.GetType().Name != "CinemachineVirtualCamera") continue;
                 // lente um pouco mais aberta
@@ -199,8 +200,8 @@ namespace ITMJogo
             if (rb != null)
             {
                 rb.position = pos; rb.rotation = k.transform.rotation;
-                float v = rba != null ? rba.velocity.magnitude : 25f;
-                rb.velocity = fr * Mathf.Max(v, 20f); rb.angularVelocity = Vector3.zero;
+                float v = rba != null ? rba.linearVelocity.magnitude : 25f;
+                rb.linearVelocity = fr * Mathf.Max(v, 20f); rb.angularVelocity = Vector3.zero;
             }
             if (ck.voltas == ca.voltas || fimIdx > 0) { ck.idx = i; ck.melhorProg = ck.Progresso(n); }
             ck.presoT = ck.foraT = ck.contramaoT = ck.viradoT = 0f;
@@ -326,7 +327,7 @@ namespace ITMJogo
                 {
                     var rb0 = c0.kart != null ? c0.kart.Rigidbody : null;
                     if (rb0 == null || rb0.isKinematic) continue;
-                    rb0.velocity = new Vector3(0f, Mathf.Min(0f, rb0.velocity.y), 0f);
+                    rb0.linearVelocity = new Vector3(0f, Mathf.Min(0f, rb0.linearVelocity.y), 0f);
                     rb0.angularVelocity = Vector3.zero;
                 }
             foreach (var c in corredores)
@@ -360,7 +361,7 @@ namespace ITMJogo
                 {
                     Vector3 dirPista = pontos[(novo + 4) % n] - pontos[novo]; dirPista.y = 0f;
                     Vector3 frente = c.kart.transform.forward; frente.y = 0f;
-                    Vector3 vel3 = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity : Vector3.zero; vel3.y = 0f;
+                    Vector3 vel3 = c.kart.Rigidbody != null ? c.kart.Rigidbody.linearVelocity : Vector3.zero; vel3.y = 0f;
                     float velF = vel3.magnitude;
                     // v0.9o: conta o SENTIDO EM QUE O KART ANDA (dar ré muito tempo também é contramão), não para onde aponta
                     bool contramao = velF > 3f && Vector3.Dot(vel3 / velF, dirPista.normalized) < -0.35f;
@@ -398,7 +399,7 @@ namespace ITMJogo
                 if (c.bot && Comecou) AjudarBot(c, novo, dist);
                 if (c.bot && t > 7f && !ITMPoderesFX.Isento(c.kart))   // v0.9o: a voar/mergulhar (poderes) não conta
                 {
-                    float vel = c.kart.Rigidbody != null ? c.kart.Rigidbody.velocity.magnitude : 1f;
+                    float vel = c.kart.Rigidbody != null ? c.kart.Rigidbody.linearVelocity.magnitude : 1f;
                     c.presoT = vel < 1.5f ? c.presoT + Time.deltaTime : 0f;
                     // fora da pista: conta a partir da berma (antes só a 15 m do centro: nos mapas sem muros,
                     // como as Nuvens, os bots já iam a cair quando começava a contar)
@@ -453,7 +454,7 @@ namespace ITMJogo
                     if (!cj.parado) { cj.parado = true; ITMMultijogador.Mensagem2(cj == jogador2 ? "CHEGASTE! À ESPERA DO JOGADOR 1..." : ""); if (cj == jogador) Mensagem("CHEGASTE! À ESPERA DO JOGADOR 2..."); }
                     cj.kart.SetCanMove(false);
                     var rbp = cj.kart.Rigidbody;
-                    if (rbp != null) rbp.velocity = Vector3.Lerp(rbp.velocity, new Vector3(0f, rbp.velocity.y, 0f), Time.deltaTime * 3f);
+                    if (rbp != null) rbp.linearVelocity = Vector3.Lerp(rbp.linearVelocity, new Vector3(0f, rbp.linearVelocity.y, 0f), Time.deltaTime * 3f);
                 }
 
             if (Comecou) EstatisticasPosicao(jogador, 1);
@@ -489,14 +490,14 @@ namespace ITMJogo
             Vector3 centro = pontos[idx] - c.kart.transform.position; centro.y = 0f;
             if (centro.sqrMagnitude < 0.01f) return;
             centro.Normalize();
-            var v = rb.velocity;
+            var v = rb.linearVelocity;
             float paraFora = -Vector3.Dot(v, centro);
             // v0.6.4: perto da borda (mapas sem muro, como as Nuvens, os bots ainda caíam muito) corta logo
             // TODA a velocidade para fora e, se já passou a berma, volta a pô-lo dentro da estrada
             bool borda = dist > larguras[idx] * 0.8f;
             if (paraFora > 0f) v += centro * paraFora * (borda ? 1f : Mathf.Clamp01(Time.deltaTime * 8f));
             v += centro * Mathf.Min(dist - limite, 4f) * (borda ? 12f : 6f) * Time.deltaTime;
-            rb.velocity = v;
+            rb.linearVelocity = v;
             if (dist > larguras[idx] + 0.3f && Mathf.Abs(c.kart.transform.position.y - pontos[idx].y) < 2.5f)
             {
                 Vector3 dentro = c.kart.transform.position + centro * (dist - larguras[idx] * 0.85f);
@@ -556,7 +557,7 @@ namespace ITMJogo
             Vector3 dir = dir3; dir.y = 0;
             if (dir.sqrMagnitude < 0.001f) { dir = Vector3.forward; dir3 = dir; }
             var rb = c.kart.Rigidbody;
-            if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+            if (rb != null) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
             c.kart.transform.SetPositionAndRotation(p + Vector3.up * 0.8f, Quaternion.LookRotation(dir3.normalized, Vector3.up));
             if (rb != null) { rb.position = c.kart.transform.position; rb.rotation = c.kart.transform.rotation; }
             c.presoT = c.foraT = 0f;
@@ -721,7 +722,7 @@ namespace ITMJogo
             }
         }
 
-        void OnDestroy() { if (Atual == this) Atual = null; }
+        void OnDestroy() { if (Atual == this) { Atual = null; KartGame.AI.KartAgent.DefinirPista(null, null, true); } }
 
         void OnDrawGizmos()
         {

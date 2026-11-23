@@ -19,7 +19,7 @@ namespace ITMJogo
 
         public static void Criar()
         {
-            if (FindObjectOfType<ITMBarraProgresso>() != null) return;
+            if (FindFirstObjectByType<ITMBarraProgresso>() != null) return;
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Barra Progresso", 6, out cv);
             var b = cv.gameObject.AddComponent<ITMBarraProgresso>();

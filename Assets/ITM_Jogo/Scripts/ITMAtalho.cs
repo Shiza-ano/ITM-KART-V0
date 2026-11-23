@@ -10,7 +10,7 @@ namespace ITMJogo
     // O voo é guiado (aterra sempre no sítio certo, mesmo com as forças extra do kart). Durante o atalho o kart não
     // conta como "fora da pista". Dá para fazer TRUQUE no ar (ESPAÇO) = turbo ao aterrar.
     // v0.6.5: corre DEPOIS do ArcadeKart e desliga-o durante o voo. Na v0.6.4 o ArcadeKart reescrevia a velocidade
-    // em todos os passos de física (Rigidbody.velocity = ...) e o kart nunca chegava a levantar: "os atalhos não funcionam".
+    // em todos os passos de física (Rigidbody.linearVelocity = ...) e o kart nunca chegava a levantar: "os atalhos não funcionam".
     [DefaultExecutionOrder(500)]
     public class ITMAtalho : MonoBehaviour
     {
@@ -153,8 +153,8 @@ namespace ITMJogo
                     if (c == null || c.bot) continue;                 // os bots seguem a pista
                     float autAte;
                     if (modo == 2 && !(autorizado.TryGetValue(k, out autAte) && Time.time < autAte)) continue;
-                    float v = k.Rigidbody.velocity.magnitude;
-                    if (Vector3.Dot(k.Rigidbody.velocity, d) < v * 0.5f) continue;   // tem de ir no sentido da rampa
+                    float v = k.Rigidbody.linearVelocity.magnitude;
+                    if (Vector3.Dot(k.Rigidbody.linearVelocity, d) < v * 0.5f) continue;   // tem de ir no sentido da rampa
                     if (modo == 1 && v < c.baseTop * fatorTurbo)
                     {
                         float t;
@@ -183,13 +183,13 @@ namespace ITMJogo
                     var q = Quaternion.LookRotation(f.dirFim, Vector3.up);
                     rb.rotation = q; f.k.transform.rotation = q;
                     rb.angularVelocity = Vector3.zero;
-                    rb.velocity = f.dirFim * f.vel;
+                    rb.linearVelocity = f.dirFim * f.vel;
                     voos.RemoveAt(i);
                     continue;
                 }
                 float s2 = Mathf.Min(1f, s + Time.fixedDeltaTime / f.dur);
                 Vector3 alvo = Vector3.Lerp(f.a, f.b, s2) + Vector3.up * (4f * f.h * s2 * (1f - s2));
-                rb.velocity = (alvo - rb.position) / Time.fixedDeltaTime;
+                rb.linearVelocity = (alvo - rb.position) / Time.fixedDeltaTime;
                 Vector3 hd = f.b - f.a; hd.y = 0f;
                 var rr = Quaternion.LookRotation(Vector3.Slerp(hd.normalized, f.dirFim, s * s), Vector3.up);
                 rb.rotation = rr;

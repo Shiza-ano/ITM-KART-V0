@@ -634,7 +634,7 @@ namespace ITMJogo.Editor
                 if (cam != null) cam.transform.SetPositionAndRotation(camPos, Quaternion.LookRotation(fwd + Vector3.down * 0.25f));
             }
             if (kartJogador != null)
-                foreach (var gfm in UnityEngine.Object.FindObjectsOfType<GameFlowManager>()) { gfm.playerKart = kartJogador; EditorUtility.SetDirty(gfm); }
+                foreach (var gfm in UnityEngine.Object.FindObjectsByType<GameFlowManager>(FindObjectsSortMode.InstanceID)) { gfm.playerKart = kartJogador; EditorUtility.SetDirty(gfm); }
 
             var gp = new GameObject("ITM_GestorPista");
             var pista = gp.AddComponent<ITMPista>();

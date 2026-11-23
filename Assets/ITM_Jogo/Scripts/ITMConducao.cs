@@ -24,7 +24,7 @@ namespace ITMJogo
         float choqueT;
 
         static readonly List<ITMConducao> todos = new List<ITMConducao>();
-        static PhysicMaterial semAtrito;
+        static PhysicsMaterial semAtrito;
 
         // ------------------------------------------------------------ perfis dos carros
         // v0.6.4: a velocidade máxima é a da DIFICULDADE (cilindrada) para todos; cada kart muda o ESTILO:
@@ -152,8 +152,8 @@ namespace ITMJogo
             // v0.6.6: carroçaria sem atrito. Encostado a um muro (ex.: corredor do Setor D), o atrito da caixa do kart
             // contra a parede impedia-o de rodar: "acabei o drift e não conseguia virar outra vez, preso na trajetória".
             if (semAtrito == null)
-                semAtrito = new PhysicMaterial("ITM_SemAtrito") { dynamicFriction = 0f, staticFriction = 0f, bounciness = 0f,
-                                                                  frictionCombine = PhysicMaterialCombine.Minimum, bounceCombine = PhysicMaterialCombine.Minimum };
+                semAtrito = new PhysicsMaterial("ITM_SemAtrito") { dynamicFriction = 0f, staticFriction = 0f, bounciness = 0f,
+                                                                  frictionCombine = PhysicsMaterialCombine.Minimum, bounceCombine = PhysicsMaterialCombine.Minimum };
             foreach (var col in k.GetComponentsInChildren<Collider>(true))
                 if (!(col is WheelCollider) && !col.isTrigger) col.sharedMaterial = semAtrito;
             var c = k.GetComponent<ITMConducao>();
@@ -482,7 +482,7 @@ namespace ITMJogo
                 float vir = kart.Input.TurnInput * direcaoDrift;
                 float rapidez = vir > 0.6f ? 1.45f : vir > 0.25f ? 1f : vir > -0.25f ? 0.35f : 0.15f;
                 var rbd = kart.Rigidbody;
-                if (rbd != null && rbd.velocity.magnitude < baseTop * 0.45f) rapidez *= 0.3f;   // devagar quase não carrega
+                if (rbd != null && rbd.linearVelocity.magnitude < baseTop * 0.45f) rapidez *= 0.3f;   // devagar quase não carrega
                 if (Time.time < pausaMiniTurbo || precisaSoltar) rapidez = 0f;
                 carga += Time.deltaTime * rapidez * taxaMiniTurbo;
                 int n = Nivel(carga);
@@ -524,7 +524,7 @@ namespace ITMJogo
             if (kart == null || saltoProprio || truque || Time.time < voarAte) return;
             var rb = kart.Rigidbody;
             if (rb == null || kart.GroundPercent > 0.1f) return;
-            if (rb.velocity.y > 0.5f) rb.AddForce(Vector3.down * 28f, ForceMode.Acceleration);   // v0.9o: mais colado nas lombas (era 22)
+            if (rb.linearVelocity.y > 0.5f) rb.AddForce(Vector3.down * 28f, ForceMode.Acceleration);   // v0.9o: mais colado nas lombas (era 22)
             else if (arT > 0.25f) rb.AddForce(Vector3.down * 8f, ForceMode.Acceleration);
         }
 
@@ -541,7 +541,7 @@ namespace ITMJogo
             saltoProprio = true;
             var rb = kart.Rigidbody;
             // saltinho para cima (no mundo), não "para a frente" nas subidas: assim já não se voa para fora da pista
-            if (rb != null && rb.velocity.magnitude > 2f) rb.velocity += Vector3.up * 4.6f;   // v0.9p: salto um pouco maior (era 3)
+            if (rb != null && rb.linearVelocity.magnitude > 2f) rb.linearVelocity += Vector3.up * 4.6f;   // v0.9p: salto um pouco maior (era 3)
             if (Stats != null) Stats.saltos++;
             Animar(ITMAnimPiloto.Tipo.Salto, 0.6f);
         }
@@ -579,7 +579,7 @@ namespace ITMJogo
         {
             if (vacuoEspera > 0f) { vacuoEspera -= Time.deltaTime; return; }
             var rb = kart.Rigidbody;
-            if (rb == null || rb.velocity.magnitude < 14f) { vacuoT = 0f; return; }
+            if (rb == null || rb.linearVelocity.magnitude < 14f) { vacuoT = 0f; return; }
             Vector3 f = transform.forward; f.y = 0f; f.Normalize();
             bool atras = false;
             foreach (var o in todos)
@@ -663,7 +663,7 @@ namespace ITMJogo
             var q = Quaternion.LookRotation(f.normalized, Vector3.up);
             if (Vector3.Angle(kart.transform.up, Vector3.up) < 8f && !levantar) return;
             rb.angularVelocity = Vector3.zero;
-            if (levantar) { rb.position += Vector3.up * 0.9f; rb.velocity = new Vector3(rb.velocity.x, 0f, rb.velocity.z) * 0.5f; }
+            if (levantar) { rb.position += Vector3.up * 0.9f; rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z) * 0.5f; }
             rb.rotation = q;
             kart.transform.rotation = q;
         }
@@ -692,13 +692,13 @@ namespace ITMJogo
                 float soma = Mathf.Max(0.1f, massa + o.massa), qa = o.massa / soma, qb = massa / soma;
                 ra.position -= n * entra * qa;
                 rb.position += n * entra * qb;
-                float va = Vector3.Dot(ra.velocity, n), vb = Vector3.Dot(rb.velocity, n);
+                float va = Vector3.Dot(ra.linearVelocity, n), vb = Vector3.Dot(rb.linearVelocity, n);
                 float rel = va - vb;
                 if (rel > 0f)
                 {
                     float imp = rel * 0.9f + 2.5f;
-                    ra.velocity -= n * imp * 1.2f * qa;
-                    rb.velocity += n * imp * 1.2f * qb;
+                    ra.linearVelocity -= n * imp * 1.2f * qa;
+                    rb.linearVelocity += n * imp * 1.2f * qb;
                     if (choqueT <= 0f && (!bot || !o.bot))
                     {
                         choqueT = 0.4f; o.choqueT = 0.4f;
@@ -706,8 +706,8 @@ namespace ITMJogo
                     }
                 }
                 // nunca empurra para cima (era isto que os fazia passar por cima)
-                if (ra.velocity.y > 2f && Time.time - saltoT > 0.5f) ra.velocity = new Vector3(ra.velocity.x, 2f, ra.velocity.z);
-                if (rb.velocity.y > 2f && Time.time - o.saltoT > 0.5f) rb.velocity = new Vector3(rb.velocity.x, 2f, rb.velocity.z);
+                if (ra.linearVelocity.y > 2f && Time.time - saltoT > 0.5f) ra.linearVelocity = new Vector3(ra.linearVelocity.x, 2f, ra.linearVelocity.z);
+                if (rb.linearVelocity.y > 2f && Time.time - o.saltoT > 0.5f) rb.linearVelocity = new Vector3(rb.linearVelocity.x, 2f, rb.linearVelocity.z);
             }
         }
 
@@ -799,7 +799,7 @@ namespace ITMJogo
                 cenaProcurada = cena;
                 ultimoExtra = -1f;
                 procurado = Time.time;
-                foreach (var mb in Object.FindObjectsOfType<MonoBehaviour>())
+                foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.InstanceID))
                     if (mb != null && mb.GetType().Name == "CinemachineVirtualCamera") { vcam = mb; break; }
                 if (vcam == null) return;
                 campoLente = vcam.GetType().GetField("m_Lens", F);

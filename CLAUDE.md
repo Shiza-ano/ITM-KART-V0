@@ -1,6 +1,8 @@
 # ITM Kart — guia rápido para sessões novas
 
-Jogo de karts escolar (curso de ITM do Colégio de Gaia), **Unity 2022.3 URP**. Dono: Augusto.
+Jogo de karts escolar (curso de ITM do Colégio de Gaia). Dono: Augusto.
+**Ramos**: `main` = V1 (Unity 2022.3, URP 14) · `v2-unity6` = V2 (Unity 6.3 = 6000.3.29f1, URP 17). Ver `V2/LEIA-ME.md`.
+Na V2: usar `linearVelocity`, `FindFirstObjectByType`/`FindObjectsByType`, `PhysicsMaterial`; os bots são o `KartAgent` novo (sem ML-Agents).
 Escrever sempre em **português de Portugal (PT-PT)** e explicar com **números concretos** (ex.: "141 km/h contra 139", não "mais rápido").
 Mais detalhe sobre as ferramentas em `Ferramentas/LEIA-ME.md` (só abrir se for preciso).
 Tarefas e estado do trabalho a partir de 21/11/2026: `NovodeChats.md` (ler e atualizar).

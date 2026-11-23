@@ -119,7 +119,7 @@ namespace ITMJogo
             else
             {
                 // menus: o MusicaMenu toca o tema do ITM Kart
-                var mm = Object.FindObjectOfType<ITMMusicaMenu>();
+                var mm = Object.FindFirstObjectByType<ITMMusicaMenu>();
                 if (mm != null && !mm.ASair)
                 {
                     var a = mm.GetComponent<AudioSource>();
@@ -133,7 +133,7 @@ namespace ITMJogo
         void CalarCena(Scene s)
         {
             if (Time.frameCount % 15 != 0 && comecou) return;
-            foreach (var a in Object.FindObjectsOfType<AudioSource>())
+            foreach (var a in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.InstanceID))
             {
                 if (a == fonte || !a.isPlaying) continue;
                 bool musicaCena = a.gameObject.name.Contains("Music") || a.GetComponent<ITMMusicaMenu>() != null;

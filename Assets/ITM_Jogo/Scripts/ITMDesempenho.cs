@@ -32,7 +32,7 @@ namespace ITMJogo
             if (cam != null) cam.farClipPlane = Distancia(cam.farClipPlane);
             // v0.6.5: terreno (Natal, Submerso, Colégio...) desenhado pela placa gráfica em vez do processador,
             // sem sombras próprias e com menos detalhe ao longe — a grande velocidade o terreno recalculava os pedaços
-            foreach (var t in FindObjectsOfType<Terrain>())
+            foreach (var t in FindObjectsByType<Terrain>(FindObjectsSortMode.InstanceID))
             {
                 t.drawInstanced = true;
                 // v0.9u: menos agressivo (com 8 de erro e o "basemap" a 150 m as paisagens ficavam desfocadas e a mudar de
@@ -85,7 +85,7 @@ namespace ITMJogo
             if (registo.Length < 20000)
             {
                 var k = p.KartJogador;
-                float v = k != null && k.Rigidbody != null ? k.Rigidbody.velocity.magnitude * 3.6f : 0f;
+                float v = k != null && k.Rigidbody != null ? k.Rigidbody.linearVelocity.magnitude * 3.6f : 0f;
                 registo.Append(ITMPista.TempoCorrida.ToString("0.0")).Append(" s · ").Append(Mathf.RoundToInt(dt * 1000f)).Append(" ms · ")
                        .Append(Mathf.RoundToInt(v)).Append(" km/h").Append(k != null && k.IsDrifting ? " · drift" : "")
                        .Append(limpou ? " · GC" : "").Append('\n');

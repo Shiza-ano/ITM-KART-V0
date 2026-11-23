@@ -13,7 +13,7 @@ namespace ITMJogo
     {
         public static void Abrir()
         {
-            if (FindObjectOfType<ITMRecordesEcra>() != null) return;
+            if (FindFirstObjectByType<ITMRecordesEcra>() != null) return;
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Recordes", 60, out cv);
             cv.gameObject.AddComponent<ITMRecordesEcra>();
@@ -152,7 +152,7 @@ namespace ITMJogo
 
         public static void Ligar()
         {
-            if (FindObjectOfType<ITMLuz>() != null) return;
+            if (FindFirstObjectByType<ITMLuz>() != null) return;
             new GameObject("ITM Luz").AddComponent<ITMLuz>();
         }
 
@@ -172,7 +172,7 @@ namespace ITMJogo
             // brancos (dia neutro, tarde quente, noite fria), sombras levemente levantadas (os cantos escuros e as caras das
             // personagens à sombra já se veem), contraste e saturação mais suaves que antes e bloom só nas luzes a sério.
             Light sol = null;
-            foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.InstanceID)) if (l.type == LightType.Directional) { sol = l; break; }
             float lumFog = RenderSettings.fog ? (RenderSettings.fogColor.r + RenderSettings.fogColor.g + RenderSettings.fogColor.b) / 3f : 0.6f;
             float altSol = sol != null ? Vector3.Angle(sol.transform.forward, Vector3.down) : 40f;   // 0 = sol a pique
             bool noite = lumFog < 0.2f || (sol != null && sol.intensity < 0.7f);
@@ -217,7 +217,7 @@ namespace ITMJogo
             if (procura <= 0f)
             {
                 procura = 2f;
-                foreach (var k in FindObjectsOfType<KartGame.KartSystems.ArcadeKart>())
+                foreach (var k in FindObjectsByType<KartGame.KartSystems.ArcadeKart>(FindObjectsSortMode.InstanceID))
                 {
                     bool tem = false; foreach (var s in sombras) if (s.k == k) { tem = true; break; }
                     if (tem) continue;
@@ -277,7 +277,7 @@ namespace ITMJogo
             string n = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             if (n != Cena && n != CenaEscritorio && n != CenaMecha && n != CenaAB) return;
             if (n == CenaAB && ITMTacasAB.EmBoss) return;   // na corrida do boss quem trata da atmosfera é o ITMBossCorrida
-            if (FindObjectOfType<ITMMundoEspectro>() != null) return;
+            if (FindFirstObjectByType<ITMMundoEspectro>() != null) return;
             new GameObject("Mundo do Espectro").AddComponent<ITMMundoEspectro>();
         }
 
@@ -285,7 +285,7 @@ namespace ITMJogo
         {
             if (modoBoss)
             {
-                foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
+                foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.InstanceID)) if (l.type == LightType.Directional) { sol = l; break; }
                 fogAntes = RenderSettings.fogColor; fogIni = RenderSettings.fogStartDistance; fogFim = RenderSettings.fogEndDistance; ambAntes2 = RenderSettings.ambientLight;
                 RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
                 RenderSettings.fogColor = new Color(0.16f, 0.05f, 0.22f); RenderSettings.fogStartDistance = 35f; RenderSettings.fogEndDistance = 240f;
@@ -320,7 +320,7 @@ namespace ITMJogo
             }
             if (escritorio)
             {
-                foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
+                foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.InstanceID)) if (l.type == LightType.Directional) { sol = l; break; }
                 if (sol != null) solBase = sol.intensity;
                 ambBase = RenderSettings.ambientLight;
                 proxRaio = float.MaxValue;
@@ -333,7 +333,7 @@ namespace ITMJogo
                 Por(21, ITMVariantes.Sombra, new Vector3(-20f, 0f, 300f), 45f, Vector3.zero, 400f);
                 Por(21, ITMVariantes.Normal, new Vector3(40f, 0f, -300f), 45f, Vector3.zero, 400f);
             }
-            foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) { sol = l; break; }
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.InstanceID)) if (l.type == LightType.Directional) { sol = l; break; }
             if (sol != null) solBase = sol.intensity;
             ambBase = RenderSettings.ambientLight;
             proxRaio = Time.time + Random.Range(4f, 8f);

@@ -337,7 +337,7 @@ namespace KartGame.KartSystems
             for (int i = 0; i < m_Inputs.Length; i++)
             {
                 Input = m_Inputs[i].GenerateInput();
-                bool paraFrente = Vector3.Dot(Rigidbody.velocity, transform.forward) > 0.0f;
+                bool paraFrente = Vector3.Dot(Rigidbody.linearVelocity, transform.forward) > 0.0f;
                 WantsToDrift = DriftSoBotao ? (DriftButton && paraFrente && Mathf.Abs(Input.TurnInput) > 0.2f) : (Input.Brake && paraFrente);
             }
 
@@ -385,7 +385,7 @@ namespace KartGame.KartSystems
             // while in the air, fall faster
             if (AirPercent >= 1)
             {
-                Rigidbody.velocity += Physics.gravity * Time.fixedDeltaTime * m_FinalStats.AddedGravity;
+                Rigidbody.linearVelocity += Physics.gravity * Time.fixedDeltaTime * m_FinalStats.AddedGravity;
             }
         }
 
@@ -400,10 +400,10 @@ namespace KartGame.KartSystems
         {
             if (m_CanMove)
             {
-                float dot = Vector3.Dot(transform.forward, Rigidbody.velocity);
+                float dot = Vector3.Dot(transform.forward, Rigidbody.linearVelocity);
                 if (Mathf.Abs(dot) > 0.1f)
                 {
-                    float speed = Rigidbody.velocity.magnitude;
+                    float speed = Rigidbody.linearVelocity.magnitude;
                     return dot < 0 ? -(speed / m_FinalStats.ReverseSpeed) : (speed / m_FinalStats.TopSpeed);
                 }
                 return 0f;
@@ -441,7 +441,7 @@ namespace KartGame.KartSystems
 
             // manual acceleration curve coefficient scalar
             float accelerationCurveCoeff = 5;
-            Vector3 localVel = transform.InverseTransformVector(Rigidbody.velocity);
+            Vector3 localVel = transform.InverseTransformVector(Rigidbody.linearVelocity);
 
             bool accelDirectionIsFwd = accelInput >= 0;
             bool localVelDirectionIsFwd = localVel.z >= 0;
@@ -450,7 +450,7 @@ namespace KartGame.KartSystems
             float maxSpeed = localVelDirectionIsFwd ? m_FinalStats.TopSpeed : m_FinalStats.ReverseSpeed;
             float accelPower = accelDirectionIsFwd ? m_FinalStats.Acceleration : m_FinalStats.ReverseAcceleration;
 
-            float currentSpeed = Rigidbody.velocity.magnitude;
+            float currentSpeed = Rigidbody.linearVelocity.magnitude;
             float accelRampT = currentSpeed / maxSpeed;
             float multipliedAccelerationCurve = m_FinalStats.AccelerationCurve * accelerationCurveCoeff;
             float accelRamp = Mathf.Lerp(multipliedAccelerationCurve, 1, accelRampT * accelRampT);
@@ -477,8 +477,8 @@ namespace KartGame.KartSystems
             if (wasOverMaxSpeed && !isBraking) 
                 movement *= 0.0f;
 
-            Vector3 newVelocity = Rigidbody.velocity + movement * Time.fixedDeltaTime;
-            newVelocity.y = Rigidbody.velocity.y;
+            Vector3 newVelocity = Rigidbody.linearVelocity + movement * Time.fixedDeltaTime;
+            newVelocity.y = Rigidbody.linearVelocity.y;
 
             //  clamp max speed if we are on ground
             if (GroundPercent > 0.0f && !wasOverMaxSpeed)
@@ -489,10 +489,10 @@ namespace KartGame.KartSystems
             // coasting is when we aren't touching accelerate
             if (Mathf.Abs(accelInput) < k_NullInput && GroundPercent > 0.0f)
             {
-                newVelocity = Vector3.MoveTowards(newVelocity, new Vector3(0, Rigidbody.velocity.y, 0), Time.fixedDeltaTime * m_FinalStats.CoastingDrag);
+                newVelocity = Vector3.MoveTowards(newVelocity, new Vector3(0, Rigidbody.linearVelocity.y, 0), Time.fixedDeltaTime * m_FinalStats.CoastingDrag);
             }
 
-            Rigidbody.velocity = newVelocity;
+            Rigidbody.linearVelocity = newVelocity;
 
             // Drift
             if (GroundPercent > 0.0f)
@@ -534,7 +534,7 @@ namespace KartGame.KartSystems
                 // If the karts lands with a forward not in the velocity direction, we start the drift
                 if (GroundPercent >= 0.0f && m_PreviousGroundPercent < 0.1f)
                 {
-                    Vector3 flattenVelocity = Vector3.ProjectOnPlane(Rigidbody.velocity, m_VerticalReference).normalized;
+                    Vector3 flattenVelocity = Vector3.ProjectOnPlane(Rigidbody.linearVelocity, m_VerticalReference).normalized;
                     if (Vector3.Dot(flattenVelocity, transform.forward * Mathf.Sign(accelInput)) < Mathf.Cos(MinAngleToFinishDrift * Mathf.Deg2Rad))
                     {
                         IsDrifting = true;
@@ -566,7 +566,7 @@ namespace KartGame.KartSystems
                     float driftMaxSteerValue = m_FinalStats.Steer + DriftAdditionalSteer;
                     m_DriftTurningPower = Mathf.Clamp(m_DriftTurningPower + (turnInput * Mathf.Clamp01(DriftControl * Time.fixedDeltaTime)), -driftMaxSteerValue, driftMaxSteerValue);
 
-                    bool facingVelocity = Vector3.Dot(Rigidbody.velocity.normalized, transform.forward * Mathf.Sign(accelInput)) > Mathf.Cos(MinAngleToFinishDrift * Mathf.Deg2Rad);
+                    bool facingVelocity = Vector3.Dot(Rigidbody.linearVelocity.normalized, transform.forward * Mathf.Sign(accelInput)) > Mathf.Cos(MinAngleToFinishDrift * Mathf.Deg2Rad);
 
                     bool canEndDrift = true;
                     if (DriftSoBotao)
@@ -588,7 +588,7 @@ namespace KartGame.KartSystems
                 }
 
                 // rotate our velocity based on current steer value
-                Rigidbody.velocity = Quaternion.AngleAxis(turningPower * Mathf.Sign(localVel.z) * velocitySteering * m_CurrentGrip * Time.fixedDeltaTime, transform.up) * Rigidbody.velocity;
+                Rigidbody.linearVelocity = Quaternion.AngleAxis(turningPower * Mathf.Sign(localVel.z) * velocitySteering * m_CurrentGrip * Time.fixedDeltaTime, transform.up) * Rigidbody.linearVelocity;
             }
             else
             {

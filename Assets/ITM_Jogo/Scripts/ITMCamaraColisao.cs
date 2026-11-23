@@ -51,7 +51,7 @@ namespace ITMJogo
             // inclinação nas curvas (pela rapidez a virar)
             float yaw = kart.transform.eulerAngles.y;
             float rodar = Mathf.DeltaAngle(yawAnt, yaw) / dt; yawAnt = yaw;
-            float vel = kart.Rigidbody.velocity.magnitude;
+            float vel = kart.Rigidbody.linearVelocity.magnitude;
             inclina = Mathf.Lerp(inclina, Mathf.Clamp(-rodar * 0.05f, -6f, 6f) * Mathf.Clamp01(vel / 20f), 1f - Mathf.Exp(-5f * dt));
             // v0.9p MAIS VIDA: olha um pouco para dentro da curva, no drift abre para fora e roda para o lado do drift,
             // no turbo recua um bocadinho e vibra, e a alta velocidade a estrada faz a câmara tremer de leve
@@ -63,7 +63,7 @@ namespace ITMJogo
             float turbo = ITMConducao.FovExtra[Mathf.Clamp(jn, 0, ITMConducao.FovExtra.Length - 1)] > 0.5f ? 1f : 0f;
             turboK = Mathf.Lerp(turboK, turbo, 1f - Mathf.Exp(-6f * dt));
             // aterrar depois de estar no ar
-            float vy = kart.Rigidbody.velocity.y;
+            float vy = kart.Rigidbody.linearVelocity.y;
             if (vy < -6f) noArT += dt; else { if (noArT > 0.35f && vy > vyAnt + 4f) Abanar(Mathf.Clamp01(noArT * 0.6f)); noArT = 0f; }
             vyAnt = vy;
             abanao = Mathf.MoveTowards(abanao, 0f, dt * 2.2f);

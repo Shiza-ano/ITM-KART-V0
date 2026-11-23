@@ -37,7 +37,7 @@ namespace ITMJogo
             Noite = Mathf.Clamp(noite, 1, 2);
             Time.timeScale = 1f;
             AudioListener.pause = false;
-            foreach (var m in Object.FindObjectsOfType<ITMMusicaMenu>()) Object.Destroy(m.gameObject);
+            foreach (var m in Object.FindObjectsByType<ITMMusicaMenu>(FindObjectsSortMode.InstanceID)) Object.Destroy(m.gameObject);
             var antigas = new List<Scene>();
             for (int i = 0; i < SceneManager.sceneCount; i++) antigas.Add(SceneManager.GetSceneAt(i));
             var nova = SceneManager.CreateScene("ITM_Pesadelo_" + (++contador));

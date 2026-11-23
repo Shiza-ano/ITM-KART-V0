@@ -263,7 +263,7 @@ namespace ITMJogo
 
         public static void Criar(ITMPista p)
         {
-            if (p == null || FindObjectOfType<ITMBossCorrida>() != null) return;
+            if (p == null || FindFirstObjectByType<ITMBossCorrida>() != null) return;
             var g = new GameObject("ITM Boss");
             var b = g.AddComponent<ITMBossCorrida>();
             b.pista = p;

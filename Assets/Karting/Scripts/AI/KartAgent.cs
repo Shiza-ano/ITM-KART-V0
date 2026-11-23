@@ -1,16 +1,17 @@
 ﻿using KartGame.KartSystems;
-using Unity.MLAgents;
-using Unity.MLAgents.Sensors;
-using Unity.MLAgents.Actuators;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace KartGame.AI
 {
-    /// <summary>
-    /// Sensors hold information such as the position of rotation of the origin of the raycast and its hit threshold
-    /// to consider a "crash".
-    /// </summary>
+    // V2 (Unity 6.3): o KartAgent deixou de ser uma rede neuronal do ML-Agents (o pacote ML-Agents 2.0 e o Barracuda não
+    // funcionam no Unity 6). Agora é um piloto "clássico" que segue a linha da pista (os pontos do ITMPista):
+    //  - olha para um ponto à frente (mais longe quanto mais depressa vai) e vira para lá;
+    //  - mede quanto a pista curva mais à frente e trava/levanta o pé antes das curvas apertadas;
+    //  - cada bot tem a sua "personalidade" (linha mais por dentro ou por fora, travagem mais ou menos tardia);
+    //  - desvia-se de muros e karts com 3 raios à frente e faz marcha-atrás se ficar encravado.
+    // O ficheiro e o .meta são os mesmos (mesmo GUID), por isso os prefabs e as cenas continuam a apontar para ele.
+    // Os campos antigos (Colliders, Mode, InitCheckpointIndex, m_CheckpointIndex...) ficam: o ITMPista e o construtor
+    // dos mapas usam-nos por reflexão, e sem pontos de pista o bot segue os checkpoints (Colliders).
     [System.Serializable]
     public struct Sensor
     {
@@ -19,74 +20,49 @@ namespace KartGame.AI
         public float HitValidationDistance;
     }
 
-    /// <summary>
-    /// We only want certain behaviours when the agent runs.
-    /// Training would allow certain functions such as OnAgentReset() be called and execute, while Inferencing will
-    /// assume that the agent will continuously run and not reset.
-    /// </summary>
     public enum AgentMode
     {
         Training,
         Inferencing
     }
 
-    /// <summary>
-    /// The KartAgent will drive the inputs for the KartController.
-    /// </summary>
-    public class KartAgent : Agent, IInput
+    public class KartAgent : MonoBehaviour, IInput
     {
-#region Training Modes
-        [Tooltip("Are we training the agent or is the agent production ready?")]
-        public AgentMode Mode = AgentMode.Training;
-        [Tooltip("What is the initial checkpoint the agent will go to? This value is only for inferencing.")]
+        // ------------------------------------------------------------ campos antigos (mantidos para os prefabs)
+        public AgentMode Mode = AgentMode.Inferencing;
         public ushort InitCheckpointIndex;
-
-#endregion
-
-#region Senses
-        [Header("Observation Params")]
-        [Tooltip("What objects should the raycasts hit and detect?")]
-        public LayerMask Mask;
-        [Tooltip("Sensors contain ray information to sense out the world, you can have as many sensors as you need.")]
+        public LayerMask Mask = Physics.DefaultRaycastLayers;
         public Sensor[] Sensors;
-        [Header("Checkpoints"), Tooltip("What are the series of checkpoints for the agent to seek and pass through?")]
         public Collider[] Colliders;
-        [Tooltip("What layer are the checkpoints on? This should be an exclusive layer for the agent to use.")]
         public LayerMask CheckpointMask;
-
-        [Space]
-        [Tooltip("Would the agent need a custom transform to be able to raycast and hit the track? " +
-            "If not assigned, then the root transform will be used.")]
         public Transform AgentSensorTransform;
-#endregion
-
-#region Rewards
-        [Header("Rewards"), Tooltip("What penatly is given when the agent crashes?")]
         public float HitPenalty = -1f;
-        [Tooltip("How much reward is given when the agent successfully passes the checkpoints?")]
         public float PassCheckpointReward;
-        [Tooltip("Should typically be a small value, but we reward the agent for moving in the right direction.")]
         public float TowardsCheckpointReward;
-        [Tooltip("Typically if the agent moves faster, we want to reward it for finishing the track quickly.")]
         public float SpeedReward;
-        [Tooltip("Reward the agent when it keeps accelerating")]
         public float AccelerationReward;
-        #endregion
-
-        #region ResetParams
-        [Header("Inference Reset Params")]
-        [Tooltip("What is the unique mask that the agent should detect when it falls out of the track?")]
         public LayerMask OutOfBoundsMask;
-        [Tooltip("What are the layers we want to detect for the track and the ground?")]
-        public LayerMask TrackMask;
-        [Tooltip("How far should the ray be when casted? For larger karts - this value should be larger too.")]
-        public float GroundCastDistance;
-#endregion
-
-#region Debugging
-        [Header("Debug Option")] [Tooltip("Should we visualize the rays that the agent draws?")]
+        public LayerMask TrackMask = Physics.DefaultRaycastLayers;
+        public float GroundCastDistance = 2f;
         public bool ShowRaycasts;
-#endregion
+
+        // ------------------------------------------------------------ afinação do piloto
+        [Header("Piloto (V2)")]
+        [Tooltip("Distância mínima (m) do ponto para onde o bot aponta")] public float OlharMin = 7f;
+        [Tooltip("Metros extra de antecipação por cada m/s")] public float OlharPorVel = 0.45f;
+        [Tooltip("Graus de diferença que dão viragem máxima")] public float GrausViragemMax = 28f;
+        [Tooltip("Velocidade nas curvas mais apertadas, em fração da máxima")] public float VelCurvaFechada = 0.5f;
+        [Tooltip("Curva (graus somados à frente) considerada fechadíssima")] public float GrausCurvaFechada = 75f;
+
+        // a pista é dada pelo jogo (ITMPista): pontos do meio da estrada, meia-largura em cada ponto e se dá a volta
+        static Vector3[] s_Pontos;
+        static float[] s_Larguras;
+        static bool s_Circuito = true;
+
+        public static void DefinirPista(Vector3[] pontos, float[] larguras, bool circuito)
+        {
+            s_Pontos = pontos; s_Larguras = larguras; s_Circuito = circuito;
+        }
 
         ArcadeKart m_Kart;
         bool m_Acceleration;
@@ -94,195 +70,234 @@ namespace KartGame.AI
         float m_Steering;
         int m_CheckpointIndex;
 
-        bool m_EndEpisode;
-        float m_LastAccumulatedReward;
+        int m_Idx = -1;              // ponto da pista onde o bot está
+        Vector3 m_PosAnterior;
+        float m_Linha;               // -1 (esquerda) .. 1 (direita): linha preferida deste bot
+        float m_Ousadia;             // 0.92 .. 1.06: quão tarde trava
+        float m_Semente;
+        float m_ViragemSuave;
+        float m_ParadoT, m_MarchaAtrasT;
+        bool m_JaAndou;
 
         void Awake()
         {
             m_Kart = GetComponent<ArcadeKart>();
             if (AgentSensorTransform == null) AgentSensorTransform = transform;
+            var r = new System.Random(GetInstanceID());
+            m_Linha = (float)(r.NextDouble() * 2.0 - 1.0) * 0.35f;
+            m_Ousadia = 0.92f + (float)r.NextDouble() * 0.14f;
+            m_Semente = (float)r.NextDouble() * 100f;
         }
 
         void Start()
         {
-            // If the agent is training, then at the start of the simulation, pick a random checkpoint to train the agent.
-            OnEpisodeBegin();
-
-            if (Mode == AgentMode.Inferencing) m_CheckpointIndex = InitCheckpointIndex;
+            m_CheckpointIndex = InitCheckpointIndex;
+            m_PosAnterior = transform.position;
         }
 
+        // ------------------------------------------------------------ caminho a seguir
+        static int Contar() { return s_Pontos != null && s_Pontos.Length >= 4 ? s_Pontos.Length : 0; }
+
+        static Vector3 Ponto(int i)
+        {
+            int n = s_Pontos.Length;
+            if (s_Circuito) i = ((i % n) + n) % n; else i = Mathf.Clamp(i, 0, n - 1);
+            return s_Pontos[i];
+        }
+
+        static float Largura(int i)
+        {
+            if (s_Larguras == null || s_Larguras.Length != s_Pontos.Length) return 4f;
+            int n = s_Larguras.Length;
+            if (s_Circuito) i = ((i % n) + n) % n; else i = Mathf.Clamp(i, 0, n - 1);
+            return s_Larguras[i];
+        }
+
+        void AtualizarIndice(Vector3 pos)
+        {
+            int n = Contar();
+            bool saltou = (pos - m_PosAnterior).sqrMagnitude > 100f;   // foi reposto na pista (respawn)
+            m_PosAnterior = pos;
+            if (m_Idx < 0 || m_Idx >= n || saltou)
+            {
+                float md = float.MaxValue;
+                for (int i = 0; i < n; i++)
+                {
+                    float d = (s_Pontos[i] - pos).sqrMagnitude;
+                    if (d < md) { md = d; m_Idx = i; }
+                }
+                m_JaAndou = false;
+                return;
+            }
+            float melhor = (Ponto(m_Idx) - pos).sqrMagnitude;
+            int achado = m_Idx;
+            for (int k = -4; k <= 40; k++)
+            {
+                int i = m_Idx + k;
+                if (!s_Circuito && (i < 0 || i >= n)) continue;
+                float d = (Ponto(i) - pos).sqrMagnitude;
+                if (d < melhor) { melhor = d; achado = i; }
+            }
+            m_Idx = s_Circuito ? ((achado % n) + n) % n : achado;
+        }
+
+        // ponto a "dist" metros à frente ao longo da pista, já com a linha do bot aplicada
+        Vector3 Alvo(float dist, float curva)
+        {
+            int i = m_Idx; float acc = 0f; Vector3 a = Ponto(i);
+            int n = Contar();
+            for (int passos = 0; passos < n && acc < dist; passos++)
+            {
+                Vector3 b = Ponto(i + 1);
+                float s = Vector3.Distance(a, b);
+                if (acc + s >= dist && s > 0.001f)
+                {
+                    Vector3 p = Vector3.Lerp(a, b, (dist - acc) / s);
+                    Vector3 f = b - a; f.y = 0f;
+                    Vector3 lado = f.sqrMagnitude > 0.0001f ? Vector3.Cross(Vector3.up, f.normalized) : Vector3.zero;
+                    // linha: a preferida do bot + uma ondulação lenta + um pouco por dentro nas curvas
+                    float onda = (Mathf.PerlinNoise(m_Semente, Time.time * 0.07f) - 0.5f) * 0.3f;
+                    float l = Mathf.Clamp(m_Linha + onda - curva * 0.35f, -0.6f, 0.6f);
+                    return p + lado * l * Largura(i);
+                }
+                acc += s; a = b; i++;
+            }
+            return a;
+        }
+
+        // soma (com sinal) das mudanças de direção da pista nos próximos "dist" metros, em graus
+        float CurvaAFrente(float dist, out float maxAbs)
+        {
+            float soma = 0f, acc = 0f; maxAbs = 0f;
+            int n = Contar(), i = m_Idx;
+            Vector3 dirAnt = Ponto(i + 1) - Ponto(i); dirAnt.y = 0f;
+            for (int passos = 0; passos < n && acc < dist; passos++, i++)
+            {
+                Vector3 d = Ponto(i + 2) - Ponto(i + 1); d.y = 0f;
+                if (d.sqrMagnitude < 0.0001f || dirAnt.sqrMagnitude < 0.0001f) { acc += 1f; continue; }
+                soma += Vector3.SignedAngle(dirAnt, d, Vector3.up);
+                maxAbs = Mathf.Max(maxAbs, Mathf.Abs(soma));
+                acc += d.magnitude;
+                dirAnt = d;
+            }
+            return soma;
+        }
+
+        // ------------------------------------------------------------ condução
         void Update()
         {
-            if (m_EndEpisode)
+            if (m_Kart == null || m_Kart.Rigidbody == null) return;
+            Vector3 pos = transform.position;
+            Vector3 vel = m_Kart.Rigidbody.linearVelocity;
+            float rapidez = new Vector2(vel.x, vel.z).magnitude;
+            float maxV = Mathf.Max(1f, m_Kart.GetMaxSpeed());
+            if (rapidez > 3f) m_JaAndou = true;
+
+            Vector3 alvo; float curvaMax = 0f;
+            if (Contar() > 0)
             {
-                m_EndEpisode = false;
-                AddReward(m_LastAccumulatedReward);
-                EndEpisode();
-                OnEpisodeBegin();
+                AtualizarIndice(pos);
+                float olhar = OlharMin + rapidez * OlharPorVel;
+                float soma = CurvaAFrente(12f + rapidez * 1.2f, out curvaMax);
+                float curvaSinal = Mathf.Clamp(soma / GrausCurvaFechada, -1f, 1f);
+                alvo = Alvo(olhar, curvaSinal);
             }
+            else if (Colliders != null && Colliders.Length > 0)
+            {
+                int i = (Mathf.Max(0, m_CheckpointIndex) + 1) % Colliders.Length;
+                alvo = Colliders[i] != null ? Colliders[i].transform.position : pos + transform.forward * 10f;
+            }
+            else alvo = pos + transform.forward * 10f;
+
+            // virar para o alvo
+            Vector3 para = alvo - pos; para.y = 0f;
+            Vector3 frente = transform.forward; frente.y = 0f;
+            float ang = para.sqrMagnitude > 0.01f && frente.sqrMagnitude > 0.01f ? Vector3.SignedAngle(frente, para, Vector3.up) : 0f;
+            float vir = Mathf.Clamp(ang / GrausViragemMax, -1f, 1f);
+
+            // desviar de muros e karts à frente
+            vir = Mathf.Clamp(vir + Desvio(rapidez), -1f, 1f);
+            m_ViragemSuave = Mathf.MoveTowards(m_ViragemSuave, vir, Time.deltaTime * 6f);
+
+            // velocidade: mais devagar antes das curvas apertadas (e se estiver muito torto em relação ao alvo)
+            float fechada = Mathf.Clamp01(curvaMax / GrausCurvaFechada);
+            float desejada = maxV * Mathf.Lerp(1f, VelCurvaFechada, fechada * fechada) * m_Ousadia;
+            if (Mathf.Abs(ang) > 70f) desejada = Mathf.Min(desejada, maxV * 0.45f);
+            bool acelera = rapidez < desejada + 0.5f;
+            bool trava = rapidez > desejada + maxV * 0.12f;
+
+            // encravado contra alguma coisa: marcha-atrás com a direção ao contrário
+            if (m_MarchaAtrasT > 0f)
+            {
+                m_MarchaAtrasT -= Time.deltaTime;
+                m_Acceleration = false; m_Brake = true; m_Steering = ang >= 0f ? -1f : 1f;
+                return;
+            }
+            if (m_JaAndou && acelera && rapidez < 1.2f) m_ParadoT += Time.deltaTime; else m_ParadoT = 0f;
+            if (m_ParadoT > 1.3f) { m_ParadoT = 0f; m_MarchaAtrasT = 0.9f; }
+
+            m_Acceleration = acelera && !trava;
+            m_Brake = trava;
+            m_Steering = m_ViragemSuave;
+        }
+
+        static readonly RaycastHit[] s_Hits = new RaycastHit[6];
+
+        float Desvio(float rapidez)
+        {
+            if (AgentSensorTransform == null) return 0f;
+            Vector3 o = AgentSensorTransform.position + Vector3.up * 0.3f;
+            float alcance = 5f + rapidez * 0.35f;
+            float e = Raio(o, Quaternion.Euler(0f, -22f, 0f) * transform.forward, alcance);
+            float d = Raio(o, Quaternion.Euler(0f, 22f, 0f) * transform.forward, alcance);
+            float f = Raio(o, transform.forward, alcance);
+            float desvio = 0f;
+            if (e < 1f || d < 1f) desvio += (e - d) * 0.6f;          // mais perto à esquerda → vira à direita
+            if (f < 0.5f) desvio += (e >= d ? -1f : 1f) * (0.5f - f); // muro mesmo em frente
+            return desvio;
+        }
+
+        // 0 = obstáculo colado, 1 = nada no alcance
+        float Raio(Vector3 o, Vector3 dir, float alcance)
+        {
+            int n = Physics.RaycastNonAlloc(o, dir, s_Hits, alcance, Mask, QueryTriggerInteraction.Ignore);
+            float melhor = alcance;
+            for (int i = 0; i < n; i++)
+            {
+                var h = s_Hits[i];
+                if (h.collider == null || h.collider.transform.IsChildOf(transform)) continue;
+                if (h.normal.y > 0.6f) continue;   // chão e rampas não contam
+                if (h.distance < melhor) melhor = h.distance;
+            }
+            if (ShowRaycasts) Debug.DrawRay(o, dir * melhor, melhor < alcance ? Color.red : Color.green);
+            return melhor / alcance;
         }
 
         void LateUpdate()
         {
-            switch (Mode)
+            if (Mode != AgentMode.Inferencing || OutOfBoundsMask.value == 0 || Colliders == null || Colliders.Length == 0) return;
+            // caiu numa zona "fora da pista" do microgame: volta ao último checkpoint
+            RaycastHit hit;
+            if (Physics.Raycast(transform.position + Vector3.up, Vector3.down, out hit, GroundCastDistance, TrackMask)
+                && ((1 << hit.collider.gameObject.layer) & OutOfBoundsMask.value) > 0)
             {
-                case AgentMode.Inferencing:
-                    if (ShowRaycasts) 
-                        Debug.DrawRay(transform.position, Vector3.down * GroundCastDistance, Color.cyan);
-
-                    // We want to place the agent back on the track if the agent happens to launch itself outside of the track.
-                    if (Physics.Raycast(transform.position + Vector3.up, Vector3.down, out var hit, GroundCastDistance, TrackMask)
-                        && ((1 << hit.collider.gameObject.layer) & OutOfBoundsMask) > 0)
-                    {
-                        // Reset the agent back to its last known agent checkpoint
-                        var checkpoint = Colliders[m_CheckpointIndex].transform;
-                        transform.localRotation = checkpoint.rotation;
-                        transform.position = checkpoint.position;
-                        m_Kart.Rigidbody.velocity = default;
-                        m_Steering = 0f;
-						m_Acceleration = m_Brake = false; 
-                    }
-
-                    break;
+                var cp = Colliders[Mathf.Clamp(m_CheckpointIndex, 0, Colliders.Length - 1)];
+                if (cp == null) return;
+                transform.SetPositionAndRotation(cp.transform.position, cp.transform.rotation);
+                if (m_Kart != null && m_Kart.Rigidbody != null) m_Kart.Rigidbody.linearVelocity = Vector3.zero;
+                m_Steering = 0f; m_Acceleration = m_Brake = false;
+                m_Idx = -1;
             }
         }
 
         void OnTriggerEnter(Collider other)
         {
-            var maskedValue = 1 << other.gameObject.layer;
-            var triggered = maskedValue & CheckpointMask;
-
-            FindCheckpointIndex(other, out var index);
-
-            // Ensure that the agent touched the checkpoint and the new index is greater than the m_CheckpointIndex.
-            if (triggered > 0 && index > m_CheckpointIndex || index == 0 && m_CheckpointIndex == Colliders.Length - 1)
-            {
-                AddReward(PassCheckpointReward);
+            if (Colliders == null) return;
+            if (((1 << other.gameObject.layer) & CheckpointMask.value) == 0) return;
+            int index = System.Array.IndexOf(Colliders, other);
+            if (index < 0) return;
+            if (index > m_CheckpointIndex || (index == 0 && m_CheckpointIndex == Colliders.Length - 1))
                 m_CheckpointIndex = index;
-            }
-        }
-
-        void FindCheckpointIndex(Collider checkPoint, out int index)
-        {
-            for (int i = 0; i < Colliders.Length; i++)
-            {
-                if (Colliders[i].GetInstanceID() == checkPoint.GetInstanceID())
-                {
-                    index = i;
-                    return;
-                }
-            }
-            index = -1;
-        }
-
-        float Sign(float value)
-        {
-            if (value > 0)
-            {
-                return 1;
-            } 
-            if (value < 0)
-            {
-                return -1;
-            }
-            return 0;
-        }
-
-        public override void CollectObservations(VectorSensor sensor)
-        {
-            sensor.AddObservation(m_Kart.LocalSpeed());
-
-            // Add an observation for direction of the agent to the next checkpoint.
-            var next = (m_CheckpointIndex + 1) % Colliders.Length;
-            var nextCollider = Colliders[next];
-            if (nextCollider == null)
-                return;
-
-            var direction = (nextCollider.transform.position - m_Kart.transform.position).normalized;
-            sensor.AddObservation(Vector3.Dot(m_Kart.Rigidbody.velocity.normalized, direction));
-
-            if (ShowRaycasts)
-                Debug.DrawLine(AgentSensorTransform.position, nextCollider.transform.position, Color.magenta);
-
-            m_LastAccumulatedReward = 0.0f;
-            m_EndEpisode = false;
-            for (var i = 0; i < Sensors.Length; i++)
-            {
-                var current = Sensors[i];
-                var xform = current.Transform;
-                var hit = Physics.Raycast(AgentSensorTransform.position, xform.forward, out var hitInfo,
-                    current.RayDistance, Mask, QueryTriggerInteraction.Ignore);
-
-                if (ShowRaycasts)
-                {
-                    Debug.DrawRay(AgentSensorTransform.position, xform.forward * current.RayDistance, Color.green);
-                    Debug.DrawRay(AgentSensorTransform.position, xform.forward * current.HitValidationDistance, 
-                        Color.red);
-
-                    if (hit && hitInfo.distance < current.HitValidationDistance)
-                    {
-                        Debug.DrawRay(hitInfo.point, Vector3.up * 3.0f, Color.blue);
-                    }
-                }
-
-                if (hit)
-                {
-                    if (hitInfo.distance < current.HitValidationDistance)
-                    {
-                        m_LastAccumulatedReward += HitPenalty;
-                        m_EndEpisode = true;
-                    }
-                }
-
-                sensor.AddObservation(hit ? hitInfo.distance : current.RayDistance);
-            }
-
-            sensor.AddObservation(m_Acceleration);
-        }
-
-        public override void OnActionReceived(ActionBuffers actions)
-        {
-            base.OnActionReceived(actions);
-            InterpretDiscreteActions(actions);
-
-            // Find the next checkpoint when registering the current checkpoint that the agent has passed.
-            var next = (m_CheckpointIndex + 1) % Colliders.Length;
-            var nextCollider = Colliders[next];
-            var direction = (nextCollider.transform.position - m_Kart.transform.position).normalized;
-            var reward = Vector3.Dot(m_Kart.Rigidbody.velocity.normalized, direction);
-
-            if (ShowRaycasts) Debug.DrawRay(AgentSensorTransform.position, m_Kart.Rigidbody.velocity, Color.blue);
-
-            // Add rewards if the agent is heading in the right direction
-            AddReward(reward * TowardsCheckpointReward);
-            AddReward((m_Acceleration && !m_Brake ? 1.0f : 0.0f) * AccelerationReward);
-            AddReward(m_Kart.LocalSpeed() * SpeedReward);
-        }
-
-        public override void OnEpisodeBegin()
-        {
-            switch (Mode)
-            {
-                case AgentMode.Training:
-                    m_CheckpointIndex = Random.Range(0, Colliders.Length - 1);
-                    var collider = Colliders[m_CheckpointIndex];
-                    transform.localRotation = collider.transform.rotation;
-                    transform.position = collider.transform.position;
-                    m_Kart.Rigidbody.velocity = default;
-                    m_Acceleration = false;
-                    m_Brake = false;
-                    m_Steering = 0f;
-                    break;
-                default:
-                    break;
-            }
-        }
-
-        void InterpretDiscreteActions(ActionBuffers actions)
-        {
-            m_Steering = actions.DiscreteActions[0] - 1f;
-            m_Acceleration = actions.DiscreteActions[1] >= 1.0f;
-            m_Brake = actions.DiscreteActions[1] < 1.0f;
         }
 
         public InputData GenerateInput()

@@ -46,7 +46,7 @@ namespace ITMJogo
         {
             Aberta = true;
             palco = p;
-            foreach (var c in FindObjectsOfType<Canvas>())
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.InstanceID))
                 if (c != cv && c.enabled && c.isRootCanvas) { c.enabled = false; escondidos.Add(c); }
             var tc = ITMTacasAB.Lista[taca];
             var corT = ITMUI.Hex(tc.cor);

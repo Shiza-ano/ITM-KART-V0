@@ -19,7 +19,7 @@ namespace ITMJogo
         void Start()
         {
             // desliga o menu de pausa antigo para não abrirem os dois
-            foreach (var m in FindObjectsOfType<InGameMenuManager>())
+            foreach (var m in FindObjectsByType<InGameMenuManager>(FindObjectsSortMode.InstanceID))
             {
                 if (m.menuRoot != null) m.menuRoot.SetActive(false);
                 m.enabled = false;

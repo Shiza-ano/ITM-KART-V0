@@ -51,7 +51,7 @@ namespace ITMJogo
         IEnumerator Fim()
         {
             acabou = true;
-            foreach (var g in FindObjectsOfType<GameFlowManager>())
+            foreach (var g in FindObjectsByType<GameFlowManager>(FindObjectsSortMode.InstanceID))
             {
                 g.enabled = false;
                 if (g.winDisplayMessage != null) g.winDisplayMessage.gameObject.SetActive(false);
@@ -74,7 +74,7 @@ namespace ITMJogo
             Cursor.visible = true;
 
             // esconde os HUDs da corrida
-            foreach (var c in FindObjectsOfType<Canvas>()) if (c.isRootCanvas && c.gameObject.name != "ITM Avisos") c.enabled = false;
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.InstanceID)) if (c.isRootCanvas && c.gameObject.name != "ITM Avisos") c.enabled = false;
 
             Canvas cv;
             palco = ITMUI.NovoCanvas("UI FimCorrida", 50, out cv);
@@ -621,14 +621,14 @@ namespace ITMJogo
             podio.position = centro + Vector3.up * 0.02f;
             podio.rotation = Quaternion.LookRotation(frente, Vector3.up); // a frente do pódio olha para a câmara (pista à frente)
             // os karts (que ainda podem estar a correr) ficam escondidos para não passarem por cima do pódio
-            foreach (var k in FindObjectsOfType<ArcadeKart>())
+            foreach (var k in FindObjectsByType<ArcadeKart>(FindObjectsSortMode.InstanceID))
                 foreach (var r in k.GetComponentsInChildren<Renderer>()) r.enabled = false;
             // moedas e caixas de itens perto do pódio também desaparecem (havia uma moeda gigante à frente do 1.º lugar)
-            foreach (var m in FindObjectsOfType<ITMMoeda>())
+            foreach (var m in FindObjectsByType<ITMMoeda>(FindObjectsSortMode.InstanceID))
                 if ((m.transform.position - centro).sqrMagnitude < 45f * 45f) m.gameObject.SetActive(false);
-            foreach (var cx in FindObjectsOfType<ITMCaixaSurpresa>())
+            foreach (var cx in FindObjectsByType<ITMCaixaSurpresa>(FindObjectsSortMode.InstanceID))
                 if ((cx.transform.position - centro).sqrMagnitude < 45f * 45f) cx.gameObject.SetActive(false);
-            foreach (var bg in FindObjectsOfType<ITMBolaGigante>())
+            foreach (var bg in FindObjectsByType<ITMBolaGigante>(FindObjectsSortMode.InstanceID))
                 if ((bg.transform.position - centro).sqrMagnitude < 45f * 45f) bg.gameObject.SetActive(false);
 
             // v0.9o PÓDIO NO ESTILO NOVO: peças toon com contorno preto (como os karts, as personagens e os obstáculos),

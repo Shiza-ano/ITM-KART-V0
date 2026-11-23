@@ -60,7 +60,7 @@ namespace ITMJogo
             if (k.Rigidbody != null)
             {
                 Vector3 empurra = k.transform.position - transform.position; empurra.y = 0f;
-                k.Rigidbody.velocity = empurra.normalized * 9f + Vector3.up * 4f;
+                k.Rigidbody.linearVelocity = empurra.normalized * 9f + Vector3.up * 4f;
             }
             if (ITMPista.EJogador(k)) ITMPista.Mensagem("BOLADA!");
         }

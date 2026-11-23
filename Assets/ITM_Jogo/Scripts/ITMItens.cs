@@ -380,7 +380,7 @@ namespace ITMJogo
             {
                 kart.SetCanMove(false);
                 var rb = kart.Rigidbody;
-                if (rb != null) { rb.velocity *= 0.65f; rb.angularVelocity = Vector3.zero; }   // v0.9o: guarda 65 % da velocidade (era 50 %)
+                if (rb != null) { rb.linearVelocity *= 0.65f; rb.angularVelocity = Vector3.zero; }   // v0.9o: guarda 65 % da velocidade (era 50 %)
                 IniciarGiro();
                 var ap = ITMAnimPiloto.De(kart);
                 if (ap != null) ap.Tocar(ITMAnimPiloto.Tipo.Tonto, giroDur);
