@@ -54,13 +54,15 @@ namespace ITMJogo.Editor
             { "ITM_Colgaia", new[] { new Vector3(-10f, 42f, -165f), new Vector3(-12f, 6f, -40f) } },
             // v0.9u: o morro da favela com as bandeirinhas, as pipas e o Cristo ao fundo
             { "ITM_Favela", new[] { new Vector3(-70f, 42f, -70f), new Vector3(-30f, 38f, 200f) } },
+            // V2: o fim da descida do Rio A-B — a estrada a chegar à praia com o Pão de Açúcar, a Urca e o bondinho
+            { "ITM_RioAB", new[] { new Vector3(1395f, 58f, 1530f), new Vector3(1660f, 40f, 1180f) } },
         };
 
         // v0.9s: fotos a voltar a tirar porque a câmara mudou (o 2b tira-as uma vez, mesmo sem refazer o mapa)
         // v0.9u: os mapas remodelados (Rio, Rio A-B, Porto, Colégio, Canyon, Canyon A-B) e os de obstáculos novos
         static readonly Dictionary<string, string> FotosRefazer = new Dictionary<string, string>
         {
-            { "ITM_EspectroAB", "v09s" }, { "ITM_Favela", "v09u" }, { "ITM_RioAB", "v09u" }, { "ITM_Porto", "v09u" }, { "ITM_Colgaia", "v09u" },
+            { "ITM_EspectroAB", "v09s" }, { "ITM_Favela", "v09u" }, { "ITM_RioAB", "v2" }, { "ITM_Porto", "v09u" }, { "ITM_Colgaia", "v09u" },
             { "ITM_Canyon", "v09u" }, { "ITM_CanyonAB", "v09u" }, { "ITM_Espectro", "v09u" }, { "ITM_Mecha", "v09u" },
         };
         public static List<string> Pendentes()
