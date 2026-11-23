@@ -145,7 +145,7 @@ namespace ITMJogo
         [MenuItem("ITM/V2/4. Build para PC (Windows)", false, 20)]
         static void BuildPC()
         {
-            ITMJogoMenu.ConfigurarBuild(false);
+            global::ITMJogo.Editor.ITMJogoMenu.ConfigurarBuild(false);
             var cenas = new List<string>();
             foreach (var c in EditorBuildSettings.scenes) if (c.enabled) cenas.Add(c.path);
             if (cenas.Count == 0) { EditorUtility.DisplayDialog("ITM Kart", "Não há cenas nas Build Settings.", "OK"); return; }
