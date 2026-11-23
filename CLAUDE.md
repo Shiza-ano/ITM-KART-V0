@@ -1,6 +1,7 @@
 # ITM Kart — guia rápido para sessões novas
 
 Jogo de karts escolar (curso de ITM do Colégio de Gaia), **Unity 2022.3 URP**. Dono: Augusto.
+Este ramo (`main`) é a V1. A V2 (Unity 6.3) está no ramo `v2-unity6` (ver `V2/LEIA-ME.md` nesse ramo).
 Escrever sempre em **português de Portugal (PT-PT)** e explicar com **números concretos** (ex.: "141 km/h contra 139", não "mais rápido").
 Mais detalhe sobre as ferramentas em `Ferramentas/LEIA-ME.md` (só abrir se for preciso).
 Tarefas e estado do trabalho a partir de 21/11/2026: `NovodeChats.md` (ler e atualizar).
