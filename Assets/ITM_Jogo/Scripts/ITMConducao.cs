@@ -176,7 +176,9 @@ namespace ITMJogo
         //  J1: SHIFT esquerdo = drift · ESPAÇO = salto / truque     J2: SHIFT direito = drift · CTRL direito = salto
         public static bool BotaoDrift(int jogador = 1)
         {
-            if (jogador == 2) return Input.GetKey(KeyCode.RightShift);
+            // V2: com 2 jogadores, cada um usa o seu comando (RB/LB = drift)
+            if (jogador == 2) return Input.GetKey(KeyCode.RightShift) || Input.GetKey(KeyCode.Joystick2Button5) || Input.GetKey(KeyCode.Joystick2Button4);
+            if (DoisJog) return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.Joystick1Button5) || Input.GetKey(KeyCode.Joystick1Button4);
             bool b = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.JoystickButton5) || Input.GetKey(KeyCode.JoystickButton4);
             if (!DoisJog) b = b || Input.GetKey(KeyCode.RightShift);
             return b;
@@ -184,7 +186,8 @@ namespace ITMJogo
 
         public static bool BotaoSalto(int jogador = 1)
         {
-            if (jogador == 2) return Input.GetKeyDown(KeyCode.RightControl) || Input.GetKeyDown(KeyCode.Keypad0);
+            if (jogador == 2) return Input.GetKeyDown(KeyCode.RightControl) || Input.GetKeyDown(KeyCode.Keypad0) || Input.GetKeyDown(KeyCode.Joystick2Button3);
+            if (DoisJog) return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Joystick1Button3);   // V2: Y = salto no comando
             bool b = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0);
             if (!DoisJog) b = b || Input.GetKeyDown(KeyCode.RightControl);
             return b;
@@ -192,7 +195,8 @@ namespace ITMJogo
 
         public static bool BotaoItem(int jogador = 1)
         {
-            if (jogador == 2) return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
+            if (jogador == 2) return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Joystick2Button1);
+            if (DoisJog) return Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.Joystick1Button1);   // V2: B = item
             bool b = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton1);
             if (!DoisJog) b = b || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
             return b;
@@ -200,8 +204,8 @@ namespace ITMJogo
 
         public static bool BotaoAcelerar(int jogador)
         {
-            if (jogador == 2) return Input.GetKey(KeyCode.UpArrow);
-            if (DoisJog) return Input.GetKey(KeyCode.W);
+            if (jogador == 2) return Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.Joystick2Button0);
+            if (DoisJog) return Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.Joystick1Button0);
             return Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || Input.GetAxisRaw("Vertical") > 0.5f;
         }
 

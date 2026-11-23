@@ -56,6 +56,7 @@ namespace ITMJogo
         {
             Atual = this;
             KartGame.AI.KartAgent.DefinirPista(pontos, larguras, fimIdx <= 0);   // V2: os bots seguem a linha da pista
+            KartGame.AI.KartAgent.Habilidade = ITMTacasAB.EmBoss ? 1f : new[] { 0.35f, 0.6f, 0.82f, 1f }[Mathf.Clamp(ITMDificuldade.Atual, 0, 3)];
             Moedas = 0;
             ITMEventos.Reset();
             ITMMundoEspectro.Talvez();   // v0.9p gigantes, relâmpagos e brasas no Mundo do Espectro

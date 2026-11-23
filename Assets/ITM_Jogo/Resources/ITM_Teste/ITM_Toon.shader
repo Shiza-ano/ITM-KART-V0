@@ -136,6 +136,9 @@ Shader "ITM/Toon"
                 {
                     float3 r = reflect(-v, n);
                     half3 ceu = lerp(half3(0.16, 0.13, 0.12), half3(1.05, 1.0, 0.92), smoothstep(-0.2, 0.3, r.y));
+                    // V2: mistura com o reflexo REAL do mapa (reflection probe que segue o kart — ITMReflexo)
+                    half3 env = GlossyEnvironmentReflection(r, 0.25, 1.0);
+                    ceu = lerp(ceu, env * 1.15, 0.6);
                     float faixa = smoothstep(0.5, 0.56, r.y) * smoothstep(0.82, 0.74, r.y);
                     half3 refl = albedo * ceu * 1.35 + faixa * 0.9 * lerp(half3(1, 1, 1), albedo, 0.35);
                     cor = lerp(cor, refl * (0.55 + 0.45 * luz) + mancha * 1.5, _Reflexo);

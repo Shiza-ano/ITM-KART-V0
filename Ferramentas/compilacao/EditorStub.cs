@@ -44,6 +44,7 @@ namespace UnityEditor
         public static string MoveAsset(string a, string b) { return ""; }
         public static string GetAssetPath(Object o) { return ""; }
         public static void AddObjectToAsset(Object o, string path) { }
+        public static bool TryGetGUIDAndLocalFileIdentifier(Object o, out string guid, out long localId) { guid = ""; localId = 0; return false; }
         public static void AddObjectToAsset(Object o, Object asset) { }
         public static void StartAssetEditing() { }
         public static void StopAssetEditing() { }
@@ -142,7 +143,7 @@ namespace UnityEditor
 
     public class SerializedProperty
     {
-        public int intValue; public float floatValue; public bool boolValue; public string stringValue;
+        public int intValue; public long longValue; public float floatValue; public bool boolValue; public string stringValue;
         public Object objectReferenceValue; public Vector3 vector3Value; public Color colorValue; public int arraySize; public int enumValueIndex;
         public SerializedProperty FindPropertyRelative(string n) { return this; }
         public SerializedProperty GetArrayElementAtIndex(int i) { return this; }
@@ -150,8 +151,10 @@ namespace UnityEditor
         public void DeleteArrayElementAtIndex(int i) { }
         public void ClearArray() { }
         public bool Next(bool e) { return false; }
-        public string name; public string propertyPath;
+        public string name; public string propertyPath; public string[] enumNames; public bool isArray;
+        public SerializedPropertyType propertyType;
     }
+    public enum SerializedPropertyType { Generic, Integer, Boolean, Float, String, Color, ObjectReference, LayerMask, Enum }
     public class SerializedObject
     {
         public SerializedObject(Object o) { }

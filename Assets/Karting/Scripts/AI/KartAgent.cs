@@ -59,6 +59,10 @@ namespace KartGame.AI
         static float[] s_Larguras;
         static bool s_Circuito = true;
 
+        // V2: habilidade dos bots (0 = Fácil, 1 = Insano), dada pelo jogo conforme a dificuldade.
+        // Mexe na travagem antes das curvas, na precisão da linha, nos reflexos e nos erros de vez em quando.
+        public static float Habilidade = 0.6f;
+
         public static void DefinirPista(Vector3[] pontos, float[] larguras, bool circuito)
         {
             s_Pontos = pontos; s_Larguras = larguras; s_Circuito = circuito;
@@ -78,6 +82,7 @@ namespace KartGame.AI
         float m_ViragemSuave;
         float m_ParadoT, m_MarchaAtrasT;
         bool m_JaAndou;
+        float m_ErroT;
 
         void Awake()
         {
@@ -85,7 +90,7 @@ namespace KartGame.AI
             if (AgentSensorTransform == null) AgentSensorTransform = transform;
             var r = new System.Random(GetInstanceID());
             m_Linha = (float)(r.NextDouble() * 2.0 - 1.0) * 0.35f;
-            m_Ousadia = 0.92f + (float)r.NextDouble() * 0.14f;
+            m_Ousadia = 0.86f + 0.14f * Habilidade + (float)r.NextDouble() * 0.08f;
             m_Semente = (float)r.NextDouble() * 100f;
         }
 
@@ -156,7 +161,8 @@ namespace KartGame.AI
                     Vector3 f = b - a; f.y = 0f;
                     Vector3 lado = f.sqrMagnitude > 0.0001f ? Vector3.Cross(Vector3.up, f.normalized) : Vector3.zero;
                     // linha: a preferida do bot + uma ondulação lenta + um pouco por dentro nas curvas
-                    float onda = (Mathf.PerlinNoise(m_Semente, Time.time * 0.07f) - 0.5f) * 0.3f;
+                    // bots fracos ondulam mais (linha menos limpa): Fácil ±0,32, Insano ±0,15 da meia-largura
+                    float onda = (Mathf.PerlinNoise(m_Semente, Time.time * 0.07f) - 0.5f) * (0.3f + 0.35f * (1f - Habilidade));
                     float l = Mathf.Clamp(m_Linha + onda - curva * 0.35f, -0.6f, 0.6f);
                     return p + lado * l * Largura(i);
                 }
@@ -217,12 +223,16 @@ namespace KartGame.AI
 
             // desviar de muros e karts à frente
             vir = Mathf.Clamp(vir + Desvio(rapidez), -1f, 1f);
-            m_ViragemSuave = Mathf.MoveTowards(m_ViragemSuave, vir, Time.deltaTime * 6f);
+            m_ViragemSuave = Mathf.MoveTowards(m_ViragemSuave, vir, Time.deltaTime * (3.5f + 4f * Habilidade));   // reflexos
+            // erro de vez em quando (só nos fáceis): levanta o pé ~0,6 s, mais ou menos de 25 em 25 s no Fácil
+            if (m_ErroT > 0f) m_ErroT -= Time.deltaTime;
+            else if (Habilidade < 0.75f && Random.value < Time.deltaTime * (0.75f - Habilidade) * 0.11f) m_ErroT = 0.6f;
 
             // velocidade: mais devagar antes das curvas apertadas (e se estiver muito torto em relação ao alvo)
             float fechada = Mathf.Clamp01(curvaMax / GrausCurvaFechada);
             float desejada = maxV * Mathf.Lerp(1f, VelCurvaFechada, fechada * fechada) * m_Ousadia;
             if (Mathf.Abs(ang) > 70f) desejada = Mathf.Min(desejada, maxV * 0.45f);
+            if (m_ErroT > 0f) desejada *= 0.8f;
             bool acelera = rapidez < desejada + 0.5f;
             bool trava = rapidez > desejada + maxV * 0.12f;
 

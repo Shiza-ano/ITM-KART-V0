@@ -152,6 +152,7 @@ namespace ITMJogo
 
         public static void Ligar()
         {
+            ITMReflexo.Ligar();   // V2: reflexos do mapa nos karts
             if (FindFirstObjectByType<ITMLuz>() != null) return;
             new GameObject("ITM Luz").AddComponent<ITMLuz>();
         }

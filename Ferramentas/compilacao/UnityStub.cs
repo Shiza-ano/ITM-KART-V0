@@ -84,6 +84,7 @@ namespace UnityEngine
     public class ScriptableObject : Object
     {
         public static T CreateInstance<T>() where T : ScriptableObject { return null; }
+        public static ScriptableObject CreateInstance(System.Type t) { return null; }
     }
     public sealed class Coroutine : YieldInstruction { }
     public class YieldInstruction { }
@@ -673,7 +674,7 @@ namespace UnityEngine
         Alpha0, Alpha1, Alpha2, Alpha3, Alpha4, Alpha5, Alpha6, Alpha7, Alpha8, Alpha9, Exclaim, Quote, Hash, Dollar, Ampersand, Comma, Minus, Period, Slash, Colon, Semicolon, Less, Equals, Greater, Question, At, LeftBracket, Backslash, RightBracket, Underscore, BackQuote,
         A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
         Numlock, CapsLock, ScrollLock, RightShift, LeftShift, RightControl, LeftControl, RightAlt, LeftAlt, LeftCommand, RightCommand, LeftWindows, RightWindows, AltGr, Help, Print, SysReq, Break, Menu,
-        Mouse0, Mouse1, Mouse2, JoystickButton0, JoystickButton1, JoystickButton2, JoystickButton3, JoystickButton4, JoystickButton5, JoystickButton6, JoystickButton7, JoystickButton8, JoystickButton9,
+        Mouse0, Mouse1, Mouse2, JoystickButton0, JoystickButton1, JoystickButton2, JoystickButton3, JoystickButton4, JoystickButton5, JoystickButton6, JoystickButton7, JoystickButton8, JoystickButton9, Joystick1Button0, Joystick1Button1, Joystick1Button2, Joystick1Button3, Joystick1Button4, Joystick1Button5, Joystick1Button6, Joystick1Button7, Joystick1Button8, Joystick1Button9, Joystick2Button0, Joystick2Button1, Joystick2Button2, Joystick2Button3, Joystick2Button4, Joystick2Button5, Joystick2Button6, Joystick2Button7, Joystick2Button8, Joystick2Button9,
     }
     public static class PlayerPrefs
     {
@@ -1208,7 +1209,24 @@ namespace UnityEngine
     }
     [Flags] public enum DepthTextureMode { None = 0, Depth = 1, DepthNormals = 2, MotionVectors = 4 }
     public class Skybox : Behaviour { public Material material { get; set; } }
-    public class ReflectionProbe : Behaviour { }
+    public class ReflectionProbe : Behaviour
+    {
+        public Rendering.ReflectionProbeMode mode { get; set; }
+        public Rendering.ReflectionProbeRefreshMode refreshMode { get; set; }
+        public Rendering.ReflectionProbeTimeSlicingMode timeSlicingMode { get; set; }
+        public int resolution { get; set; }
+        public Vector3 size { get; set; }
+        public Vector3 center { get; set; }
+        public bool boxProjection { get; set; }
+        public float intensity { get; set; }
+        public float farClipPlane { get; set; }
+        public float nearClipPlane { get; set; }
+        public int cullingMask { get; set; }
+        public bool hdr { get; set; }
+        public int importance { get; set; }
+        public int RenderProbe() { return 0; }
+        public bool IsFinishedRendering(int id) { return true; }
+    }
     public class LODGroup : Component { }
     public class TerrainLayer : Object { public Texture2D diffuseTexture, normalMapTexture; public Vector2 tileSize, tileOffset; public float smoothness, metallic; }
     public class TerrainData : Object
@@ -1432,6 +1450,9 @@ namespace UnityEngine.Rendering
     public enum ShadowCastingMode { Off, On, TwoSided, ShadowsOnly }
     public enum LightProbeUsage { Off, BlendProbes, UseProxyVolume, CustomProvided = 4 }
     public enum ReflectionProbeUsage { Off, BlendProbes, BlendProbesAndSkybox, Simple }
+    public enum ReflectionProbeMode { Baked, Realtime, Custom }
+    public enum ReflectionProbeRefreshMode { OnAwake, EveryFrame, ViaScripting }
+    public enum ReflectionProbeTimeSlicingMode { AllFacesAtOnce, IndividualFaces, NoTimeSlicing }
     public enum IndexFormat { UInt16, UInt32 }
     public enum BlendMode { Zero, One, DstColor, SrcColor, OneMinusDstColor, SrcAlpha, OneMinusSrcColor, DstAlpha, OneMinusDstAlpha, SrcAlphaSaturate, OneMinusSrcAlpha }
     public enum CullMode { Off, Front, Back }

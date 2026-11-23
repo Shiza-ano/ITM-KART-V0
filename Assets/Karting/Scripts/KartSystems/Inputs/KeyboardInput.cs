@@ -29,18 +29,20 @@ namespace KartGame.KartSystems {
             {
                 return new InputData
                 {
-                    Accelerate = Input.GetKey(KeyCode.W),
-                    Brake = Input.GetKey(KeyCode.S),
-                    TurnInput = Eixo(KeyCode.A, KeyCode.D)
+                    // V2: 2 comandos — o jogador 1 também conduz com o COMANDO 1 (A acelera, X trava, manípulo esquerdo vira)
+                    Accelerate = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.Joystick1Button0),
+                    Brake = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.Joystick1Button2),
+                    TurnInput = Mathf.Clamp(Eixo(KeyCode.A, KeyCode.D) + Input.GetAxis("J1 Horizontal"), -1f, 1f)
                 };
             }
             if (Jogador == 2)
             {
                 return new InputData
                 {
-                    Accelerate = Input.GetKey(KeyCode.UpArrow),
-                    Brake = Input.GetKey(KeyCode.DownArrow),
-                    TurnInput = Eixo(KeyCode.LeftArrow, KeyCode.RightArrow)
+                    // V2: o jogador 2 conduz com as setas ou com o COMANDO 2
+                    Accelerate = Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.Joystick2Button0),
+                    Brake = Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.Joystick2Button2),
+                    TurnInput = Mathf.Clamp(Eixo(KeyCode.LeftArrow, KeyCode.RightArrow) + Input.GetAxis("J2 Horizontal"), -1f, 1f)
                 };
             }
             return new InputData

@@ -1133,7 +1133,8 @@ namespace ITMJogo
 
         // preço de mais um gomo na coluna s (sobe com os gomos já comprados e com o nível do kart)
         // v0.9o: e com a RARIDADE do kart (×1 Comum ... ×2,6 Celestial): até LENDA ~11 000 moedas num Comum, ~28 000 num Celestial
-        int Preco(int s) { return Mathf.RoundToInt((60 + 30 * valores[atual, s] + 40 * (nivel - 1)) * (1f + 0.4f * Raridade(atual)) / 5f) * 5; }
+        // V2 PREÇOS JUSTOS: LENDA de um Comum 10 600 → 7 860 moedas; Celestial 27 550 → 15 720 (os 12 karts 216 250 → 135 580)
+        int Preco(int s) { return Mathf.RoundToInt((45 + 22 * valores[atual, s] + 30 * (nivel - 1)) * (1f + 0.25f * Raridade(atual)) / 5f) * 5; }
         // quanto já se gastou em gomos em cada kart (o REPOR devolve tudo)
         static string ChaveGasto(int k) { return "ITM_GaragemGasto_" + IdKart(k); }
 
