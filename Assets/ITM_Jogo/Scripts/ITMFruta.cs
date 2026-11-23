@@ -13,7 +13,14 @@ namespace ITMJogo
         public static ITMFruta Atual;
         public static int Apanhadas, Total;
 
-        class Peca { public Transform t; public Vector3 base_; public float fase; public bool apanhada; public float morte; }
+        // V2 APANHA-FRUTA MELHORADO: cada fruta dá um empurrãozinho de velocidade (como as moedas), COMBO por apanhar
+        // seguidas (até 1,6 s entre frutas), FRUTA DOURADA rara (vale 3 e dá um turbo curto), FILA PERFEITA (+3 se
+        // apanhares as 6 de uma fila) e um "ding" que sobe de tom com o combo.
+        class Peca { public Transform t; public Vector3 base_; public float fase; public bool apanhada; public float morte; public int fila = -1; public bool ouro; public int valor = 1; }
+        int combo, melhorCombo; float ultimaT = -9f;
+        readonly Dictionary<int, int> filaFalta = new Dictionary<int, int>();
+        Text tCombo; float comboMostrar;
+        public static int MelhorCombo;
         readonly List<Peca> pecas = new List<Peca>();
         ITMPista pista;
         Text tCont;
@@ -73,6 +80,11 @@ namespace ITMJogo
             };
             switch (tipo)
             {
+                case 9:   // V2: fruta DOURADA (estrela de ouro a brilhar)
+                    forma(PrimitiveType.Sphere, Vector3.zero, Vector3.one * 1.25f, new Color(1f, 0.82f, 0.2f));
+                    forma(PrimitiveType.Sphere, Vector3.zero, Vector3.one * 1.7f, new Color(1f, 0.95f, 0.55f)).GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(new Color(1f, 0.9f, 0.4f), null, 1.2f, 0f, 0f);
+                    for (int k = 0; k < 4; k++) forma(PrimitiveType.Cube, Vector3.zero, new Vector3(0.18f, 2.2f, 0.18f), new Color(1f, 0.95f, 0.6f)).localRotation = Quaternion.Euler(0, 0, k * 45f);
+                    break;
                 case 0:   // melancia (verde com riscas)
                     forma(PrimitiveType.Sphere, Vector3.zero, new Vector3(1.5f, 1.25f, 1.25f), new Color(0.18f, 0.55f, 0.2f));
                     for (int k = -1; k <= 1; k++) forma(PrimitiveType.Sphere, new Vector3(k * 0.42f, 0, 0), new Vector3(0.18f, 1.27f, 1.27f), new Color(0.1f, 0.33f, 0.12f));
@@ -128,11 +140,14 @@ namespace ITMJogo
                     float lat = Mathf.Lerp(lat0, lat1, k / 5f * 0.5f) * w;
                     var pos = P[j] + dj * lat + Vector3.up * 1.3f;
                     if (Perto(pos, 3f)) continue;   // já há uma fruta (de uma moeda) aqui
-                    var t = NovaFruta(tipo, pos);
-                    pecas.Add(new Peca { t = t, base_ = pos, fase = k * 0.6f });
+                    bool ouro = k == 5 && n % 3 == 2;   // a última fruta de 1 fila em cada 3 é dourada
+                    var t = NovaFruta(ouro ? 9 : tipo, pos);
+                    pecas.Add(new Peca { t = t, base_ = pos, fase = k * 0.6f, fila = n, ouro = ouro, valor = ouro ? 3 : 1 });
+                    filaFalta[n] = (filaFalta.ContainsKey(n) ? filaFalta[n] : 0) + 1;
                 }
             }
-            Total = pecas.Count;
+            Total = 0; foreach (var q in pecas) Total += q.valor;
+            combo = melhorCombo = 0; MelhorCombo = 0;
         }
 
         bool Perto(Vector3 p, float d)
@@ -149,6 +164,8 @@ namespace ITMJogo
             caixa = c.rectTransform; ITMUI.PosC(caixa, 1700, 170, 330, 80);
             var ic = ITMUI.Img(caixa, "Melancia", "Sprites/circulo", ITMUI.Hex("2e8b3a")); ITMUI.Local(ic.rectTransform, -120, 0, 62, 62);
             var pol = ITMUI.Img(ic.transform, "Polpa", "Sprites/circulo", ITMUI.Hex("ff4a5a")); ITMUI.Local(pol.rectTransform, 0, 0, 48, 48);
+            tCombo = ITMUI.Txt(palco, "Combo", "", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tCombo.rectTransform, 1700, 260, 520, 70); ITMUI.Contorno(tCombo, ITMUI.AzulEscuro, 4f);
             tCont = ITMUI.Txt(caixa, "N", "", 44, Color.white, TextAnchor.MiddleLeft);
             ITMUI.Local(tCont.rectTransform, 40, 0, 220, 60); ITMUI.Contorno(tCont, ITMUI.AzulEscuro, 3f);
             for (int k = 0; k < 3; k++)
@@ -158,6 +175,29 @@ namespace ITMJogo
                 ITMUI.Contorno(e, ITMUI.AzulEscuro, 2f);
                 estrelas.Add(e);
             }
+            Atualizar();
+        }
+
+        void Apanhar(Peca p, ArcadeKart k, float t)
+        {
+            combo = t - ultimaT <= 1.6f ? combo + 1 : 1;
+            ultimaT = t;
+            melhorCombo = Mathf.Max(melhorCombo, combo); MelhorCombo = melhorCombo;
+            int ganho = p.valor;
+            Apanhadas += ganho;
+            pulo = 1f;
+            // velocidade: cada fruta dá o empurrão de uma moeda; a dourada dá 3 (turbo curto)
+            var cond = k != null ? k.GetComponent<ITMConducao>() : null;
+            if (cond != null) for (int i = 0; i < ganho; i++) cond.ApanhouMoeda();
+            string msg = combo >= 3 ? "COMBO x" + combo + "!" : "";
+            if (p.ouro) msg = "FRUTA DOURADA! +3";
+            if (p.fila >= 0 && filaFalta.ContainsKey(p.fila))
+            {
+                filaFalta[p.fila]--;
+                if (filaFalta[p.fila] == 0) { Apanhadas += 3; Total += 3; msg = "FILA PERFEITA! +3"; }   // o bónus não baixa a percentagem de ninguém
+            }
+            if (msg.Length > 0 && tCombo != null) { tCombo.text = msg; comboMostrar = 1.4f; }
+            if (combo % 5 == 0 || p.ouro) ITMSons.Caixa();   // som só nos marcos (5, 10, 15...) e na dourada
             Atualizar();
         }
 
@@ -193,10 +233,14 @@ namespace ITMJogo
                 if ((p.base_ - kp).sqrMagnitude < 4f * 4f)   // v0.9o: íman de 4 m
                 {
                     p.apanhada = true; p.morte = t;
-                    Apanhadas++;   // v0.9v: sem som de moeda
-                    pulo = 1f;
-                    Atualizar();
+                    Apanhar(p, k, t);
                 }
+            }
+            if (tCombo != null)
+            {
+                comboMostrar -= Time.deltaTime;
+                tCombo.color = new Color(tCombo.color.r, tCombo.color.g, tCombo.color.b, Mathf.Clamp01(comboMostrar * 2f));
+                if (t - ultimaT > 1.6f) combo = 0;
             }
             if (caixa != null)
             {
