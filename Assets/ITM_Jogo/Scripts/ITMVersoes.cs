@@ -236,6 +236,7 @@ namespace ITMJogo
                 if (v == ITMVariantes.Sombra) Chifres(go, rig, base0, pal, imponente, id);
                 else Espinhos(go, rig, base0, pal);
             }
+            if (v == ITMVariantes.Sombra && !imponente) ITMPossuidoFX.Por(go);   // V2: fumo, brasas, auréola partida e cristais
             if (go.GetComponent<ITMAuraDourada>() == null)
             {
                 var au = go.AddComponent<ITMAuraDourada>();
@@ -315,6 +316,12 @@ namespace ITMJogo
                 topo -= up * (alto * 0.18f);   // enterra um pouco a base (fica "a sair" do cabelo)
                 var rot = Quaternion.AngleAxis(-ld * 24f, go.transform.forward) * go.transform.rotation;
                 Peca(cab, mBase, pal.escuro, pal.brilho * 0.25f, topo, rot, new Vector3(hw * 0.16f, alto, hw * 0.16f));
+                if (!imponente)
+                {
+                    // V2: chifre CURVO — uma segunda ponta dobrada para fora e para trás, com a ponta a brilhar
+                    var rot2 = Quaternion.AngleAxis(-ld * 34f, go.transform.forward) * Quaternion.AngleAxis(-28f, go.transform.right) * go.transform.rotation;
+                    Peca(cab, mBase, pal.escuro, pal.brilho * 0.6f, topo + (rot * Vector3.up) * (alto * 0.72f), rot2, new Vector3(hw * 0.1f, alto * 0.62f, hw * 0.1f));
+                }
             }
             if (!imponente || espectro) return;
             Vector3 meio;
