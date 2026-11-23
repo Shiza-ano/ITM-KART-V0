@@ -75,3 +75,26 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] **Vídeo do YouTube (técnica URP)**: resumo em `V2/notas/video_urp.md` (no ramo `v2-unity6`).
 - [~] **V2 em Unity 6.3 (6000.3.29f1)**: tag `v1-final` + ramo `v2-unity6` + pasta `V2/`. Ver `V2/LEIA-ME.md` no ramo.
 - [ ] **Vídeos de gameplay** (pistas que parecem travar o piloto): à espera dos vídeos → guardar em `V2/videos/`.
+
+## Bloco 4 (V2, Unity 6.3) — 23/11/2026 · a partir daqui trabalha-se no ramo `v2-unity6`
+- [x] V2 abriu e correu no Unity 6000.3.29f1 (falta importar os TMP Essential Resources se os textos aparecerem em blocos).
+- [x] **Gemas** (`ITMGemas.cs`): só compram o DOURADO de um kart LENDA, que dá +4 km/h. Ganham-se: 1 por evento novo de taça
+      (20), 3 por boss (15), 2 por semana de equipas. Preço: Comum 4 · Raro 5 · Épico 6 · Lendário 8 · Celestial 10 (12 karts = 75).
+- [x] **Possuídos**: vencer a Taça do Espectro abre TODOS (o Espectro já se juntava como piloto).
+- [x] **Segredo dos Imponentes**: depois disso, repetir os 5 eventos da Taça do Espectro com o Espectro (ou o Magma) dá a versão
+      IMPONENTE e o título roxo **ARAUTO DO FIM** (`ITMEquipas.EventoCom`). Na carta aparece "??? — SEGREDO".
+- [x] **"Bater em nada" nas curvas angulares**: as bordas da pista (muro, lancil, berma, estrada) dobravam-se por cima da estrada
+      nas curvas mais apertadas que a largura → colisor invisível. Corrigido no construtor (`Borda`) e nos muros só dos bots
+      (`ITMBermaBots`). `VersaoConstrutor` = 8: o **2b refaz todos os mapas**.
+- [x] Sons: Onda, Trovoada, Fumo, Laser, Lava e Muro novos; voz nova da Mei; Paula sem "Escolher 1"; Mecha Paulo +8,5 dB.
+- [x] Música a 100 % sem baixar, fade entre músicas, fanfarra a 45 %, drift 85 % mais baixo, `podio.mp3` e `mapa_<nome>.mp3`
+      (ver `Ferramentas/sons/LEIA-ME.md`). Faltam os ficheiros das músicas sugeridas pelo tester (o Augusto/tester arranja).
+- [x] PNG para o menu: Santos+Coroa, Dino+Dragão, Paulo+JDM 09, Mei Vox+Pesadelo, 5 ângulos (`Ferramentas/prev_combo/`).
+- [x] Contas da economia: dadas no chat (resumo: ~294 000 moedas para ter tudo; 74 % são gomos dos karts).
+- [ ] **Ninja LENDA "ultra"** (referência de carro real + katanas) — próximo bloco.
+- [ ] **Garagem**: fundo com mais vida — próximo bloco.
+- [ ] **Possuídos melhorados** (menos os Imponentes) — próximo bloco.
+- [ ] **Apanha-fruta** melhorado — próximo bloco.
+- [ ] **Rio A-B**: parte da vegetação (parece Açores) → Rio a sério (Mata Atlântica, Corcovado, Pão de Açúcar, calçadão…) + nova foto.
+- [ ] **Obstáculos antigos** dos mapas de 3 voltas: refazer, únicos por mapa.
+- [ ] Mais SFX (bater, clicar, apanhar caixa) — o tester vai estudar.

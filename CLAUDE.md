@@ -62,6 +62,7 @@ e **6. Tirar fotos dos mapas** (se mudou cenário de um mapa com foto).
 - Mapas: `cd /home/claude/prev && python3 mapa.py ITM_Favela /tmp/x.png` (não desenha texturas, casas `casa_porto` nem malhas).
 - Personagens: `python3 -c "from ver import ver; ver(dict(items=[dict(id=8,t=0.7)]),'/tmp/x.png',900,700)"` em `/home/claude/prev`.
 - Se `/home/claude/prev` não existir numa sessão nova, saltar a pré-visualização em vez de a reconstruir.
+- Piloto sentado num kart LENDA (PNG transparente, vários ângulos): `Ferramentas/prev_combo/` (copiar para `/home/claude/prev`; `python3 combos.py santos_coroa 35,90 1600`).
 
 ## Poupar tokens
 - Ler só as partes precisas dos ficheiros (`grep -n` e depois `Read` com offset/limit); não abrir JSONs de mapas inteiros.
