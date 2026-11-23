@@ -17,6 +17,7 @@ namespace ITMJogo
         Transform adereco, frigideira, bolha, onda, estrela;
         // v0.9u: adereços dos emotes remodelados (bandeira Dino, punho de lava, prancheta + caneta + carimbo da MJC, fendas de lava)
         Transform adereco2, carimbo, fendas;
+        Transform haltE, haltD;   // v0.9x: halteres do Santos Gym
         bool aderecoEsq;
         float ondaCiclo = 4.6f, ondaIni = 2.65f, ondaDur = 0.75f, ondaRaio = 2.6f; Color ondaCor = new Color(1f, 0.95f, 0.8f, 0.5f);
         readonly List<Transform> barras = new List<Transform>();
@@ -160,6 +161,19 @@ namespace ITMJogo
                 }
                 case 6: // laser do visor: sai do VISOR e acompanha a cabeça quando ela roda (antes saía do meio da cabeça, parado)
                     LaserDoVisor();
+                    break;
+                case 19: // v0.9x: dois halteres (barra prateada e discos pretos) para as roscas
+                    haltE = Grupo("HaltereE"); haltD = Grupo("HaltereD");
+                    foreach (var g in new[] { haltE, haltD })
+                    {
+                        var barra = Parte(g, PrimitiveType.Cylinder, Vector3.zero, new Vector3(h * 0.025f, h * 0.09f, h * 0.025f), new Color(0.8f, 0.82f, 0.86f, 1f));
+                        barra.localRotation = Quaternion.Euler(0, 0, 90);
+                        foreach (float s in new[] { -1f, 1f })
+                        {
+                            var d = Parte(g, PrimitiveType.Cylinder, new Vector3(s * h * 0.08f, 0, 0), new Vector3(h * 0.08f, h * 0.02f, h * 0.08f), new Color(0.12f, 0.12f, 0.14f, 1f));
+                            d.localRotation = Quaternion.Euler(0, 0, 90);
+                        }
+                    }
                     break;
                 case 14: // fundo de "transparência" (xadrez) atrás do PNG
                     for (int x = 0; x < 4; x++)
@@ -497,7 +511,7 @@ namespace ITMJogo
                         break;
                     }
                     case 18: Emitir(new Vector3(Random.Range(-0.2f, 0.2f) * h, h * 0.05f, -h * 0.3f), new Vector3(0, h * 0.3f, -h * 0.8f) + Ao(h * 0.2f), h * 0.12f, new Color(0.75f, 0.72f, 0.68f, 0.5f), 0.9f); break;
-                    case 19: if (Random.value < 0.4f) Emitir(new Vector3(0, h * 0.7f, h * 0.2f) + Ao(h * 0.1f), new Vector3(0, -h * 0.5f, 0) + Ao(h * 0.3f), h * 0.035f, new Color(0.6f, 0.85f, 1f, 0.9f), 0.5f); break;
+                    case 19: if ((t % 6f) > 4.6f || Random.value < 0.15f) Emitir(new Vector3(0, h * 0.7f, h * 0.2f) + Ao(h * 0.1f), new Vector3(0, -h * 0.5f, 0) + Ao(h * 0.3f), h * 0.035f, new Color(0.6f, 0.85f, 1f, 0.9f), 0.5f); break;
                     case 21: Emitir(new Vector3(0, h * 0.5f, 0) + Ao(h * 0.5f), new Vector3(0, h * 0.4f, 0), h * 0.06f, new Color(0.65f, 0.2f, 1f, 0.8f), 1.2f); break;
                     case 24:
                     {
@@ -523,8 +537,8 @@ namespace ITMJogo
                     }
                     case 26:
                     {
-                        float c = t % 2.4f;
-                        if (c >= 0.9f && c < 2.1f)
+                        float c = t % 5f;   // v0.9x: SOPRO AZUL refeito (sopra no ar, a varrer, entre 2,4 e 3,9 s)
+                        if (c >= 2.4f && c < 3.9f)
                         {
                             Vector3 o = new Vector3(0, h * 0.62f, h * 0.3f), dir = Vector3.forward;
                             if (boca != null)
@@ -591,7 +605,41 @@ namespace ITMJogo
                         if (t % 4f < 2.2f) Emitir(new Vector3(Random.Range(-0.25f, 0.25f) * h, h * 0.05f, -h * 0.35f), new Vector3(0, h * 0.35f, -h * 1.1f) + Ao(h * 0.2f), h * 0.12f, new Color(0.8f, 0.8f, 0.82f, 0.55f), 0.8f);
                         else if (Random.value < 0.4f) Emitir(new Vector3(0, h * 1.3f, 0) + Ao(h * 0.4f), new Vector3(0, -h * 0.4f, 0) + Ao(h * 0.3f), h * 0.04f, Random.value < 0.5f ? new Color(1f, 0.85f, 0.2f, 1f) : new Color(0.9f, 0.15f, 0.2f, 1f), 1.2f, PrimitiveType.Cube);
                         break;
-                    case 29: if (Random.value < 0.5f) Emitir(new Vector3(0, h * 0.9f, 0) + Ao(h * 0.4f), Ao(h * 0.3f), h * 0.04f, new Color(1f, 0.55f, 0.8f, 1f), 0.8f, PrimitiveType.Cube); break;
+                    case 29:   // v0.9x: corações cor-de-rosa a voar quando ela manda o beijinho (4,2 a 4,8 s)
+                    {
+                        float c29 = t % 5.6f;
+                        if (c29 >= 4.2f && c29 < 4.8f) Emitir(new Vector3(h * 0.15f, h * 0.75f, h * 0.25f) + Ao(h * 0.05f), new Vector3(Random.Range(-0.2f, 0.2f) * h, h * 0.35f, h * 1.1f), h * 0.06f, new Color(1f, 0.35f, 0.6f, 1f), 0.9f, PrimitiveType.Cube);
+                        else if (Random.value < 0.15f) Emitir(new Vector3(0, h * 0.9f, 0) + Ao(h * 0.4f), Ao(h * 0.3f), h * 0.03f, new Color(1f, 0.55f, 0.8f, 1f), 0.8f, PrimitiveType.Cube);
+                        break;
+                    }
+                    case 5:   // v0.9x RUGIDO: pó a cada passo e "ondas" do rugido a sair da boca
+                    {
+                        float c5 = t % 4.6f;
+                        if (c5 < 2.4f && Mathf.Repeat(c5, 0.6f) < 0.12f)
+                            for (int i = 0; i < 3; i++) Emitir(new Vector3(Random.Range(-0.3f, 0.3f) * h, h * 0.03f, Random.Range(-0.2f, 0.25f) * h), new Vector3(Random.Range(-0.6f, 0.6f) * h, h * 0.25f, Random.Range(-0.6f, 0.6f) * h), h * 0.07f, new Color(0.62f, 0.5f, 0.38f, 0.7f), 0.6f);
+                        if (c5 >= 3.0f && c5 < 4.2f)
+                        {
+                            Vector3 d; Vector3 o = BocaLocal(out d);
+                            Emitir(o, (d + Vector3.up * 0.8f).normalized * h * 1.6f + Ao(h * 0.15f), h * 0.07f, new Color(1f, 1f, 1f, 0.55f), 0.5f, PrimitiveType.Cube);
+                        }
+                        break;
+                    }
+                    case 12:   // v0.9x FIT CHECK: pó a sair dos ombros quando os sacode
+                    {
+                        float c12 = t % 5.2f;
+                        if (c12 >= 1.2f && c12 < 2.4f) Emitir(new Vector3((c12 < 1.8f ? -0.22f : 0.22f) * h, h * 0.78f, h * 0.05f) + Ao(h * 0.04f), Ao(h * 0.35f) + Vector3.up * h * 0.2f, h * 0.035f, new Color(0.85f, 0.82f, 0.75f, 0.7f), 0.5f);
+                        break;
+                    }
+                    case 6:   // v0.9x: tiros de plasma dos braços (0,8 a 2,4 s)
+                    {
+                        float c6 = t % 5f;
+                        if (c6 >= 0.8f && c6 < 2.4f && Mathf.Repeat(c6 - 0.8f, 0.2f) < 0.07f)
+                        {
+                            bool esq = Mathf.Repeat(Mathf.Floor((c6 - 0.8f) * 5f), 2f) < 1f;
+                            Emitir(raiz.InverseTransformPoint(Mao(!esq)), Vector3.forward * h * 4f, h * 0.08f, new Color(1f, 0.35f, 0.7f, 0.95f), 0.4f);
+                        }
+                        break;
+                    }
                 }
             }
             // peças a mexer
@@ -617,8 +665,22 @@ namespace ITMJogo
                     fixos[i].localPosition = new Vector3(Mathf.Cos(a) * rr, h * (0.9f + 0.15f * Mathf.Sin(t * 9f + i) + 0.2f * enx * Mathf.Sin(i * 2.1f)), Mathf.Sin(a) * rr);
                 }
             }
-            if (id == 6)
-                foreach (var f in fixos) f.gameObject.SetActive(Mathf.Repeat(t, 0.6f) < 0.45f);
+            if (id == 6)   // v0.9x: o laser só aparece na fase da varredura (2,4 a 4,2 s), a piscar
+            {
+                float c6 = t % 5f; bool lig = c6 >= 2.4f && c6 < 4.2f;
+                foreach (var f in fixos) f.gameObject.SetActive(lig && Mathf.Repeat(t, 0.6f) < 0.45f);
+            }
+            if (haltE != null)   // halteres do Santos Gym (só nas roscas)
+            {
+                float c19 = t % 6f; bool ver = c19 >= 2.9f && c19 < 4.6f;
+                haltE.gameObject.SetActive(ver); haltD.gameObject.SetActive(ver);
+                if (ver)
+                {
+                    haltE.position = Mao(false); haltD.position = Mao(true);
+                    if (rig != null && rig.antebracoE != null) haltE.rotation = rig.antebracoE.rotation;
+                    if (rig != null && rig.antebracoD != null) haltD.rotation = rig.antebracoD.rotation;
+                }
+            }
             if ((id == 31 || id == 33) && volante != null)
             {
                 float c = t % 4f;

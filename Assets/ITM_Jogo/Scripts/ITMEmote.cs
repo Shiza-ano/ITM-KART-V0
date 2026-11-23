@@ -18,9 +18,9 @@ namespace ITMJogo
 
         static readonly string[] Nomes =
         {
-            "ACENAR", "67", "PASSINHO DO JAMAL", "SALTINHOS", "RODOPIO",
-            "PUNHO NO AR", "DANÇA DO KART", "FLEXÃO", "PALMAS", "DAB",
-            "ROBÔ", "GALINHA", "GUITARRA NO AR", "VÉNIA", "GLITCH",
+            "ACENAR", "67", "PASSINHO DO JAMAL", "MOONWALK", "RODOPIO",
+            "PUNHO NO AR", "RUNNING MAN", "FLEXÃO", "FLOSS", "DAB",
+            "ROBÔ", "GALINHA", "BATERIA NO AR", "VÉNIA", "GLITCH",
         };
 
         // emotes exclusivos (maestria nível 4): um por personagem, número 100 + id da personagem
@@ -31,8 +31,8 @@ namespace ITMJogo
         {
             "BAIANO DE GEMA", "IPPON", "MODO TURBO", "SUSTO DA 6.ª NOITE", "SPRINGLOCK",
             "RUGIDO", "LASER DO VISOR", "DANÇA BHANGRA", "DESFILE DINO", "PUNHO DE MAGMA",
-            "ESTILO", "HEADBANG", "AJEITAR O CASACO", "ERUPÇÃO", "CTRL+Z",
-            "FALTA DE MATERIAL", "PICANTE A SÉRIO", "NUVEM DE MOSCAS", "PÉ NA TÁBUA", "FLEXÕES",
+            "ESTILO", "HEADBANG", "FIT CHECK", "ERUPÇÃO", "CTRL+Z",
+            "FALTA DE MATERIAL", "PICANTE A SÉRIO", "NUVEM DE MOSCAS", "PÉ NA TÁBUA", "TREINO COMPLETO",
             "BRILHO DA CARECA", "LEVITAÇÃO", "PASSINHO DO FLUXO", "TÁS A OLHAR?", "BRILHO TOTAL",
             "POSE DE QUADRO", "SOPRO AZUL", "PICADO", "ACABADA DE FRITAR", "CARACÓIS AO VENTO",
             "AO VIVO", "VOLTA DE HONRA", "AO VIVO", "VOLTA DE HONRA",
@@ -250,14 +250,7 @@ namespace ITMJogo
                     break;
                 }
 
-                case 3: // SALTINHOS
-                    p.salto = Abs(t * 5f) * 0.35f;
-                    p.bE = new Vector3(0, 0, -150 - 20 * S(t * 8f));
-                    p.bD = new Vector3(0, 0, 150 + 20 * S(t * 8f));
-                    p.pE = p.pD = new Vector3(-20 * Abs(t * 5f), 0, 0);
-                    p.cE = p.cD = new Vector3(45 * Abs(t * 5f), 0, 0);
-                    p.cab = new Vector3(-8, 0, 6 * S(t * 8f));
-                    break;
+                case 3: return Moonwalk(t);          // v0.9x: MOONWALK (era SALTINHOS)
 
                 case 4: // RODOPIO
                 {
@@ -284,16 +277,7 @@ namespace ITMJogo
                     break;
                 }
 
-                case 6: // DANÇA DO KART — volante imaginário
-                    p.bE = new Vector3(-60, 0, -10 + 25 * S(t * 3f));
-                    p.bD = new Vector3(-60, 0, 10 + 25 * S(t * 3f));
-                    p.aE = p.aD = new Vector3(-40, 0, 0);
-                    p.raiz = new Vector3(0, 25 * S(t * 3f), 0);
-                    p.tr = new Vector3(0, 0, -12 * S(t * 3f));
-                    p.cab = new Vector3(0, 0, 12 * S(t * 6f));
-                    p.cE = new Vector3(30 * Pos(t * 6f), 0, 0);
-                    p.cD = new Vector3(30 * Pos(t * 6f + Mathf.PI), 0, 0);
-                    break;
+                case 6: return RunningMan(t);        // v0.9x: RUNNING MAN (era DANÇA DO KART)
 
                 case 7: // FLEXÃO — mostrar os bíceps
                 {
@@ -308,17 +292,7 @@ namespace ITMJogo
                     break;
                 }
 
-                case 8: // PALMAS
-                {
-                    float c = Abs(t * 7f);
-                    p.bE = new Vector3(-65, 0, 18 * c);
-                    p.bD = new Vector3(-65, 0, -18 * c);
-                    p.aE = new Vector3(-45, 0, 25 * c);
-                    p.aD = new Vector3(-45, 0, -25 * c);
-                    p.cab = new Vector3(-6, 0, 8 * S(t * 3.5f));
-                    p.salto = 0.03f * Abs(t * 3.5f);
-                    break;
-                }
+                case 8: return Floss(t);             // v0.9x: FLOSS (era PALMAS)
 
                 case 9: // DAB — repete de 2 em 2 segundos
                 {
@@ -365,16 +339,7 @@ namespace ITMJogo
                     break;
                 }
 
-                case 12: // GUITARRA NO AR
-                    p.bE = new Vector3(-55, 0, -25);
-                    p.aE = new Vector3(-25, 0, 0);
-                    p.bD = new Vector3(-25, 0, 10);
-                    p.aD = new Vector3(-70 + 35 * S(t * 14f), 0, 0);
-                    p.tr = new Vector3(-12, 0, 6);
-                    p.cab = new Vector3(25 * Abs(t * 7f), 0, 0);
-                    p.pE = new Vector3(0, 0, -15); p.pD = new Vector3(0, 0, 15);
-                    p.cE = p.cD = new Vector3(15, 0, 0);
-                    break;
+                case 12: return Bateria(t);          // v0.9x: BATERIA NO AR (era GUITARRA NO AR)
 
                 case 13: // VÉNIA
                 {
@@ -645,36 +610,8 @@ namespace ITMJogo
             float PI = Mathf.PI;
             switch (id)
             {
-                case 0: // BAIANO DE GEMA (Paulo): samba, anca a balançar e braços alternados
-                {
-                    float r = t * 8f;
-                    p.raiz = new Vector3(0, 15 * S(t * 4f), 0);
-                    p.bE = new Vector3(0, 0, -60 - 40 * Pos(r)); p.bD = new Vector3(0, 0, 60 + 40 * Pos(r + PI));
-                    p.aE = new Vector3(0, 0, -40); p.aD = new Vector3(0, 0, 40);
-                    p.pE = new Vector3(-20 * Pos(r), 0, 0); p.pD = new Vector3(-20 * Pos(r + PI), 0, 0);
-                    p.cE = new Vector3(40 * Pos(r), 0, 0); p.cD = new Vector3(40 * Pos(r + PI), 0, 0);
-                    p.cab = new Vector3(0, 0, 8 * S(t * 4f)); p.salto = 0.04f * Abs(r);
-                    break;
-                }
-                case 1: // IPPON (Paulo Judo): vénia e socos
-                {
-                    float c = t % 2.4f;
-                    if (c < 0.7f)
-                    {
-                        float k = Mathf.SmoothStep(0, 1, Mathf.Sin(c / 0.7f * PI));
-                        p.tr = new Vector3(40 * k, 0, 0); p.cab = new Vector3(12 * k, 0, 0);
-                        p.bE = new Vector3(0, 0, -8); p.bD = new Vector3(0, 0, 8);
-                    }
-                    else
-                    {
-                        float q = Abs((c - 0.7f) * 7f);
-                        p.bD = new Vector3(-90 * q, 0, 5); p.aD = new Vector3(-90 * (1 - q), 0, 0);
-                        p.bE = new Vector3(-60, 0, -20); p.aE = new Vector3(-100, 0, 0);
-                        p.pE = new Vector3(-25, 0, -15); p.pD = new Vector3(15, 0, 15);
-                        p.cE = new Vector3(30, 0, 0); p.tr = new Vector3(5, -18 * q, 0); p.salto = -0.05f;
-                    }
-                    break;
-                }
+                case 0: return BaianoDeGema(t);   // v0.9x refeito
+                case 1: return Ippon(t);   // v0.9x refeito
                 case 2: // MODO TURBO (Mecha Paulo): a pairar com os propulsores
                     p.salto = 0.32f + 0.05f * S(t * 6f);
                     p.bE = new Vector3(25, 0, -25); p.bD = new Vector3(25, 0, 25);
@@ -694,36 +631,9 @@ namespace ITMJogo
                     p.desloc = new Vector3(0, 0, 0.35f * susto); p.salto = 0.1f * susto;
                     break;
                 }
-                case 4: // SPRINGLOCK (Golden): movimentos aos solavancos e faíscas
-                {
-                    float q = Mathf.Floor(t * 4f);
-                    float a = Mathf.Sin(q * 12.9898f) * 43758.5453f; a -= Mathf.Floor(a);
-                    float b = Mathf.Sin(q * 78.233f) * 12345.678f; b -= Mathf.Floor(b);
-                    p.cab = new Vector3(30 * (a - 0.5f), 70 * (b - 0.5f), 25 * (a - 0.5f));
-                    p.bE = new Vector3(-80 * a, 0, -20 - 60 * b); p.bD = new Vector3(-80 * b, 0, 20 + 60 * a);
-                    p.aE = new Vector3(-60 * b, 0, 0); p.aD = new Vector3(-60 * a, 0, 0);
-                    p.tr = new Vector3(15 * (b - 0.5f), 20 * (a - 0.5f), 0);
-                    break;
-                }
-                case 5: // RUGIDO (Dino): inclina-se, bracinhos e rugido para o céu
-                {
-                    float c = t % 2.2f;
-                    float k = c < 0.5f ? c / 0.5f : c < 1.6f ? 1f : 1f - (c - 1.6f) / 0.6f;
-                    k = Mathf.SmoothStep(0, 1, k);
-                    p.tr = new Vector3(-15 * k, 0, 0); p.cab = new Vector3(-35 * k + 4 * Ruido(t, 30f) * k, 0, 0);
-                    p.bE = new Vector3(-80, 0, -10); p.bD = new Vector3(-80, 0, 10);
-                    p.aE = new Vector3(-60 - 20 * k, 0, 0); p.aD = new Vector3(-60 - 20 * k, 0, 0);
-                    p.pE = new Vector3(-30 * Pos(t * 6f) * (1 - k), 0, -10); p.pD = new Vector3(0, 0, 10);
-                    p.salto = 0.02f * k * Abs(t * 30f);
-                    break;
-                }
-                case 6: // LASER DO VISOR (Mecha Dino): varre com a cabeça
-                    p.cab = new Vector3(5, 45 * S(t * 1.6f), 0);
-                    p.tr = new Vector3(5, 15 * S(t * 1.6f), 0);
-                    p.bE = new Vector3(-50, 0, -20); p.bD = new Vector3(-50, 0, 20);
-                    p.aE = new Vector3(-70, 0, 0); p.aD = new Vector3(-70, 0, 0);
-                    p.pE = new Vector3(0, 0, -10); p.pD = new Vector3(0, 0, 10);
-                    break;
+                case 4: return Springlock(t);   // v0.9x refeito
+                case 5: return RugidoDino(t);   // v0.9x refeito
+                case 6: return MechaDino(t);   // v0.9x refeito
                 case 7: // DANÇA BHANGRA (Indian Pride): braços no ar, ombros e pontapés
                 {
                     float r = t * 7f;
@@ -752,35 +662,9 @@ namespace ITMJogo
                     p.pE = new Vector3(0, 0, -15); p.pD = new Vector3(0, 0, 15); p.cE = p.cD = new Vector3(20, 0, 0);
                     break;
                 }
-                case 12: // AJEITAR O CASACO (Santos): puxa o casaco e aponta
-                {
-                    float c = t % 2.6f;
-                    if (c < 1.3f)
-                    {
-                        float q = Abs(c * 7f);
-                        p.bE = new Vector3(-70, 0, -15); p.bD = new Vector3(-70, 0, 15);
-                        p.aE = new Vector3(-110, 0, 0); p.aD = new Vector3(-110, 0, 0);
-                        p.tr = new Vector3(-6 * q, 0, 0); p.cab = new Vector3(-10, 0, 0); p.salto = 0.03f * q;
-                    }
-                    else
-                    {
-                        p.bD = new Vector3(-90, 0, 0); p.aD = new Vector3(-5, 0, 0);
-                        p.bE = new Vector3(10, 0, -30); p.aE = new Vector3(-70, 0, 40);
-                        p.cab = new Vector3(-5, 0, 10);
-                    }
-                    break;
-                }
+                case 12: return FitCheck(t);   // v0.9x refeito
                 case 13: return Fases(t, FimErupcao, Erupcao);      // v0.9u remodelado
-                case 14: // CTRL+Z (.PNG Guy): vira de lado como uma imagem e "teletransporta-se"
-                {
-                    float q = Mathf.Floor(t * 1.6f);
-                    float x = ((q % 3) - 1) * 0.35f;
-                    float fr = t * 1.6f - q;
-                    p.raiz = new Vector3(0, fr < 0.25f ? fr / 0.25f * 180f : 180f + Mathf.Min(1f, (fr - 0.25f) / 0.25f) * 180f, 0);
-                    p.desloc = new Vector3(x, 0, 0);
-                    p.bD = new Vector3(0, 0, 40 + 20 * S(t * 8f));
-                    break;
-                }
+                case 14: return CtrlZ(t);   // v0.9x refeito
                 case 15: return Fases(t, FimMJC, FaltaMaterial);     // v0.9u remodelado
                 case 16: // PICANTE A SÉRIO (Francesinha, v0.9r): trinca uma malagueta gigante, fica a fumegar e cospe fogo aos pulos
                 {
@@ -825,16 +709,7 @@ namespace ITMJogo
                     p.pD = new Vector3(-30 * Pos(t * 10f), 0, 0); p.cD = new Vector3(40 * Pos(t * 10f), 0, 0);
                     p.cab = new Vector3(-10, 0, 8 * S(t * 2.5f));
                     break;
-                case 19: // FLEXÕES (Santos Gym)
-                {
-                    float f = Abs(t * 3f);
-                    p.raiz = new Vector3(78, 0, 0);
-                    p.salto = 0.12f + 0.12f * f;
-                    p.bE = new Vector3(-80, 0, -25); p.bD = new Vector3(-80, 0, 25);
-                    p.aE = new Vector3(-50 * (1 - f), 0, 0); p.aD = new Vector3(-50 * (1 - f), 0, 0);
-                    p.cab = new Vector3(-50, 0, 0);
-                    break;
-                }
+                case 19: return TreinoGym(t);   // v0.9x refeito
                 case 20: // BRILHO DA CARECA (Hélder): esfrega a careca, que brilha
                     // v0.7.1: a mão fica POR CIMA da careca (antes o braço ia para trás e a mão entrava na cabeça)
                     p.bD = new Vector3(-35, 0, 152); p.aD = new Vector3(-5, 25 * S(t * 10f), 48 + 8 * S(t * 10f));
@@ -909,17 +784,7 @@ namespace ITMJogo
                     p.bD = new Vector3(-40, 0, -25); p.aD = new Vector3(-85, 0, -20);
                     p.cab = new Vector3(3, -12 + 3 * S(t * 0.8f), 5); p.raiz = new Vector3(0, -12, 0);
                     break;
-                case 26: // SOPRO AZUL (Dragão): inspira e sopra fogo azul
-                {
-                    float c = t % 2.4f;
-                    float inspira = c < 0.9f ? Mathf.SmoothStep(0, 1, c / 0.9f) : 0f;
-                    float sopra = c >= 0.9f && c < 2.1f ? 1f : 0f;
-                    p.tr = new Vector3(-20 * inspira + 25 * sopra, 0, 0);
-                    p.cab = new Vector3(-25 * inspira + 10 * sopra, 0, 0);
-                    p.bE = new Vector3(-30 * inspira, 0, -40); p.bD = new Vector3(-30 * inspira, 0, 40);
-                    p.desloc = new Vector3(0, 0, 0.03f * Ruido(t, 25f) * sopra);
-                    break;
-                }
+                case 26: return SoproAzul(t);   // v0.9x refeito
                 case 27: // PICADO (Gavião, v0.9r): sobe a bater as asas, plana lá em cima, mergulha em picado e aterra
                          // de joelho no chão como um super-herói (onda de choque)
                 {
@@ -996,19 +861,7 @@ namespace ITMJogo
                     }
                     break;
                 }
-                case 29: // CARACÓIS AO VENTO (Paula): atira o cabelo, roda e faz pose
-                {
-                    float c = t % 3f;
-                    float flip = c < 0.5f ? Mathf.Sin(c / 0.5f * PI) : 0f;
-                    p.cab = new Vector3(-35 * flip, 25 * flip, 0);
-                    p.raiz = new Vector3(0, c >= 0.6f && c < 1.4f ? Mathf.SmoothStep(0, 360, (c - 0.6f) / 0.8f) : 0f, 0);
-                    // v0.7.1: mão na cintura POR CIMA da saia (antes a mão atravessava a saia)
-                    p.bE = new Vector3(5, 0, -48); p.aE = new Vector3(-95, 0, 50);
-                    p.bD = c > 1.4f ? new Vector3(0, 0, 150) : new Vector3(-20, 0, 60);
-                    p.aD = c > 1.4f ? new Vector3(0, 0, 40) : new Vector3(-40, 0, 0);
-                    p.pD = new Vector3(-10, 0, 10); p.cD = new Vector3(20, 0, 0);
-                    break;
-                }
+                case 29: return CaracoisAoVento(t);   // v0.9x refeito
                 case 30: case 32: // AO VIVO (Mei Vox, v0.9r): canta ao microfone com o equalizador a pulsar atrás, aponta ao
                                   // público e acaba com um salto e confettis no "drop"
                 {
@@ -1068,6 +921,441 @@ namespace ITMJogo
                     }
                     break;
                 }
+            }
+            return p;
+        }
+
+        // ================================================================== v0.9x EMOTES NOVOS / REFEITOS
+        static float Liso(float a, float b, float x) { return Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((x - a) / Mathf.Max(0.0001f, b - a))); }
+        static float Rd(float q, float canal) { return Ruido(Mathf.FloorToInt(q), Mathf.FloorToInt(canal)); }
+
+        // MOONWALK (substitui os SALTINHOS): desliza para trás com os calcanhares a alternar, rodopia na ponta do pé e
+        // acaba a segurar o chapéu
+        static Pose Moonwalk(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float c = t % 3.4f;
+            if (c < 2.4f)
+            {
+                float r = c * PI * 2f / 0.55f;
+                p.pE = new Vector3(-12 * Pos(r), 0, -4); p.cE = new Vector3(48 * Pos(r), 0, 0);
+                p.pD = new Vector3(-12 * Pos(r + PI), 0, 4); p.cD = new Vector3(48 * Pos(r + PI), 0, 0);
+                p.desloc = new Vector3(0, 0, -0.55f * (c / 2.4f));
+                p.bE = new Vector3(-15 + 10 * S(r * 0.5f), 0, -12); p.bD = new Vector3(-15 - 10 * S(r * 0.5f), 0, 12);
+                p.aE = p.aD = new Vector3(-25, 0, 0);
+                p.tr = new Vector3(6, 0, 3 * S(r * 0.5f)); p.cab = new Vector3(4 * Abs(r * 0.5f), 0, 6 * S(r * 0.5f));
+            }
+            else if (c < 3.0f)
+            {
+                float u = Liso(2.4f, 3.0f, c);
+                p.raiz = new Vector3(0, 360f * u, 0); p.desloc = new Vector3(0, 0, -0.55f * (1f - u));
+                p.pD = new Vector3(-25, 0, 10); p.cD = new Vector3(70, 0, 0);
+                p.bE = new Vector3(0, 0, -70); p.bD = new Vector3(0, 0, 70); p.salto = 0.05f;
+            }
+            else
+            {
+                p.bD = new Vector3(-60, 0, 95); p.aD = new Vector3(0, 0, 105);            // mão no chapéu
+                p.bE = new Vector3(15, 0, -30); p.aE = new Vector3(-30, 0, 15);
+                p.pE = new Vector3(0, 0, -6); p.cE = new Vector3(20, 0, 0); p.cab = new Vector3(18, -10, 0); p.tr = new Vector3(8, 0, 0);
+                p.salto = 0.03f;
+            }
+            return p;
+        }
+
+        // RUNNING MAN (substitui a DANÇA DO KART, que se parecia com o PÉ NA TÁBUA do Vicente)
+        static Pose RunningMan(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float r = t * 7f;
+            p.pE = new Vector3(-62 * Pos(r) + 18 * Pos(r + PI), 0, -4); p.cE = new Vector3(85 * Pos(r) + 10, 0, 0);
+            p.pD = new Vector3(-62 * Pos(r + PI) + 18 * Pos(r), 0, 4); p.cD = new Vector3(85 * Pos(r + PI) + 10, 0, 0);
+            p.bE = new Vector3(-55 * S(r), 0, -14); p.aE = new Vector3(-80, 0, 0);
+            p.bD = new Vector3(55 * S(r), 0, 14); p.aD = new Vector3(-80, 0, 0);
+            p.tr = new Vector3(10, 6 * S(r), 0); p.cab = new Vector3(6 * Abs(r), 0, 0);
+            p.salto = 0.04f * Abs(r);
+            return p;
+        }
+
+        // FLOSS (substitui as PALMAS): braços esticados a passar à frente e atrás do corpo, anca para o lado contrário
+        static Pose Floss(float t)
+        {
+            var p = new Pose(); float k = S(t * 7.5f), k2 = S(t * 15f);
+            p.bE = new Vector3(-28 * k2, 0, -14 + 26 * k); p.bD = new Vector3(-28 * k2, 0, 14 + 26 * k);
+            p.aE = p.aD = new Vector3(-5, 0, 0);
+            p.tr = new Vector3(0, 0, -10 * k); p.desloc = new Vector3(-0.045f * k, 0, 0);
+            p.pE = new Vector3(0, 0, -6 + 8 * k); p.pD = new Vector3(0, 0, 6 + 8 * k);
+            p.cab = new Vector3(0, 0, 8 * k); p.salto = 0.015f * Mathf.Abs(k2);
+            return p;
+        }
+
+        // BATERIA NO AR (substitui a GUITARRA, que se parecia com o HEADBANG do Jhonny B.): baquetas a alternar, pedal do bombo
+        // e de 1,2 em 1,2 s um golpe no prato lá em cima
+        static Pose Bateria(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float c = t % 1.2f, r = t * 12f;
+            p.bE = new Vector3(-50, 0, -28); p.bD = new Vector3(-50, 0, 28);
+            p.aE = new Vector3(-55 - 35 * Pos(r), 0, 10); p.aD = new Vector3(-55 - 35 * Pos(r + PI), 0, -10);
+            if (c > 0.95f) { float u = Mathf.Sin((c - 0.95f) / 0.25f * PI); p.bD = new Vector3(-80 - 30 * u, 0, 60 + 20 * u); p.aD = new Vector3(-30, 0, 0); }
+            p.pD = new Vector3(-22, 0, 8); p.cD = new Vector3(40 + 18 * Pos(t * 6f * PI / 3f), 0, 0);
+            p.pE = new Vector3(-22, 0, -8); p.cE = new Vector3(40, 0, 0);
+            p.tr = new Vector3(8, 0, 0); p.cab = new Vector3(14 * Abs(t * 6f), 0, 0); p.salto = -0.12f;
+            return p;
+        }
+
+        // BAIANO DE GEMA (Paulo): samba no pé a sério, rodopio e pose a apontar para o céu a sacudir os ombros
+        static Pose BaianoDeGema(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float c = t % 4.4f;
+            if (c < 2.4f)
+            {
+                float r = c * 9f;
+                p.pE = new Vector3(-26 * Pos(r), 0, -5); p.cE = new Vector3(48 * Pos(r), 0, 0);
+                p.pD = new Vector3(-26 * Pos(r + PI), 0, 5); p.cD = new Vector3(48 * Pos(r + PI), 0, 0);
+                p.raiz = new Vector3(0, 14 * S(r * 0.5f), 0); p.tr = new Vector3(4, 0, 9 * S(r * 0.5f));
+                p.bE = new Vector3(-40 + 30 * S(r * 0.5f), 0, -50); p.bD = new Vector3(-40 - 30 * S(r * 0.5f), 0, 50);
+                p.aE = new Vector3(-60, 0, -20); p.aD = new Vector3(-60, 0, 20);
+                p.cab = new Vector3(-4, 8 * S(r * 0.5f), 8 * S(r * 0.5f)); p.salto = 0.035f * Abs(r);
+            }
+            else if (c < 3.1f)
+            {
+                float u = Liso(2.4f, 3.1f, c);
+                p.raiz = new Vector3(0, 360f * u, 0); p.salto = 0.12f * Mathf.Sin(u * PI);
+                p.bE = new Vector3(0, 0, -100); p.bD = new Vector3(0, 0, 100);
+                p.pD = new Vector3(-30, 0, 0); p.cD = new Vector3(60, 0, 0);
+            }
+            else
+            {
+                float sh = S(c * 22f);
+                p.bD = new Vector3(-20, 0, 152); p.aD = new Vector3(0, 0, 10);
+                p.bE = new Vector3(10, 0, -40); p.aE = new Vector3(-70, 0, 40);
+                p.tr = new Vector3(-4, 7 * sh, 0); p.cab = new Vector3(-14, -10, 6);
+                p.pE = new Vector3(0, 0, -10); p.cE = new Vector3(15, 0, 0);
+            }
+            return p;
+        }
+
+        // IPPON (Paulo Judo): saudação, guarda com as mãos a agarrar o kimono, PROJEÇÃO pelo ombro (seoi-nage) e salto de vitória
+        static Pose Ippon(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float c = t % 4.8f;
+            if (c < 0.8f)
+            {
+                float k = Mathf.Sin(c / 0.8f * PI);
+                p.tr = new Vector3(42 * k, 0, 0); p.cab = new Vector3(15 * k, 0, 0);
+                p.bE = new Vector3(0, 0, -6); p.bD = new Vector3(0, 0, 6);
+            }
+            else if (c < 1.8f)
+            {
+                float s = S(c * 6f);
+                p.pE = new Vector3(-18, 0, -14); p.pD = new Vector3(-14, 0, 14); p.cE = p.cD = new Vector3(34, 0, 0);
+                p.bE = new Vector3(-70, 0, -16); p.aE = new Vector3(-62, 0, 0); p.bD = new Vector3(-70, 0, 16); p.aD = new Vector3(-62, 0, 0);
+                p.tr = new Vector3(12, 8 * s, 0); p.desloc = new Vector3(0.03f * s, 0, 0); p.salto = -0.06f;
+            }
+            else if (c < 2.8f)
+            {
+                float vira = Liso(1.8f, 2.2f, c), puxa = Liso(2.2f, 2.8f, c);
+                p.raiz = new Vector3(0, 180f * vira, 0);
+                p.tr = new Vector3(12 + 55 * puxa, 0, 0); p.cab = new Vector3(10 * puxa, 0, 0);
+                p.bD = new Vector3(Mathf.Lerp(-160, -15, puxa), 0, 18); p.aD = new Vector3(-45, 0, 0);
+                p.bE = new Vector3(Mathf.Lerp(-120, -40, puxa), 0, -10); p.aE = new Vector3(-70, 0, 0);
+                p.pE = new Vector3(-20, 0, -12); p.pD = new Vector3(-20, 0, 12); p.cE = p.cD = new Vector3(45, 0, 0);
+                p.salto = -0.1f;
+            }
+            else if (c < 3.3f)
+            {
+                p.raiz = new Vector3(0, Mathf.Lerp(180f, 360f, Liso(2.8f, 3.3f, c)), 0);
+                p.bE = new Vector3(-30, 0, -20); p.bD = new Vector3(-30, 0, 20); p.aE = p.aD = new Vector3(-60, 0, 0);
+            }
+            else
+            {
+                float j = Mathf.Sin(Mathf.Clamp01((c - 3.3f) / 0.5f) * PI);
+                p.salto = 0.32f * j; p.pE = p.pD = new Vector3(-25 * j, 0, 0); p.cE = p.cD = new Vector3(60 * j, 0, 0);
+                p.bD = new Vector3(-10, 0, 155); p.aD = new Vector3(0, 0, 20);
+                p.bE = new Vector3(10, 0, -35); p.aE = new Vector3(-70, 0, 40); p.cab = new Vector3(-15, 0, 0);
+            }
+            return p;
+        }
+
+        // SPRINGLOCK (Paulo Golden Animatronic): anda aos solavancos para a frente, roda a cabeça 170° devagar e dá o susto
+        static Pose Springlock(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float c = t % 4.2f;
+            float q = Mathf.Floor(t * 5f);
+            if (c < 2.2f)
+            {
+                bool par = Mathf.Repeat(q, 2f) < 1f;
+                p.pE = new Vector3(par ? -22 : 6, 0, 0); p.pD = new Vector3(par ? 6 : -22, 0, 0);
+                p.cE = new Vector3(par ? 20 : 0, 0, 0); p.cD = new Vector3(par ? 0 : 20, 0, 0);
+                p.bE = new Vector3(-85, 0, -10); p.bD = new Vector3(-85, 0, 10); p.aE = p.aD = new Vector3(-8, 0, 0);
+                p.cab = new Vector3(10 * Rd(q, 1), 28 * Rd(q, 3), 16 * Rd(q, 5)); p.tr = new Vector3(4, 8 * Rd(q, 2), 4 * Rd(q, 7));
+                p.desloc = new Vector3(0, 0, 0.022f * Mathf.Floor(c * 5f));
+            }
+            else if (c < 2.9f)
+            {
+                float u = Liso(2.2f, 2.9f, c);
+                p.cab = new Vector3(5 + 4 * Rd(q, 4), 170f * u + 6 * Rd(q, 6), 0);
+                p.bE = new Vector3(-30, 0, -8); p.bD = new Vector3(-30, 0, 8); p.desloc = new Vector3(0, 0, 0.22f);
+            }
+            else if (c < 3.4f)
+            {
+                float k = Mathf.Sin((c - 2.9f) / 0.5f * PI);
+                p.cab = new Vector3(-20 * k, 170f * (1f - k), 10 * Rd(t * 30f, 8));
+                p.tr = new Vector3(30 * k, 0, 0); p.bE = new Vector3(-150 * k - 30, 0, -40); p.bD = new Vector3(-150 * k - 30, 0, 40);
+                p.aE = p.aD = new Vector3(-20 * k, 0, 0);
+                p.desloc = new Vector3(0, 0, 0.22f + 0.3f * k); p.salto = 0.12f * k;
+            }
+            else
+            {
+                float u = Liso(3.4f, 4.2f, c);
+                p.cab = new Vector3(12 * Rd(q, 9), 15 * Rd(q, 10), 20 * Rd(q, 11)); p.desloc = new Vector3(0, 0, 0.22f * (1f - u));
+                p.bE = new Vector3(-40 * Rd(q, 12), 0, -20); p.bD = new Vector3(-40 * Rd(q, 13), 0, 20);
+            }
+            return p;
+        }
+
+        // RUGIDO (Dino): passos de T-rex que fazem tremer o chão, bracinhos a abanar e cauda a dar a dar, inclina-se para trás e
+        // RUGE para o céu a abanar a cabeça
+        static Pose RugidoDino(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float c = t % 4.6f;
+            p.aE = new Vector3(-80 + 25 * S(t * 14f), 0, 0); p.aD = new Vector3(-80 + 25 * S(t * 14f + PI), 0, 0);
+            p.bE = new Vector3(-70, 0, -6); p.bD = new Vector3(-70, 0, 6);
+            if (c < 2.4f)
+            {
+                float r = c * PI * 2f / 1.2f;
+                p.pE = new Vector3(-42 * Pos(r), 0, -6); p.cE = new Vector3(55 * Pos(r), 0, 0);
+                p.pD = new Vector3(-42 * Pos(r + PI), 0, 6); p.cD = new Vector3(55 * Pos(r + PI), 0, 0);
+                p.raiz = new Vector3(0, 16 * S(r * 0.5f), 6 * S(r)); p.tr = new Vector3(16, 0, 0);
+                p.cab = new Vector3(-4 + 8 * Abs(r), 10 * S(r * 0.5f), 0);
+                float pancada = Mathf.Pow(Abs(r), 8f);
+                p.salto = -0.04f + 0.04f * Abs(r) - 0.02f * pancada; p.desloc = new Vector3(0.01f * pancada * Rd(t * 30f, 2), 0, 0);
+            }
+            else if (c < 3.0f)
+            {
+                float u = Liso(2.4f, 3.0f, c);
+                p.tr = new Vector3(Mathf.Lerp(16, -25, u), 0, 0); p.cab = new Vector3(Mathf.Lerp(0, -45, u), 0, 0);
+                p.pE = new Vector3(-10, 0, -10); p.pD = new Vector3(5, 0, 10);
+            }
+            else if (c < 4.2f)
+            {
+                p.tr = new Vector3(-25, 0, 0); p.cab = new Vector3(-45 + 5 * S(c * 40f), 18 * S(c * 3f), 4 * S(c * 31f));
+                p.aE = new Vector3(-90 + 40 * S(c * 22f), 0, 0); p.aD = new Vector3(-90 + 40 * S(c * 22f + PI), 0, 0);
+                p.pE = new Vector3(-10, 0, -10); p.pD = new Vector3(5, 0, 10); p.desloc = new Vector3(0.01f * S(c * 50f), 0, 0);
+            }
+            else p.tr = new Vector3(Mathf.Lerp(-25, 16, Liso(4.2f, 4.6f, c)), 0, 0);
+            return p;
+        }
+
+        // LASER DO VISOR (Mecha Dino): liga-se aos solavancos, dispara os canhões dos braços (com recuo), varre o chão com o
+        // laser do visor e desliga-se
+        static Pose MechaDino(float t)
+        {
+            var p = new Pose(); float c = t % 5f;
+            if (c < 0.8f)
+            {
+                float v = Mathf.Floor(c / 0.8f * 3f) / 3f;
+                p.tr = new Vector3(30 * (1 - v), 0, 0); p.cab = new Vector3(30 * (1 - v), 0, 0);
+                p.pE = p.pD = new Vector3(-30 * (1 - v), 0, 0); p.cE = p.cD = new Vector3(55 * (1 - v), 0, 0); p.salto = -0.15f * (1 - v);
+                p.bE = new Vector3(5, 0, -8); p.bD = new Vector3(5, 0, 8);
+            }
+            else if (c < 2.4f)
+            {
+                float q = Mathf.Floor((c - 0.8f) * 5f), f = (c - 0.8f) * 5f - q, rec = Mathf.Exp(-f * 6f);
+                bool esq = Mathf.Repeat(q, 2f) < 1f;
+                p.bE = new Vector3(-90 + (esq ? 18 * rec : 0), 0, -6); p.bD = new Vector3(-90 + (esq ? 0 : 18 * rec), 0, 6);
+                p.aE = new Vector3(esq ? -10 * rec : 0, 0, 0); p.aD = new Vector3(esq ? 0 : -10 * rec, 0, 0);
+                p.tr = new Vector3(4, esq ? -6 : 6, 0); p.cab = new Vector3(4, esq ? -8 : 8, 0);
+                p.pE = new Vector3(-10, 0, -10); p.pD = new Vector3(10, 0, 10); p.desloc = new Vector3(0, 0, -0.02f * rec);
+            }
+            else if (c < 4.2f)
+            {
+                float s = S((c - 2.4f) * 2.6f);
+                p.cab = new Vector3(14, 50 * s, 0); p.tr = new Vector3(8, 16 * s, 0);
+                p.bE = new Vector3(-50, 0, -20); p.bD = new Vector3(-50, 0, 20); p.aE = p.aD = new Vector3(-70, 0, 0);
+                p.pE = new Vector3(0, 0, -12); p.pD = new Vector3(0, 0, 12);
+            }
+            else
+            {
+                float u = Liso(4.2f, 4.6f, c);
+                p.tr = new Vector3(25 * u, 0, 0); p.cab = new Vector3(35 * u, 0, 0); p.salto = -0.05f * u;
+                p.bE = new Vector3(5, 0, -5); p.bD = new Vector3(5, 0, 5); p.cE = p.cD = new Vector3(20 * u, 0, 0);
+            }
+            return p;
+        }
+
+        // FIT CHECK (Santos): puxa as lapelas do casaco, sacode o pó dos ombros, dá uma volta a mostrar o casaco e "pistolas" com os dedos
+        static Pose FitCheck(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float c = t % 5.2f;
+            if (c < 1.2f)
+            {
+                float q = Abs(c * 6f);
+                p.bE = new Vector3(-60, 0, -22); p.aE = new Vector3(-115, 0, 10); p.bD = new Vector3(-60, 0, 22); p.aD = new Vector3(-115, 0, -10);
+                p.tr = new Vector3(-6 * q, 0, 0); p.cab = new Vector3(-10, 0, 0); p.salto = 0.02f * q;
+            }
+            else if (c < 2.4f)
+            {
+                bool dir = c < 1.8f; float f = 18 * S(c * 30f);
+                if (dir) { p.bD = new Vector3(-70, 0, -32); p.aD = new Vector3(-125 + f, 0, 0); p.bE = new Vector3(5, 0, -12); p.cab = new Vector3(0, -28, 0); }
+                else { p.bE = new Vector3(-70, 0, 32); p.aE = new Vector3(-125 + f, 0, 0); p.bD = new Vector3(5, 0, 12); p.cab = new Vector3(0, 28, 0); }
+                p.tr = new Vector3(0, dir ? -8 : 8, 0);
+            }
+            else if (c < 3.6f)
+            {
+                float u = Liso(2.4f, 3.6f, c), r = (c - 2.4f) * 8f;
+                p.raiz = new Vector3(0, 360f * u, 0);
+                p.bE = new Vector3(10, 0, -10); p.aE = new Vector3(-30, 0, 18); p.bD = new Vector3(10, 0, 10); p.aD = new Vector3(-30, 0, -18);
+                p.pE = new Vector3(-15 * Pos(r), 0, 0); p.pD = new Vector3(-15 * Pos(r + PI), 0, 0); p.cE = new Vector3(25 * Pos(r), 0, 0); p.cD = new Vector3(25 * Pos(r + PI), 0, 0);
+            }
+            else
+            {
+                float tiro = Mathf.Exp(-Mathf.Repeat(c - 3.6f, 0.4f) * 9f);
+                p.bE = new Vector3(-85 - 12 * tiro, 0, -14); p.bD = new Vector3(-85 - 12 * tiro, 0, 14); p.aE = p.aD = new Vector3(-6 * tiro, 0, 0);
+                p.cab = new Vector3(-6, 0, 10); p.tr = new Vector3(-5, 0, 0); p.pD = new Vector3(0, 0, 12);
+            }
+            return p;
+        }
+
+        // CTRL+Z (.PNG Guy, imagem plana: só mexe o corpo inteiro): esvoaça como uma folha, vira-se ao contrário duas vezes,
+        // "desfaz" aos saltos para trás e para a frente e roda aos 90° como a ferramenta de rodar imagens
+        static Pose CtrlZ(float t)
+        {
+            var p = new Pose(); float c = t % 4.8f;
+            if (c < 1.6f)
+            {
+                p.raiz = new Vector3(15 * S(c * 6f), 25 * S(c * 2f), 20 * S(c * 4.3f));
+                p.salto = 0.12f + 0.07f * S(c * 5f); p.desloc = new Vector3(0.08f * S(c * 3f), 0, 0);
+            }
+            else if (c < 2.4f) p.raiz = new Vector3(0, 720f * Liso(1.6f, 2.4f, c), 0);
+            else if (c < 3.6f)
+            {
+                float q = Mathf.Floor((c - 2.4f) * 6f);
+                p.desloc = new Vector3((Mathf.Repeat(q, 3f) - 1f) * 0.25f, 0, 0);
+                p.raiz = new Vector3(0, 0, 8 * Rd(q, 3)); p.salto = 0.03f * Mathf.Abs(Rd(q, 5));
+            }
+            else
+            {
+                float q = Mathf.Min(4f, Mathf.Floor((c - 3.6f) / 0.24f));
+                p.raiz = new Vector3(0, 0, 90f * q); p.salto = q > 0 && q < 4 ? 0.35f : 0.05f;
+            }
+            return p;
+        }
+
+        // TREINO COMPLETO (Santos Gym): flexões a sério, levanta-se, roscas de bíceps com halteres e pose de "duplo bíceps" a tremer
+        static Pose TreinoGym(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float c = t % 6f;
+            if (c < 2.4f)
+            {
+                float f = Abs(c * 2.6f);
+                p.raiz = new Vector3(78, 0, 0); p.salto = 0.12f + 0.12f * f;
+                p.bE = new Vector3(-80, 0, -25); p.bD = new Vector3(-80, 0, 25); p.aE = p.aD = new Vector3(-55 * (1 - f), 0, 0);
+                p.cab = new Vector3(-50, 0, 0);
+            }
+            else if (c < 2.9f)
+            {
+                float u = Liso(2.4f, 2.9f, c);
+                p.raiz = new Vector3(78 * (1 - u), 0, 0); p.salto = 0.2f * (1 - u); p.cab = new Vector3(-50 * (1 - u), 0, 0);
+                p.cE = p.cD = new Vector3(60 * Mathf.Sin(u * PI), 0, 0); p.pE = p.pD = new Vector3(-40 * Mathf.Sin(u * PI), 0, 0);
+            }
+            else if (c < 4.6f)
+            {
+                float r = (c - 2.9f) * 5f;
+                p.bE = new Vector3(-5, 0, -12); p.bD = new Vector3(-5, 0, 12);
+                p.aE = new Vector3(-20 - 110 * Pos(r), 0, 0); p.aD = new Vector3(-20 - 110 * Pos(r + PI), 0, 0);
+                p.tr = new Vector3(-4, 0, 3 * S(r)); p.cab = new Vector3(4 * Abs(r), 0, 0);
+                p.pE = new Vector3(0, 0, -8); p.pD = new Vector3(0, 0, 8);
+            }
+            else
+            {
+                float tr = S(c * 40f);
+                p.bE = new Vector3(0, 0, -90); p.bD = new Vector3(0, 0, 90); p.aE = new Vector3(0, 0, -112); p.aD = new Vector3(0, 0, 112);
+                p.tr = new Vector3(-8 + 2 * tr, 0, 0); p.cab = new Vector3(-15, 0, 2 * tr);
+                p.pE = new Vector3(0, 0, -12); p.pD = new Vector3(0, 0, 12); p.cE = p.cD = new Vector3(10, 0, 0);
+            }
+            return p;
+        }
+
+        // CARACÓIS AO VENTO (Paula): atira o cabelo, desfile de passerelle com a anca a balançar, rodopio, manda um beijinho
+        // (corações) e pose final
+        static Pose CaracoisAoVento(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float c = t % 5.6f;
+            p.bE = new Vector3(5, 0, -48); p.aE = new Vector3(-95, 0, 50);          // mão na cintura (por cima da saia)
+            if (c < 1.0f)
+            {
+                float u = c / 1.0f, flip = Mathf.Sin(Mathf.Min(1f, u * 1.6f) * PI);
+                p.cab = new Vector3(Mathf.Lerp(30, -25, Liso(0f, 0.5f, c)) * flip, 25 * flip, 0);
+                p.bD = new Vector3(-20, 0, 60 + 90 * flip); p.aD = new Vector3(0, 0, 60 * flip); p.tr = new Vector3(-10 * flip, 0, 0);
+            }
+            else if (c < 3.2f)
+            {
+                float r = (c - 1.0f) * 4.5f;
+                p.pE = new Vector3(-25 * Pos(r), 0, -6 * Pos(r)); p.cE = new Vector3(35 * Pos(r), 0, 0);
+                p.pD = new Vector3(-25 * Pos(r + PI), 0, 6 * Pos(r + PI)); p.cD = new Vector3(35 * Pos(r + PI), 0, 0);
+                p.raiz = new Vector3(0, 0, 5 * S(r)); p.tr = new Vector3(-4, 8 * S(r), 0);
+                p.bD = new Vector3(-15 * S(r), 0, 14); p.aD = new Vector3(-20, 0, 0);
+                p.desloc = new Vector3(0, 0, 0.28f * Mathf.Sin(Liso(1.0f, 3.2f, c) * PI)); p.cab = new Vector3(-5, -6 * S(r), 0);
+            }
+            else if (c < 3.9f)
+            {
+                float u = Liso(3.2f, 3.9f, c);
+                p.raiz = new Vector3(0, 360f * u, 0); p.bD = new Vector3(0, 0, 100); p.salto = 0.05f * Mathf.Sin(u * PI);
+            }
+            else if (c < 4.6f)
+            {
+                float k = Liso(4.15f, 4.4f, c);
+                p.bD = new Vector3(Mathf.Lerp(-60, -85, k), 0, Mathf.Lerp(30, 45, k)); p.aD = new Vector3(Mathf.Lerp(-125, -10, k), 0, 0);
+                p.cab = new Vector3(-5 + 10 * (1 - k), -10, 6);
+            }
+            else
+            {
+                p.bD = new Vector3(0, 0, 150); p.aD = new Vector3(0, 0, 40);
+                p.cab = new Vector3(-8, -14, 10); p.pD = new Vector3(-10, 0, 10); p.cD = new Vector3(20, 0, 0);
+            }
+            return p;
+        }
+
+        // SOPRO AZUL (Dragão Azul): agacha-se, levanta voo a bater as asas, inspira fundo, sopra fogo azul a varrer da esquerda
+        // para a direita, aterra e faz pose de dragão orgulhoso
+        static Pose SoproAzul(float t)
+        {
+            var p = new Pose(); float PI = Mathf.PI; float c = t % 5f;
+            if (c < 0.8f)
+            {
+                float u = Liso(0f, 0.6f, c);
+                p.tr = new Vector3(25 * u, 0, 0); p.pE = p.pD = new Vector3(-40 * u, 0, 0); p.cE = p.cD = new Vector3(70 * u, 0, 0);
+                p.salto = -0.12f * u; p.bE = new Vector3(20, 0, -30); p.bD = new Vector3(20, 0, 30);
+            }
+            else if (c < 3.9f)
+            {
+                float voo = Liso(0.8f, 1.4f, c), bate = S(c * 12f);
+                p.salto = 0.45f * voo + 0.04f * bate;
+                p.pE = p.pD = new Vector3(15, 0, 0); p.cE = p.cD = new Vector3(30, 0, 0);
+                if (c < 1.8f) { p.bE = new Vector3(0, 0, -60 - 50 * bate); p.bD = new Vector3(0, 0, 60 + 50 * bate); p.aE = new Vector3(0, 0, -20); p.aD = new Vector3(0, 0, 20); p.tr = new Vector3(10, 0, 0); }
+                else if (c < 2.4f)
+                {
+                    float v = Liso(1.8f, 2.4f, c);
+                    p.tr = new Vector3(10 - 35 * v, 0, 0); p.cab = new Vector3(-35 * v, 0, 0);
+                    p.bE = new Vector3(30 * v, 0, -50); p.bD = new Vector3(30 * v, 0, 50);
+                }
+                else
+                {
+                    float s = S((c - 2.4f) * 2.5f);
+                    p.tr = new Vector3(20, 0, 0); p.cab = new Vector3(10, 45 * s, 0); p.raiz = new Vector3(0, 10 * s, 0);
+                    p.bE = new Vector3(-60, 0, -20); p.bD = new Vector3(-60, 0, 20); p.aE = p.aD = new Vector3(-40, 0, 0);
+                    p.desloc = new Vector3(0, 0, -0.02f * Mathf.Abs(S(c * 30f)));
+                }
+            }
+            else if (c < 4.4f)
+            {
+                float u = Liso(3.9f, 4.3f, c);
+                p.salto = 0.45f * (1 - u * u) - 0.08f * Mathf.Sin(Mathf.Clamp01((c - 4.1f) / 0.3f) * PI);
+                p.cE = p.cD = new Vector3(50 * u, 0, 0); p.pE = p.pD = new Vector3(-25 * u, 0, 0);
+                p.bE = new Vector3(0, 0, -70); p.bD = new Vector3(0, 0, 70);
+            }
+            else
+            {
+                p.tr = new Vector3(-10, 0, 0); p.cab = new Vector3(-15, -10, 0);
+                BracosCruzados(ref p);
             }
             return p;
         }
