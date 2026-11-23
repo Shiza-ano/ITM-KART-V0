@@ -52,3 +52,26 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] **Zip com todos os sons organizados** (nomes claros, variantes separadas por personagem e LEIA-ME de onde/quem usa cada um): entregue no chat.
 - [x] **Raridades dos karts**: proposta dada no chat (3 Comum / 3 Raro / 2 Épico / 2 Lendário / 2 Celestial). Não aplicada — à espera do Augusto.
 - [ ] **Raridades das personagens** (bloco 1): ainda à espera da decisão.
+
+## Bloco 3 (v0.9x) — 23/11/2026
+
+- [x] **Raridades das personagens** (escolha do Augusto) em `ITMClasses.raridade` e nas cartas (`cartas_3d.py` → `RAR`):
+      Comum Paulo, Mourão, Jhonny B, Santos, Vicente · Raro MJC, Hélder, Paula, .PNG GUY · Super Raro Team Dino Guy,
+      Francesinha, Coxinha, Cria do Rio · Épico Mecha Paulo, Rui Turbo, Paulo Animatronic · Mítico Mei Vox, Mentelisa, Magma ·
+      Lendário Gavião, Dino, João o Sujo · Celestial Espectro, Dragão Azul. As skins herdam a raridade da base. Cartas e retratos refeitos.
+- [x] **Kart dourado só no LENDA (nível 5)**: na garagem dá aviso "O DOURADO SÓ EXISTE NO NÍVEL LENDA"; na corrida só fica dourado
+      com nível 5. Os comandos ADM do dourado continuam a funcionar.
+- [x] **TESTE: +15 km/h em todos os karts** (`ITMGaragemTeste.TesteKmhExtra = 15f`; pôr a 0 para tirar).
+- [x] **Óculos da skin Equipa Dino (Cria do Rio)**: hastes e dobradiças até aos lados da cabeça (`ITMVersoes.Oculos`).
+- [x] **Coroa LENDA**: as placas das pontas das asas (frente e trás) agora são iguais dos dois lados (antes uma apontava para cima e a outra para baixo).
+- [x] **Ninja LENDA novo** (o antigo com textura IA só foi desativado — está comentado no `ITMGaragemTeste`).
+- [x] **Tanque LENDA e Chuveiro LENDA** refeitos de raiz (`Ferramentas/estilo_novo/lendas_v09v.py`).
+- [x] **Emotes gerais**: saíram Palmas, Pulinhos no ar, Guitarra e Dança do kart (pareciam os exclusivos do Jhonny B e do Vicente);
+      entraram MOONWALK, RUNNING MAN, FLOSS e BATERIA NO AR.
+- [x] **10 emotes exclusivos refeitos**: Paulo (Baiano de gema), Paulo Judo (Ippon), Paulo Golden (Springlock), Dino (Rugido),
+      Mecha Dino (canhões + laser), Santos (Fit check), .PNG GUY (Ctrl+Z), Santos Gym (treino com halteres), Paula (caracóis ao vento
+      e beijinho), Dragão Azul (sopro de fogo azul). Efeitos novos em `ITMEmoteFX`.
+- [x] **Perguntas sobre o kart dourado e os stats**: respondidas no chat (proposta das gemas à espera do OK).
+- [x] **Vídeo do YouTube (técnica URP)**: resumo em `V2/notas/video_urp.md` (no ramo `v2-unity6`).
+- [~] **V2 em Unity 6.3 (6000.3.29f1)**: tag `v1-final` + ramo `v2-unity6` + pasta `V2/`. Ver `V2/LEIA-ME.md` no ramo.
+- [ ] **Vídeos de gameplay** (pistas que parecem travar o piloto): à espera dos vídeos → guardar em `V2/videos/`.
