@@ -911,6 +911,104 @@ def k_chuveiro_lenda(M, P):
 
 
 # kart -> função do LENDA (karts_garagem.py junta isto ao LENDA5)
-LENDAS_V09V = dict(ninja='k_ninja_lenda', tanque='k_tanque_lenda', chuveiro='k_chuveiro_lenda',   # v0.9x
+# ================================================================== NINJA LENDA 2 (V2, "SHINOBI GT")
+def k_ninja_lenda2(M, P):
+    """V2 NINJA LENDA "SHINOBI GT": hipercarro em CUNHA (referência: Lamborghini Countach/Aventador e Sián) — nariz em
+    lâmina, capô com vincos, guarda-lamas largos e angulosos sobre as rodas, entradas de ar HEXAGONAIS nos flancos,
+    faróis em "Y" de néon, aileron enorme com placas em forma de ponta de KATANA, difusor com aletas e 4 escapes
+    hexagonais com chama violeta. KATANAS: uma desembainhada de cada lado ao longo do flanco (lâmina de aço com fio
+    claro, tsuba de ouro, cabo entrançado) e duas cruzadas atrás do banco. Máscara ninja nos faróis e shuriken no capô."""
+    R, D, E, neon = M['CORPO'], M['DET'], M['ESC'], M['NEON']
+    MET, OURO, PRETO = M['METAL'], M['OURO'], M['PRETO']
+    chassis_preto(M, P)
+    # casco central em cunha (baixo à frente, sobe para trás até ao motor)
+    est = [(128, 10, 7, 9, 10, 6), (118, 30, 7, 10.5, 12.5, 20), (104, 46, 7, 12, 15, 32), (84, 53, 7, 14, 18, 36),
+           (60, 54, 7, 15, 20, 36), (38, 47, 7, 15.5, 21.5, 33), (16, 41, 7, 16, 23, 29), (-12, 42, 7, 17, 26, 29),
+           (-38, 50, 7, 18.5, 29, 33), (-62, 56, 7.5, 20, 31, 37), (-86, 56, 8, 20, 31, 37), (-106, 52, 9, 19.5, 29, 34),
+           (-120, 44, 11, 18.5, 26, 28)]
+    c = loft([(y, secao_jdm(w, z0, zs, zt, wt)) for (y, w, z0, zs, zt, wt) in est], 'casco')
+    boole(c, caixa((0, -26, 44), (32, 58, 34), 8), 'DIFFERENCE')            # cockpit aberto para o piloto
+    # cavas das rodas (o casco largo passa POR CIMA das rodas, como num hipercarro)
+    for (y, z, r) in ((58.6, 13.35, 19.5), (-68.1, 15.9, 22.5)):
+        for sx in (1, -1): boole(c, cil((sx * 44, y, z), r, 34, rot=(0, 90, 0), v=40), 'DIFFERENCE')
+    bevel(c, 0.7, 3, 35); P(c, R, 35)
+    # vincos do capô (duas arestas em V) e shuriken pintado no capô
+    for s in (1, -1):
+        P(caixa((s * 9, 84, 17.6), (2.2, 70, 1.6), 0.6, rot=(-6, 0, s * 5), seg=2), D)
+    sh = estrela4(9, 2.6, 0.8); sh.location = (0, 70, 20.6); ativo(sh); bpy.ops.object.transform_apply(location=True); P(sh, MET, 20)
+    # arestas das cavas (friso escuro à volta de cada roda)
+    for s in (1, -1):
+        for (y, z, r) in ((58.6, 13.35, 19.8), (-68.1, 15.9, 22.8)):
+            P(toro((s * 46, y, z), r, 1.0, rot=(0, 90, 0), seg=40, mseg=6), E)
+    # metade de baixo PRETA (saia lateral e lábio da frente): o carro fica bicolor e mais baixo à vista
+    for s in (1, -1):
+        P(caixa((s * 42.5, -6, 9.5), (6, 46, 7), 2, seg=2), PRETO)
+    # "sobrancelhas" angulosas por cima das cavas (lâminas a seguir a roda) e respiros pretos atrás de cada roda
+    for s in (1, -1):
+        for (y, z, r) in ((58.6, 13.35, 19.8), (-68.1, 15.9, 22.8)):
+            for k in range(3): P(caixa((s * 50.5, y - r - 4 - k * 3.6, 18 - k * 0.6), (3, 1.6, 9 - k * 2), 0.3, seg=1), PRETO)
+    # espinha do motor atrás do cockpit (rampa angulosa à Countach) com respiros
+    P(caixa((0, -74, 36), (30, 54, 8), 2.5, rot=(-6, 0, 0), seg=2), R)
+    P(caixa((0, -74, 40.4), (22, 50, 1.6), 0.6, rot=(-6, 0, 0), seg=1), D)
+    for s in (1, -1): P(caixa((s * 15.6, -74, 36.5), (1.6, 52, 7), 0.4, rot=(-6, 0, 0), seg=1), E)
+    # flancos com entradas de ar HEXAGONAIS (atrás das rodas da frente e à frente das de trás)
+    for s in (1, -1):
+        for (y, tam, x) in ((28, 6.5, 44.2), (-30, 8.5, 45.2)):
+            hx = cil((s * x, y, 15), tam, 3, rot=(0, 90, 0), v=6); P(hx, PRETO)
+            P(toro((s * (x + 0.6), y, 15), tam, 0.9, rot=(0, 90, 0), seg=6, mseg=4), D)
+            for k in range(3): P(caixa((s * (x + 0.8), y, 15 - tam * 0.5 + k * tam * 0.5), (1, tam * 1.5, 0.7), 0.2, seg=1), E)
+    # nariz: lâmina (splitter) de aço com fio claro e máscara ninja com faróis em Y de néon
+    lam = placa([(-34, 0), (34, 0), (24, 9), (0, 17), (-24, 9)], 1.6, 'lamina'); lam.location = (0, 116, 6.5); ativo(lam)
+    bpy.ops.object.transform_apply(location=True); P(lam, MET, 20)
+    P(caixa((0, 131.6, 7.3), (14, 1.2, 1.4), 0.4, seg=1), M['BRANCO'])
+    mask = caixa((0, 112, 12.6), (40, 12, 4), 2, rot=(-14, 0, 0), seg=3); P(mask, PRETO)
+    for s in (1, -1):
+        P(caixa((s * 12, 116, 13.8), (10, 1.6, 1.4), 0.4, rot=(-14, 0, s * -18), seg=1), neon)    # traço do Y
+        P(caixa((s * 17.5, 112.5, 13.2), (1.4, 7, 1.4), 0.4, rot=(-14, 0, s * 35), seg=1), neon)  # perna do Y
+        P(caixa((s * 9, 117.6, 14.6), (9, 1.4, 1.2), 0.3, rot=(-14, 0, s * -10), seg=1), D)       # "sobrolho"
+    # KATANAS desembainhadas ao longo dos flancos (ponta virada para a frente)
+    for s in (1, -1):
+        y0, x, z = -30, 44.6, 7.6   # na soleira, entre as rodas, ponta para a frente
+        bl = placa([(0, 0), (40, 0.2), (56, 1.8), (66, 3.8), (63, 5.4), (50, 4.0), (34, 2.6), (0, 2.4)], 0.8, 'lamina')
+        bl.rotation_euler = (math.radians(90), 0, math.radians(90)); bl.location = (s * x, y0 + 6, z); ativo(bl)
+        bpy.ops.object.transform_apply(location=True, rotation=True); P(bl, MET, 15)
+        P(tubo([(s * (x + 0.2), y0 + 10, z + 2.0), (s * (x + 0.2), y0 + 64, z + 4.2)], 0.3, 'fio'), M['BRANCO'])
+        P(cil((s * x, y0 + 5, z + 1.2), 3.6, 1.2, rot=(90, 0, 0), v=10), OURO)                              # tsuba
+        P(tubo([(s * x, y0 + 4, z + 1.2), (s * x, y0 - 9, z + 1.0)], 1.3, 'cabo'), D)
+        for k in range(4): P(toro((s * x, y0 + 2 - k * 3, z + 1.1), 1.4, 0.35, rot=(90, 0, 0), seg=10, mseg=4), PRETO)
+    # KATANAS cruzadas atrás do banco (bainha preta, guarda de ouro, cabo roxo)
+    for s in (1, -1):
+        a = Vector((s * 13, -66, 31)); d = Vector((-s * 0.45, -0.18, 1)).normalized()
+        P(tubo([tuple(a), tuple(a + d * 44)], 1.9, 'bainha'), PRETO)
+        P(toro(tuple(a + d * 44.5), 1.95, 0.45, seg=12, mseg=4), OURO)
+        g = cil(tuple(a + d * 46), 4.6, 1.2, v=8); g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d); P(g, OURO)
+        P(tubo([tuple(a + d * 47), tuple(a + d * 61)], 1.6, 'cabo'), D)
+        for k in range(5): P(toro(tuple(a + d * (48 + k * 2.6)), 1.7, 0.45, seg=10, mseg=4), PRETO)
+        P(esfera(tuple(a + d * 62), (1.9, 1.9, 1.9), 10, 6), OURO)
+    # tampa do motor com grelha em lâminas e AILERON enorme com placas em ponta de katana
+    for k in range(6): P(caixa((0, -58 - k * 6.5, 41.6 - k * 0.7), (20, 2.2, 1.2), 0.4, rot=(8, 0, 0), seg=1), PRETO)
+    for s in (1, -1): P(caixa((s * 16, -104, 40), (3, 8, 18), 1, rot=(-12, 0, 0), seg=2), E)      # pilares
+    P(caixa((0, -110, 49), (94, 20, 2.6), 1, rot=(-8, 0, 0), seg=3), PRETO)
+    P(caixa((0, -117, 50.6), (92, 4, 3.6), 1, rot=(-8, 0, 0), seg=2), D)                                 # gurney
+    for s in (1, -1):
+        pl = placa_lado([(-14, -6), (12, -6), (18, 4), (6, 16), (-10, 12)], 1.4, (s * 47, -110, 47), 'placaKatana'); P(pl, MET, 20)
+        P(caixa((s * 47.6, -110, 47), (1, 22, 1), 0.3, seg=1), neon)
+        P(caixa((s * 56.6, -68.1, 27), (1.2, 30, 1.2), 0.3, seg=1), neon)
+    # difusor com aletas, 4 escapes hexagonais com chama violeta, farolins em lâmina
+    P(caixa((0, -119, 12), (58, 10, 8), 2, rot=(12, 0, 0), seg=2), PRETO)
+    for k in range(5): P(caixa((-20 + k * 10, -121, 11), (1.2, 12, 9), 0.3, rot=(12, 0, 0), seg=1), E)
+    for s in (1, -1):
+        for k in range(2):
+            x = s * (8 + k * 9); P(cil((x, -121, 21), 3.2, 8, rot=(90, 0, 0), v=6), MET)
+            P(cil((x, -125.2, 21), 2.2, 1, rot=(90, 0, 0), v=6), PRETO); chama(M, P, (x, -126, 21), 10, 2.2)
+        P(caixa((s * 20, -121.5, 27.5), (22, 1.4, 2), 0.5, rot=(0, 0, s * 8), seg=1), M['FAROLIN'])
+    banco(M, P, -38, 18, larg=30); volante(M, P, 2, 42)
+    P(caixa((0, 8, 28), (22, 8, 8), 3, rot=(-20, 0, 0)), E)
+    
+    neon_baixo(M, P, 26, 180)
+    return 'gorda'
+
+
+LENDAS_V09V = dict(ninja='k_ninja_lenda2', tanque='k_tanque_lenda', chuveiro='k_chuveiro_lenda',   # v0.9x
                    taco='k_taco_lenda', pizza='k_pizza_lenda', jdm='k_jdm_lenda', trono='k_trono_lenda2',
                    pesadelo='k_pesadelo_lenda2', coroa='k_coroa_lenda2')
