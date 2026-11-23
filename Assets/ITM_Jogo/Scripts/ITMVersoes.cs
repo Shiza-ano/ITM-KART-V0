@@ -29,7 +29,12 @@ namespace ITMJogo
         public static bool Tem(int id, int v)
         {
             if (ITMProgresso.Flag("adm_ver_" + v + "_" + id)) return true;
-            if (v == ITMVariantes.Sombra) return PlayerPrefs.GetInt("ITM_VarS_" + id, 0) == 1;
+            if (v == ITMVariantes.Sombra)
+            {
+                if (PlayerPrefs.GetInt("ITM_VarS_" + id, 0) == 1) return true;
+                // V2: vencer a Taça do Espectro (o boss) abre TODOS os possuídos de uma vez — menos os 2 Imponentes
+                return !Imponente(id) && ITMTacasAB.Feito(ITMTacasAB.Lista.Length - 1, 4);
+            }
             return Pontos(id, EqDe(v)) >= Meta;
         }
 
@@ -44,8 +49,8 @@ namespace ITMJogo
         {
             if (v == ITMVariantes.Sombra)
             {
-                if (id == 21) return "vence os 5 bosses com o Espectro (" + BossesVencidos(21) + "/5)";
-                return "vence o boss ESPECTRO (Taça Espectro) com esta personagem";
+                if (Imponente(id)) return "??? — SEGREDO";
+                return "vence o boss ESPECTRO (Taça Espectro): abre todos os possuídos";
             }
             int eq = EqDe(v);
             return "evento de equipas: " + Pontos(id, eq) + "/" + Meta + " pontos pela EQUIPA " + NomesEquipa[eq];
@@ -64,6 +69,7 @@ namespace ITMJogo
             if (sAntes < MetaSemana && sAntes + ganho >= MetaSemana)
             {
                 ITMLoja.Ganhar(PremioSemana);
+                ITMGemas.Ganhar(ITMGemas.PorSemanaEquipas, "semana de equipas");
                 ITMAvisos.Mostrar("EQUIPA " + NomesEquipa[eq] + ": SEMANA COMPLETA!", "+" + PremioSemana + " moedas", ITMUI.Hex(CoresEquipa[eq]));
             }
             if (antes < Meta && depois >= Meta)
@@ -71,20 +77,39 @@ namespace ITMJogo
             return "EQUIPA " + NomesEquipa[eq] + " +" + ganho + (depois < Meta ? " (" + depois + "/" + Meta + ")" : "");
         }
 
+        // V2: os Imponentes (Espectro e Magma) são SECRETOS
+        public static bool Imponente(int id) { return id == 21 || id == 13; }
+        public const string TituloImponente = "x:arauto do fim";   // título roxo especial do segredo
+
         // boss vencido (evento 5 de uma taça) com esta personagem
         public static void BossVencido(int taca, int piloto)
         {
             if (piloto < 0) return;
             PlayerPrefs.SetInt("ITM_BossP_" + piloto + "_" + taca, 1);
-            if (taca == ITMTacasAB.Lista.Length - 1 && piloto != 21 && PlayerPrefs.GetInt("ITM_VarS_" + piloto, 0) == 0)
+            // V2: a Taça do Espectro vencida pela 1.ª vez abre TODOS os possuídos (e o próprio Espectro junta-se a ti)
+            if (taca == ITMTacasAB.Lista.Length - 1 && PlayerPrefs.GetInt("ITM_TodosPossuidos", 0) == 0)
+            {
+                PlayerPrefs.SetInt("ITM_TodosPossuidos", 1);
+                ITMAvisos.Mostrar("O ESPECTRO POSSUIU TODOS!", "todas as versões POSSUÍDO estão abertas", ITMUI.Hex("B040FF"));
+            }
+            PlayerPrefs.Save();
+        }
+
+        // V2 SEGREDO DO IMPONENTE: depois de venceres a Taça do Espectro, volta a fazer os 5 eventos dela com o ESPECTRO
+        // (ou com o MAGMA): ganhas a versão IMPONENTE dessa personagem e o título roxo "ARAUTO DO FIM".
+        // Chamado em cada evento passado, ANTES de o marcar (só conta se o boss já tinha sido vencido antes).
+        public static void EventoCom(int taca, int e, int piloto)
+        {
+            if (!Imponente(piloto) || taca != ITMTacasAB.Lista.Length - 1) return;
+            if (!ITMTacasAB.Feito(taca, 4)) return;   // tem de ser a REPETIÇÃO da taça
+            PlayerPrefs.SetInt("ITM_ImpEv_" + piloto + "_" + e, 1);
+            int n = 0;
+            for (int k = 0; k < 5; k++) if (PlayerPrefs.GetInt("ITM_ImpEv_" + piloto + "_" + k, 0) == 1) n++;
+            if (n >= 5 && PlayerPrefs.GetInt("ITM_VarS_" + piloto, 0) == 0)
             {
                 PlayerPrefs.SetInt("ITM_VarS_" + piloto, 1);
-                ITMAvisos.Mostrar("O ESPECTRO POSSUIU " + ITMElenco.Nomes[piloto].ToUpperInvariant() + "!", "versão " + ITMVariantes.Nome(piloto, ITMVariantes.Sombra) + " desbloqueada", ITMUI.Hex("B040FF"));
-            }
-            if (piloto == 21 && BossesVencidos(21) >= ITMTacasAB.Lista.Length && PlayerPrefs.GetInt("ITM_VarS_21", 0) == 0)
-            {
-                PlayerPrefs.SetInt("ITM_VarS_21", 1);
-                ITMAvisos.Mostrar("ESPECTRO IMPONENTE!", "a forma final do Espectro é tua", ITMUI.Hex("B040FF"));
+                ITMProgresso.DesbloquearTitulo(TituloImponente);
+                ITMAvisos.Mostrar(ITMElenco.Nomes[piloto].ToUpperInvariant() + " IMPONENTE!", "segredo descoberto · título ARAUTO DO FIM", ITMUI.Hex("B040FF"));
             }
             PlayerPrefs.Save();
         }

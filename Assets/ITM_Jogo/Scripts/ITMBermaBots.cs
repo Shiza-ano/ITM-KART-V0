@@ -37,8 +37,16 @@ namespace ITMJogo
                 f /= comp;
                 Vector3 dir = Vector3.Cross(Vector3.up, f);
                 float w = (larguras[i] + larguras[(i + 1) % n]) * 0.5f + 0.6f;
+                // V2: nas curvas angulares o muro de DENTRO entrava na estrada do pedaço seguinte (os bots "batiam em
+                // nada" e eram atirados para trás). Nas curvas de mais de 20 graus fica só o muro de fora.
+                Vector3 fa = a - pontos[(i - 1 + n) % n]; fa.y = 0f;
+                Vector3 fb = pontos[(i + 2) % n] - b; fb.y = 0f;
+                float curva1 = fa.sqrMagnitude > 0.0025f ? Vector3.SignedAngle(fa, f, Vector3.up) : 0f;
+                float curva2 = fb.sqrMagnitude > 0.0025f ? Vector3.SignedAngle(f, fb, Vector3.up) : 0f;
+                float curva = Mathf.Abs(curva1) > Mathf.Abs(curva2) ? curva1 : curva2;
                 for (int s = -1; s <= 1; s += 2)
                 {
+                    if (Mathf.Abs(curva) > 20f && s == (curva > 0f ? 1 : -1)) continue;
                     var g = new GameObject("Berma");
                     g.layer = 2;
                     g.transform.SetParent(raiz, false);

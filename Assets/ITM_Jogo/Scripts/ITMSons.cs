@@ -231,9 +231,8 @@ namespace ITMJogo
         {
             var f = Ficheiro("Poderes/" + i.ToString().ToLowerInvariant());   // v0.9v: sons do ficheiro dos power-ups
             var c = f != null ? f : SomDe(i);
-            // o power-up do jogador passa por cima da música (que baixa e depois volta); os dos outros ficam baixinhos
+            // o power-up do jogador ouve-se bem (a música já não baixa — V2); os dos outros ficam baixinhos
             Fonte().PlayOneShot(c, meu ? 1f / Efeitos : 0.35f);
-            if (meu && c != null) ITMMusica.Abafar(Mathf.Min(c.length, 2.5f), 0.4f);
         }
     }
 }

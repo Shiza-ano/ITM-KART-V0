@@ -22,7 +22,7 @@ namespace ITMJogo.Editor
 
         // sobe este número quando o construtor muda de forma que obriga a recriar os mapas
         // (2: bermas, placas de turbo, ponte do Porto; 3: sem montanhas "Horizon", cenário fora da pista)
-        const string VersaoConstrutor = "7";
+        const string VersaoConstrutor = "8";   // V2: bordas que não se dobram nas curvas apertadas
 
         static string Versao(string nome)
         {

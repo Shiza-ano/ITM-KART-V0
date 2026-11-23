@@ -114,6 +114,7 @@ namespace ITMJogo
             int kartG = ITMGaragemTeste.KartDe(j2 ? 2 : 1);           // v0.9o: o jogador 2 tem o seu kart e os seus gomos
             int[] gomos = ITMGaragemTeste.GomosEscolhidos(j2 ? 2 : 1);
             float kmhJog = ITMGaragemTeste.Kmh(kartG, gomos[0], ab);
+            if (!bot && ITMGaragemTeste.DouradoComBonus(j2 ? 2 : 1)) kmhJog += ITMVariantes.BonusDourado;   // V2: dourado comprado com gemas
             if (teste120) kmh = bot ? (ITMTacasAB.EmBoss ? ITMTacasAB.KmhBoss() : Mathf.Max(ab ? 110f : 90f, kmhJog * ITMDificuldade.FatorBots)) : kmhJog;
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;

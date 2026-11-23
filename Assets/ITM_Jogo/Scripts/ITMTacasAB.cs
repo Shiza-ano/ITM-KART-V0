@@ -189,8 +189,9 @@ namespace ITMJogo
             if (ok)
             {
                 bool primeira = !Feito(TacaAtiva, e);
+                ITMEquipas.EventoCom(TacaAtiva, e, PlayerPrefs.GetInt("ITM_Piloto", 0));   // V2: segredo do Imponente
                 Marcar(TacaAtiva, e);
-                if (primeira) ITMLoja.Ganhar(Premios[e]);
+                if (primeira) { ITMLoja.Ganhar(Premios[e]); ITMGemas.Ganhar(e == 4 ? ITMGemas.PorBoss : ITMGemas.PorEvento, e == 4 ? "boss vencido" : "evento novo da taça"); }
                 // v0.9o: o boss dá o kart da raridade seguinte (o que precisas para o boss a seguir)
                 if (e == 4)
                 {

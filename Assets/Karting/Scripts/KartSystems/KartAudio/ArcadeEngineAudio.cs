@@ -40,7 +40,7 @@ namespace KartGame.KartSystems
             if (arcadeKart != null)
             {
                 kartSpeed = arcadeKart.LocalSpeed();
-                Drift.volume = arcadeKart.IsDrifting && arcadeKart.GroundPercent > 0.0f ? arcadeKart.Rigidbody.linearVelocity.magnitude / arcadeKart.GetMaxSpeed() : 0.0f;
+                Drift.volume = arcadeKart.IsDrifting && arcadeKart.GroundPercent > 0.0f ? arcadeKart.Rigidbody.linearVelocity.magnitude / arcadeKart.GetMaxSpeed() * 0.15f : 0.0f;   // V2: drift 85 % mais baixo
             }
 
             IdleSound.volume    = Mathf.Lerp(0.6f, 0.0f, kartSpeed * 4);

@@ -38,9 +38,19 @@ namespace ITMJogo
             if (ITMTacasAB.EmBoss) r = "boss";
             else if (cena == "ITM_Arena") r = "arena";
             else if (cena == "ITM_Favela" || cena == "ITM_RioAB") r = "rio";
+            else if (Clip(Propria(cena)) != null) r = Propria(cena);   // V2: música própria do mapa, se existir
             else { var lista = ITMMapas.EAB(cena) ? AB : Voltas; r = lista[Random.Range(0, lista.Length)]; }
             if (s.name == cena) { escolhaCena = s.handle; escolha = r; }
             return r;
+        }
+
+        // V2: nome do ficheiro da música própria de um mapa: ITM_Canyon e ITM_CanyonAB -> "mapa_canyon"
+        // (pôr em Resources/ITM_Musica/mapa_<nome>.mp3; lista em Ferramentas/sons/LEIA-ME.md)
+        public static string Propria(string cena)
+        {
+            string n = cena.StartsWith("ITM_") ? cena.Substring(4) : cena;
+            if (n.EndsWith("AB")) n = n.Substring(0, n.Length - 2);
+            return "mapa_" + n.ToLowerInvariant();
         }
 
         public static AudioClip Clip(string nome)
@@ -60,30 +70,25 @@ namespace ITMJogo
             gestor.fonte = go.AddComponent<AudioSource>();
             gestor.fonte.playOnAwake = false;
             gestor.fonte.spatialBlend = 0f;
-            gestor.fonte.volume = 0.85f;
+            gestor.fonte.volume = 1f;
         }
 
         AudioSource fonte;
         int cenaAtual = -1;
         AudioClip musica;
         bool corrida, comecou, acabou;
-        float volume = 0.85f;   // v0.9v: a música é o som mais alto (era 0,4)
-        float volAlvo = 0.85f, abafarAte, abafarNivel = 1f, abafarAtual = 1f;
+        // V2 (pedido do Augusto e do tester): música a 100 % e SEM baixar quando há falas, power-ups ou drift.
+        // A fanfarra dos semáforos fica a 45 % (estava alta e não ligava com nada) e há FADE entre músicas.
+        float volume = 1f;
+        const float VolIntro = 0.45f;
+        float volAlvo = 1f, fade = 1f;
 
-        // v0.9v: baixa a música enquanto o piloto fala ou um power-up é ativado; depois volta sozinha
-        public static void Abafar(float segundos, float nivel = 0.35f)
-        {
-            if (gestor == null) return;
-            bool jaAbafada = Time.unscaledTime < gestor.abafarAte;
-            gestor.abafarNivel = jaAbafada ? Mathf.Min(gestor.abafarNivel, nivel) : nivel;
-            gestor.abafarAte = Mathf.Max(gestor.abafarAte, Time.unscaledTime + segundos);
-        }
+        // já não baixa a música (fica para os scripts que ainda a chamam)
+        public static void Abafar(float segundos, float nivel = 0.35f) { }
 
         void LateUpdate()
         {
-            float alvo = Time.unscaledTime < abafarAte ? abafarNivel : 1f;
-            abafarAtual = Mathf.MoveTowards(abafarAtual, alvo, Time.unscaledDeltaTime * (alvo < abafarAtual ? 6f : 1.5f));
-            if (fonte != null && fonte.clip != null) fonte.volume = volAlvo * abafarAtual;
+            if (fonte != null && fonte.clip != null) fonte.volume = volAlvo * fade;
         }
 
         void Update()
@@ -102,7 +107,7 @@ namespace ITMJogo
                 {
                     musica.LoadAudioData();
                     var intro = Clip("intro");
-                    StartCoroutine(intro != null ? Tocar(intro, false, volume) : Tocar(musica, true, volume));
+                    StartCoroutine(intro != null ? Tocar(intro, false, VolIntro) : Tocar(musica, true, volume));
                 }
             }
             if (corrida && musica != null)
@@ -150,7 +155,13 @@ namespace ITMJogo
             if (c.loadState != AudioDataLoadState.Loaded) c.LoadAudioData();
             float limite = Time.realtimeSinceStartup + 5f;
             while (c.loadState == AudioDataLoadState.Loading && Time.realtimeSinceStartup < limite) yield return null;
-            fonte.Stop(); fonte.clip = c; fonte.loop = loop; volAlvo = vol; fonte.volume = vol * abafarAtual; fonte.Play();
+            // fade: a música que está a tocar desce em 0,6 s e a nova sobe em 0,8 s
+            if (fonte.isPlaying && fonte.clip != null && fonte.clip != c)
+            {
+                while (fade > 0f) { fade = Mathf.MoveTowards(fade, 0f, Time.unscaledDeltaTime / 0.6f); yield return null; }
+            }
+            fonte.Stop(); fonte.clip = c; fonte.loop = loop; volAlvo = vol; fade = 0f; fonte.volume = 0f; fonte.Play();
+            while (fade < 1f) { fade = Mathf.MoveTowards(fade, 1f, Time.unscaledDeltaTime / 0.8f); yield return null; }
         }
 
         // fim da corrida: jingle de vitória (pódio) ou de derrota, e depois a música do mapa mais baixinha
@@ -168,9 +179,12 @@ namespace ITMJogo
             if (j != null)
             {
                 yield return Tocar(j, false, volume);
-                yield return new WaitForSecondsRealtime(j.length + 0.3f);
+                yield return new WaitForSecondsRealtime(Mathf.Max(0f, j.length - 0.8f));
             }
-            if (musica != null) yield return Tocar(musica, true, volume * 0.6f);
+            // V2: música do pódio (Resources/ITM_Musica/podio.mp3) se existir; senão volta a do mapa
+            var podio = ganhou ? Clip("podio") : null;
+            if (podio != null) yield return Tocar(podio, true, volume);
+            else if (musica != null) yield return Tocar(musica, true, volume * 0.7f);
         }
     }
 }

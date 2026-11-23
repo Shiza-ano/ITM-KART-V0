@@ -409,16 +409,29 @@ namespace ITMJogo.Editor
         }
 
         // faixa da estrada com "saia" dos lados (para não se ver o vão até ao terreno)
+        // V2 "BATER EM NADA" NAS CURVAS ANGULARES: com a curva mais apertada do que a largura, a borda de dentro (muro,
+        // lancil, berma, estrada) andava para TRÁS e a malha dobrava-se por cima da estrada. O muro dobrado fica de costas
+        // para a câmara (invisível) mas o colisor continua lá: o kart batia "em nada" e era atirado para trás.
+        // Agora a borda nunca recua: se o ponto novo ficar atrás do anterior, repete o anterior.
+        static Vector3 Borda(int j, float lado, float off, ref Vector3 ant, ref bool tem)
+        {
+            Vector3 q = P[j] + DirB[j] * lado * off;
+            if (tem && Vector3.Dot(q - ant, Frente[j]) < 0.02f) { q.x = ant.x; q.z = ant.z; }
+            ant = q; tem = true;
+            return q;
+        }
+
         static Mesh Estrada(int a, int b, string caminho)
         {
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
             float dist = 0f;
             Vector3 saiaE = Vector3.zero, saiaD = Vector3.zero;
+            Vector3 antE = Vector3.zero, antD = Vector3.zero; bool temE = false, temD = false;
             for (int i = a; i <= b; i++)
             {
                 int j = i % N;
                 if (i > a) dist += Vector3.Distance(P[j], P[(j - 1 + N) % N]);
-                Vector3 l = P[j] - DirB[j] * W[j], r = P[j] + DirB[j] * W[j];
+                Vector3 l = Borda(j, -1f, W[j], ref antE, ref temE), r = Borda(j, 1f, W[j], ref antD, ref temD);
                 // saia inclinada (rampa suave) em vez de uma parede: quem sai da estrada consegue voltar a subir
                 Vector3 sl = l - Dir[j] * 2.4f + Vector3.down * 0.8f, sr = r + Dir[j] * 2.4f + Vector3.down * 0.8f;
                 // curva muito apertada: a saia do lado de dentro andava para trás e dobrava-se (via-se um buraco)
@@ -454,14 +467,15 @@ namespace ITMJogo.Editor
             {
                 bool aberto = false;
                 float dist = 0;
+                Vector3 a0 = Vector3.zero, a1 = Vector3.zero; bool t0 = false, t1 = false;
                 for (int i = a; i <= b; i++)
                 {
                     int j = i % N;
                     bool tem = (d.flags[j] & LANCIL) != 0;
-                    if (!tem) { aberto = false; continue; }
+                    if (!tem) { aberto = false; t0 = t1 = false; continue; }
                     dist += 1f;
-                    Vector3 dentro = P[j] + DirB[j] * lado * W[j] + Vector3.up * alt;
-                    Vector3 fora = P[j] + DirB[j] * lado * (W[j] + larg) + Vector3.up * alt;
+                    Vector3 dentro = Borda(j, lado, W[j], ref a0, ref t0) + Vector3.up * alt;
+                    Vector3 fora = Borda(j, lado, W[j] + larg, ref a1, ref t1) + Vector3.up * alt;
                     int o = v.Count;
                     v.Add(dentro); v.Add(fora); v.Add(fora + Vector3.down * 0.7f);
                     uv.Add(new Vector2(0, dist * 0.5f)); uv.Add(new Vector2(1, dist * 0.5f)); uv.Add(new Vector2(1, dist * 0.5f));
@@ -490,13 +504,14 @@ namespace ITMJogo.Editor
                 int semMuro = lado < 0 ? SEM_MURO_E : SEM_MURO_D;
                 bool aberto = false;
                 float dist = 0;
+                Vector3 a0 = Vector3.zero, a1 = Vector3.zero; bool t0 = false, t1 = false;
                 for (int i = a; i <= b; i++)
                 {
                     int j = i % N;
-                    if ((d.flags[j] & semMuro) != 0) { aberto = false; continue; }
+                    if ((d.flags[j] & semMuro) != 0) { aberto = false; t0 = t1 = false; continue; }
                     if (i > a) dist += Vector3.Distance(P[j], P[(j - 1 + N) % N]);
-                    Vector3 dentro = P[j] + DirB[j] * lado * (W[j] - 0.05f) + Vector3.up * 0.01f;
-                    Vector3 fora = P[j] + DirB[j] * lado * (W[j] + MuroAfast + 0.15f) + Vector3.up * 0.01f;
+                    Vector3 dentro = Borda(j, lado, W[j] - 0.05f, ref a0, ref t0) + Vector3.up * 0.01f;
+                    Vector3 fora = Borda(j, lado, W[j] + MuroAfast + 0.15f, ref a1, ref t1) + Vector3.up * 0.01f;
                     int o = v.Count;
                     v.Add(dentro); v.Add(fora); v.Add(fora + Vector3.down * 0.9f);
                     float u = dist / 4f;
@@ -525,13 +540,14 @@ namespace ITMJogo.Editor
                 int semMuro = lado < 0 ? SEM_MURO_E : SEM_MURO_D;
                 bool aberto = false;
                 float dist = 0;
+                Vector3 a0 = Vector3.zero, a1 = Vector3.zero; bool t0 = false, t1 = false;
                 for (int i = a; i <= b; i++)
                 {
                     int j = i % N;
-                    if ((d.flags[j] & semMuro) != 0) { aberto = false; continue; }
+                    if ((d.flags[j] & semMuro) != 0) { aberto = false; t0 = t1 = false; continue; }
                     if (i > a) dist += Vector3.Distance(P[j], P[(j - 1 + N) % N]);
-                    Vector3 b0 = P[j] + DirB[j] * lado * (W[j] + afast);
-                    Vector3 b1 = P[j] + DirB[j] * lado * (W[j] + afast + esp);
+                    Vector3 b0 = Borda(j, lado, W[j] + afast, ref a0, ref t0);
+                    Vector3 b1 = Borda(j, lado, W[j] + afast + esp, ref a1, ref t1);
                     float chao = Mathf.Min(b0.y, b1.y) - 0.6f;
                     int o = v.Count;
                     // 0 base dentro, 1 topo dentro, 2 topo fora, 3 base fora

@@ -37,6 +37,7 @@ namespace ITMJogo
         // cor própria do título (fama); null = a cor normal
         public static Color? CorTitulo(string id)
         {
+            if (id == ITMEquipas.TituloImponente) return ITMUI.Hex("B040FF");   // V2: roxo do Imponente
             string c = ITMFama.CorTitulo(id);
             if (string.IsNullOrEmpty(c) || ITMFama.ArcoIris(id)) return null;
             return ITMUI.Hex(c);

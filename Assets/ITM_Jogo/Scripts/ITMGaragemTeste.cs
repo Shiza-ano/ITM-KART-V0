@@ -134,7 +134,14 @@ namespace ITMJogo
                 if (!Aberto(k) && PrecoRaridade[Raridade(k)] > 0) { Dar(Karts[k].id); return Karts[k].nome; }
             return null;
         }
-        bool DouradoAberto(int k) { return niveis[k] >= 5 || ITMProgresso.Flag("adm_kartouro") || ITMProgresso.Flag("adm_karts"); }
+        bool DouradoAberto(int k) { return niveis[k] >= 5 && ITMGemas.DouradoComprado(Karts[k].id); }   // V2: comprado com gemas (ou ADM)
+        public static string IdKart(int k) { return Karts[Mathf.Clamp(k, 0, Karts.Length - 1)].id; }
+        // V2: o dourado comprado com gemas dá +4 km/h (só no LENDA e com o dourado ligado)
+        public static bool DouradoComBonus(int j)
+        {
+            int k = KartDe(j);
+            return OuroDe(j) && NivelDe(j) == 5 && ITMGemas.DouradoComprado(IdKart(k));
+        }
 
         // v0.9o COMANDO DE ADM (CTRL+SHIFT+ALT+L): abre todos os karts (e o dourado) ou volta a fechá-los todos
         public static bool AlternarTodos()
@@ -975,7 +982,16 @@ namespace ITMJogo
             {
                 // v0.9o: o DOURADO abre quando o kart chega ao nível LENDA (40 gomos) — ou com o comando de ADM
                 if (!dourado[atual] && nivel < 5) { ITMSons.Erro(); Aviso("O DOURADO SÓ EXISTE NO NÍVEL LENDA"); return; }   // v0.9x
-                if (!dourado[atual] && !DouradoAberto(atual)) { ITMSons.Erro(); Aviso("O DOURADO SÓ EXISTE NO NÍVEL LENDA\n<size=40>COMPLETA OS 40 GOMOS DESTE KART</size>"); return; }
+                if (!dourado[atual] && !DouradoAberto(atual))
+                {
+                    // V2: comprar o dourado com GEMAS (+4 km/h)
+                    int preco = ITMGemas.Preco(Raridade(atual));
+                    if (!ITMGemas.ComprarDourado(Karts[atual].id, Raridade(atual)))
+                    {
+                        ITMSons.Erro(); Aviso("DOURADO: " + preco + " GEMAS (+4 KM/H)\n<size=40>TENS " + ITMGemas.Gemas + " · GANHAM-SE NAS TAÇAS E NO EVENTO DE EQUIPAS</size>"); return;
+                    }
+                    ITMSons.Compra(); Aviso("DOURADO COMPRADO! +4 KM/H\n<size=40>-" + preco + " GEMAS · TENS " + ITMGemas.Gemas + "</size>");
+                }
                 dourado[atual] = !dourado[atual];
                 if (dourado[atual]) { ITMSons.Fanfarra(); Confetis(); }
             }
@@ -1207,7 +1223,7 @@ namespace ITMJogo
                 else { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Hex("3cc43a"); t.text = "+"; t.fontSize = 60; }
             }
             tNome.text = Karts[atual].nome + "  <size=24>L" + nivel + " · " + (atual + 1) + "/" + Karts.Length + "</size>";
-            if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : DouradoAberto(atual) ? "DOURADO" : "DOURADO (L5)");
+            if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : DouradoAberto(atual) ? "DOURADO" : nivel < 5 ? "DOURADO (L5)" : "DOURADO " + ITMGemas.Preco(Raridade(atual)) + " GEMAS");
             if (vlMostrado < 0 || !Aberto(atual) || Mathf.Abs(VLAtual() - vlMostrado) > 60) vlMostrado = VLAtual();
             tCC.text = vlMostrado + " VL";
             tMais.text = selecionada >= 0 ? "+" + (VLAtual(selecionada) - VLAtual()) : "";
