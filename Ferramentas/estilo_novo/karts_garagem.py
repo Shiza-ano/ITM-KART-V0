@@ -23,7 +23,7 @@ PINTURAS = dict(itm=('2b2f8f', 'ffc93c', '12164a', 'ffc93c', '40e0ff'), coroa=('
     bolha=('7fd8ff', 'ff7ad0', '2a2c33', 'd8dde5', 'bff4ff'), chuveiro=('2b6fd8', 'ffc93c', '2a2c33', 'e8b43a', '40e0ff'),
     tanque=('5a7a3a', 'ffc93c', '2e3e22', '5a5f66', '7fff5a'), pesadelo=('18181c', 'ff2020', '0a0a0c', '2b2e36', 'ff2020'),
     taco=('c8102e', 'ffc93c', '5a2a10', 'f0b93a', 'ffb040'), dragao=('d01a1a', 'ffc93c', '6a0a0a', 'f0b93a', 'ff8a1f'),
-    pizza=('c8102e', 'ffc93c', '5a2a10', 'f0b93a', 'ffb040'), ninja=('6a2ad8', 'c9a0ff', '1a1030', '2b2e36', 'b040ff'),
+    pizza=('c8102e', 'ffc93c', '5a2a10', 'f0b93a', 'ffb040'), ninja=('8a3cff', 'c9a0ff', '1a1030', '1b1c22', 'b040ff'),
     brinquedo=('c8102e', 'ffc93c', '2b6fd8', 'f0b93a', 'ffd21f'), ciber=('eef2f6', 'b9c2cc', '1a1c22', '2b2e36', '30e8ff'),
     banana=('ffd21f', '7a3e1e', '5a3a10', 'f0b93a', 'ffd21f'), nuvem=('f4f6f8', 'ffd84a', '2b6fd8', 'f0b93a', 'bff4ff'),
     trono=('c8102e', 'ffc93c', '5a0a14', 'f0b93a', 'ffc93c'), broca=('ff8a1f', 'ff6fb0', '3a1a10', '2b2e36', 'ff6fb0'))
