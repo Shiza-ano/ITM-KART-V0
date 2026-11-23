@@ -573,6 +573,7 @@ namespace ITMJogo
                 Brilho(t, PrimitiveType.Sphere, new Vector3(x, 2.3f, -4.4f), new Vector3(0.36f, 0.2f, 0.36f), "fff2c0", 1.2f);
                 var lp = new GameObject("Candeeiro"); lp.transform.SetParent(t, false); lp.transform.localPosition = new Vector3(x, 2.1f, -4.2f);
                 var l = lp.AddComponent<Light>(); l.type = LightType.Point; l.range = 6f; l.intensity = 1.6f; l.color = ITMUI.Hex("ffd9a0");
+                if (x < 0f) candeeiroVida = l;
             }
             // escadas para a rua encostadas à parede do fundo (sobem para a direita), com a porta de luz do dia lá em cima
             for (int k = 0; k < 6; k++)
@@ -590,7 +591,9 @@ namespace ITMJogo
             var ls = sol.AddComponent<Light>(); ls.type = LightType.Point; ls.range = 4f; ls.intensity = 1.2f; ls.color = ITMUI.Hex("dff0ff");
             Brilho(t, PrimitiveType.Cube, new Vector3(-3.4f, 2.45f, -5.96f), new Vector3(0.5f, 0.2f, 0.04f), "2fd36a", 0.9f);              // placa de saída
             Remodelacao(t);
+            ITMGaragemVida.Montar(t, candeeiroVida);   // V2: ecrã com os mapas, posters, taças, faíscas, pneu a rodar...
         }
+        static Light candeeiroVida;
 
         // v0.9p REMODELAÇÃO: oficina de tuning à noite — chão de epóxi escuro, néons azul e rosa ao longo das paredes, anel de LED
         // por cima do prato com um foco, orla luminosa no prato, armário de ferramentas vermelho e moldura néon no letreiro.
