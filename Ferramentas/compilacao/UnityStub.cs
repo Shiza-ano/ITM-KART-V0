@@ -1052,7 +1052,19 @@ namespace UnityEngine
         public bool HasPropertyBlock() { return false; }
     }
     public enum MotionVectorGenerationMode { Camera, Object, ForceNoMotion }
-    public class MeshRenderer : Renderer { }
+    public class MeshRenderer : Renderer { public ReceiveGI receiveGI { get; set; } }
+    public enum ReceiveGI { Lightmaps = 1, LightProbes = 2 }
+    public enum LightmapBakeType { Realtime = 4, Baked = 2, Mixed = 1 }
+    public class LightingSettings : Object
+    {
+        public enum Lightmapper { Enlighten = 0, ProgressiveCPU = 1, ProgressiveGPU = 2 }
+        public bool bakedGI { get; set; }
+        public bool realtimeGI { get; set; }
+        public Lightmapper lightmapper { get; set; }
+        public float lightmapResolution { get; set; }
+        public MixedLightingMode mixedBakeMode { get; set; }
+    }
+    public enum MixedLightingMode { IndirectOnly = 0, Shadowmask = 2, Subtractive = 1 }
     public class SkinnedMeshRenderer : Renderer { public Mesh sharedMesh { get; set; } public Transform[] bones { get; set; } public Transform rootBone { get; set; } public void BakeMesh(Mesh m) { } }
     public class SpriteRenderer : Renderer { public Sprite sprite { get; set; } public Color color { get; set; } public bool flipX { get; set; } }
     public class TrailRenderer : Renderer
@@ -1155,6 +1167,7 @@ namespace UnityEngine
     public static class ScreenCapture { public static void CaptureScreenshot(string f, int superSize = 1) { } }
     public class Light : Behaviour
     {
+        public LightmapBakeType lightmapBakeType { get; set; }
         public LightType type { get; set; }
         public Color color { get; set; }
         public float intensity { get; set; }

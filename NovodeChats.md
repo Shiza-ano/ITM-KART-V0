@@ -123,3 +123,13 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       embaúbas, palmeiras-imperiais, bromélias), favelas nas encostas, Pão de Açúcar + Urca com bondinho, Dois Irmãos,
       Arcos da Lapa e 2 mirantes. Guarda o que tirou em `mt_tirados` (pode correr-se outra vez). Foto nova (câmara manual).
 - [x] **Obstáculos únicos por mapa** (17 estilos novos em `ITMObstaculo`, tabela `EstilosAB`).
+
+## Bloco 7 (V2) — 23/11/2026
+- [x] **Luz cozinhada (APV)**: menus ITM > V2 > 5a (só o mapa aberto) e 5b (todos os mapas). Liga o APV no pipeline, põe um
+      Probe Volume global, marca o cenário fixo como Contribute GI a receber pelas sondas (sem lightmaps), sol em Mixed e cozinha.
+      Os materiais Lit dos mapas usam a luz cozinhada; o ITM_Toon (karts e pilotos) continua com a luz ambiente.
+- [x] **Menu principal com o layout novo** (referência ITM_KART_14): logo grande em cima à esquerda; JOGAR verde em destaque e
+      2 JOGADORES / DESAFIOS / PERFIL amarelos por baixo (botões "3D" com lábio, contorno, brilho e linha de luz); JOGAR JÁ
+      azul-ciano por baixo do PERFIL; lado direito: mapa da semana, DESAFIOS DE HOJE e o evento DINO vs MAGMA; passe em
+      baixo a toda a largura; ícones e moedas em cima à direita. Lado direito preso à direita e o passe preso ao fundo
+      (outras proporções de ecrã). Gradiente da esquerda mais leve. O fundo NÃO foi mudado.

@@ -158,6 +158,119 @@ namespace ITMJogo
             EditorUtility.RevealInFinder(pasta + "/ITMKart.exe");
         }
 
+        // ------------------------------------------------------------ V2 LUZ COZINHADA (Adaptive Probe Volumes)
+        // O URP do Unity 6 calcula a luz que RESSALTA nas paredes, no chão e nas casas e guarda-a numa grelha de sondas
+        // (APV). Os cantos, túneis e ruas estreitas deixam de ter todos o mesmo cinzento do "ambiente". Como prepara:
+        //  1) liga o APV no pipeline (Light Probe System = Adaptive Probe Volumes);
+        //  2) põe um Probe Volume GLOBAL no mapa;
+        //  3) marca o cenário como "Contribute GI", a receber a luz pelas sondas (sem lightmaps = cozinhar rápido);
+        //  4) o sol passa a "Mixed" (luz direta em tempo real + luz refletida cozinhada);
+        //  5) cozinha (Lightmapping.Bake) e grava a cena.
+        // Os karts e pilotos (que se mexem) não entram no cozinhado.
+        static readonly string[] CenasMenu = { "ITM_Menu", "ITM_SelecaoPersonagem", "ITM_Carregamento" };
+
+        [MenuItem("ITM/V2/5a. Luz cozinhada (APV) — SÓ o mapa aberto", false, 30)]
+        static void APVMapaAberto()
+        {
+            if (!LigarAPVNoPipeline()) return;
+            var cena = EditorSceneManager.GetActiveScene();
+            if (!Cozinhar(cena)) EditorUtility.DisplayDialog("ITM Kart · APV", "Esta cena não é um mapa (abre um mapa ITM_... primeiro).", "OK");
+            else EditorUtility.DisplayDialog("ITM Kart · APV", "Luz cozinhada no mapa " + cena.name + ".", "OK");
+        }
+
+        [MenuItem("ITM/V2/5b. Luz cozinhada (APV) — TODOS os mapas (demora muito)", false, 31)]
+        static void APVTodos()
+        {
+            if (!EditorUtility.DisplayDialog("ITM Kart · APV", "Vou abrir e cozinhar a luz de TODOS os mapas das Build Settings, um a um.\nPode demorar bastante (minutos por mapa). Continuar?", "Cozinhar", "Cancelar")) return;
+            if (!LigarAPVNoPipeline()) return;
+            EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
+            int feitos = 0;
+            var lista = new List<string>();
+            foreach (var c in EditorBuildSettings.scenes) if (c != null && c.enabled) lista.Add(c.path);
+            for (int i = 0; i < lista.Count; i++)
+            {
+                EditorUtility.DisplayProgressBar("ITM Kart · APV", "A cozinhar " + System.IO.Path.GetFileNameWithoutExtension(lista[i]) + " (" + (i + 1) + "/" + lista.Count + ")", (float)i / lista.Count);
+                var cena = EditorSceneManager.OpenScene(lista[i], OpenSceneMode.Single);
+                if (Cozinhar(cena)) feitos++;
+            }
+            EditorUtility.ClearProgressBar();
+            EditorUtility.DisplayDialog("ITM Kart · APV", "Luz cozinhada em " + feitos + " mapas.", "OK");
+        }
+
+        static bool LigarAPVNoPipeline()
+        {
+            var pipe = AssetDatabase.LoadAssetAtPath<ScriptableObject>(Pipeline);
+            if (pipe == null) { EditorUtility.DisplayDialog("ITM Kart · APV", "Não encontrei o pipeline em Assets/Rendering.", "OK"); return false; }
+            var sp = new SerializedObject(pipe);
+            bool ok = PorEnum(sp, "m_LightProbeSystem", "ProbeVolumes", 1);
+            sp.ApplyModifiedProperties(); EditorUtility.SetDirty(pipe); AssetDatabase.SaveAssets();
+            if (!ok) EditorUtility.DisplayDialog("ITM Kart · APV", "Não consegui ligar o APV no pipeline (vê a Consola).", "OK");
+            return ok;
+        }
+
+        static bool Cozinhar(UnityEngine.SceneManagement.Scene cena)
+        {
+            if (!cena.IsValid() || !cena.name.StartsWith("ITM_") || System.Array.IndexOf(CenasMenu, cena.name) >= 0) return false;
+            // 2) Probe Volume global (a classe vem do pacote Core RP; procura-se pelo nome para não depender da versão)
+            var tipoPV = System.Type.GetType("UnityEngine.Rendering.ProbeVolume, Unity.RenderPipelines.Core.Runtime");
+            if (tipoPV == null) { Debug.LogError("ITM APV: não encontrei o ProbeVolume (o URP 17 está instalado?)"); return false; }
+            GameObject pvGo = null;
+            foreach (var g in cena.GetRootGameObjects()) if (g.name == "ITM_APV") pvGo = g;
+            if (pvGo == null) { pvGo = new GameObject("ITM_APV"); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(pvGo, cena); }
+            var pv = pvGo.GetComponent(tipoPV);
+            if (pv == null) pv = pvGo.AddComponent(tipoPV);
+            var spv = new SerializedObject(pv);
+            PorEnum(spv, "mode", "Global", 0);
+            spv.ApplyModifiedProperties();
+            // 3) cenário estático a contribuir para a luz e a recebê-la pelas sondas (nada de lightmaps)
+            foreach (var g in cena.GetRootGameObjects())
+            {
+                if (g == pvGo) continue;
+                foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (r == null || r.GetComponentInParent<Rigidbody>() != null || r.GetComponentInParent<ITMJogo.ITMObstaculo>() != null) continue;
+                    if (r.GetComponentInParent<KartGame.KartSystems.ArcadeKart>() != null) continue;
+                    var go = r.gameObject;
+                    var fl = GameObjectUtility.GetStaticEditorFlags(go);
+                    if ((fl & StaticEditorFlags.BatchingStatic) == 0 && !go.isStatic) continue;   // só o que já era cenário fixo
+                    GameObjectUtility.SetStaticEditorFlags(go, fl | StaticEditorFlags.ContributeGI);
+                    r.receiveGI = ReceiveGI.LightProbes;
+                }
+                foreach (var t in g.GetComponentsInChildren<Terrain>(true))
+                {
+                    var fl = GameObjectUtility.GetStaticEditorFlags(t.gameObject);
+                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, fl | StaticEditorFlags.ContributeGI);
+                    var st = new SerializedObject(t);
+                    var rg = st.FindProperty("m_ReceiveGI");
+                    if (rg != null) { rg.intValue = (int)ReceiveGI.LightProbes; st.ApplyModifiedProperties(); }
+                }
+                // 4) sol "Mixed": a luz direta continua em tempo real, a refletida fica cozinhada
+                foreach (var l in g.GetComponentsInChildren<Light>(true))
+                    if (l.type == LightType.Directional) l.lightmapBakeType = LightmapBakeType.Mixed;
+            }
+            // definições de luz da cena: só luz indireta cozinhada, rápida
+            var ls = Lightmapping.lightingSettings;
+            if (ls == null)
+            {
+                ls = new LightingSettings();
+                ls.name = "ITM_Luz_" + cena.name;
+                string pasta = System.IO.Path.GetDirectoryName(cena.path);
+                AssetDatabase.CreateAsset(ls, pasta + "/" + cena.name + "_Luz.lighting");
+                Lightmapping.lightingSettings = ls;
+            }
+            ls.bakedGI = true; ls.realtimeGI = false;
+            ls.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
+            ls.mixedBakeMode = MixedLightingMode.IndirectOnly;
+            ls.lightmapResolution = 2f;
+            EditorSceneManager.MarkSceneDirty(cena);
+            EditorSceneManager.SaveScene(cena);
+            // 5) cozinhar (o Unity cria sozinho o "Baking Set" da cena) e gravar
+            bool ok = Lightmapping.Bake();
+            EditorSceneManager.SaveScene(cena);
+            if (!ok) Debug.LogWarning("ITM APV: o cozinhado de " + cena.name + " não terminou (vê a janela Lighting).");
+            return true;
+        }
+
         static int Limpar(GameObject g)
         {
             int n = GameObjectUtility.RemoveMonoBehavioursWithMissingScript(g);

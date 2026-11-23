@@ -77,6 +77,12 @@ namespace UnityEditor
         public static void UnloadPrefabContents(GameObject g) { }
     }
 
+    public static class Lightmapping
+    {
+        public static bool Bake() { return true; }
+        public static LightingSettings lightingSettings { get; set; }
+        public static bool isRunning { get { return false; } }
+    }
     public static class GameObjectUtility
     {
         public static void SetStaticEditorFlags(GameObject g, StaticEditorFlags f) { }
