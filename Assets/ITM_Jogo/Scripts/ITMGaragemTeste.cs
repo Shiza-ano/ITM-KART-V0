@@ -135,7 +135,6 @@ namespace ITMJogo
             return null;
         }
         bool DouradoAberto(int k) { return niveis[k] >= 5 && ITMGemas.DouradoComprado(Karts[k].id); }   // V2: comprado com gemas (ou ADM)
-        public static string IdKart(int k) { return Karts[Mathf.Clamp(k, 0, Karts.Length - 1)].id; }
         // V2: o dourado comprado com gemas dá +4 km/h (só no LENDA e com o dourado ligado)
         public static bool DouradoComBonus(int j)
         {

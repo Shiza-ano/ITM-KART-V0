@@ -39,23 +39,23 @@ namespace ITMJogo
             grad.sizeDelta = new Vector2(760, 0);   // V2: mais curto e mais leve (os pilotos do fundo veem-se melhor) grad.anchoredPosition = Vector2.zero; grad.SetSiblingIndex(1);
             var gi = grad.gameObject.AddComponent<RawImage>(); gi.raycastTarget = false;
             var gt = new Texture2D(64, 1, TextureFormat.RGBA32, false); gt.wrapMode = TextureWrapMode.Clamp;
-            for (int x = 0; x < 64; x++) { float u = x / 63f; gt.SetPixel(x, 0, new Color(0.05f, 0.03f, 0.18f, 0.62f * (1f - u * u))); }
+            for (int x = 0; x < 64; x++) { float u = x / 63f; gt.SetPixel(x, 0, new Color(0.05f, 0.03f, 0.18f, 0.28f * (1f - u * u)));   // V2: quase nada (o fundo novo vê-se inteiro) }
             gt.Apply(); gi.texture = gt;
 
             var logoImg = ITMUI.Img(palco, "Logo", "logo_itm_kart", Color.white);
-            logo = ITMUI.PosC(logoImg.rectTransform, 322, 178, 560, 270);   // V2: logo maior, em cima à esquerda
+            logo = ITMUI.PosC(logoImg.rectTransform, 327, 202, 545, 255);   // V2: logo maior, em cima à esquerda
             logoImg.preserveAspect = true;
 
             string[] nomes = { "JOGAR", "2 JOGADORES", "DESAFIOS", "PERFIL" };
             string[] subs = { "garagem · pilotos · mapas · taças", "ecrã dividido no mesmo PC", "do dia e da semana", "maestria · conquistas · taças · recordes" };
-            float[] ys = { 432, 562, 652, 742 };   // V2: layout novo (JOGAR em destaque, os outros 3 por baixo)
+            float[] ys = { 440, 565, 655, 745 };   // V2: layout novo (JOGAR em destaque, os outros 3 por baixo)
             for (int i = 0; i < NHex; i++)
             {
                 int k = i;
                 bool grande = i == 0;
                 var cor = grande ? CorJogar : CorSecundario;
                 var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/painel", cor, nomes[i], grande ? 70 : 40, grande ? Color.white : ITMUI.AzulEscuro, () => CarregouHex(k));
-                ITMUI.PosC((RectTransform)b.transform, 322, ys[i], grande ? 520 : 430, grande ? 128 : 78);
+                ITMUI.PosC((RectTransform)b.transform, 322, ys[i], grande ? 503 : 415, grande ? 120 : 70);
                 Estilo3D(b, cor, grande ? 9f : 6f);
                 var tb = ITMUI.TextoDe(b);
                 ITMUI.UmaLinha(tb, grande ? 70 : 40, 20);
@@ -72,10 +72,10 @@ namespace ITMJogo
             }
 
             // v0.9o JOGAR JÁ (repete o último mapa, modo, piloto e kart: a corrida fica a 1 clique) e o painel da JORNADA
-            BotaoJogarJa();
+            // V2 (layout do Augusto): o JOGAR JÁ e o cartão do mapa da semana saíram do menu
             Chips();
             FaixaPasse();
-            ITMEquipas.Painel(palco, 1640, 808);   // V2: evento de equipas no lado direito, por baixo dos desafios
+            ITMEquipas.Painel(palco, 1640, 810);   // V2: evento de equipas no lado direito, por baixo dos desafios
             var peq = palco.Find("Equipas") as RectTransform;
             if (peq != null) { EstiloPainel(peq.GetComponent<Image>()); Ancorar(peq, 1f, 1f); }
 
@@ -247,7 +247,7 @@ namespace ITMJogo
             int ps = ITMJornada.ProgressoSemana;
             int g = ITMJornada.GomosGratis;
             int porFazer = 0; foreach (var d in ITMDesafios.DoDia()) if (!d.feito) porFazer++;
-            Chip(0, "MAPA DA SEMANA ×2", ITMJornada.NomeMapaSemana + " · pódios " + Mathf.Min(ps, ITMJornada.MetaSemana) + "/" + ITMJornada.MetaSemana + (ps >= ITMJornada.MetaSemana ? " ✔" : ""), ITMUI.Amarelo, "Sprites/icone_modo_voltas");
+            if (false) Chip(0, "MAPA DA SEMANA ×2", ITMJornada.NomeMapaSemana + " · pódios " + Mathf.Min(ps, ITMJornada.MetaSemana) + "/" + ITMJornada.MetaSemana + (ps >= ITMJornada.MetaSemana ? " ✔" : ""), ITMUI.Amarelo, "Sprites/icone_modo_voltas");
             if (false) Chip(1, "1.ª VITÓRIA DO DIA", ITMJornada.VitoriaDoDiaPorGanhar ? "+" + ITMJornada.BonusVitoriaDia + " moedas por ganhar" : "feita ✔", ITMJornada.VitoriaDoDiaPorGanhar ? ITMUI.Laranja : ITMUI.Hex("3CB44B"), "Sprites/medalha");
             if (false) Chip(2, g > 0 ? g + " GOMO" + (g > 1 ? "S" : "") + " GRÁTIS" : "GOMO GRÁTIS", g > 0 ? "abre na garagem" : "faltam " + ITMJornada.KmParaGomo.ToString("0") + " km", ITMUI.Hex("7CE07A"), "Sprites/brilho");
             Chip(1, "DESAFIOS DE HOJE", porFazer > 0 ? porFazer + " por fazer" : "todos feitos ✔", porFazer > 0 ? Color.white : ITMUI.Hex("3CB44B"), "Sprites/icone_modo_taca");
@@ -383,7 +383,7 @@ namespace ITMJogo
         {
             int nv = ITMJornada.NivelPasse;
             var f = ITMUI.Botao(palco, "Passe", "Sprites/painel", new Color(0.04f, 0.05f, 0.2f, 0.9f), null, 0, Color.white, AbrirPasse);
-            var fr = (RectTransform)f.transform; ITMUI.PosC(fr, 960, 1000, 1860, 140); faixaPasse = fr;
+            var fr = (RectTransform)f.transform; ITMUI.PosC(fr, 960, 989, 1820, 138); faixaPasse = fr;
             EstiloPainel(f.GetComponent<Image>()); Ancorar(fr, 0.5f, 0f);   // V2: colada ao fundo do ecrã em qualquer proporção
             f.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
             ITMUI.Contorno(f.GetComponent<Image>(), ITMUI.Hex("B060FF"), 3f);
