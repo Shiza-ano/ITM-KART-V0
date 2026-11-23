@@ -111,3 +111,15 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] **Ninja LENDA "Shinobi GT"** (`k_ninja_lenda2`): hipercarro largo com cavas, katanas nas soleiras e atrás. [~] pode precisar de mais uma volta.
 - [ ] Luz cozinhada (APV): precisa de "bake" no Editor por mapa — fazer num bloco com o Augusto no Unity.
 - [ ] Garagem com mais vida · possuídos melhorados · vegetação do Rio A-B + foto · obstáculos antigos únicos por mapa.
+
+## Bloco 6 (V2) — 23/11/2026 (bloco grande para os testers)
+- [x] **Ninja LENDA "Shinobi SS"** = Chevrolet Camaro SS roxo descapotável (`k_ninja_lenda3`): riscas pretas no capô e na mala,
+      power dome, grelha estreita, faróis com halo, guelras, ancas, para-brisas, ducktail, 4 farolins, escapes duplos e as
+      katanas cruzadas atrás do banco. Pintura do Ninja: roxo vivo 8a3cff, jantes pretas (todos os níveis).
+- [x] **Garagem com vida** (`ITMGaragemVida`): ecrã com as fotos dos mapas, posters, taças, faíscas de soldadura, pneu a rodar,
+      pirilampo, néon "OPEN 24H" a piscar, poeira no foco, candeeiro a tremeluzir, cones, macaco, mangueira.
+- [x] **Possuídos melhorados** (`ITMPossuidoFX` + chifres curvos): fumo e brasas, auréola partida a rodar, cristais em órbita.
+- [x] **Rio A-B** (`Ferramentas/rio_mata.py`, amostras 780-1420): mata atlântica (ipês amarelos/roxos, bananeiras, figueiras,
+      embaúbas, palmeiras-imperiais, bromélias), favelas nas encostas, Pão de Açúcar + Urca com bondinho, Dois Irmãos,
+      Arcos da Lapa e 2 mirantes. Guarda o que tirou em `mt_tirados` (pode correr-se outra vez). Foto nova (câmara manual).
+- [x] **Obstáculos únicos por mapa** (17 estilos novos em `ITMObstaculo`, tabela `EstilosAB`).

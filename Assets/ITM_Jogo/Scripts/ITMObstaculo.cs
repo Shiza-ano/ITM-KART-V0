@@ -18,6 +18,12 @@ namespace ITMJogo
         public Tipo tipo;
         // esmagador: 0 prensa de pizza · 1 medusa · 2 agrafador · 3 rochedo · 4 pipa de vinho do Porto · 5 âncora
         //            6 prensa robótica (Mecha) · 7 cristal de sombra (Espectro) · 8 pata do Dino (Dino vs Magma)
+        //            V2: 9 SURDO de samba gigante (Rio) · 10 coluna de BASALTO (Açores)
+        // V2 bomba:  9 BIGORNA (Canyon) · 10 SATÉLITE em queda (Galáctico) · 11 PINHA gigante (Açores) · 12 BOLA DE CANHÃO (Batalha)
+        // V2 comboio: 7 limpa-pistas ZAMBONI (Arena) · 8 TRATOR com atrelado de feno (Açores) · 9 TRIO ELÉTRICO (Rio)
+        //            10 CAMIÃO BLINDADO da Equipa Mecha · 11 CARRUAGEM FANTASMA (Espectro) — todos sem carris
+        // V2 poste:  7 boneco de CRASH TEST (Arena) · 8 BANDEIROLA de comissário (Mónaco) · 9 OURIÇO anti-tanque (Batalha)
+        //            10 pilha de TOROS (Açores) · 11 CAIXOTE de peças robóticas (Mecha) · 12 LÁPIDE (Espectro)
         // bomba:     0 presente · 1 raio · 2 meteoro · 3 vaso de flores · 4 coco · 5 pedra · 6 garrafa de champanhe
         //            7 míssil da Equipa Mecha · 8 orbe de sombra do Espectro
         // comboio:   0 metro do Porto · 1 comboio do faroeste · 2 carrinho de praia · 3 elétrico do Porto · 4 carro desportivo
@@ -45,11 +51,14 @@ namespace ITMJogo
         //                                                                     esmagador, bomba, comboio, poste
         static readonly Dictionary<string, int[]> EstilosAB = new Dictionary<string, int[]>
         {
-            { "ITM_Descida", new[] { 3, 2, 1, 1 } }, { "ITM_PortoAB", new[] { 4, 3, 3, 3 } }, { "ITM_RioAB", new[] { 3, 4, 6, 6 } },
+            // V2: cada mapa com obstáculos SÓ dele (antes havia rochedos, meteoros, pilhas de pneus e carrinhos repetidos)
+            { "ITM_Descida", new[] { 10, 11, 8, 10 } }, { "ITM_PortoAB", new[] { 4, 3, 3, 3 } }, { "ITM_RioAB", new[] { 9, 4, 6, 6 } },
             { "ITM_MonacoAB", new[] { 5, 6, 4, 5 } }, { "ITM_CanyonAB", new[] { 3, 5, 5, 4 } },
-            // v0.9u obstáculos temáticos dos mapas novos (as medusas eram do antigo Submerso)
-            { "ITM_Mecha", new[] { 6, 7, 4, 3 } }, { "ITM_Espectro", new[] { 7, 8, 5, 5 } }, { "ITM_EspectroAB", new[] { 7, 8, 5, 5 } },
-            { "ITM_Batalha", new[] { 8, 2, 1, 1 } },
+            { "ITM_Mecha", new[] { 6, 7, 10, 11 } }, { "ITM_Espectro", new[] { 7, 8, 11, 12 } }, { "ITM_EspectroAB", new[] { 7, 8, 11, 12 } },
+            { "ITM_Batalha", new[] { 8, 12, 1, 9 } },
+            { "ITM_Arena", new[] { 0, 0, 7, 7 } }, { "ITM_Canyon", new[] { 3, 9, 1, 4 } }, { "ITM_Favela", new[] { 9, 4, 9, 6 } },
+            { "ITM_Galactico", new[] { 1, 10, 4, 3 } }, { "ITM_Monaco", new[] { 5, 6, 4, 8 } }, { "ITM_Natal", new[] { 0, 0, 0, 2 } },
+            { "ITM_Pizzaria", new[] { 0, 0, 0, 0 } }, { "ITM_Porto", new[] { 4, 3, 0, 3 } },
         };
 
         void Start()
@@ -154,6 +163,21 @@ namespace ITMJogo
                         for (int k = 0; k < 3; k++)
                             P(PrimitiveType.Sphere, cab, new Vector3((k - 1) * w * 0.32f, 0.35f, 2.1f), new Vector3(0.6f, 0.6f, 1.1f), new Color(1f, 0.85f, 0.2f));
                         break;
+                    case 9: // V2 surdo de samba gigante (pele branca, aro dourado, faixas verde e amarela) com a baqueta por cima
+                        P(PrimitiveType.Cylinder, cab, new Vector3(0, 1.1f, 0), new Vector3(w, 1.1f, 4.4f), ITMUI.Hex("f4f1e8"));
+                        P(PrimitiveType.Cylinder, cab, new Vector3(0, 0.05f, 0), new Vector3(w * 1.02f, 0.06f, 4.5f), ITMUI.Hex("d4a020"));
+                        P(PrimitiveType.Cylinder, cab, new Vector3(0, 2.2f, 0), new Vector3(w * 1.04f, 0.12f, 4.6f), ITMUI.Hex("d4a020"));
+                        P(PrimitiveType.Cylinder, cab, new Vector3(0, 1.1f, 0), new Vector3(w * 1.01f, 0.3f, 4.45f), ITMUI.Hex("1fa34a"));
+                        P(PrimitiveType.Cylinder, cab, new Vector3(0, 1.6f, 0), new Vector3(w * 1.01f, 0.12f, 4.45f), ITMUI.Hex("ffd21f"));
+                        P(PrimitiveType.Cylinder, cab, new Vector3(0, 5f, 0), new Vector3(0.35f, 3f, 0.35f), ITMUI.Hex("8a5a34"));
+                        P(PrimitiveType.Sphere, cab, new Vector3(0, 8f, 0), Vector3.one * 1.1f, ITMUI.Hex("f4f1e8"));
+                        break;
+                    case 10: // V2 coluna de basalto (prismas hexagonais escuros com musgo)
+                        for (int k = 0; k < 5; k++)
+                            P(PrimitiveType.Cylinder, cab, new Vector3((k - 2) * w * 0.18f, 2.6f + (k % 2) * 0.6f, (k % 3 - 1) * 0.8f), new Vector3(w * 0.22f, 3f, 1.6f), ITMUI.Hex("2a2a30"));
+                        P(PrimitiveType.Cube, cab, new Vector3(0, 0.25f, 0), new Vector3(w, 0.5f, 4.2f), ITMUI.Hex("1f1f24"));
+                        P(PrimitiveType.Sphere, cab, new Vector3(w * 0.2f, 6.2f, 0), new Vector3(w * 0.6f, 0.6f, 2.2f), ITMUI.Hex("3a6a2a"));
+                        break;
                     default: // prensa de pizza: disco de aço com pistão
                         P(PrimitiveType.Cylinder, cab, new Vector3(0, 0.3f, 0), new Vector3(w, 0.3f, 4.6f), new Color(0.7f, 0.72f, 0.75f));
                         P(PrimitiveType.Cylinder, cab, new Vector3(0, 0.75f, 0), new Vector3(w * 0.7f, 0.15f, 3.4f), new Color(0.8f, 0.15f, 0.1f));
@@ -174,6 +198,29 @@ namespace ITMJogo
                 case 1: // raio: coluna amarela que vem do céu
                     P(PrimitiveType.Cylinder, cai, new Vector3(0, 20f, 0), new Vector3(0.7f, 20f, 0.7f), new Color(1f, 0.95f, 0.3f));
                     P(PrimitiveType.Sphere, cai, Vector3.zero, Vector3.one * 2.2f, new Color(1f, 1f, 0.6f));
+                    break;
+                case 9: // V2 bigorna preta (com o "ACME" do desenho animado)
+                    P(PrimitiveType.Cube, cai, new Vector3(0, 0.6f, 0), new Vector3(2.6f, 1.2f, 1.6f), ITMUI.Hex("2a2a30"));
+                    P(PrimitiveType.Cube, cai, new Vector3(0, 1.5f, 0), new Vector3(3.6f, 0.7f, 1.8f), ITMUI.Hex("34343c"));
+                    P(PrimitiveType.Cylinder, cai, new Vector3(2.1f, 1.5f, 0), new Vector3(0.7f, 0.9f, 0.7f), ITMUI.Hex("2a2a30"), new Vector3(0, 0, 90));
+                    P(PrimitiveType.Cube, cai, new Vector3(0, 0.6f, 0.82f), new Vector3(1.6f, 0.4f, 0.02f), ITMUI.Hex("d02a2a"));
+                    break;
+                case 10: // V2 satélite em queda (corpo dourado, painéis solares azuis e antena)
+                    P(PrimitiveType.Cube, cai, Vector3.zero, new Vector3(1.6f, 1.6f, 1.6f), ITMUI.Hex("d4a020"));
+                    foreach (float sx in new[] { -1f, 1f }) P(PrimitiveType.Cube, cai, new Vector3(sx * 2.4f, 0, 0), new Vector3(2.8f, 0.08f, 1.4f), ITMUI.Hex("2b6fd8"));
+                    P(PrimitiveType.Cylinder, cai, new Vector3(0, 1.4f, 0), new Vector3(0.1f, 0.8f, 0.1f), ITMUI.Hex("c9ced6"));
+                    P(PrimitiveType.Sphere, cai, new Vector3(0, 2.2f, 0), new Vector3(1f, 0.3f, 1f), ITMUI.Hex("f4f4f4"));
+                    P(PrimitiveType.Sphere, cai, new Vector3(0, 1.8f, 0), new Vector3(1.6f, 2.8f, 1.6f), new Color(1f, 0.55f, 0.15f, 0.8f));
+                    break;
+                case 11: // V2 pinha gigante
+                    P(PrimitiveType.Sphere, cai, Vector3.zero, new Vector3(1.8f, 2.6f, 1.8f), ITMUI.Hex("8a5a34"));
+                    for (int k = 0; k < 4; k++) P(PrimitiveType.Cylinder, cai, new Vector3(0, -0.9f + k * 0.6f, 0), new Vector3(2f - Mathf.Abs(k - 1.5f) * 0.4f, 0.12f, 2f - Mathf.Abs(k - 1.5f) * 0.4f), ITMUI.Hex("6a4426"));
+                    P(PrimitiveType.Cylinder, cai, new Vector3(0, 1.5f, 0), new Vector3(0.18f, 0.3f, 0.18f), ITMUI.Hex("3a2a1a"));
+                    break;
+                case 12: // V2 bola de canhão a arder
+                    P(PrimitiveType.Sphere, cai, Vector3.zero, Vector3.one * 2.4f, ITMUI.Hex("1b1c22"));
+                    P(PrimitiveType.Cylinder, cai, new Vector3(0, 1.4f, 0), new Vector3(0.12f, 0.5f, 0.12f), ITMUI.Hex("c9a46a"));
+                    P(PrimitiveType.Sphere, cai, new Vector3(0, 1.95f, 0), Vector3.one * 0.5f, new Color(1f, 0.6f, 0.1f));
                     break;
                 case 2: // meteoro
                     P(PrimitiveType.Sphere, cai, Vector3.zero, Vector3.one * 3f, new Color(0.3f, 0.22f, 0.2f));
@@ -224,7 +271,7 @@ namespace ITMJogo
 
         void FazerComboio()
         {
-            bool carrinho = estilo == 2 || estilo == 4 || estilo == 6;
+            bool carrinho = estilo == 2 || estilo == 4 || estilo == 6 || estilo >= 7;   // V2: os novos também andam sem carris
             percursoComboio = largura + (carrinho ? 6f : 22f);
             comprimentoComboio = carrinho ? 3f : 18f;
             travessia = carrinho ? 7f : 4f;
@@ -300,6 +347,63 @@ namespace ITMJogo
                     foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -0.9f, 0.9f })
                         P(PrimitiveType.Cylinder, tr, new Vector3(x, 0.35f, z), new Vector3(0.6f, 0.08f, 0.6f), new Color(0.2f, 0.2f, 0.2f), new Vector3(90, 0, 0));
                     break;
+                case 7: // V2 ZAMBONI (limpa-pistas) azul e branca com a escova a girar por baixo
+                    P(PrimitiveType.Cube, tr, new Vector3(0, 1.3f, 0), new Vector3(4.6f, 1.6f, 2.2f), ITMUI.Hex("2b6fd8"));
+                    P(PrimitiveType.Cube, tr, new Vector3(-0.9f, 2.5f, 0), new Vector3(1.6f, 1.0f, 2.0f), ITMUI.Hex("f4f4f4"));
+                    P(PrimitiveType.Cube, tr, new Vector3(1.2f, 2.3f, 0), new Vector3(1.4f, 0.12f, 1.8f), ITMUI.Hex("9adcff"));
+                    P(PrimitiveType.Cylinder, tr, new Vector3(-2.5f, 0.45f, 0), new Vector3(0.9f, 1.15f, 0.9f), ITMUI.Hex("3a3a40"), new Vector3(90, 0, 0));
+                    foreach (float x in new[] { -1.5f, 1.6f }) foreach (float z in new[] { -1.05f, 1.05f })
+                        P(PrimitiveType.Cylinder, tr, new Vector3(x, 0.4f, z), new Vector3(0.75f, 0.12f, 0.75f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
+                    P(PrimitiveType.Sphere, tr, new Vector3(-0.9f, 3.1f, 0), new Vector3(0.4f, 0.25f, 0.4f), new Color(1f, 0.6f, 0.1f));
+                    break;
+                case 8: // V2 TRATOR verde com atrelado de fardos de feno
+                    P(PrimitiveType.Cube, tr, new Vector3(3.6f, 1.5f, 0), new Vector3(2.6f, 1.2f, 1.4f), ITMUI.Hex("2e8b3a"));
+                    P(PrimitiveType.Cube, tr, new Vector3(2.4f, 2.6f, 0), new Vector3(1.3f, 1.6f, 1.5f), ITMUI.Hex("2e8b3a"));
+                    P(PrimitiveType.Cylinder, tr, new Vector3(4.3f, 2.5f, 0.4f), new Vector3(0.18f, 0.6f, 0.18f), ITMUI.Hex("2a2a2a"));
+                    foreach (float z in new[] { -0.95f, 0.95f })
+                    {
+                        P(PrimitiveType.Cylinder, tr, new Vector3(2.3f, 1.0f, z), new Vector3(2f, 0.3f, 2f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
+                        P(PrimitiveType.Cylinder, tr, new Vector3(4.4f, 0.55f, z), new Vector3(1.1f, 0.22f, 1.1f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
+                        P(PrimitiveType.Cylinder, tr, new Vector3(-2.5f, 0.5f, z), new Vector3(1f, 0.2f, 1f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
+                    }
+                    P(PrimitiveType.Cube, tr, new Vector3(-2.5f, 1.0f, 0), new Vector3(4.6f, 0.3f, 2.2f), ITMUI.Hex("8a5a34"));
+                    for (int k = 0; k < 3; k++) P(PrimitiveType.Cylinder, tr, new Vector3(-4f + k * 1.5f, 1.9f, 0), new Vector3(1.4f, 0.9f, 1.4f), ITMUI.Hex("e8c46a"), new Vector3(90, 0, 0));
+                    break;
+                case 9: // V2 TRIO ELÉTRICO do Carnaval: camião com colunas de som, luzes e a cobertura colorida
+                    P(PrimitiveType.Cube, tr, new Vector3(0, 1.8f, 0), new Vector3(9f, 2.4f, 2.6f), ITMUI.Hex("f4f4f4"));
+                    P(PrimitiveType.Cube, tr, new Vector3(5.1f, 1.5f, 0), new Vector3(1.6f, 2f, 2.4f), ITMUI.Hex("ffd21f"));
+                    for (int k = 0; k < 6; k++)
+                        foreach (float z in new[] { -1.32f, 1.32f })
+                        {
+                            P(PrimitiveType.Cube, tr, new Vector3(-3.6f + k * 1.4f, 1.8f, z), new Vector3(1.1f, 1.8f, 0.05f), ITMUI.Hex("1b1c22"));
+                            P(PrimitiveType.Cylinder, tr, new Vector3(-3.6f + k * 1.4f, 1.8f, z * 1.02f), new Vector3(0.8f, 0.03f, 0.8f), ITMUI.Hex("3a3a40"), new Vector3(90, 0, 0));
+                        }
+                    P(PrimitiveType.Cube, tr, new Vector3(0, 3.2f, 0), new Vector3(9.2f, 0.25f, 2.8f), ITMUI.Hex("ff4fa0"));
+                    for (int k = 0; k < 8; k++) P(PrimitiveType.Sphere, tr, new Vector3(-4f + k * 1.15f, 3.45f, 0), Vector3.one * 0.35f, k % 3 == 0 ? new Color(1f, 0.2f, 0.6f) : k % 3 == 1 ? new Color(1f, 0.85f, 0.1f) : new Color(0.2f, 0.9f, 0.4f));
+                    foreach (float x in new[] { -3.2f, 0.4f, 5f }) foreach (float z in new[] { -1.2f, 1.2f })
+                        P(PrimitiveType.Cylinder, tr, new Vector3(x, 0.55f, z), new Vector3(1.1f, 0.18f, 1.1f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
+                    break;
+                case 10: // V2 CAMIÃO BLINDADO da Equipa Mecha (cinzento com faixas laranja e luz rotativa)
+                    P(PrimitiveType.Cube, tr, new Vector3(0, 1.9f, 0), new Vector3(7f, 2.6f, 2.6f), ITMUI.Hex("6a6e78"));
+                    P(PrimitiveType.Cube, tr, new Vector3(4.2f, 1.6f, 0), new Vector3(1.6f, 2f, 2.4f), ITMUI.Hex("4a4e58"));
+                    P(PrimitiveType.Cube, tr, new Vector3(4.95f, 2f, 0), new Vector3(0.1f, 0.6f, 2f), ITMUI.Hex("9adcff"));
+                    foreach (float z in new[] { -1.32f, 1.32f }) P(PrimitiveType.Cube, tr, new Vector3(0, 1.9f, z), new Vector3(7f, 0.4f, 0.05f), ITMUI.Hex("ff8a1f"));
+                    P(PrimitiveType.Sphere, tr, new Vector3(4.2f, 2.8f, 0), new Vector3(0.5f, 0.35f, 0.5f), new Color(1f, 0.5f, 0.1f));
+                    foreach (float x in new[] { -2.6f, -0.6f, 4f }) foreach (float z in new[] { -1.2f, 1.2f })
+                        P(PrimitiveType.Cylinder, tr, new Vector3(x, 0.6f, z), new Vector3(1.2f, 0.2f, 1.2f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
+                    break;
+                case 11: // V2 CARRUAGEM FANTASMA (roxa e preta, a flutuar, com cavalos espetrais)
+                    P(PrimitiveType.Cube, tr, new Vector3(0, 2.4f, 0), new Vector3(3.6f, 2.2f, 2.2f), ITMUI.Hex("1a0a26"));
+                    P(PrimitiveType.Cube, tr, new Vector3(0, 3.6f, 0), new Vector3(3.8f, 0.2f, 2.4f), ITMUI.Hex("3a1a50"));
+                    foreach (float z in new[] { -1.12f, 1.12f }) P(PrimitiveType.Cube, tr, new Vector3(0, 2.6f, z), new Vector3(1.2f, 0.9f, 0.05f), new Color(0.75f, 0.3f, 1f));
+                    foreach (float x in new[] { -1.3f, 1.3f }) foreach (float z in new[] { -1.15f, 1.15f })
+                        P(PrimitiveType.Cylinder, tr, new Vector3(x, 1.1f, z), new Vector3(1.4f, 0.08f, 1.4f), ITMUI.Hex("2a1240"), new Vector3(90, 0, 0));
+                    for (int k = 0; k < 2; k++)
+                    {
+                        P(PrimitiveType.Capsule, tr, new Vector3(4f, 2f, (k - 0.5f) * 1.1f), new Vector3(0.8f, 1.2f, 0.8f), new Color(0.7f, 0.9f, 1f, 0.6f), new Vector3(0, 0, 90));
+                        P(PrimitiveType.Sphere, tr, new Vector3(5.3f, 2.8f, (k - 0.5f) * 1.1f), new Vector3(0.6f, 0.8f, 0.5f), new Color(0.7f, 0.9f, 1f, 0.6f));
+                    }
+                    break;
                 case 6: // carrinha "pão de forma" às cores
                     P(PrimitiveType.Cube, tr, new Vector3(0, 1.4f, 0), new Vector3(4.2f, 1.2f, 1.9f), new Color(0.2f, 0.65f, 0.75f));
                     P(PrimitiveType.Cube, tr, new Vector3(0, 2.4f, 0), new Vector3(4f, 0.9f, 1.85f), new Color(0.97f, 0.95f, 0.9f));
@@ -362,6 +466,60 @@ namespace ITMJogo
                     P(PrimitiveType.Capsule, transform, new Vector3(0, 1.3f, 0), new Vector3(0.9f, 1.4f, 0.2f), new Color(1f, 0.5f, 0.2f));
                     P(PrimitiveType.Cube, transform, new Vector3(0, 1.3f, 0.06f), new Vector3(0.12f, 2.4f, 0.1f), Color.white);
                     raio = 0.55f; alto = 2.6f;
+                    break;
+                case 7: // V2 boneco de CRASH TEST (amarelo e preto com os alvos redondos)
+                    a = ITMUI.Hex("ffd21f"); b = ITMUI.Hex("1b1c22");
+                    P(PrimitiveType.Capsule, transform, new Vector3(0, 1.2f, 0), new Vector3(0.9f, 0.8f, 0.6f), a);
+                    P(PrimitiveType.Sphere, transform, new Vector3(0, 2.3f, 0), Vector3.one * 0.6f, a);
+                    foreach (float sx in new[] { -0.3f, 0.3f }) P(PrimitiveType.Capsule, transform, new Vector3(sx, 0.35f, 0), new Vector3(0.3f, 0.4f, 0.3f), a);
+                    foreach (float y in new[] { 1.4f, 2.3f })
+                    {
+                        P(PrimitiveType.Cylinder, transform, new Vector3(0, y, 0.31f), new Vector3(0.36f, 0.02f, 0.36f), b, new Vector3(90, 0, 0));
+                        P(PrimitiveType.Cube, transform, new Vector3(0, y, 0.33f), new Vector3(0.36f, 0.06f, 0.01f), a);
+                    }
+                    raio = 0.55f; alto = 2.6f;
+                    break;
+                case 8: // V2 BANDEIROLA de comissário de pista (posto com a bandeira amarela)
+                    P(PrimitiveType.Cube, transform, new Vector3(0, 0.6f, 0), new Vector3(1.2f, 1.2f, 1.2f), ITMUI.Hex("f4f4f4"));
+                    P(PrimitiveType.Cube, transform, new Vector3(0, 0.62f, 0.61f), new Vector3(1.0f, 0.3f, 0.02f), ITMUI.Hex("d02a2a"));
+                    P(PrimitiveType.Cylinder, transform, new Vector3(0, 2.1f, 0), new Vector3(0.08f, 1.1f, 0.08f), ITMUI.Hex("c9ced6"));
+                    P(PrimitiveType.Cube, transform, new Vector3(0.55f, 2.8f, 0), new Vector3(1.0f, 0.7f, 0.03f), ITMUI.Hex("ffd21f"));
+                    raio = 0.7f; alto = 1.6f;
+                    break;
+                case 9: // V2 OURIÇO anti-tanque (3 vigas de aço cruzadas) com sacos de areia
+                    for (int k = 0; k < 3; k++) P(PrimitiveType.Cube, transform, new Vector3(0, 0.9f, 0), new Vector3(0.22f, 2.2f, 0.22f), ITMUI.Hex("5a5e66"), new Vector3(k == 0 ? 55f : k == 1 ? -55f : 0, k == 2 ? 0 : k * 60f, k == 2 ? 90f : 0));
+                    for (int k = 0; k < 4; k++) P(PrimitiveType.Capsule, transform, new Vector3(Mathf.Cos(k * 1.57f) * 0.9f, 0.18f, Mathf.Sin(k * 1.57f) * 0.9f), new Vector3(0.5f, 0.35f, 0.5f), ITMUI.Hex("c8a96a"), new Vector3(0, 0, 90));
+                    raio = 0.9f; alto = 1.8f;
+                    break;
+                case 10: // V2 pilha de TOROS de criptoméria
+                    for (int k = 0; k < 6; k++)
+                    {
+                        int fila = k < 3 ? 0 : k < 5 ? 1 : 2; float x = (k < 3 ? k - 1 : k < 5 ? k - 3.5f : 0) * 0.62f;
+                        P(PrimitiveType.Cylinder, transform, new Vector3(x, 0.3f + fila * 0.54f, 0), new Vector3(0.6f, 1.1f, 0.6f), ITMUI.Hex("7a4a26"), new Vector3(90, 0, 0));
+                        P(PrimitiveType.Cylinder, transform, new Vector3(x, 0.3f + fila * 0.54f, 1.11f), new Vector3(0.5f, 0.01f, 0.5f), ITMUI.Hex("d8a868"), new Vector3(90, 0, 0));
+                    }
+                    raio = 0.95f; alto = 1.5f;
+                    break;
+                case 11: // V2 CAIXOTE de peças robóticas (com braço mecânico e luz)
+                    P(PrimitiveType.Cube, transform, new Vector3(0, 0.6f, 0), new Vector3(1.4f, 1.2f, 1.4f), ITMUI.Hex("6a6e78"));
+                    P(PrimitiveType.Cube, transform, new Vector3(0, 1.22f, 0), new Vector3(1.45f, 0.06f, 1.45f), ITMUI.Hex("ff8a1f"));
+                    P(PrimitiveType.Cylinder, transform, new Vector3(0.3f, 1.7f, 0), new Vector3(0.15f, 0.5f, 0.15f), ITMUI.Hex("c9ced6"), new Vector3(0, 0, 25));
+                    P(PrimitiveType.Sphere, transform, new Vector3(0.55f, 2.2f, 0), Vector3.one * 0.3f, ITMUI.Hex("ff8a1f"));
+                    P(PrimitiveType.Sphere, transform, new Vector3(-0.4f, 1.3f, 0.4f), Vector3.one * 0.18f, new Color(0.2f, 1f, 0.6f));
+                    raio = 0.75f; alto = 1.3f;
+                    break;
+                case 12: // V2 LÁPIDE rachada com velas roxas
+                    P(PrimitiveType.Cube, transform, new Vector3(0, 0.15f, 0), new Vector3(1.6f, 0.3f, 1f), ITMUI.Hex("5a5a62"));
+                    P(PrimitiveType.Cube, transform, new Vector3(0, 1.1f, 0), new Vector3(1.2f, 1.7f, 0.3f), ITMUI.Hex("7a7a84"));
+                    P(PrimitiveType.Cylinder, transform, new Vector3(0, 1.95f, 0), new Vector3(1.2f, 0.15f, 1.2f), ITMUI.Hex("7a7a84"), new Vector3(90, 0, 0));
+                    P(PrimitiveType.Cube, transform, new Vector3(0, 1.2f, 0.16f), new Vector3(0.12f, 0.8f, 0.02f), ITMUI.Hex("3a3a42"));
+                    P(PrimitiveType.Cube, transform, new Vector3(0, 1.35f, 0.16f), new Vector3(0.5f, 0.12f, 0.02f), ITMUI.Hex("3a3a42"));
+                    foreach (float sx in new[] { -0.6f, 0.6f })
+                    {
+                        P(PrimitiveType.Cylinder, transform, new Vector3(sx, 0.45f, 0.35f), new Vector3(0.12f, 0.15f, 0.12f), ITMUI.Hex("f4f1e8"));
+                        P(PrimitiveType.Sphere, transform, new Vector3(sx, 0.66f, 0.35f), new Vector3(0.08f, 0.12f, 0.08f), new Color(0.75f, 0.3f, 1f));
+                    }
+                    raio = 0.7f; alto = 2f;
                     break;
                 default: // manequim de treino (azul e amarelo)
                     a = new Color(0.15f, 0.35f, 0.85f); b = new Color(1f, 0.85f, 0.1f);
