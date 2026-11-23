@@ -26,16 +26,16 @@ namespace ITMJogo
             3, 5, 5, 3, 0,      // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
             3, 4, 3, 4,         // v0.9q Mei Vox, Rui Turbo, Mei Sakura (skin), Rui Retro (skin)
         };
-        // raridades escolhidas pelo grupo (folha de 20/10)
+        // v0.9x: raridades escolhidas pelo Augusto (23/11/2026); as skins ficam com a raridade da personagem base
         static readonly Raridade[] raridade =
         {
-            Raridade.Comum, Raridade.Raro, Raridade.Epico, Raridade.SuperRaro, Raridade.Mitico,          // Paulo, Paulo Judo, Mecha Paulo, Paulo Animatronic, Paulo Golden Animatronic
-            Raridade.Lendario, Raridade.Lendario, Raridade.Epico, Raridade.Raro, Raridade.Raro,          // Dino, Mecha Dino, Indian Pride, Team Dino Guy, Team Magma Guy
-            Raridade.Comum, Raridade.Comum, Raridade.Comum, Raridade.Lendario, Raridade.SuperRaro,       // Mourão, Jhonny B., Santos, Magma, .PNG Guy
-            Raridade.Epico, Raridade.Mitico, Raridade.Celestial, Raridade.Comum, Raridade.SuperRaro,     // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
-            Raridade.Raro, Raridade.Celestial, Raridade.Raro, Raridade.Raro, Raridade.Celestial,         // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
-            Raridade.Lendario, Raridade.Celestial, Raridade.Celestial, Raridade.Mitico, Raridade.SuperRaro, // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
-            Raridade.Mitico, Raridade.Epico, Raridade.Mitico, Raridade.Epico,                           // v0.9q Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
+            Raridade.Comum, Raridade.Comum, Raridade.Epico, Raridade.Epico, Raridade.Epico,   // Paulo, Paulo Judo, Mecha Paulo, Paulo Animatronic, Paulo Golden Animatronic
+            Raridade.Lendario, Raridade.Lendario, Raridade.Epico, Raridade.SuperRaro, Raridade.SuperRaro,   // Dino, Mecha Dino, Indian Pride, Team Dino Guy, Team Magma Guy
+            Raridade.Comum, Raridade.Comum, Raridade.Comum, Raridade.Mitico, Raridade.Raro,   // Mourão, Jhonny B., Santos, Magma, .PNG Guy
+            Raridade.Raro, Raridade.SuperRaro, Raridade.Lendario, Raridade.Comum, Raridade.Comum,   // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
+            Raridade.Raro, Raridade.Celestial, Raridade.SuperRaro, Raridade.SuperRaro, Raridade.Lendario,   // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
+            Raridade.Mitico, Raridade.Celestial, Raridade.Lendario, Raridade.SuperRaro, Raridade.Raro,   // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
+            Raridade.Mitico, Raridade.Epico, Raridade.Mitico, Raridade.Epico,   // Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
         };
 
         // ------------------------------------------------------------ PESO (v0.6.2, estilo Mario Kart Wii)

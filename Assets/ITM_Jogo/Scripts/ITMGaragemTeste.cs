@@ -41,7 +41,7 @@ namespace ITMJogo
             new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
             new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
             new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,"),   // v0.9r: LENDA "Tuneladora" feito por nós, com a broca a rodar
-            new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }) { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } },
+            new KartG("NINJA", "ninja", new[] { "6a2ad8", "c9a0ff", "1a1030", "2b2e36", "itm", "b040ff" }),   // v0.9x: LENDA novo feito por nós (lendas_v09v.py); o da IA fica desligado: { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } }
             new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
             new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }),   // v0.9r: LENDA peça a peça; v0.9v: + capa, trombetas, cetro, brasões
             new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9v: LENDA novo, carro-jato imponente (lendas_v09v.py)
@@ -151,7 +151,9 @@ namespace ITMJogo
         }
 
         public static int Raridade(int kart) { return raridade[Mathf.Clamp(kart, 0, raridade.Length - 1)]; }
-        public static float KmhMaxRaridade(int r, bool ab) { float v = 124f + 4f * r; return ab ? v : v - 20f; }
+        // v0.9x TESTE: +15 km/h na velocidade máxima de todos os karts (e do boss, para continuar a ser difícil). Pôr 0 para tirar.
+        public const float TesteKmhExtra = 15f;
+        public static float KmhMaxRaridade(int r, bool ab) { float v = 124f + 4f * r + TesteKmhExtra; return ab ? v : v - 20f; }
 
         // v0.9o VALORES ÚNICOS: cada kart tem os SEUS valores no nível LENDA (10 gomos na coluna), todos diferentes entre si.
         // Com 0 gomos parte da base da raridade; cada gomo sobe 1/10 do caminho até ao máximo desse kart (a "taxa" de
@@ -170,7 +172,7 @@ namespace ITMJogo
         public static float Kmh(int kart, int gomosVel, bool ab)
         {
             int k = K(kart);
-            float v = Mathf.Lerp(110f + 2f * raridade[k], maxKmh[k], G(gomosVel));
+            float v = Mathf.Lerp(110f + 2f * raridade[k], maxKmh[k], G(gomosVel)) + TesteKmhExtra;
             return ab ? Mathf.Max(110f, v) : Mathf.Max(90f, v - 20f);
         }
         public static float Acel(int kart, int gomos) { int k = K(kart); return Mathf.Lerp(8.5f + 0.3f * raridade[k], maxAcel[k], G(gomos)); }
@@ -643,7 +645,7 @@ namespace ITMJogo
                 var pt = ITMEstiloNovo.Pinturas[pintura];
                 return ITMEstiloNovo.CoresPaleta(new[] { pt[0], pt[1], pt[2], pt[3], pt[4], "40e0ff" }, dourado[atual]);
             }
-            return ITMEstiloNovo.CoresPaleta(k.cor, dourado[atual]);
+            return ITMEstiloNovo.CoresPaleta(k.cor, dourado[atual] && nivel == 5);   // v0.9x: dourado só no LENDA
         }
 
         void PorKart(bool festa)
@@ -651,7 +653,7 @@ namespace ITMJogo
             for (int i = kartRaiz.childCount - 1; i >= 0; i--) Destroy(kartRaiz.GetChild(i).gameObject);
             var k = Karts[atual];
             var cor = Cores();
-            if (nivel == 5 && !dourado[atual])
+            if (nivel == 5 && !(dourado[atual] && nivel == 5))
             {
                 // LENDA: jantes douradas
                 var baseCor = cor;
@@ -670,7 +672,7 @@ namespace ITMJogo
                 cor = n => ITMEstiloNovo.SemLinha(c0(n));
                 corRodas = n => ITMEstiloNovo.SemLinha(r0(n));
             }
-            if (lendaIA) cor = ComTexturaIA(k, dourado[atual], cor);
+            if (lendaIA) cor = ComTexturaIA(k, dourado[atual] && nivel == 5, cor);
             var modelo = ITMEstiloNovo.Por(kartRaiz, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, 0);
             if (modelo != null && k.id == "broca" && nivel == 5) BrocaQueGira(kartRaiz, cor, 0);
             if (modelo == null)
@@ -779,7 +781,7 @@ namespace ITMJogo
             if (marca == null) marca = kart.AddComponent<ITMKartGaragemId>();
             marca.id = k.id;    // v0.9o: para a cor do rasto (ITMConducao)
             int nivel = Mathf.Clamp(nivelK, 1, 5);
-            bool ouro = ouroK;
+            bool ouro = ouroK && Mathf.Clamp(nivelK, 1, 5) == 5;   // v0.9x: dourado só no LENDA
             int camada = kit.gameObject.layer;
             foreach (var r in kit.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
             for (int i = kit.childCount - 1; i >= 0; i--) if (kit.GetChild(i).name.StartsWith("EstiloNovo_")) Destroy(kit.GetChild(i).gameObject);
@@ -972,7 +974,8 @@ namespace ITMJogo
             else
             {
                 // v0.9o: o DOURADO abre quando o kart chega ao nível LENDA (40 gomos) — ou com o comando de ADM
-                if (!dourado[atual] && !DouradoAberto(atual)) { ITMSons.Erro(); Aviso("O DOURADO ABRE NO NÍVEL LENDA\n<size=40>COMPLETA OS 40 GOMOS DESTE KART</size>"); return; }
+                if (!dourado[atual] && nivel < 5) { ITMSons.Erro(); Aviso("O DOURADO SÓ EXISTE NO NÍVEL LENDA"); return; }   // v0.9x
+                if (!dourado[atual] && !DouradoAberto(atual)) { ITMSons.Erro(); Aviso("O DOURADO SÓ EXISTE NO NÍVEL LENDA\n<size=40>COMPLETA OS 40 GOMOS DESTE KART</size>"); return; }
                 dourado[atual] = !dourado[atual];
                 if (dourado[atual]) { ITMSons.Fanfarra(); Confetis(); }
             }

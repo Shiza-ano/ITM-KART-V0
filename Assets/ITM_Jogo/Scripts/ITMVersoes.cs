@@ -402,6 +402,15 @@ namespace ITMJogo
             foreach (float ld in new[] { -1f, 1f })
                 Lente(pai, mBase, c + dir * ld * larg * 0.24f + fr * esp * 0.4f, rot, new Vector3(larg * 0.4f, alt * 0.66f, esp), preto);   // lentes
             Lente(pai, mBase, c + up * alt * 0.28f + fr * esp * 0.7f, rot, new Vector3(larg * 0.85f, alt * 0.1f, esp * 0.5f), new Color(1f, 0.7f, 0.85f));   // brilho
+            // v0.9x: hastes dos lados até às orelhas (de lado já não parecem uma placa a flutuar à frente da cara, ex.: Cria do Rio)
+            float fundo = Mathf.Max(hw * 0.25f, Vector3.Dot(c - hb.center, fr) + hw * 0.05f);
+            float meiaLarg = Mathf.Max(larg * 0.5f, Vector3.Dot(hb.extents, absDir) * 0.92f);
+            foreach (float ld in new[] { -1f, 1f })
+            {
+                Lente(pai, mBase, c + dir * ld * larg * 0.5f - fr * esp, rot, new Vector3(esp * 1.2f, alt * 0.55f, esp * 2f), rosa);   // dobradiça
+                var p0 = c + dir * ld * larg * 0.5f + up * alt * 0.2f; var p1 = c + dir * ld * meiaLarg - fr * fundo + up * alt * 0.2f;
+                Lente(pai, mBase, (p0 + p1) * 0.5f, Quaternion.LookRotation(p0 - p1, up), new Vector3(esp * 0.9f, alt * 0.16f, (p1 - p0).magnitude), rosa);
+            }
         }
 
         static void Lente(Transform pai, Material mBase, Vector3 pos, Quaternion rot, Vector3 esc, Color cor)
