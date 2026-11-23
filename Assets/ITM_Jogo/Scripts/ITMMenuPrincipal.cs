@@ -39,7 +39,7 @@ namespace ITMJogo
             grad.sizeDelta = new Vector2(760, 0);   // V2: mais curto e mais leve (os pilotos do fundo veem-se melhor) grad.anchoredPosition = Vector2.zero; grad.SetSiblingIndex(1);
             var gi = grad.gameObject.AddComponent<RawImage>(); gi.raycastTarget = false;
             var gt = new Texture2D(64, 1, TextureFormat.RGBA32, false); gt.wrapMode = TextureWrapMode.Clamp;
-            for (int x = 0; x < 64; x++) { float u = x / 63f; gt.SetPixel(x, 0, new Color(0.05f, 0.03f, 0.18f, 0.28f * (1f - u * u)));   // V2: quase nada (o fundo novo vê-se inteiro) }
+            for (int x = 0; x < 64; x++) { float u = x / 63f; gt.SetPixel(x, 0, new Color(0.05f, 0.03f, 0.18f, 0.28f * (1f - u * u))); }   // V2: quase nada (o fundo novo vê-se inteiro)
             gt.Apply(); gi.texture = gt;
 
             var logoImg = ITMUI.Img(palco, "Logo", "logo_itm_kart", Color.white);
