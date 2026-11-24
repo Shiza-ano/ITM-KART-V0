@@ -324,7 +324,7 @@ namespace ITMJogo
             int m = Mathf.RoundToInt(Mathf.Abs(dif));
             tDist.text = dif > 0f ? "<color=#FF6B6B>" + m + " m À FRENTE</color>" : "<color=#6BFF8A>ESTÁS " + m + " m À FRENTE</color>";
             int agora = dif > 3f ? 1 : dif < -3f ? -1 : lider;
-            var f = Falas[Taca];
+            var f = ITMHistoria.EmDesbloqueio ? ITMHistoria.FalasRival : Falas[Taca];   // V2.1: falas do rival da história
             if (agora != lider && lider != 0) Falar(agora < 0 ? f[0] : f[1]);
             lider = agora;
             float prog = pista.fimIdx > 0 ? pista.MetrosDe(eu) / (pista.fimIdx * 2f) : 0f;

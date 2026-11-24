@@ -177,7 +177,23 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [ ] CONVERSA (não mexer ainda): remodelação por BIOMAS (estilo ABGO), modo história com taças, personagens ganhos e não
       comprados, karts por bioma (5+), free play; testers contra o passe e os ícones novos.
 
-## IDEIA EM ESTUDO (24/11, ainda NÃO implementar): MODO HISTÓRIA POR BIOMAS (estilo ABGO)
+## Bloco 9 (V2.1f) — 24/11/2026 · MODO HISTÓRIA POR BIOMAS (feito de uma vez, para testar tudo)
+- [x] `ITMHistoria.cs` (dados e regras: 6 biomas × 4 pistas × 5 eventos, rondas, estrelas, prémios), `ITMHistoriaUI.cs`
+      (ecrã do mundo + ecrã da pista estilo ABGO: retrato grande ao centro, 4 modos à volta, GO!, GARAGEM do bioma) e
+      `ITMHistoriaCorrida.cs` (meta do troço, caixas na Caçada, contagem do Cronómetro, tempestade no boss).
+- [x] Desbloqueio: 3 estrelas no tutorial, 6 nas pistas, 8 no boss; rondas com habilidade 0,62 / 0,82 / 1,0 e o rival a
+      97 / 100 / 103,5 % da velocidade do jogador (+2 % no boss); escolta de bots na 2.ª/3.ª ronda do boss.
+- [x] Raridades novas (Mítico abaixo de Lendário; Espectro Celestial, Dino Lendário, Magma Mítico). Personagens ganham-se na
+      história; skins compram-se com JOIAS. Free play: modo TAÇAS tirado, mapas abrem pela história.
+- [x] Joias (`ITMGemas.cs`): 1 por cada 3 ★ novas, 3 por personagem, 10 por boss, 15 por bioma perfeito, 1 por dia nos
+      desafios; gastam-se em karts (12/18/26/40), dourados (4–10), skins (6 + 2×raridade) e troca 5 joias = 1000 moedas.
+- [x] 24 karts por bioma; 12 NOVOS feitos em Blender (`Ferramentas/estilo_novo/karts_v21.py`, `karts_garagem.py v21`), cada
+      nível com peças próprias (L1 sucata com objetos improvisados, L2 remendos, L3 pintado, L4 extra turbo, L5 LENDA).
+- [x] Ícones dos power-ups redesenhados em cartoon plano (`Ferramentas/icones_cartoon.py`, SVG → PNG 256).
+- [ ] Por fazer/a ver no teste: missões por personagem; a aura do boss na ronda com escolta pode ir para o bot errado;
+      confirmar personagens com o grupo; nomes dos troços são provisórios.
+
+## (histórico) IDEIA EM ESTUDO (24/11): MODO HISTÓRIA POR BIOMAS (estilo ABGO)
 - 6 biomas, cada um = 1 A-B + 2 circuitos (usa os 6 A-B e os 12 circuitos). "Volta ao Mundo ITM":
   Porto (Porto A-B, Porto, Colégio) · Atlântico Norte (Açores, Base Mecha, Lapónia) · Brasil (Rio A-B, Favela, Arena) ·
   Faroeste (Canyon A-B, Canyon, Dino vs Magma) · Riviera do Futuro (Mónaco A-B, Mónaco, Galactic) · Reino do Espectro

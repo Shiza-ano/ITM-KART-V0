@@ -35,7 +35,7 @@ namespace ITMJogo
                 bots.Clear();
             }
             // v0.9n TAÇAS: no evento do BOSS fica só um bot (o boss)
-            if (ITMTacasAB.EmBoss && bots.Count > 1)
+            if (ITMTacasAB.EmBoss && bots.Count > 1 && !ITMHistoria.BossComEscolta)   // V2.1: na 3.ª ronda do boss da história os outros protegem-no
             {
                 for (int i = bots.Count - 1; i >= 1; i--) { bots[i].gameObject.SetActive(false); Object.Destroy(bots[i].gameObject); bots.RemoveAt(i); }
             }

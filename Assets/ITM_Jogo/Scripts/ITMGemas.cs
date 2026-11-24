@@ -2,40 +2,56 @@ using UnityEngine;
 
 namespace ITMJogo
 {
-    // V2 GEMAS: moeda rara que só serve para comprar o DOURADO de um kart que já está no nível LENDA.
-    // O dourado comprado dá +4 km/h na corrida (ITMVariantes.BonusDourado).
-    // Ganha-se: 1 gema na 1.ª vez que passas cada evento de uma taça (5 taças x 4 = 20), 3 gemas na 1.ª vitória contra
-    // cada boss (5 x 3 = 15) e 2 gemas por cada semana completa do evento de equipas.
-    // Preço do dourado por raridade do kart: Comum 4 · Raro 5 · Épico 6 · Lendário 8 · Celestial 10 (12 karts = 75 gemas).
+    // V2.1 JOIAS (antes "gemas"): a moeda rara do jogo, ganha-se SÓ a jogar a história e os eventos (não há compras com
+    // dinheiro). Sistema pensado para ser justo: dá para ter tudo o que importa só a jogar; as joias servem para atalhos e
+    // para o que é cosmético.
+    //   GANHAR (máximo da história ≈ 270):
+    //     · 1 joia a cada 3 estrelas novas numa pista (24 pistas × 4 = 96)
+    //     · 3 por personagem desbloqueado (23 × 3 = 69)
+    //     · 10 por cada boss de bioma vencido (6 × 10 = 60)
+    //     · 15 por ter as 48 estrelas de um bioma (6 × 15 = 90)
+    //     · 2 por semana completa do evento de equipas · 1 por dia com os 3 desafios do dia feitos
+    //   GASTAR:
+    //     · DOURADO de um kart no nível LENDA (+4 km/h): Comum 4 · Raro 5 · Épico 6 · Lendário 8 · Celestial 10
+    //     · SKINS de personagem: 6 + 2 × raridade da personagem base (6 a 18)
+    //     · KART antes do tempo (sem esperar pela história): Comum 12 · Raro 18 · Épico 26 · Lendário 40 (a Coroa não se compra)
+    //     · TROCA: 5 joias = 1 000 moedas (para os gomos)
     public static class ITMGemas
     {
         const string Chave = "ITM_Gemas";
         public static readonly int[] PrecoDourado = { 4, 5, 6, 8, 10 };
-        public const int PorEvento = 1, PorBoss = 3, PorSemanaEquipas = 2;
+        public static readonly int[] PrecoKart = { 12, 18, 26, 40, -1 };
+        public const int PorEvento = 1, PorBoss = 10, PorSemanaEquipas = 2, PorPersonagem = 3, PorBiomaPerfeito = 15, PorDiaDesafios = 1;
+        public const int TrocaJoias = 5, TrocaMoedas = 1000;
 
         public static int Gemas
         {
             get { return PlayerPrefs.GetInt(Chave, 0); }
             private set { PlayerPrefs.SetInt(Chave, Mathf.Max(0, value)); PlayerPrefs.Save(); }
         }
+        public static int Joias { get { return Gemas; } }
+
+        public static string Nome(int n) { return n == 1 ? "JOIA" : "JOIAS"; }
 
         public static void Ganhar(int n, string porque)
         {
             if (n <= 0) return;
             Gemas = Gemas + n;
-            ITMAvisos.Mostrar("+" + n + (n == 1 ? " GEMA" : " GEMAS"), porque + " · tens " + Gemas, ITMUI.Hex("3FE0D0"));
+            ITMAvisos.Mostrar("+" + n + " " + Nome(n), porque + " · tens " + Gemas, ITMUI.Hex("3FE0D0"));
         }
 
         public static void DefinirGemas(int n) { Gemas = n; }   // modo admin
 
         public static bool Gastar(int n)
         {
-            if (Gemas < n) return false;
+            if (n < 0 || Gemas < n) return false;
             Gemas = Gemas - n;
             return true;
         }
 
         public static int Preco(int raridadeKart) { return PrecoDourado[Mathf.Clamp(raridadeKart, 0, PrecoDourado.Length - 1)]; }
+        public static int PrecoDoKart(int raridadeKart) { return PrecoKart[Mathf.Clamp(raridadeKart, 0, PrecoKart.Length - 1)]; }
+        public static int PrecoSkin(int idPersonagem) { return 6 + 2 * (int)ITMClasses.RaridadeDe(idPersonagem); }
 
         // os comandos de ADM do dourado continuam a abrir tudo
         public static bool DouradoComprado(string kartId)
@@ -50,6 +66,27 @@ namespace ITMJogo
             PlayerPrefs.SetInt("ITM_OuroG_" + kartId, 1);
             PlayerPrefs.Save();
             return true;
+        }
+
+        // 5 joias → 1 000 moedas
+        public static bool Trocar()
+        {
+            if (!Gastar(TrocaJoias)) return false;
+            ITMLoja.Ganhar(TrocaMoedas);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        // 1 joia por dia com os 3 desafios do dia feitos (chamado no fim de cada corrida)
+        public static void VerDesafiosDoDia()
+        {
+            int feitos = 0, total = 0;
+            foreach (var d in ITMDesafios.DoDia()) { total++; if (d.feito) feitos++; }
+            if (total == 0 || feitos < total) return;
+            string hoje = System.DateTime.Now.ToString("yyyyMMdd");
+            if (PlayerPrefs.GetString("ITM_JoiaDia", "") == hoje) return;
+            PlayerPrefs.SetString("ITM_JoiaDia", hoje);
+            Ganhar(PorDiaDesafios, "os 3 desafios de hoje");
         }
     }
 }

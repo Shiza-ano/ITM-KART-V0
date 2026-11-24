@@ -15,7 +15,7 @@ namespace ITMJogo
 
         public static void Mostrar(bool derrota)
         {
-            if (ITMTacasAB.EventoAtivo < 0) return;
+            if (ITMTacasAB.EventoAtivo < 0 && !ITMHistoria.EmDesbloqueio) return;
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI CartaoBoss", 60, out cv);
             var c = cv.gameObject.AddComponent<ITMCartaoBoss>();
@@ -34,13 +34,15 @@ namespace ITMJogo
             ITMUI.Sombra(p, new Color(0, 0, 0, 0.5f), 10f);
             var faixa = ITMUI.Img(cartao, "Faixa", "Sprites/painel", derrota ? ITMUI.Hex("6b6f78") : cor);
             ITMUI.Local(faixa.rectTransform, 90, 118, 560, 62);
-            var nome = ITMUI.Txt(faixa.transform, "Nome", (derrota ? "DERROTADO: " : "BOSS: ") + tc.boss, 34, Color.white, TextAnchor.MiddleCenter);
+            string rotulo = ITMHistoria.EmDesbloqueio ? (derrota ? "DERROTADO: " : (ITMHistoria.EmPistaBoss ? "BOSS: " : "RONDA " + (ITMHistoria.RondaAtual + 1) + "/3: ")) : (derrota ? "DERROTADO: " : "BOSS: ");
+            var nome = ITMUI.Txt(faixa.transform, "Nome", rotulo + tc.boss, 34, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(nome.rectTransform); ITMUI.Contorno(nome, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(nome, 34, 18);
             var cara = ITMUI.Img(cartao, "Cara", null, derrota ? new Color(0.65f, 0.65f, 0.7f) : Color.white); cara.preserveAspect = true;
             cara.sprite = ITMUI.Spr("Caras/" + tc.piloto.ToString("00") + "_" + ITMElenco.Ficheiros[tc.piloto]);
             ITMUI.Local(cara.rectTransform, -300, derrota ? -10 : 10, 290, 290);
             if (derrota) cara.rectTransform.localRotation = Quaternion.Euler(0, 0, -28f);
-            var frase = ITMUI.Txt(cartao, "Frase", "“" + (derrota ? ITMTacasAB.FraseDerrota[t_] : ITMTacasAB.FraseInicio[t_]) + "”", 34, Color.white, TextAnchor.MiddleLeft);
+            string fr = ITMHistoria.EmDesbloqueio ? ITMHistoria.FraseRival(derrota) : (derrota ? ITMTacasAB.FraseDerrota[t_] : ITMTacasAB.FraseInicio[t_]);
+            var frase = ITMUI.Txt(cartao, "Frase", "“" + fr + "”", 34, Color.white, TextAnchor.MiddleLeft);
             ITMUI.Local(frase.rectTransform, 110, -20, 560, 170); ITMUI.Contorno(frase, ITMUI.AzulEscuro, 2f);
             cartao.anchoredPosition += new Vector2(1000f, 0f);
             if (!derrota) ITMSons.Erro(); else ITMSons.Fanfarra();

@@ -20,7 +20,7 @@ namespace ITMJogo
         {
             const string Y = "<color=#FFD23F>", F = "</color>";
             int ab = ITMMapas.DoModo(true).Count, voltas = ITMMapas.DoModo(false).Count;
-            string precos = "Raro " + Y + ITMGaragemTeste.PrecoRaridade[1] + F + " · Épico " + Y + ITMGaragemTeste.PrecoRaridade[2] + F + " · Lendário " + Y + ITMGaragemTeste.PrecoRaridade[3] + F + " moedas";
+            string precos = "Raro " + Y + ITMGaragemTeste.PrecoRaridade[1] + F + " · Épico " + Y + ITMGaragemTeste.PrecoRaridade[2] + F + " · Lendário " + Y + ITMGaragemTeste.PrecoRaridade[3] + F + " joias (ou ganha-os no MODO HISTÓRIA)";
             return new[]
             {
                 new Pagina { titulo = "BEM-VINDO AO ITM KART", teclas = new string[0],

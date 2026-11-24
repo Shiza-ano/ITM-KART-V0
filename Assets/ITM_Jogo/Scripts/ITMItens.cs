@@ -122,8 +122,13 @@ namespace ITMJogo
             return itens[itens.Length - 1];
         }
 
+        // V2.1 CAÇADA (modo história): as caixas só dão ataques
+        static readonly Item[] Ataques = { Item.Bola, Item.Oleo, Item.Bomba, Item.Fumo, Item.Tornado, Item.Picos, Item.Nata };
+        static readonly float[] PAtaques = { 25, 15, 15, 12, 12, 8, 13 };
+
         public static Item Sortear(int posicao, int total)
         {
+            if (ITMHistoria.EmCacada) return Pesar(Ataques, PAtaques);
             float atras = total > 1 ? (posicao - 1f) / (total - 1f) : 0f; // 0 = 1.º, 1 = último
             if (atras > 0.6f) return Pesar(Tras, PTras);
             if (atras > 0.25f) return Pesar(Meio, PMeio);

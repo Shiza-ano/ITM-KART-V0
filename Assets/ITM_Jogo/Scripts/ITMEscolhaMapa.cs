@@ -24,9 +24,10 @@ namespace ITMJogo
         };
         static readonly string[] CoresModo = { "E63946", "2F6BEA", "7FE7FF", "7CC44A", "FFC93C", "FF7A1A" };
         public static bool ModoAB(int m) { return m != 1; }
+        public const int NModosFree = 4;   // V2.1: CORRIDA A-B, 3 VOLTAS, CONTRA-RELÓGIO, APANHA-FRUTA (as TAÇAS são agora o MODO HISTÓRIA)
         public static int ModoEscolhido
         {
-            get { return Mathf.Clamp(PlayerPrefs.GetInt("ITM_ModoMenu", 0), 0, NomesModo.Length - 1); }
+            get { return Mathf.Clamp(PlayerPrefs.GetInt("ITM_ModoMenu", 0), 0, NModosFree - 1); }   // V2.1: sem o modo TAÇAS
             set { PlayerPrefs.SetInt("ITM_ModoMenu", Mathf.Clamp(value, 0, NomesModo.Length - 1)); PlayerPrefs.Save(); }
         }
         int modo;
@@ -290,7 +291,7 @@ namespace ITMJogo
                 ITMUI.Encher(tapa.rectTransform);
                 var cad = ITMUI.Img(mask.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
                 ITMUI.Local(cad.rectTransform, 0, 30, 130, 130);
-                var eb = ITMUI.Txt(mask.transform, "EmBreve", "EM BREVE", 44, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+                var eb = ITMUI.Txt(mask.transform, "EmBreve", m.Existe ? "JOGA O MODO HISTÓRIA PARA ABRIR" : "EM BREVE", m.Existe ? 34 : 44, ITMUI.Amarelo, TextAnchor.MiddleCenter);
                 ITMUI.Local(eb.rectTransform, 0, -70, 500, 60);
                 ITMUI.Contorno(eb, ITMUI.AzulEscuro, 3f);
             }
@@ -389,7 +390,7 @@ namespace ITMJogo
         void MudarModo(int d)
         {
             int atualMapa = idx.Count > 0 ? idx[sel] : 0;
-            int nModos = ITMMultijogador.Ativo ? 2 : NomesModo.Length;
+            int nModos = ITMMultijogador.Ativo ? 2 : NModosFree;
             modo = (modo + d + nModos) % nModos;
             ModoEscolhido = modo;
             abanoModo = 0.6f;

@@ -47,7 +47,8 @@ namespace ITMJogo
         {
             if (PilotoDesbloqueado(id)) return true;
             if (ITMDesbloqueios.Especial(id)) return false;   // estes ganham-se a jogar
-            if (!Gastar(PrecoDoPiloto(id))) return false;
+            if (!ITMSkins.EBase(id)) { if (!ITMGemas.Gastar(ITMGemas.PrecoSkin(id))) return false; }   // V2.1: as SKINS compram-se com JOIAS
+            else if (!Gastar(PrecoDoPiloto(id))) return false;
             PlayerPrefs.SetInt("ITM_Comprado_P_" + id, 1);
             PlayerPrefs.Save();
             return true;

@@ -115,7 +115,7 @@ namespace ITMJogo
             int[] gomos = ITMGaragemTeste.GomosEscolhidos(j2 ? 2 : 1);
             float kmhJog = ITMGaragemTeste.Kmh(kartG, gomos[0], ab);
             if (!bot && ITMGaragemTeste.DouradoComBonus(j2 ? 2 : 1)) kmhJog += ITMVariantes.BonusDourado;   // V2: dourado comprado com gemas
-            if (teste120) kmh = bot ? (ITMTacasAB.EmBoss ? ITMTacasAB.KmhBoss() : Mathf.Max(ab ? 110f : 90f, kmhJog * ITMDificuldade.FatorBots)) : kmhJog;
+            if (teste120) kmh = bot ? (ITMHistoria.EmDesbloqueio ? ITMHistoria.KmhRival(kmhJog) : ITMTacasAB.EmBoss ? ITMTacasAB.KmhBoss() : Mathf.Max(ab ? 110f : 90f, kmhJog * ITMDificuldade.FatorBots)) : kmhJog;
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —

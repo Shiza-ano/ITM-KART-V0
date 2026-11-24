@@ -55,8 +55,13 @@ namespace ITMJogo
         void Awake()
         {
             Atual = this;
+            // V2.1 MODO HISTÓRIA: a pista 1 de cada bioma é só o troço de cima do A-B (a meta passa para ~1,5 km);
+            // o apanha-fruta também se joga nos circuitos (1 volta, a fruta espalhada por ela)
+            if (ITMHistoria.Ativo && fimIdx > 0 && ITMHistoria.PistaAtual.troco && ITMHistoria.PistaAtual.cena == gameObject.scene.name)
+                fimIdx = ITMHistoria.FimTroco(fimIdx);
+            if (ITMModo.Fruta && fimIdx <= 0) voltas = 1;
             KartGame.AI.KartAgent.DefinirPista(pontos, larguras, fimIdx <= 0);   // V2: os bots seguem a linha da pista
-            KartGame.AI.KartAgent.Habilidade = ITMTacasAB.EmBoss ? 1f : new[] { 0.35f, 0.6f, 0.82f, 1f }[Mathf.Clamp(ITMDificuldade.Atual, 0, 3)];
+            KartGame.AI.KartAgent.Habilidade = ITMHistoria.Ativo ? ITMHistoria.HabilidadeBots : ITMTacasAB.EmBoss ? 1f : new[] { 0.35f, 0.6f, 0.82f, 1f }[Mathf.Clamp(ITMDificuldade.Atual, 0, 3)];
             Moedas = 0;
             ITMEventos.Reset();
             ITMMundoEspectro.Talvez();   // v0.9p gigantes, relâmpagos e brasas no Mundo do Espectro
@@ -77,7 +82,8 @@ namespace ITMJogo
 
         IEnumerator Start()
         {
-            if (ITMModo.Fruta && fimIdx > 0) ITMFruta.Criar(this);   // v0.9n: apanha-fruta
+            if (ITMModo.Fruta) ITMFruta.Criar(this);   // v0.9n: apanha-fruta (V2.1: também nos circuitos)
+            if (ITMHistoria.Ativo) ITMHistoriaCorrida.Criar(this);   // V2.1: meta do troço, cronómetro, caçada, ambiente do boss
             foreach (var k in FindObjectsByType<ArcadeKart>(FindObjectsSortMode.InstanceID))
             {
                 var c = new Corredor { kart = k, bot = TemComponente(k.gameObject, "KartAgent") };

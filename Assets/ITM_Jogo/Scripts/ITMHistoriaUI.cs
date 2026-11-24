@@ -1,0 +1,352 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace ITMJogo
+{
+    // V2.1 ECRÃS DO MODO HISTÓRIA (ao estilo do Angry Birds Go):
+    //  1. VOLTA AO MUNDO: os 6 biomas em cartões em arco, cada um com a foto, o nome, as estrelas e o progresso; em baixo
+    //     o botão FREE PLAY (o jogo de sempre: garagem → mapas) e a troca de joias por moedas.
+    //  2. PISTA: o personagem a desbloquear em grande ao centro (com as 3 rondas) e os 4 modos à volta dele (CORRIDA,
+    //     APANHA-FRUTA, CRONÓMETRO, CAÇADA) com as estrelas de cada um; setas para as 4 pistas do bioma; GARAGEM (só os
+    //     karts do bioma) e GO!
+    public class ITMHistoriaUI : MonoBehaviour
+    {
+        static System.Action freePlay;
+        RectTransform palco;
+        int b, p, e;
+        bool emPista;
+        Text tAviso; float avisoT;
+        readonly List<RectTransform> pulsar = new List<RectTransform>();
+
+        public static void Abrir(System.Action aoFreePlay)
+        {
+            freePlay = aoFreePlay;
+            var ui = Criar();
+            int fb = ITMHistoria.FocoBioma, fp = ITMHistoria.FocoPista;
+            if (fb >= 0 && fp >= 0 && ITMHistoria.PistaAberta(fb, fp)) ui.MostrarPista(fb, fp, -1);
+            else ui.MostrarMundo();
+        }
+
+        static ITMHistoriaUI Criar()
+        {
+            Canvas cv;
+            var palco = ITMUI.NovoCanvas("UI Historia", 20, out cv);
+            var ui = cv.gameObject.AddComponent<ITMHistoriaUI>();
+            ui.palco = palco;
+            return ui;
+        }
+
+        void Limpar()
+        {
+            pulsar.Clear();
+            for (int i = palco.childCount - 1; i >= 0; i--) Destroy(palco.GetChild(i).gameObject);
+            var cv = palco.parent;
+            for (int i = cv.childCount - 1; i >= 0; i--) { var c = cv.GetChild(i); if (c != palco) Destroy(c.gameObject); }
+        }
+
+        void Avisar(string s) { if (tAviso == null) return; tAviso.text = s; avisoT = 2.6f; }
+
+        void Aviso()
+        {
+            tAviso = ITMUI.Txt(palco, "Aviso", "", 40, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tAviso.rectTransform, 960, 760, 1500, 120); ITMUI.Contorno(tAviso, ITMUI.AzulEscuro, 4f);
+            tAviso.color = new Color(1, 1, 1, 0);
+        }
+
+        static Button Botao(Transform pai, string nome, Color cor, string texto, int tam, Color corTexto, float cx, float cy, float w, float h, System.Action acao)
+        {
+            var bt = ITMUI.Botao(pai, nome, "Sprites/painel", cor, texto, tam, corTexto, acao);
+            ITMUI.PosC((RectTransform)bt.transform, cx, cy, w, h);
+            var im = bt.GetComponent<Image>();
+            ITMUI.Contorno(im, ITMUI.AzulEscuro, 4f); ITMUI.Sombra(im, new Color(0, 0, 0.1f, 0.5f), 6f);
+            var t = ITMUI.TextoDe(bt);
+            if (t != null) { ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(t, tam, 14); }
+            return bt;
+        }
+
+        static string Cara(int id) { return "Caras/" + id.ToString("00") + "_" + ITMPersonagens.ITMElenco.Ficheiros[Mathf.Clamp(id, 0, ITMPersonagens.ITMElenco.Ficheiros.Length - 1)]; }
+
+        // ================================================================== 1. VOLTA AO MUNDO
+        void MostrarMundo()
+        {
+            emPista = false;
+            Limpar();
+            ITMEstiloUI.Fundo(palco.parent, ITMUI.Amarelo);
+            ITMEstiloUI.Titulo(palco, "VOLTA AO MUNDO ITM", 960, 64, 64);
+            int total = ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12;
+            var sub = ITMUI.Txt(palco, "Sub", "★ " + ITMHistoria.EstrelasTotal() + " / " + total + "   ·   " + ITMGemas.Joias + " JOIAS   ·   escolhe um bioma", 30, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(sub.rectTransform, 960, 128, 1400, 40); ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3f);
+            for (int i = 0; i < ITMHistoria.Biomas.Length; i++) CartaoBioma(i, 210 + i * 300, 520);
+            Botao(palco, "Voltar", ITMUI.Laranja, "◀ MENU", 34, ITMUI.AzulEscuro, 170, 990, 240, 96, () => SceneManager.LoadScene(ITMMenuPrincipal.Cena));
+            var fp = Botao(palco, "FreePlay", ITMUI.Hex("3cc43a"), "FREE PLAY", 52, Color.white, 960, 980, 520, 120, () =>
+            {
+                ITMSons.Clique();
+                var a = freePlay; Destroy(palco.parent.gameObject);
+                if (a != null) a();
+            });
+            var sfp = ITMUI.Txt(fp.transform, "Sub", "todos os mapas, modos e karts que já abriste", 18, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Local(sfp.rectTransform, 0, -40, 480, 24); ITMUI.UmaLinha(sfp, 18, 10);
+            ITMUI.TextoDe(fp).rectTransform.offsetMin = new Vector2(10, 22);
+            Botao(palco, "Trocar", ITMUI.Hex("3FE0D0"), ITMGemas.TrocaJoias + " JOIAS = " + ITMGemas.TrocaMoedas + " MOEDAS", 24, ITMUI.AzulEscuro, 1690, 990, 380, 80, () =>
+            {
+                if (!ITMGemas.Trocar()) { ITMSons.Erro(); Avisar("PRECISAS DE " + ITMGemas.TrocaJoias + " JOIAS (TENS " + ITMGemas.Joias + ")"); return; }
+                ITMSons.Compra(); MostrarMundo(); Avisar("+" + ITMGemas.TrocaMoedas + " MOEDAS · TENS " + ITMLoja.Moedas);
+            });
+            Aviso();
+        }
+
+        void CartaoBioma(int i, float cx, float cy)
+        {
+            var bi = ITMHistoria.Biomas[i];
+            bool aberto = ITMHistoria.BiomaAberto(i);
+            var cor = ITMUI.Hex(bi.cor);
+            var raiz = ITMUI.Novo(palco, "Bioma" + i); ITMUI.PosC(raiz, cx, cy, 280, 600);
+            var sombra = ITMUI.Img(raiz, "Sombra", "Sprites/painel", new Color(0, 0, 0, 0.45f)); ITMUI.Local(sombra.rectTransform, 8, -12, 280, 600);
+            var mold = ITMUI.Img(raiz, "Moldura", "Sprites/painel", aberto ? cor : ITMUI.Hex("4a4d60"));
+            ITMUI.Local(mold.rectTransform, 0, 0, 280, 600); ITMUI.Contorno(mold, ITMUI.AzulEscuro, 5f);
+            var mask = ITMUI.Img(raiz, "Mascara", "Sprites/painel", Color.white); ITMUI.Local(mask.rectTransform, 0, -20, 250, 520);
+            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var foto = ITMUI.Img(mask.transform, "Foto", bi.foto, aberto ? Color.white : new Color(0.28f, 0.28f, 0.36f)); foto.preserveAspect = false;
+            ITMUI.Local(foto.rectTransform, 0, 0, 925, 520); foto.raycastTarget = false;   // a foto (16:9) cortada ao alto
+            // nome no topo, em faixa (como as placas dos episódios do AB Go)
+            var placa = ITMUI.Img(raiz, "Placa", "Sprites/pilula", Color.white); ITMUI.Local(placa.rectTransform, 0, 262, 290, 92);
+            ITMUI.Contorno(placa, aberto ? cor : ITMUI.Hex("4a4d60"), 5f); placa.raycastTarget = false;
+            var tn = ITMUI.Txt(placa.transform, "Nome", bi.nome, 32, ITMUI.AzulEscuro, TextAnchor.MiddleCenter); ITMUI.Encher(tn.rectTransform);
+            tn.rectTransform.offsetMin = new Vector2(16, 6); tn.rectTransform.offsetMax = new Vector2(-16, -6);
+            tn.resizeTextForBestFit = true; tn.resizeTextMinSize = 14; tn.resizeTextMaxSize = 32; tn.raycastTarget = false;
+            var num = ITMUI.Txt(raiz, "Num", (i + 1).ToString(), 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(num.rectTransform, -112, 300, 50, 50); ITMUI.Contorno(num, ITMUI.AzulEscuro, 3f); num.raycastTarget = false;
+            // em baixo: estrelas e pistas feitas
+            var baixo = ITMUI.Img(mask.transform, "Baixo", null, new Color(0.03f, 0.04f, 0.18f, 0.82f)); ITMUI.Local(baixo.rectTransform, 0, -215, 250, 90); baixo.raycastTarget = false;
+            int feitas = 0; for (int q = 0; q < ITMHistoria.NPistas; q++) if (ITMHistoria.PistaFeita(i, q)) feitas++;
+            var te = ITMUI.Txt(baixo.transform, "Est", aberto ? "<color=#FFD23F>★ " + ITMHistoria.EstrelasBioma(i) + "</color> / 48\n<size=20>PISTAS " + feitas + "/4</size>" : "<size=22>VENCE O BOSS DO\n" + ITMHistoria.Biomas[Mathf.Max(0, i - 1)].nome + "</size>", 32, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Encher(te.rectTransform); ITMUI.Contorno(te, ITMUI.AzulEscuro, 2f); te.raycastTarget = false;
+            if (!aberto)
+            {
+                var cad = ITMUI.Img(mask.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true; cad.raycastTarget = false;
+                ITMUI.Local(cad.rectTransform, 0, 30, 130, 130);
+            }
+            else if (ITMHistoria.BiomaFeito(i))
+            {
+                var ok = ITMUI.Img(raiz, "Feito", "Sprites/circulo", ITMUI.Hex("3cc43a")); ITMUI.Local(ok.rectTransform, 110, 300, 64, 64); ITMUI.Contorno(ok, ITMUI.AzulEscuro, 4f); ok.raycastTarget = false;
+                var tk = ITMUI.Txt(ok.transform, "T", "✔", 38, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tk.rectTransform); tk.raycastTarget = false;
+            }
+            else pulsar.Add(raiz);
+            // a frase do bioma aparece por baixo
+            var fr = ITMUI.Txt(raiz, "Frase", aberto ? bi.frase : "", 18, new Color(1, 1, 1, 0.85f), TextAnchor.UpperCenter);
+            ITMUI.Local(fr.rectTransform, 0, -340, 290, 70); fr.raycastTarget = false;
+            var bt = mold.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
+            int ii = i;
+            bt.onClick.AddListener(() =>
+            {
+                if (!ITMHistoria.BiomaAberto(ii)) { ITMSons.Erro(); Avisar("FECHADO: VENCE O BOSS DO " + ITMHistoria.Biomas[Mathf.Max(0, ii - 1)].nome); return; }
+                ITMSons.Clique();
+                int pp = 0; while (pp < ITMHistoria.PistaBoss && ITMHistoria.PistaFeita(ii, pp)) pp++;
+                MostrarPista(ii, pp, -1);
+            });
+        }
+
+        // ================================================================== 2. PISTA
+        void MostrarPista(int bb, int pp, int ee)
+        {
+            emPista = true;
+            b = Mathf.Clamp(bb, 0, ITMHistoria.Biomas.Length - 1); p = Mathf.Clamp(pp, 0, ITMHistoria.NPistas - 1);
+            ITMHistoria.FocoBioma = b; ITMHistoria.FocoPista = p;
+            Limpar();
+            var bi = ITMHistoria.Biomas[b];
+            var pi = bi.pistas[p];
+            var cor = ITMUI.Hex(bi.cor);
+            bool aberta = ITMHistoria.PistaAberta(b, p);
+            // a 1.ª coisa por fazer fica escolhida
+            if (ee < 0)
+            {
+                ee = 0;
+                for (int k = 0; k < 4; k++) if (ITMHistoria.Estrelas(b, p, k) < 3) { ee = k; break; }
+                if (ITMHistoria.DesbloqueioAberto(b, p) && !ITMHistoria.PistaFeita(b, p)) ee = ITMHistoria.EventoDesbloqueio;
+            }
+            e = ee;
+
+            // fundo: a foto do bioma, escurecida
+            var cv = palco.parent;
+            var fundo = ITMUI.Img(cv, "FundoFoto", bi.foto, Color.white); ITMUI.Encher(fundo.rectTransform); fundo.rectTransform.SetAsFirstSibling();
+            fundo.preserveAspect = false;
+            var arf = fundo.gameObject.AddComponent<AspectRatioFitter>(); arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent; arf.aspectRatio = 16f / 9f;
+            var escuro = ITMUI.Img(cv, "Escuro", null, new Color(0.02f, 0.03f, 0.12f, 0.55f)); ITMUI.Encher(escuro.rectTransform); escuro.rectTransform.SetSiblingIndex(1);
+
+            // topo: bioma e pista
+            var chip = ITMUI.Img(palco, "Bioma", "Sprites/pilula", cor); ITMUI.PosC(chip.rectTransform, 960, 52, 520, 64); ITMUI.Contorno(chip, ITMUI.AzulEscuro, 4f);
+            var tc = ITMUI.Txt(chip.transform, "T", bi.nome, 34, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tc.rectTransform); ITMUI.Contorno(tc, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(tc, 34, 14);
+            var tp = ITMUI.Txt(palco, "Pista", (p == ITMHistoria.PistaBoss ? "BOSS · " : "PISTA " + (p + 1) + "/4 · ") + pi.nome, 34, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tp.rectTransform, 960, 116, 1400, 44); ITMUI.Contorno(tp, ITMUI.AzulEscuro, 3f);
+            // as 4 pistas (pontos)
+            for (int q = 0; q < ITMHistoria.NPistas; q++)
+            {
+                bool feita = ITMHistoria.PistaFeita(b, q), ab = ITMHistoria.PistaAberta(b, q);
+                var d = ITMUI.Img(palco, "Ponto" + q, "Sprites/circulo", q == p ? ITMUI.Amarelo : feita ? ITMUI.Hex("3cc43a") : ab ? Color.white : ITMUI.Hex("4a4d60"));
+                ITMUI.PosC(d.rectTransform, 960 + (q - 1.5f) * 46, 158, q == p ? 30 : 22, q == p ? 30 : 22); ITMUI.Contorno(d, ITMUI.AzulEscuro, 3f);
+            }
+            int ec = ITMHistoria.EstrelasPista(b, p);
+            var tEst = ITMUI.Txt(palco, "EstPista", "<color=#FFD23F>★ " + ec + "</color> / 12", 30, Color.white, TextAnchor.MiddleLeft);
+            ITMUI.PosC(tEst.rectTransform, 1660, 52, 300, 44); ITMUI.Contorno(tEst, ITMUI.AzulEscuro, 3f);
+            var tJ = ITMUI.Txt(palco, "Joias", ITMGemas.Joias + " JOIAS · " + ITMLoja.Moedas + " MOEDAS", 22, ITMUI.Hex("7FFFF0"), TextAnchor.MiddleLeft);
+            ITMUI.PosC(tJ.rectTransform, 1660, 92, 400, 30); ITMUI.Contorno(tJ, ITMUI.AzulEscuro, 2f);
+
+            if (!aberta)
+            {
+                var cad = ITMUI.Img(palco, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true; ITMUI.PosC(cad.rectTransform, 960, 470, 220, 220);
+                var tf = ITMUI.Txt(palco, "Fechada", "PISTA FECHADA\n<size=30>acaba a pista anterior (ganha as 3 rondas do desbloqueio)</size>", 56, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+                ITMUI.PosC(tf.rectTransform, 960, 700, 1400, 160); ITMUI.Contorno(tf, ITMUI.AzulEscuro, 4f);
+            }
+            else
+            {
+                Centro(bi, pi, cor);
+                for (int k = 0; k < 4; k++) BotaoModo(k);
+                // objetivo do evento escolhido
+                var pn = ITMUI.Img(palco, "Objetivo", "Sprites/painel", new Color(0.04f, 0.06f, 0.22f, 0.92f)); ITMUI.PosC(pn.rectTransform, 960, 905, 960, 150); ITMUI.Contorno(pn, ITMUI.Hex(ITMHistoria.CoresEvento[e]), 4f);
+                var tt = ITMUI.Txt(pn.transform, "Nome", ITMHistoria.NomesEvento[e], 30, ITMUI.Hex(ITMHistoria.CoresEvento[e]), TextAnchor.MiddleCenter);
+                ITMUI.Local(tt.rectTransform, 0, 48, 900, 40); ITMUI.Contorno(tt, ITMUI.AzulEscuro, 3f);
+                string obj = ITMHistoria.Objetivo(e);
+                if (e == ITMHistoria.EventoDesbloqueio && !ITMHistoria.DesbloqueioAberto(b, p))
+                    obj = "FECHADO: precisas de " + ITMHistoria.EstrelasParaDesbloqueio(b, p) + " ★ nesta pista (tens " + ec + "). Faz os outros 4 eventos!";
+                else if (e == ITMHistoria.EventoDesbloqueio && ITMHistoria.PistaFeita(b, p))
+                    obj = "Já ganhaste as 3 rondas! Podes repetir a última por diversão.";
+                var to = ITMUI.Txt(pn.transform, "Obj", obj, 24, Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Local(to.rectTransform, 0, -16, 900, 84); ITMUI.Caber(to, obj, 24, 14);
+                var go = Botao(palco, "GO", ITMUI.Hex("FF7A1A"), "GO!", 70, Color.white, 1700, 960, 300, 140, Ir);
+                pulsar.Add((RectTransform)go.transform);
+                string kartNome = KartNome();
+                Botao(palco, "Garagem", ITMUI.Amarelo, "GARAGEM\n<size=20>" + kartNome + "</size>", 30, ITMUI.AzulEscuro, 1700, 815, 300, 96, AbrirGaragem);
+            }
+            // setas das pistas
+            if (p > 0) Botao(palco, "Anterior", ITMUI.Amarelo, "◀", 64, ITMUI.AzulEscuro, 90, 470, 120, 160, () => { ITMSons.Passar(); MostrarPista(b, p - 1, -1); });
+            if (p < ITMHistoria.NPistas - 1) Botao(palco, "Seguinte", ITMUI.Amarelo, "▶", 64, ITMUI.AzulEscuro, 1830, 470, 120, 160, () => { ITMSons.Passar(); MostrarPista(b, p + 1, -1); });
+            Botao(palco, "Voltar", ITMUI.Laranja, "◀ BIOMAS", 30, ITMUI.AzulEscuro, 170, 990, 260, 96, () => { ITMSons.Clique(); MostrarMundo(); });
+            Aviso();
+        }
+
+        string KartNome()
+        {
+            ITMHistoria.B = b;
+            string atual = ITMGaragemTeste.IdKart(ITMGaragemTeste.KartAtual());
+            var ks = ITMHistoria.Biomas[b].karts;
+            foreach (var id in ks) if (id == atual && ITMHistoria.Tem(id)) return ITMGaragemTeste.NomeKart(ITMGaragemTeste.KartAtual());
+            for (int i = ks.Length - 1; i >= 0; i--) if (ITMHistoria.Tem(ks[i])) { int k = ITMGaragemTeste.IndiceKart(ks[i]); return k >= 0 ? ITMGaragemTeste.NomeKart(k) : ks[i]; }
+            return "kart do bioma";
+        }
+
+        // o personagem em grande no meio, com as 3 rondas por baixo (carregar = DESBLOQUEIO)
+        void Centro(ITMHistoria.Bioma bi, ITMHistoria.Pista pi, Color cor)
+        {
+            int id = ITMHistoria.Rival(b, p);
+            bool tem = pi.personagem >= 0 && ITMLoja.PilotoDesbloqueado(id) && ITMHistoria.PistaFeita(b, p);
+            bool sel = e == ITMHistoria.EventoDesbloqueio;
+            var raiz = ITMUI.Novo(palco, "Centro"); ITMUI.PosC(raiz, 960, 450, 420, 420);
+            var anel = ITMUI.Img(raiz, "Anel", "Sprites/circulo", sel ? ITMUI.Amarelo : cor); ITMUI.Local(anel.rectTransform, 0, 0, 400, 400); ITMUI.Contorno(anel, ITMUI.AzulEscuro, 6f);
+            var disco = ITMUI.Img(raiz, "Disco", "Sprites/circulo", ITMUI.Hex("1a2170")); ITMUI.Local(disco.rectTransform, 0, 0, 360, 360); disco.raycastTarget = false;
+            var mask = ITMUI.Img(raiz, "Mascara", "Sprites/circulo", Color.white); ITMUI.Local(mask.rectTransform, 0, 0, 356, 356);
+            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false; mask.raycastTarget = false;
+            var cara = ITMUI.Img(mask.transform, "Cara", Cara(id), tem || pi.personagem < 0 ? Color.white : new Color(0.12f, 0.12f, 0.2f)); cara.preserveAspect = true;
+            ITMUI.Local(cara.rectTransform, 0, -10, 340, 340); cara.raycastTarget = false;
+            if (!tem && pi.personagem >= 0)
+            {
+                var q = ITMUI.Txt(mask.transform, "Q", "?", 160, new Color(1, 1, 1, 0.85f), TextAnchor.MiddleCenter); ITMUI.Encher(q.rectTransform); ITMUI.Contorno(q, ITMUI.AzulEscuro, 5f); q.raycastTarget = false;
+            }
+            // fita com o nome e a raridade
+            var rar = ITMClasses.RaridadeDe(id);
+            var fita = ITMUI.Img(raiz, "Fita", "Sprites/pilula", ITMClasses.CorRaridade(id)); ITMUI.Local(fita.rectTransform, 0, -200, 400, 70); ITMUI.Contorno(fita, ITMUI.AzulEscuro, 4f); fita.raycastTarget = false;
+            string nome = pi.personagem < 0 ? "RIVAL: " + ITMPersonagens.ITMElenco.Nomes[id].ToUpperInvariant() : ITMPersonagens.ITMElenco.Nomes[id].ToUpperInvariant() + "<size=20>\n" + ITMClasses.NomeRaridade(id) + "</size>";
+            var tn = ITMUI.Txt(fita.transform, "T", nome, 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tn.rectTransform); ITMUI.Contorno(tn, ITMUI.AzulEscuro, 3f); tn.raycastTarget = false;
+            tn.lineSpacing = 0.85f;
+            if (rar == ITMClasses.Raridade.Celestial || p == ITMHistoria.PistaBoss)
+            {
+                var coroa = ITMUI.Txt(raiz, "Boss", p == ITMHistoria.PistaBoss ? "BOSS" : "", 30, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+                ITMUI.Local(coroa.rectTransform, 0, 214, 200, 40); ITMUI.Contorno(coroa, ITMUI.AzulEscuro, 3f); coroa.raycastTarget = false;
+            }
+            // as 3 rondas
+            int rondas = ITMHistoria.Rondas(b, p);
+            for (int k = 0; k < 3; k++)
+            {
+                var r = ITMUI.Img(raiz, "Ronda" + k, "Sprites/circulo", k < rondas ? ITMUI.Hex("3cc43a") : ITMUI.Hex("2a2f6a")); ITMUI.Local(r.rectTransform, (k - 1) * 70, -268, 54, 54); ITMUI.Contorno(r, ITMUI.AzulEscuro, 3f); r.raycastTarget = false;
+                var tr = ITMUI.Txt(r.transform, "T", (k + 1).ToString(), 26, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tr.rectTransform); tr.raycastTarget = false;
+            }
+            if (!ITMHistoria.DesbloqueioAberto(b, p))
+            {
+                var tl = ITMUI.Img(raiz, "Fechado", "Sprites/pilula", new Color(0.03f, 0.04f, 0.18f, 0.88f)); ITMUI.Local(tl.rectTransform, 0, 120, 260, 60); tl.raycastTarget = false;
+                var tlt = ITMUI.Txt(tl.transform, "T", "<color=#FFD23F>★</color> " + ITMHistoria.EstrelasPista(b, p) + " / " + ITMHistoria.EstrelasParaDesbloqueio(b, p), 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tlt.rectTransform); tlt.raycastTarget = false;
+            }
+            var bt = anel.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
+            bt.onClick.AddListener(() => { ITMSons.Clique(); MostrarPista(b, p, ITMHistoria.EventoDesbloqueio); });
+            if (sel) pulsar.Add(raiz);
+        }
+
+        // um dos 4 modos à volta do personagem
+        void BotaoModo(int k)
+        {
+            float[] xs = { 560, 560, 1360, 1360 }, ys = { 300, 610, 300, 610 };
+            bool sel = e == k;
+            var cor = ITMUI.Hex(ITMHistoria.CoresEvento[k]);
+            var raiz = ITMUI.Novo(palco, "Modo" + k); ITMUI.PosC(raiz, xs[k], ys[k], 240, 260);
+            float d = sel ? 210 : 180;
+            var anel = ITMUI.Img(raiz, "Anel", "Sprites/circulo", sel ? ITMUI.Amarelo : Color.white); ITMUI.Local(anel.rectTransform, 0, 30, d, d); ITMUI.Contorno(anel, ITMUI.AzulEscuro, 5f);
+            var disco = ITMUI.Img(raiz, "Disco", "Sprites/circulo", cor); ITMUI.Local(disco.rectTransform, 0, 30, d - 22, d - 22); disco.raycastTarget = false;
+            var ic = ITMUI.Img(raiz, "Icone", ITMHistoria.IconesEvento[k], Color.white); ic.preserveAspect = true; ITMUI.Local(ic.rectTransform, 0, 30, d * 0.55f, d * 0.55f); ic.raycastTarget = false;
+            var tn = ITMUI.Txt(raiz, "Nome", ITMHistoria.NomesEvento[k], 24, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tn.rectTransform, 0, -88, 240, 30); ITMUI.Contorno(tn, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(tn, 24, 12); tn.raycastTarget = false;
+            var te = ITMUI.Txt(raiz, "Estrelas", ITMHistoriaCorrida.Estrelas(ITMHistoria.Estrelas(b, p, k)), 40, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(te.rectTransform, 0, -122, 240, 44); ITMUI.Contorno(te, ITMUI.AzulEscuro, 3f); te.raycastTarget = false;
+            var bt = anel.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
+            int kk = k;
+            bt.onClick.AddListener(() => { ITMSons.Clique(); MostrarPista(b, p, kk); });
+            if (sel) pulsar.Add(raiz);
+        }
+
+        void Ir()
+        {
+            if (!ITMHistoria.PistaAberta(b, p)) { ITMSons.Erro(); return; }
+            if (e == ITMHistoria.EventoDesbloqueio && !ITMHistoria.DesbloqueioAberto(b, p))
+            {
+                ITMSons.Erro(); Avisar("PRECISAS DE " + ITMHistoria.EstrelasParaDesbloqueio(b, p) + " ★ NESTA PISTA"); return;
+            }
+            var m = ITMMapas.Indice(ITMHistoria.Biomas[b].pistas[p].cena);
+            if (m < 0 || !ITMMapas.Lista[m].Existe) { ITMSons.Erro(); Avisar("ESTE MAPA AINDA NÃO FOI CRIADO NO UNITY (ITM > JOGO > 2b)"); return; }
+            ITMSons.Fanfarra();
+            ITMHistoria.Comecar(b, p, e);
+        }
+
+        void AbrirGaragem()
+        {
+            ITMSons.Clique();
+            int bb = b, pp = p, ee = e;
+            ITMGaragemTeste.FiltroKarts = ITMHistoria.Biomas[b].karts;
+            ITMGaragemTeste.TemaBioma = b;
+            ITMHistoria.B = b;
+            ITMHistoria.KartDoBioma();   // garante que o kart escolhido é deste bioma (e que tens pelo menos um)
+            Destroy(palco.parent.gameObject);
+            System.Action voltar = () =>
+            {
+                ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1;
+                var ui = Criar(); ui.MostrarPista(bb, pp, ee);
+            };
+            ITMGaragemTeste.Abrir(id => voltar());
+            ITMGaragemTeste.AoVoltar = voltar;
+        }
+
+        void Update()
+        {
+            float t = Time.unscaledTime;
+            for (int i = 0; i < pulsar.Count; i++) if (pulsar[i] != null) pulsar[i].localScale = Vector3.one * (1f + Mathf.Sin(t * 3.2f + i) * 0.025f);
+            if (tAviso != null)
+            {
+                avisoT -= Time.unscaledDeltaTime;
+                tAviso.color = new Color(1, 1, 1, Mathf.Clamp01(avisoT * 2f));
+            }
+            if (Input.GetKeyDown(KeyCode.Escape)) { if (emPista) MostrarMundo(); else SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
+            if (emPista)
+            {
+                if ((Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) && p < ITMHistoria.NPistas - 1) MostrarPista(b, p + 1, -1);
+                else if ((Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) && p > 0) MostrarPista(b, p - 1, -1);
+                else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) Ir();
+                else if (Input.GetKeyDown(KeyCode.Tab)) MostrarPista(b, p, (e + 1) % ITMHistoria.NEventos);
+            }
+        }
+    }
+}

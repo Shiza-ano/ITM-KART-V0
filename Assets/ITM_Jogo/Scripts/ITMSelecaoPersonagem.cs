@@ -14,6 +14,8 @@ namespace ITMJogo
         public static bool ComecarNaPartida;
         // vindo do fim de um evento de taça ("VOLTAR À TAÇA"): abre a janela dessa taça
         public static int AbrirTacaAoEntrar = -1;
+        // V2.1: ao entrar abre o ecrã do MODO HISTÓRIA (biomas / pista) em vez da garagem
+        public static bool AbrirHistoriaAoEntrar;
         [Tooltip("Mapa escolhido por defeito")]
         public string pista = "ITM_Favela";
 
@@ -69,13 +71,22 @@ namespace ITMJogo
             }
             bool partida = ComecarNaPartida;
             ComecarNaPartida = false;
+            if (AbrirHistoriaAoEntrar && !DoisJogadores) { AbrirHistoriaAoEntrar = false; AbrirHistoria(); return; }
+            AbrirHistoriaAoEntrar = false;
             if (AbrirTacaAoEntrar >= 0 && !DoisJogadores) { int t = AbrirTacaAoEntrar; AbrirTacaAoEntrar = -1; AbrirTaca(t); return; }
             AbrirTacaAoEntrar = -1;
             if (partida) AbrirMapas(); else AbrirGaragem();
         }
 
+        // V2.1 MODO HISTÓRIA: o ecrã dos biomas; o FREE PLAY segue para a garagem e os mapas de sempre
+        void AbrirHistoria()
+        {
+            ITMHistoriaUI.Abrir(() => { ITMHistoria.Sair(); AbrirGaragem(); });
+        }
+
         void AbrirGaragem()
         {
+            ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1;   // V2.1: no free play há todos os karts
             ITMGaragemTeste.Abrir(p =>
             {
                 PlayerPrefs.SetInt("ITM_Piloto", Mathf.Clamp(p, 0, ITMElenco.Total - 1));
@@ -109,7 +120,7 @@ namespace ITMJogo
             ITMEscolhaMapa.Abrir(mapa, i =>
             {
                 int m = ITMEscolhaMapa.ModoEscolhido;
-                if (m == 4) { AbrirTaca(ITMTacasAB.IndiceDe(ITMMapas.Lista[i].cena)); return; }
+                // V2.1: as taças antigas saíram do free play (passaram a ser o MODO HISTÓRIA)
                 ITMTacasAB.EventoAtivo = -1;
                 ITMModo.Atual = m == 2 ? ITMModo.Modo.ContraRelogio : m == 3 ? ITMModo.Modo.Fruta : ITMModo.Modo.Corrida;
                 mapa = i;
@@ -129,6 +140,7 @@ namespace ITMJogo
 
         void Iniciar()
         {
+            ITMHistoria.Sair();   // V2.1: corrida do free play
             var m = ITMMapas.Lista[Mathf.Clamp(mapa, 0, ITMMapas.Lista.Length - 1)];
             if (!m.Disponivel) { ITMSons.Erro(); AbrirMapas(); return; }
             PlayerPrefs.SetString("ITM_Mapa", m.cena);

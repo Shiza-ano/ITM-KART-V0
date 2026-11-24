@@ -9,7 +9,9 @@ namespace ITMJogo
         {
             public string cena, nome, descricao, foto;
             public bool emBreve, ab;
-            public bool Disponivel { get { return !emBreve && !string.IsNullOrEmpty(cena) && Application.CanStreamedLevelBeLoaded(cena); } }
+            public bool Existe { get { return !emBreve && !string.IsNullOrEmpty(cena) && Application.CanStreamedLevelBeLoaded(cena); } }
+            // V2.1: no free play um mapa só abre quando chegas à pista dele no MODO HISTÓRIA
+            public bool Disponivel { get { return Existe && ITMHistoria.MapaAberto(cena); } }
         }
 
         // v0.9n: os MAPAS A-B (3,5 km sempre a descer, de ponto A a ponto B) vêm primeiro; depois os circuitos de 3 voltas.

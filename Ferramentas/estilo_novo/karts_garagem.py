@@ -1563,6 +1563,12 @@ import lendas_v09v as _L09v
 _L09v.registar(globals())
 LENDA5.update({k: getattr(_L09v, f) for k, f in _L09v.LENDAS_V09V.items() if hasattr(_L09v, f)})
 
+# V2.1f: os 12 karts novos do modo história (karts_v21.py) — base (L1-L4 por montagem) + LENDA própria
+import karts_v21 as _V21
+_V21.registar(globals())
+NOVOS += [k for k in _V21.BASES if k not in NOVOS]
+LENDAS.update(_V21.BASES); LENDA5.update(_V21.LENDAS21); PINTURAS.update(_V21.PINTURAS21)
+
 CONSTR = dict(itm=lambda N, M, P: k_itm(N, M, P), coroa=lambda N, M, P: k_itm(N, M, P, True), furia=k_furia, tacho=k_tacho,
               foguete=k_foguete, jdm=k_jdm, hotdog=k_hotdog, fusca=k_fusca, bolha=k_bolha, chuveiro=k_chuveiro, tanque=k_tanque, pesadelo=k_pesadelo)
 
@@ -1637,6 +1643,7 @@ def construir(kart, N):
         dar(o, m); suave(o, ang)
         if o not in pecas: pecas.append(o)
         return o
+    _V21.NIVEL = N
     if kart in NOVOS and N < 5:
         pecas, roda = construir_montagem(kart, N, M, pecas)
     else:
@@ -1767,6 +1774,13 @@ if __name__ == '__main__':
             for N in range(1, 5):
                 pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))
                 if pasta: prever(pasta, k, N, tipo)
+        sys.exit(0)
+    if args[:1] == ['v21']:   # V2.1f: os 12 karts novos do modo história, 5 níveis cada
+        for k in (args[1:] or list(_V21.BASES)):
+            for N in range(1, 6):
+                pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))
+                if pasta: prever(pasta, k, N, tipo)
+                print('KART', k, N, tipo)
         sys.exit(0)
     if args[:1] == ['v09r']:   # v0.9r: Trono e Broca LENDA refeitos à mão + a broca que roda
         for k in ('trono', 'broca'):

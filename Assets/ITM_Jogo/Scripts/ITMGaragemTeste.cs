@@ -33,19 +33,33 @@ namespace ITMJogo
         // v0.9d: os 15 karts dos conceitos do Augusto. 13 vêm dos modelos 3D gerados por IA (preparar_glb.py + ia_karts.py),
         // com 5 níveis: ESQUELETO (tábuas e tubos) -> CARROÇARIA (metade de baixo, em primário) -> PRIMÁRIO (todo, cinzento)
         // -> PINTURA (cores a meio) -> LENDA (cores chapadas, emblema ITM, jantes de ouro). Tanque e Chuveiro são os nossos.
+        // V2.1 MODO HISTÓRIA: 24 karts, 4 por bioma (Porto, Atlântico Norte, Brasil, Faroeste, Riviera do Futuro, Espectro),
+        // pela ordem dos biomas. Os 12 novos são feitos por nós (Ferramentas/estilo_novo/karts_v21.py), com os 5 níveis.
         static readonly KartG[] Karts =
         {
-            new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),
-            new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
-            new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
-            new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
-            new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
-            new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,"),   // v0.9r: LENDA "Tuneladora" feito por nós, com a broca a rodar
-            new KartG("NINJA", "ninja", new[] { "8a3cff", "c9a0ff", "1a1030", "1b1c22", "itm", "b040ff" }),   // v0.9x: LENDA novo feito por nós (lendas_v09v.py); o da IA fica desligado: { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } }
-            new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
+            new KartG("KART DO COLÉGIO", "colegio", new[] { "2b2f8f", "ffc93c", "12164a", "ffc93c", "itm", "40e0ff" }),
+            new KartG("BARCO RABELO", "rabelo", new[] { "8a4a24", "f2e6c8", "3a2010", "d8b070", "itm", "ffb040" }),
+            new KartG("ELÉTRICO 28", "eletrico", new[] { "f2c21f", "c8102e", "3a2a10", "d8dde5", "itm", "ffe080" }),
             new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }),   // v0.9r: LENDA peça a peça; v0.9v: + capa, trombetas, cetro, brasões
-            new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9v: LENDA novo, carro-jato imponente (lendas_v09v.py)
+            new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
+            new KartG("TRENÓ A JATO", "treno", new[] { "d81e2e", "f4f6f8", "4a0a10", "d8dde5", "estrela", "8fe8ff" }),
+            new KartG("KART VULCÃO", "vulcao", new[] { "3a3a40", "ff5a1a", "1a1a1e", "2b2e36", "itm", "ff7a1a" }),
+            new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
+            new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
+            new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),
+            new KartG("FUSCA DE CARNAVAL", "fusca", new[] { "ff4fd8", "ffd21f", "6a1060", "f0b93a", "estrela", "ff8af0" }),
+            new KartG("KOMBI DA PRAIA", "kombi", new[] { "2fb8a8", "f4f0e0", "125a52", "d8dde5", "itm", "60ffe0" }),
+            new KartG("BROCA", "broca", new[] { "ff8a1f", "ff6fb0", "3a1a10", "2b2e36", "itm", "ff6fb0" }, ",,,,"),   // v0.9r: LENDA "Tuneladora" feito por nós, com a broca a rodar
+            new KartG("DILIGÊNCIA DO XERIFE", "diligencia", new[] { "a8682e", "e8c070", "4a2a10", "d8a040", "estrela", "ffc070" }),
+            new KartG("ESQUELETO T-REX", "trex", new[] { "e8dcc0", "5a7a3a", "3a3020", "8a7a5a", "itm", "c8ff5a" }),
             new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
+            new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
+            new KartG("FÓRMULA RIVIERA", "formula", new[] { "e02030", "f4f6f8", "1a1a1e", "d8dde5", "itm", "ff4060" }),
+            new KartG("NAVE HOVER", "nave", new[] { "eef2f6", "3a8aff", "1a1c26", "2b2e36", "itm", "40c8ff" }),
+            new KartG("NINJA", "ninja", new[] { "8a3cff", "c9a0ff", "1a1030", "1b1c22", "itm", "b040ff" }),   // v0.9x: LENDA novo feito por nós (lendas_v09v.py); o da IA fica desligado: { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } }
+            new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
+            new KartG("CARRO FÚNEBRE", "funebre", new[] { "1a1a1e", "9a7aff", "0a0a0c", "c9ced6", "itm", "a080ff" }),
+            new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9v: LENDA novo, carro-jato imponente (lendas_v09v.py)
             new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
         };
         public static readonly string[] NomesNivelIA = { "ESQUELETO", "CARROÇARIA", "PRIMÁRIO", "PINTURA", "LENDA" };
@@ -60,10 +74,18 @@ namespace ITMJogo
         // v0.9o: 12 karts POR ORDEM DE RARIDADE: 3 Comuns, 3 Raros, 2 Épicos, 2 Lendários (Trono, Pesadelo), 2 Celestiais (Dragão, Coroa)
         // v0.9s: o Trono e o Dragão trocaram de lugar (e de estatísticas): Trono LENDÁRIO, Dragão CELESTIAL
         //                                           TACO PIZZA BANANA JDM CHUV. BROCA NINJA TANQUE TRONO PESADELO DRAGÃO COROA
-        static readonly int[] raridade =            { 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4 };
+        // V2.1: raridade pelo bioma — Porto COMUM · Atlântico e Brasil RARO · Faroeste ÉPICO · Riviera e Espectro LENDÁRIO ·
+        // a Coroa é a única CELESTIAL (o prémio final da história)
+        //                                          COLÉG RABEL ELÉTR TRONO CHUV TRENÓ VULC TANQ BANAN TACO FUSCA KOMBI BROCA DILIG TREX DRAG JDM FÓRM NAVE NINJA PIZZA FÚNEB PESAD COROA
+        static readonly int[] raridade =            { 0,    0,    0,    0,    1,   1,    1,   1,   1,    1,   1,    1,    2,    2,    2,   2,   3,  3,   3,   3,    3,    3,    3,    4 };
         static readonly string[] papel =
         {
-            "leve e fácil de levar", "ágil, um pouco lento", "rápido, demora a arrancar", "arranque brutal, lento", "equilibrado", "forte, demora a arrancar", "acelera e vira muito", "um muro: rápido e pesado", "rápido e pesado, um trono real", "assustador: rápido e forte", "celestial: fogo rápido e forte", "o melhor em tudo",
+            "o kart da escola: equilibrado", "barco do Douro: pesado e forte", "elétrico: rápido, demora a arrancar", "trono real: forte e estável",
+            "banheira a jato: equilibrado", "trenó: rapidíssimo, pouco forte", "vulcão: forte e quente", "um muro: lento e pesado",
+            "banana: ágil e leve", "taco: equilibrado", "carnaval: acelera e vira muito", "kombi: rápida e pesada",
+            "tuneladora: fortíssima", "diligência: ágil para o tamanho", "T-Rex: forte e rápido", "dragão: fogo rápido",
+            "JDM: arranque brutal", "fórmula: a mais rápida da Riviera", "nave: vira como ninguém", "ninja: acelera e vira muito",
+            "pizza do inferno: forte", "carro fúnebre: pesadíssimo", "pesadelo: rápido e forte", "o melhor em tudo",
         };
         public static int Total { get { return Karts.Length; } }
 
@@ -103,6 +125,10 @@ namespace ITMJogo
             { "pesadelo", "c00018" },  // vermelho-sangue
             { "trono", "3a6bff" },     // azul real
             { "coroa", "ffd23a" },     // ouro
+            // V2.1 karts novos
+            { "colegio", "40e0ff" }, { "rabelo", "e8a050" }, { "eletrico", "ffe040" }, { "treno", "bff4ff" }, { "vulcao", "ff5a1a" },
+            { "fusca", "ff4fd8" }, { "kombi", "3ae8a0" }, { "diligencia", "e8c070" }, { "trex", "c8ff5a" }, { "formula", "ff2a2a" },
+            { "nave", "5ab0ff" }, { "funebre", "9a7aff" },
         };
         public static bool CorRasto(string id, out Color c)
         {
@@ -112,17 +138,59 @@ namespace ITMJogo
         }
         public static int IndiceKart(string id) { for (int i = 0; i < Karts.Length; i++) if (Karts[i].id == id) return i; return -1; }
 
+        // V2.1 MODO HISTÓRIA ------------------------------------------------------------------------------------
+        // onde se ganha cada kart (bioma e pista)
+        public static string OndeSeGanha(int k)
+        {
+            string id = IdKart(k);
+            string[] quando = { "AO ABRIR O BIOMA", "COM A PISTA 2", "COM A PISTA 3", "VENCENDO O BOSS" };
+            for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
+            {
+                var ks = ITMHistoria.Biomas[b].karts;
+                for (int i = 0; i < ks.Length; i++) if (ks[i] == id) return "HISTÓRIA · " + ITMHistoria.Biomas[b].nome + " · " + quando[i];
+            }
+            return "MODO HISTÓRIA";
+        }
+
+        // prepara o kart "id" para a próxima corrida (nível e gomos guardados desse kart), sem abrir a garagem
+        public static void PrepararKartCorrida(string id)
+        {
+            int k = IndiceKart(id); if (k < 0) return;
+            int[] g = new int[4]; bool ouro = false;
+            foreach (var reg in PlayerPrefs.GetString("ITM_GaragemProgresso2", "").Split(';'))
+            {
+                int dp = reg.IndexOf(':'); if (dp < 0 || reg.Substring(0, dp) != id) continue;
+                var p = reg.Substring(dp + 1).Split(',');
+                if (p.Length < 6) continue;
+                int v;
+                for (int c = 0; c < 4; c++) if (int.TryParse(p[c + 1], out v)) g[c] = Mathf.Clamp(v, 0, Segmentos);
+                ouro = p[5] == "1";
+            }
+            int nivelK = Karts[k].soLenda ? 5 : NivelDeGomos(g[0] + g[1] + g[2] + g[3]);
+            GuardarKartAtual(k);
+            PlayerPrefs.SetInt(ChaveAtivo, 1);
+            PlayerPrefs.SetInt(ChaveNivel, nivelK);
+            PlayerPrefs.SetInt(ChaveOuro, ouro && nivelK == 5 ? 1 : 0);
+            PlayerPrefs.SetString(ChaveGomos, g[0] + "," + g[1] + "," + g[2] + "," + g[3]);
+            PlayerPrefs.Save();
+        }
+
+        // a garagem aberta pela história só mostra os karts do bioma, com o tema do bioma
+        public static string[] FiltroKarts;
+        public static int TemaBioma = -1;
+        static bool NoFiltro(int k) { if (FiltroKarts == null) return true; string id = IdKart(k); foreach (var f in FiltroKarts) if (f == id) return true; return false; }
+
         // ---- v0.9o NÍVEL PELO TOTAL DE GOMOS (0..40 nas 4 colunas): nível 2 aos 8, 3 aos 16, 4 aos 26 e LENDA aos 40
         public static readonly int[] GomosNivel = { 0, 8, 16, 26, 40 };
         public static int NivelDeGomos(int total) { int n = 1; for (int i = 1; i < GomosNivel.Length; i++) if (total >= GomosNivel[i]) n = i + 1; return n; }
 
         // ---- v0.9o QUEM TEM CADA KART: os Comuns estão abertos; os outros compram-se (Raro 2 000, Épico 5 000, Lendário 10 000)
         // ou ganham-se nos BOSSES das taças (cada boss dá um kart da raridade seguinte). Os Celestiais só se ganham.
-        public static readonly int[] PrecoRaridade = { 0, 2000, 5000, 10000, -1 };
+        public static readonly int[] PrecoRaridade = ITMGemas.PrecoKart;   // V2.1: em JOIAS (Comum 12 · Raro 18 · Épico 26 · Lendário 40; a Coroa só se ganha)
         public static readonly string[] PremioBoss = { "jdm", "ninja", "pesadelo", "dragao", "coroa" };   // v0.9s: o Dragão passou a Celestial (só se ganha) e o Trono a Lendário (compra-se)
         public static bool Aberto(int k)
         {
-            if (Raridade(k) == 0) return true;
+            if (Karts[Mathf.Clamp(k, 0, Karts.Length - 1)].id == "colegio") return true;   // V2.1: só o Kart do Colégio é de todos
             if (ITMProgresso.Flag("adm_karts")) return true;
             return PlayerPrefs.GetInt("ITM_GaragemTem_" + IdKart(k), 0) == 1;
         }
@@ -168,10 +236,11 @@ namespace ITMJogo
         //   LENDA: Taco 166 · Pizza 169 · Banana 171 · JDM 174 · Chuveiro 181 · Broca 186 · Ninja 190 · Tanque 197 ·
         //          Dragão 205 · Pesadelo 208 · Trono 218 · Coroa 219
         //                                        TACO   PIZZA  BANANA JDM    CHUV.  BROCA  NINJA  TANQUE TRONO  PESAD. DRAGÃO COROA
-        static readonly float[] maxKmh =        { 123,   121,   128,   124,   128,   129,   130,   133,   137,   136,   139,   141 };   // v0.9u: a Coroa é a melhor em tudo (o Dragão já não a passa)
-        static readonly float[] maxAcel =       { 11.5f, 11.8f, 10.6f, 13.4f, 11.9f, 10.9f, 13.2f, 11.0f, 12.4f, 13.2f, 12.9f, 13.6f };
-        static readonly float[] maxMan =        { 4.15f, 4.25f, 3.95f, 4.20f, 4.10f, 3.95f, 4.55f, 3.85f, 4.30f, 4.45f, 4.35f, 4.60f };
-        static readonly float[] maxForca =      { 1.20f, 1.30f, 1.30f, 1.15f, 1.40f, 1.70f, 1.25f, 1.90f, 1.60f, 1.60f, 1.80f, 1.95f };
+        //                                        COLÉG  RABEL  ELÉTR  TRONO  CHUV   TRENÓ  VULC   TANQ   BANAN  TACO   FUSCA  KOMBI  BROCA  DILIG  TREX   DRAG   JDM    FÓRM   NAVE   NINJA  PIZZA  FÚNEB  PESAD  COROA
+        static readonly float[] maxKmh =        { 123,   122,   126,   125,   127,   130,   128,   126,   128,   129,   128,   131,   132,   131,   133,   134,   135,   138,   136,   136,   136,   137,   138,   141 };
+        static readonly float[] maxAcel =       { 12.0f, 11.4f, 10.8f, 11.6f, 12.2f, 11.2f, 11.8f, 11.0f, 12.6f, 12.0f, 12.8f, 11.0f, 11.4f, 12.4f, 12.0f, 12.6f, 13.4f, 12.8f, 13.2f, 13.2f, 13.0f, 12.6f, 13.2f, 13.6f };
+        static readonly float[] maxMan =        { 4.25f, 4.10f, 3.95f, 4.05f, 4.25f, 4.10f, 4.05f, 3.90f, 4.40f, 4.25f, 4.35f, 4.00f, 3.95f, 4.35f, 4.05f, 4.30f, 4.45f, 4.55f, 4.60f, 4.55f, 4.40f, 4.30f, 4.45f, 4.60f };
+        static readonly float[] maxForca =      { 1.25f, 1.55f, 1.45f, 1.60f, 1.40f, 1.25f, 1.65f, 1.90f, 1.15f, 1.30f, 1.25f, 1.60f, 1.80f, 1.45f, 1.75f, 1.60f, 1.30f, 1.25f, 1.35f, 1.40f, 1.55f, 1.80f, 1.70f, 1.95f };
         static int K(int kart) { return Mathf.Clamp(kart, 0, raridade.Length - 1); }
         static float G(int gomos) { return Mathf.Clamp(gomos, 0, Segmentos) / (float)Segmentos; }
 
@@ -211,9 +280,10 @@ namespace ITMJogo
         Camera cam;
         readonly List<Canvas> escondidos = new List<Canvas>();
         Transform prato, kartRaiz, paulo;
-        readonly int[,] valores = new int[12, 4];
-        readonly int[] niveis = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
-        readonly bool[] dourado = new bool[12];
+        readonly int[,] valores = new int[Karts.Length, 4];
+        readonly int[] niveis = Uns(Karts.Length);
+        static int[] Uns(int n) { var a = new int[n]; for (int i = 0; i < n; i++) a[i] = 1; return a; }
+        readonly bool[] dourado = new bool[Karts.Length];
         readonly List<Image>[] barras = { new List<Image>(), new List<Image>(), new List<Image>(), new List<Image>() };
         Text tNome, tCC, tNivel, tAviso, tCor, tMais, tCarteira, tNota;
         readonly List<RectTransform> botoesMais = new List<RectTransform>();
@@ -280,12 +350,20 @@ namespace ITMJogo
             ambAntes = RenderSettings.ambientLight; modoAntes = RenderSettings.ambientMode; fogAntes = RenderSettings.fog;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.42f, 0.42f, 0.52f);   // v0.9p: oficina à noite (um pouco mais fria, para os néons se verem)
+            // V2.1: garagem da HISTÓRIA com o tema do bioma (luz ambiente e um foco na cor do bioma)
+            Color corTema = Color.white; bool comTema = TemaBioma >= 0 && TemaBioma < ITMHistoria.Biomas.Length;
+            if (comTema) { corTema = ITMUI.Hex(ITMHistoria.Biomas[TemaBioma].cor); RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, corTema, 0.35f); }
             RenderSettings.fog = false;
 
             estudio = new GameObject("Garagem Teste (3D)");
             estudio.transform.position = Origem;
             var t = estudio.transform;
             Oficina(t);
+            if (comTema)
+            {
+                var ltBioma = new GameObject("LuzBioma"); ltBioma.transform.SetParent(t, false); ltBioma.transform.localPosition = new Vector3(0f, 3.2f, -2.5f);
+                var lbBioma = ltBioma.AddComponent<Light>(); lbBioma.type = LightType.Point; lbBioma.range = 9f; lbBioma.intensity = 1.4f; lbBioma.color = corTema; lbBioma.shadows = LightShadows.None;
+            }
             // plataforma giratória de metal com a orla às riscas amarelas e pretas
             prato = new GameObject("Prato").transform; prato.SetParent(t, false);
             Forma(PrimitiveType.Cylinder, prato, new Vector3(0, 0.05f, 0), new Vector3(3.4f, 0.05f, 3.4f), ITMUI.Hex("3c3f47"), 0.02f);
@@ -413,6 +491,13 @@ namespace ITMJogo
             tAviso = ITMUI.Txt(palco, "Aviso", "", 72, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tAviso.rectTransform, 1180, 760, 1100, 120);
             ITMUI.Contorno(tAviso, ITMUI.AzulEscuro, 4f);
+            if (TemaBioma >= 0 && TemaBioma < ITMHistoria.Biomas.Length)
+            {
+                var fbBioma = ITMUI.Img(palco, "FaixaBioma", "Sprites/pilula", ITMUI.Hex(ITMHistoria.Biomas[TemaBioma].cor));
+                ITMUI.PosC(fbBioma.rectTransform, 1180, 150, 620, 64); ITMUI.Contorno(fbBioma, ITMUI.AzulEscuro, 4f);
+                var tbBioma = ITMUI.Txt(fbBioma.transform, "T", "GARAGEM · " + ITMHistoria.Biomas[TemaBioma].nome, 34, Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Encher(tbBioma.rectTransform); ITMUI.Contorno(tbBioma, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(tbBioma, 34, 16);
+            }
             var dica = ITMUI.Txt(palco, "Dica", "arrasta para rodar o kart · setas para trocar de kart", 26, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(dica.rectTransform, 1180, 905, 700, 40); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 2f);
 
@@ -430,7 +515,7 @@ namespace ITMJogo
             bool modoJogo = AoJogar != null;
             var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "", 0, ITMUI.AzulEscuro, () =>
             {
-                if (modoJogo && Jogador == 2 && AoVoltar != null) { var v = AoVoltar; AoJogar = null; AoVoltar = null; Desmontar(); Destroy(raiz); v(); return; }
+                if (modoJogo && AoVoltar != null) { var v = AoVoltar; AoJogar = null; AoVoltar = null; Desmontar(); Destroy(raiz); v(); return; }   // V2.1: também a história
                 if (modoJogo) { AoJogar = null; UnityEngine.SceneManagement.SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
                 Destroy(raiz);
             });
@@ -853,7 +938,11 @@ namespace ITMJogo
 
         void Trocar(int d)
         {
-            atual = (atual + d + Karts.Length) % Karts.Length;
+            for (int tent = 0; tent < Karts.Length; tent++)   // V2.1: na garagem da história salta os karts de outros biomas
+            {
+                atual = (atual + d + Karts.Length) % Karts.Length;
+                if (NoFiltro(atual)) break;
+            }
             selecionada = -1;
             // v0.9p ELEVADOR (como no Angry Birds Go; mais lento a pedido dos testers: ~1,75 s): o kart desce por um buraco no prato e o novo sobe numa base dourada
             if (elevador != null) { StopCoroutine(elevador); LimparElevador(); }
@@ -961,7 +1050,7 @@ namespace ITMJogo
 
         void Jogar()
         {
-            if (!Aberto(atual)) { ITMSons.Erro(); Aviso(PrecoRaridade[Raridade(atual)] < 0 ? "AINDA NÃO TENS ESTE KART" : "COMPRA O KART PRIMEIRO\n<size=40>CARREGA NUM + (" + PrecoRaridade[Raridade(atual)].ToString("#,0").Replace(",", " ") + " MOEDAS)</size>"); return; }
+            if (!Aberto(atual)) { ITMSons.Erro(); Aviso(PrecoRaridade[Raridade(atual)] < 0 ? "AINDA NÃO TENS ESTE KART\n<size=40>" + OndeSeGanha(atual) + "</size>" : "GANHA-O NA HISTÓRIA OU COMPRA-O\n<size=40>CARREGA NUM + (" + PrecoRaridade[Raridade(atual)] + " JOIAS)</size>"); return; }
             PlayerPrefs.SetInt(ChaveAtivo, 1);
             string sf = Suf(Jogador);
             if (Jogador == 2) PlayerPrefs.SetString(ChaveKartId + "2", Karts[atual].id); else GuardarKartAtual(atual);
@@ -1007,6 +1096,11 @@ namespace ITMJogo
             }
             atual = Mathf.Clamp(KartDe(Jogador), 0, Karts.Length - 1);
             if (!Aberto(atual)) atual = 0;
+            if (!NoFiltro(atual))
+            {
+                for (int k = Karts.Length - 1; k >= 0; k--) if (NoFiltro(k) && Aberto(k)) { atual = k; break; }
+                if (!NoFiltro(atual)) for (int k = 0; k < Karts.Length; k++) if (NoFiltro(k)) { atual = k; break; }
+            }
         }
 
         int Total4(int k) { return valores[k, 0] + valores[k, 1] + valores[k, 2] + valores[k, 3]; }
@@ -1026,13 +1120,13 @@ namespace ITMJogo
                 if (!dourado[atual] && nivel < 5) { ITMSons.Erro(); Aviso("O DOURADO SÓ EXISTE NO NÍVEL LENDA"); return; }   // v0.9x
                 if (!dourado[atual] && !DouradoAberto(atual))
                 {
-                    // V2: comprar o dourado com GEMAS (+4 km/h)
+                    // V2: comprar o dourado com JOIAS (+4 km/h)
                     int preco = ITMGemas.Preco(Raridade(atual));
                     if (!ITMGemas.ComprarDourado(Karts[atual].id, Raridade(atual)))
                     {
-                        ITMSons.Erro(); Aviso("DOURADO: " + preco + " GEMAS (+4 KM/H)\n<size=40>TENS " + ITMGemas.Gemas + " · GANHAM-SE NAS TAÇAS E NO EVENTO DE EQUIPAS</size>"); return;
+                        ITMSons.Erro(); Aviso("DOURADO: " + preco + " JOIAS (+4 KM/H)\n<size=40>TENS " + ITMGemas.Gemas + " · GANHAM-SE NO MODO HISTÓRIA</size>"); return;
                     }
-                    ITMSons.Compra(); Aviso("DOURADO COMPRADO! +4 KM/H\n<size=40>-" + preco + " GEMAS · TENS " + ITMGemas.Gemas + "</size>");
+                    ITMSons.Compra(); Aviso("DOURADO COMPRADO! +4 KM/H\n<size=40>-" + preco + " JOIAS · TENS " + ITMGemas.Gemas + "</size>");
                 }
                 dourado[atual] = !dourado[atual];
                 if (dourado[atual]) { ITMSons.Fanfarra(); Confetis(); }
@@ -1227,8 +1321,8 @@ namespace ITMJogo
         void ComprarKart()
         {
             int r = Raridade(atual), preco = PrecoRaridade[r];
-            if (preco < 0) { ITMSons.Erro(); Aviso("SÓ SE GANHA\n<size=40>VENCE O BOSS DA TAÇA ESPECTRO OU CANYON</size>"); return; }
-            if (!ITMLoja.Gastar(preco)) { ITMSons.Erro(); Aviso("FALTAM " + (preco - carteira) + " MOEDAS"); return; }
+            if (preco < 0) { ITMSons.Erro(); Aviso("SÓ SE GANHA\n<size=40>" + OndeSeGanha(atual) + "</size>"); return; }
+            if (!ITMGemas.Gastar(preco)) { ITMSons.Erro(); Aviso("FALTAM " + (preco - ITMGemas.Joias) + " JOIAS\n<size=40>" + OndeSeGanha(atual) + "</size>"); return; }
             Dar(Karts[atual].id);
             ITMSons.Compra();
             PorKart(true);
@@ -1266,7 +1360,7 @@ namespace ITMJogo
                 else { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Hex("3cc43a"); t.text = "+"; t.fontSize = 60; }
             }
             tNome.text = Karts[atual].nome + "  <size=24>L" + nivel + " · " + (atual + 1) + "/" + Karts.Length + "</size>";
-            if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : DouradoAberto(atual) ? "DOURADO" : nivel < 5 ? "DOURADO (L5)" : "DOURADO " + ITMGemas.Preco(Raridade(atual)) + " GEMAS");
+            if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : DouradoAberto(atual) ? "DOURADO" : nivel < 5 ? "DOURADO (L5)" : "DOURADO " + ITMGemas.Preco(Raridade(atual)) + " JOIAS");
             if (vlMostrado < 0 || !Aberto(atual) || Mathf.Abs(VLAtual() - vlMostrado) > 60) vlMostrado = VLAtual();
             tCC.text = vlMostrado + " VL";
             tMais.text = selecionada >= 0 ? "+" + (VLAtual(selecionada) - VLAtual()) : "";
@@ -1287,7 +1381,7 @@ namespace ITMJogo
             int rr = Raridade(atual);
             if (!Aberto(atual))
             {
-                tCC.text = PrecoRaridade[rr] < 0 ? "BOSS" : PrecoRaridade[rr].ToString("#,0").Replace(",", " ");
+                tCC.text = PrecoRaridade[rr] < 0 ? "HISTÓRIA" : PrecoRaridade[rr] + " JOIAS";
                 for (int s2 = 0; s2 < 4; s2++) { var t2 = textosMais[s2]; t2.text = "$"; t2.fontSize = 44; }
             }
             tNivel.text = "<color=#" + CoresRaridade[rr] + ">" + NomesRaridade[rr] + "</color>  ·  NÍVEL " + nivel + " · " + NomeNivel(nivel)

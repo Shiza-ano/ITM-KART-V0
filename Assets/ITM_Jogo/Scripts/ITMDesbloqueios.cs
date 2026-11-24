@@ -11,10 +11,13 @@ namespace ITMJogo
     public static class ITMDesbloqueios
     {
         //                                   Mecha P., Dino, Magma, Francesinha, Espectro, J. Limpo, Dragão, Gavião, Coxinha
-        public static readonly int[] Ids = { 2, 5, 13, 16, 21, 24, 26, 27, 28 };
+        public static readonly int[] Ids = { 24 };   // V2.1: os outros passaram para o MODO HISTÓRIA (ITMHistoria)
 
+        // V2.1 MODO HISTÓRIA: os personagens já não se compram — cada um ganha-se na pista dele (só as skins se compram)
         public static bool Especial(int id)
         {
+            int b, p;
+            if (ITMHistoria.OndeGanha(id, out b, out p)) return true;
             foreach (int i in Ids) if (i == id) return true;
             return false;
         }
@@ -27,6 +30,9 @@ namespace ITMJogo
 
         public static string Condicao(int id)
         {
+            int hb, hp;
+            if (ITMHistoria.OndeGanha(id, out hb, out hp))
+                return "MODO HISTÓRIA · " + ITMHistoria.Biomas[hb].nome + " · " + (hp == ITMHistoria.PistaBoss ? "BOSS" : "PISTA " + (hp + 1)) + ": vence-o nas 3 rondas do desbloqueio";
             int t = TacaDoBoss(id);
             if (t >= 0) return "vence o BOSS da " + ITMTacasAB.Lista[t].nome;
             switch (id)
@@ -41,6 +47,8 @@ namespace ITMJogo
 
         public static string Progresso(int id)
         {
+            int hb, hp;
+            if (ITMHistoria.OndeGanha(id, out hb, out hp)) return "rondas " + ITMHistoria.Rondas(hb, hp) + "/3";
             switch (id)
             {
                 case 26: return ITMTacasAB.BossesVencidos() + "/" + ITMTacasAB.Lista.Length;
@@ -57,6 +65,8 @@ namespace ITMJogo
 
         public static bool Cumprida(int id)
         {
+            int hb, hp;
+            if (ITMHistoria.OndeGanha(id, out hb, out hp)) return ITMHistoria.PistaFeita(hb, hp);
             int t = TacaDoBoss(id);
             if (t >= 0) return ITMTacasAB.Feito(t, 4);
             switch (id)

@@ -82,7 +82,7 @@ namespace ITMPersonagens
                         escolhido = livres[idx];
                         if (guardar) fixos.Add(escolhido);
                     }
-                    if (ITMJogo.ITMTacasAB.EmBoss) escolhido = ITMJogo.ITMTacasAB.Ativa.piloto;   // v0.9n: o boss da taça
+                    if (ITMJogo.ITMTacasAB.EmBoss && (nBot == 0 || !ITMJogo.ITMHistoria.BossComEscolta)) escolhido = ITMJogo.ITMTacasAB.Ativa.piloto;   // v0.9n: o boss da taça (V2.1: com escolta só o 1.º bot é o boss)
                     nBot++;
                     ITMSentar.Sentar(p, escolhido, ajusteTamanho);
                     livres.Remove(escolhido);

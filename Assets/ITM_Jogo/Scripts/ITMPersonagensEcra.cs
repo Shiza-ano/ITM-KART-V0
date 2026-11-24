@@ -248,7 +248,7 @@ namespace ITMJogo
             // botões em baixo da ficha
             bool especial = !tem && ITMDesbloqueios.Especial(id);
             if (especial) L("<color=#C9A6FF>ESPECIAL: " + ITMDesbloqueios.Texto(id) + "</color>", 22, Color.white, 34);
-            string tPrincipal = tem ? (escolhido == id ? "ESCOLHIDO ✔" : "ESCOLHER") : especial ? "ESPECIAL" : "COMPRAR " + ITMLoja.PrecoDoPiloto(id);
+            string tPrincipal = tem ? (escolhido == id ? "ESCOLHIDO ✔" : "ESCOLHER") : especial ? "MODO HISTÓRIA" : !ITMSkins.EBase(id) ? "SKIN · " + ITMGemas.PrecoSkin(id) + " JOIAS" : "COMPRAR " + ITMLoja.PrecoDoPiloto(id);
             var bp = ITMUI.Botao(ficha, "Principal", "Sprites/hexagono", tem ? ITMUI.Hex("3cc43a") : ITMUI.Amarelo, tPrincipal, 32, tem ? Color.white : ITMUI.AzulEscuro, Selecionar);
             var bpr = (RectTransform)bp.transform; bpr.anchorMin = bpr.anchorMax = new Vector2(0.5f, 0); bpr.pivot = new Vector2(0.5f, 0);
             bpr.sizeDelta = new Vector2(300, 80); bpr.anchoredPosition = new Vector2(-95, 22);
@@ -276,7 +276,7 @@ namespace ITMJogo
             if (!ITMLoja.PilotoDesbloqueado(id) && ITMDesbloqueios.Especial(id)) { ITMSons.Erro(); Avisar(ITMDesbloqueios.Texto(id).ToUpperInvariant()); return; }
             if (!ITMLoja.PilotoDesbloqueado(id))
             {
-                if (!ITMLoja.ComprarPiloto(id)) { ITMSons.Erro(); Avisar("FALTAM MOEDAS (" + ITMLoja.PrecoDoPiloto(id) + ")"); return; }
+                if (!ITMLoja.ComprarPiloto(id)) { ITMSons.Erro(); Avisar(!ITMSkins.EBase(id) ? "FALTAM JOIAS (" + ITMGemas.PrecoSkin(id) + ")" : "FALTAM MOEDAS (" + ITMLoja.PrecoDoPiloto(id) + ")"); return; }
                 ITMSons.Compra(); Avisar(ITMElenco.Nomes[id].ToUpperInvariant() + " É TEU!");
             }
             else ITMSons.Clique();

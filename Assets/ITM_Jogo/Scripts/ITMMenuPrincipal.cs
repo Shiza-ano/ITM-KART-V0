@@ -34,6 +34,7 @@ namespace ITMJogo
             // mais largos, sobravam ~90 px de cada lado). O que está preso à direita (moedas, ícones, evento) vai até à
             // borda, o passe estica até às margens e o lado esquerdo encosta à esquerda.
             palco.anchorMin = Vector2.zero; palco.anchorMax = Vector2.one; palco.sizeDelta = Vector2.zero; palco.anchoredPosition = Vector2.zero;
+            ITMHistoria.Sair(); ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1;   // V2.1: de volta ao menu
             fundoMenu = ITMUI.Fundo(cv.transform, ITMAdmin.CaminhoFundo, Color.white);
 
             // v0.9p MENU REFEITO: fundo 3D com 5 pilotos, gradiente suave à esquerda (para os botões se lerem), logo em cima à
@@ -55,7 +56,7 @@ namespace ITMJogo
             logoImg.preserveAspect = true;
 
             string[] nomes = { "JOGAR", "2 JOGADORES", "DESAFIOS", "PERFIL" };
-            string[] subs = { "garagem · pilotos · mapas · taças", "ecrã dividido no mesmo PC", "do dia e da semana", "maestria · conquistas · taças · recordes" };
+            string[] subs = { "modo história · free play", "ecrã dividido no mesmo PC", "do dia e da semana", "maestria · conquistas · taças · recordes" };
             float[] ys = { 432, 600, 697, 794 };   // V2.1: JOGAR mais sozinho e os 3 amarelos mais afastados (maquete ITM_KART_15)
             for (int i = 0; i < NHex; i++)
             {
@@ -241,6 +242,7 @@ namespace ITMJogo
             UltimaCorrida(out m, out modo, out nomeModo);
             PlayerPrefs.SetInt(ITMMultijogador.ChaveJogadores, 1);
             ITMTacasAB.EventoAtivo = -1;
+            ITMHistoria.Sair();
             ITMModo.Atual = modo;
             ITMSelecaoPersonagem.GuardarChassis();
             PlayerPrefs.SetString("ITM_Mapa", ITMMapas.Lista[m].cena);
@@ -390,29 +392,59 @@ namespace ITMJogo
         void FaixaPasse()
         {
             int nv = ITMJornada.NivelPasse;
-            var f = ITMUI.Botao(palco, "Passe", "Sprites/painel", new Color(0.04f, 0.05f, 0.2f, 0.9f), null, 0, Color.white, AbrirPasse);
+            var f = ITMUI.Botao(palco, "Passe", "Sprites/painel", new Color(0.04f, 0.05f, 0.2f, 0.9f), null, 0, Color.white, AbrirHistoriaMenu);
             var fr = (RectTransform)f.transform; ITMUI.PosC(fr, 960, 989, 1820, 138); faixaPasse = fr;
             EstiloPainel(f.GetComponent<Image>()); Ancorar(fr, 0.5f, 0f);   // V2: colada ao fundo do ecrã em qualquer proporção
             // V2.1: o passe estica até 64 px das bordas do ecrã, sempre centrado; o conteúdo fica ao meio
             fr.anchorMin = new Vector2(0f, 0f); fr.anchorMax = new Vector2(1f, 0f);
             fr.sizeDelta = new Vector2(-128f, fr.sizeDelta.y); fr.anchoredPosition = new Vector2(0f, fr.anchoredPosition.y);
             f.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
-            ITMUI.Contorno(f.GetComponent<Image>(), ITMUI.Hex("B060FF"), 3f);
-            // cabeçalho à esquerda
-            var t1 = ITMUI.Txt(f.transform, "T", "PASSE DE " + ITMJornada.NomeMes, 26, ITMUI.Hex("C9A6FF"), TextAnchor.MiddleLeft);
-            ITMUI.Local(t1.rectTransform, -735, 34, 280, 34); ITMUI.UmaLinha(t1, 26, 14); ITMUI.Contorno(t1, ITMUI.AzulEscuro, 2f);
-            var t2 = ITMUI.Txt(f.transform, "N", "NÍVEL " + nv + "<size=24> / " + ITMJornada.Niveis + "</size>", 40, Color.white, TextAnchor.MiddleLeft);
-            ITMUI.Local(t2.rectTransform, -735, -6, 280, 48); ITMUI.Contorno(t2, ITMUI.AzulEscuro, 3f);
-            int pr_ = ITMJornada.QuantosPorRecolher;
-            var t3 = ITMUI.Txt(f.transform, "V", pr_ > 0 ? pr_ + " PARA RECOLHER!" : "ver tudo ▶", 18, ITMUI.Amarelo, TextAnchor.MiddleLeft);
+            ITMUI.Contorno(f.GetComponent<Image>(), ITMUI.Hex("FFC93C"), 3f);
+            // V2.1: o PASSE saiu (os testers não o queriam). A faixa de baixo mostra a VOLTA AO MUNDO ITM: os 6 biomas do
+            // modo história com as estrelas de cada um; carregar abre o modo história.
+            var t1 = ITMUI.Txt(f.transform, "T", "VOLTA AO MUNDO ITM", 26, ITMUI.Amarelo, TextAnchor.MiddleLeft);
+            ITMUI.Local(t1.rectTransform, -735, 30, 290, 34); ITMUI.UmaLinha(t1, 26, 14); ITMUI.Contorno(t1, ITMUI.AzulEscuro, 2f);
+            var t2 = ITMUI.Txt(f.transform, "N", "★ " + ITMHistoria.EstrelasTotal() + "<size=24> / " + (ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12) + "</size>", 40, Color.white, TextAnchor.MiddleLeft);
+            ITMUI.Local(t2.rectTransform, -735, -10, 290, 48); ITMUI.Contorno(t2, ITMUI.AzulEscuro, 3f);
+            var t3 = ITMUI.Txt(f.transform, "V", "modo história ▶", 18, ITMUI.Amarelo, TextAnchor.MiddleLeft);
             ITMUI.Local(t3.rectTransform, -735, -46, 280, 24);
-            // 8 recompensas seguintes (começa 1 antes do nível atual para se ver a última que ganhaste)
-            const int quantas = 8;
-            int primeiroRec = 1; while (primeiroRec <= nv && !ITMJornada.PorRecolher(primeiroRec)) primeiroRec++;
-            int primeiro = Mathf.Clamp(Mathf.Min(nv, primeiroRec), 1, ITMJornada.Niveis - quantas + 1);
-            float x0 = -500f, passo = 186f;
-            for (int k = 0; k < quantas; k++) Recompensa(f.transform, primeiro + k, x0 + k * passo, 16, 166, 84, nv);
-            Linha(f.transform, primeiro, quantas, x0, passo, -46, nv, ITMJornada.ProgressoNivel, 15);
+            for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
+            {
+                var bi = ITMHistoria.Biomas[b];
+                bool aberto = ITMHistoria.BiomaAberto(b);
+                float x = -440f + b * 222f;
+                var moldura = ITMUI.Img(f.transform, "Bioma" + b, "Sprites/painel", aberto ? ITMUI.Hex(bi.cor) : ITMUI.Hex("3a3d50"));
+                ITMUI.Local(moldura.rectTransform, x, 0, 210, 108);
+                var mask = ITMUI.Img(moldura.transform, "Mascara", "Sprites/painel", Color.white);
+                ITMUI.Local(mask.rectTransform, 0, 0, 200, 98); mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+                var foto = ITMUI.Img(mask.transform, "Foto", bi.foto, aberto ? Color.white : new Color(0.3f, 0.3f, 0.38f));
+                ITMUI.Encher(foto.rectTransform); foto.raycastTarget = false;
+                var faixaN = ITMUI.Img(mask.transform, "Faixa", null, new Color(0.03f, 0.04f, 0.18f, 0.72f));
+                ITMUI.Local(faixaN.rectTransform, 0, -30, 200, 38); faixaN.raycastTarget = false;
+                var tn = ITMUI.Txt(faixaN.transform, "T", aberto ? bi.nome + "  <color=#FFD23F>★" + ITMHistoria.EstrelasBioma(b) + "</color>" : bi.nome, 18, Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Encher(tn.rectTransform); ITMUI.UmaLinha(tn, 18, 10); tn.raycastTarget = false;
+                if (!aberto)
+                {
+                    tn.text = bi.nome;
+                    var cad = ITMUI.Img(mask.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true; cad.raycastTarget = false;
+                    ITMUI.Local(cad.rectTransform, 0, 14, 44, 44);
+                }
+                else if (ITMHistoria.BiomaFeito(b))
+                {
+                    var ok = ITMUI.Txt(mask.transform, "Ok", "✔", 34, ITMUI.Hex("7CFF8A"), TextAnchor.MiddleCenter);
+                    ITMUI.Local(ok.rectTransform, 74, 28, 44, 44); ITMUI.Contorno(ok, ITMUI.AzulEscuro, 3f); ok.raycastTarget = false;
+                }
+            }
+        }
+
+        // V2.1: abre o modo história (ecrã dos biomas)
+        void AbrirHistoriaMenu()
+        {
+            if (painelAtual != null) return;
+            PlayerPrefs.SetInt(ITMMultijogador.ChaveJogadores, 1);
+            PlayerPrefs.Save();
+            ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true;
+            SceneManager.LoadScene(CenaSelecao);
         }
 
         int paginaPasse;
@@ -539,6 +571,7 @@ namespace ITMJogo
                 case 1: // 2 jogadores no mesmo PC (ecrã dividido)
                     PlayerPrefs.SetInt(ITMMultijogador.ChaveJogadores, i == 0 ? 1 : 2);
                     PlayerPrefs.Save();
+                    ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = i == 0;   // V2.1: JOGAR abre o MODO HISTÓRIA (com o FREE PLAY lá dentro)
                     SceneManager.LoadScene(CenaSelecao);
                     return;
                 case 2: AbrirDesafios(); return;   // (v0.9o: os PERSONAGENS estão na garagem, no botão do piloto)

@@ -222,6 +222,7 @@ namespace ITMJogo
                 // v0.9p: o presente aparece no pódio (top 3) ou de 4 em 4 corridas (todas as corridas tirava-lhe a graça)
                 if (melhor <= 3 || ITMProgresso.Contador("corridas") % 4 == 0) ITMPresente.Por(palco, melhor, 260, 690);
                 if (ITMTacasAB.EventoAtivo >= 0) FaixaTaca(ITMTacasAB.Avaliar(pos, 0, 0));
+                if (ITMHistoria.Ativo) FaixaHistoria(ITMHistoria.Avaliar(pos, 0, 0));   // V2.1 modo história
                 BotoesFim(SceneManager.GetActiveScene().name);
             }
         }
@@ -245,8 +246,36 @@ namespace ITMJogo
             if (ok && e == 4) { ITMCartaoBoss.Mostrar(true); ITMEquipas.BossVencido(ITMTacasAB.TacaAtiva, Piloto(1)); }   // v0.9p: possuídos
         }
 
+        // ------------------------------------------------------------ V2.1: resultado no MODO HISTÓRIA
+        void FaixaHistoria(ITMHistoria.Resultado r)
+        {
+            var f = ITMUI.Img(palco, "FaixaHistoria", "Sprites/pilula", r.passou ? ITMUI.Hex("3cc43a") : ITMUI.Vermelho);
+            ITMUI.PosC(f.rectTransform, 960, 46, 1300, 72);
+            ITMUI.Sombra(f, new Color(0, 0, 0, 0.4f), 5f);
+            string est = ITMHistoria.E == ITMHistoria.EventoDesbloqueio ? "" : ITMHistoriaCorrida.Estrelas(r.estrelas) + "  ";
+            var t = ITMUI.Txt(f.transform, "T", est + (r.texto ?? ""), 34, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Encher(t.rectTransform); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(t, 34, 16);
+            if (!string.IsNullOrEmpty(r.premio))
+            {
+                var tp = ITMUI.Txt(palco, "PremioHistoria", r.premio, 26, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+                ITMUI.PosC(tp.rectTransform, 960, 104, 1300, 36); ITMUI.Contorno(tp, ITMUI.AzulEscuro, 3f);
+            }
+            if (r.passou) { ITMSons.Fanfarra(); StartCoroutine(Confetis(r.pistaFeita ? 180 : 60)); }
+            if (r.pistaFeita) ITMCartaoBoss.Mostrar(true);
+        }
+
         void BotoesFim(string cena)
         {
+            if (ITMHistoria.Ativo)
+            {
+                var r = ITMHistoria.Ultimo;
+                bool proxRonda = ITMHistoria.E == ITMHistoria.EventoDesbloqueio && r.passou && !r.pistaFeita;
+                var bh = Botao(proxRonda ? "RONDA " + (ITMHistoria.RondaAtual + 1) : "REPETIR", 560, () => ITMCarregamento.Ir(cena));
+                Botao("PISTA", 960, () => { ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
+                Botao("CONCLUIR", 1360, () => { ITMHistoria.Sair(); Concluir(); });
+                Selecionar(bh);
+                return;
+            }
             if (ITMTacasAB.EventoAtivo >= 0)
             {
                 int t = ITMTacasAB.TacaAtiva;
@@ -280,7 +309,7 @@ namespace ITMJogo
                 jogador = 1, lugar = est >= 2 ? 1 : 4, total = 6, piloto = id, dificuldade = ITMDificuldade.Atual, mapa = cena,
                 kart = PlayerPrefs.GetString(ITMKarts.Chave, ""), modo = ITMModo.Atual, stats = ITMEventos.De(1),
             };
-            ITMDesafios.FimCorrida(rf);
+            ITMDesafios.FimCorrida(rf); ITMGemas.VerDesafiosDoDia();   // V2.1: 1 joia por dia com os 3 desafios feitos
             string jf = ITMJornada.FimCorrida(rf, moedas);
             if (jf.Length > 0) ITMAvisos.Mostrar("JORNADA", jf, ITMUI.Hex("B060FF"));
             PlayerPrefs.Save();
@@ -302,6 +331,7 @@ namespace ITMJogo
             var info = ITMUI.Txt(palco, "Info", "+" + moedas + " moedas" + (novo ? " · NOVO RECORDE!" : antes > 0 ? " · recorde: " + antes : ""), 34, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(info.rectTransform, 960, 720, 1200, 60); ITMUI.Contorno(info, ITMUI.AzulEscuro, 3);
             if (ITMTacasAB.EventoAtivo >= 0) FaixaTaca(ITMTacasAB.Avaliar(0, 0, est));
+            else if (ITMHistoria.Ativo) FaixaHistoria(ITMHistoria.Avaliar(0, 0, est));
             else if (est > 0) { ITMSons.Fanfarra(); StartCoroutine(Confetis(40 + est * 30)); }
             float t = 0f;
             while (t < 1.2f)
@@ -375,7 +405,7 @@ namespace ITMJogo
                     modo = ITMModo.Atual, stats = ITMEventos.De(j),
                 };
                 ITMConquistas.FimCorrida(r);
-                ITMDesafios.FimCorrida(r);
+                ITMDesafios.FimCorrida(r); ITMGemas.VerDesafiosDoDia();   // V2.1: 1 joia por dia com os 3 desafios feitos
                 ITMProgresso.Somar("corridas");
                 if (p == 1) ITMProgresso.Somar("vitorias");
                 if (j == 1) r1 = r;
@@ -521,7 +551,7 @@ namespace ITMJogo
                 stats = ITMEventos.De(1), recordeBatido = novo && antes > 0f,
             };
             ITMConquistas.FimCorrida(r);
-            ITMDesafios.FimCorrida(r);
+            ITMDesafios.FimCorrida(r); ITMGemas.VerDesafiosDoDia();   // V2.1: 1 joia por dia com os 3 desafios feitos
             ITMAvisos.Mostrar("DESAFIA UM AMIGO", ITMDesafioAmigo.Fim(cena, tempo, ITMProgresso.Nome(1)), ITMUI.Hex("2F6BEA"));
             string jr = ITMJornada.FimCorrida(r, moedas);
             if (jr.Length > 0) ITMAvisos.Mostrar("JORNADA", jr, ITMUI.Hex("B060FF"));
@@ -559,6 +589,7 @@ namespace ITMJogo
 
             if (novo || medalha >= 3) { ITMSons.Fanfarra(); StartCoroutine(Confetis(novo ? 120 : 60)); } else ITMSons.Clique();
             if (ITMTacasAB.EventoAtivo >= 0) FaixaTaca(ITMTacasAB.Avaliar(0, medalha, 0));
+            if (ITMHistoria.Ativo) FaixaHistoria(ITMHistoria.Avaliar(0, medalha, 0));
             BotoesFim(cena);
             yield break;
         }

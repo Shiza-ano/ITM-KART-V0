@@ -44,7 +44,7 @@ namespace ITMJogo
 
         public static void Criar(ITMPista p)
         {
-            if (p == null || p.fimIdx <= 0 || p.pontos == null) return;
+            if (p == null || p.pontos == null) return;
             var go = new GameObject("ITM_Fruta");
             var f = go.AddComponent<ITMFruta>();
             f.pista = p;
@@ -123,7 +123,7 @@ namespace ITMJogo
             // e filas DIREITAS bem distribuídas: 6 frutas de 4 em 4 m, a cada ~70 m, a alternar entre o meio,
             // a esquerda e a direita da estrada (a fila muda de faixa devagar, nunca aos saltos)
             var P = pista.pontos; var Wd = pista.larguras;
-            int fim = Mathf.Min(pista.fimIdx, P.Length - 2);
+            int fim = pista.fimIdx > 0 ? Mathf.Min(pista.fimIdx, P.Length - 2) : P.Length - 2;   // V2.1: num circuito, uma volta
             float[] faixas = { 0f, -0.25f, 0f, 0.25f };   // v0.9o: filas mais perto do meio (antes iam quase à berma)
             int n = 0;
             for (int i = 60; i < fim - 30; i += 36, n++)

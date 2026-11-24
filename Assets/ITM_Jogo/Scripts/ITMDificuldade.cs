@@ -20,6 +20,7 @@ namespace ITMJogo
             get
             {
                 // v0.9o: nas TAÇAS a dificuldade é fixa (sobe de taça para taça); fora delas escolhe-se no ecrã dos mapas
+                if (ITMHistoria.Ativo) return ITMHistoria.Dificuldade;   // V2.1: a história tem a dificuldade de cada bioma
                 if (ITMTacasAB.EventoAtivo >= 0) return ITMTacasAB.Dificuldade(ITMTacasAB.TacaAtiva);
                 return Mathf.Clamp(PlayerPrefs.GetInt(Chave, 1), 0, Nomes.Length - 1);
             }

@@ -60,8 +60,9 @@ namespace ITMJogo
         public static int EventoAtivo = -1;
         public static int TacaAtiva { get { return EventoAtivo < 0 ? -1 : EventoAtivo / 10; } }
         public static int EventoAtivoIdx { get { return EventoAtivo < 0 ? -1 : EventoAtivo % 10; } }
-        public static bool EmBoss { get { return EventoAtivo >= 0 && EventoAtivo % 10 == 4; } }
-        public static TacaAB Ativa { get { return Lista[Mathf.Clamp(TacaAtiva, 0, Lista.Length - 1)]; } }
+        // V2.1: o DESBLOQUEIO da história (1 contra 1 com o personagem) usa o mesmo código do boss (cartão, aura, perseguição)
+        public static bool EmBoss { get { return (EventoAtivo >= 0 && EventoAtivo % 10 == 4) || ITMHistoria.EmDesbloqueio; } }
+        public static TacaAB Ativa { get { return ITMHistoria.EmDesbloqueio ? ITMHistoria.TacaDesbloqueio : Lista[Mathf.Clamp(TacaAtiva, 0, Lista.Length - 1)]; } }
 
         public static int IndiceDe(string cena)
         {
