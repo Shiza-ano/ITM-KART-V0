@@ -176,3 +176,19 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       bandeira 1060x1560 a -14° (borda ~880 px em cima, ~650 px em baixo).
 - [ ] CONVERSA (não mexer ainda): remodelação por BIOMAS (estilo ABGO), modo história com taças, personagens ganhos e não
       comprados, karts por bioma (5+), free play; testers contra o passe e os ícones novos.
+
+## IDEIA EM ESTUDO (24/11, ainda NÃO implementar): MODO HISTÓRIA POR BIOMAS (estilo ABGO)
+- 6 biomas, cada um = 1 A-B + 2 circuitos (usa os 6 A-B e os 12 circuitos). "Volta ao Mundo ITM":
+  Porto (Porto A-B, Porto, Colégio) · Atlântico Norte (Açores, Base Mecha, Lapónia) · Brasil (Rio A-B, Favela, Arena) ·
+  Faroeste (Canyon A-B, Canyon, Dino vs Magma) · Riviera do Futuro (Mónaco A-B, Mónaco, Galactic) · Reino do Espectro
+  (Espectro A-B, Espectro, Pizzaria).
+- 4 pistas por bioma = 4 personagens: P1 troço de cima do A-B (~1,5 km), P2 circuito A, P3 circuito B, P4 boss no A-B completo.
+  Porto dá 3 (P1 é tutorial com o Paulo); os outros 4 cada → 23 + Paulo = 24.
+- 5 eventos por pista: Corrida, Apanha-fruta, Cronómetro, Caçada (★ por cada 1/3/5 acertos com itens) + Desbloqueio
+  (abre com 7 das 12 ★; 1 contra 1 com o personagem, 3 rondas: habilidade 0,6 / 0,8 / 1,0).
+- Raridade = posição na história (Porto comum ... Espectro celestial; o boss de cada bioma um nível acima).
+- Boss: ambiente diferente no mapa (céu/luz/nevoeiro), música boss, cartão, bots protegem-no na 3.ª ronda.
+- 4 karts por bioma (12 atuais + 12 novos). Free play = layout atual, mapas abrem pelas taças, pilotos ganham-se (skins à venda).
+- Personagens por pista (provisório): Porto: tutorial/Mourão/MJC/Francesinha · Atlântico: Santos/Mecha Paulo/Vicente/Hélder ·
+  Brasil: Coxinha/Paula/Gavião/Cria do Rio · Faroeste: Team Dino Guy/.PNG Guy/Dino/Magma · Riviera: Rui Turbo/Jhonny B./Mei Vox/
+  Mentelisa · Espectro: João o Sujo/Dragão Azul/Paulo Animatronic/Espectro.
