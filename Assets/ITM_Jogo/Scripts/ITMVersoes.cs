@@ -251,11 +251,11 @@ namespace ITMJogo
             return b;
         }
 
-        static void Peca(Transform pai, Material mBase, Color cor, Color brilho, Vector3 posMundo, Quaternion rotMundo, Vector3 escMundo)
+        static GameObject Peca(Transform pai, Material mBase, Color cor, Color brilho, Vector3 posMundo, Quaternion rotMundo, Vector3 escMundo, Forma forma = Forma.Cone)
         {
             var g = new GameObject("VersaoPeca");
             g.layer = pai.gameObject.layer;
-            g.AddComponent<MeshFilter>().sharedMesh = ITMKit.ObterMesh(Forma.Cone, 0f);
+            g.AddComponent<MeshFilter>().sharedMesh = ITMKit.ObterMesh(forma, 0f);
             var m = new Material(mBase);
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", cor);
             if (m.HasProperty("_Color")) m.SetColor("_Color", cor);
@@ -265,6 +265,47 @@ namespace ITMJogo
             g.transform.position = posMundo; g.transform.rotation = rotMundo;
             var ls = pai.lossyScale;
             g.transform.localScale = new Vector3(escMundo.x / Mathf.Max(1e-4f, ls.x), escMundo.y / Mathf.Max(1e-4f, ls.y), escMundo.z / Mathf.Max(1e-4f, ls.z));
+            return g;
+        }
+
+        // V2.1 POSSUÍDO MELHORADO, sem partículas nem materiais partilhados (a 1.ª tentativa rebentava a garagem):
+        // auréola PARTIDA (5 de 6 pedaços) a rodar devagar por cima da cabeça e 2 CRISTAIS escuros a flutuar ao lado dos
+        // ombros. Tudo medido pela cabeça (como os chifres) e preso à cabeça/tronco, por isso acompanha o boneco.
+        static void Possesso(GameObject go, ITMRig rig, Transform cab, Bounds b, Material mBase, Paleta pal)
+        {
+            float hh = b.size.y, hw = Mathf.Max(b.size.x, b.size.z);
+            if (hh < 1e-4f || hw < 1e-4f) return;
+            var up = go.transform.up; var dir = go.transform.right; var fr = go.transform.forward;
+            var piv = new GameObject("AureolaPartida").transform;
+            piv.gameObject.layer = cab.gameObject.layer;
+            piv.SetParent(cab, true);
+            piv.position = b.center + up * (hh * 0.78f) - fr * (hw * 0.06f);
+            piv.rotation = Quaternion.AngleAxis(-16f, dir) * go.transform.rotation;
+            float r = hw * 0.4f;
+            for (int k = 0; k < 6; k++)
+            {
+                if (k == 4) continue;   // falta um pedaço: está partida
+                float a = k * 60f;
+                Vector3 local = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad) * r, (k % 2) * hh * 0.02f, Mathf.Cos(a * Mathf.Deg2Rad) * r);
+                var rot = piv.rotation * Quaternion.Euler(0f, a + 90f, (k - 2) * 6f);
+                Peca(piv, mBase, Color.Lerp(pal.brilho, Color.white, 0.25f), pal.brilho * 1.6f, piv.position + piv.rotation * local, rot,
+                     new Vector3(r * 0.92f, hh * 0.035f, hh * 0.05f), Forma.Cubo);
+            }
+            piv.gameObject.AddComponent<ITMPossuidoMexe>().girar = 22f;
+            var corpo = rig.tronco != null ? rig.tronco : go.transform;
+            foreach (float ld in new[] { -1f, 1f })
+            {
+                var cp = new GameObject("CristalPossuido").transform;
+                cp.gameObject.layer = corpo.gameObject.layer;
+                cp.SetParent(corpo, true);
+                cp.position = b.center - up * (hh * 0.85f) + dir * ld * (hw * 0.95f) - fr * (hw * 0.15f);
+                cp.rotation = go.transform.rotation;
+                Peca(cp, mBase, pal.escuro, pal.brilho * 0.7f, cp.position, go.transform.rotation * Quaternion.Euler(0f, 45f, ld * 12f),
+                     new Vector3(hw * 0.11f, hh * 0.24f, hw * 0.11f), Forma.Cubo);
+                Peca(cp, mBase, pal.escuro, pal.brilho * 0.7f, cp.position + up * (hh * 0.16f), go.transform.rotation * Quaternion.Euler(0f, 45f, 0f),
+                     new Vector3(hw * 0.075f, hh * 0.1f, hw * 0.075f));
+                var mx = cp.gameObject.AddComponent<ITMPossuidoMexe>(); mx.girar = 40f * ld; mx.flutuar = hh * 0.06f; mx.fase = ld;
+            }
         }
 
         // a "bola" principal da cabeça (peça Cabeca), para a largura; se não houver, a cabeça toda
@@ -322,6 +363,7 @@ namespace ITMJogo
                     Peca(cab, mBase, pal.escuro, pal.brilho * 0.6f, topo + (rot * Vector3.up) * (alto * 0.72f), rot2, new Vector3(hw * 0.1f, alto * 0.62f, hw * 0.1f));
                 }
             }
+            if (!imponente && !espectro) Possesso(go, rig, cab, b, mBase, pal);
             if (!imponente || espectro) return;
             Vector3 meio;
             if (!Topo(cab, b.center, hw * 0.12f, up, out meio)) meio = b.center + up * (hh * 0.4f);

@@ -9,8 +9,15 @@ namespace ITMJogo
     // continua a poder cair se se distrair. Camada 2 ("Ignore Raycast"): a câmara e os raios não o veem.
     public static class ITMBermaBots
     {
+        // V2.1 DESLIGADO: os muros invisíveis eram caixas direitas e horizontais; nas curvas com subidas/descidas ficavam
+        // por cima da estrada e os karts "batiam no nada" (no vídeo do Rio A-B o kart desfez-se a 129 km/h numa curva).
+        // O IgnoreCollision dos jogadores também se perde quando um colisor é desligado e ligado. Os bots novos (KartAgent)
+        // seguem a linha da pista e o ITMPista repõe-nos se caírem, por isso já não são precisos.
+        public static bool Ligado = false;
+
         public static void Criar(Vector3[] pontos, float[] larguras, List<ArcadeKart> jogadores)
         {
+            if (!Ligado) return;
             if (pontos == null || larguras == null || pontos.Length < 4 || larguras.Length != pontos.Length) return;
             int n = pontos.Length;
             // só se a pista não tiver muros: testa 24 pontos — há parede logo a seguir à berma?

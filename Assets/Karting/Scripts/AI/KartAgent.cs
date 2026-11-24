@@ -252,10 +252,16 @@ namespace KartGame.AI
         }
 
         static readonly RaycastHit[] s_Hits = new RaycastHit[6];
+        Vector3 m_VelDesvio;
+        float m_TempoAndar;
 
         float Desvio(float rapidez)
         {
             if (AgentSensorTransform == null) return 0f;
+            m_VelDesvio = m_Kart != null && m_Kart.Rigidbody != null ? m_Kart.Rigidbody.linearVelocity : Vector3.zero;
+            // V2.1: nos primeiros 3 s a andar os karts da grelha estão todos colados: ignorá-los (no vídeo do Rio A-B os
+            // bots desviavam-se uns dos outros contra os pilares do pórtico e ficavam ~10 s às voltas na partida)
+            if (rapidez > 1f) m_TempoAndar += Time.deltaTime;
             Vector3 o = AgentSensorTransform.position + Vector3.up * 0.3f;
             float alcance = 5f + rapidez * 0.35f;
             float e = Raio(o, Quaternion.Euler(0f, -22f, 0f) * transform.forward, alcance);
@@ -277,6 +283,15 @@ namespace KartGame.AI
                 var h = s_Hits[i];
                 if (h.collider == null || h.collider.transform.IsChildOf(transform)) continue;
                 if (h.normal.y > 0.6f) continue;   // chão e rampas não contam
+                if (h.collider.isTrigger) continue;
+                var outro = h.collider.GetComponentInParent<ArcadeKart>();
+                if (outro != null)
+                {
+                    // outro kart: só conta se o estou a apanhar (aproximo-me a mais de 4 m/s) e já saí da grelha
+                    if (m_TempoAndar < 3f) continue;
+                    Vector3 vo = outro.Rigidbody != null ? outro.Rigidbody.linearVelocity : Vector3.zero;
+                    if (Vector3.Dot(m_VelDesvio - vo, dir) < 4f) continue;
+                }
                 if (h.distance < melhor) melhor = h.distance;
             }
             if (ShowRaycasts) Debug.DrawRay(o, dir * melhor, melhor < alcance ? Color.red : Color.green);

@@ -147,3 +147,8 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] `.gitignore` com os dados do APV (*.CellData.bytes etc., >100 MB).
 - [x] Ninja LENDA 4 (`k_ninja_lenda4`): mais alto/largo, guarda-lamas alargados, splitter e canards, saias e difusor de
       carbono, asa GT, sobrancelhas LED roxas, barra de farolins; riscas pretas mantidas.
+- [x] (24/11, 2.ª parte) Muros invisíveis dos bots (`ITMBermaBots`) DESLIGADOS (`Ligado=false`): eram a causa do "bater no
+      nada" nas curvas com subida (kart desfez-se a 129 km/h aos 62 s do vídeo). Bots: ignoram os outros karts nos 1.ºs 3 s
+      e depois só se desviam de quem estão a apanhar (>4 m/s) — acabou o "às voltas" na partida.
+- [x] Possuídos: auréola partida a rodar + 2 cristais a flutuar (`ITMVersoes.Possesso` + `ITMPossuidoMexe`), sem partículas.
+- [x] Ninja LENDA 5 (`k_ninja_lenda5`): alto e quadrado, cara de ninja (máscara preta + olhos néon), ram-air, fitas do hachimaki.

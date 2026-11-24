@@ -1180,6 +1180,122 @@ def k_ninja_lenda4(M, P):
     return 'gorda'
 
 
-LENDAS_V09V = dict(ninja='k_ninja_lenda4', tanque='k_tanque_lenda', chuveiro='k_chuveiro_lenda',   # v0.9x
+def secao_quadrada(w, z0, zt, r, n=4):
+    """secção de muscle car "caixote": lados quase a direito (um pouco de tumblehome), teto/capô plano e esquina com raio r"""
+    lado = [(w * 0.92, z0), (w, z0 + 3)]
+    for k in range(n + 1):
+        a = (k / n) * math.pi / 2
+        lado.append((w - r + r * math.cos(a) - (zt - z0) * 0.025 * (k / n), zt - r + r * math.sin(a)))
+    return [(-w * 0.85, z0 - 0.5), (w * 0.85, z0 - 0.5)] + lado + [(-x, z) for (x, z) in reversed(lado)]
+
+
+def k_ninja_lenda5(M, P):
+    """V2.1 NINJA LENDA "SHINOBI SS" com personalidade: muscle car ALTO e QUADRADO (lados direitos, capô plano e alto a
+    44 cm, frente vertical), cara de NINJA — uma faixa preta de lado a lado na frente (a máscara) com dois OLHOS rasgados
+    em néon roxo, zangados —, entrada de ar RAM-AIR a sair do capô, power dome, riscas pretas largas, guarda-lamas
+    alargados, saias/splitter/difusor de carbono, asa GT, e as FITAS do hachimaki (bandana) a esvoaçar atrás."""
+    pele, D, PRETO, MET, CARB, NEON = M['CORPO'], M['DET'], M['PRETO'], M['METAL'], M['CARB'], M['NEON']
+    chassis_preto(M, P, 200)
+    #        y    w   z0   zt   r
+    est = [(125, 41, 9, 40, 4), (119, 46.5, 8, 42.5, 5), (102, 49.5, 8, 44, 6), (84, 49.5, 8, 44, 6), (66, 48.5, 8, 43, 6),
+           (48, 46, 8, 40.5, 6), (30, 44.5, 8, 37, 6), (8, 44, 8, 35.5, 6), (-14, 46, 8, 36.5, 6), (-36, 50, 8, 39.5, 7),
+           (-56, 52.5, 8, 41.5, 7), (-78, 52.5, 8, 42, 7), (-96, 50.5, 8.5, 41.5, 7), (-110, 47.5, 9.5, 40.5, 6), (-121, 44, 11, 39, 5)]
+    c = loft([(y, secao_quadrada(w, z0, zt, r)) for (y, w, z0, zt, r) in est], 'carrocaria')
+    for s in (1, -1):                                                                       # guarda-lamas alargados
+        boole(c, caixa((s * 48.5, 58.6, 27), (8, 42, 22), 4), 'UNION')
+        boole(c, caixa((s * 51.5, -68.1, 29), (8, 50, 24), 4.5), 'UNION')
+    arcos(c, 6.5, 52)
+    cockpit = lambda: caixa((0, -26, 42.5), (44, 62, 31), 6)
+    boole(c, cockpit(), 'DIFFERENCE')                                                      # descapotável
+    bevel(c, 0.8, 2, 40); P(c, pele, 35)
+    # riscas pretas largas (cópia da chapa cortada numa tira: descem também pela cara e pela traseira)
+    dome = caixa((0, 74, 44.4), (26, 50, 3.6), 1.4, rot=(-1.5, 0, 0), seg=2)
+    for x in (-7.5, 7.5):
+        for base, zmin in ((c, 33), (dome, 43.5)):
+            st = base.copy(); st.data = base.data.copy(); bpy.context.collection.objects.link(st)
+            boole(st, cubo((x, 0, zmin + 20), (5.6, 300, 40)), 'INTERSECT')
+            boole(st, caixa((0, -26, 42.5), (46, 64, 33), 6), 'DIFFERENCE')
+            solidificar(st, 0.5, off=1.0); P(st, PRETO, 30)
+    P(dome, pele, 35)
+    # RAM-AIR: tomada de ar a sair do capô, com a boca preta e rede
+    P(caixa((0, 92, 46.6), (22, 18, 6), 1.6, rot=(-4, 0, 0), seg=2), pele)
+    P(caixa((0, 101.2, 47), (19, 1.6, 4.2), 0.6, seg=1), PRETO)
+    for k in range(4): P(caixa((-6.75 + k * 4.5, 101.8, 47), (0.6, 0.6, 4), 0.2, seg=1), CARB)
+    for s in (1, -1):                                                                       # respiros e fechos do capô
+        P(caixa((s * 26, 104, 43.7), (9, 12, 1.0), 0.4, seg=1), PRETO)
+        for k in range(4): P(caixa((s * 26, 99.5 + k * 3, 44.3), (8, 0.7, 0.5), 0.2, seg=1), CARB)
+        P(cil((s * 34, 116, 43.6), 1.6, 1.0, v=12), MET)
+    # CARA DE NINJA: máscara preta de lado a lado, olhos rasgados em néon (zangados: descem para o meio)
+    P(caixa((0, 125.6, 31), (82, 2.6, 10.5), 1.2, seg=2), PRETO)
+    for s in (1, -1):
+        P(caixa((s * 30, 125.5, 37.2), (24, 2.4, 2.2), 0.6, rot=(0, 0, s * 9), seg=1), PRETO)      # canto da máscara
+        P(caixa((s * 19, 126.9, 31.4), (24, 1.2, 5.2), 1.0, rot=(0, 0, s * 15), seg=2), NEON)     # OLHO rasgado
+        P(caixa((s * 17, 127.7, 31.0), (14, 0.8, 1.4), 0.4, rot=(0, 0, s * 15), seg=1), M['LUZ'])  # brilho do olho
+        P(caixa((s * 18, 126.4, 37.0), (22, 2.2, 2.0), 0.6, rot=(0, 0, s * 20), seg=1), PRETO)     # sobrancelha zangada
+        P(caixa((s * 32, 127.0, 32.6), (9, 1.0, 1.8), 0.4, rot=(0, 0, s * 6), seg=1), M['LUZ'])   # farol
+    P(cil((0, 127.2, 31), 3.0, 0.8, rot=(90, 0, 0), v=4), M['OURO'])                        # shuriken no meio da máscara
+    # grelha baixa larga, nevoeiros, splitter e canards de carbono
+    P(caixa((0, 125.8, 17.5), (52, 2.6, 9), 1.4, seg=2), PRETO)
+    for k in range(4): P(caixa((0, 127, 14.4 + k * 2.1), (48, 0.6, 0.5), 0.2, seg=1), CARB)
+    for s in (1, -1):
+        P(cil((s * 33, 126.6, 17.5), 2.4, 1.2, rot=(90, 0, 0), v=16), NEON)
+    P(caixa((0, 129.5, 7.6), (80, 8, 1.4), 0.6, seg=2), CARB)
+    for s in (1, -1):
+        P(caixa((s * 47, 125, 16), (10, 5, 1.0), 0.4, rot=(0, 0, s * 18), seg=1), CARB)
+        P(caixa((s * 47, 125, 21), (8, 4.6, 0.9), 0.4, rot=(0, 0, s * 14), seg=1), CARB)
+    # flancos: guelras, saias de carbono com néon, friso, espelhos
+    for s in (1, -1):
+        for k in range(3): P(caixa((s * 47.8, 32 - k * 3.8, 24 + k * 0.5), (1.4, 1.8, 9 - k), 0.3, seg=1), PRETO)
+        P(caixa((s * 47.5, -4, 9.2), (5, 92, 3.6), 1.2, seg=2), CARB)
+        P(caixa((s * 50, -4, 9.2), (0.6, 86, 0.8), 0.2, seg=1), NEON)
+        P(tubo([(s * 47.6, 44, 33), (s * 45.8, 0, 30.5), (s * 48.6, -34, 33.4), (s * 51.6, -54, 35)], 0.5, 'friso'), D)
+        P(caixa((s * 48, 20, 39), (6, 4, 3.4), 1.2, seg=2), pele); P(caixa((s * 51, 20.6, 39), (0.6, 2.6, 2.6), 0.3, seg=1), MET)
+    # para-brisas com moldura
+    P(caixa((0, 13, 41), (64, 1.6, 12), 1.0, rot=(-34, 0, 0), seg=2), M['VIDRO'])
+    P(caixa((0, 9.5, 46.3), (66, 3, 1.8), 0.8, rot=(-34, 0, 0), seg=2), PRETO)
+    for s in (1, -1): P(caixa((s * 32.6, 13, 41), (1.8, 2.4, 13), 0.6, rot=(-34, 0, 0), seg=2), PRETO)
+    # TRASEIRA alta: ducktail, barra de farolins, difusor com alhetas, 4 escapes
+    P(caixa((0, -118.5, 41.6), (72, 8, 2.4), 1.0, rot=(12, 0, 0), seg=2), pele)
+    P(caixa((0, -121.6, 31.5), (80, 1.6, 9), 1, seg=2), PRETO)
+    P(caixa((0, -122.6, 34.6), (74, 1.0, 1.3), 0.3, seg=1), M['FAROLIN'])
+    for s in (1, -1):
+        for x in (14, 29): P(caixa((s * x, -122.6, 30.6), (13, 1.2, 4.2), 0.6, seg=2), M['FAROLIN'])
+    P(caixa((0, -122, 13.5), (62, 7, 8), 1.6, rot=(14, 0, 0), seg=2), CARB)
+    for x in (-24, -12, 0, 12, 24): P(caixa((x, -124, 11.5), (1.2, 8, 8), 0.3, seg=1), CARB)
+    for s in (1, -1):
+        for x in (17, 23):
+            P(cil((s * x, -125, 13), 2.5, 6, rot=(90, 0, 0), v=20), MET); P(cil((s * x, -128.2, 13), 1.8, 0.8, rot=(90, 0, 0), v=20), PRETO)
+            chama(M, P, (s * x, -129, 13), 8, 1.8)
+    # ASA GT em pescoço de cisne
+    for s in (1, -1):
+        P(tubo([(s * 17, -106, 40.5), (s * 17, -112, 48), (s * 17, -116, 54.5)], 1.5, 'cisne'), CARB)
+        P(caixa((s * 43, -116, 53), (1.6, 20, 13), 0.6, seg=2), pele)
+        P(caixa((s * 43.9, -116, 53), (0.5, 16, 1.0), 0.2, seg=1), NEON)
+    P(caixa((0, -116, 55.6), (86, 15, 2.0), 0.9, rot=(-6, 0, 0), seg=2), CARB)
+    P(caixa((0, -123.4, 57.3), (84, 1.2, 2.2), 0.4, seg=1), pele)
+    # FITAS DO HACHIMAKI: nó atrás da asa e duas fitas a esvoaçar para trás (o lenço do ninja)
+    P(esfera((0, -124.8, 55.5), (3.4, 2.6, 3.0), 12, 8), D)
+    for s, fase in ((1, 0.0), (-1, 1.3)):
+        for k in range(7):
+            t = k / 6
+            y = -127 - k * 6.8
+            z = 55 - k * 3.0 + math.sin(k * 1.1 + fase) * 3.0
+            x = s * (2.5 + k * 2.0)
+            P(caixa((x, y, z), (7.5 - t * 2.5, 7.4, 0.9), 0.3, rot=(math.sin(k * 1.1 + fase) * -22, s * 8, s * (14 + k * 4)), seg=1), D)
+    # katanas cruzadas atrás do banco
+    for s in (1, -1):
+        a = Vector((s * 13, -62, 36)); d = Vector((-s * 0.45, -0.18, 1)).normalized()
+        P(tubo([tuple(a), tuple(a + d * 40)], 1.8, 'bainha'), PRETO)
+        P(toro(tuple(a + d * 40.5), 1.9, 0.45, seg=12, mseg=4), M['OURO'])
+        g = cil(tuple(a + d * 42), 4.4, 1.2, v=8); g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d); P(g, M['OURO'])
+        P(tubo([tuple(a + d * 43), tuple(a + d * 56)], 1.5, 'cabo'), D)
+        for k in range(5): P(toro(tuple(a + d * (44 + k * 2.4)), 1.6, 0.42, seg=10, mseg=4), PRETO)
+    banco(M, P, -36, 18, larg=30); volante(M, P, 2, 42)
+    P(caixa((0, 8, 29), (22, 8, 8), 3, rot=(-20, 0, 0)), PRETO)
+    neon_baixo(M, P, 30, 180)
+    return 'gorda'
+
+
+LENDAS_V09V = dict(ninja='k_ninja_lenda5', tanque='k_tanque_lenda', chuveiro='k_chuveiro_lenda',   # v0.9x
                    taco='k_taco_lenda', pizza='k_pizza_lenda', jdm='k_jdm_lenda', trono='k_trono_lenda2',
                    pesadelo='k_pesadelo_lenda2', coroa='k_coroa_lenda2')
