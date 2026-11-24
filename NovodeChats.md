@@ -188,7 +188,7 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
   (abre com 7 das 12 ★; 1 contra 1 com o personagem, 3 rondas: habilidade 0,6 / 0,8 / 1,0).
 - Raridade = posição na história (Porto comum ... Espectro celestial; o boss de cada bioma um nível acima).
 - Boss: ambiente diferente no mapa (céu/luz/nevoeiro), música boss, cartão, bots protegem-no na 3.ª ronda.
-- 4 karts por bioma (12 atuais + 12 novos). Free play = layout atual, mapas abrem pelas taças, pilotos ganham-se (skins à venda).
+- 4 karts por bioma (12 atuais + 12 novos); o Kart ITM Coroa continua o melhor e é o prémio final (vencer o Espectro). Plano completo no doc "ITM Kart V2 — Plano do Modo História por Biomas". Free play = layout atual, mapas abrem pelas taças, pilotos ganham-se (skins à venda).
 - Personagens por pista (provisório): Porto: tutorial/Mourão/MJC/Francesinha · Atlântico: Santos/Mecha Paulo/Vicente/Hélder ·
   Brasil: Coxinha/Paula/Gavião/Cria do Rio · Faroeste: Team Dino Guy/.PNG Guy/Dino/Magma · Riviera: Rui Turbo/Jhonny B./Mei Vox/
   Mentelisa · Espectro: João o Sujo/Dragão Azul/Paulo Animatronic/Espectro.
