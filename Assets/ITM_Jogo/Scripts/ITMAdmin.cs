@@ -80,6 +80,15 @@ namespace ITMJogo
                     on ? "Mourão, João o Sujo, Hélder, Guna do Porto e Paula no estilo Kenney (sai e volta a entrar no ecrã). CTRL+SHIFT+ALT+N outra vez para desligar." : "As 5 personagens voltaram ao estilo normal.", ITMUI.Amarelo);
                 return null;
             }
+            if (Input.GetKeyDown(KeyCode.H))
+            {
+                // V2.1f: abre (ou volta a fechar) todos os biomas e pistas do MODO HISTÓRIA, para testar
+                bool on = !ITMProgresso.Flag("adm_historia");
+                if (on) ITMProgresso.Marcar("adm_historia"); else ITMProgresso.Desmarcar("adm_historia");
+                PlayerPrefs.Save();
+                ITMAvisos.Mostrar(on ? "MODO HISTÓRIA ABERTO" : "MODO HISTÓRIA NORMAL", on ? "Os 6 biomas e as 24 pistas ficam abertos. CTRL+SHIFT+ALT+H outra vez para fechar." : "Os biomas voltam a abrir só ao vencer o boss do anterior.", ITMUI.Amarelo);
+                return null;
+            }
             if (Input.GetKeyDown(KeyCode.P))
             {
                 // v0.9o: o MODO PESADELO só aparece no menu com este comando (volta ao carregar outra vez)
