@@ -252,13 +252,13 @@ namespace ITMJogo
                 int t = ITMTacasAB.TacaAtiva;
                 var bt = Botao("VOLTAR À TAÇA", 560, () => { ITMSelecaoPersonagem.AbrirTacaAoEntrar = t; ITMTacasAB.EventoAtivo = -1; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
                 Botao("REPETIR", 960, () => ITMCarregamento.Ir(cena));
-                Botao("MENU", 1360, () => { ITMTacasAB.EventoAtivo = -1; IrMenu(); });
+                Botao("CONCLUIR", 1360, () => { ITMTacasAB.EventoAtivo = -1; Concluir(); });
                 Selecionar(bt);
                 return;
             }
             var b = Botao("REPETIR", 560, () => ITMCarregamento.Ir(cena));
             Botao("OUTRO MAPA", 960, () => { ITMSelecaoPersonagem.ComecarNaPartida = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
-            Botao("MENU", 1360, IrMenu);
+            Botao("CONCLUIR", 1360, Concluir);
             Selecionar(b);
         }
 
@@ -316,6 +316,15 @@ namespace ITMJogo
                 yield return null;
             }
             BotoesFim(cena);
+        }
+
+        // V2.1: CONCLUIR volta à GARAGEM (com o piloto e o kart da corrida; o kart sobe do chão como acabado de escolher)
+        static void Concluir()
+        {
+            ITMModo.Terminar();
+            ITMSelecaoPersonagem.ComecarNaPartida = false;
+            ITMGaragemTeste.EntrarComElevador = true;
+            SceneManager.LoadScene(ITMSelecaoPersonagem.Cena);
         }
 
         static void IrMenu()
@@ -482,7 +491,7 @@ namespace ITMJogo
             if (!acabou) b = Botao("PRÓXIMA CORRIDA", 760, () => ITMCarregamento.Ir(ITMModo.ProximoMapaSerie()));
             else b = Botao("NOVA SÉRIE", 760, () => { ITMModo.ComecarSerie(ITMModo.SerieMelhorDe, SceneManager.GetActiveScene().name); ITMCarregamento.Ir(ITMModo.ProximoMapaSerie()); });
             b.GetComponentInChildren<Text>().fontSize = 34;
-            Botao("MENU", 1160, IrMenu);
+            Botao("CONCLUIR", 1160, Concluir);
             Selecionar(b);
         }
 

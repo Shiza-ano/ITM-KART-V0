@@ -160,3 +160,10 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       a ondular à esquerda (`ITMBandeiraUI`, malha com onda e sombreado). Corrigido o gradiente (linha comentada sem querer).
 - [x] Foto do Rio A-B: sem câmara manual (dava chão rosa), agora na mata a 30% do traçado ("v2b").
 - [x] Ninja LENDA: flancos com faixa preta com corte de katana, linha néon, shuriken dourado na porta, frisos, escape lateral.
+- [x] (24/11 16h) PAREDES INVISÍVEIS em todos os mapas e para todos (`ITMBermaBots` refeito): polilinha da borda a W+1,0 m
+      (fim do lancil; o muro de tijolo está a 1,15), inclina com a estrada, 3,5 m de altura, camada Ignore Raycast, sem atrito;
+      nas curvas apertadas o pedaço de dentro que dobra para trás não se põe. Cápsula do kart: folga ~30 cm (com 40 passava
+      por cima do muro baixo, aos 46 s do vídeo).
+- [x] Fim da corrida: MENU → CONCLUIR (vai para a garagem e o kart sobe do chão: `ITMGaragemTeste.EntrarComElevador`).
+- [x] Menu: palco a ocupar o ecrã todo (moedas/ícones encostados à direita, passe esticado com 30 px de margem, centrado);
+      saiu o cartão DESAFIOS DE HOJE; bandeira refeita com tiras RawImage (a malha própria não aparecia).

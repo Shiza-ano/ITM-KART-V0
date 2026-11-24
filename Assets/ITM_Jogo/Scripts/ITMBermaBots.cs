@@ -4,71 +4,68 @@ using UnityEngine;
 
 namespace ITMJogo
 {
-    // v0.6.6: nos mapas SEM muros (Cidade das Nuvens) os bots continuavam a cair. Agora há um muro INVISÍVEL na borda
-    // da estrada que só os bots sentem: os karts dos jogadores ignoram-no (Physics.IgnoreCollision), por isso o jogador
-    // continua a poder cair se se distrair. Camada 2 ("Ignore Raycast"): a câmara e os raios não o veem.
+    // V2.1 PAREDES INVISÍVEIS NAS BERMAS, EM TODOS OS MAPAS E PARA TODOS (pedido do Augusto: "é muito fácil sair da pista,
+    // prefiro barreiras invisíveis que impeçam de toda a forma o kart sair"). Substitui o muro dos bots da v0.6.6.
+    // O que mudou em relação ao muro antigo (que fazia "bater no nada"):
+    //  - a parede segue a BORDA da estrada ponto a ponto (polilinha) em vez de caixas direitas centradas em cada troço:
+    //    nas curvas o lado de dentro já não entra na estrada;
+    //  - cada pedaço inclina com a estrada (subidas, descidas) em vez de ficar na horizontal;
+    //  - nas curvas muito apertadas, onde a borda de dentro "dobra para trás", não se põe esse pedaço;
+    //  - 3,5 m de altura (os karts já não passam por cima do muro de tijolo baixo), camada "Ignore Raycast" (a câmara,
+    //    os raios dos bots e a aderência não a veem) e sem atrito (desliza-se ao longo dela, não prende).
     public static class ITMBermaBots
     {
-        // V2.1 DESLIGADO: os muros invisíveis eram caixas direitas e horizontais; nas curvas com subidas/descidas ficavam
-        // por cima da estrada e os karts "batiam no nada" (no vídeo do Rio A-B o kart desfez-se a 129 km/h numa curva).
-        // O IgnoreCollision dos jogadores também se perde quando um colisor é desligado e ligado. Os bots novos (KartAgent)
-        // seguem a linha da pista e o ITMPista repõe-nos se caírem, por isso já não são precisos.
-        public static bool Ligado = false;
+        public static bool Ligado = true;
+        const float Folga = 1.0f;      // metros para lá da meia-largura do asfalto: fim do lancil (o muro de tijolo está a 1,15)
+        const float Altura = 3.5f;
+        static PhysicsMaterial semAtrito;
 
         public static void Criar(Vector3[] pontos, float[] larguras, List<ArcadeKart> jogadores)
         {
-            if (!Ligado) return;
-            if (pontos == null || larguras == null || pontos.Length < 4 || larguras.Length != pontos.Length) return;
+            if (!Ligado || pontos == null || larguras == null || pontos.Length < 4 || larguras.Length != pontos.Length) return;
             int n = pontos.Length;
-            // só se a pista não tiver muros: testa 24 pontos — há parede logo a seguir à berma?
-            int comMuro = 0, testes = 0;
-            for (int i = 0; i < n; i += Mathf.Max(1, n / 24))
-            {
-                Vector3 f = pontos[(i + 1) % n] - pontos[i]; f.y = 0f;
-                if (f.sqrMagnitude < 0.0001f) continue;
-                Vector3 dir = Vector3.Cross(Vector3.up, f.normalized);
-                testes++;
-                RaycastHit hit;
-                if (Physics.Raycast(pontos[i] + Vector3.up * 0.5f, dir, out hit, larguras[i] + 2.5f, (1 << 10) | (1 << 11), QueryTriggerInteraction.Ignore)) comMuro++;
-            }
-            if (testes == 0 || comMuro > testes / 4) return;
+            var pista = ITMPista.Atual;
+            bool circuito = pista == null || pista.fimIdx <= 0;
+            if (semAtrito == null)
+                semAtrito = new PhysicsMaterial("ITM_ParedeInvisivel") { dynamicFriction = 0f, staticFriction = 0f, bounciness = 0f,
+                    frictionCombine = PhysicsMaterialCombine.Minimum, bounceCombine = PhysicsMaterialCombine.Minimum };
+            var raiz = new GameObject("ITM_ParedesInvisiveis").transform;
 
-            var raiz = new GameObject("ITM_BermaBots").transform;
-            var colisores = new List<Collider>();
+            // direção e "direita" em cada ponto (média do troço de trás e do da frente)
+            var dirs = new Vector3[n]; var dir = new Vector3[n];
             for (int i = 0; i < n; i++)
             {
-                Vector3 a = pontos[i], b = pontos[(i + 1) % n];
-                Vector3 f = b - a; f.y = 0f;
-                float comp = f.magnitude;
-                if (comp < 0.05f || comp > 30f) continue;
-                f /= comp;
-                Vector3 dir = Vector3.Cross(Vector3.up, f);
-                float w = (larguras[i] + larguras[(i + 1) % n]) * 0.5f + 0.6f;
-                // V2: nas curvas angulares o muro de DENTRO entrava na estrada do pedaço seguinte (os bots "batiam em
-                // nada" e eram atirados para trás). Nas curvas de mais de 20 graus fica só o muro de fora.
-                Vector3 fa = a - pontos[(i - 1 + n) % n]; fa.y = 0f;
-                Vector3 fb = pontos[(i + 2) % n] - b; fb.y = 0f;
-                float curva1 = fa.sqrMagnitude > 0.0025f ? Vector3.SignedAngle(fa, f, Vector3.up) : 0f;
-                float curva2 = fb.sqrMagnitude > 0.0025f ? Vector3.SignedAngle(f, fb, Vector3.up) : 0f;
-                float curva = Mathf.Abs(curva1) > Mathf.Abs(curva2) ? curva1 : curva2;
-                for (int s = -1; s <= 1; s += 2)
+                int a = circuito ? (i - 1 + n) % n : Mathf.Max(0, i - 1);
+                int b = circuito ? (i + 1) % n : Mathf.Min(n - 1, i + 1);
+                Vector3 f = pontos[b] - pontos[a]; f.y = 0f;
+                if (f.sqrMagnitude < 1e-6f) f = i > 0 ? dirs[i - 1] : Vector3.forward;
+                dirs[i] = f.normalized;
+                dir[i] = Vector3.Cross(Vector3.up, dirs[i]);
+            }
+            int segs = circuito ? n : n - 1;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                for (int i = 0; i < segs; i++)
                 {
-                    if (Mathf.Abs(curva) > 20f && s == (curva > 0f ? 1 : -1)) continue;
+                    int j = (i + 1) % n;
+                    Vector3 ea = pontos[i] + dir[i] * (s * (larguras[i] + Folga));
+                    Vector3 eb = pontos[j] + dir[j] * (s * (larguras[j] + Folga));
+                    Vector3 d = eb - ea;
+                    Vector3 dh = d; dh.y = 0f;
+                    float comp = d.magnitude;
+                    if (comp < 0.05f || comp > 40f) continue;
+                    // borda de dentro a dobrar para trás numa curva apertada: não pôr
+                    if (dh.sqrMagnitude < 1e-6f || Vector3.Dot(dh.normalized, dirs[i]) < 0.25f) continue;
                     var g = new GameObject("Berma");
                     g.layer = 2;
                     g.transform.SetParent(raiz, false);
-                    g.transform.position = (a + b) * 0.5f + dir * (s * w) + Vector3.up * 0.6f;
-                    g.transform.rotation = Quaternion.LookRotation(f, Vector3.up);
+                    var rot = Quaternion.LookRotation(d / comp, Vector3.up);
+                    g.transform.SetPositionAndRotation((ea + eb) * 0.5f + Vector3.up * (Altura * 0.5f - 0.4f), rot);
                     var bc = g.AddComponent<BoxCollider>();
-                    bc.size = new Vector3(0.3f, 2.2f, comp + 0.6f);
-                    colisores.Add(bc);
+                    bc.size = new Vector3(0.5f, Altura, comp + 0.25f);
+                    bc.center = new Vector3(s * 0.25f, 0f, 0f);   // a espessura fica para FORA da estrada
+                    bc.sharedMaterial = semAtrito;
                 }
-            }
-            foreach (var k in jogadores)
-            {
-                if (k == null) continue;
-                foreach (var c in k.GetComponentsInChildren<Collider>(true))
-                    foreach (var m in colisores) Physics.IgnoreCollision(c, m, true);
             }
         }
     }

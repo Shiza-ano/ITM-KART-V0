@@ -171,7 +171,7 @@ namespace ITMJogo
         // de 2 m deitada com só ~13 cm de folga ao chão. Numa curva inclinada 20° (Rio A-B) o lado de cima da estrada
         // fica 16 cm acima do fundo da cápsula, e nas mudanças de inclinação a ponta da frente (1 m à frente) bate na
         // estrada: o PhysX empurra o kart para fora (lançado) ou trava-o. Agora a cápsula sobe e encolhe um pouco:
-        // folga de ~33 cm e pontas mais perto das rodas. Quem segura o kart no chão são as rodas (WheelColliders).
+        // folga de ~30 cm e pontas mais perto das rodas. Quem segura o kart no chão são as rodas (WheelColliders).
         static readonly HashSet<int> cascosFeitos = new HashSet<int>();
         static void AjustarCasco(ArcadeKart k)
         {
@@ -181,7 +181,7 @@ namespace ITMJogo
                 float r0 = cap.radius;
                 cap.radius = r0 * 0.85f;
                 cap.height = Mathf.Max(cap.radius * 2f + 0.1f, cap.height * 0.88f);
-                cap.center += Vector3.up * (r0 * 0.45f);
+                cap.center += Vector3.up * (r0 * 0.22f);   // folga ~30 cm (com 40 cm passava por cima do muro baixo de tijolo)
             }
         }
 

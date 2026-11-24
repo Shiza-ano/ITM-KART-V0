@@ -862,6 +862,46 @@ namespace ITMJogo
         }
 
         Coroutine elevador; GameObject buraco, baseOuro;
+
+        // V2.1 CONCLUIR (fim da corrida): a garagem abre com o piloto e o kart da corrida e o kart SOBE do chão na base
+        // dourada, como quando o acabaste de escolher.
+        public static bool EntrarComElevador;
+        void Start()
+        {
+            if (!EntrarComElevador || kartRaiz == null || prato == null) { EntrarComElevador = false; return; }
+            EntrarComElevador = false;
+            if (elevador != null) { StopCoroutine(elevador); LimparElevador(); }
+            elevador = StartCoroutine(ElevadorSubir());
+        }
+
+        System.Collections.IEnumerator ElevadorSubir()
+        {
+            buraco = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, 0.138f, 0), new Vector3(2.7f, 0.002f, 2.7f), ITMUI.Hex("0c0d12"));
+            baseOuro = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, -1.5f, 0), new Vector3(2.5f, 0.04f, 2.5f), ITMUI.Hex("ffc21f"));
+            kartRaiz.localPosition = new Vector3(0, -1.4f, 0);
+            float t = 0f;
+            while (t < 0.35f) { t += Time.unscaledDeltaTime; yield return null; }   // um instante com o buraco aberto
+            t = 0f;
+            while (t < 0.85f)
+            {
+                t += Time.unscaledDeltaTime; float u = Mathf.Clamp01(t / 0.85f);
+                float e = 1f + 2.2f * Mathf.Pow(u - 1f, 3f) + 1.2f * Mathf.Pow(u - 1f, 2f);
+                float y = Mathf.LerpUnclamped(-1.4f, alturaKart, e);
+                kartRaiz.localPosition = new Vector3(0, y, 0);
+                baseOuro.transform.localPosition = new Vector3(0, Mathf.Min(y - 0.02f, 0.13f), 0);
+                yield return null;
+            }
+            ITMSons.Moeda();
+            t = 0f;
+            while (t < 0.45f)
+            {
+                t += Time.unscaledDeltaTime; float u = 1f - Mathf.Clamp01(t / 0.45f);
+                buraco.transform.localScale = new Vector3(2.7f * u, 0.002f, 2.7f * u);
+                baseOuro.transform.localScale = new Vector3(2.5f * u, 0.04f, 2.5f * u);
+                yield return null;
+            }
+            LimparElevador();
+        }
         void LimparElevador()
         {
             if (buraco != null) Destroy(buraco);

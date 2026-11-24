@@ -30,6 +30,10 @@ namespace ITMJogo
             Time.timeScale = 1f;
             Canvas cv;
             palco = ITMUI.NovoCanvas("UI Menu", 0, out cv);
+            // V2.1 MARGENS: o palco do menu passa a ocupar o ecrã TODO (antes era uma caixa de 1920x1080 ao meio e, em ecrãs
+            // mais largos, sobravam ~90 px de cada lado). O que está preso à direita (moedas, ícones, evento) vai até à
+            // borda, o passe estica até às margens e o lado esquerdo encosta à esquerda.
+            palco.anchorMin = Vector2.zero; palco.anchorMax = Vector2.one; palco.sizeDelta = Vector2.zero; palco.anchoredPosition = Vector2.zero;
             fundoMenu = ITMUI.Fundo(cv.transform, ITMAdmin.CaminhoFundo, Color.white);
 
             // v0.9p MENU REFEITO: fundo 3D com 5 pilotos, gradiente suave à esquerda (para os botões se lerem), logo em cima à
@@ -45,7 +49,7 @@ namespace ITMJogo
             gt.Apply(); gi.texture = gt;
 
             // V2.1: bandeira axadrezada a ondular no lado esquerdo, atrás do logo e dos botões
-            ITMBandeiraUI.Criar(palco, 360, 600, 980, 820, -14f, 0.32f);
+            ITMBandeiraUI.Criar(palco, 380, 560, 940, 880, -12f, 0.42f);
             var logoImg = ITMUI.Img(palco, "Logo", "logo_itm_kart", Color.white);
             logo = ITMUI.PosC(logoImg.rectTransform, 352, 168, 560, 262);   // V2.1: logo um pouco mais acima (o JOGAR fica sozinho)
             logoImg.preserveAspect = true;
@@ -254,7 +258,7 @@ namespace ITMJogo
             if (false) Chip(0, "MAPA DA SEMANA ×2", ITMJornada.NomeMapaSemana + " · pódios " + Mathf.Min(ps, ITMJornada.MetaSemana) + "/" + ITMJornada.MetaSemana + (ps >= ITMJornada.MetaSemana ? " ✔" : ""), ITMUI.Amarelo, "Sprites/icone_modo_voltas");
             if (false) Chip(1, "1.ª VITÓRIA DO DIA", ITMJornada.VitoriaDoDiaPorGanhar ? "+" + ITMJornada.BonusVitoriaDia + " moedas por ganhar" : "feita ✔", ITMJornada.VitoriaDoDiaPorGanhar ? ITMUI.Laranja : ITMUI.Hex("3CB44B"), "Sprites/medalha");
             if (false) Chip(2, g > 0 ? g + " GOMO" + (g > 1 ? "S" : "") + " GRÁTIS" : "GOMO GRÁTIS", g > 0 ? "abre na garagem" : "faltam " + ITMJornada.KmParaGomo.ToString("0") + " km", ITMUI.Hex("7CE07A"), "Sprites/brilho");
-            Chip(1, "DESAFIOS DE HOJE", porFazer > 0 ? porFazer + " por fazer" : "todos feitos ✔", porFazer > 0 ? Color.white : ITMUI.Hex("3CB44B"), "Sprites/icone_modo_taca");
+            if (false) Chip(1, "DESAFIOS DE HOJE", porFazer > 0 ? porFazer + " por fazer" : "todos feitos ✔", porFazer > 0 ? Color.white : ITMUI.Hex("3CB44B"), "Sprites/icone_modo_taca");
         }
 
         void Chip(int i, string titulo, string sub, Color cor, string icone)
@@ -389,6 +393,9 @@ namespace ITMJogo
             var f = ITMUI.Botao(palco, "Passe", "Sprites/painel", new Color(0.04f, 0.05f, 0.2f, 0.9f), null, 0, Color.white, AbrirPasse);
             var fr = (RectTransform)f.transform; ITMUI.PosC(fr, 960, 989, 1820, 138); faixaPasse = fr;
             EstiloPainel(f.GetComponent<Image>()); Ancorar(fr, 0.5f, 0f);   // V2: colada ao fundo do ecrã em qualquer proporção
+            // V2.1: o passe estica até às margens do ecrã (30 px de cada lado), sempre centrado; o conteúdo fica ao meio
+            fr.anchorMin = new Vector2(0f, 0f); fr.anchorMax = new Vector2(1f, 0f);
+            fr.sizeDelta = new Vector2(-60f, fr.sizeDelta.y); fr.anchoredPosition = new Vector2(0f, fr.anchoredPosition.y);
             f.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
             ITMUI.Contorno(f.GetComponent<Image>(), ITMUI.Hex("B060FF"), 3f);
             // cabeçalho à esquerda
