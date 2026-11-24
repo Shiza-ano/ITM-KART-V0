@@ -125,22 +125,39 @@ namespace KartGame.AI
             m_PosAnterior = pos;
             if (m_Idx < 0 || m_Idx >= n || saltou)
             {
-                float md = float.MaxValue;
-                for (int i = 0; i < n; i++)
+                // V2.1: no Rio A-B (ganchos na encosta) o ponto MAIS PERTO da grelha podia ser de outro troço da estrada
+                // (a de baixo, depois do gancho): o bot apontava para lá, saía da estrada para o lado e ficava preso na
+                // partida. Agora: (1) a altura conta 4x (troços por cima/por baixo deixam de parecer perto); (2) o troço
+                // tem de ir no sentido para onde o kart aponta; (3) depois de reposto procura perto do índice que tinha;
+                // (4) na partida de um A-B só procura no princípio da pista.
+                int de = 0, ate = n - 1;
+                if (saltou && m_Idx >= 0 && m_Idx < n) { de = m_Idx - 80; ate = m_Idx + 80; }
+                else if (!s_Circuito && m_Idx < 0) { ate = Mathf.Min(n - 1, 150); }
+                if (!s_Circuito) { de = Mathf.Max(0, de); ate = Mathf.Min(n - 1, ate); }
+                Vector3 fr = transform.forward; fr.y = 0f;
+                float md = float.MaxValue; int melhorI = Mathf.Clamp(m_Idx, 0, n - 1);
+                for (int j = de; j <= ate; j++)
                 {
-                    float d = (s_Pontos[i] - pos).sqrMagnitude;
-                    if (d < md) { md = d; m_Idx = i; }
+                    int i = ((j % n) + n) % n;
+                    Vector3 dd = s_Pontos[i] - pos;
+                    float d = dd.x * dd.x + dd.z * dd.z + dd.y * dd.y * 16f;
+                    Vector3 seg = Ponto(i + 1) - s_Pontos[i]; seg.y = 0f;
+                    if (seg.sqrMagnitude > 1e-4f && fr.sqrMagnitude > 1e-4f && Vector3.Dot(seg.normalized, fr.normalized) < -0.2f) d *= 9f;
+                    if (d < md) { md = d; melhorI = i; }
                 }
+                m_Idx = melhorI;
                 m_JaAndou = false;
                 return;
             }
             float melhor = (Ponto(m_Idx) - pos).sqrMagnitude;
             int achado = m_Idx;
+            Vector3 d0 = Ponto(m_Idx) - pos; melhor = d0.x * d0.x + d0.z * d0.z + d0.y * d0.y * 16f;
             for (int k = -4; k <= 40; k++)
             {
                 int i = m_Idx + k;
                 if (!s_Circuito && (i < 0 || i >= n)) continue;
-                float d = (Ponto(i) - pos).sqrMagnitude;
+                Vector3 dk = Ponto(i) - pos;
+                float d = dk.x * dk.x + dk.z * dk.z + dk.y * dk.y * 16f;
                 if (d < melhor) { melhor = d; achado = i; }
             }
             m_Idx = s_Circuito ? ((achado % n) + n) % n : achado;

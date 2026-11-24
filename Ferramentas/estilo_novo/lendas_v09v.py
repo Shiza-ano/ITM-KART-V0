@@ -1243,6 +1243,27 @@ def k_ninja_lenda5(M, P):
     for s in (1, -1):
         P(caixa((s * 47, 125, 16), (10, 5, 1.0), 0.4, rot=(0, 0, s * 18), seg=1), CARB)
         P(caixa((s * 47, 125, 21), (8, 4.6, 0.9), 0.4, rot=(0, 0, s * 14), seg=1), CARB)
+    # V2.1 FLANCOS COM DETALHE (o lado era roxo liso): faixa preta baixa com um corte de katana, linha néon por cima,
+    # shuriken dourado na porta, frisos da porta, escape lateral cromado e tampa do depósito
+    for s in (1, -1):
+        for (zc, alt, mat_, y0, y1) in ((20.5, 8, PRETO, -46, 42), (25.6, 1.0, NEON, -46, 42)):
+            fx = c.copy(); fx.data = c.data.copy(); bpy.context.collection.objects.link(fx)
+            boole(fx, cubo((s * 58, (y0 + y1) / 2, zc), (40, y1 - y0, alt)), 'INTERSECT')
+            if mat_ is PRETO:
+                boole(fx, cubo((s * 58, 30, zc + 6), (42, 26, 10), rot=(28, 0, 0)), 'DIFFERENCE')   # corte de katana
+            solidificar(fx, 0.4, off=1.0); P(fx, mat_, 30)
+        x_porta = s * 45.9
+        P(cil((x_porta, -6, 31), 6.4, 0.6, rot=(0, 90, 0), v=24), PRETO)
+        P(cil((s * 46.3, -6, 31), 5.2, 0.6, rot=(0, 90, 0), v=4), M['OURO'])
+        P(cil((s * 46.4, -6, 31), 5.2, 0.6, rot=(45, 90, 0), v=4), M['OURO'])
+        P(cil((s * 46.6, -6, 31), 1.3, 0.6, rot=(0, 90, 0), v=12), PRETO)
+        for yl in (16, -28):
+            P(caixa((s * 45.6, yl, 25), (0.5, 0.5, 18), 0.1, seg=1), PRETO)               # frisos da porta
+        P(caixa((s * 45.8, 9, 33.5), (0.8, 4.5, 1.1), 0.3, seg=1), PRETO)                # puxador
+        P(cil((s * 48.2, -3, 14), 1.7, 64, rot=(90, 0, 0), v=16), MET)                    # escape lateral
+        P(caixa((s * 48.6, -3, 15.3), (1.2, 40, 2.6), 0.5, seg=1), CARB)                 # proteção de calor
+        P(cil((s * 48.2, -35.5, 14), 1.2, 1.2, rot=(90, 0, 0), v=16), PRETO)
+        P(cil((s * 48.9, -102, 33), 2.4, 0.6, rot=(0, 90, 0), v=16), MET)                 # tampa do depósito
     # flancos: guelras, saias de carbono com néon, friso, espelhos
     for s in (1, -1):
         for k in range(3): P(caixa((s * 47.8, 32 - k * 3.8, 24 + k * 0.5), (1.4, 1.8, 9 - k), 0.3, seg=1), PRETO)

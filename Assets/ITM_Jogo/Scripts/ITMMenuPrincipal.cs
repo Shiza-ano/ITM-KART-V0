@@ -37,26 +37,29 @@ namespace ITMJogo
             // baixo (como no FC Mobile: vês logo as próximas recompensas).
             var grad = ITMUI.Novo(cv.transform, "Gradiente");
             grad.anchorMin = new Vector2(0, 0); grad.anchorMax = new Vector2(0, 1); grad.pivot = new Vector2(0, 0.5f);
-            grad.sizeDelta = new Vector2(760, 0);   // V2: mais curto e mais leve (os pilotos do fundo veem-se melhor) grad.anchoredPosition = Vector2.zero; grad.SetSiblingIndex(1);
+            grad.sizeDelta = new Vector2(760, 0);   // V2: mais curto e mais leve (os pilotos do fundo veem-se melhor)
+            grad.anchoredPosition = Vector2.zero; grad.SetSiblingIndex(1);
             var gi = grad.gameObject.AddComponent<RawImage>(); gi.raycastTarget = false;
             var gt = new Texture2D(64, 1, TextureFormat.RGBA32, false); gt.wrapMode = TextureWrapMode.Clamp;
             for (int x = 0; x < 64; x++) { float u = x / 63f; gt.SetPixel(x, 0, new Color(0.05f, 0.03f, 0.18f, 0.28f * (1f - u * u))); }   // V2: quase nada (o fundo novo vê-se inteiro)
             gt.Apply(); gi.texture = gt;
 
+            // V2.1: bandeira axadrezada a ondular no lado esquerdo, atrás do logo e dos botões
+            ITMBandeiraUI.Criar(palco, 360, 600, 980, 820, -14f, 0.32f);
             var logoImg = ITMUI.Img(palco, "Logo", "logo_itm_kart", Color.white);
-            logo = ITMUI.PosC(logoImg.rectTransform, 327, 202, 545, 255);   // V2: logo maior, em cima à esquerda
+            logo = ITMUI.PosC(logoImg.rectTransform, 352, 168, 560, 262);   // V2.1: logo um pouco mais acima (o JOGAR fica sozinho)
             logoImg.preserveAspect = true;
 
             string[] nomes = { "JOGAR", "2 JOGADORES", "DESAFIOS", "PERFIL" };
             string[] subs = { "garagem · pilotos · mapas · taças", "ecrã dividido no mesmo PC", "do dia e da semana", "maestria · conquistas · taças · recordes" };
-            float[] ys = { 440, 565, 655, 745 };   // V2: layout novo (JOGAR em destaque, os outros 3 por baixo)
+            float[] ys = { 432, 600, 697, 794 };   // V2.1: JOGAR mais sozinho e os 3 amarelos mais afastados (maquete ITM_KART_15)
             for (int i = 0; i < NHex; i++)
             {
                 int k = i;
                 bool grande = i == 0;
                 var cor = grande ? CorJogar : CorSecundario;
                 var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/painel", cor, nomes[i], grande ? 70 : 40, grande ? Color.white : ITMUI.AzulEscuro, () => CarregouHex(k));
-                ITMUI.PosC((RectTransform)b.transform, 322, ys[i], grande ? 503 : 415, grande ? 120 : 70);
+                ITMUI.PosC((RectTransform)b.transform, grande ? 345 : 333, ys[i], grande ? 545 : 420, grande ? 140 : 76);
                 Estilo3D(b, cor, grande ? 9f : 6f);
                 var tb = ITMUI.TextoDe(b);
                 ITMUI.UmaLinha(tb, grande ? 70 : 40, 20);
@@ -65,7 +68,7 @@ namespace ITMJogo
                 {
                     ITMUI.Contorno(tb, ITMUI.Hex("17621a"), 4f);
                     var st = ITMUI.Txt(b.transform, "Sub", subs[i], 22, Color.white, TextAnchor.MiddleCenter);
-                    ITMUI.Local(st.rectTransform, 0, -30, 460, 28); ITMUI.UmaLinha(st, 22, 14); ITMUI.Contorno(st, ITMUI.Hex("17621a"), 2f);
+                    ITMUI.Local(st.rectTransform, 0, -36, 480, 28); ITMUI.UmaLinha(st, 22, 14); ITMUI.Contorno(st, ITMUI.Hex("17621a"), 2f);
                 }
                 else ITMUI.Contorno(tb, new Color(1f, 1f, 1f, 0.35f), 1.5f);
                 hex[i] = (RectTransform)b.transform;

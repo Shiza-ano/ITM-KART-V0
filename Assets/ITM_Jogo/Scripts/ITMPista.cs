@@ -560,7 +560,8 @@ namespace ITMJogo
         void Resgatar(Corredor c, float metrosAtras)
         {
             int n = pontos.Length;
-            int i = ((c.idx - 2) % n + n) % n;
+            // V2.1: num A-B, perto da partida o "c.idx - 2" dava a volta para o FIM da pista; agora fica no 0
+            int i = fimIdx > 0 ? Mathf.Clamp(c.idx - 2, 0, n - 1) : ((c.idx - 2) % n + n) % n;
             // recua pela estrada até somar os metros pedidos (nos A-B nunca para trás da partida)
             float d = 0f;
             while (d < metrosAtras)

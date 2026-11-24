@@ -152,3 +152,11 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       e depois só se desviam de quem estão a apanhar (>4 m/s) — acabou o "às voltas" na partida.
 - [x] Possuídos: auréola partida a rodar + 2 cristais a flutuar (`ITMVersoes.Possesso` + `ITMPossuidoMexe`), sem partículas.
 - [x] Ninja LENDA 5 (`k_ninja_lenda5`): alto e quadrado, cara de ninja (máscara preta + olhos néon), ram-air, fitas do hachimaki.
+- [x] (24/11 tarde) Bots presos na partida: o índice inicial do `KartAgent` escolhia o ponto mais perto em 3D — nos ganchos
+      do Rio A-B era o troço de baixo. Agora pesa a altura 4x, exige o sentido do kart e na partida A-B só procura nos
+      primeiros 150 pontos. `ITMPista.Resgatar` num A-B já não manda o kart do início para o FIM (idx-2 dava a volta).
+- [x] Curvas inclinadas: cápsula do kart sobe e encolhe (`ITMConducao.AjustarCasco`): folga ao chão ~40 cm (era ~13).
+- [x] Menu: JOGAR (345,432; 545x140) mais sozinho, amarelos em 600/697/794 (420x76), logo mais acima; bandeira axadrezada
+      a ondular à esquerda (`ITMBandeiraUI`, malha com onda e sombreado). Corrigido o gradiente (linha comentada sem querer).
+- [x] Foto do Rio A-B: sem câmara manual (dava chão rosa), agora na mata a 30% do traçado ("v2b").
+- [x] Ninja LENDA: flancos com faixa preta com corte de katana, linha néon, shuriken dourado na porta, frisos, escape lateral.

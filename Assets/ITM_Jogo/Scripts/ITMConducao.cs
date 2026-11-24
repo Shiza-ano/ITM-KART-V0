@@ -157,6 +157,7 @@ namespace ITMJogo
                                                                   frictionCombine = PhysicsMaterialCombine.Minimum, bounceCombine = PhysicsMaterialCombine.Minimum };
             foreach (var col in k.GetComponentsInChildren<Collider>(true))
                 if (!(col is WheelCollider) && !col.isTrigger) col.sharedMaterial = semAtrito;
+            AjustarCasco(k);
             var c = k.GetComponent<ITMConducao>();
             if (c == null) c = k.gameObject.AddComponent<ITMConducao>();
             c.kart = k; c.bot = bot; c.jogadorN = jog;
@@ -164,6 +165,24 @@ namespace ITMJogo
             c.taxaMiniTurbo = bot ? 0.8f : p.miniTurbo;
             c.pesoFeito = false;    // o peso da personagem aplica-se quando ela estiver sentada (ver AplicarPeso)
             c.forcaKart = teste120 && !bot ? ITMGaragemTeste.Forca(kartG, gomos[3]) : 1f;
+        }
+
+        // V2.1 CURVAS INCLINADAS (feedback: "és lançado ou travado nas curvas inclinadas"): o casco do kart é uma cápsula
+        // de 2 m deitada com só ~13 cm de folga ao chão. Numa curva inclinada 20° (Rio A-B) o lado de cima da estrada
+        // fica 16 cm acima do fundo da cápsula, e nas mudanças de inclinação a ponta da frente (1 m à frente) bate na
+        // estrada: o PhysX empurra o kart para fora (lançado) ou trava-o. Agora a cápsula sobe e encolhe um pouco:
+        // folga de ~33 cm e pontas mais perto das rodas. Quem segura o kart no chão são as rodas (WheelColliders).
+        static readonly HashSet<int> cascosFeitos = new HashSet<int>();
+        static void AjustarCasco(ArcadeKart k)
+        {
+            foreach (var cap in k.GetComponentsInChildren<CapsuleCollider>(true))
+            {
+                if (cap == null || cap.isTrigger || !cascosFeitos.Add(cap.GetInstanceID())) continue;
+                float r0 = cap.radius;
+                cap.radius = r0 * 0.85f;
+                cap.height = Mathf.Max(cap.radius * 2f + 0.1f, cap.height * 0.88f);
+                cap.center += Vector3.up * (r0 * 0.45f);
+            }
         }
 
         void OnEnable() { if (!todos.Contains(this)) todos.Add(this); }

@@ -34,7 +34,7 @@ namespace ITMJogo.Editor
             { "ITM_Mecha", new Vector3(0.12f, 22f, 9f) },
             // v0.9p descidas remodeladas: cada foto num troço com cara do mapa (fração do traçado inteiro, com o regresso)
             { "ITM_PortoAB", new Vector3(0.262f, 34f, 14f) },     // ponte de ferro
-            { "ITM_RioAB", new Vector3(0.405f, 28f, 10f) },       // Copacabana à noite
+            { "ITM_RioAB", new Vector3(0.30f, 26f, 10f) },        // V2.1: a estrada no meio da mata atlântica (ipês e favelas)
             { "ITM_MonacoAB", new Vector3(0.12f, 34f, 15f) },     // viaduto de pedra
             { "ITM_CanyonAB", new Vector3(0.07f, 26f, 9f) },      // fenda
             { "ITM_Descida", new Vector3(0.085f, 26f, 9f) },      // floresta de criptomérias
@@ -54,15 +54,14 @@ namespace ITMJogo.Editor
             { "ITM_Colgaia", new[] { new Vector3(-10f, 42f, -165f), new Vector3(-12f, 6f, -40f) } },
             // v0.9u: o morro da favela com as bandeirinhas, as pipas e o Cristo ao fundo
             { "ITM_Favela", new[] { new Vector3(-70f, 42f, -70f), new Vector3(-30f, 38f, 200f) } },
-            // V2: o fim da descida do Rio A-B — a estrada a chegar à praia com o Pão de Açúcar, a Urca e o bondinho
-            { "ITM_RioAB", new[] { new Vector3(1395f, 58f, 1530f), new Vector3(1660f, 40f, 1180f) } },
+            // V2.1: a câmara à mão do Rio A-B (praia/Pão de Açúcar) dava uma foto com o chão cor-de-rosa e montes pretos: saiu
         };
 
         // v0.9s: fotos a voltar a tirar porque a câmara mudou (o 2b tira-as uma vez, mesmo sem refazer o mapa)
         // v0.9u: os mapas remodelados (Rio, Rio A-B, Porto, Colégio, Canyon, Canyon A-B) e os de obstáculos novos
         static readonly Dictionary<string, string> FotosRefazer = new Dictionary<string, string>
         {
-            { "ITM_EspectroAB", "v09s" }, { "ITM_Favela", "v09u" }, { "ITM_RioAB", "v2" }, { "ITM_Porto", "v09u" }, { "ITM_Colgaia", "v09u" },
+            { "ITM_EspectroAB", "v09s" }, { "ITM_Favela", "v09u" }, { "ITM_RioAB", "v2b" }, { "ITM_Porto", "v09u" }, { "ITM_Colgaia", "v09u" },
             { "ITM_Canyon", "v09u" }, { "ITM_CanyonAB", "v09u" }, { "ITM_Espectro", "v09u" }, { "ITM_Mecha", "v09u" },
         };
         public static List<string> Pendentes()
