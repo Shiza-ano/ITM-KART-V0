@@ -167,3 +167,12 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] Fim da corrida: MENU → CONCLUIR (vai para a garagem e o kart sobe do chão: `ITMGaragemTeste.EntrarComElevador`).
 - [x] Menu: palco a ocupar o ecrã todo (moedas/ícones encostados à direita, passe esticado com 30 px de margem, centrado);
       saiu o cartão DESAFIOS DE HOJE; bandeira refeita com tiras RawImage (a malha própria não aparecia).
+- [x] (24/11 19h) Bots presos "no nada": nos A-B os pontos depois da meta são o REGRESSO à partida (acaba por trás da
+      grelha, z -100 → -2 no Rio A-B); as paredes desse troço cortavam a estrada e a grelha. Agora só até fimIdx+30.
+      HUD "Current:" do Karting escondido a corrida toda.
+- [x] Testers: caixa já não dá turbo a quem tem item; música do menu volta a tocar na garagem/mapas depois de uma corrida
+      (OUTRO MAPA / CONCLUIR); karts dos outros a mais de 25 m sem sombra (FPS com gente à frente).
+- [x] Menu dentro da margem (maquete ITM_KART_16): coluna esquerda +28 px, passe a 64 px das bordas, evento -46 px;
+      bandeira 1060x1560 a -14° (borda ~880 px em cima, ~650 px em baixo).
+- [ ] CONVERSA (não mexer ainda): remodelação por BIOMAS (estilo ABGO), modo história com taças, personagens ganhos e não
+      comprados, karts por bioma (5+), free play; testers contra o passe e os ícones novos.

@@ -49,9 +49,9 @@ namespace ITMJogo
             gt.Apply(); gi.texture = gt;
 
             // V2.1: bandeira axadrezada a ondular no lado esquerdo, atrás do logo e dos botões
-            ITMBandeiraUI.Criar(palco, 380, 560, 940, 880, -12f, 0.42f);
+            ITMBandeiraUI.Criar(palco, 150, 520, 1060, 1560, -14f, 0.4f);   // V2.1: maquete ITM_KART_16 (borda de ~820 px em cima a ~600 px em baixo)
             var logoImg = ITMUI.Img(palco, "Logo", "logo_itm_kart", Color.white);
-            logo = ITMUI.PosC(logoImg.rectTransform, 352, 168, 560, 262);   // V2.1: logo um pouco mais acima (o JOGAR fica sozinho)
+            logo = ITMUI.PosC(logoImg.rectTransform, 380, 168, 560, 262);   // V2.1: logo um pouco mais acima (o JOGAR fica sozinho)
             logoImg.preserveAspect = true;
 
             string[] nomes = { "JOGAR", "2 JOGADORES", "DESAFIOS", "PERFIL" };
@@ -63,7 +63,7 @@ namespace ITMJogo
                 bool grande = i == 0;
                 var cor = grande ? CorJogar : CorSecundario;
                 var b = ITMUI.Botao(palco, "Botao_" + nomes[i], "Sprites/painel", cor, nomes[i], grande ? 70 : 40, grande ? Color.white : ITMUI.AzulEscuro, () => CarregouHex(k));
-                ITMUI.PosC((RectTransform)b.transform, grande ? 345 : 333, ys[i], grande ? 545 : 420, grande ? 140 : 76);
+                ITMUI.PosC((RectTransform)b.transform, grande ? 373 : 361, ys[i], grande ? 545 : 420, grande ? 140 : 76);   // V2.1: +28 px (dentro da margem)
                 Estilo3D(b, cor, grande ? 9f : 6f);
                 var tb = ITMUI.TextoDe(b);
                 ITMUI.UmaLinha(tb, grande ? 70 : 40, 20);
@@ -85,7 +85,7 @@ namespace ITMJogo
             FaixaPasse();
             ITMEquipas.Painel(palco, 1640, 810);   // V2: evento de equipas no lado direito, por baixo dos desafios
             var peq = palco.Find("Equipas") as RectTransform;
-            if (peq != null) { EstiloPainel(peq.GetComponent<Image>()); Ancorar(peq, 1f, 1f); }
+            if (peq != null) { EstiloPainel(peq.GetComponent<Image>()); Ancorar(peq, 1f, 1f); peq.anchoredPosition += new Vector2(-46f, 0f); }   // V2.1: dentro da margem
 
             // MODO PESADELO: cartão especial (vermelho-escuro, a pulsar; cinzento e com cadeado enquanto está fechado)
             var pc = ITMUI.Botao(palco, "Pesadelo", "Sprites/painel", ITMPesadelo.Aberto ? ITMUI.Hex("5a0c16") : ITMUI.Hex("3a3440"), "", 0, Color.white, AbrirPesadelo);
@@ -393,9 +393,9 @@ namespace ITMJogo
             var f = ITMUI.Botao(palco, "Passe", "Sprites/painel", new Color(0.04f, 0.05f, 0.2f, 0.9f), null, 0, Color.white, AbrirPasse);
             var fr = (RectTransform)f.transform; ITMUI.PosC(fr, 960, 989, 1820, 138); faixaPasse = fr;
             EstiloPainel(f.GetComponent<Image>()); Ancorar(fr, 0.5f, 0f);   // V2: colada ao fundo do ecrã em qualquer proporção
-            // V2.1: o passe estica até às margens do ecrã (30 px de cada lado), sempre centrado; o conteúdo fica ao meio
+            // V2.1: o passe estica até 64 px das bordas do ecrã, sempre centrado; o conteúdo fica ao meio
             fr.anchorMin = new Vector2(0f, 0f); fr.anchorMax = new Vector2(1f, 0f);
-            fr.sizeDelta = new Vector2(-60f, fr.sizeDelta.y); fr.anchoredPosition = new Vector2(0f, fr.anchoredPosition.y);
+            fr.sizeDelta = new Vector2(-128f, fr.sizeDelta.y); fr.anchoredPosition = new Vector2(0f, fr.anchoredPosition.y);
             f.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
             ITMUI.Contorno(f.GetComponent<Image>(), ITMUI.Hex("B060FF"), 3f);
             // cabeçalho à esquerda

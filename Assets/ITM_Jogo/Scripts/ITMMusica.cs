@@ -97,8 +97,9 @@ namespace ITMJogo
             if (s.handle != cenaAtual)            // cena nova OU a mesma recarregada (recomeçar)
             {
                 cenaAtual = s.handle;
-                StopAllCoroutines();
-                fonte.Stop();
+                StopAllCoroutines(); aTocarMenu = false;
+                bool eraMenu = fonte.isPlaying && fonte.clip == Clip(Menu) && EMenu(s.name);
+                if (!eraMenu) fonte.Stop();   // entre ecrãs de menu o tema continua sem recomeçar
                 string nome = DoMapa(s.name);
                 corrida = nome != null;
                 comecou = acabou = false;
@@ -130,8 +131,29 @@ namespace ITMJogo
                     var a = mm.GetComponent<AudioSource>();
                     var c = Clip(Menu);
                     if (a != null && c != null && a.clip != c) { c.LoadAudioData(); a.clip = c; a.loop = true; a.Play(); }
+                    if (fonte.isPlaying && fonte.clip == c) { StopAllCoroutines(); fonte.Stop(); }
+                }
+                else if (mm == null && EMenu(s.name))
+                {
+                    // V2.1 (bug dos testers): depois de uma corrida, "OUTRO MAPA" / "CONCLUIR" vão para a garagem e a escolha
+                    // de mapa SEM o objeto da música do menu (foi apagado quando a corrida começou) -> ficava tudo em silêncio.
+                    // Agora o próprio gestor toca o tema do menu.
+                    var c = Clip(Menu);
+                    if (c != null && (fonte.clip != c || !fonte.isPlaying) && !aTocarMenu) { aTocarMenu = true; StopAllCoroutines(); StartCoroutine(TocarMenu(c)); }
                 }
             }
+        }
+
+        bool aTocarMenu;
+        System.Collections.IEnumerator TocarMenu(AudioClip c)
+        {
+            yield return Tocar(c, true, volume);
+            aTocarMenu = false;
+        }
+
+        static bool EMenu(string cena)
+        {
+            return cena == ITMMenuPrincipal.Cena || cena == ITMSelecaoPersonagem.Cena || cena == ITMCarregamento.Cena;
         }
 
         // cala qualquer outra música que venha na cena (e a do menu que ainda estivesse a desaparecer)

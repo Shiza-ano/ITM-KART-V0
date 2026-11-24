@@ -72,8 +72,8 @@ namespace ITMJogo
                 float forca = Mathf.Lerp(0.2f, 1f, u);
                 float incl = Mathf.Cos(fase) + 0.76f * Mathf.Cos(fase * 1.9f + 1.7f);
                 float luz = Mathf.Clamp01(0.8f + 0.2f * incl);
-                // desvanece no mastro (pouco) e na ponta (mais)
-                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 5f)) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((1f - u) * 2.5f));
+                // borda da direita quase nítida, como na maquete
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((1f - u) * 7f));   // o mastro fica fora do ecrã; só a ponta desvanece (pouco)
                 rts[i].anchoredPosition = new Vector2(-largura * 0.5f + (i + 0.5f) * sw, onda * amplitude * forca);
                 rts[i].localRotation = Quaternion.Euler(0f, 0f, -incl * 2.5f * forca);
                 fatias[i].color = new Color(luz, luz, luz, alfa * a);

@@ -42,7 +42,9 @@ namespace ITMJogo
                 dirs[i] = f.normalized;
                 dir[i] = Vector3.Cross(Vector3.up, dirs[i]);
             }
-            int segs = circuito ? n : n - 1;
+            // V2.1: nos A-B os pontos depois da meta são o caminho de REGRESSO à partida (passa por outros sítios e acaba
+            // por trás da grelha). As paredes dele cortavam a estrada e a grelha: os karts ficavam presos "no nada".
+            int segs = circuito ? n : Mathf.Min(n - 1, pista != null && pista.fimIdx > 0 ? pista.fimIdx + 30 : n - 1);
             for (int s = -1; s <= 1; s += 2)
             {
                 for (int i = 0; i < segs; i++)

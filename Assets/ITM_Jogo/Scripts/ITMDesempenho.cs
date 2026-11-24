@@ -67,8 +67,45 @@ namespace ITMJogo
         bool mostrar;
         float agora;
 
+        // V2.1 (testers: "desce para 30 fps quando tenho gente à minha frente"): cada kart com piloto tem dezenas de peças e
+        // todas desenhavam sombra. Os karts dos OUTROS a mais de 25 m deixam de fazer sombra (de perto não se nota a
+        // diferença e a sombra de contacto do ITMLuz continua). Revisto 4 vezes por segundo.
+        readonly System.Collections.Generic.Dictionary<KartGame.KartSystems.ArcadeKart, Renderer[]> pecasKart =
+            new System.Collections.Generic.Dictionary<KartGame.KartSystems.ArcadeKart, Renderer[]>();
+        readonly System.Collections.Generic.Dictionary<KartGame.KartSystems.ArcadeKart, bool> sombraKart =
+            new System.Collections.Generic.Dictionary<KartGame.KartSystems.ArcadeKart, bool>();
+        readonly System.Collections.Generic.Dictionary<Renderer, ShadowCastingMode> sombraOriginal =
+            new System.Collections.Generic.Dictionary<Renderer, ShadowCastingMode>();
+        float sombrasT, refazerT;
+        void SombrasKarts()
+        {
+            if (Time.unscaledTime < sombrasT) return;
+            sombrasT = Time.unscaledTime + 0.25f;
+            var cam = Camera.main; if (cam == null) return;
+            bool refazer = Time.unscaledTime > refazerT;   // os modelos (piloto, kart) entram depois: volta a ler as peças
+            if (refazer) { refazerT = Time.unscaledTime + 3f; pecasKart.Clear(); sombraKart.Clear(); }
+            foreach (var k in FindObjectsByType<KartGame.KartSystems.ArcadeKart>(FindObjectsSortMode.None))
+            {
+                if (k == null || ITMPista.EJogador(k)) continue;
+                Renderer[] rs;
+                if (!pecasKart.TryGetValue(k, out rs)) { rs = k.GetComponentsInChildren<Renderer>(true); pecasKart[k] = rs; }
+                bool perto = (k.transform.position - cam.transform.position).sqrMagnitude < 25f * 25f;
+                bool antes;
+                if (sombraKart.TryGetValue(k, out antes) && antes == perto) continue;
+                sombraKart[k] = perto;
+                foreach (var r in rs)
+                {
+                    if (r == null || r is ParticleSystemRenderer || r is TrailRenderer) continue;
+                    ShadowCastingMode orig;
+                    if (!sombraOriginal.TryGetValue(r, out orig)) { orig = r.shadowCastingMode; sombraOriginal[r] = orig; }
+                    r.shadowCastingMode = perto ? orig : ShadowCastingMode.Off;
+                }
+            }
+        }
+
         void Update()
         {
+            SombrasKarts();
             if (Input.GetKeyDown(KeyCode.F3)) mostrar = !mostrar;
             if (Time.unscaledDeltaTime > 0f) agora = Mathf.Lerp(agora <= 0f ? 60f : agora, 1f / Time.unscaledDeltaTime, 0.05f);   // v0.9p fps ao vivo
             var p = ITMPista.Atual;

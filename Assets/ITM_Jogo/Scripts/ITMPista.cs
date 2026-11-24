@@ -321,8 +321,8 @@ namespace ITMJogo
         float limparHudT;
         void LimparHudKarting()
         {
-            if (Time.timeSinceLevelLoad > 20f || Time.time < limparHudT) return;
-            limparHudT = Time.time + 1f;
+            if (Time.time < limparHudT) return;   // V2.1: a corrida toda (aos 26 s o "Current:" voltava a aparecer)
+            limparHudT = Time.time + (Time.timeSinceLevelLoad < 20f ? 1f : 3f);
             foreach (var tx in FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None))
             {
                 if (tx == null) continue;

@@ -66,7 +66,7 @@ namespace ITMJogo
                     itens.Receber(item);
                     if (jogador) ITMPista.Mensagem(ITMItens.Nome(item) + "!");
                 }
-                else ITMMoeda.Turbo(k, 3f, 0.8f, "caixa");
+                // V2.1 (tester): quem já tem item NÃO ganha turbo (guardar o item dava um turbo grátis a cada caixa)
                 Mostrar(false);
                 escondidaT = reaparecer;
                 return;
