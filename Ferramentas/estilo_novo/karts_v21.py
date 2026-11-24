@@ -502,16 +502,39 @@ def k_diligencia(M, P, L=False):
     farois(M, P3, 108, 28, 26, 4)
     escapes_tras(M, P2, -100, 18, 16, 3, M['METAL'])
     if L:
-        # LENDA: banhada a ouro, cornos de touro na frente, escapes-revólver, cartaz de PROCURADO, laço enrolado, néon
+        # LENDA "XERIFE DE OURO" (diligência hot-rod, com o compressor gigante dos hot-rods americanos e a carga de ouro
+        # da diligência): compressor cromado a sair do capô com tomada de ar, escapes laterais, estrela de xerife enorme na
+        # grelha, cabeça de cavalo dourada no capô, cornos de boi, baú do tesouro aberto no tejadilho com barras de ouro,
+        # varandim e franjas de couro, lanternas com chama, ferraduras, cartaz de PROCURADO e laço
+        P(caixa((0, 74, 37), (30, 34, 10), 2.5), M['METAL'])                                    # compressor
+        for x in (-8, 8): P(cil((x, 74, 47), 5, 10, v=20), M['METAL']); P(toro((x, 74, 52), 5, 1, seg=20, mseg=6), M['OURO'])
+        P(caixa((0, 80, 56), (32, 14, 6), 2.4, rot=(-8, 0, 0)), M['PRETO']); P(caixa((0, 87, 56.5), (28, 1, 4), 1), M['VIDRO'])   # tomada de ar
+        for k in range(4): P(caixa((0, 58 + k * 6, 42 + k * 0.2), (24, 1.6, 2), 0.4), M['OURO'])   # correia
         for s in (1, -1):
-            P(tubo([(s * 10, 110, 30), (s * 26, 118, 34), (s * 38, 116, 46)], 2.4, 'corno'), M['BRANCO'])
-            P(cil((s * 18, -104, 22), 3, 22, rot=(90, 0, 0), v=8), M['PRETO']); P(cil((s * 18, -108, 22), 5, 10, rot=(90, 0, 0), v=8), M['MADE'])   # tambor
-            P(caixa((s * 35.8, -20, 64), (1.4, 152, 2), 0.4), M['OURO']); P(caixa((s * 35.8, -20, 15), (1.4, 152, 2), 0.4), M['OURO'])
+            P(tubo([(s * 34, 80, 20), (s * 37, 60, 14), (s * 38, -40, 13), (s * 38, -98, 15)], 2.6, 'escLateral'), M['METAL'])
+            for k in range(4): P(cil((s * 34, 72 - k * 7, 26), 1.6, 8, rot=(0, s * 70, 0), v=10), M['METAL'])   # coletores
+            P(cil((s * 38, -102, 15), 3.6, 6, rot=(90, 0, 0), v=12), M['OURO']); chama(M, P, (s * 38, -108, 15), 9, 2.6)
+            P(tubo([(s * 10, 110, 30), (s * 28, 120, 36), (s * 42, 118, 50)], 2.8, 'corno'), M['BRANCO'])
+            P(cil((s * 36.4, -20, 64), 1.6, 152, rot=(90, 0, 0), v=10), M['OURO']); P(cil((s * 36.4, -20, 15), 1.6, 152, rot=(90, 0, 0), v=10), M['OURO'])
+            for k in range(12): P(cil((s * 37.4, -88 + k * 6, 68.5), 0.7, 7, v=6), M['CARNE'])   # franjas de couro no tejadilho
+            P(tubo([(s * 36, -98, 76), (s * 36, -38, 76)], 1.0, 'varandim'), M['OURO'])
+            for y in (-94, -68, -42): P(cil((s * 36, y, 74.5), 0.8, 4, v=6), M['OURO'])
+            P(cil((s * 40, 52, 66), 1.2, 4, v=8), M['OURO']); P(esfera((s * 40, 52, 58), (1.6, 1.6, 2.8), 8, 6), M['CHAMA2'])
+            P(toro((s * 36.6, -66, 40), 6, 1.3, rot=(0, 90, 0), seg=20, mseg=6), M['OURO'])
+        estrela(M, P, (0, 109, 22), 13, M['OURO'], rot=(90, 0, 0)); P(cil((0, 109.5, 22), 5, 1.4, rot=(90, 0, 0), v=20), M['VERM'])
+        # cabeça de cavalo dourada (ornamento do capô)
+        P(cil((0, 98, 38), 3, 10, rot=(-25, 0, 0), v=12), M['OURO']); P(esfera((0, 103, 45), (3.6, 6.4, 3.6), 12, 8, rot=(30, 0, 0)), M['OURO'])
+        for s in (1, -1): P(cil((s * 1.8, 100, 49.5), 0.9, 3, v=6, r2=0.1), M['OURO'])
+        P(tubo([(0, 95, 44), (0, 93, 40)], 1.2, 'crina'), M['MADE'])
+        # baú do tesouro aberto com barras de ouro
+        P(caixa((0, -72, 81), (32, 20, 12), 1.6), M['MADE']); P(caixa((0, -82, 89), (32, 3, 14), 1.4, rot=(-30, 0, 0)), M['MADE'])
+        for x in (-12, 12): P(caixa((x, -72, 81), (2, 21, 12.4), 0.4), M['OURO'])
+        for k in range(5): P(caixa((-10 + k * 5, -72 + (k % 2) * 4, 88), (4, 8, 2.4), 0.6, rot=(0, 0, (k - 2) * 8)), M['OURO'])
         P(esfera((0, 112, 30), (10, 8, 8), 16, 8), M['BRANCO'])   # caveira de boi
         for s in (1, -1): P(esfera((s * 4, 117, 32), (1.8, 1, 1.8), 8, 6), M['PRETO'])
-        P(caixa((0, -94.6, 50), (22, 1, 26), 0.5), M['CART'])
+        P(caixa((0, -95.6, 46), (22, 1, 26), 0.5), M['CART']); P(caixa((0, -96.3, 52), (16, 0.4, 3), 0.2), M['PRETO'])
         P(toro((-30, 20, 60), 8, 1.4, seg=24, mseg=6), M['CORDA'])
-        nitro(M, P, 44, -20, 28, 26); neon_baixo(M, P, 30, 170)
+        neon_baixo(M, P, 30, 170)
     return 'gorda'
 
 
@@ -707,25 +730,43 @@ def k_abobora(M, P, L=False):
         P(cil((0, -92, 62), 1.8, 90, rot=(0, 90, 0), v=10), M['MADE'])
         P(cil((52, -92, 62), 7, 22, rot=(0, 90, 0), v=16, r2=2.2), M['PALHA'])
         for s in (1, -1): P(tubo([(s * 18, -60, 40), (s * 18, -90, 61)], 1.4, 'apoio'), M['PRETO'])
-    if n >= 4:   # TURBO: lanternas de vela e um chapéu de bruxa no tejadilho de trás
+    if n >= 4 and not L:   # TURBO: lanternas de vela e um chapéu de bruxa no tejadilho de trás
         for s in (1, -1): P(cil((s * 36, -60, 48), 3, 7, v=6), M['PRETO']); P(esfera((s * 36, -60, 48), (2.2, 2.2, 3), 8, 6), M['LUZ'])
         P(cil((0, -70, 54), 16, 1.6, v=24), M['PRETO']); P(cil((0, -70, 63), 8, 18, v=16, r2=0.8, rot=(-12, 0, 0)), M['PRETO'])
         P(toro((0, -70, 56), 8.4, 1.2, seg=20, mseg=6), D)
     if L:
-        # LENDA "NOITE DAS BRUXAS": chapéu maior com fivela de ouro, morcegos em hastes, caldeirão a borbulhar, olhos e
-        # boca a brilhar mais, teias, fantasminha agarrado à vassoura, chamas roxas nos escapes
-        P(cil((0, -70, 56), 22, 2, v=28), M['PRETO']); P(cil((0, -72, 74), 11, 30, v=20, r2=0.6, rot=(-16, 0, 0)), M['PRETO'])
-        P(toro((0, -70, 59), 11.2, 2, seg=24, mseg=6), D); P(caixa((0, -59, 59), (6, 1.4, 5), 0.6), M['OURO'])
+        # LENDA "REI ABÓBORA" (a carruagem da Cinderela... assombrada): gaiola de arabescos de ouro por cima da abóbora,
+        # coroa, cara a brilhar muito (com luz por dentro), 8 patas de aranha pretas pelos lados, asas de folha gigantes,
+        # candelabro de 3 velas na vassoura, fantasmas em hastes, orbes roxos e chamas roxas nos escapes
+        for k, x in enumerate((-30, -16, 0, 16, 30)):
+            zt = 72 - abs(x) * 0.12 - (abs(x) > 20) * 8
+            P(tubo([(x, 82, 32), (x * 1.05, 72, 54), (x * 1.08, 44, zt), (x * 1.08, 12, zt + 1), (x * 1.06, -14, zt - 6)], 1.6, 'arabesco'), M['OURO'])
         for s in (1, -1):
-            P(tubo([(s * 30, -10, 46), (s * 40, -20, 74)], 0.8, 'haste'), M['PRETO'])
-            P(esfera((s * 40, -20, 76), (3, 2.4, 2.4), 10, 6), M['PRETO'])
-            for d in (1, -1): P(esfera((s * 40 + d * 7, -20, 78), (7, 1.2, 3.4), 12, 6, rot=(0, d * -24, 0)), M['PRETO'])   # asas do morcego
-            P(esfera((s * 42, -18, 77), (0.8, 0.8, 0.8), 6, 4), M['OLHO_AM'])
+            for y in (60, 30, 0):
+                P(toro((s * 33, y, 46), 4, 0.9, rot=(0, 90, 0), seg=16, mseg=6), M['OURO'])           # caracóis
+            for k, y in enumerate((-20, -2, 16, 34)):                                                   # patas de aranha
+                P(tubo([(s * 30, y, 30), (s * 46, y + (k - 1.5) * 6, 46), (s * 54, y + (k - 1.5) * 10, 30), (s * 52, y + (k - 1.5) * 12, 6)], 1.6, 'pata'), M['PRETO'])
+                P(esfera((s * 46, y + (k - 1.5) * 6, 46), (2.4, 2.4, 2.4), 8, 6), M['PRETO'])
+            P(esfera((s * 34, -54, 66), (18, 4, 9), 16, 8, rot=(0, s * -35, s * 20)), M['ALF'])           # asas de folha
+            P(tubo([(s * 18, -52, 56), (s * 46, -56, 76)], 0.9, 'nervura'), M['PIMENTO'])
+            P(esfera((s * 26, 50, 66), (4, 4, 4), 12, 8), M['NEON'])                                    # orbes roxos
+            P(cil((s * 26, 50, 58), 1.4, 10, v=8), M['OURO'])
+            P(tubo([(s * 28, -8, 52), (s * 40, -16, 84)], 0.8, 'haste'), M['PRETO'])                    # fantasmas
+            P(esfera((s * 40, -16, 90), (5, 5, 7), 12, 8), M['BRANCO']); P(cil((s * 40, -16, 84), 5, 4, v=12, r2=6), M['BRANCO'])
+            for d in (-1.8, 1.8): P(esfera((s * 40 + d, -11.4, 91), (0.9, 0.6, 1.3), 6, 4), M['PRETO'])
             chama(M, P, (s * 16, -70, 16), 10, 3)
-        P(cil((0, 56, 50), 9, 9, v=20, r2=11), M['PRETO']); P(cil((0, 56, 55), 8.6, 1, v=20), M['NEON'])
-        for k in range(4): P(esfera((math.sin(k * 2) * 4, 56 + math.cos(k * 2) * 4, 57 + k * 2.4), (2.2, 2.2, 2.2), 8, 6), M['NEON'])
-        P(esfera((44, -92, 70), (5, 5, 7), 12, 8), M['BRANCO']); P(esfera((42, -96, 72), (1, 1, 1.4), 6, 4), M['PRETO']); P(esfera((46, -96, 72), (1, 1, 1.4), 6, 4), M['PRETO'])
-        for k in range(5): P(tubo([(-26, 74, 42), (-26 + math.cos(k * 0.6) * 12, 74, 40 + math.sin(k * 0.6) * 14)], 0.3, 'teia'), M['BRANCO'])
+        # coroa
+        P(cil((0, 28, 74), 12, 7, v=24), M['OURO'])
+        for k in range(6):
+            a = k * math.pi / 3; P(cil((math.cos(a) * 11, 28 + math.sin(a) * 11, 80), 2, 6, v=6, r2=0.3), M['OURO'])
+            P(esfera((math.cos(a) * 11.6, 28 + math.sin(a) * 11.6, 74), (1.8, 1.8, 1.8), 8, 6), M['GEMA'] if k % 2 else M['NEON'])
+        # cara a brilhar mais: luz por dentro e olhos maiores
+        P(esfera((0, 66, 34), (20, 8, 14), 16, 8), M['CHAMA2'])
+        for s_ in (1, -1): P(cil((s_ * 14, 80, 45), 8.6, 8, rot=(90, 0, 0), v=3), M['CHAMA'])
+        # candelabro de 3 velas na vassoura
+        for x in (-16, 0, 16):
+            P(cil((x, -92, 66), 1.8, 7, v=8), M['BRANCO']); P(esfera((x, -92, 71.5), (1.3, 1.3, 2.6), 8, 6), M['CHAMA2'])
+        P(tubo([(-16, -92, 63), (0, -92, 61), (16, -92, 63)], 0.8, 'candel'), M['OURO'])
         nitro(M, P, 46, -20, 28, 26); neon_baixo(M, P, 34, 170)
     return 'gorda'
 

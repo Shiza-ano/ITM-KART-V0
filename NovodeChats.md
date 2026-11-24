@@ -201,6 +201,14 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] LENDAS refeitos: Trenó (sem rodas, 4 esquis), Vulcão, Fusca (portas em asa de gaivota), crânio do T-Rex (todos os
       níveis), Fórmula (sem peças a voar). Coluna do volante desce até ao chão em todos os karts (reexportados os 24).
 
+## Bloco 11 (V2.1h) — 24/11/2026
+- [x] Cartões dos biomas e modos à volta do personagem não davam clique: `ITMUI.Img` cria imagens com raycastTarget=false;
+      as imagens com Button têm de o ligar (`mold`/`anel.raycastTarget = true`).
+- [x] Luz cozida partilhada por ZIP (não vai para o git): ITM > V2 > **5c** exporta para o Ambiente de Trabalho
+      (`ITM_Luz_<data>/ITM_Luz_1deN.zip`, ≤1,8 GB cada, para Releases do GitHub) e **5d** importa (escolher a pasta dos ZIPs).
+- [x] LENDAS novos: Diligência "Xerife de Ouro" (compressor hot-rod, baú do tesouro, cavalo dourado) e Abóbora "Rei Abóbora"
+      (arabescos de ouro, coroa, patas de aranha, asas de folha, fantasmas, candelabro).
+
 ## (histórico) IDEIA EM ESTUDO (24/11): MODO HISTÓRIA POR BIOMAS (estilo ABGO)
 - 6 biomas, cada um = 1 A-B + 2 circuitos (usa os 6 A-B e os 12 circuitos). "Volta ao Mundo ITM":
   Porto (Porto A-B, Porto, Colégio) · Atlântico Norte (Açores, Base Mecha, Lapónia) · Brasil (Rio A-B, Favela, Arena) ·

@@ -145,6 +145,7 @@ namespace ITMJogo
             // a frase do bioma aparece por baixo
             var fr = ITMUI.Txt(raiz, "Frase", aberto ? bi.frase : "", 18, new Color(1, 1, 1, 0.85f), TextAnchor.UpperCenter);
             ITMUI.Local(fr.rectTransform, 0, -340, 290, 70); fr.raycastTarget = false;
+            mold.raycastTarget = true;   // V2.1h: o ITMUI.Img cria as imagens SEM receber cliques — por isso o cartão não abria
             var bt = mold.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
             int ii = i;
             bt.onClick.AddListener(() =>
@@ -285,7 +286,7 @@ namespace ITMJogo
                 var tl = ITMUI.Img(raiz, "Fechado", "Sprites/pilula", new Color(0.03f, 0.04f, 0.18f, 0.88f)); ITMUI.Local(tl.rectTransform, 0, 120, 260, 60); tl.raycastTarget = false;
                 var tlt = ITMUI.Txt(tl.transform, "T", "<color=#FFD23F>★</color> " + ITMHistoria.EstrelasPista(b, p) + " / " + ITMHistoria.EstrelasParaDesbloqueio(b, p), 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tlt.rectTransform); tlt.raycastTarget = false;
             }
-            var bt = anel.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
+            anel.raycastTarget = true; var bt = anel.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
             bt.onClick.AddListener(() => { ITMSons.Clique(); MostrarPista(b, p, ITMHistoria.EventoDesbloqueio); });
             if (sel) pulsar.Add(raiz);
         }
@@ -303,7 +304,7 @@ namespace ITMJogo
             var ic = ITMUI.Img(raiz, "Icone", ITMHistoria.IconesEvento[k], Color.white); ic.preserveAspect = true; ITMUI.Local(ic.rectTransform, 0, 30, d * 0.55f, d * 0.55f); ic.raycastTarget = false;
             var tn = ITMUI.Txt(raiz, "Nome", ITMHistoria.NomesEvento[k], 24, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tn.rectTransform, 0, -88, 240, 30); ITMUI.Contorno(tn, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(tn, 24, 12); tn.raycastTarget = false;
             var te = ITMUI.Txt(raiz, "Estrelas", ITMHistoriaCorrida.Estrelas(ITMHistoria.Estrelas(b, p, k)), 40, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(te.rectTransform, 0, -122, 240, 44); ITMUI.Contorno(te, ITMUI.AzulEscuro, 3f); te.raycastTarget = false;
-            var bt = anel.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
+            anel.raycastTarget = true; var bt = anel.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
             int kk = k;
             bt.onClick.AddListener(() => { ITMSons.Clique(); MostrarPista(b, p, kk); });
             if (sel) pulsar.Add(raiz);
