@@ -22,6 +22,7 @@ namespace ITMJogo
         readonly RectTransform[] hex = new RectTransform[NHex];
         const int NHex = 4;
         RectTransform cartaoPesadelo;
+        public static bool PedirPesadelo;   // V2: o comando de ADM pede para abrir o painel do Modo Pesadelo
         readonly RectTransform[] pilulas = new RectTransform[4];
 
         void Start()
@@ -87,7 +88,7 @@ namespace ITMJogo
             ITMUI.Local(tp1.rectTransform, 0, 22, 300, 54); ITMUI.UmaLinha(tp1, 40, 18); ITMUI.Contorno(tp1, Color.black, 3f);
             var tp2 = ITMUI.Txt(pc.transform, "S", ITMPesadelo.Aberto ? "foge da pizzaria... se conseguires" : "corre 10 vezes para abrir", 22, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter);
             ITMUI.Local(tp2.rectTransform, 0, -30, 300, 30); ITMUI.UmaLinha(tp2, 22, 12);
-            pc.gameObject.SetActive(ITMPesadelo.Aberto);   // v0.9o: o cartão só aparece com o comando de ADM
+            pc.gameObject.SetActive(false);   // V2: o cartão NUNCA aparece; o modo abre-se só com o comando de ADM (CTRL+SHIFT+ALT+P)
             if (!ITMPesadelo.Aberto)
             {
                 var cad = ITMUI.Img(pc.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
@@ -389,12 +390,12 @@ namespace ITMJogo
             ITMUI.Contorno(f.GetComponent<Image>(), ITMUI.Hex("B060FF"), 3f);
             // cabeçalho à esquerda
             var t1 = ITMUI.Txt(f.transform, "T", "PASSE DE " + ITMJornada.NomeMes, 26, ITMUI.Hex("C9A6FF"), TextAnchor.MiddleLeft);
-            ITMUI.Local(t1.rectTransform, -790, 34, 280, 34); ITMUI.UmaLinha(t1, 26, 14); ITMUI.Contorno(t1, ITMUI.AzulEscuro, 2f);
+            ITMUI.Local(t1.rectTransform, -735, 34, 280, 34); ITMUI.UmaLinha(t1, 26, 14); ITMUI.Contorno(t1, ITMUI.AzulEscuro, 2f);
             var t2 = ITMUI.Txt(f.transform, "N", "NÍVEL " + nv + "<size=24> / " + ITMJornada.Niveis + "</size>", 40, Color.white, TextAnchor.MiddleLeft);
-            ITMUI.Local(t2.rectTransform, -790, -6, 280, 48); ITMUI.Contorno(t2, ITMUI.AzulEscuro, 3f);
+            ITMUI.Local(t2.rectTransform, -735, -6, 280, 48); ITMUI.Contorno(t2, ITMUI.AzulEscuro, 3f);
             int pr_ = ITMJornada.QuantosPorRecolher;
             var t3 = ITMUI.Txt(f.transform, "V", pr_ > 0 ? pr_ + " PARA RECOLHER!" : "ver tudo ▶", 18, ITMUI.Amarelo, TextAnchor.MiddleLeft);
-            ITMUI.Local(t3.rectTransform, -790, -46, 280, 24);
+            ITMUI.Local(t3.rectTransform, -735, -46, 280, 24);
             // 8 recompensas seguintes (começa 1 antes do nível atual para se ver a última que ganhaste)
             const int quantas = 8;
             int primeiroRec = 1; while (primeiroRec <= nv && !ITMJornada.PorRecolher(primeiroRec)) primeiroRec++;
@@ -463,6 +464,7 @@ namespace ITMJogo
 
         void Update()
         {
+            if (PedirPesadelo) { PedirPesadelo = false; if (ITMPesadelo.Aberto) AbrirPesadelo(); }
             // logo a "respirar"
             if (logo != null) logo.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 2.2f) * 0.025f);
             if (cartaoPesadelo != null && ITMPesadelo.Aberto) cartaoPesadelo.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 3f) * 0.025f);

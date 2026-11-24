@@ -463,10 +463,19 @@ namespace ITMJogo
                     raio = 0.65f; alto = 1.5f;
                     break;
                 case 6: // prancha de surf espetada na areia
-                    P(PrimitiveType.Capsule, transform, new Vector3(0, 1.3f, 0), new Vector3(0.9f, 1.4f, 0.2f), new Color(1f, 0.5f, 0.2f));
-                    P(PrimitiveType.Cube, transform, new Vector3(0, 1.3f, 0.06f), new Vector3(0.12f, 2.4f, 0.1f), Color.white);
-                    raio = 0.55f; alto = 2.6f;
+                {
+                    // V2.1: no vídeo do Rio A-B a prancha laranja via-se de noite como uma "mancha castanha". Agora: monte de
+                    // areia clara, prancha branca com riscas cor-de-rosa/turquesa, quilha e uma risca néon que brilha no escuro.
+                    P(PrimitiveType.Sphere, transform, new Vector3(0, 0.05f, 0), new Vector3(1.5f, 0.45f, 1.1f), ITMUI.Hex("f2d9a0"));
+                    P(PrimitiveType.Capsule, transform, new Vector3(0, 1.45f, 0), new Vector3(0.85f, 1.5f, 0.16f), ITMUI.Hex("f7f7f2"), new Vector3(0, 0, 6f));
+                    P(PrimitiveType.Cube, transform, new Vector3(0.11f, 1.45f, 0.0f), new Vector3(0.16f, 2.6f, 0.17f), ITMUI.Hex("ff3d8b"), new Vector3(0, 0, 6f));
+                    P(PrimitiveType.Cube, transform, new Vector3(-0.12f, 1.45f, 0.0f), new Vector3(0.07f, 2.5f, 0.17f), ITMUI.Hex("19d3c5"), new Vector3(0, 0, 6f));
+                    var neon = P(PrimitiveType.Cube, transform, new Vector3(0.0f, 1.45f, -0.09f), new Vector3(0.05f, 2.3f, 0.02f), ITMUI.Hex("7ff6ff"), new Vector3(0, 0, 6f));
+                    var rn = neon.GetComponent<Renderer>(); if (rn != null) rn.sharedMaterial = ITMEstiloNovo.Toon(ITMUI.Hex("7ff6ff"), null, 2.2f, 0f, 0f);
+                    P(PrimitiveType.Cube, transform, new Vector3(-0.2f, 2.55f, -0.14f), new Vector3(0.05f, 0.3f, 0.22f), ITMUI.Hex("1b1c22"), new Vector3(0, 0, 6f));
+                    raio = 0.55f; alto = 2.8f;
                     break;
+                }
                 case 7: // V2 boneco de CRASH TEST (amarelo e preto com os alvos redondos)
                     a = ITMUI.Hex("ffd21f"); b = ITMUI.Hex("1b1c22");
                     P(PrimitiveType.Capsule, transform, new Vector3(0, 1.2f, 0), new Vector3(0.9f, 0.8f, 0.6f), a);

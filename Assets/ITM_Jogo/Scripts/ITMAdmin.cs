@@ -86,7 +86,8 @@ namespace ITMJogo
                 bool on = !ITMProgresso.Flag("adm_pesadelo");
                 if (on) ITMProgresso.Marcar("adm_pesadelo"); else ITMProgresso.Desmarcar("adm_pesadelo");
                 PlayerPrefs.Save();
-                ITMAvisos.Mostrar(on ? "MODO PESADELO LIGADO" : "MODO PESADELO DESLIGADO", on ? "O cartão do Modo Pesadelo aparece no menu (volta a entrar no menu)." : "O cartão do Modo Pesadelo saiu do menu.", ITMUI.Amarelo);
+                ITMMenuPrincipal.PedirPesadelo = on;   // V2: abre logo o painel (o cartão já não aparece no menu)
+                ITMAvisos.Mostrar(on ? "MODO PESADELO LIGADO" : "MODO PESADELO DESLIGADO", on ? "No menu principal abre-se logo o painel do Modo Pesadelo (o cartão não aparece no menu)." : "O Modo Pesadelo voltou a ficar fechado.", ITMUI.Amarelo);
                 return null;
             }
             return null;

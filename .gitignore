@@ -79,3 +79,16 @@ Ferramentas/estilo_novo/__pycache__/
 
 # fotos da capa (ITM > Jogo > 7 e 8)
 /Capa/
+
+# V2.1: dados do APV (Adaptive Probe Volumes) — ficheiros de centenas de MB que o GitHub recusa (>100 MB).
+# Cada um coze os mapas no seu PC (ITM > V2 > 5a/5b) ou joga sem APV.
+*.CellData.bytes
+*.CellData.bytes.meta
+*.CellOptionalData.bytes
+*.CellOptionalData.bytes.meta
+*.CellSupportData.bytes
+*.CellSupportData.bytes.meta
+*.CellBricksData.bytes
+*.CellBricksData.bytes.meta
+*.CellSharedData.bytes
+*.CellSharedData.bytes.meta

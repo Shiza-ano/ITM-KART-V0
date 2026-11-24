@@ -1795,3 +1795,5 @@ namespace UnityEngine.Rendering.Universal
     public class UniversalAdditionalCameraData : MonoBehaviour { public bool renderPostProcessing { get; set; } }
     public static class CameraExtensions { public static UniversalAdditionalCameraData GetUniversalAdditionalCameraData(this Camera c) { return null; } }
 }
+
+namespace TMPro { public class TMP_Text : UnityEngine.Behaviour { public string text { get; set; } } }

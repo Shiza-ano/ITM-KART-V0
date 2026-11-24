@@ -4,16 +4,15 @@ using UnityEngine;
 namespace ITMJogo
 {
     // V2 GARAGEM COM VIDA: a oficina deixou de ser um cenário parado. Peças novas (feitas com formas simples, sem luzes a mais):
-    //  - ECRÃ grande na parede a passar as FOTOS DOS MAPAS (troca a cada 3 s, com o nome do mapa);
+    //  - bandeira axadrezada na parede (V2.1: o ecrã com o nome dos mapas saiu);
     //  - 3 POSTERS de corridas (fotos dos mapas) com moldura na parede da direita e uma prateleira de TAÇAS de ouro;
     //  - FAÍSCAS de soldadura na bancada de vez em quando (com o clarão azul do maçarico);
     //  - máquina de equilibrar rodas com um PNEU A RODAR; pirilampo laranja a girar ao pé das escadas;
     //  - poeira a flutuar no foco do prato; um dos candeeiros a tremeluzir de vez em quando;
-    //  - placa néon "OPEN 24H" que pisca, cones, mangueira de ar enrolada, macaco hidráulico e uma lata de óleo.
+    //  - placa néon (sem texto) que pisca, cones, mangueira de ar enrolada, macaco hidráulico e uma lata de óleo.
     public class ITMGaragemVida : MonoBehaviour
     {
-        Renderer ecra; Material matEcra; Texture2D[] fotos; float trocaT; int foto;
-        TextMesh nomeMapa;
+        Texture2D[] fotos;
         Transform pneu, pirilampo;
         ParticleSystem faiscas; Light clarao; float faiscaT = 2f;
         Light candeeiro; float tremeT;
@@ -52,18 +51,11 @@ namespace ITMJogo
         void Construir(Transform t)
         {
             fotos = Resources.LoadAll<Texture2D>("ITM_UI/Mapas");
-            // ---- ecrã grande por cima da bancada (moldura preta, LED azul por baixo, nome do mapa)
-            Caixa(t, PrimitiveType.Cube, new Vector3(-1.85f, 3.0f, -5.93f), new Vector3(1.72f, 1.0f, 0.06f), "111216");
-            if (fotos != null && fotos.Length > 0)
-            {
-                var q = Quadro(t, new Vector3(-1.85f, 3.0f, -5.89f), new Vector3(0, 180f, 0), new Vector2(1.56f, 0.88f), fotos[0], 0.85f);
-                ecra = q.GetComponent<Renderer>(); matEcra = ecra.sharedMaterial;
-                var tg = new GameObject("NomeMapa"); tg.transform.SetParent(t, false);
-                tg.transform.localPosition = new Vector3(-1.85f, 2.44f, -5.88f); tg.transform.localRotation = Quaternion.Euler(0, 180f, 0);
-                nomeMapa = tg.AddComponent<TextMesh>(); nomeMapa.anchor = TextAnchor.MiddleCenter; nomeMapa.characterSize = 0.035f;
-                nomeMapa.fontSize = 60; nomeMapa.color = ITMUI.Hex("d8f0ff"); nomeMapa.text = Nome(fotos[0].name); Fonte(nomeMapa);
-            }
-            Caixa(t, PrimitiveType.Cube, new Vector3(-1.85f, 2.48f, -5.92f), new Vector3(1.5f, 0.02f, 0.03f), "3aa0ff", 1.6f);
+            // ---- (V2.1) o ecrã com o nome dos mapas saiu: no lugar dele há uma bandeira axadrezada de corrida
+            Caixa(t, PrimitiveType.Cube, new Vector3(-1.85f, 3.05f, -5.94f), new Vector3(1.66f, 0.74f, 0.04f), "111216");
+            for (int i = 0; i < 10; i++) for (int j = 0; j < 4; j++)
+                Caixa(t, PrimitiveType.Cube, new Vector3(-1.85f - 0.72f + i * 0.16f, 3.05f - 0.24f + j * 0.16f, -5.91f), new Vector3(0.16f, 0.16f, 0.02f), (i + j) % 2 == 0 ? "f2f2f2" : "16161a", 0f, 0f);
+            Caixa(t, PrimitiveType.Cube, new Vector3(-1.85f, 2.66f, -5.92f), new Vector3(1.5f, 0.02f, 0.03f), "3aa0ff", 1.6f);
             // ---- posters na parede da direita (viradas para +x) e prateleira de taças
             for (int k = 0; k < 3 && fotos != null && fotos.Length > 0; k++)
             {
@@ -102,9 +94,10 @@ namespace ITMJogo
             Caixa(t, PrimitiveType.Cube, new Vector3(-5.96f, 3.35f, 0.9f), new Vector3(0.04f, 0.42f, 1.2f), "15161c");
             var ng = Caixa(t, PrimitiveType.Cube, new Vector3(-5.93f, 3.35f, 0.9f), new Vector3(0.03f, 0.3f, 1.05f), "ff4fa0", 1.8f);
             neon = ng.GetComponent<Renderer>(); neonLigado = neon.sharedMaterial; neonDesligado = ITMEstiloNovo.Toon(ITMUI.Hex("4a1830"), null, 0f, 0f, 0f);
-            var tn = new GameObject("TextoNeon"); tn.transform.SetParent(t, false); tn.transform.localPosition = new Vector3(-5.9f, 3.36f, 0.9f);
-            tn.transform.localRotation = Quaternion.Euler(0, -90f, 0);
-            var tm = tn.AddComponent<TextMesh>(); tm.anchor = TextAnchor.MiddleCenter; tm.characterSize = 0.05f; tm.fontSize = 60; tm.text = "OPEN 24H"; tm.color = Color.white; Fonte(tm);
+            // (V2.1) sem texto (o TextMesh via-se por cima de tudo): o néon desenha uma bandeira e uma seta
+            Caixa(t, PrimitiveType.Cube, new Vector3(-5.9f, 3.35f, 0.62f), new Vector3(0.02f, 0.16f, 0.36f), "ffffff", 2.2f);
+            Caixa(t, PrimitiveType.Cube, new Vector3(-5.9f, 3.35f, 1.12f), new Vector3(0.02f, 0.05f, 0.4f), "7ff6ff", 2.2f);
+            Caixa(t, PrimitiveType.Cube, new Vector3(-5.9f, 3.35f, 1.34f), new Vector3(0.02f, 0.14f, 0.14f), "7ff6ff", 2.2f, 0f, new Vector3(45f, 0, 0));
             // ---- cones, mangueira de ar enrolada, macaco hidráulico e lata de óleo
             foreach (var c in new[] { new Vector3(-3.2f, 0, -2.4f), new Vector3(-3.6f, 0, -1.9f) })
             {
@@ -146,45 +139,104 @@ namespace ITMJogo
             var ppr = pg.GetComponent<ParticleSystemRenderer>(); if (matPart != null) ppr.sharedMaterial = matPart;
             ppr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             po.Play();
+            MaisPecas(t);
         }
 
-        // TextMesh precisa de uma fonte e do material dela (senão não aparece nada)
-        static void Fonte(TextMesh tm)
+        // V2.1: oficina "a sério" — elevador com um carro tapado, carrinho de ferramentas, motor no suporte, compressor,
+        // bidões de óleo, estante de pneus, extintor, relógio, quadro elétrico, banco, deitador e peças encostadas.
+        void MaisPecas(Transform t)
         {
-            var f = ITMUI.Fonte;
-            if (f == null) return;
-            tm.font = f;
-            var mr = tm.GetComponent<MeshRenderer>();
-            if (mr != null && f.material != null) mr.sharedMaterial = f.material;
-        }
-
-        static string Nome(string ficheiro)
-        {
-            string n = ficheiro.Replace("_ab", " A-B").Replace("_", " ").ToUpperInvariant();
-            switch (ficheiro)
+            // elevador de 2 colunas com um carro tapado por uma capa (lado esquerdo do ecrã, +x)
+            foreach (float z in new[] { -4.4f, -0.9f })
             {
-                case "favela": return "RIO DE JANEIRO";
-                case "rio_ab": return "RIO A-B";
-                case "colgaia": return "COLÉGIO DE GAIA";
-                case "natal": return "LAPÓNIA";
-                case "galactico": return "GALÁCTICO";
-                case "monaco": return "MÓNACO";
+                Caixa(t, PrimitiveType.Cube, new Vector3(4.9f, 1.6f, z), new Vector3(0.28f, 3.2f, 0.28f), "d02a2a");
+                Caixa(t, PrimitiveType.Cube, new Vector3(4.9f, 0.04f, z), new Vector3(0.6f, 0.08f, 0.6f), "1b1c22");
+                Caixa(t, PrimitiveType.Cube, new Vector3(4.4f, 1.25f, z + (z < -2f ? 0.35f : -0.35f)), new Vector3(1.0f, 0.08f, 0.12f), "8d939c", 0f, 0.004f);
             }
-            return n;
+            Caixa(t, PrimitiveType.Cube, new Vector3(4.9f, 3.15f, -2.65f), new Vector3(0.22f, 0.12f, 3.7f), "d02a2a");
+            Caixa(t, PrimitiveType.Cube, new Vector3(4.2f, 1.62f, -2.65f), new Vector3(1.7f, 0.55f, 3.6f), "4a5a78", 0f, 0.01f);
+            Caixa(t, PrimitiveType.Sphere, new Vector3(4.2f, 2.0f, -2.75f), new Vector3(1.55f, 0.7f, 2.0f), "4a5a78", 0f, 0.01f);
+            foreach (var r in new[] { new Vector3(3.45f, 1.35f, -3.9f), new Vector3(3.45f, 1.35f, -1.4f) })
+                Caixa(t, PrimitiveType.Cylinder, r, new Vector3(0.6f, 0.12f, 0.6f), "26262b", 0f, 0.006f, new Vector3(0, 0, 90f));
+            Caixa(t, PrimitiveType.Cube, new Vector3(4.2f, 0.004f, -2.65f), new Vector3(2.2f, 0.004f, 4.4f), "f0c020", 0f, 0f);
+            Caixa(t, PrimitiveType.Cube, new Vector3(4.2f, 0.006f, -2.65f), new Vector3(2.0f, 0.004f, 4.2f), "363946", 0f, 0f);
+            // carrinho de ferramentas vermelho com gavetas e puxadores
+            Caixa(t, PrimitiveType.Cube, new Vector3(3.2f, 0.62f, -5.45f), new Vector3(1.1f, 1.1f, 0.55f), "c81e1e");
+            for (int k = 0; k < 6; k++)
+            {
+                Caixa(t, PrimitiveType.Cube, new Vector3(3.2f, 0.25f + k * 0.16f, -5.17f), new Vector3(1.02f, 0.012f, 0.012f), "1b1c22", 0f, 0f);
+                Caixa(t, PrimitiveType.Cube, new Vector3(3.2f, 0.32f + k * 0.16f, -5.16f), new Vector3(0.5f, 0.025f, 0.02f), "d8dde5", 0f, 0f);
+            }
+            Caixa(t, PrimitiveType.Cube, new Vector3(3.2f, 1.2f, -5.45f), new Vector3(1.14f, 0.05f, 0.58f), "1b1c22");
+            foreach (var w in new[] { new Vector3(2.75f, 0.05f, -5.25f), new Vector3(3.65f, 0.05f, -5.25f) })
+                Caixa(t, PrimitiveType.Cylinder, w, new Vector3(0.1f, 0.03f, 0.1f), "1b1c22", 0f, 0f, new Vector3(90f, 0, 0));
+            Caixa(t, PrimitiveType.Cube, new Vector3(3.0f, 1.27f, -5.4f), new Vector3(0.4f, 0.08f, 0.12f), "ffc21f");   // caixa de chaves
+            Caixa(t, PrimitiveType.Cylinder, new Vector3(3.45f, 1.32f, -5.4f), new Vector3(0.12f, 0.1f, 0.12f), "2b6fd8");  // lata
+            // motor no suporte (bloco, cabeça, coletor de escape)
+            Caixa(t, PrimitiveType.Cube, new Vector3(3.4f, 0.25f, -3.3f), new Vector3(0.08f, 0.5f, 0.08f), "ffc21f");
+            Caixa(t, PrimitiveType.Cube, new Vector3(3.4f, 0.03f, -3.3f), new Vector3(0.8f, 0.05f, 0.08f), "ffc21f");
+            Caixa(t, PrimitiveType.Cube, new Vector3(3.4f, 0.75f, -3.3f), new Vector3(0.55f, 0.45f, 0.6f), "5a5f68");
+            Caixa(t, PrimitiveType.Cube, new Vector3(3.4f, 1.05f, -3.3f), new Vector3(0.45f, 0.15f, 0.62f), "b02020");
+            for (int k = 0; k < 4; k++)
+                Caixa(t, PrimitiveType.Cylinder, new Vector3(3.1f, 0.85f, -3.52f + k * 0.15f), new Vector3(0.06f, 0.08f, 0.06f), "c8743a", 0f, 0.004f, new Vector3(0, 0, 90f));
+            // compressor de ar (depósito deitado + motor + manómetro)
+            Caixa(t, PrimitiveType.Cylinder, new Vector3(2.5f, 0.32f, -5.4f), new Vector3(0.42f, 0.38f, 0.42f), "d02a2a", 0f, 0.008f, new Vector3(0, 0, 90f));
+            Caixa(t, PrimitiveType.Cube, new Vector3(2.5f, 0.62f, -5.4f), new Vector3(0.3f, 0.2f, 0.25f), "1b1c22");
+            Caixa(t, PrimitiveType.Cylinder, new Vector3(2.5f, 0.42f, -5.18f), new Vector3(0.1f, 0.01f, 0.1f), "f2f2f2", 0.3f, 0f, new Vector3(90f, 0, 0));
+            // bidões de óleo (azul, vermelho, amarelo) com aros
+            int n = 0;
+            foreach (var d in new[] { new Vector3(-5.35f, 0, -1.1f), new Vector3(-5.35f, 0, -0.45f), new Vector3(-4.75f, 0, -0.8f) })
+            {
+                string cor = n == 0 ? "1f5fd0" : n == 1 ? "c81e1e" : "f0b020"; n++;
+                Caixa(t, PrimitiveType.Cylinder, d + new Vector3(0, 0.45f, 0), new Vector3(0.56f, 0.45f, 0.56f), cor);
+                foreach (float y in new[] { 0.3f, 0.6f })
+                    Caixa(t, PrimitiveType.Cylinder, d + new Vector3(0, y, 0), new Vector3(0.58f, 0.015f, 0.58f), "1b1c22", 0f, 0f);
+                Caixa(t, PrimitiveType.Cylinder, d + new Vector3(0.12f, 0.91f, 0.1f), new Vector3(0.07f, 0.02f, 0.07f), "c9ced6", 0f, 0f);
+            }
+            // estante de pneus (3 prateleiras, 3 pneus de pé em cada)
+            for (int k = 0; k < 4; k++)
+                Caixa(t, PrimitiveType.Cube, new Vector3(3.4f, 0.05f + k * 0.62f, -1.6f), new Vector3(0.5f, 0.04f, 1.6f), "8d939c", 0f, 0.004f);
+            foreach (float z in new[] { -2.38f, -0.82f })
+                Caixa(t, PrimitiveType.Cube, new Vector3(3.4f, 0.95f, z), new Vector3(0.5f, 1.9f, 0.04f), "5a5f68", 0f, 0.004f);
+            for (int k = 0; k < 3; k++) for (int j = 0; j < 3; j++)
+            {
+                Caixa(t, PrimitiveType.Cylinder, new Vector3(3.4f, 0.33f + k * 0.62f, -2.1f + j * 0.5f), new Vector3(0.48f, 0.09f, 0.48f), "222227", 0f, 0.006f, new Vector3(90f, 0, 0));
+                Caixa(t, PrimitiveType.Cylinder, new Vector3(3.4f, 0.33f + k * 0.62f, -2.1f + j * 0.5f), new Vector3(0.26f, 0.095f, 0.26f), j == 1 ? "ffc21f" : "c9ced6", 0f, 0f, new Vector3(90f, 0, 0));
+            }
+            // extintor na parede do fundo (suporte + garrafa + mangueira) e placa vermelha por cima
+            Caixa(t, PrimitiveType.Cube, new Vector3(-3.3f, 1.25f, -5.95f), new Vector3(0.3f, 0.3f, 0.02f), "d02a2a", 0.2f, 0f);
+            Caixa(t, PrimitiveType.Cylinder, new Vector3(-3.3f, 0.55f, -5.8f), new Vector3(0.18f, 0.28f, 0.18f), "d02a2a");
+            Caixa(t, PrimitiveType.Cylinder, new Vector3(-3.3f, 0.88f, -5.8f), new Vector3(0.07f, 0.05f, 0.07f), "1b1c22", 0f, 0f);
+            Caixa(t, PrimitiveType.Cube, new Vector3(-3.18f, 0.6f, -5.72f), new Vector3(0.03f, 0.4f, 0.03f), "1b1c22", 0f, 0f, new Vector3(0, 0, 12f));
+            // relógio de parede
+            Caixa(t, PrimitiveType.Cylinder, new Vector3(-3.3f, 3.15f, -5.93f), new Vector3(0.5f, 0.02f, 0.5f), "1b1c22", 0f, 0f, new Vector3(90f, 0, 0));
+            Caixa(t, PrimitiveType.Cylinder, new Vector3(-3.3f, 3.15f, -5.91f), new Vector3(0.44f, 0.02f, 0.44f), "f2f2f2", 0.2f, 0f, new Vector3(90f, 0, 0));
+            Caixa(t, PrimitiveType.Cube, new Vector3(-3.3f, 3.22f, -5.89f), new Vector3(0.02f, 0.15f, 0.01f), "1b1c22", 0f, 0f);
+            Caixa(t, PrimitiveType.Cube, new Vector3(-3.25f, 3.15f, -5.89f), new Vector3(0.11f, 0.02f, 0.01f), "1b1c22", 0f, 0f);
+            // quadro elétrico com o triângulo amarelo e um cabo a descer
+            Caixa(t, PrimitiveType.Cube, new Vector3(-0.3f, 3.1f, -5.9f), new Vector3(0.5f, 0.65f, 0.12f), "9aa0a8");
+            Caixa(t, PrimitiveType.Cube, new Vector3(-0.3f, 3.15f, -5.83f), new Vector3(0.14f, 0.14f, 0.01f), "ffc21f", 0f, 0f, new Vector3(0, 0, 45f));
+            Caixa(t, PrimitiveType.Cube, new Vector3(-0.3f, 3.85f, -5.88f), new Vector3(0.05f, 0.8f, 0.05f), "1b1c22", 0f, 0f);
+            // banco alto ao pé da bancada e deitador de mecânico (com rodinhas) no chão
+            Caixa(t, PrimitiveType.Cylinder, new Vector3(-2.75f, 0.72f, -4.8f), new Vector3(0.36f, 0.04f, 0.36f), "1b1c22");
+            Caixa(t, PrimitiveType.Cylinder, new Vector3(-2.75f, 0.36f, -4.8f), new Vector3(0.05f, 0.36f, 0.05f), "c9ced6", 0f, 0.004f);
+            Caixa(t, PrimitiveType.Cylinder, new Vector3(-2.75f, 0.03f, -4.8f), new Vector3(0.4f, 0.02f, 0.4f), "c9ced6", 0f, 0.004f);
+            Caixa(t, PrimitiveType.Cube, new Vector3(-1.2f, 0.1f, -3.55f), new Vector3(0.45f, 0.05f, 1.0f), "c81e1e", 0f, 0.006f, new Vector3(0, 25f, 0));
+            Caixa(t, PrimitiveType.Cube, new Vector3(-1.2f, 0.07f, -3.55f), new Vector3(0.4f, 0.03f, 0.95f), "1b1c22", 0f, 0f, new Vector3(0, 25f, 0));
+            // peças encostadas à parede: escapes cromados e um para-choques de kart
+            for (int k = 0; k < 3; k++)
+                Caixa(t, PrimitiveType.Cylinder, new Vector3(0.1f + k * 0.14f, 0.5f, -5.75f), new Vector3(0.07f, 0.5f, 0.07f), "d8dde5", 0.1f, 0.004f, new Vector3(-12f, 0, 0));
+            Caixa(t, PrimitiveType.Cube, new Vector3(-4.0f, 0.35f, -5.8f), new Vector3(1.0f, 0.7f, 0.08f), "2b6fd8", 0f, 0.008f, new Vector3(-10f, 0, 0));
+            Caixa(t, PrimitiveType.Cube, new Vector3(-4.0f, 0.5f, -5.74f), new Vector3(0.9f, 0.08f, 0.02f), "f2f2f2", 0f, 0f, new Vector3(-10f, 0, 0));
+            // tapete de óleo e ralo no chão
+            Caixa(t, PrimitiveType.Cube, new Vector3(-3.0f, 0.005f, -1.3f), new Vector3(0.6f, 0.004f, 0.6f), "22232a", 0f, 0f);
+            for (int k = 0; k < 5; k++)
+                Caixa(t, PrimitiveType.Cube, new Vector3(-3.0f, 0.009f, -1.5f + k * 0.1f), new Vector3(0.5f, 0.003f, 0.03f), "4a4d58", 0f, 0f);
         }
 
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            // ecrã: troca de mapa a cada 3 s
-            trocaT += dt;
-            if (ecra != null && fotos != null && fotos.Length > 1 && trocaT > 3f)
-            {
-                trocaT = 0f; foto = (foto + 1) % fotos.Length;
-                matEcra.mainTexture = fotos[foto];
-                if (matEcra.HasProperty("_BaseMap")) matEcra.SetTexture("_BaseMap", fotos[foto]);
-                if (nomeMapa != null) nomeMapa.text = Nome(fotos[foto].name);
-            }
             if (pneu != null) pneu.Rotate(720f * dt, 0f, 0f, Space.Self);
             if (pirilampo != null) pirilampo.Rotate(0f, 300f * dt, 0f, Space.Self);
             // faíscas: uma rajada a cada 3-7 s, com o clarão azul

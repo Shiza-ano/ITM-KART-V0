@@ -49,12 +49,12 @@ Shader "ITM/Toon"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            // V2.1: só as variantes que o jogo usa (eram ~1700 por passe e o Unity ficava minutos a "Compiling shader"; agora 72).
+            // Nevoeiro é sempre linear; a luz mista é IndirectOnly (sem shadowmask); Forward+ = _CLUSTER_LIGHT_LOOP.
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile _ _FORWARD_PLUS _CLUSTER_LIGHT_LOOP
-            #pragma multi_compile _ LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK
-            #pragma multi_compile_fog
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ FOG_LINEAR
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -160,7 +160,7 @@ Shader "ITM/Toon"
             HLSLPROGRAM
             #pragma vertex vertC
             #pragma fragment fragC
-            #pragma multi_compile_fog
+            #pragma multi_compile _ FOG_LINEAR
 
             struct AtributosC
             {

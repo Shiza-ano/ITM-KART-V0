@@ -52,7 +52,7 @@ def ipe(m, x, z, rng, cor):
         a = k * 2.09 + rng.uniform(0, 0.5); r = 1.6 * e
         g(m, 'esf', x + math.cos(a) * r, y + h + rng.uniform(-0.4, 0.6), z + math.sin(a) * r, 3.0 * e, 2.0 * e, 3.0 * e, cor, 0)
     g(m, 'esf', x, y + h + 1.2, z, 3.6 * e, 2.4 * e, 3.6 * e, cor, 0)
-    g(m, 'cilh', x, y + 0.03, z, 7 * e, 0.04, 7 * e, cor, 0)                   # flores caídas no chão
+    g(m, 'cil', x, y + 0.03, z, 7 * e, 0.04, 7 * e, cor, 0)                   # flores caídas no chão
 
 
 def figueira(m, x, z, rng):
@@ -70,7 +70,7 @@ def embauba(m, x, z, rng):
     g(m, 'cil', x, y - 0.2, z, 0.3, h, 0.3, 0xd8d4c8, 0)
     for k in range(5):
         yw = k * 72 + rng.uniform(-10, 10); dx, dz = rodar(0, 1.2, yw)
-        g(m, 'cilh', x + dx, y + h - 0.2 - (k % 2) * 0.4, z + dz, 2.2, 0.1, 2.2, 0xb8c8b8, 0)   # folhas prateadas
+        g(m, 'cil', x + dx, y + h - 0.2 - (k % 2) * 0.4, z + dz, 2.2, 0.1, 2.2, 0xb8c8b8, 0)   # folhas prateadas
 
 
 def imperial(m, x, z, rng):

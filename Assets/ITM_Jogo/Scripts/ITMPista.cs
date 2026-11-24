@@ -316,8 +316,25 @@ namespace ITMJogo
             return melhor;
         }
 
+        // V2: no Unity 6 os textos TextMeshPro do Karting voltaram a aparecer ("Current: 0:01:40" e "Laps 0/1").
+        // Durante os primeiros 20 s da corrida apaga-os (o HUD do ITM já mostra o tempo e as voltas).
+        float limparHudT;
+        void LimparHudKarting()
+        {
+            if (Time.timeSinceLevelLoad > 20f || Time.time < limparHudT) return;
+            limparHudT = Time.time + 1f;
+            foreach (var tx in FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None))
+            {
+                if (tx == null) continue;
+                string s = tx.text;
+                if (string.IsNullOrEmpty(s)) continue;
+                if (s.StartsWith("Current") || s.StartsWith("Best") || s.StartsWith("Laps") || s.StartsWith("Lap ")) tx.gameObject.SetActive(false);
+            }
+        }
+
         void Update()
         {
+            LimparHudKarting();
             if (pontos == null || pontos.Length < 2) return;
             int n = pontos.Length;
             // as verificações (preso, contramão, fora da pista) só contam depois do PARTIR!
@@ -565,6 +582,20 @@ namespace ITMJogo
             var cond = c.kart.GetComponent<ITMConducao>();
             if (cond != null) cond.CancelarMiniTurbo();
             if (c.bot) AcertarAgente(c.kart, p, dir);
+            else EncaixarCamaras();
+        }
+
+        // V2.1: depois de pôr o kart de volta na pista a câmara do Cinemachine ficava para trás (amortecimento) e a correção
+        // das paredes encostava-a a 1,6 m do kart -> no vídeo do Rio A-B via-se o kart/piloto GIGANTE a encher o ecrã.
+        // Assim a câmara salta logo para trás do kart.
+        static void EncaixarCamaras()
+        {
+            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (mb == null || !mb.GetType().Name.StartsWith("CinemachineVirtualCamera")) continue;
+                var pr = mb.GetType().GetProperty("PreviousStateIsValid");
+                if (pr != null && pr.CanWrite) pr.SetValue(mb, false);
+            }
         }
 
         // O bot (ML-Agents) guarda qual é o próximo checkpoint; depois de o pormos na pista

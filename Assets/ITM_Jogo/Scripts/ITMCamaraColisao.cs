@@ -107,6 +107,7 @@ namespace ITMJogo
             }
             Vector3 d = pos - alvo;
             float dist = d.magnitude;
+            if (dist > 25f) return;   // V2.1: câmara ainda a chegar depois de um "FORA DA PISTA" -> não a encostar ao kart
             if (dist >= 0.5f)
             {
                 d /= dist;

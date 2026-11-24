@@ -133,3 +133,17 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       azul-ciano por baixo do PERFIL; lado direito: mapa da semana, DESAFIOS DE HOJE e o evento DINO vs MAGMA; passe em
       baixo a toda a largura; ícones e moedas em cima à direita. Lado direito preso à direita e o passe preso ao fundo
       (outras proporções de ecrã). Gradiente da esquerda mais leve. O fundo NÃO foi mudado.
+
+## Bloco 8 (V2) — 24/11/2026 (bugs do teste)
+- [x] Modo Pesadelo: o cartão NUNCA aparece no menu; CTRL+SHIFT+ALT+P (ADM) abre logo o painel no menu principal.
+- [x] Passe: "PASSE DE ...", "NÍVEL" e "ver tudo" passaram para dentro da caixa (x -790 → -735).
+- [x] Skins possuídas: tirado o `ITMPossuidoFX` (partículas/cristais rebentavam a garagem e a escolha de personagens).
+- [x] Garagem: saiu o ecrã com nomes dos mapas e o texto "OPEN 24H" (TextMesh via-se por cima de tudo); entrou bandeira
+      axadrezada, elevador com carro tapado, carrinho de ferramentas, motor no suporte, compressor, bidões, estante de pneus,
+      extintor, relógio, quadro elétrico, banco, deitador, escapes e para-choques encostados, ralo.
+- [x] ITM_Toon: de ~1700 para 72 variantes por passe (o "Compiling shader" demorava minutos).
+- [x] Vídeo Rio A-B: HUD do Karting ("Current", "Laps 0/1") escondido; câmara salta para trás do kart depois do FORA DA
+      PISTA (antes via-se o kart gigante); prancha de surf nova (areia, riscas, néon); ipês/embaúbas sem a "coluna" (cilh→cil).
+- [x] `.gitignore` com os dados do APV (*.CellData.bytes etc., >100 MB).
+- [x] Ninja LENDA 4 (`k_ninja_lenda4`): mais alto/largo, guarda-lamas alargados, splitter e canards, saias e difusor de
+      carbono, asa GT, sobrancelhas LED roxas, barra de farolins; riscas pretas mantidas.

@@ -236,7 +236,6 @@ namespace ITMJogo
                 if (v == ITMVariantes.Sombra) Chifres(go, rig, base0, pal, imponente, id);
                 else Espinhos(go, rig, base0, pal);
             }
-            if (v == ITMVariantes.Sombra && !imponente) ITMPossuidoFX.Por(go);   // V2: fumo, brasas, auréola partida e cristais
             if (go.GetComponent<ITMAuraDourada>() == null)
             {
                 var au = go.AddComponent<ITMAuraDourada>();
