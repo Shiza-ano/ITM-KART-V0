@@ -39,10 +39,10 @@ namespace ITMJogo
         {
             new KartG("KART DO COLÉGIO", "colegio", new[] { "2b2f8f", "ffc93c", "12164a", "ffc93c", "itm", "40e0ff" }),
             new KartG("BARCO RABELO", "rabelo", new[] { "8a4a24", "f2e6c8", "3a2010", "d8b070", "itm", "ffb040" }),
-            new KartG("ELÉTRICO 28", "eletrico", new[] { "f2c21f", "c8102e", "3a2a10", "d8dde5", "itm", "ffe080" }),
+            new KartG("ELÉTRICO 67", "eletrico", new[] { "f2c21f", "c8102e", "3a2a10", "d8dde5", "itm", "ffe080" }),
             new KartG("TRONO", "trono", new[] { "c8102e", "ffc93c", "5a0a14", "f0b93a", "itm", "ffc93c" }),   // v0.9r: LENDA peça a peça; v0.9v: + capa, trombetas, cetro, brasões
             new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
-            new KartG("TRENÓ A JATO", "treno", new[] { "d81e2e", "f4f6f8", "4a0a10", "d8dde5", "estrela", "8fe8ff" }),
+            new KartG("TRENÓ A JATO", "treno", new[] { "d81e2e", "f4f6f8", "4a0a10", "d8dde5", "estrela", "8fe8ff" }, "velha,media,gorda,gorda,"),
             new KartG("KART VULCÃO", "vulcao", new[] { "3a3a40", "ff5a1a", "1a1a1e", "2b2e36", "itm", "ff7a1a" }),
             new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
             new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
@@ -58,7 +58,7 @@ namespace ITMJogo
             new KartG("NAVE HOVER", "nave", new[] { "eef2f6", "3a8aff", "1a1c26", "2b2e36", "itm", "40c8ff" }),
             new KartG("NINJA", "ninja", new[] { "8a3cff", "c9a0ff", "1a1030", "1b1c22", "itm", "b040ff" }),   // v0.9x: LENDA novo feito por nós (lendas_v09v.py); o da IA fica desligado: { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } }
             new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
-            new KartG("CARRO FÚNEBRE", "funebre", new[] { "1a1a1e", "9a7aff", "0a0a0c", "c9ced6", "itm", "a080ff" }),
+            new KartG("ABÓBORA ASSOMBRADA", "abobora", new[] { "ff7a1a", "6a2aa8", "3a1a0a", "2b2e36", "itm", "b040ff" }),
             new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9v: LENDA novo, carro-jato imponente (lendas_v09v.py)
             new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
         };
@@ -85,7 +85,7 @@ namespace ITMJogo
             "banana: ágil e leve", "taco: equilibrado", "carnaval: acelera e vira muito", "kombi: rápida e pesada",
             "tuneladora: fortíssima", "diligência: ágil para o tamanho", "T-Rex: forte e rápido", "dragão: fogo rápido",
             "JDM: arranque brutal", "fórmula: a mais rápida da Riviera", "nave: vira como ninguém", "ninja: acelera e vira muito",
-            "pizza do inferno: forte", "carro fúnebre: pesadíssimo", "pesadelo: rápido e forte", "o melhor em tudo",
+            "pizza do inferno: forte", "abóbora: pesada e assustadora", "pesadelo: rápido e forte", "o melhor em tudo",
         };
         public static int Total { get { return Karts.Length; } }
 
@@ -128,7 +128,7 @@ namespace ITMJogo
             // V2.1 karts novos
             { "colegio", "40e0ff" }, { "rabelo", "e8a050" }, { "eletrico", "ffe040" }, { "treno", "bff4ff" }, { "vulcao", "ff5a1a" },
             { "fusca", "ff4fd8" }, { "kombi", "3ae8a0" }, { "diligencia", "e8c070" }, { "trex", "c8ff5a" }, { "formula", "ff2a2a" },
-            { "nave", "5ab0ff" }, { "funebre", "9a7aff" },
+            { "nave", "5ab0ff" }, { "abobora", "ff8a1a" },
         };
         public static bool CorRasto(string id, out Color c)
         {
@@ -469,7 +469,7 @@ namespace ITMJogo
             ITMUI.PosC(aba.rectTransform, 1180, 74, 420, 74);
             ITMUI.Sombra(aba, ITMUI.Hex("b8500a"), 5f);
             tNome = ITMUI.Txt(aba.transform, "Nome", "", 38, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tNome.rectTransform);
-            tNome.resizeTextForBestFit = true; tNome.resizeTextMinSize = 20; tNome.resizeTextMaxSize = 38;
+            ITMUI.UmaLinha(tNome, 38, 16); tNome.rectTransform.offsetMin = new Vector2(14, 4); tNome.rectTransform.offsetMax = new Vector2(-14, -4);   // V2.1g: nomes compridos cabem na aba
             ITMUI.Contorno(tNome, ITMUI.Hex("8a3a06"), 2f);
             tCC = ITMUI.Txt(placa.transform, "VL", "", 54, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tCC.rectTransform, -10, 2, 300, 70);
             tMais = ITMUI.Txt(placa.transform, "Mais", "", 40, ITMUI.Hex("4fe04a"), TextAnchor.MiddleLeft); ITMUI.Local(tMais.rectTransform, 160, 20, 120, 54);
@@ -486,7 +486,7 @@ namespace ITMJogo
                 estrelas.Add(e);
             }
             tNivel = ITMUI.Txt(palco, "TNivel", "", 26, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(tNivel.rectTransform, 1180, 318, 900, 76);
+            ITMUI.PosC(tNivel.rectTransform, 1180, 330, 960, 104); tNivel.verticalOverflow = VerticalWrapMode.Truncate;
             ITMUI.Contorno(tNivel, ITMUI.AzulEscuro, 2f);
             tAviso = ITMUI.Txt(palco, "Aviso", "", 72, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tAviso.rectTransform, 1180, 760, 1100, 120);
@@ -1359,7 +1359,7 @@ namespace ITMJogo
                 else if (s == selecionada) { ITMUI.Local(rt, 300, y - 6, 250, 112); im.color = ITMUI.Hex("3cc43a"); bool gr = ITMJornada.GomosGratis > 0; t.text = gr ? "GRÁTIS" : Preco(s).ToString(); t.fontSize = gr ? 44 : 58; }
                 else { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Hex("3cc43a"); t.text = "+"; t.fontSize = 60; }
             }
-            tNome.text = Karts[atual].nome + "  <size=24>L" + nivel + " · " + (atual + 1) + "/" + Karts.Length + "</size>";
+            tNome.text = Karts[atual].nome;
             if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : DouradoAberto(atual) ? "DOURADO" : nivel < 5 ? "DOURADO (L5)" : "DOURADO " + ITMGemas.Preco(Raridade(atual)) + " JOIAS");
             if (vlMostrado < 0 || !Aberto(atual) || Mathf.Abs(VLAtual() - vlMostrado) > 60) vlMostrado = VLAtual();
             tCC.text = vlMostrado + " VL";
@@ -1385,9 +1385,9 @@ namespace ITMJogo
                 for (int s2 = 0; s2 < 4; s2++) { var t2 = textosMais[s2]; t2.text = "$"; t2.fontSize = 44; }
             }
             tNivel.text = "<color=#" + CoresRaridade[rr] + ">" + NomesRaridade[rr] + "</color>  ·  NÍVEL " + nivel + " · " + NomeNivel(nivel)
-                        + "\n<size=22>A-B " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], true)) + " KM/H · VOLTAS " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], false))
-                        + " KM/H · " + papel[atual].ToUpper()
-                        + (nivel < 5 && !Karts[atual].soLenda ? " · FALTAM " + (GomosNivel[nivel] - Total4(atual)) + " GOMOS PARA " + NomeNivel(nivel + 1) : "") + "</size>";
+                        + "\n<size=20>A-B " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], true)) + " KM/H · VOLTAS " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], false))
+                        + " KM/H · " + papel[atual].ToUpper() + " · " + (atual + 1) + "/" + Karts.Length
+                        + (nivel < 5 && !Karts[atual].soLenda ? "\nFALTAM " + (GomosNivel[nivel] - Total4(atual)) + " GOMOS PARA " + NomeNivel(nivel + 1) : "") + "</size>";
             for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < nivel ? ITMUI.Amarelo : ITMUI.Hex("3a3d44");
         }
 

@@ -16,6 +16,11 @@ namespace ITMJogo
         {
             public string nome, cena; public bool troco; public int personagem;   // personagem = -1: tutorial (dá moedas e joias)
         }
+        // V2.1g: arte desenhada de cada bioma (cartões) e o símbolo (emblema) — Ferramentas/biomas_arte.py
+        public static readonly string[] IdsBioma = { "porto", "atlantico", "brasil", "faroeste", "riviera", "espectro" };
+        public static string Arte(int b) { return "Biomas/" + IdsBioma[Mathf.Clamp(b, 0, IdsBioma.Length - 1)]; }
+        public static string Simbolo(int b) { return "Biomas/s_" + IdsBioma[Mathf.Clamp(b, 0, IdsBioma.Length - 1)]; }
+
         public struct Bioma
         {
             public string nome, frase, cor, foto; public Pista[] pistas; public string[] karts;
@@ -58,7 +63,7 @@ namespace ITMJogo
                 new Pista { nome = "GALACTIC WAR", cena = "ITM_Galactico", personagem = 30 },
                 new Pista { nome = "CORNICHE ABAIXO", cena = "ITM_MonacoAB", personagem = 25 } } },
             new Bioma { nome = "REINO DO ESPECTRO", frase = "O fim da volta ao mundo. Ninguém o vê passar...", cor = "B040FF", foto = "Mapas/espectro_ab",
-                karts = new[] { "pizza", "funebre", "pesadelo", "coroa" }, pistas = new[] {
+                karts = new[] { "pizza", "abobora", "pesadelo", "coroa" }, pistas = new[] {
                 new Pista { nome = "ALTAR · TORRE EM RUÍNAS", cena = "ITM_EspectroAB", troco = true, personagem = 17 },
                 new Pista { nome = "REINO DO ESPECTRO", cena = "ITM_Espectro", personagem = 26 },
                 new Pista { nome = "PIZZARIA ABANDONADA", cena = "ITM_Pizzaria", personagem = 3 },

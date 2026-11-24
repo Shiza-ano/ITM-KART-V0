@@ -416,9 +416,11 @@ namespace ITMJogo
                 var moldura = ITMUI.Img(f.transform, "Bioma" + b, "Sprites/painel", aberto ? ITMUI.Hex(bi.cor) : ITMUI.Hex("3a3d50"));
                 ITMUI.Local(moldura.rectTransform, x, 0, 210, 108);
                 var mask = ITMUI.Img(moldura.transform, "Mascara", "Sprites/painel", Color.white);
-                ITMUI.Local(mask.rectTransform, 0, 0, 200, 98); mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-                var foto = ITMUI.Img(mask.transform, "Foto", bi.foto, aberto ? Color.white : new Color(0.3f, 0.3f, 0.38f));
-                ITMUI.Encher(foto.rectTransform); foto.raycastTarget = false;
+                ITMUI.Local(mask.rectTransform, 0, 0, 200, 98); mask.gameObject.AddComponent<Mask>().showMaskGraphic = false; mask.raycastTarget = false;
+                var foto = ITMUI.Img(mask.transform, "Foto", ITMHistoria.Arte(b), aberto ? Color.white : new Color(0.3f, 0.3f, 0.38f));
+                ITMUI.Local(foto.rectTransform, 0, 14, 200, 416); foto.raycastTarget = false;   // V2.1g: a arte do bioma (parte do meio)
+                var simbM = ITMUI.Img(moldura.transform, "Simbolo", ITMHistoria.Simbolo(b), aberto ? Color.white : new Color(0.45f, 0.45f, 0.55f)); simbM.preserveAspect = true;
+                ITMUI.Local(simbM.rectTransform, -78, 34, 54, 54); simbM.raycastTarget = false;
                 var faixaN = ITMUI.Img(mask.transform, "Faixa", null, new Color(0.03f, 0.04f, 0.18f, 0.72f));
                 ITMUI.Local(faixaN.rectTransform, 0, -30, 200, 38); faixaN.raycastTarget = false;
                 var tn = ITMUI.Txt(faixaN.transform, "T", aberto ? bi.nome + "  <color=#FFD23F>★" + ITMHistoria.EstrelasBioma(b) + "</color>" : bi.nome, 18, Color.white, TextAnchor.MiddleCenter);

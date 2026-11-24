@@ -123,6 +123,7 @@ def banco(M, P, y=-36, z=21.5, m=None, abas=True, larg=40):
 def volante(M, P, y=17, z=55, m=None):
     m = m or M['PRETO']
     P(cil((0, y + 5, z - 6), 2.2, 18, rot=(60, 0, 0), v=16), M['PRETO'])
+    P(tubo([(0, y + 12.8, z - 10.5), (0, y + 19, z - 22), (0, y + 21, 8)], 1.9, 'coluna'), M['PRETO'])   # V2.1g: a coluna desce até ao chão (antes ficava a voar nalguns karts)
     P(toro((0, y, z), 11, 2.0, rot=(60, 0, 0), seg=40, mseg=12), m)
     P(cil((0, y + 0.2, z + 0.3), 4, 2.4, rot=(60, 0, 0), v=24), M['ESC'])
 

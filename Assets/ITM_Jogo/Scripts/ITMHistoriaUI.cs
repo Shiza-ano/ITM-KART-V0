@@ -52,7 +52,7 @@ namespace ITMJogo
         {
             tAviso = ITMUI.Txt(palco, "Aviso", "", 40, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tAviso.rectTransform, 960, 760, 1500, 120); ITMUI.Contorno(tAviso, ITMUI.AzulEscuro, 4f);
-            tAviso.color = new Color(1, 1, 1, 0);
+            tAviso.color = new Color(1, 1, 1, 0); tAviso.raycastTarget = false;
         }
 
         static Button Botao(Transform pai, string nome, Color cor, string texto, int tam, Color corTexto, float cx, float cy, float w, float h, System.Action acao)
@@ -62,7 +62,13 @@ namespace ITMJogo
             var im = bt.GetComponent<Image>();
             ITMUI.Contorno(im, ITMUI.AzulEscuro, 4f); ITMUI.Sombra(im, new Color(0, 0, 0.1f, 0.5f), 6f);
             var t = ITMUI.TextoDe(bt);
-            if (t != null) { ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(t, tam, 14); }
+            if (t != null)
+            {
+                // V2.1g: texto escuro sem contorno (contorno azul-escuro em letras azul-escuras borrava as letras todas)
+                if (corTexto.grayscale > 0.5f) ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f);
+                ITMUI.UmaLinha(t, tam, 14);
+                t.rectTransform.offsetMin = new Vector2(12, 6); t.rectTransform.offsetMax = new Vector2(-12, -6);
+            }
             return bt;
         }
 
@@ -107,15 +113,18 @@ namespace ITMJogo
             var mold = ITMUI.Img(raiz, "Moldura", "Sprites/painel", aberto ? cor : ITMUI.Hex("4a4d60"));
             ITMUI.Local(mold.rectTransform, 0, 0, 280, 600); ITMUI.Contorno(mold, ITMUI.AzulEscuro, 5f);
             var mask = ITMUI.Img(raiz, "Mascara", "Sprites/painel", Color.white); ITMUI.Local(mask.rectTransform, 0, -20, 250, 520);
-            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-            var foto = ITMUI.Img(mask.transform, "Foto", bi.foto, aberto ? Color.white : new Color(0.28f, 0.28f, 0.36f)); foto.preserveAspect = false;
-            ITMUI.Local(foto.rectTransform, 0, 0, 925, 520); foto.raycastTarget = false;   // a foto (16:9) cortada ao alto
+            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false; mask.raycastTarget = false;   // V2.1g: a máscara tapava o clique no cartão
+            var foto = ITMUI.Img(mask.transform, "Arte", ITMHistoria.Arte(i), aberto ? Color.white : new Color(0.28f, 0.28f, 0.36f)); foto.preserveAspect = false;
+            ITMUI.Local(foto.rectTransform, 0, 0, 250, 520); foto.raycastTarget = false;   // V2.1g: arte desenhada do bioma (já não é a foto de um mapa)
             // nome no topo, em faixa (como as placas dos episódios do AB Go)
             var placa = ITMUI.Img(raiz, "Placa", "Sprites/pilula", Color.white); ITMUI.Local(placa.rectTransform, 0, 262, 290, 92);
             ITMUI.Contorno(placa, aberto ? cor : ITMUI.Hex("4a4d60"), 5f); placa.raycastTarget = false;
             var tn = ITMUI.Txt(placa.transform, "Nome", bi.nome, 32, ITMUI.AzulEscuro, TextAnchor.MiddleCenter); ITMUI.Encher(tn.rectTransform);
             tn.rectTransform.offsetMin = new Vector2(16, 6); tn.rectTransform.offsetMax = new Vector2(-16, -6);
             tn.resizeTextForBestFit = true; tn.resizeTextMinSize = 14; tn.resizeTextMaxSize = 32; tn.raycastTarget = false;
+            var simb = ITMUI.Img(raiz, "Simbolo", ITMHistoria.Simbolo(i), aberto ? Color.white : new Color(0.45f, 0.45f, 0.55f)); simb.preserveAspect = true;
+            ITMUI.Local(simb.rectTransform, 0, 178, 112, 112); simb.raycastTarget = false;
+            ITMUI.Sombra(simb, new Color(0, 0, 0.1f, 0.5f), 5f);
             var num = ITMUI.Txt(raiz, "Num", (i + 1).ToString(), 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(num.rectTransform, -112, 300, 50, 50); ITMUI.Contorno(num, ITMUI.AzulEscuro, 3f); num.raycastTarget = false;
             // em baixo: estrelas e pistas feitas
             var baixo = ITMUI.Img(mask.transform, "Baixo", null, new Color(0.03f, 0.04f, 0.18f, 0.82f)); ITMUI.Local(baixo.rectTransform, 0, -215, 250, 90); baixo.raycastTarget = false;
@@ -130,7 +139,7 @@ namespace ITMJogo
             else if (ITMHistoria.BiomaFeito(i))
             {
                 var ok = ITMUI.Img(raiz, "Feito", "Sprites/circulo", ITMUI.Hex("3cc43a")); ITMUI.Local(ok.rectTransform, 110, 300, 64, 64); ITMUI.Contorno(ok, ITMUI.AzulEscuro, 4f); ok.raycastTarget = false;
-                var tk = ITMUI.Txt(ok.transform, "T", "✔", 38, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tk.rectTransform); tk.raycastTarget = false;
+                var tk = ITMUI.Txt(ok.transform, "T", "OK", 26, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tk.rectTransform); tk.raycastTarget = false;
             }
             else pulsar.Add(raiz);
             // a frase do bioma aparece por baixo
@@ -176,6 +185,7 @@ namespace ITMJogo
 
             // topo: bioma e pista
             var chip = ITMUI.Img(palco, "Bioma", "Sprites/pilula", cor); ITMUI.PosC(chip.rectTransform, 960, 52, 520, 64); ITMUI.Contorno(chip, ITMUI.AzulEscuro, 4f);
+            var sbc = ITMUI.Img(palco, "Simbolo", ITMHistoria.Simbolo(b), Color.white); sbc.preserveAspect = true; ITMUI.PosC(sbc.rectTransform, 680, 60, 110, 110);
             var tc = ITMUI.Txt(chip.transform, "T", bi.nome, 34, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tc.rectTransform); ITMUI.Contorno(tc, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(tc, 34, 14);
             var tp = ITMUI.Txt(palco, "Pista", (p == ITMHistoria.PistaBoss ? "BOSS · " : "PISTA " + (p + 1) + "/4 · ") + pi.nome, 34, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(tp.rectTransform, 960, 116, 1400, 44); ITMUI.Contorno(tp, ITMUI.AzulEscuro, 3f);

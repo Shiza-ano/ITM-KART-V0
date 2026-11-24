@@ -193,6 +193,14 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [ ] Por fazer/a ver no teste: missões por personagem; a aura do boss na ronda com escolta pode ir para o bot errado;
       confirmar personagens com o grupo; nomes dos troços são provisórios.
 
+## Bloco 10 (V2.1g) — 24/11/2026 · correções do 1.º teste do modo história
+- [x] Cartões dos biomas não davam clique (a máscara da imagem apanhava o rato); textos escuros dos botões sem contorno
+      (MENU / troca de joias / GARAGEM estavam borrados); nome do kart na garagem cabe na aba (nomes compridos).
+- [x] Arte desenhada de cada bioma + símbolo (`Ferramentas/biomas_arte.py` → `ITM_UI/Biomas/`), também no menu.
+- [x] Elétrico 28 → ELÉTRICO 67. Carro Fúnebre → ABÓBORA ASSOMBRADA (`abobora`). ITM escrito no Kart do Colégio.
+- [x] LENDAS refeitos: Trenó (sem rodas, 4 esquis), Vulcão, Fusca (portas em asa de gaivota), crânio do T-Rex (todos os
+      níveis), Fórmula (sem peças a voar). Coluna do volante desce até ao chão em todos os karts (reexportados os 24).
+
 ## (histórico) IDEIA EM ESTUDO (24/11): MODO HISTÓRIA POR BIOMAS (estilo ABGO)
 - 6 biomas, cada um = 1 A-B + 2 circuitos (usa os 6 A-B e os 12 circuitos). "Volta ao Mundo ITM":
   Porto (Porto A-B, Porto, Colégio) · Atlântico Norte (Açores, Base Mecha, Lapónia) · Brasil (Rio A-B, Favela, Arena) ·
