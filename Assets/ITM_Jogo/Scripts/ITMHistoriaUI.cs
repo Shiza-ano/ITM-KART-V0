@@ -40,7 +40,7 @@ namespace ITMJogo
 
         void Limpar()
         {
-            pulsar.Clear();
+            pulsar.Clear(); zonas.Clear(); zonasAcao.Clear();
             for (int i = palco.childCount - 1; i >= 0; i--) Destroy(palco.GetChild(i).gameObject);
             var cv = palco.parent;
             for (int i = cv.childCount - 1; i >= 0; i--) { var c = cv.GetChild(i); if (c != palco) Destroy(c.gameObject); }
@@ -145,16 +145,31 @@ namespace ITMJogo
             // a frase do bioma aparece por baixo
             var fr = ITMUI.Txt(raiz, "Frase", aberto ? bi.frase : "", 18, new Color(1, 1, 1, 0.85f), TextAnchor.UpperCenter);
             ITMUI.Local(fr.rectTransform, 0, -340, 290, 70); fr.raycastTarget = false;
-            mold.raycastTarget = true;   // V2.1h: o ITMUI.Img cria as imagens SEM receber cliques — por isso o cartão não abria
-            var bt = mold.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
+            // V2.1i: o cartão INTEIRO é um botão gigante — uma camada invisível por cima de tudo (foto, nome, símbolo)
+            var clique = ITMUI.Img(raiz, "Clique", null, new Color(1, 1, 1, 0)); ITMUI.Local(clique.rectTransform, 0, 0, 300, 700);
+            clique.raycastTarget = true; clique.transform.SetAsLastSibling();
+            var bt = clique.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None; bt.targetGraphic = clique;
             int ii = i;
-            bt.onClick.AddListener(() =>
-            {
-                if (!ITMHistoria.BiomaAberto(ii)) { ITMSons.Erro(); Avisar("FECHADO: VENCE O BOSS DO " + ITMHistoria.Biomas[Mathf.Max(0, ii - 1)].nome); return; }
-                ITMSons.Clique();
-                int pp = 0; while (pp < ITMHistoria.PistaBoss && ITMHistoria.PistaFeita(ii, pp)) pp++;
-                MostrarPista(ii, pp, -1);
-            });
+            Zona(clique.rectTransform, () => EscolherBioma(ii)); var zB = zonasAcao[zonasAcao.Count - 1];
+            bt.onClick.AddListener(() => zB());
+        }
+
+        // escolher um bioma: abre a GARAGEM do bioma (só os karts dele) e o JOGAR da garagem leva aos modos da pista
+        // V2.1i: zonas clicáveis verificadas também à mão no Update (plano B se algum gráfico apanhar o rato)
+        readonly List<RectTransform> zonas = new List<RectTransform>();
+        readonly List<System.Action> zonasAcao = new List<System.Action>();
+        int frameEscolha = -1, frameZona = -1;
+        void Zona(RectTransform rt, System.Action a) { zonas.Add(rt); zonasAcao.Add(() => { if (frameZona == Time.frameCount) return; frameZona = Time.frameCount; a(); }); }
+        void EscolherBioma(int ii)
+        {
+            if (frameEscolha == Time.frameCount) return;   // o botão e a verificação do Update no mesmo clique
+            frameEscolha = Time.frameCount;
+            if (!ITMHistoria.BiomaAberto(ii)) { ITMSons.Erro(); Avisar("FECHADO: VENCE O BOSS DO " + ITMHistoria.Biomas[Mathf.Max(0, ii - 1)].nome); return; }
+            ITMSons.Clique();
+            int pp = 0; while (pp < ITMHistoria.PistaBoss && ITMHistoria.PistaFeita(ii, pp)) pp++;
+            b = ii; p = pp; e = -1;
+            try { AbrirGaragem(true); }
+            catch (System.Exception ex) { Debug.LogException(ex); MostrarPista(ii, pp, -1); }   // se a garagem falhar, vai direto aos modos
         }
 
         // ================================================================== 2. PISTA
@@ -287,7 +302,9 @@ namespace ITMJogo
                 var tlt = ITMUI.Txt(tl.transform, "T", "<color=#FFD23F>★</color> " + ITMHistoria.EstrelasPista(b, p) + " / " + ITMHistoria.EstrelasParaDesbloqueio(b, p), 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tlt.rectTransform); tlt.raycastTarget = false;
             }
             anel.raycastTarget = true; var bt = anel.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
-            bt.onClick.AddListener(() => { ITMSons.Clique(); MostrarPista(b, p, ITMHistoria.EventoDesbloqueio); });
+            System.Action aC = () => { ITMSons.Clique(); MostrarPista(b, p, ITMHistoria.EventoDesbloqueio); };
+            Zona(anel.rectTransform, aC); var zC = zonasAcao[zonasAcao.Count - 1];
+            bt.onClick.AddListener(() => zC());
             if (sel) pulsar.Add(raiz);
         }
 
@@ -306,7 +323,9 @@ namespace ITMJogo
             var te = ITMUI.Txt(raiz, "Estrelas", ITMHistoriaCorrida.Estrelas(ITMHistoria.Estrelas(b, p, k)), 40, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(te.rectTransform, 0, -122, 240, 44); ITMUI.Contorno(te, ITMUI.AzulEscuro, 3f); te.raycastTarget = false;
             anel.raycastTarget = true; var bt = anel.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
             int kk = k;
-            bt.onClick.AddListener(() => { ITMSons.Clique(); MostrarPista(b, p, kk); });
+            System.Action aM = () => { ITMSons.Clique(); MostrarPista(b, p, kk); };
+            Zona(anel.rectTransform, aM); var zM = zonasAcao[zonasAcao.Count - 1];
+            bt.onClick.AddListener(() => zM());
             if (sel) pulsar.Add(raiz);
         }
 
@@ -323,22 +342,28 @@ namespace ITMJogo
             ITMHistoria.Comecar(b, p, e);
         }
 
-        void AbrirGaragem()
+        void AbrirGaragem() { ITMSons.Clique(); AbrirGaragem(false); }
+
+        void AbrirGaragem(bool doMundo)
         {
-            ITMSons.Clique();
             int bb = b, pp = p, ee = e;
             ITMGaragemTeste.FiltroKarts = ITMHistoria.Biomas[b].karts;
             ITMGaragemTeste.TemaBioma = b;
             ITMHistoria.B = b;
             ITMHistoria.KartDoBioma();   // garante que o kart escolhido é deste bioma (e que tens pelo menos um)
             Destroy(palco.parent.gameObject);
-            System.Action voltar = () =>
+            System.Action irPista = () =>
             {
                 ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1;
                 var ui = Criar(); ui.MostrarPista(bb, pp, ee);
             };
-            ITMGaragemTeste.Abrir(id => voltar());
-            ITMGaragemTeste.AoVoltar = voltar;
+            System.Action voltar = doMundo ? (System.Action)(() =>
+            {
+                ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1;
+                var ui = Criar(); ui.MostrarMundo();
+            }) : irPista;
+            ITMGaragemTeste.Abrir(id => irPista());   // JOGAR na garagem → os modos da pista
+            ITMGaragemTeste.AoVoltar = voltar;        // voltar → de onde se veio (mundo ou pista)
         }
 
         void Update()
@@ -350,6 +375,10 @@ namespace ITMJogo
                 avisoT -= Time.unscaledDeltaTime;
                 tAviso.color = new Color(1, 1, 1, Mathf.Clamp01(avisoT * 2f));
             }
+            // V2.1i: plano B para o clique nos cartões (mesmo que algum gráfico por cima apanhe o rato)
+            if (Input.GetMouseButtonDown(0))
+                for (int i = zonas.Count - 1; i >= 0; i--)
+                    if (zonas[i] != null && RectTransformUtility.RectangleContainsScreenPoint(zonas[i], Input.mousePosition, null)) { zonasAcao[i](); return; }
             if (Input.GetKeyDown(KeyCode.Escape)) { if (emPista) MostrarMundo(); else SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
             if (emPista)
             {
