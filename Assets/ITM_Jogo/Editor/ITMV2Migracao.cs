@@ -197,6 +197,45 @@ namespace ITMJogo
             EditorUtility.DisplayDialog("ITM Kart · APV", "Luz cozinhada em " + feitos + " mapas.", "OK");
         }
 
+        // V2.1i: CONTINUAR o 5b sem recomeçar: salta os mapas que já têm luz cozida e coze os que faltam com as sondas
+        // mais espaçadas (os A-B de 3,5 km com sondas a 1 m demoravam 5-6 h cada e enchiam a memória a 97%).
+        [MenuItem("ITM/V2/5e. Luz cozinhada — CONTINUAR (salta os já cozidos, mais rápido)", false, 34)]
+        static void APVContinuar()
+        {
+            var lista = new List<string>(); var feitos = new List<string>();
+            foreach (var c in EditorBuildSettings.scenes)
+            {
+                if (c == null || !c.enabled) continue;
+                string nome = System.IO.Path.GetFileNameWithoutExtension(c.path);
+                if (!nome.StartsWith("ITM_") || System.Array.IndexOf(CenasMenu, nome) >= 0) continue;
+                if (JaCozido(c.path)) feitos.Add(nome); else lista.Add(c.path);
+            }
+            if (lista.Count == 0) { EditorUtility.DisplayDialog("ITM Kart · APV", "Todos os mapas já têm luz cozida (" + feitos.Count + "). Podes passar ao 5c.", "OK"); return; }
+            string nomes = ""; foreach (var l in lista) nomes += "\n• " + System.IO.Path.GetFileNameWithoutExtension(l);
+            if (!EditorUtility.DisplayDialog("ITM Kart · APV", feitos.Count + " mapas já estão cozidos (saltam-se).\nFaltam " + lista.Count + ":" + nomes + "\n\nCoze-os com as sondas mais espaçadas (bem mais rápido). Continuar?", "Cozinhar", "Cancelar")) return;
+            if (!LigarAPVNoPipeline()) return;
+            EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
+            int n = 0;
+            for (int i = 0; i < lista.Count; i++)
+            {
+                EditorUtility.DisplayProgressBar("ITM Kart · APV", "A cozinhar " + System.IO.Path.GetFileNameWithoutExtension(lista[i]) + " (" + (i + 1) + "/" + lista.Count + ")", (float)i / lista.Count);
+                var cena = EditorSceneManager.OpenScene(lista[i], OpenSceneMode.Single);
+                if (Cozinhar(cena, true)) n++;
+            }
+            EditorUtility.ClearProgressBar();
+            EditorUtility.DisplayDialog("ITM Kart · APV", "Luz cozinhada em mais " + n + " mapas (" + (n + feitos.Count) + " no total). Agora: commit/push e 5c.", "OK");
+        }
+
+        // um mapa está cozido se a pasta com o nome dele (ao lado da cena) já tem os dados das sondas
+        static bool JaCozido(string caminhoCena)
+        {
+            string pasta = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(caminhoCena), System.IO.Path.GetFileNameWithoutExtension(caminhoCena));
+            if (!System.IO.Directory.Exists(pasta)) return false;
+            foreach (var f in System.IO.Directory.GetFiles(pasta, "*.bytes", System.IO.SearchOption.AllDirectories))
+                if (f.EndsWith(".CellData.bytes") && new System.IO.FileInfo(f).Length > 0) return true;
+            return false;
+        }
+
         static bool LigarAPVNoPipeline()
         {
             var pipe = AssetDatabase.LoadAssetAtPath<ScriptableObject>(Pipeline);
@@ -208,7 +247,9 @@ namespace ITMJogo
             return ok;
         }
 
-        static bool Cozinhar(UnityEngine.SceneManagement.Scene cena)
+        static bool Cozinhar(UnityEngine.SceneManagement.Scene cena) { return Cozinhar(cena, false); }
+
+        static bool Cozinhar(UnityEngine.SceneManagement.Scene cena, bool leve)
         {
             if (!cena.IsValid() || !cena.name.StartsWith("ITM_") || System.Array.IndexOf(CenasMenu, cena.name) >= 0) return false;
             // 2) Probe Volume global (a classe vem do pacote Core RP; procura-se pelo nome para não depender da versão)
@@ -221,6 +262,15 @@ namespace ITMJogo
             if (pv == null) pv = pvGo.AddComponent(tipoPV);
             var spv = new SerializedObject(pv);
             PorEnum(spv, "mode", "Global", 0);
+            if (leve)
+            {
+                // sondas mais espaçadas: um só nível de subdivisão "do meio" (em vez de chegar ao de 1 m) → muitas menos sondas
+                var ov = spv.FindProperty("overridesSubdivLevels"); if (ov != null) ov.boolValue = true;
+                var hi = spv.FindProperty("highestSubdivLevelOverride"); if (hi != null) hi.intValue = 1;
+                var lo = spv.FindProperty("lowestSubdivLevelOverride"); if (lo != null) lo.intValue = 1;
+                var fe = spv.FindProperty("fillEmptySpaces"); if (fe != null) fe.boolValue = false;
+                if (ov == null || hi == null) Debug.LogWarning("ITM APV: não encontrei os campos de espaçamento do Probe Volume — coze com o espaçamento normal.");
+            }
             spv.ApplyModifiedProperties();
             // 3) cenário estático a contribuir para a luz e a recebê-la pelas sondas (nada de lightmaps)
             foreach (var g in cena.GetRootGameObjects())
