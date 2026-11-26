@@ -236,6 +236,20 @@ namespace ITMJogo
             return false;
         }
 
+        // V2.1k: DESLIGAR a luz cozida e voltar ao visual de antes. Com o APV, a luz do céu azul cozida nas sondas pintava a
+        // relva de azul-arroxeado (parecia água mal feita). O pipeline volta às "Light Probes" normais: os mapas usam outra
+        // vez a luz ambiente do ITMLuz. Os dados cozidos ficam no disco (5a/5b voltam a ligar o APV).
+        [MenuItem("ITM/V2/5f. DESLIGAR luz cozida (voltar ao visual de antes)", false, 36)]
+        static void APVDesligar()
+        {
+            var pipe = AssetDatabase.LoadAssetAtPath<ScriptableObject>(Pipeline);
+            if (pipe == null) { EditorUtility.DisplayDialog("ITM Kart · APV", "Não encontrei o pipeline em Assets/Rendering.", "OK"); return; }
+            var sp = new SerializedObject(pipe);
+            bool ok = PorEnum(sp, "m_LightProbeSystem", "LegacyLightProbes", 0);
+            sp.ApplyModifiedProperties(); EditorUtility.SetDirty(pipe); AssetDatabase.SaveAssets();
+            EditorUtility.DisplayDialog("ITM Kart · APV", ok ? "Luz cozida DESLIGADA: os mapas voltam ao visual de antes.\nFaz commit/push do ficheiro Default_PipelineAsset para os testers terem o mesmo (já não precisam do ZIP)." : "Não consegui mudar o pipeline (vê a Consola).", "OK");
+        }
+
         static bool LigarAPVNoPipeline()
         {
             var pipe = AssetDatabase.LoadAssetAtPath<ScriptableObject>(Pipeline);

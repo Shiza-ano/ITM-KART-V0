@@ -8,13 +8,21 @@ namespace ITMJogo
     public partial class ITMGaragemTeste
     {
         static Transform gt;   // pai das peças da garagem do bioma (só durante a montagem)
-        static GameObject C(float x, float y, float z, float sx, float sy, float sz, string cor, float yaw = 0f) { return Cubo(gt, x, y, z, sx, sy, sz, cor, 0.008f, yaw); }
-        static GameObject F(PrimitiveType tp, float x, float y, float z, float sx, float sy, float sz, string cor) { return Forma(tp, gt, new Vector3(x, y, z), new Vector3(sx, sy, sz), ITMUI.Hex(cor), 0.008f); }
+        // V2.1k: as garagens dos biomas estavam claríssimas (não pareciam um interior): as cores das peças ficam a 62 %
+        const float Escurecer = 0.62f;
+        static Color Esc(string cor) { var c = ITMUI.Hex(cor); return new Color(c.r * Escurecer, c.g * Escurecer, c.b * Escurecer, 1f); }
+        static GameObject C(float x, float y, float z, float sx, float sy, float sz, string cor, float yaw = 0f)
+        {
+            var g = Forma(PrimitiveType.Cube, gt, new Vector3(x, y, z), new Vector3(sx, sy, sz), Esc(cor), 0.008f);
+            if (yaw != 0f) g.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            return g;
+        }
+        static GameObject F(PrimitiveType tp, float x, float y, float z, float sx, float sy, float sz, string cor) { return Forma(tp, gt, new Vector3(x, y, z), new Vector3(sx, sy, sz), Esc(cor), 0.008f); }
         static GameObject B(PrimitiveType tp, float x, float y, float z, float sx, float sy, float sz, string cor, float em = 1.5f) { return Brilho(gt, tp, new Vector3(x, y, z), new Vector3(sx, sy, sz), cor, em); }
         static void Lz(float x, float y, float z, string cor, float alcance, float forca)
         {
             var g = new GameObject("LuzGaragem"); g.transform.SetParent(gt, false); g.transform.localPosition = new Vector3(x, y, z);
-            var l = g.AddComponent<Light>(); l.type = LightType.Point; l.range = alcance; l.intensity = forca; l.color = ITMUI.Hex(cor); l.shadows = LightShadows.None;
+            var l = g.AddComponent<Light>(); l.type = LightType.Point; l.range = alcance; l.intensity = forca * 0.75f; l.color = ITMUI.Hex(cor); l.shadows = LightShadows.None;
         }
         static void Rodar(GameObject g, float rx, float ry, float rz) { g.transform.localRotation = Quaternion.Euler(rx, ry, rz); }
 
@@ -32,7 +40,7 @@ namespace ITMJogo
             // foco por cima do prato (o kart fica sempre bem iluminado, como na oficina do free play)
             var fg = new GameObject("Foco Prato"); fg.transform.SetParent(gt, false); fg.transform.localPosition = new Vector3(0, 4.2f, 0.6f);
             fg.transform.localRotation = Quaternion.Euler(84f, 0, 0);
-            var fl = fg.AddComponent<Light>(); fl.type = LightType.Spot; fl.spotAngle = 62f; fl.range = 8f; fl.intensity = 2.2f; fl.color = ITMUI.Hex("f2f4ff"); fl.shadows = LightShadows.None;
+            var fl = fg.AddComponent<Light>(); fl.type = LightType.Spot; fl.spotAngle = 50f; fl.range = 8f; fl.intensity = 1.8f; fl.color = ITMUI.Hex("f2f4ff"); fl.shadows = LightShadows.None;
         }
 
         static void OficinaBioma(Transform t, int b)

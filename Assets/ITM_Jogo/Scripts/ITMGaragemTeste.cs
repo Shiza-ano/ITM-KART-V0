@@ -388,6 +388,12 @@ namespace ITMJogo
             var lg = new GameObject("Luz Oficina"); lg.transform.SetParent(t, false);
             lg.transform.rotation = Quaternion.Euler(58f, 165f, 0f);
             var luz = lg.AddComponent<Light>(); luz.type = LightType.Directional; luz.intensity = 1.05f; luz.color = ITMUI.Hex("ffe6bf"); luz.shadows = LightShadows.Soft;
+            if (TemaBioma >= 0 && TemaBioma < ITMHistoria.Biomas.Length)
+            {
+                // V2.1k: garagem do bioma = interior à noite: pouco sol, ambiente escuro (as luzes da garagem é que iluminam)
+                luz.intensity = 0.35f;
+                RenderSettings.ambientLight = Color.Lerp(new Color(0.13f, 0.13f, 0.17f), ITMUI.Hex(ITMHistoria.Biomas[TemaBioma].cor), 0.12f);
+            }
             var cg = new GameObject("Camara Garagem"); cg.transform.SetParent(t, false);
             cg.transform.localPosition = new Vector3(1.3f, 2.6f, 7.4f);
             cg.transform.LookAt(t.position + new Vector3(1.8f, 0.6f, -0.3f));   // no ecrã, +x do mundo fica à esquerda: o prato aparece à direita da tábua
