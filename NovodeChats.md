@@ -239,3 +239,9 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - Personagens por pista (provisório): Porto: tutorial/Mourão/MJC/Francesinha · Atlântico: Santos/Mecha Paulo/Vicente/Hélder ·
   Brasil: Coxinha/Paula/Gavião/Cria do Rio · Faroeste: Team Dino Guy/.PNG Guy/Dino/Magma · Riviera: Rui Turbo/Jhonny B./Mei Vox/
   Mentelisa · Espectro: João o Sujo/Dragão Azul/Paulo Animatronic/Espectro.
+
+## Bloco 13 (V2.1j) — 26/11/2026
+- [x] **4.ª simulação com 100 jogadores** (doc "ITM Kart V2.1j — Simulação com 100 jogadores"): média 7,5 → 7,8; 93 de 100
+      dão 7 ou mais (eram 84); 1 h por dia 86 (eram 83). Subiu mais: som e música (6,5 → 8,2), fãs de AB Go (7,7 → 8,4).
+      Desceu: progressão e economia (7,6 → 7,4: moedas, joias e gomos confundem; LENDA caros). Pedidos: online 16,
+      economia 20 (11 + 9), ranking do contra-relógio 10, mais personagens 10, missões por personagem 9.
