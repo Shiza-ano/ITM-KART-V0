@@ -34,7 +34,7 @@ namespace ITMJogo
             // mais largos, sobravam ~90 px de cada lado). O que está preso à direita (moedas, ícones, evento) vai até à
             // borda, o passe estica até às margens e o lado esquerdo encosta à esquerda.
             palco.anchorMin = Vector2.zero; palco.anchorMax = Vector2.one; palco.sizeDelta = Vector2.zero; palco.anchoredPosition = Vector2.zero;
-            ITMHistoria.Sair(); ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1;   // V2.1: de volta ao menu
+            ITMHistoria.Sair(); ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1; ITMEventoSemana.Ativo = false;   // V2.1: de volta ao menu
             fundoMenu = ITMUI.Fundo(cv.transform, ITMAdmin.CaminhoFundo, Color.white);
 
             // v0.9p MENU REFEITO: fundo 3D com 5 pilotos, gradiente suave à esquerda (para os botões se lerem), logo em cima à
@@ -259,7 +259,7 @@ namespace ITMJogo
             int porFazer = 0; foreach (var d in ITMDesafios.DoDia()) if (!d.feito) porFazer++;
             if (false) Chip(0, "MAPA DA SEMANA ×2", ITMJornada.NomeMapaSemana + " · pódios " + Mathf.Min(ps, ITMJornada.MetaSemana) + "/" + ITMJornada.MetaSemana + (ps >= ITMJornada.MetaSemana ? " ✔" : ""), ITMUI.Amarelo, "Sprites/icone_modo_voltas");
             if (false) Chip(1, "1.ª VITÓRIA DO DIA", ITMJornada.VitoriaDoDiaPorGanhar ? "+" + ITMJornada.BonusVitoriaDia + " moedas por ganhar" : "feita ✔", ITMJornada.VitoriaDoDiaPorGanhar ? ITMUI.Laranja : ITMUI.Hex("3CB44B"), "Sprites/medalha");
-            if (false) Chip(2, g > 0 ? g + " GOMO" + (g > 1 ? "S" : "") + " GRÁTIS" : "GOMO GRÁTIS", g > 0 ? "abre na garagem" : "faltam " + ITMJornada.KmParaGomo.ToString("0") + " km", ITMUI.Hex("7CE07A"), "Sprites/brilho");
+            if (false) Chip(2, g > 0 ? g + " MELHORIA" + (g > 1 ? "S" : "") + " GRÁTIS" : "MELHORIA GRÁTIS", g > 0 ? "abre na garagem" : "faltam " + ITMJornada.KmParaGomo.ToString("0") + " km", ITMUI.Hex("7CE07A"), "Sprites/brilho");
             if (false) Chip(1, "DESAFIOS DE HOJE", porFazer > 0 ? porFazer + " por fazer" : "todos feitos ✔", porFazer > 0 ? Color.white : ITMUI.Hex("3CB44B"), "Sprites/icone_modo_taca");
         }
 
@@ -287,10 +287,10 @@ namespace ITMJogo
         {
             switch (n)
             {
-                case 5: return "3 GOMOS";
+                case 5: return "3 MELHORIAS";
                 case 10: return "EMOTE";
                 case 15: return "PILOTO";
-                case 20: return "5 GOMOS";
+                case 20: return "5 MELHORIAS";
                 case 25: return "PRATA";
                 case 30: return "KART\n+3 000";
             }
@@ -446,6 +446,7 @@ namespace ITMJogo
             PlayerPrefs.SetInt(ITMMultijogador.ChaveJogadores, 1);
             PlayerPrefs.Save();
             ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true;
+            ITMHistoriaUI.AbrirNoMundo = true;   // V2.1l: a faixa VOLTA AO MUNDO vai direto aos biomas
             SceneManager.LoadScene(CenaSelecao);
         }
 
@@ -575,7 +576,7 @@ namespace ITMJogo
                     PlayerPrefs.Save();
                     // V2.1j: 2 JOGADORES é só FREE PLAY (karts, personagens e mapas que o jogador já tem) — nada da história
                     ITMHistoria.Sair(); ITMTacasAB.EventoAtivo = -1; ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1;
-                    ITMHistoriaUI.AbrirNaPista = ITMHistoriaUI.AbrirGaragemAoEntrar = false;
+                    ITMHistoriaUI.AbrirNaPista = ITMHistoriaUI.AbrirGaragemAoEntrar = false; ITMEventoSemana.Ativo = false;
                     if (i == 1) ITMModo.Atual = ITMModo.Modo.Corrida;
                     ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = i == 0;   // V2.1: JOGAR abre o MODO HISTÓRIA (com o FREE PLAY lá dentro)
                     SceneManager.LoadScene(CenaSelecao);
@@ -695,9 +696,14 @@ namespace ITMJogo
             LinhaDesafio(p, ITMDesafios.DaSemana(), -210, true);
             // v0.9o: desafio de amigo no contra-relógio (código copiado)
             var bc = ITMUI.Botao(p, "ColarCodigo", "Sprites/hexagono", ITMUI.Hex("2F6BEA"), "COLAR CÓDIGO DE UM AMIGO", 26, Color.white, () => { var msg = ITMDesafioAmigo.Colar().Split('\n'); ITMAvisos.Mostrar(msg[0], msg.Length > 1 ? msg[1].Replace("<size=32>", "").Replace("<size=30>", "").Replace("</size>", "") : "", ITMUI.Hex("2F6BEA")); });
-            ITMUI.Local((RectTransform)bc.transform, 380, -360, 420, 70);
-            var brec = ITMUI.Botao(p, "Recordes", "Sprites/hexagono", ITMUI.Amarelo, "RECORDES DO CONTRA-RELÓGIO", 24, ITMUI.AzulEscuro, ITMRecordesEcra.Abrir);   // v0.9p
-            ITMUI.Local((RectTransform)brec.transform, -380, -360, 420, 70);
+            ITMUI.Local((RectTransform)bc.transform, 465, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bc), 26, 12);
+            var brec = ITMUI.Botao(p, "Recordes", "Sprites/hexagono", ITMUI.Amarelo, "RANKING DO CONTRA-RELÓGIO", 24, ITMUI.AzulEscuro, ITMRecordesEcra.Abrir);   // v0.9p
+            ITMUI.Local((RectTransform)brec.transform, -465, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(brec), 24, 12);
+            // V2.1l: missões das personagens e evento da semana
+            var bmis = ITMUI.Botao(p, "Missoes", "Sprites/hexagono", ITMUI.Hex("3FE0D0"), "MISSÕES · " + ITMMissoes.FeitasTotal() + "/" + (ITMPersonagens.ITMElenco.Total * 3), 24, ITMUI.AzulEscuro, ITMMissoes.Abrir);
+            ITMUI.Local((RectTransform)bmis.transform, -155, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bmis), 24, 12);
+            var bev = ITMUI.Botao(p, "Evento", "Sprites/hexagono", ITMUI.Hex("FF7A1A"), "EVENTO: " + ITMEventoSemana.Atual.nome + (ITMEventoSemana.Feito ? " (FEITO)" : ""), 24, Color.white, ITMEventoSemana.AbrirJanela);
+            ITMUI.Local((RectTransform)bev.transform, 155, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bev), 24, 12);
             var r = ITMUI.Txt(p, "Renova", "novos desafios daqui a " + ITMDesafios.TempoAteAmanha() + " · sem castigos se faltares um dia", 24, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Local(r.rectTransform, 0, -300, 1100, 36);
         }

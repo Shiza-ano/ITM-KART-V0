@@ -16,25 +16,26 @@ namespace ITMJogo
         static System.Action freePlay;
         RectTransform palco;
         int b, p, e;
-        bool emPista;
+        bool emPista, naEscolha;
         Text tAviso; float avisoT;
         readonly List<RectTransform> pulsar = new List<RectTransform>();
 
         // V2.1j: o JOGAR do menu abre SEMPRE o mundo; só o botão MODOS do fim da corrida volta à pista e o CONCLUIR à
         // garagem do bioma que se estava a jogar
-        public static bool AbrirNaPista, AbrirGaragemAoEntrar;
+        public static bool AbrirNaPista, AbrirGaragemAoEntrar, AbrirNoMundo;
 
         public static void Abrir(System.Action aoFreePlay)
         {
             freePlay = aoFreePlay;
             var ui = Criar();
             int fb = ITMHistoria.FocoBioma, fp = ITMHistoria.FocoPista;
-            bool naPista = AbrirNaPista, naGaragem = AbrirGaragemAoEntrar;
-            AbrirNaPista = AbrirGaragemAoEntrar = false;
+            bool naPista = AbrirNaPista, naGaragem = AbrirGaragemAoEntrar, noMundo = AbrirNoMundo;
+            AbrirNaPista = AbrirGaragemAoEntrar = AbrirNoMundo = false;
             bool valido = fb >= 0 && fp >= 0 && ITMHistoria.PistaAberta(fb, fp);
             if (valido && naGaragem) { ui.b = fb; ui.p = fp; ui.e = -1; ui.AbrirGaragem(true); }
             else if (valido && naPista) ui.MostrarPista(fb, fp, -1);
-            else ui.MostrarMundo();
+            else if (noMundo) ui.MostrarMundo();
+            else ui.MostrarEscolha();   // V2.1l: o JOGAR abre primeiro a escolha HISTÓRIA / FREE PLAY
         }
 
         static ITMHistoriaUI Criar()
@@ -53,6 +54,7 @@ namespace ITMJogo
         {
             if (atual == null || atual.palco == null) return;
             if (atual.emPista && ITMHistoria.PistaAberta(atual.b, atual.p)) atual.MostrarPista(atual.b, atual.p, atual.e);
+            else if (atual.naEscolha) atual.MostrarEscolha();
             else atual.MostrarMundo();
         }
 
@@ -92,10 +94,72 @@ namespace ITMJogo
 
         static string Cara(int id) { return "Caras/" + id.ToString("00") + "_" + ITMPersonagens.ITMElenco.Ficheiros[Mathf.Clamp(id, 0, ITMPersonagens.ITMElenco.Ficheiros.Length - 1)]; }
 
+        // ================================================================== 0. ESCOLHA: HISTÓRIA ou FREE PLAY
+        // V2.1l (simulação: "perco-me entre o modo história e o free play"): dois cartões do mesmo tamanho, cada um com uma
+        // frase a dizer o que é; por baixo as MISSÕES e o EVENTO DA SEMANA.
+        void MostrarEscolha()
+        {
+            emPista = false; naEscolha = true;
+            Limpar();
+            ITMEstiloUI.Fundo(palco.parent, ITMUI.Amarelo);
+            ITMEstiloUI.Titulo(palco, "COMO QUERES JOGAR?", 960, 64, 64);
+            int total = ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12, pers = 0, mapas = 0, nm = 0;
+            for (int i = 0; i < ITMPersonagens.ITMElenco.Total; i++) if (ITMLoja.PilotoDesbloqueado(i)) pers++;
+            foreach (var m in ITMMapas.Lista) if (m.Existe) { nm++; if (m.Disponivel) mapas++; }
+            Cartao(560, "MODO HISTÓRIA", "Volta ao Mundo ITM: 6 biomas, 24 pistas.\nGanha personagens, karts e joias.", "★ " + ITMHistoria.EstrelasTotal() + " / " + total + "   ·   personagens " + pers + "/" + ITMPersonagens.ITMElenco.Total, ITMUI.Hex("2F6BEA"), true, () => { ITMSons.Clique(); MostrarMundo(); });
+            Cartao(1360, "FREE PLAY", "Escolhe o mapa, o modo e o kart.\nCorridas, contra-relógio e apanha-fruta.", "mapas abertos " + mapas + "/" + nm + "   ·   karts e personagens que já tens", ITMUI.Hex("3cc43a"), false, () =>
+            {
+                ITMSons.Clique();
+                var a = freePlay; Destroy(palco.parent.gameObject);
+                if (a != null) a();
+            });
+            Botao(palco, "Voltar", ITMUI.Laranja, "◀ MENU", 34, ITMUI.AzulEscuro, 170, 990, 240, 96, () => SceneManager.LoadScene(ITMMenuPrincipal.Cena));
+            Botao(palco, "Missoes", ITMUI.Hex("3FE0D0"), "MISSÕES · " + ITMMissoes.FeitasTotal() + "/" + (ITMPersonagens.ITMElenco.Total * 3), 28, ITMUI.AzulEscuro, 760, 990, 360, 90, ITMMissoes.Abrir);
+            Botao(palco, "Evento", ITMUI.Hex("FF7A1A"), "EVENTO DA SEMANA" + (ITMEventoSemana.Feito ? " (FEITO)" : ""), 28, Color.white, 1160, 990, 360, 90, ITMEventoSemana.AbrirJanela);
+            var j = ITMUI.Txt(palco, "Joias", ITMGemas.Joias + " JOIAS · " + ITMLoja.Moedas.ToString("#,0").Replace(",", " ") + " MOEDAS", 28, ITMUI.Hex("7FFFF0"), TextAnchor.MiddleCenter);
+            ITMUI.PosC(j.rectTransform, 960, 130, 900, 40); ITMUI.Contorno(j, ITMUI.AzulEscuro, 3f);
+            Aviso();
+        }
+
+        void Cartao(float cx, string titulo, string frase, string info, Color cor, bool historia, System.Action acao)
+        {
+            var raiz = ITMUI.Novo(palco, "Cartao" + titulo); ITMUI.PosC(raiz, cx, 540, 700, 640);
+            var sombra = ITMUI.Img(raiz, "Sombra", "Sprites/painel", new Color(0, 0, 0, 0.45f)); ITMUI.Local(sombra.rectTransform, 10, -14, 700, 640);
+            var mold = ITMUI.Img(raiz, "Moldura", "Sprites/painel", cor); ITMUI.Local(mold.rectTransform, 0, 0, 700, 640); ITMUI.Contorno(mold, ITMUI.AzulEscuro, 6f);
+            var mask = ITMUI.Img(raiz, "Mascara", "Sprites/painel", Color.white); ITMUI.Local(mask.rectTransform, 0, 40, 660, 420);
+            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false; mask.raycastTarget = false;
+            if (historia)
+                for (int b = 0; b < ITMHistoria.Biomas.Length; b++)   // as 6 artes dos biomas lado a lado
+                {
+                    var a = ITMUI.Img(mask.transform, "Arte" + b, ITMHistoria.Arte(b), ITMHistoria.BiomaAberto(b) ? Color.white : new Color(0.4f, 0.4f, 0.5f)); a.preserveAspect = false;
+                    ITMUI.Local(a.rectTransform, -275 + b * 110, 0, 110, 420);
+                    var s = ITMUI.Img(mask.transform, "S" + b, ITMHistoria.Simbolo(b), Color.white); s.preserveAspect = true; ITMUI.Local(s.rectTransform, -275 + b * 110, 150, 84, 84);
+                }
+            else
+            {
+                var f = ITMUI.Img(mask.transform, "Fundo", null, ITMUI.Hex("123a1a")); ITMUI.Encher(f.rectTransform);
+                int k = 0;
+                foreach (var m in ITMMapas.Lista)
+                {
+                    if (!m.Existe || k >= 6) continue;
+                    var ft = ITMUI.Img(mask.transform, "Mapa" + k, m.foto, m.Disponivel ? Color.white : new Color(0.3f, 0.3f, 0.38f)); ft.preserveAspect = false;
+                    ITMUI.Local(ft.rectTransform, -165 + (k % 3) * 220 - 55, 105 - (k / 3) * 210, 216, 206); k++;
+                }
+            }
+            var tt = ITMUI.Txt(raiz, "T", titulo, 60, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tt.rectTransform, 0, -215, 660, 70); ITMUI.Contorno(tt, ITMUI.AzulEscuro, 5f);
+            var fr = ITMUI.Txt(raiz, "F", frase, 24, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(fr.rectTransform, 0, -268, 660, 60); ITMUI.Contorno(fr, ITMUI.AzulEscuro, 2f);
+            var inf = ITMUI.Txt(raiz, "I", info, 22, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Local(inf.rectTransform, 0, 300, 660, 34); ITMUI.Contorno(inf, ITMUI.AzulEscuro, 3f);
+            var clique = ITMUI.Img(raiz, "Clique", null, new Color(1, 1, 1, 0)); ITMUI.Local(clique.rectTransform, 0, 0, 700, 640); clique.raycastTarget = true;
+            var bt = clique.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None; bt.targetGraphic = clique;
+            Zona(clique.rectTransform, acao); var z = zonasAcao[zonasAcao.Count - 1];
+            bt.onClick.AddListener(() => z());
+            pulsar.Add(raiz);
+        }
+
         // ================================================================== 1. VOLTA AO MUNDO
         void MostrarMundo()
         {
-            emPista = false;
+            emPista = false; naEscolha = false;
             Limpar();
             ITMEstiloUI.Fundo(palco.parent, ITMUI.Amarelo);
             ITMEstiloUI.Titulo(palco, "VOLTA AO MUNDO ITM", 960, 64, 64);
@@ -103,7 +167,7 @@ namespace ITMJogo
             var sub = ITMUI.Txt(palco, "Sub", "★ " + ITMHistoria.EstrelasTotal() + " / " + total + "   ·   " + ITMGemas.Joias + " JOIAS   ·   escolhe um bioma", 30, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(sub.rectTransform, 960, 128, 1400, 40); ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3f);
             for (int i = 0; i < ITMHistoria.Biomas.Length; i++) CartaoBioma(i, 210 + i * 300, 520);
-            Botao(palco, "Voltar", ITMUI.Laranja, "◀ MENU", 34, ITMUI.AzulEscuro, 170, 990, 240, 96, () => SceneManager.LoadScene(ITMMenuPrincipal.Cena));
+            Botao(palco, "Voltar", ITMUI.Laranja, "◀ VOLTAR", 34, ITMUI.AzulEscuro, 170, 990, 240, 96, () => { ITMSons.Clique(); MostrarEscolha(); });
             var fp = Botao(palco, "FreePlay", ITMUI.Hex("3cc43a"), "FREE PLAY", 52, Color.white, 960, 980, 520, 120, () =>
             {
                 ITMSons.Clique();
@@ -193,7 +257,7 @@ namespace ITMJogo
         // ================================================================== 2. PISTA
         void MostrarPista(int bb, int pp, int ee)
         {
-            emPista = true;
+            emPista = true; naEscolha = false;
             b = Mathf.Clamp(bb, 0, ITMHistoria.Biomas.Length - 1); p = Mathf.Clamp(pp, 0, ITMHistoria.NPistas - 1);
             ITMHistoria.FocoBioma = b; ITMHistoria.FocoPista = p;
             Limpar();
@@ -397,7 +461,7 @@ namespace ITMJogo
             if (Input.GetMouseButtonDown(0))
                 for (int i = zonas.Count - 1; i >= 0; i--)
                     if (zonas[i] != null && RectTransformUtility.RectangleContainsScreenPoint(zonas[i], Input.mousePosition, null)) { zonasAcao[i](); return; }
-            if (Input.GetKeyDown(KeyCode.Escape)) { if (emPista) MostrarMundo(); else SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
+            if (Input.GetKeyDown(KeyCode.Escape)) { if (emPista) MostrarMundo(); else if (!naEscolha) MostrarEscolha(); else SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
             if (emPista)
             {
                 if ((Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) && p < ITMHistoria.NPistas - 1) MostrarPista(b, p + 1, -1);

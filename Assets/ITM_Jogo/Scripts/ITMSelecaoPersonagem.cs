@@ -92,7 +92,15 @@ namespace ITMJogo
             {
                 PlayerPrefs.SetInt("ITM_Piloto", Mathf.Clamp(p, 0, ITMElenco.Total - 1));
                 GuardarChassis();
-                if (DoisJogadores) AbrirGaragem2(); else AbrirMapas();
+                if (DoisJogadores) AbrirGaragem2();
+                else if (ITMEventoSemana.Ativo)   // V2.1l: evento da semana — direto ao mapa e ao modo do evento
+                {
+                    var ev = ITMEventoSemana.Atual;
+                    int mi = ITMMapas.Indice(ev.cena);
+                    if (mi >= 0) { mapa = mi; ITMModo.Atual = ev.modo; ITMTacasAB.EventoAtivo = -1; Iniciar(); }
+                    else AbrirMapas();
+                }
+                else AbrirMapas();
             });
         }
 

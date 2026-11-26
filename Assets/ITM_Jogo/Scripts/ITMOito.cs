@@ -18,7 +18,7 @@ namespace ITMJogo
             var palco = ITMUI.NovoCanvas("UI Recordes", 60, out cv);
             cv.gameObject.AddComponent<ITMRecordesEcra>();
             var esc = ITMUI.Img(palco, "Fundo", null, new Color(0.03f, 0.04f, 0.15f, 0.94f)); ITMUI.Encher(esc.rectTransform);
-            var t = ITMUI.Txt(palco, "T", "RECORDES DO CONTRA-RELÓGIO", 56, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            var t = ITMUI.Txt(palco, "T", "RANKING DO CONTRA-RELÓGIO  <size=26>(carrega num mapa para ver o top 10)</size>", 56, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(t.rectTransform, 960, 70, 1600, 80); ITMUI.Contorno(t, ITMUI.AzulEscuro, 4f);
             var lista = new List<ITMMapas.Mapa>();
             foreach (var m in ITMMapas.Lista) if (!m.emBreve && !string.IsNullOrEmpty(m.cena)) lista.Add(m);
@@ -37,9 +37,39 @@ namespace ITMJogo
                     tempos += k < recs.Count ? (k > 0 ? "   " : "") + "<color=#" + (k == 0 ? "FFD23F" : k == 1 ? "D6DCE6" : "D08A4A") + ">" + (k + 1) + ".º</color> " + Formato(recs[k].tempo) + " " + Curto(recs[k].nome) : "";
                 var tt = ITMUI.Txt(linha.transform, "R", recs.Count == 0 ? "<color=#8890B0>sem tempos ainda</color>" : tempos, 20, Color.white, TextAnchor.MiddleRight);
                 ITMUI.Local(tt.rectTransform, 210, 0, 440, 44);
+                linha.raycastTarget = true;
+                var bl = linha.gameObject.AddComponent<Button>(); bl.transition = Selectable.Transition.None;
+                var mm = m; bl.onClick.AddListener(() => { ITMSons.Clique(); Top10(mm); });
             }
             var b = ITMUI.Botao(palco, "Fechar", "Sprites/hexagono", ITMUI.Laranja, "FECHAR", 34, ITMUI.AzulEscuro, () => Destroy(cv.gameObject));
             ITMUI.PosC((RectTransform)b.transform, 960, 1030, 300, 70);
+        }
+
+        // V2.1l: o TOP 10 de um mapa (nome, tempo e personagem)
+        static void Top10(ITMMapas.Mapa m)
+        {
+            Canvas cv;
+            var palco = ITMUI.NovoCanvas("UI Top10", 70, out cv);
+            var esc = ITMUI.Img(palco, "Fundo", null, new Color(0.02f, 0.03f, 0.12f, 0.9f)); ITMUI.Encher(esc.rectTransform); esc.raycastTarget = true;
+            var p = ITMUI.Img(palco, "P", "Sprites/painel", ITMUI.Hex("1a2170")); ITMUI.PosC(p.rectTransform, 960, 540, 900, 900); ITMUI.Contorno(p, ITMUI.Amarelo, 6f);
+            var t = ITMUI.Txt(p.transform, "T", "TOP 10 · " + m.nome, 44, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Local(t.rectTransform, 0, 390, 820, 60); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(t, 44, 20);
+            var recs = ITMContraRelogio.Recordes(m.cena);
+            for (int k = 0; k < 10; k++)
+            {
+                float y = 300 - k * 64;
+                var l = ITMUI.Img(p.transform, "L" + k, "Sprites/pilula", new Color(1, 1, 1, k % 2 == 0 ? 0.08f : 0.03f)); ITMUI.Local(l.rectTransform, 0, y, 800, 56);
+                string cor = k == 0 ? "FFD23F" : k == 1 ? "D6DCE6" : k == 2 ? "D08A4A" : "FFFFFF";
+                var a = ITMUI.Txt(l.transform, "P", "<color=#" + cor + ">" + (k + 1) + ".º</color>", 30, Color.white, TextAnchor.MiddleLeft); ITMUI.Local(a.rectTransform, -330, 0, 100, 50);
+                if (k >= recs.Count) { var v = ITMUI.Txt(l.transform, "V", "<color=#8890B0>—</color>", 26, Color.white, TextAnchor.MiddleLeft); ITMUI.Local(v.rectTransform, -150, 0, 300, 50); continue; }
+                var r = recs[k];
+                int pid = Mathf.Clamp(r.piloto, 0, ITMPersonagens.ITMElenco.Total - 1);
+                var cara = ITMUI.Img(l.transform, "C", "Caras/" + pid.ToString("00") + "_" + ITMPersonagens.ITMElenco.Ficheiros[pid], Color.white); cara.preserveAspect = true; ITMUI.Local(cara.rectTransform, -230, 0, 50, 50);
+                var nm = ITMUI.Txt(l.transform, "N", (string.IsNullOrEmpty(r.nome) ? "?" : r.nome) + "  <size=20><color=#9AA4C8>" + ITMPersonagens.ITMElenco.Nomes[pid] + "</color></size>", 26, Color.white, TextAnchor.MiddleLeft);
+                ITMUI.Local(nm.rectTransform, 20, 0, 400, 50); ITMUI.UmaLinha(nm, 26, 12);
+                var tm = ITMUI.Txt(l.transform, "T", Formato(r.tempo), 30, ITMUI.Hex(cor), TextAnchor.MiddleRight); ITMUI.Local(tm.rectTransform, 300, 0, 180, 50);
+            }
+            var b = ITMUI.Botao(p.transform, "Fechar", "Sprites/hexagono", ITMUI.Laranja, "FECHAR", 34, ITMUI.AzulEscuro, () => Object.Destroy(cv.gameObject));
+            ITMUI.Local((RectTransform)b.transform, 0, -385, 300, 70);
         }
 
         static string Curto(string s) { s = string.IsNullOrEmpty(s) ? "-" : s; return s.Length > 9 ? s.Substring(0, 9) : s; }
@@ -113,10 +143,14 @@ namespace ITMJogo
     // LEGENDA DAS TECLAS nas primeiras 10 corridas (quem quase não joga confundia o E com o SHIFT)
     public class ITMLegendaTeclas : MonoBehaviour
     {
-        float t; Text txt;
+        // V2.1l: além da linha com as teclas, nas 1.as 10 corridas aparecem AVISOS NA HORA CERTA (quem quase não joga
+        // confundia o E com o SHIFT): "E = USAR O ITEM" enquanto tens um item na mão e "MANTÉM SHIFT = DRIFT" quando viras
+        // com força sem derrapar (no máximo 4 vezes por corrida).
+        float t; Text txt, dica; Image caixa;
+        float dicaT, viraT; int dicasDrift; string dicaAtual = "";
         public static void Criar()
         {
-            if (ITMProgresso.Contador("corridas") >= 10) return;
+            if (ITMProgresso.Contador("corridas") >= 10 || ITMMultijogador.Ativo) return;
             new GameObject("ITM Legenda Teclas").AddComponent<ITMLegendaTeclas>();
         }
 
@@ -125,15 +159,32 @@ namespace ITMJogo
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Legenda", 19, out cv);
             transform.SetParent(cv.transform, false);
-            txt = ITMUI.Txt(palco, "T", ITMConducao.TeclaItem(1) + " = PODER     SHIFT = DRIFT     " + ITMConducao.TeclaSalto(1) + " = SALTO", 26, Color.white, TextAnchor.MiddleCenter);
+            txt = ITMUI.Txt(palco, "T", ITMConducao.TeclaItem(1) + " = ITEM     SHIFT = DRIFT     " + ITMConducao.TeclaSalto(1) + " = SALTO", 26, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(txt.rectTransform, 960, 1040, 1200, 40); ITMUI.Contorno(txt, ITMUI.AzulEscuro, 3f);
+            caixa = ITMUI.Img(palco, "Dica", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.88f)); ITMUI.PosC(caixa.rectTransform, 960, 820, 640, 76);
+            ITMUI.Contorno(caixa, ITMUI.Amarelo, 4f);
+            dica = ITMUI.Txt(caixa.transform, "T", "", 38, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(dica.rectTransform); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 3f);
+            caixa.gameObject.SetActive(false);
         }
+
+        void Mostrar(string s) { dicaAtual = s; dica.text = s; caixa.gameObject.SetActive(true); }
 
         void Update()
         {
             t += Time.deltaTime;
             if (txt != null) txt.color = new Color(1, 1, 1, Mathf.Clamp01((30f - t) / 3f));
-            if (t > 30f) Destroy(transform.root.gameObject);
+            var p = ITMPista.Atual; var k = p != null ? p.KartJogador : null;
+            if (k == null || caixa == null || !p.Comecou) return;
+            var it = k.GetComponent<ITMItens>();
+            bool temItem = it != null && it.item != ITMItens.Item.Nada;
+            // drift: a virar a fundo, depressa e sem SHIFT durante 0,7 s
+            float vel = k.Rigidbody != null ? k.Rigidbody.linearVelocity.magnitude : 0f;
+            if (Mathf.Abs(Input.GetAxis("Horizontal")) > 0.85f && vel > 14f && !Input.GetKey(KeyCode.LeftShift)) viraT += Time.deltaTime; else viraT = 0f;
+            if (viraT > 0.7f && dicasDrift < 4 && dicaT <= 0f) { dicasDrift++; dicaT = 2.4f; viraT = -3f; }
+            if (dicaT > 0f) { dicaT -= Time.deltaTime; if (dicaAtual != "MANTÉM <color=#FFD23F>SHIFT</color> PARA FAZER DRIFT") Mostrar("MANTÉM <color=#FFD23F>SHIFT</color> PARA FAZER DRIFT"); }
+            else if (temItem) { string s = "CARREGA <color=#FFD23F>" + ITMConducao.TeclaItem(1) + "</color> PARA USAR O ITEM"; if (dicaAtual != s) Mostrar(s); }
+            else if (caixa.gameObject.activeSelf) { caixa.gameObject.SetActive(false); dicaAtual = ""; }
+            if (caixa.gameObject.activeSelf) caixa.rectTransform.localScale = Vector3.one * (1f + Mathf.Sin(Time.time * 6f) * 0.03f);
         }
     }
 }

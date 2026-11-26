@@ -136,7 +136,7 @@ namespace ITMJogo
                     for (int e = 0; e < ITMEmote.Total; e++) if (!ITMLoja.EmoteDesbloqueado(e)) falta.Add(e);
                     if (falta.Count > 0) { int esc = falta[Random.Range(0, falta.Count)]; ITMLoja.DarEmote(esc); premio = "EMOTE " + ITMEmote.Nome(esc) + "!"; }
                 }
-                else if (sorte < 0.20f) { ITMJornada.GomosGratis = ITMJornada.GomosGratis + 1; premio = "+1 GOMO GRÁTIS!"; }
+                else if (sorte < 0.20f) { ITMJornada.GomosGratis = ITMJornada.GomosGratis + 1; premio = "+1 MELHORIA GRÁTIS!"; }
                 if (premio == null) ITMLoja.Ganhar(n);
                 balao.text = premio ?? "+" + n + " MOEDAS!"; balao.fontSize = premio != null && premio.Length > 16 ? 34 : 46;
                 ITMUI.Local(balao.rectTransform, 0, 20, 360, 90);

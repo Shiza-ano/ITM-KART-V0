@@ -38,6 +38,11 @@ namespace ITMJogo
             if (n <= 0) return;
             Gemas = Gemas + n;
             ITMAvisos.Mostrar("+" + n + " " + Nome(n), porque + " · tens " + Gemas, ITMUI.Hex("3FE0D0"));
+            if (PlayerPrefs.GetInt("ITM_DicaJoias", 0) == 0)   // V2.1l: a 1.ª joia explica para que servem
+            {
+                PlayerPrefs.SetInt("ITM_DicaJoias", 1);
+                ITMAvisos.Mostrar("PARA QUE SERVEM AS JOIAS?", "compram KARTS, DOURADOS e SKINS · ganham-se no MODO HISTÓRIA, nas MISSÕES e no EVENTO DA SEMANA", ITMUI.Hex("3FE0D0"));
+            }
         }
 
         public static void DefinirGemas(int n) { Gemas = n; }   // modo admin

@@ -88,7 +88,7 @@ namespace ITMJogo
             var novo = new Registo { nome = (nome ?? "?").Replace("|", "").Replace(";", ""), tempo = tempo, piloto = piloto };
             l.Add(novo);
             l.Sort((a, b) => a.tempo.CompareTo(b.tempo));
-            if (l.Count > 5) l.RemoveRange(5, l.Count - 5);
+            if (l.Count > 10) l.RemoveRange(10, l.Count - 10);   // V2.1l: ranking com 10 tempos por mapa
             int pos = l.IndexOf(novo);
             var partes = new List<string>();
             foreach (var r in l) partes.Add(r.nome + "|" + r.tempo.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + "|" + r.piloto);

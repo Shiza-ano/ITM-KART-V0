@@ -285,7 +285,7 @@ namespace ITMJogo
                 return;
             }
             var b = Botao("REPETIR", 560, () => ITMCarregamento.Ir(cena));
-            Botao("OUTRO MAPA", 960, () => { ITMSelecaoPersonagem.ComecarNaPartida = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
+            Botao("OUTRO MAPA", 960, () => { ITMEventoSemana.Ativo = false; ITMSelecaoPersonagem.ComecarNaPartida = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
             Botao("CONCLUIR", 1360, Concluir);
         }
 
@@ -307,7 +307,7 @@ namespace ITMJogo
                 jogador = 1, lugar = est >= 2 ? 1 : 4, total = 6, piloto = id, dificuldade = ITMDificuldade.Atual, mapa = cena,
                 kart = PlayerPrefs.GetString(ITMKarts.Chave, ""), modo = ITMModo.Atual, stats = ITMEventos.De(1),
             };
-            ITMDesafios.FimCorrida(rf); ITMGemas.VerDesafiosDoDia();   // V2.1: 1 joia por dia com os 3 desafios feitos
+            ITMDesafios.FimCorrida(rf); ITMGemas.VerDesafiosDoDia(); ITMMissoes.FimCorrida(rf); ITMEventoSemana.FimCorrida(rf);   // V2.1: 1 joia por dia com os 3 desafios feitos
             string jf = ITMJornada.FimCorrida(rf, moedas);
             if (jf.Length > 0) ITMAvisos.Mostrar("JORNADA", jf, ITMUI.Hex("B060FF"));
             PlayerPrefs.Save();
@@ -349,6 +349,7 @@ namespace ITMJogo
         // V2.1: CONCLUIR volta à GARAGEM (com o piloto e o kart da corrida; o kart sobe do chão como acabado de escolher)
         static void Concluir()
         {
+            ITMEventoSemana.Ativo = false;
             ITMModo.Terminar();
             ITMSelecaoPersonagem.ComecarNaPartida = false;
             ITMGaragemTeste.EntrarComElevador = true;
@@ -357,6 +358,7 @@ namespace ITMJogo
 
         static void IrMenu()
         {
+            ITMEventoSemana.Ativo = false;
             ITMModo.Terminar();
             SceneManager.LoadScene(ITMMenuPrincipal.Cena);
         }
@@ -403,7 +405,7 @@ namespace ITMJogo
                     modo = ITMModo.Atual, stats = ITMEventos.De(j),
                 };
                 ITMConquistas.FimCorrida(r);
-                ITMDesafios.FimCorrida(r); ITMGemas.VerDesafiosDoDia();   // V2.1: 1 joia por dia com os 3 desafios feitos
+                ITMDesafios.FimCorrida(r); ITMGemas.VerDesafiosDoDia(); ITMMissoes.FimCorrida(r); ITMEventoSemana.FimCorrida(r);   // V2.1: 1 joia por dia com os 3 desafios feitos
                 ITMProgresso.Somar("corridas");
                 if (p == 1) ITMProgresso.Somar("vitorias");
                 if (j == 1) r1 = r;
@@ -549,7 +551,7 @@ namespace ITMJogo
                 stats = ITMEventos.De(1), recordeBatido = novo && antes > 0f,
             };
             ITMConquistas.FimCorrida(r);
-            ITMDesafios.FimCorrida(r); ITMGemas.VerDesafiosDoDia();   // V2.1: 1 joia por dia com os 3 desafios feitos
+            ITMDesafios.FimCorrida(r); ITMGemas.VerDesafiosDoDia(); ITMMissoes.FimCorrida(r); ITMEventoSemana.FimCorrida(r);   // V2.1: 1 joia por dia com os 3 desafios feitos
             ITMAvisos.Mostrar("DESAFIA UM AMIGO", ITMDesafioAmigo.Fim(cena, tempo, ITMProgresso.Nome(1)), ITMUI.Hex("2F6BEA"));
             string jr = ITMJornada.FimCorrida(r, moedas);
             if (jr.Length > 0) ITMAvisos.Mostrar("JORNADA", jr, ITMUI.Hex("B060FF"));

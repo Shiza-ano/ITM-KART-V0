@@ -45,7 +45,7 @@ namespace ITMJogo
                 new Pagina { titulo = "A GARAGEM", teclas = new string[0],
                     texto = "Antes de cada corrida escolhes o " + Y + "PILOTO" + F + " e o " + Y + "KART" + F + " na garagem.\nRaridades: <color=#B8C2CC>COMUM</color> · <color=#4FA8FF>RARO</color> · <color=#B060FF>ÉPICO</color> · <color=#FFB020>LENDÁRIO</color> · <color=#7FE7FF>CELESTIAL</color>\n" +
                             "<size=28>" + precos + ". Os Celestiais só se ganham nos bosses.</size>\n\n" +
-                            "Compra " + Y + "GOMOS" + F + " em cada coluna (velocidade, aceleração, manobra, força) para subir o kart de nível.\nCom os 40 gomos chega a " + Y + "LENDA" + F + " e abre a pintura " + Y + "DOURADA" + F + "." },
+                            "Compra " + Y + "MELHORIAS" + F + " em cada coluna (velocidade, aceleração, manobra, força) para subir o kart de nível.\nCom os 40 melhorias chega a " + Y + "LENDA" + F + " e abre a pintura " + Y + "DOURADA" + F + "." },
                 new Pagina { titulo = "ARRANQUE, VÁCUO E AJUDAS", teclas = new[] { "R", "ESC" },
                     texto = Y + "ARRANQUE PERFEITO" + F + ": espera que as luzes vermelhas APAGUEM e acelera logo (acelerar antes queima a partida).\n" + Y + "VÁCUO" + F + ": cola-te atrás de outro kart para ganhar velocidade.\n\n" +
                             Y + "R" + F + " volta à pista se ficares preso · " + Y + "ESC" + F + " pausa" },
@@ -53,12 +53,12 @@ namespace ITMJogo
                     texto = "No mesmo PC, com o ecrã dividido (botão 2 JOGADORES).\nCada jogador escolhe o seu piloto e o seu kart na garagem.\n\n" +
                             "<color=#FF4A55>JOGADOR 1</color>: WASD · SHIFT drift · ESPAÇO salto · E poder · R\n<color=#7FE7FF>JOGADOR 2</color>: SETAS · SHIFT dir. drift · CTRL dir. salto · ENTER · BACKSPACE" },
                 new Pagina { titulo = "A JORNADA (TODOS OS DIAS)", teclas = new[] { "F12" },
-                    texto = Y + "PASSE DO MÊS" + F + ": 30 níveis grátis (gomos, emotes, um piloto, um kart). Cada corrida e cada desafio dão XP.\n" +
+                    texto = Y + "PASSE DO MÊS" + F + ": 30 níveis grátis (melhorias, emotes, um piloto, um kart). Cada corrida e cada desafio dão XP.\n" +
                             Y + "MAPA DA SEMANA" + F + ": prémios a dobrar e +" + ITMJornada.PremioSemana + " moedas por 5 pódios. " + Y + "1.ª VITÓRIA DO DIA" + F + ": +" + ITMJornada.BonusVitoriaDia + ".\n" +
-                            Y + "RIVAL" + F + ": em cada corrida há um bot marcado a vermelho; acaba à frente dele. " + Y + "GOMO GRÁTIS" + F + " a cada " + ITMJornada.KmPorGomo.ToString("0") + " km.\n" +
+                            Y + "RIVAL" + F + ": em cada corrida há um bot marcado a vermelho; acaba à frente dele. " + Y + "MELHORIA GRÁTIS" + F + " a cada " + ITMJornada.KmPorGomo.ToString("0") + " km.\n" +
                             "<size=28>Contra-relógio: o jogo dá-te um CÓDIGO para desafiares amigos (eles colam-no nos DESAFIOS). F12 tira uma foto.</size>" },
                 new Pagina { titulo = "COMO SE GANHA TUDO", teclas = new string[0],
-                    texto = Y + "MOEDAS" + F + ": ganham-se nas corridas e compram karts, gomos, pilotos e emotes.\n" + Y + "MAESTRIA" + F + ": cada corrida dá XP ao piloto (títulos, emote exclusivo, versão dourada).\n" +
+                    texto = Y + "MOEDAS" + F + ": ganham-se nas corridas e compram MELHORIAS (as barras do kart) e emotes. " + Y + "JOIAS" + F + ": compram karts, dourados e skins (ganham-se no modo história, nas missões e no evento da semana).\n" + Y + "MAESTRIA" + F + ": cada corrida dá XP ao piloto (títulos, emote exclusivo, versão dourada).\n" +
                             Y + "CONQUISTAS" + F + " e " + Y + "DESAFIOS" + F + " do dia dão prémios extra. Os " + Y + "BOSSES" + F + " das taças dão um kart e juntam-se a ti como pilotos.\n\n<size=28>Abre o jogo todos os dias: o PRÉMIO DIÁRIO cresce até ao 7.º dia seguido.</size>" },
             };
         }

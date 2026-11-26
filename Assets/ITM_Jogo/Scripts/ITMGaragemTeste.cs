@@ -226,7 +226,7 @@ namespace ITMJogo
 
         public static int Raridade(int kart) { return raridade[Mathf.Clamp(kart, 0, raridade.Length - 1)]; }
         // v0.9x TESTE: +15 km/h na velocidade máxima de todos os karts (e do boss, para continuar a ser difícil). Pôr 0 para tirar.
-        public const float TesteKmhExtra = 15f;
+        public const float TesteKmhExtra = 0f;   // V2.1l: o teste dos +15 km/h acabou (140 km/h no Trono comum era demais)
         public static float KmhMaxRaridade(int r, bool ab) { float v = 124f + 4f * r + TesteKmhExtra; return ab ? v : v - 20f; }
 
         // v0.9o VALORES ÚNICOS: cada kart tem os SEUS valores no nível LENDA (10 gomos na coluna), todos diferentes entre si.
@@ -347,6 +347,12 @@ namespace ITMJogo
         {
             // v0.9o: 1.ª vez na garagem com as moedas a sério: 500 moedas de boas-vindas (dá para os primeiros gomos)
             if (PlayerPrefs.GetInt("ITM_BonusGaragem", 0) == 0) { PlayerPrefs.SetInt("ITM_BonusGaragem", 1); ITMLoja.Ganhar(500); bonusAviso = true; }
+            // V2.1l: a economia numa frase (uma vez)
+            if (PlayerPrefs.GetInt("ITM_DicaMoedas", 0) == 0)
+            {
+                PlayerPrefs.SetInt("ITM_DicaMoedas", 1);
+                ITMAvisos.Mostrar("MOEDAS E JOIAS", "MOEDAS compram MELHORIAS (as barras do painel) · JOIAS compram KARTS, DOURADOS e SKINS", ITMUI.Amarelo);
+            }
             ambAntes = RenderSettings.ambientLight; modoAntes = RenderSettings.ambientMode; fogAntes = RenderSettings.fog;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.42f, 0.42f, 0.52f);   // v0.9p: oficina à noite (um pouco mais fria, para os néons se verem)
@@ -496,7 +502,7 @@ namespace ITMJogo
             if (TemaBioma >= 0 && TemaBioma < ITMHistoria.Biomas.Length)
             {
                 var fbBioma = ITMUI.Img(palco, "FaixaBioma", "Sprites/pilula", ITMUI.Hex(ITMHistoria.Biomas[TemaBioma].cor));
-                ITMUI.PosC(fbBioma.rectTransform, 1180, 150, 620, 64); ITMUI.Contorno(fbBioma, ITMUI.AzulEscuro, 4f);
+                ITMUI.PosC(fbBioma.rectTransform, 1180, 262, 430, 46); ITMUI.Contorno(fbBioma, ITMUI.AzulEscuro, 4f);   // V2.1l: por baixo do escudo (tapava as setas e o VL)
                 var tbBioma = ITMUI.Txt(fbBioma.transform, "T", "GARAGEM · " + ITMHistoria.Biomas[TemaBioma].nome, 34, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Encher(tbBioma.rectTransform); ITMUI.Contorno(tbBioma, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(tbBioma, 34, 16);
             }
@@ -938,8 +944,26 @@ namespace ITMJogo
             }
         }
 
+        // V2.1l: no FREE PLAY os karts aparecem do mais fraco ao melhor (pelo VL no LENDA); o Coroa é o último
+        static int[] ordemFree;
+        public static int[] OrdemFree()
+        {
+            if (ordemFree != null && ordemFree.Length == Karts.Length) return ordemFree;
+            var l = new List<int>(); for (int i = 0; i < Karts.Length; i++) l.Add(i);
+            l.Sort((a, b) => VL(a, Segmentos, Segmentos, Segmentos, Segmentos).CompareTo(VL(b, Segmentos, Segmentos, Segmentos, Segmentos)));
+            ordemFree = l.ToArray();
+            return ordemFree;
+        }
+        int PosicaoNaLista() { if (FiltroKarts != null) return atual; int p = System.Array.IndexOf(OrdemFree(), atual); return p < 0 ? atual : p; }
+
         void Trocar(int d)
         {
+            if (FiltroKarts == null)
+            {
+                var o = OrdemFree(); int p = System.Array.IndexOf(o, atual); if (p < 0) p = 0;
+                atual = o[(p + d + o.Length) % o.Length];
+            }
+            else
             for (int tent = 0; tent < Karts.Length; tent++)   // V2.1: na garagem da história salta os karts de outros biomas
             {
                 atual = (atual + d + Karts.Length) % Karts.Length;
@@ -1272,7 +1296,8 @@ namespace ITMJogo
         // preço de mais um gomo na coluna s (sobe com os gomos já comprados e com o nível do kart)
         // v0.9o: e com a RARIDADE do kart (×1 Comum ... ×2,6 Celestial): até LENDA ~11 000 moedas num Comum, ~28 000 num Celestial
         // V2 PREÇOS JUSTOS: LENDA de um Comum 10 600 → 7 860 moedas; Celestial 27 550 → 15 720 (os 12 karts 216 250 → 135 580)
-        int Preco(int s) { return Mathf.RoundToInt((45 + 22 * valores[atual, s] + 30 * (nivel - 1)) * (1f + 0.25f * Raridade(atual)) / 5f) * 5; }
+        // V2.1l: melhorias 40 % mais baratas (os testers e a simulação: os LENDA demoravam muito a pagar)
+        int Preco(int s) { return Mathf.RoundToInt((45 + 22 * valores[atual, s] + 30 * (nivel - 1)) * (1f + 0.25f * Raridade(atual)) * 0.6f / 5f) * 5; }
         // quanto já se gastou em gomos em cada kart (o REPOR devolve tudo)
         static string ChaveGasto(int k) { return "ITM_GaragemGasto_" + IdKart(k); }
 
@@ -1336,9 +1361,9 @@ namespace ITMJogo
         {
             // v0.9o: com as moedas a sério, o REPOR devolve tudo o que se gastou em gomos neste kart (para os repartir de novo)
             int volta = PlayerPrefs.GetInt(ChaveGasto(atual), 0);
-            if (Total4(atual) == 0) { ITMSons.Erro(); Aviso("ESTE KART AINDA NÃO TEM GOMOS"); return; }
+            if (Total4(atual) == 0) { ITMSons.Erro(); Aviso("ESTE KART AINDA NÃO TEM MELHORIAS"); return; }
             if (volta > 0) { ITMLoja.Ganhar(volta); PlayerPrefs.DeleteKey(ChaveGasto(atual)); }
-            Aviso("GOMOS REPOSTOS\n<size=40>+" + volta + " MOEDAS DE VOLTA</size>");
+            Aviso("MELHORIAS REPOSTAS\n<size=40>+" + volta + " MOEDAS DE VOLTA</size>");
             for (int s = 0; s < 4; s++) valores[atual, s] = 0;
             selecionada = -1;
             nivel = Karts[atual].soLenda ? 5 : 1; dourado[atual] = false; PorKart(false); Guardar(); AtualizarUI();
@@ -1378,8 +1403,8 @@ namespace ITMJogo
             tCarteira.text = carteira.ToString("#,0").Replace(",", " ");
             if (tNota != null)
                 tNota.text = ITMJornada.GomosGratis > 0
-                    ? "<color=#2BA84A><b>" + ITMJornada.GomosGratis + " GOMO" + (ITMJornada.GomosGratis > 1 ? "S" : "") + " GRÁTIS</b></color> · o próximo em " + ITMJornada.KmParaGomo.ToString("0") + " km"
-                    : "1 gomo grátis a cada " + ITMJornada.KmPorGomo.ToString("0") + " km de corrida · faltam " + ITMJornada.KmParaGomo.ToString("0") + " km";
+                    ? "<color=#2BA84A><b>" + ITMJornada.GomosGratis + " MELHORIA" + (ITMJornada.GomosGratis > 1 ? "S" : "") + " GRÁTIS</b></color> · o próximo em " + ITMJornada.KmParaGomo.ToString("0") + " km"
+                    : "1 melhoria grátis a cada " + ITMJornada.KmPorGomo.ToString("0") + " km de corrida · faltam " + ITMJornada.KmParaGomo.ToString("0") + " km";
             int rr = Raridade(atual);
             if (!Aberto(atual))
             {
@@ -1388,8 +1413,8 @@ namespace ITMJogo
             }
             tNivel.text = "<color=#" + CoresRaridade[rr] + ">" + NomesRaridade[rr] + "</color>  ·  NÍVEL " + nivel + " · " + NomeNivel(nivel)
                         + "\n<size=20>A-B " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], true)) + " KM/H · VOLTAS " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], false))
-                        + " KM/H · " + papel[atual].ToUpper() + " · " + (atual + 1) + "/" + Karts.Length
-                        + (nivel < 5 && !Karts[atual].soLenda ? "\nFALTAM " + (GomosNivel[nivel] - Total4(atual)) + " GOMOS PARA " + NomeNivel(nivel + 1) : "") + "</size>";
+                        + " KM/H · " + papel[atual].ToUpper() + " · " + (PosicaoNaLista() + 1) + "/" + Karts.Length
+                        + (nivel < 5 && !Karts[atual].soLenda ? "\nFALTAM " + (GomosNivel[nivel] - Total4(atual)) + " MELHORIAS PARA " + NomeNivel(nivel + 1) : "") + "</size>";
             for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < nivel ? ITMUI.Amarelo : ITMUI.Hex("3a3d44");
         }
 
@@ -1418,7 +1443,7 @@ namespace ITMJogo
             if (prato == null) return;
             if (iconePiloto != null) { float e = iconePiloto.transform.localScale.x; if (e > 1.001f) iconePiloto.transform.localScale = Vector3.one * Mathf.Lerp(e, 1f, Time.unscaledDeltaTime * 10f); }
             if (tCarteira != null && Time.frameCount % 15 == 0) tCarteira.text = carteira.ToString("#,0").Replace(",", " ");   // (o admin pode dar moedas a meio)
-            if (bonusAviso && tAviso != null) { bonusAviso = false; Aviso("BEM-VINDO À GARAGEM!\n<size=40>+500 MOEDAS PARA OS PRIMEIROS GOMOS</size>"); }
+            if (bonusAviso && tAviso != null) { bonusAviso = false; Aviso("BEM-VINDO À GARAGEM!\n<size=40>+500 MOEDAS PARA OS PRIMEIRAS MELHORIAS</size>"); }
             float dt = Time.unscaledDeltaTime;
             if (Time.unscaledTime - ultimoToque > 2f) prato.Rotate(0f, rodar * dt, 0f, Space.Self);
             // salto do kart quando sobe de nível

@@ -224,6 +224,19 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       Pastel de nata: 25 m/s mais rápido do que o alvo (mín. 55 m/s; antes 32 m/s e nunca apanhava).
 - [x] 2 jogadores: só free play (limpa estado da história ao entrar).
 
+## Bloco 13 (V2.1l) — 26/11/2026 · atualizações A + B (entrega a 7/12)
+- [x] Economia: dicas únicas (1.ª garagem: moedas = melhorias, joias = karts/dourados/skins; 1.ª joia); "gomos" passam a
+      chamar-se MELHORIAS nos textos; melhorias 40 % mais baratas; +15 km/h de teste tirado (TesteKmhExtra = 0).
+- [x] JOGAR → ecrã "COMO QUERES JOGAR?" com 2 cartões (MODO HISTÓRIA / FREE PLAY) + MISSÕES e EVENTO DA SEMANA;
+      a faixa VOLTA AO MUNDO do menu vai direto aos biomas.
+- [x] Teclas na hora certa (10 primeiras corridas): "CARREGA E PARA USAR O ITEM" com item na mão; "MANTÉM SHIFT
+      PARA FAZER DRIFT" ao virar a fundo sem derrapar (máx. 4 por corrida).
+- [x] Free play: 6 mapas abertos de início (1 por bioma); karts do free play do mais fraco ao melhor (VL no LENDA).
+- [x] `ITMMissoes.cs`: 3 missões por personagem (3 corridas · 3 pódios · 1 de estilo), 2+3+5 joias.
+- [x] `ITMEventoSemana.cs`: evento semanal (8 rodam: natas, turbos, bombas, insano, ataques, fruta), 3 joias + 1000 moedas.
+- [x] Ranking do contra-relógio com top 10 por mapa (carregar no mapa).
+- [x] Garagens dos biomas: faixa do nome por baixo do escudo (tapava as setas e o VL).
+
 ## (histórico) IDEIA EM ESTUDO (24/11): MODO HISTÓRIA POR BIOMAS (estilo ABGO)
 - 6 biomas, cada um = 1 A-B + 2 circuitos (usa os 6 A-B e os 12 circuitos). "Volta ao Mundo ITM":
   Porto (Porto A-B, Porto, Colégio) · Atlântico Norte (Açores, Base Mecha, Lapónia) · Brasil (Rio A-B, Favela, Arena) ·

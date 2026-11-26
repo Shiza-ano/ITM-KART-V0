@@ -129,6 +129,7 @@ namespace ITMJogo
         public static Item Sortear(int posicao, int total)
         {
             if (ITMHistoria.EmCacada) return Pesar(Ataques, PAtaques);
+            Item ev; if (ITMEventoSemana.Item(out ev)) return ev;   // V2.1l: regra do evento da semana
             float atras = total > 1 ? (posicao - 1f) / (total - 1f) : 0f; // 0 = 1.º, 1 = último
             if (atras > 0.6f) return Pesar(Tras, PTras);
             if (atras > 0.25f) return Pesar(Meio, PMeio);

@@ -101,10 +101,10 @@ namespace ITMJogo
         {
             switch (nivel)
             {
-                case 5: return "3 GOMOS GRÁTIS";
+                case 5: return "3 MELHORIAS GRÁTIS";
                 case 10: return "UM EMOTE NOVO";
                 case 15: return "UM PILOTO NOVO";
-                case 20: return "5 GOMOS GRÁTIS";
+                case 20: return "5 MELHORIAS GRÁTIS";
                 case 25: return "VERSÃO PRATEADA DO TEU PILOTO";
                 case 30: return "UM KART NOVO + 3 000 MOEDAS";
             }
@@ -116,8 +116,8 @@ namespace ITMJogo
         {
             switch (nivel)
             {
-                case 5: GomosGratis = GomosGratis + 3; return "3 GOMOS GRÁTIS";
-                case 20: GomosGratis = GomosGratis + 5; return "5 GOMOS GRÁTIS";
+                case 5: GomosGratis = GomosGratis + 3; return "3 MELHORIAS GRÁTIS";
+                case 20: GomosGratis = GomosGratis + 5; return "5 MELHORIAS GRÁTIS";
                 case 10:
                 {
                     var falta = new List<int>();
@@ -244,7 +244,7 @@ namespace ITMJogo
             string kartId = ITMGaragemTeste.IdKart(ITMGaragemTeste.KartAtual());
             float km = KmDaCorrida();
             int gomos = SomarKm(kartId, km);
-            if (km > 0f) partes.Add("+" + km.ToString("0.0") + " KM" + (gomos > 0 ? " · GOMO GRÁTIS!" : ""));
+            if (km > 0f) partes.Add("+" + km.ToString("0.0") + " KM" + (gomos > 0 ? " · MELHORIA GRÁTIS!" : ""));
             // passe
             int xp = contra ? 50 : r.lugar == 1 ? 100 : r.lugar == 2 ? 70 : r.lugar == 3 ? 50 : 30;
             var niveis = GanharXP(xp);
