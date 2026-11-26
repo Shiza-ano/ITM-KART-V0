@@ -185,6 +185,7 @@ namespace UnityEngine
         public void DetachChildren() { }
         public IEnumerator GetEnumerator() { return null; }
     }
+    public static class RectTransformUtility { public static bool RectangleContainsScreenPoint(RectTransform rect, Vector2 screenPoint, Camera cam) { return false; } }
     public class RectTransform : Transform
     {
         public Vector2 anchorMin { get; set; }
@@ -1522,6 +1523,7 @@ namespace UnityEngine.EventSystems
     public class BaseEventData { public GameObject selectedObject { get; set; } public void Use() { } }
     public class PointerEventData : BaseEventData
     {
+        public PointerEventData(EventSystem es) { }
         public enum InputButton { Left, Right, Middle }
         public Vector2 position { get; set; }
         public Vector2 delta { get; set; }
@@ -1559,7 +1561,9 @@ namespace UnityEngine.EventSystems
         public bool sendNavigationEvents { get; set; }
         public void SetSelectedGameObject(GameObject g) { }
         public bool IsPointerOverGameObject() { return false; }
+        public void RaycastAll(PointerEventData e, System.Collections.Generic.List<RaycastResult> r) { }
     }
+    public struct RaycastResult { public GameObject gameObject { get; set; } public float distance; public int depth; public int sortingOrder; }
     public class BaseInputModule : UIBehaviour { }
     public class StandaloneInputModule : BaseInputModule { public string horizontalAxis, verticalAxis, submitButton, cancelButton; }
     public class BaseRaycaster : UIBehaviour { }

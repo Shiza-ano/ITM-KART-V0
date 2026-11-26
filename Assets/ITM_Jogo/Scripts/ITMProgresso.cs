@@ -27,8 +27,18 @@ namespace ITMJogo
         public static string Titulo(int jogador)
         {
             string t = PlayerPrefs.GetString("ITM_Titulo" + jogador, "");
-            return TituloDesbloqueado(t) && PodeUsar(jogador, t) ? t : "";
+            return TituloDesbloqueado(t) && PodeUsar(jogador, t) && !DePersonagemRemovida(t) ? t : "";
         }
+
+        // V2.1m: personagem a que o título pertence (m:ID, d:ID, f:ID.N); -1 se não for de personagem
+        public static int PersonagemDoTitulo(string id)
+        {
+            if (string.IsNullOrEmpty(id) || id.Length < 3 || id[1] != ':' || (id[0] != 'm' && id[0] != 'd' && id[0] != 'f')) return -1;
+            string v = id.Substring(2); int k = v.IndexOf('.'); if (k >= 0) v = v.Substring(0, k);
+            int n; return int.TryParse(v, out n) ? n : -1;
+        }
+        // títulos de personagens que saíram do jogo (Indian Pride) deixam de aparecer e de se poder usar
+        public static bool DePersonagemRemovida(string id) { int p = PersonagemDoTitulo(id); return p >= 0 && ITMSkins.Removido(p); }
 
         // títulos de admin ("a:...") são só do jogador 1
         public static bool PodeUsar(int jogador, string id) { return !(id != null && id.StartsWith("a:") && jogador != 1); }
@@ -64,11 +74,26 @@ namespace ITMJogo
             PlayerPrefs.Save();
         }
 
-        public static List<string> TitulosDesbloqueados()
+        // V2.1m: a lista para escolher já não mostra (1) títulos de personagens removidas nem (2) os níveis de FAMA
+        // ultrapassados: de FAMOSO a IMORTAL eram 6 títulos por personagem (33 × 6 = 198); agora fica só o mais alto de cada uma.
+        // todos = true devolve a lista crua (para o "repor progresso" apagar tudo).
+        public static List<string> TitulosDesbloqueados(bool todos = false)
         {
             var r = new List<string>();
             foreach (var t in PlayerPrefs.GetString("ITM_Titulos", "").Split(';'))
-                if (!string.IsNullOrEmpty(t) && TituloDesbloqueado(t) && !r.Contains(t)) r.Add(t);
+            {
+                if (string.IsNullOrEmpty(t) || !TituloDesbloqueado(t) || r.Contains(t)) continue;
+                if (!todos)
+                {
+                    if (DePersonagemRemovida(t)) continue;
+                    if (t.StartsWith("f:"))
+                    {
+                        var p = t.Substring(2).Split('.'); int id, n;
+                        if (p.Length == 2 && int.TryParse(p[0], out id) && int.TryParse(p[1], out n) && n < ITMFama.Nivel(id)) continue;
+                    }
+                }
+                r.Add(t);
+            }
             return r;
         }
 
@@ -124,7 +149,7 @@ namespace ITMJogo
                 chaves.Add("ITM_XP_" + i); chaves.Add("ITM_MaeN_" + i); chaves.Add("ITM_VarP_" + i);
                 chaves.Add("ITM_Prata_" + i); chaves.Add("ITM_Fama_" + i); chaves.Add("ITM_FamaN_" + i);
             }
-            foreach (var t in TitulosDesbloqueados()) chaves.Add("ITM_TitOK_" + t);
+            foreach (var t in TitulosDesbloqueados(true)) chaves.Add("ITM_TitOK_" + t);
             chaves.Add("ITM_Titulos"); chaves.Add("ITM_Titulo1"); chaves.Add("ITM_Titulo2");
             for (int i = 0; i < ITMConquistas.Total; i++) chaves.Add("ITM_Conq_" + i);
             foreach (var tc in ITMTacasAB.Lista) for (int e = 0; e < 5; e++) chaves.Add("ITM_TacaAB2_" + tc.cena + "_" + e);

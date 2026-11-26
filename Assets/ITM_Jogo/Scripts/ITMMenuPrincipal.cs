@@ -700,7 +700,7 @@ namespace ITMJogo
             var brec = ITMUI.Botao(p, "Recordes", "Sprites/hexagono", ITMUI.Amarelo, "RANKING DO CONTRA-RELÓGIO", 24, ITMUI.AzulEscuro, ITMRecordesEcra.Abrir);   // v0.9p
             ITMUI.Local((RectTransform)brec.transform, -465, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(brec), 24, 12);
             // V2.1l: missões das personagens e evento da semana
-            var bmis = ITMUI.Botao(p, "Missoes", "Sprites/hexagono", ITMUI.Hex("3FE0D0"), "MISSÕES · " + ITMMissoes.FeitasTotal() + "/" + (ITMPersonagens.ITMElenco.Total * 3), 24, ITMUI.AzulEscuro, ITMMissoes.Abrir);
+            var bmis = ITMUI.Botao(p, "Missoes", "Sprites/hexagono", ITMUI.Hex("3FE0D0"), "MISSÕES · " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 24, ITMUI.AzulEscuro, ITMMissoes.Abrir);
             ITMUI.Local((RectTransform)bmis.transform, -155, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bmis), 24, 12);
             var bev = ITMUI.Botao(p, "Evento", "Sprites/hexagono", ITMUI.Hex("FF7A1A"), "EVENTO: " + ITMEventoSemana.Atual.nome + (ITMEventoSemana.Feito ? " (FEITO)" : ""), 24, Color.white, ITMEventoSemana.AbrirJanela);
             ITMUI.Local((RectTransform)bev.transform, 155, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bev), 24, 12);

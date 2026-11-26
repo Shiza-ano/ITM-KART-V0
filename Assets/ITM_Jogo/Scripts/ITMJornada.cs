@@ -129,13 +129,9 @@ namespace ITMJogo
                 }
                 case 15:
                 {
-                    var falta = new List<int>();
-                    foreach (int id in ITMClasses.Ordem)
-                        if (!ITMLoja.PilotoDesbloqueado(id) && !ITMDesbloqueios.Especial(id)) falta.Add(id);
-                    if (falta.Count == 0) { ITMLoja.Ganhar(3000); return "3 000 MOEDAS (já tinhas os pilotos todos)"; }
-                    int esc = falta[0];   // o mais barato que falta (a ordem é por raridade)
-                    ITMLoja.DarPiloto(esc);
-                    return ITMElenco.Nomes[esc].ToUpperInvariant();
+                    // V2.1m: já não dá personagens (ganham-se só no MODO HISTÓRIA; as skins compram-se com joias)
+                    ITMGemas.Ganhar(15, "passe nível 15");
+                    return "15 JOIAS";
                 }
                 case 25:
                 {

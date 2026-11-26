@@ -52,6 +52,7 @@ namespace UnityEditor
 
     public static class EditorUtility
     {
+        public static string OpenFolderPanel(string title, string folder, string defaultName) { return ""; }
         public static bool DisplayDialog(string t, string m, string ok) { return true; }
         public static bool DisplayDialog(string t, string m, string ok, string cancel) { return true; }
         public static int DisplayDialogComplex(string t, string m, string ok, string cancel, string alt) { return 0; }
@@ -294,5 +295,19 @@ namespace UnityEditor
             public static WebGLExceptionSupport exceptionSupport;
             public static int memorySize;
         }
+    }
+}
+
+// System.IO.Compression.dll (o Unity traz; o mono mínimo da verificação não)
+namespace System.IO.Compression
+{
+    public enum ZipArchiveMode { Read, Create, Update }
+    public class ZipArchiveEntry { public string Name { get { return ""; } } public string FullName { get { return ""; } } public System.IO.Stream Open() { return null; } }
+    public class ZipArchive : System.IDisposable
+    {
+        public ZipArchive(System.IO.Stream s, ZipArchiveMode m) { }
+        public System.Collections.ObjectModel.ReadOnlyCollection<ZipArchiveEntry> Entries { get { return null; } }
+        public ZipArchiveEntry CreateEntry(string n, CompressionLevel l) { return null; }
+        public void Dispose() { }
     }
 }

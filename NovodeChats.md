@@ -258,3 +258,18 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       dão 7 ou mais (eram 84); 1 h por dia 86 (eram 83). Subiu mais: som e música (6,5 → 8,2), fãs de AB Go (7,7 → 8,4).
       Desceu: progressão e economia (7,6 → 7,4: moedas, joias e gomos confundem; LENDA caros). Pedidos: online 16,
       economia 20 (11 + 9), ranking do contra-relógio 10, mais personagens 10, missões por personagem 9.
+
+## Bloco 14 (V2.1m) — 26/11/2026: escolha nova, Indian Pride fora, perfil revisto
+- [x] Ecrã "COMO QUERES JOGAR?" refeito: 2 cartões 760×720 com faixa do nome, imagem grande (biomas em leque / foto do
+      último mapa), frase, pílula de progresso e botão JOGAR dentro do cartão; sem pulsar.
+- [x] Cliques: o plano B (zonas) já não dispara através das janelas (EVENTO/MISSÕES) nem por cima de botões.
+      VOLTAR da garagem do free play → escolha (antes ia ao menu).
+- [x] Indian Pride (id 7) fora de missões (99, eram 102), contagens (33), títulos, maestria e fita dos créditos.
+- [x] Personagens só pela história: o boss das taças já não dá o piloto; o passe nível 15 dá 15 joias; o João o Limpo
+      (skin) compra-se com joias (o segredo do chuveiro desligado).
+- [x] Perfil: separador TAÇAS → HISTÓRIA (6 biomas, ★, pistas, boss, caras); resumo com ★/288, bosses x/6, personagens x/33.
+- [x] Títulos: só o nível de FAMA mais alto de cada personagem na lista; 4 títulos de maestria em falta (Mei Vox, Rui
+      Turbo, Mei Sakura, Rui Retro). Conquistas: "TAÇA NA ESTANTE" → "DONO DO BIOMA"; "VOLTA AO MUNDO" → "PASSAPORTE
+      CARIMBADO" (e só conta mapas que existem).
+- [x] Verificação: agora com o Roslyn (dotnet-sdk-8.0 instalado na sessão); stubs: RectTransformUtility, RaycastAll, ZipArchive.
+- [ ] Por decidir: desafio semanal "eventos das taças" (taças são só free play); folha de testes para 5–10 testers.

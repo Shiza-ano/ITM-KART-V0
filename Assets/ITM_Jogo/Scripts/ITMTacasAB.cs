@@ -197,12 +197,8 @@ namespace ITMJogo
                 if (e == 4)
                 {
                     ITMGaragemTeste.Dar(ITMGaragemTeste.PremioBoss[Mathf.Clamp(TacaAtiva, 0, ITMGaragemTeste.PremioBoss.Length - 1)]);
-                    int bossId = Ativa.piloto;   // v0.9o: o boss junta-se a ti (desbloqueia o piloto)
-                    if (bossId >= 0 && !ITMLoja.PilotoDesbloqueado(bossId))
-                    {
-                        PlayerPrefs.SetInt("ITM_Comprado_P_" + bossId, 1); PlayerPrefs.Save();
-                        ITMAvisos.Mostrar("PILOTO NOVO: " + Ativa.boss, "Venceste o boss e ele juntou-se a ti. Já o podes escolher na garagem.", ITMUI.Amarelo);
-                    }
+                    // V2.1m: o boss da taça JÁ NÃO dá o piloto — os personagens ganham-se só no MODO HISTÓRIA
+                    // (antes dava para ter o Coxinha, a Francesinha, o Dino, o Magma e o Espectro sem tocar na história)
                 }
             }
             return ok;

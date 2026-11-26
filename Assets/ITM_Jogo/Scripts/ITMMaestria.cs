@@ -20,6 +20,8 @@ namespace ITMJogo
             "DIRETORA DE CURSO", "MOLHO PICANTE", "REI DAS MOSCAS", "PÉ PESADO", "SÓ PROTEÍNA",
             "CARECA VELOZ", "AURA ROXA", "CRIA DA PISTA", "LÁBIA DO PORTO", "CHEIRO A SABONETE",
             "SORRISO ENIGMÁTICO", "ESCAMAS AZUIS", "OLHO DE GAVIÃO", "CROCANTE POR FORA", "CARACÓIS AO VENTO",
+            // V2.1m: as 4 personagens da v0.9q não tinham título (apareciam como "PILOTO")
+            "VOZ DA GALÁXIA", "TURBO DE SÉRIE", "PÉTALAS NA PISTA", "VELHA GUARDA",
         };
 
         public static readonly string[] Recompensas =

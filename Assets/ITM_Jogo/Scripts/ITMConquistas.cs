@@ -50,8 +50,8 @@ namespace ITMJogo
             new Def("TURISTA ACIDENTAL", "Sai da pista 5 vezes na mesma corrida. A paisagem é bonita.", 100),
             new Def("FOTO-FINISH", "Ganha uma corrida estando em 2.º ou pior a 10% da meta.", 300),
             new Def("COLECIONADOR DE PNGs", "Desbloqueia 10 personagens.", 400),
-            new Def("VOLTA AO MUNDO", "Corre em todos os mapas do jogo.", 500),
-            new Def("TAÇA NA ESTANTE", "Vence o BOSS de uma taça pela primeira vez.", 300),
+            new Def("PASSAPORTE CARIMBADO", "Corre em todos os mapas do jogo.", 500),   // V2.1m: era "VOLTA AO MUNDO" (igual ao modo história)
+            new Def("DONO DO BIOMA", "Vence o BOSS de um bioma no MODO HISTÓRIA.", 300),   // V2.1m: era o boss de uma taça antiga
             new Def("FANTASMA DE TI MESMO", "Bate o teu próprio recorde no contra-relógio 3 vezes.", 300),
             new Def("RIVAL DE ESTIMAÇÃO", "Fica à frente do outro jogador em 3 corridas de 2 JOGADORES.", 300),
             new Def("MIDAS DO ITM", "Desbloqueia a versão DOURADA de qualquer personagem.", 500),
@@ -101,7 +101,7 @@ namespace ITMJogo
                 case 3: return Mathf.Min(3, ITMProgresso.Contador("ultimos_seguidos")) + "/3";
                 case 14: return Mathf.Min(5, ITMProgresso.Contador("arranques_seguidos")) + "/5";
                 case 19: return Mathf.Min(10, Desbloqueadas()) + "/10";
-                case 20: return MapasCorridos() + "/" + ITMMapas.Lista.Length;
+                case 20: return MapasCorridos() + "/" + MapasExistentes();
                 case 22: return Mathf.Min(3, ITMProgresso.Contador("recordes_batidos")) + "/3";
                 case 25: return Mathf.Min(3, ITMProgresso.Contador("segundos_seguidos")) + "/3";
                 case 26: return Mathf.Min(3, ITMProgresso.Contador("vit_dificeis_seguidas")) + "/3";
@@ -123,16 +123,18 @@ namespace ITMJogo
         static int Desbloqueadas()
         {
             int n = 0;
-            for (int i = 0; i < ITMElenco.Total; i++) if (ITMLoja.PilotoDesbloqueado(i)) n++;
+            for (int i = 0; i < ITMElenco.Total; i++) if (!ITMSkins.Removido(i) && ITMLoja.PilotoDesbloqueado(i)) n++;
             return n;
         }
 
         static int MapasCorridos()
         {
             int n = 0;
-            foreach (var m in ITMMapas.Lista) if (ITMProgresso.Flag("corrido_" + m.cena)) n++;
+            foreach (var m in ITMMapas.Lista) if (m.Existe && ITMProgresso.Flag("corrido_" + m.cena)) n++;
             return n;
         }
+        // V2.1m: só os mapas que existem mesmo (antes contava a lista toda e a conquista podia ficar impossível)
+        static int MapasExistentes() { int n = 0; foreach (var m in ITMMapas.Lista) if (m.Existe) n++; return Mathf.Max(1, n); }
 
         // ------------------------------------------------------------ verificações
         public static void FimCorrida(ITMResultado r)
@@ -189,8 +191,8 @@ namespace ITMJogo
         public static void Verificar()
         {
             if (Desbloqueadas() >= 10) Dar(19);
-            if (MapasCorridos() >= ITMMapas.Lista.Length) Dar(20);
-            if (ITMTacasAB.BossesVencidos() >= 1) Dar(21);
+            if (MapasCorridos() >= MapasExistentes()) Dar(20);
+            if (ITMHistoria.BiomaFeito(0) || ITMHistoria.BiomaFeito(1) || ITMHistoria.BiomaFeito(2) || ITMHistoria.BiomaFeito(3) || ITMHistoria.BiomaFeito(4) || ITMHistoria.BiomaFeito(5)) Dar(21);
             if (ITMProgresso.Contador("dourados") >= 1) Dar(24);
             if (ITMProgresso.Contador("corridas") >= 42) Dar(29);
             ITMDesbloqueios.Verificar();
@@ -275,7 +277,7 @@ namespace ITMJogo
                     case Tipo.PersonagemDoDia:
                     {
                         var donos = new List<int>();
-                        for (int id = 0; id < ITMElenco.Total; id++) if (ITMLoja.PilotoDesbloqueado(id)) donos.Add(id);
+                        for (int id = 0; id < ITMElenco.Total; id++) if (!ITMSkins.Removido(id) && ITMLoja.PilotoDesbloqueado(id)) donos.Add(id);
                         param = donos.Count > 0 ? donos[rng.Next(donos.Count)] : 0;
                         meta = 2; premio = 100; break;
                     }

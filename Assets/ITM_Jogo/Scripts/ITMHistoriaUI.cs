@@ -95,65 +95,113 @@ namespace ITMJogo
         static string Cara(int id) { return "Caras/" + id.ToString("00") + "_" + ITMPersonagens.ITMElenco.Ficheiros[Mathf.Clamp(id, 0, ITMPersonagens.ITMElenco.Ficheiros.Length - 1)]; }
 
         // ================================================================== 0. ESCOLHA: HISTÓRIA ou FREE PLAY
-        // V2.1l (simulação: "perco-me entre o modo história e o free play"): dois cartões do mesmo tamanho, cada um com uma
-        // frase a dizer o que é; por baixo as MISSÕES e o EVENTO DA SEMANA.
+        // V2.1m (o Augusto: "tá muito ruim"): refeito ao estilo dos episódios do Angry Birds Go — dois cartões grandes e
+        // limpos, cada um com a faixa do nome por cima, UMA imagem grande (os biomas em leque / a foto de um mapa), uma
+        // frase, uma pílula de progresso e o botão JOGAR dentro do cartão. Sem linhas apertadas e sem pulsar.
         void MostrarEscolha()
         {
             emPista = false; naEscolha = true;
             Limpar();
             ITMEstiloUI.Fundo(palco.parent, ITMUI.Amarelo);
             ITMEstiloUI.Titulo(palco, "COMO QUERES JOGAR?", 960, 64, 64);
-            int total = ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12, pers = 0, mapas = 0, nm = 0;
-            for (int i = 0; i < ITMPersonagens.ITMElenco.Total; i++) if (ITMLoja.PilotoDesbloqueado(i)) pers++;
+            var j = ITMUI.Txt(palco, "Joias", ITMGemas.Joias + " JOIAS   ·   " + ITMLoja.Moedas.ToString("#,0").Replace(",", " ") + " MOEDAS", 28, ITMUI.Hex("7FFFF0"), TextAnchor.MiddleCenter);
+            ITMUI.PosC(j.rectTransform, 960, 122, 900, 36); ITMUI.Contorno(j, ITMUI.AzulEscuro, 3f);
+
+            int total = ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12, mapas = 0, nm = 0;
             foreach (var m in ITMMapas.Lista) if (m.Existe) { nm++; if (m.Disponivel) mapas++; }
-            Cartao(560, "MODO HISTÓRIA", "Volta ao Mundo ITM: 6 biomas, 24 pistas.\nGanha personagens, karts e joias.", "★ " + ITMHistoria.EstrelasTotal() + " / " + total + "   ·   personagens " + pers + "/" + ITMPersonagens.ITMElenco.Total, ITMUI.Hex("2F6BEA"), true, () => { ITMSons.Clique(); MostrarMundo(); });
-            Cartao(1360, "FREE PLAY", "Escolhe o mapa, o modo e o kart.\nCorridas, contra-relógio e apanha-fruta.", "mapas abertos " + mapas + "/" + nm + "   ·   karts e personagens que já tens", ITMUI.Hex("3cc43a"), false, () =>
+            System.Action irFree = () =>
             {
                 ITMSons.Clique();
                 var a = freePlay; Destroy(palco.parent.gameObject);
                 if (a != null) a();
-            });
-            Botao(palco, "Voltar", ITMUI.Laranja, "◀ MENU", 34, ITMUI.AzulEscuro, 170, 990, 240, 96, () => SceneManager.LoadScene(ITMMenuPrincipal.Cena));
-            Botao(palco, "Missoes", ITMUI.Hex("3FE0D0"), "MISSÕES · " + ITMMissoes.FeitasTotal() + "/" + (ITMPersonagens.ITMElenco.Total * 3), 28, ITMUI.AzulEscuro, 760, 990, 360, 90, ITMMissoes.Abrir);
-            Botao(palco, "Evento", ITMUI.Hex("FF7A1A"), "EVENTO DA SEMANA" + (ITMEventoSemana.Feito ? " (FEITO)" : ""), 28, Color.white, 1160, 990, 360, 90, ITMEventoSemana.AbrirJanela);
-            var j = ITMUI.Txt(palco, "Joias", ITMGemas.Joias + " JOIAS · " + ITMLoja.Moedas.ToString("#,0").Replace(",", " ") + " MOEDAS", 28, ITMUI.Hex("7FFFF0"), TextAnchor.MiddleCenter);
-            ITMUI.PosC(j.rectTransform, 960, 130, 900, 40); ITMUI.Contorno(j, ITMUI.AzulEscuro, 3f);
+            };
+            Cartao(530, "MODO HISTÓRIA", "6 biomas · 24 pistas\nganha personagens, karts e joias",
+                   "★ " + ITMHistoria.EstrelasTotal() + " / " + total + "    ·    PERSONAGENS " + ITMSkins.Tens + " / " + ITMSkins.Ativos,
+                   ITMUI.Hex("2F6BEA"), true, () => { ITMSons.Clique(); MostrarMundo(); });
+            Cartao(1390, "FREE PLAY", "qualquer mapa, modo e kart que já abriste\n(também a 2 jogadores)",
+                   "MAPAS ABERTOS " + mapas + " / " + nm, ITMUI.Hex("3cc43a"), false, irFree);
+
+            Botao(palco, "Voltar", ITMUI.Laranja, "◀ MENU", 34, ITMUI.AzulEscuro, 170, 1010, 240, 90, () => SceneManager.LoadScene(ITMMenuPrincipal.Cena));
+            Botao(palco, "Missoes", ITMUI.Hex("3FE0D0"), "MISSÕES  " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 28, ITMUI.AzulEscuro, 1340, 1010, 340, 84, ITMMissoes.Abrir);
+            Botao(palco, "Evento", ITMUI.Hex("FF7A1A"), ITMEventoSemana.Feito ? "EVENTO · FEITO" : "EVENTO DA SEMANA", 28, Color.white, 1720, 1010, 340, 84, ITMEventoSemana.AbrirJanela);
             Aviso();
         }
 
+        // bioma mais avançado que já está aberto (é o que aparece em destaque no cartão)
+        static int BiomaAtual() { int r = 0; for (int i = 0; i < ITMHistoria.Biomas.Length; i++) if (ITMHistoria.BiomaAberto(i)) r = i; return r; }
+
         void Cartao(float cx, string titulo, string frase, string info, Color cor, bool historia, System.Action acao)
         {
-            var raiz = ITMUI.Novo(palco, "Cartao" + titulo); ITMUI.PosC(raiz, cx, 540, 700, 640);
-            var sombra = ITMUI.Img(raiz, "Sombra", "Sprites/painel", new Color(0, 0, 0, 0.45f)); ITMUI.Local(sombra.rectTransform, 10, -14, 700, 640);
-            var mold = ITMUI.Img(raiz, "Moldura", "Sprites/painel", cor); ITMUI.Local(mold.rectTransform, 0, 0, 700, 640); ITMUI.Contorno(mold, ITMUI.AzulEscuro, 6f);
-            var mask = ITMUI.Img(raiz, "Mascara", "Sprites/painel", Color.white); ITMUI.Local(mask.rectTransform, 0, 40, 660, 420);
-            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false; mask.raycastTarget = false;
-            if (historia)
-                for (int b = 0; b < ITMHistoria.Biomas.Length; b++)   // as 6 artes dos biomas lado a lado
-                {
-                    var a = ITMUI.Img(mask.transform, "Arte" + b, ITMHistoria.Arte(b), ITMHistoria.BiomaAberto(b) ? Color.white : new Color(0.4f, 0.4f, 0.5f)); a.preserveAspect = false;
-                    ITMUI.Local(a.rectTransform, -275 + b * 110, 0, 110, 420);
-                    var s = ITMUI.Img(mask.transform, "S" + b, ITMHistoria.Simbolo(b), Color.white); s.preserveAspect = true; ITMUI.Local(s.rectTransform, -275 + b * 110, 150, 84, 84);
-                }
-            else
-            {
-                var f = ITMUI.Img(mask.transform, "Fundo", null, ITMUI.Hex("123a1a")); ITMUI.Encher(f.rectTransform);
-                int k = 0;
-                foreach (var m in ITMMapas.Lista)
-                {
-                    if (!m.Existe || k >= 6) continue;
-                    var ft = ITMUI.Img(mask.transform, "Mapa" + k, m.foto, m.Disponivel ? Color.white : new Color(0.3f, 0.3f, 0.38f)); ft.preserveAspect = false;
-                    ITMUI.Local(ft.rectTransform, -165 + (k % 3) * 220 - 55, 105 - (k / 3) * 210, 216, 206); k++;
-                }
-            }
-            var tt = ITMUI.Txt(raiz, "T", titulo, 60, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tt.rectTransform, 0, -215, 660, 70); ITMUI.Contorno(tt, ITMUI.AzulEscuro, 5f);
-            var fr = ITMUI.Txt(raiz, "F", frase, 24, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(fr.rectTransform, 0, -268, 660, 60); ITMUI.Contorno(fr, ITMUI.AzulEscuro, 2f);
-            var inf = ITMUI.Txt(raiz, "I", info, 22, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Local(inf.rectTransform, 0, 300, 660, 34); ITMUI.Contorno(inf, ITMUI.AzulEscuro, 3f);
-            var clique = ITMUI.Img(raiz, "Clique", null, new Color(1, 1, 1, 0)); ITMUI.Local(clique.rectTransform, 0, 0, 700, 640); clique.raycastTarget = true;
+            const float W = 760, H = 720;
+            var raiz = ITMUI.Novo(palco, "Cartao" + titulo); ITMUI.PosC(raiz, cx, 560, W, H);
+            var sombra = ITMUI.Img(raiz, "Sombra", "Sprites/painel", new Color(0, 0, 0, 0.45f)); ITMUI.Local(sombra.rectTransform, 12, -16, W, H);
+            var mold = ITMUI.Img(raiz, "Moldura", "Sprites/painel", cor); ITMUI.Local(mold.rectTransform, 0, 0, W, H); ITMUI.Contorno(mold, ITMUI.AzulEscuro, 6f);
+            // camada de clique do cartão inteiro (fica por baixo do botão JOGAR)
+            var clique = ITMUI.Img(raiz, "Clique", null, new Color(1, 1, 1, 0)); ITMUI.Local(clique.rectTransform, 0, 0, W, H); clique.raycastTarget = true;
             var bt = clique.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None; bt.targetGraphic = clique;
             Zona(clique.rectTransform, acao); var z = zonasAcao[zonasAcao.Count - 1];
             bt.onClick.AddListener(() => z());
-            pulsar.Add(raiz);
+
+            // imagem grande
+            var mask = ITMUI.Img(raiz, "Mascara", "Sprites/painel", Color.white); ITMUI.Local(mask.rectTransform, 0, 128, W - 40, 392);
+            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false; mask.raycastTarget = false;
+            if (historia)
+            {
+                int cur = BiomaAtual();
+                var fundo = ITMUI.Img(mask.transform, "Fundo", null, Color.Lerp(ITMUI.Hex(ITMHistoria.Biomas[cur].cor), ITMUI.AzulEscuro, 0.55f)); ITMUI.Encher(fundo.rectTransform); fundo.raycastTarget = false;
+                // os biomas em leque, como as cartas dos episódios: o atual ao centro e maior
+                int k0 = Mathf.Clamp(cur - 1, 0, ITMHistoria.Biomas.Length - 3);
+                for (int pass = 0; pass < 2; pass++)
+                    for (int k = k0; k < k0 + 3; k++)
+                    {
+                        bool foco = k == cur;
+                        if ((pass == 1) != foco) continue;   // o do centro desenha-se por último (por cima)
+                        float dx = (k - cur) * 210f, rot = (cur - k) * 9f;
+                        float w = foco ? 210 : 168, h = w * 2.08f;
+                        var a = ITMUI.Img(mask.transform, "Arte" + k, ITMHistoria.Arte(k), ITMHistoria.BiomaAberto(k) ? Color.white : new Color(0.32f, 0.32f, 0.42f));
+                        a.preserveAspect = false; a.raycastTarget = false;
+                        ITMUI.Local(a.rectTransform, dx, foco ? -70 : -90, w, h); a.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
+                        ITMUI.Contorno(a, Color.white, foco ? 5f : 3f);
+                        var sb = ITMUI.Img(a.transform, "S", ITMHistoria.Simbolo(k), Color.white); sb.preserveAspect = true; sb.raycastTarget = false;
+                        ITMUI.Local(sb.rectTransform, 0, h * 0.5f - (foco ? 120 : 100), foco ? 110 : 84, foco ? 110 : 84);
+                    }
+                var nb = ITMUI.Txt(mask.transform, "Bioma", (cur + 1) + ". " + ITMHistoria.Biomas[cur].nome, 30, Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Local(nb.rectTransform, 0, -168, 700, 44); ITMUI.Contorno(nb, ITMUI.AzulEscuro, 4f); nb.raycastTarget = false;
+            }
+            else
+            {
+                var fundo = ITMUI.Img(mask.transform, "Fundo", null, ITMUI.Hex("123a1a")); ITMUI.Encher(fundo.rectTransform); fundo.raycastTarget = false;
+                var lista = ITMMapas.Lista; int fi = -1;   // o último mapa jogado (se estiver aberto), senão o 1.º aberto
+                int ult = ITMMapas.Indice(PlayerPrefs.GetString("ITM_Mapa", ""));
+                if (ult >= 0 && lista[ult].Disponivel && !string.IsNullOrEmpty(lista[ult].foto)) fi = ult;
+                for (int q = 0; q < lista.Length && fi < 0; q++) if (lista[q].Disponivel && !string.IsNullOrEmpty(lista[q].foto)) fi = q;
+                if (fi >= 0)
+                {
+                    var foto = lista[fi];
+                    var ft = ITMUI.Img(mask.transform, "Foto", foto.foto, Color.white); ft.preserveAspect = false; ft.raycastTarget = false;
+                    ITMUI.Local(ft.rectTransform, 0, 0, 784, 392);   // as fotos são 2:1
+                    var nm = ITMUI.Txt(mask.transform, "Mapa", foto.nome, 30, Color.white, TextAnchor.MiddleCenter);
+                    ITMUI.Local(nm.rectTransform, 0, -168, 700, 44); ITMUI.Contorno(nm, ITMUI.AzulEscuro, 4f); nm.raycastTarget = false;
+                }
+            }
+            // faixa com o nome, por cima da borda do cartão
+            var faixa = ITMUI.Img(raiz, "Faixa", "Sprites/pilula", Color.white); ITMUI.Local(faixa.rectTransform, 0, H * 0.5f, 600, 104);
+            ITMUI.Contorno(faixa, ITMUI.AzulEscuro, 5f); ITMUI.Sombra(faixa, new Color(0, 0, 0.1f, 0.5f), 6f); faixa.raycastTarget = false;
+            var tt = ITMUI.Txt(faixa.transform, "T", titulo, 58, cor, TextAnchor.MiddleCenter); ITMUI.Encher(tt.rectTransform);
+            tt.rectTransform.offsetMin = new Vector2(24, 8); tt.rectTransform.offsetMax = new Vector2(-24, -8); ITMUI.UmaLinha(tt, 58, 24);
+            ITMUI.Contorno(tt, ITMUI.AzulEscuro, 3f); tt.raycastTarget = false;
+            // frase
+            var fr = ITMUI.Txt(raiz, "F", frase, 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(fr.rectTransform, 0, -112, W - 60, 80);
+            ITMUI.Contorno(fr, ITMUI.AzulEscuro, 3f); fr.raycastTarget = false;
+            // pílula de progresso
+            var pil = ITMUI.Img(raiz, "Progresso", "Sprites/pilula", new Color(0.03f, 0.04f, 0.18f, 0.75f)); ITMUI.Local(pil.rectTransform, 0, -192, 620, 56); pil.raycastTarget = false;
+            var inf = ITMUI.Txt(pil.transform, "I", info, 26, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Encher(inf.rectTransform);
+            inf.rectTransform.offsetMin = new Vector2(20, 4); inf.rectTransform.offsetMax = new Vector2(-20, -4); ITMUI.UmaLinha(inf, 26, 14); inf.raycastTarget = false;
+            // botão JOGAR dentro do cartão
+            var jogar = ITMUI.Botao(raiz, "Jogar", "Sprites/painel", ITMUI.Amarelo, "JOGAR ▶", 52, ITMUI.AzulEscuro, () => z());
+            ITMUI.Local((RectTransform)jogar.transform, 0, -284, 420, 100);
+            var ij = jogar.GetComponent<Image>(); ITMUI.Contorno(ij, ITMUI.AzulEscuro, 5f); ITMUI.Sombra(ij, new Color(0, 0, 0.1f, 0.5f), 6f);
+            var tj = ITMUI.TextoDe(jogar); if (tj != null) ITMUI.UmaLinha(tj, 52, 20);
         }
 
         // ================================================================== 1. VOLTA AO MUNDO
@@ -448,6 +496,23 @@ namespace ITMJogo
             ITMGaragemTeste.AoVoltar = voltar;        // voltar → de onde se veio (mundo ou pista)
         }
 
+        // V2.1m: o plano B só atua se o rato estiver em cima DESTE ecrã e não num botão (que já trata do clique sozinho).
+        // Antes disparava através das janelas por cima: o JOGAR do EVENTO DA SEMANA também "carregava" no cartão de baixo
+        // e abria o mundo da história ao mesmo tempo que a garagem do evento.
+        readonly List<UnityEngine.EventSystems.RaycastResult> toques = new List<UnityEngine.EventSystems.RaycastResult>();
+        bool RatoLivre()
+        {
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            if (es == null) return true;
+            toques.Clear();
+            es.RaycastAll(new UnityEngine.EventSystems.PointerEventData(es) { position = Input.mousePosition }, toques);
+            if (toques.Count == 0) return true;
+            var topo = toques[0].gameObject;
+            if (topo == null) return true;
+            if (!topo.transform.IsChildOf(palco.parent)) return false;          // janela de outro canvas por cima
+            return topo.GetComponentInParent<Selectable>() == null;              // um botão nosso: ele próprio trata do clique
+        }
+
         void Update()
         {
             float t = Time.unscaledTime;
@@ -458,7 +523,7 @@ namespace ITMJogo
                 tAviso.color = new Color(1, 1, 1, Mathf.Clamp01(avisoT * 2f));
             }
             // V2.1i: plano B para o clique nos cartões (mesmo que algum gráfico por cima apanhe o rato)
-            if (Input.GetMouseButtonDown(0))
+            if (Input.GetMouseButtonDown(0) && RatoLivre())
                 for (int i = zonas.Count - 1; i >= 0; i--)
                     if (zonas[i] != null && RectTransformUtility.RectangleContainsScreenPoint(zonas[i], Input.mousePosition, null)) { zonasAcao[i](); return; }
             if (Input.GetKeyDown(KeyCode.Escape)) { if (emPista) MostrarMundo(); else if (!naEscolha) MostrarEscolha(); else SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }

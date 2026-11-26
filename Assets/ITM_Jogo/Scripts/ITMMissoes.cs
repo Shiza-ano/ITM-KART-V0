@@ -42,7 +42,8 @@ namespace ITMJogo
         public static int Progresso(int p, int k) { return PlayerPrefs.GetInt(K(p, k), 0); }
         public static bool Feita(int p, int k) { return PlayerPrefs.GetInt(K(p, k) + "_ok", 0) == 1; }
         public static int FeitasDe(int p) { int n = 0; for (int k = 0; k < 3; k++) if (Feita(p, k)) n++; return n; }
-        public static int FeitasTotal() { int n = 0; for (int p = 0; p < ITMElenco.Total; p++) n += FeitasDe(p); return n; }
+        public static int FeitasTotal() { int n = 0; for (int p = 0; p < ITMElenco.Total; p++) if (!ITMSkins.Removido(p)) n += FeitasDe(p); return n; }
+        public static int MaxTotal { get { return ITMSkins.Ativos * 3; } }   // V2.1m: 33 × 3 = 99 (o Indian Pride saiu)
 
         static int Conta(Tipo t, ITMResultado r)
         {
@@ -94,12 +95,12 @@ namespace ITMJogo
             var raiz = cv.gameObject;
             var esc = ITMUI.Img(palco, "Fundo", null, new Color(0.02f, 0.03f, 0.12f, 0.95f)); ITMUI.Encher(esc.rectTransform); esc.raycastTarget = true;
             var t = ITMUI.Txt(palco, "T", "MISSÕES DAS PERSONAGENS", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.PosC(t.rectTransform, 960, 60, 1500, 70); ITMUI.Contorno(t, ITMUI.AzulEscuro, 4f);
-            var st = ITMUI.Txt(palco, "S", "só contam a correr COM a personagem · " + FeitasTotal() + " / " + (ITMElenco.Total * 3) + " feitas · cada personagem dá até 10 joias", 24, Color.white, TextAnchor.MiddleCenter);
+            var st = ITMUI.Txt(palco, "S", "só contam a correr COM a personagem · " + FeitasTotal() + " / " + MaxTotal + " feitas · cada personagem dá até 10 joias", 24, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(st.rectTransform, 960, 115, 1500, 34);
             // primeiro as personagens que já tens
             var ids = new System.Collections.Generic.List<int>();
-            for (int i = 0; i < ITMElenco.Total; i++) if (ITMLoja.PilotoDesbloqueado(i)) ids.Add(i);
-            for (int i = 0; i < ITMElenco.Total; i++) if (!ITMLoja.PilotoDesbloqueado(i)) ids.Add(i);
+            for (int i = 0; i < ITMElenco.Total; i++) if (!ITMSkins.Removido(i) && ITMLoja.PilotoDesbloqueado(i)) ids.Add(i);
+            for (int i = 0; i < ITMElenco.Total; i++) if (!ITMSkins.Removido(i) && !ITMLoja.PilotoDesbloqueado(i)) ids.Add(i);
             int porPag = 8, nPag = Mathf.Max(1, Mathf.CeilToInt(ids.Count / (float)porPag));
             pagina = Mathf.Clamp(pagina, 0, nPag - 1);
             for (int j = 0; j < porPag; j++)

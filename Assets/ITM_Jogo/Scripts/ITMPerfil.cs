@@ -12,7 +12,7 @@ namespace ITMJogo
     {
         public System.Action aoFechar;
 
-        static readonly string[] Abas = { "PERFIL", "CONQUISTAS", "MAESTRIA", "TAÇAS", "RECORDES" };
+        static readonly string[] Abas = { "PERFIL", "CONQUISTAS", "MAESTRIA", "HISTÓRIA", "RECORDES" };   // V2.1m: TAÇAS → HISTÓRIA
         int aba, pagina, paginas = 1, listaTitulos;
         RectTransform palco, conteudo;
         readonly List<Image> fundosAbas = new List<Image>();
@@ -110,7 +110,7 @@ namespace ITMJogo
                 case 0: DesenharPerfil(); break;
                 case 1: DesenharConquistas(); break;
                 case 2: DesenharMaestria(); break;
-                case 3: DesenharTrofeus(); break;
+                case 3: DesenharHistoria(); break;
                 case 4: DesenharRecordes(); break;
             }
             bool p = paginas > 1;
@@ -172,12 +172,16 @@ namespace ITMJogo
             var e = Caixa(20, 420, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));
             string resumo = "CORRIDAS: <color=#FFD23F>" + ITMProgresso.Contador("corridas") + "</color>     VITÓRIAS: <color=#FFD23F>" + ITMProgresso.Contador("vitorias") + "</color>" +
                        "     CONQUISTAS: <color=#FFD23F>" + ITMConquistas.Feitas() + "/" + ITMConquistas.Total + "</color>" +
-                       "     BOSSES VENCIDOS: <color=#FFD23F>" + ITMTacasAB.BossesVencidos() + "/" + ITMTacasAB.Lista.Length + "</color>\n\n" +
+                       "\nHISTÓRIA: <color=#FFD23F>★ " + ITMHistoria.EstrelasTotal() + "/" + (ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12) + "</color>" +
+                       "     BOSSES: <color=#FFD23F>" + BossesHistoria() + "/" + ITMHistoria.Biomas.Length + "</color>" +
+                       "     PERSONAGENS: <color=#FFD23F>" + ITMSkins.Tens + "/" + ITMSkins.Ativos + "</color>\n\n" +
                        "<size=28>" + ITMRivalidade.Texto() + "</size>\n\n" +
                        "<size=24>Os títulos ganham-se nas CONQUISTAS, na MAESTRIA das personagens (nível 2 e 5) e na FAMA (depois da maestria máxima).\nO teu nome e título aparecem nos cartões do início de cada corrida.</size>";
             var t = Texto(e, resumo, 34, Color.white, TextAnchor.MiddleCenter, 0, 0, 1680, 300);
             t.lineSpacing = 1.1f;
         }
+
+        static int BossesHistoria() { int n = 0; for (int b = 0; b < ITMHistoria.Biomas.Length; b++) if (ITMHistoria.BiomaFeito(b)) n++; return n; }
 
         static List<string> Titulos(int j)
         {
@@ -278,8 +282,8 @@ namespace ITMJogo
         void DesenharMaestria()
         {
             const int cols = 6, porPag = 18;
-            paginas = Mathf.CeilToInt(ITMElenco.Total / (float)porPag);
             var ordem = ITMClasses.Ordem;
+            paginas = Mathf.CeilToInt(ordem.Length / (float)porPag);   // V2.1m: 33 (sem o Indian Pride)
             for (int k = 0; k < porPag; k++)
             {
                 int o = pagina * porPag + k;
@@ -291,6 +295,7 @@ namespace ITMJogo
                 var carta = ITMUI.Img(c, "Carta", ITMVariantes.Carta(id, n >= 5 ? ITMVariantes.Ouro : ITMVariantes.Normal), Color.white);
                 if (carta.sprite == null) carta.sprite = ITMUI.Spr(ITMVariantes.Carta(id, 0));
                 if (n >= 5) ITMBrilhoCarta.Por(carta);   // v0.9p
+                if (!ITMLoja.PilotoDesbloqueado(id) && n == 0) carta.color = new Color(0.3f, 0.3f, 0.38f);   // V2.1m: ainda não a tens
                 ITMUI.Local(carta.rectTransform, -78, -2, 100, 122);
                 var tn = Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 24, Color.white, TextAnchor.MiddleCenter, 0, 94, 262, 34);
                 tn.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -318,33 +323,40 @@ namespace ITMJogo
             }
         }
 
-        // ------------------------------------------------------------ TROFÉUS
-        void DesenharTrofeus()
+        // ------------------------------------------------------------ HISTÓRIA
+        // V2.1m: substitui o separador TAÇAS (as 5 taças antigas): os 6 biomas da Volta ao Mundo, com estrelas, pistas,
+        // boss e as personagens que cada um dá (cara a cores = já a ganhaste)
+        void DesenharHistoria()
         {
-            // v0.9o: as TAÇAS novas (uma por mapa A-B): eventos feitos, boss e o kart que o boss dá
-            for (int i = 0; i < ITMTacasAB.Lista.Length; i++)
+            for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
             {
-                var tc = ITMTacasAB.Lista[i];
-                float y0 = 10 + i * 145;
-                bool aberta = ITMTacasAB.Aberta(i), boss = ITMTacasAB.Feito(i, 4);
-                var cor = ITMUI.Hex(tc.cor); cor.a = 0.9f;
-                var c = Caixa(20, y0, 1760, y0 + 132, aberta ? cor : new Color(0.2f, 0.2f, 0.25f, 0.8f));
-                var tn = Texto(c, tc.nome + (aberta ? "" : "  (FECHADA)"), 34, Color.white, TextAnchor.MiddleLeft, -560, 0, 560, 50);
+                var bi = ITMHistoria.Biomas[b];
+                bool aberto = ITMHistoria.BiomaAberto(b), boss = ITMHistoria.BiomaFeito(b);
+                float y0 = 6 + b * 124;
+                var cor = ITMUI.Hex(bi.cor); cor.a = 0.9f;
+                var c = Caixa(20, y0, 1760, y0 + 114, aberto ? cor : new Color(0.2f, 0.2f, 0.25f, 0.8f));
+                var arte = ITMUI.Img(c, "Arte", ITMHistoria.Arte(b), aberto ? Color.white : new Color(0.3f, 0.3f, 0.38f)); arte.preserveAspect = false;
+                ITMUI.Local(arte.rectTransform, -790, 0, 140, 100);
+                var simb = ITMUI.Img(c, "Simb", ITMHistoria.Simbolo(b), Color.white); simb.preserveAspect = true;
+                ITMUI.Local(simb.rectTransform, -680, 0, 70, 70);
+                var tn = Texto(c, (b + 1) + ". " + bi.nome + (aberto ? "" : "  (FECHADO)"), 32, Color.white, TextAnchor.MiddleLeft, -380, 20, 520, 46);
                 ITMUI.Contorno(tn, ITMUI.AzulEscuro, 2);
-                for (int e = 0; e < 5; e++)
+                int feitas = 0; for (int q = 0; q < ITMHistoria.NPistas; q++) if (ITMHistoria.PistaFeita(b, q)) feitas++;
+                var ti = Texto(c, "★ " + ITMHistoria.EstrelasBioma(b) + "/48   ·   PISTAS " + feitas + "/" + ITMHistoria.NPistas + "   ·   " + (boss ? "<color=#FFD23F>BOSS VENCIDO</color>" : "boss por vencer"), 22, Color.white, TextAnchor.MiddleLeft, -380, -24, 520, 34);
+                ITMUI.Contorno(ti, ITMUI.AzulEscuro, 2);
+                for (int q = 0; q < ITMHistoria.NPistas; q++)
                 {
-                    bool f = ITMTacasAB.Feito(i, e);
-                    var bola = ITMUI.Img(c, "E", "Sprites/circulo", f ? ITMUI.Hex("3cc43a") : new Color(0, 0, 0, 0.35f));
-                    ITMUI.Local(bola.rectTransform, -60 + e * 120, 10, 74, 74);
-                    Texto(bola.transform, e == 4 ? "BOSS" : (e + 1).ToString(), e == 4 ? 20 : 32, Color.white, TextAnchor.MiddleCenter, 0, 0, 74, 74);
-                    Texto(c, e == 4 ? tc.boss : ITMTacasAB.NomesEvento[e], 15, Color.white, TextAnchor.MiddleCenter, -60 + e * 120, -46, 118, 22);
+                    int id = bi.pistas[q].personagem;
+                    if (id < 0) continue;
+                    bool tem = ITMLoja.PilotoDesbloqueado(id);
+                    var f = ITMUI.Img(c, "P" + q, "Caras/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[Mathf.Clamp(id, 0, ITMElenco.Ficheiros.Length - 1)], tem ? Color.white : new Color(0.12f, 0.12f, 0.2f, 0.9f));
+                    f.preserveAspect = true;
+                    ITMUI.Local(f.rectTransform, 240 + q * 160, 12, 86, 86);
+                    var tq = Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 15, tem ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleCenter, 240 + q * 160, -44, 156, 22);
+                    tq.resizeTextForBestFit = true; tq.resizeTextMinSize = 10; tq.resizeTextMaxSize = 15;
                 }
-                string premio = ITMGaragemTeste.NomeKart(ITMGaragemTeste.IndiceKart(ITMTacasAB_Premio(i)));
-                Texto(c, (boss ? "GANHASTE: " : "PRÉMIO DO BOSS: ") + premio, 26, boss ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleRight, 640, 0, 400, 40);
             }
         }
-
-        static string ITMTacasAB_Premio(int t) { return ITMGaragemTeste.PremioBoss[Mathf.Clamp(t, 0, ITMGaragemTeste.PremioBoss.Length - 1)]; }
 
         // ------------------------------------------------------------ RECORDES
         void DesenharRecordes()

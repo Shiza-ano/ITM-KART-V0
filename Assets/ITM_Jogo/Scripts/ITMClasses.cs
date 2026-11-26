@@ -182,6 +182,10 @@ namespace ITMJogo
 
         // v0.9p: personagens que saíram do jogo (o número fica, para não estragar escolhas e compras guardadas)
         public static bool Removido(int id) { return id == 7; }   // Indian Pride
+        // V2.1m: quantas personagens existem mesmo no jogo (sem as removidas): 34 no elenco − 1 = 33
+        public static int Ativos { get { int n = 0; for (int i = 0; i < ITMPersonagens.ITMElenco.Total; i++) if (!Removido(i)) n++; return n; } }
+        // personagens que o jogador tem (sem contar as removidas, mesmo que um save antigo as tenha)
+        public static int Tens { get { int n = 0; for (int i = 0; i < ITMPersonagens.ITMElenco.Total; i++) if (!Removido(i) && ITMLoja.PilotoDesbloqueado(i)) n++; return n; } }
 
         [RuntimeInitializeOnLoadMethod]
         static void CorrigirEscolhas()

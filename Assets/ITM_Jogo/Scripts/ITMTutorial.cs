@@ -53,7 +53,7 @@ namespace ITMJogo
                     texto = "No mesmo PC, com o ecrã dividido (botão 2 JOGADORES).\nCada jogador escolhe o seu piloto e o seu kart na garagem.\n\n" +
                             "<color=#FF4A55>JOGADOR 1</color>: WASD · SHIFT drift · ESPAÇO salto · E poder · R\n<color=#7FE7FF>JOGADOR 2</color>: SETAS · SHIFT dir. drift · CTRL dir. salto · ENTER · BACKSPACE" },
                 new Pagina { titulo = "A JORNADA (TODOS OS DIAS)", teclas = new[] { "F12" },
-                    texto = Y + "PASSE DO MÊS" + F + ": 30 níveis grátis (melhorias, emotes, um piloto, um kart). Cada corrida e cada desafio dão XP.\n" +
+                    texto = Y + "PASSE DO MÊS" + F + ": 30 níveis grátis (melhorias, emotes, joias, um kart). Cada corrida e cada desafio dão XP.\n" +
                             Y + "MAPA DA SEMANA" + F + ": prémios a dobrar e +" + ITMJornada.PremioSemana + " moedas por 5 pódios. " + Y + "1.ª VITÓRIA DO DIA" + F + ": +" + ITMJornada.BonusVitoriaDia + ".\n" +
                             Y + "RIVAL" + F + ": em cada corrida há um bot marcado a vermelho; acaba à frente dele. " + Y + "MELHORIA GRÁTIS" + F + " a cada " + ITMJornada.KmPorGomo.ToString("0") + " km.\n" +
                             "<size=28>Contra-relógio: o jogo dá-te um CÓDIGO para desafiares amigos (eles colam-no nos DESAFIOS). F12 tira uma foto.</size>" },
@@ -281,10 +281,10 @@ namespace ITMJogo
             fita = ITMUI.Novo(palco, "Cartas");
             fita.anchorMin = fita.anchorMax = new Vector2(0, 0); fita.pivot = new Vector2(0, 0);
             fita.anchoredPosition = new Vector2(0, 110);
-            int n = ITMPersonagens.ITMElenco.Total;
+            var ordem = ITMClasses.Ordem; int n = ordem.Length;   // V2.1m: sem o Indian Pride (saiu do jogo)
             for (int k = 0; k < n * 2; k++)
             {
-                int id = k % n;
+                int id = ordem[k % n];
                 var im = ITMUI.Img(fita, "Carta", ITMVariantes.Carta(id, 0), Color.white);
                 var r = im.rectTransform;
                 r.anchorMin = r.anchorMax = new Vector2(0, 0); r.pivot = new Vector2(0, 0);
@@ -306,7 +306,7 @@ namespace ITMJogo
             rolo.anchoredPosition = new Vector2(0, y);
             var f = fita.anchoredPosition;
             f.x -= Time.unscaledDeltaTime * 50f;
-            if (f.x < -ITMPersonagens.ITMElenco.Total * 132f) f.x += ITMPersonagens.ITMElenco.Total * 132f;
+            if (f.x < -ITMClasses.Ordem.Length * 132f) f.x += ITMClasses.Ordem.Length * 132f;
             fita.anchoredPosition = f;
             if (Input.GetKeyDown(KeyCode.Escape)) Fechar();
         }

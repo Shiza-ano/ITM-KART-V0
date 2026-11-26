@@ -11,7 +11,8 @@ namespace ITMJogo
     public static class ITMDesbloqueios
     {
         //                                   Mecha P., Dino, Magma, Francesinha, Espectro, J. Limpo, Dragão, Gavião, Coxinha
-        public static readonly int[] Ids = { 24 };   // V2.1: os outros passaram para o MODO HISTÓRIA (ITMHistoria)
+        public static readonly int[] Ids = { };   // V2.1: os outros passaram para o MODO HISTÓRIA · V2.1m: o João o Limpo é uma SKIN
+        // do João o Sujo e passa a comprar-se com joias como as outras (o segredo do chuveiro dava-o de graça)
 
         // V2.1 MODO HISTÓRIA: os personagens já não se compram — cada um ganha-se na pista dele (só as skins se compram)
         public static bool Especial(int id)
@@ -82,7 +83,7 @@ namespace ITMJogo
         // fim de cada corrida (antes da verificação)
         public static void FimCorrida(ITMResultado r)
         {
-            if (r != null && r.Venceu && r.piloto == 17 && (r.kart == "esp:chuveiro" || ITMGaragemTeste.IdKart(ITMGaragemTeste.KartAtual()) == "chuveiro")) ITMProgresso.Marcar("limpo_ok");
+            // V2.1m: o segredo do João o Limpo (ganhar com o Sujo no kart CHUVEIRO) foi desligado: o Limpo compra-se com joias
         }
 
         // liberta quem já cumpriu a condição (com aviso no ecrã)
