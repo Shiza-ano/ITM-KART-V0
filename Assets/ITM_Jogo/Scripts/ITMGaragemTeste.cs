@@ -15,7 +15,7 @@ namespace ITMJogo
     // L3 PINTADO -> L4 TURBO -> L5 LENDA (4 melhorias). Modelos: Ferramentas/estilo_novo/karts_garagem.py (kg_<kart>_<nível>).
     // COR: no Kart ITM troca a pintura (7 cores + dourado); nos outros liga/desliga o DOURADO.
     // O 3D tem câmara própria (longe de tudo, a 1 km abaixo) que desenha por cima do menu enquanto a garagem está aberta.
-    public class ITMGaragemTeste : MonoBehaviour
+    public partial class ITMGaragemTeste : MonoBehaviour
     {
         public static readonly string[] NomesNivel = { "SUCATA", "REMENDOS", "PINTADO", "TURBO", "LENDA" };
         static readonly string[] Stats = { "Velocidade", "Aceleração", "Manobra", "Força" };
@@ -352,18 +352,14 @@ namespace ITMJogo
             RenderSettings.ambientLight = new Color(0.42f, 0.42f, 0.52f);   // v0.9p: oficina à noite (um pouco mais fria, para os néons se verem)
             // V2.1: garagem da HISTÓRIA com o tema do bioma (luz ambiente e um foco na cor do bioma)
             Color corTema = Color.white; bool comTema = TemaBioma >= 0 && TemaBioma < ITMHistoria.Biomas.Length;
-            if (comTema) { corTema = ITMUI.Hex(ITMHistoria.Biomas[TemaBioma].cor); RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, corTema, 0.35f); }
+            if (comTema) { corTema = ITMUI.Hex(ITMHistoria.Biomas[TemaBioma].cor); RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, corTema, 0.18f); }
             RenderSettings.fog = false;
 
             estudio = new GameObject("Garagem Teste (3D)");
             estudio.transform.position = Origem;
             var t = estudio.transform;
-            Oficina(t);
-            if (comTema)
-            {
-                var ltBioma = new GameObject("LuzBioma"); ltBioma.transform.SetParent(t, false); ltBioma.transform.localPosition = new Vector3(0f, 3.2f, -2.5f);
-                var lbBioma = ltBioma.AddComponent<Light>(); lbBioma.type = LightType.Point; lbBioma.range = 9f; lbBioma.intensity = 1.4f; lbBioma.color = corTema; lbBioma.shadows = LightShadows.None;
-            }
+            if (comTema) OficinaBioma(t, TemaBioma);   // V2.1j: cada bioma tem a sua garagem (ITMGaragemBiomas.cs)
+            else Oficina(t);
             // plataforma giratória de metal com a orla às riscas amarelas e pretas
             prato = new GameObject("Prato").transform; prato.SetParent(t, false);
             Forma(PrimitiveType.Cylinder, prato, new Vector3(0, 0.05f, 0), new Vector3(3.4f, 0.05f, 3.4f), ITMUI.Hex("3c3f47"), 0.02f);

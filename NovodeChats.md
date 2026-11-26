@@ -209,6 +209,21 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] LENDAS novos: Diligência "Xerife de Ouro" (compressor hot-rod, baú do tesouro, cavalo dourado) e Abóbora "Rei Abóbora"
       (arabescos de ouro, coroa, patas de aranha, asas de folha, fantasmas, candelabro).
 
+## Bloco 12 (V2.1j) — 26/11/2026
+- [x] Admin: CTRL+SHIFT+ALT+H (biomas, pistas e mapas) agora em QUALQUER ecrã (no menu disparava 2× e anulava-se);
+      U (libera tudo) também abre a história/mapas; Z = ZERAR o jogo (história, joias, desbloqueios; moedas ficam).
+- [x] Free play: 3 mapas abertos desde o início (Colgaia, Favela, Canyon A-B); o resto abre na história.
+- [x] Fim de corrida da história: MODOS (volta aos modos da pista) e CONCLUIR (garagem DO BIOMA); sem botão pré-escolhido
+      (o espaço repetia a corrida). JOGAR abre sempre o mundo (antes abria a última pista).
+- [x] Garagens dos biomas com interior próprio (`ITMGaragemBiomas.cs`, partial do ITMGaragemTeste): Porto (azulejos,
+      pipas, janela da ponte), Atlântico (cabana, aurora, lareira), Brasil (barracão de praia), Faroeste (saloon),
+      Riviera (showroom néon), Espectro (cripta com abóboras).
+- [x] Apanha-fruta à AB Go: trilhos contínuos de fruta grande, rebentamento de sumo, pontos com multiplicador (x2..x5),
+      barra de progresso no topo com as 3 estrelas, só desenha a fruta a <160 m.
+- [x] Hipnose: -35 % de velocidade e ziguezague forte (antes quase nada); apanha os de trás se fores em 1.º.
+      Pastel de nata: 25 m/s mais rápido do que o alvo (mín. 55 m/s; antes 32 m/s e nunca apanhava).
+- [x] 2 jogadores: só free play (limpa estado da história ao entrar).
+
 ## (histórico) IDEIA EM ESTUDO (24/11): MODO HISTÓRIA POR BIOMAS (estilo ABGO)
 - 6 biomas, cada um = 1 A-B + 2 circuitos (usa os 6 A-B e os 12 circuitos). "Volta ao Mundo ITM":
   Porto (Porto A-B, Porto, Colégio) · Atlântico Norte (Açores, Base Mecha, Lapónia) · Brasil (Rio A-B, Favela, Arena) ·

@@ -120,9 +120,11 @@ namespace ITMJogo
         public static bool BiomaFeito(int b) { return PistaFeita(b, PistaBoss); }
 
         // free play: um mapa abre quando chegas à pista dele na história
+        public static readonly string[] MapasGratis = { "ITM_Colgaia", "ITM_Favela", "ITM_CanyonAB" };
         public static bool MapaAberto(string cena)
         {
             if (string.IsNullOrEmpty(cena) || Adm) return true;
+            if (System.Array.IndexOf(MapasGratis, cena) >= 0) return true;   // V2.1j: 3 mapas abertos desde o início no free play
             bool existe = false;
             for (int b = 0; b < Biomas.Length; b++)
                 for (int p = 0; p < NPistas; p++)

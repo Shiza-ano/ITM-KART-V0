@@ -43,12 +43,44 @@ namespace ITMJogo
             for (int e = 0; e < ITMEmote.Total; e++) { if (sim) PlayerPrefs.SetInt("ITM_Comprado_E_" + e, 1); else PlayerPrefs.DeleteKey("ITM_Comprado_E_" + e); }
             for (int t = 0; t < ITMTacasAB.Lista.Length; t++)
                 for (int e = 0; e < 5; e++) { if (sim) ITMTacasAB.Marcar(t, e); else PlayerPrefs.DeleteKey("ITM_TacaAB2_" + ITMTacasAB.Lista[t].cena + "_" + e); }
-            foreach (var c in new[] { "adm_pesadelo", "adm_sexta", "pesadelo_1", "pesadelo_2", "limpo_ok", "adm_tacas", "adm_karts" })
+            foreach (var c in new[] { "adm_pesadelo", "adm_sexta", "pesadelo_1", "pesadelo_2", "limpo_ok", "adm_tacas", "adm_karts", "adm_historia" })   // V2.1j: + todos os biomas, pistas e mapas
                 if (sim) ITMProgresso.Marcar(c); else ITMProgresso.Desmarcar(c);
             if (!sim) { PlayerPrefs.SetInt("ITM_Piloto", ITMLoja.PilotoGratis); }
             PlayerPrefs.Save();
             ITMSons.Compra();
             ITMAvisos.Mostrar(sim ? "ADMIN: TUDO LIBERADO" : "ADMIN: TUDO BLOQUEADO", "a maestria e a fama ficaram como estavam", sim ? ITMUI.Hex("3CC43A") : ITMUI.Vermelho);
+        }
+
+        // V2.1j CTRL+SHIFT+ALT+H: abre/fecha TODOS os biomas, pistas e mapas do free play (qualquer ecrã)
+        public static void AlternarHistoria()
+        {
+            bool on = !ITMProgresso.Flag("adm_historia");
+            if (on) ITMProgresso.Marcar("adm_historia"); else ITMProgresso.Desmarcar("adm_historia");
+            PlayerPrefs.Save();
+            ITMSons.Compra();
+            ITMAvisos.Mostrar(on ? "MODO HISTÓRIA + MAPAS ABERTOS" : "MODO HISTÓRIA NORMAL", on ? "Os 6 biomas, as 24 pistas e todos os mapas do free play ficam abertos. CTRL+SHIFT+ALT+H outra vez para fechar." : "Os biomas voltam a abrir só ao vencer o boss do anterior.", ITMUI.Amarelo);
+            ITMHistoriaUI.Refrescar();
+        }
+
+        // V2.1j CTRL+SHIFT+ALT+Z: ZERAR O JOGO — apaga o progresso do modo história, as joias e tira tudo (como um jogo novo).
+        // As moedas, a maestria e a fama ficam.
+        public static void Zerar()
+        {
+            for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
+            {
+                PlayerPrefs.DeleteKey("ITM_H_T_" + b + "_0");
+                for (int p = 0; p < ITMHistoria.NPistas; p++)
+                {
+                    PlayerPrefs.DeleteKey("ITM_H_R_" + b + "_" + p);
+                    for (int e = 0; e < ITMHistoria.NEventos; e++) PlayerPrefs.DeleteKey("ITM_H_E_" + b + "_" + p + "_" + e);
+                }
+            }
+            PlayerPrefs.DeleteKey("ITM_H_Inicio");
+            ITMGemas.Gastar(ITMGemas.Joias);
+            ITMHistoria.FocoBioma = -1; ITMHistoria.FocoPista = -1;
+            TudoOuNada(false);
+            ITMAvisos.Mostrar("ADMIN: JOGO ZERADO", "modo história do início, sem joias, só o Kart do Colégio e o piloto grátis", ITMUI.Vermelho);
+            ITMHistoriaUI.Refrescar();
         }
 
         // CTRL+SHIFT+ALT+F: troca o fundo do menu pelo fundo de teste (e volta ao original). Só para testes.
@@ -80,15 +112,7 @@ namespace ITMJogo
                     on ? "Mourão, João o Sujo, Hélder, Guna do Porto e Paula no estilo Kenney (sai e volta a entrar no ecrã). CTRL+SHIFT+ALT+N outra vez para desligar." : "As 5 personagens voltaram ao estilo normal.", ITMUI.Amarelo);
                 return null;
             }
-            if (Input.GetKeyDown(KeyCode.H))
-            {
-                // V2.1f: abre (ou volta a fechar) todos os biomas e pistas do MODO HISTÓRIA, para testar
-                bool on = !ITMProgresso.Flag("adm_historia");
-                if (on) ITMProgresso.Marcar("adm_historia"); else ITMProgresso.Desmarcar("adm_historia");
-                PlayerPrefs.Save();
-                ITMAvisos.Mostrar(on ? "MODO HISTÓRIA ABERTO" : "MODO HISTÓRIA NORMAL", on ? "Os 6 biomas e as 24 pistas ficam abertos. CTRL+SHIFT+ALT+H outra vez para fechar." : "Os biomas voltam a abrir só ao vencer o boss do anterior.", ITMUI.Amarelo);
-                return null;
-            }
+            // V2.1j: o CTRL+SHIFT+ALT+H passou para o ITMJornada (funciona em qualquer ecrã; aqui no menu disparava 2 vezes e anulava-se)
             if (Input.GetKeyDown(KeyCode.P))
             {
                 // v0.9o: o MODO PESADELO só aparece no menu com este comando (volta ao carregar outra vez)

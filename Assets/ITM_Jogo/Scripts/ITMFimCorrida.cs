@@ -271,10 +271,10 @@ namespace ITMJogo
                 var r = ITMHistoria.Ultimo;
                 bool proxRonda = ITMHistoria.E == ITMHistoria.EventoDesbloqueio && r.passou && !r.pistaFeita;
                 var bh = Botao(proxRonda ? "RONDA " + (ITMHistoria.RondaAtual + 1) : "REPETIR", 560, () => ITMCarregamento.Ir(cena));
-                Botao("PISTA", 960, () => { ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
-                Botao("CONCLUIR", 1360, () => { ITMHistoria.Sair(); Concluir(); });
-                Selecionar(bh);
-                return;
+                Botao("MODOS", 960, () => { ITMHistoriaUI.AbrirNaPista = true; ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
+                // V2.1j: CONCLUIR volta à GARAGEM DO BIOMA que se está a jogar (antes ia para a do free play)
+                Botao("CONCLUIR", 1360, () => { ITMHistoria.Sair(); ITMHistoriaUI.AbrirGaragemAoEntrar = true; ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true; ITMGaragemTeste.EntrarComElevador = true; ITMModo.Terminar(); SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
+                return;   // V2.1j: sem botão pré-escolhido (o ESPAÇO do acelerador/salto já não repete a corrida sem querer)
             }
             if (ITMTacasAB.EventoAtivo >= 0)
             {
@@ -282,13 +282,11 @@ namespace ITMJogo
                 var bt = Botao("VOLTAR À TAÇA", 560, () => { ITMSelecaoPersonagem.AbrirTacaAoEntrar = t; ITMTacasAB.EventoAtivo = -1; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
                 Botao("REPETIR", 960, () => ITMCarregamento.Ir(cena));
                 Botao("CONCLUIR", 1360, () => { ITMTacasAB.EventoAtivo = -1; Concluir(); });
-                Selecionar(bt);
                 return;
             }
             var b = Botao("REPETIR", 560, () => ITMCarregamento.Ir(cena));
             Botao("OUTRO MAPA", 960, () => { ITMSelecaoPersonagem.ComecarNaPartida = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
             Botao("CONCLUIR", 1360, Concluir);
-            Selecionar(b);
         }
 
         // ------------------------------------------------------------ v0.9n: fim do APANHA-FRUTA

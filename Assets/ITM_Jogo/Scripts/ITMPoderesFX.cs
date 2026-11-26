@@ -295,10 +295,13 @@ namespace ITMJogo
             var cl = ITMPowerups.Karts();
             int eu = cl.IndexOf(k);
             int feitos = 0;
-            for (int i = eu - 1; i >= 0 && feitos < quantos; i--)
+            // V2.1j: apanha os da FRENTE; se fores em 1.º (ou não houver ninguém à frente), apanha os de TRÁS mais perto
+            var alvos = new List<ArcadeKart>();
+            for (int i = eu - 1; i >= 0 && alvos.Count < quantos; i--) if (cl[i] != null && cl[i] != k) alvos.Add(cl[i]);
+            for (int i = eu + 1; i < cl.Count && alvos.Count < quantos; i++) if (i >= 0 && cl[i] != null && cl[i] != k) alvos.Add(cl[i]);
+            if (eu < 0) foreach (var o2 in Outros(k)) if (alvos.Count < quantos) alvos.Add(o2);
+            foreach (var o in alvos)
             {
-                var o = cl[i];
-                if (o == null) continue;
                 feitos++;
                 var io = o.GetComponent<ITMItens>();
                 if (io != null && io.Protegido) continue;
@@ -307,15 +310,20 @@ namespace ITMJogo
                 P(PrimitiveType.Cylinder, espiral.transform, Vector3.zero, new Vector3(1.4f, 0.03f, 1.4f), new Color(0.65f, 0.25f, 1f, 0.85f), true);
                 P(PrimitiveType.Cube, espiral.transform, new Vector3(0, 0.05f, 0), new Vector3(1.3f, 0.02f, 0.18f), Color.white, true);
                 P(PrimitiveType.Cube, espiral.transform, new Vector3(0, 0.05f, 0), new Vector3(0.18f, 0.02f, 1.3f), Color.white, true);
-                MaisVelocidade(o, -4f, dur, "hipnose");
+                // V2.1j: a hipnose fazia quase nada (-4 e um empurrão minúsculo). Agora: perde 35 % da velocidade máxima,
+                // anda aos ZIGUEZAGUES a sério (empurrão lateral forte + o kart abana o nariz) e o ecrã do jogador roda a roxo
+                MaisVelocidade(o, -o.baseStats.TopSpeed * 0.35f, dur, "hipnose");
                 float fase = Random.value * 6f;
                 bool jog = EJogador(o);
-                if (jog) ITMPowerups.Ecra(new Color(0.65f, 0.25f, 1f, 0.3f), 0.6f);
+                if (jog) ITMPowerups.Ecra(new Color(0.65f, 0.25f, 1f, 0.45f), 1.2f);
                 ITMDurante.Correr(g, dur, t =>
                 {
                     espiral.transform.Rotate(0, 400f * Time.deltaTime, 0);
                     var rb = o.Rigidbody;
-                    if (rb != null) rb.linearVelocity += o.transform.right * (Mathf.Sin(t * 4.5f + fase) * 16f * Time.deltaTime);
+                    if (rb == null) return;
+                    float s = Mathf.Sin(t * 3.2f + fase);
+                    rb.linearVelocity += o.transform.right * (s * 34f * Time.deltaTime);
+                    rb.MoveRotation(rb.rotation * Quaternion.Euler(0, Mathf.Cos(t * 3.2f + fase) * 90f * Time.deltaTime, 0));
                 });
             }
             if (EJogador(k)) ITMPista.Mensagem(feitos > 0 ? "HIPNOSE!" : "NINGUÉM À FRENTE");

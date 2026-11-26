@@ -480,6 +480,8 @@ namespace ITMJogo
                        (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt) || Input.GetKey(KeyCode.AltGr));
             if (adm && Input.GetKeyDown(KeyCode.U)) ITMAdmin.TudoOuNada(true);    // v0.9p: libera tudo
             if (adm && Input.GetKeyDown(KeyCode.B)) ITMAdmin.TudoOuNada(false);   // v0.9p: tira tudo
+            if (adm && Input.GetKeyDown(KeyCode.H)) ITMAdmin.AlternarHistoria();  // V2.1j: todos os biomas, pistas e mapas
+            if (adm && Input.GetKeyDown(KeyCode.Z)) ITMAdmin.Zerar();             // V2.1j: zera o jogo (história, joias, desbloqueios)
             if (adm && Input.GetKeyDown(KeyCode.C))
             {
                 ITMLoja.Ganhar(10000);

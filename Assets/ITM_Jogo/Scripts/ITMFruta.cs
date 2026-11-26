@@ -18,6 +18,40 @@ namespace ITMJogo
         // apanhares as 6 de uma fila) e um "ding" que sobe de tom com o combo.
         class Peca { public Transform t; public Vector3 base_; public float fase; public bool apanhada; public float morte; public int fila = -1; public bool ouro; public int valor = 1; }
         int combo, melhorCombo; float ultimaT = -9f;
+        // V2.1j: pontos à AB Go (100 por fruta, 300 a dourada) com MULTIPLICADOR pelo combo: x2 aos 10, x3 aos 20, x4 aos 30, x5 aos 40
+        int pontos; float pontosMostrados;
+        int Multi { get { return Mathf.Clamp(1 + combo / 10, 1, 5); } }
+        public static int Pontos;
+        // pedaços de fruta e sumo a voar quando se apanha
+        class Pedaco { public Transform t; public Vector3 v; public float vida; }
+        readonly List<Pedaco> pedacos = new List<Pedaco>();
+        Image salpico; float salpicoT;
+        RectTransform barra, barraCheia; Text tPontos;
+        static Color CorFruta(Peca p)
+        {
+            if (p.ouro) return new Color(1f, 0.85f, 0.25f);
+            var r = p.t != null ? p.t.GetComponentInChildren<Renderer>() : null;
+            return r != null && r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseColor") ? r.sharedMaterial.GetColor("_BaseColor") : new Color(1f, 0.3f, 0.3f);
+        }
+        void Sumo(Peca p)
+        {
+            var c = CorFruta(p);
+            // polpa por dentro (melancia = vermelho, o resto = a cor da fruta)
+            var polpa = c.g > 0.45f && c.r < 0.3f ? new Color(1f, 0.3f, 0.35f) : Color.Lerp(c, Color.white, 0.25f);
+            for (int k = 0; k < 7; k++)
+            {
+                var g = GameObject.CreatePrimitive(k % 2 == 0 ? PrimitiveType.Cube : PrimitiveType.Sphere);
+                Destroy(g.GetComponent<Collider>());
+                g.transform.SetParent(transform, false);
+                g.transform.position = p.base_ + Random.insideUnitSphere * 0.4f;
+                g.transform.localScale = Vector3.one * Random.Range(0.25f, 0.5f);
+                g.transform.rotation = Random.rotation;
+                var rr = g.GetComponent<Renderer>(); rr.sharedMaterial = Mat(k < 4 ? polpa : c); rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var v = Random.insideUnitSphere * 7f; v.y = Mathf.Abs(v.y) + 5f;
+                pedacos.Add(new Pedaco { t = g.transform, v = v, vida = 0.7f });
+            }
+            if (salpico != null) { salpico.color = new Color(polpa.r, polpa.g, polpa.b, 0.38f); salpicoT = 0.35f; salpico.rectTransform.anchoredPosition = new Vector2(Random.Range(-500f, 500f), Random.Range(-200f, 160f)); salpico.rectTransform.localRotation = Quaternion.Euler(0, 0, Random.Range(0f, 360f)); }
+        }
         readonly Dictionary<int, int> filaFalta = new Dictionary<int, int>();
         Text tCombo; float comboMostrar;
         public static int MelhorCombo;
@@ -117,34 +151,41 @@ namespace ITMJogo
             {
                 var pos = m.transform.position;
                 var t = NovaFruta(Random.Range(0, 4), pos);
+                t.localScale = Vector3.one * 1.3f;
                 pecas.Add(new Peca { t = t, base_ = pos, fase = Random.value * 6f });
                 Destroy(m.gameObject);
             }
-            // e filas DIREITAS bem distribuídas: 6 frutas de 4 em 4 m, a cada ~70 m, a alternar entre o meio,
-            // a esquerda e a direita da estrada (a fila muda de faixa devagar, nunca aos saltos)
+            // V2.1j TRILHOS DE FRUTA à Angry Birds Go: em vez de grupos de 6 a cada 72 m, "cobras" de fruta quase seguidas
+            // (uma a cada 4 m, 18 a 34 frutas por trilho) que ondulam devagar de um lado para o outro da estrada — ensinam a
+            // trajetória e dão aquele ritmo de apanhar sem parar. Nas curvas fortes o trilho encosta ao meio. Entre trilhos
+            // há uma folga de ~50 m. A última fruta de cada trilho é DOURADA. Trilho apanhado inteiro = TRILHO PERFEITO.
             var P = pista.pontos; var Wd = pista.larguras;
-            int fim = pista.fimIdx > 0 ? Mathf.Min(pista.fimIdx, P.Length - 2) : P.Length - 2;   // V2.1: num circuito, uma volta
-            float[] faixas = { 0f, -0.25f, 0f, 0.25f };   // v0.9o: filas mais perto do meio (antes iam quase à berma)
-            int n = 0;
-            for (int i = 60; i < fim - 30; i += 36, n++)
+            int fim = pista.fimIdx > 0 ? Mathf.Min(pista.fimIdx, P.Length - 2) : P.Length - 2;   // num circuito, uma volta
+            int n = 0, i0 = 40;
+            while (i0 < fim - 30)
             {
-                float lat0 = faixas[n % faixas.Length], lat1 = faixas[(n + 1) % faixas.Length];
+                int comp = 18 + (n * 7) % 17;                       // 18..34 frutas
+                float fase = n * 1.9f, amp = n % 3 == 0 ? 0.12f : 0.3f;
                 int tipo = n % 4;
-                for (int k = 0; k < 6; k++)
+                for (int k = 0; k < comp; k++)
                 {
-                    int j = Mathf.Min(fim - 1, i + k * 2);
-                    Vector3 fj = P[Mathf.Min(j + 1, P.Length - 1)] - P[j]; fj.y = 0; fj.Normalize();
+                    int jj = i0 + k * 2;
+                    if (jj >= fim - 4) break;
+                    Vector3 fj = P[Mathf.Min(jj + 1, P.Length - 1)] - P[jj]; fj.y = 0; fj.Normalize();
+                    Vector3 fj2 = P[Mathf.Min(jj + 8, P.Length - 1)] - P[Mathf.Min(jj + 7, P.Length - 1)]; fj2.y = 0; fj2.Normalize();
+                    float curva = Mathf.Clamp01(Vector3.Angle(fj, fj2) / 25f);   // 0 = reta, 1 = curva forte
                     Vector3 dj = new Vector3(fj.z, 0, -fj.x);
-                    float w = Wd != null && j < Wd.Length ? Wd[j] : 10f;
-                    // nas curvas fortes a fila fica no meio (assim apanha-se sem sair da trajetória)
-                    float lat = Mathf.Lerp(lat0, lat1, k / 5f * 0.5f) * w;
-                    var pos = P[j] + dj * lat + Vector3.up * 1.3f;
-                    if (Perto(pos, 3f)) continue;   // já há uma fruta (de uma moeda) aqui
-                    bool ouro = k == 5 && n % 3 == 2;   // a última fruta de 1 fila em cada 3 é dourada
-                    var t = NovaFruta(ouro ? 9 : tipo, pos);
-                    pecas.Add(new Peca { t = t, base_ = pos, fase = k * 0.6f, fila = n, ouro = ouro, valor = ouro ? 3 : 1 });
+                    float w = Wd != null && jj < Wd.Length ? Wd[jj] : 10f;
+                    float lat = Mathf.Sin(fase + k * 0.22f) * amp * (1f - curva * 0.8f) * w;
+                    var pos = P[jj] + dj * lat + Vector3.up * 1.5f;
+                    if (Perto(pos, 2.5f)) continue;
+                    bool ouro = k == comp - 1;
+                    var t = NovaFruta(ouro ? 9 : (k % 6 == 5 ? (tipo + 1) % 4 : tipo), pos);
+                    t.localScale = Vector3.one * (ouro ? 1.5f : 1.45f);   // fruta GRANDE (como no AB Go)
+                    pecas.Add(new Peca { t = t, base_ = pos, fase = k * 0.35f, fila = n, ouro = ouro, valor = ouro ? 3 : 1 });
                     filaFalta[n] = (filaFalta.ContainsKey(n) ? filaFalta[n] : 0) + 1;
                 }
+                i0 += comp * 2 + 25; n++;
             }
             Total = 0; foreach (var q in pecas) Total += q.valor;
             combo = melhorCombo = 0; MelhorCombo = 0;
@@ -175,26 +216,42 @@ namespace ITMJogo
                 ITMUI.Contorno(e, ITMUI.AzulEscuro, 2f);
                 estrelas.Add(e);
             }
+            // V2.1j: barra de progresso no topo (como no AB Go) com as marcas das 3 estrelas e os PONTOS à direita
+            var bf = ITMUI.Img(palco, "Barra", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.85f)); barra = bf.rectTransform;
+            ITMUI.PosC(barra, 960, 46, 900, 34); ITMUI.Contorno(bf, ITMUI.AzulEscuro, 3f);
+            var bc = ITMUI.Img(barra, "Cheia", "Sprites/pilula", ITMUI.Hex("ff4a5a")); barraCheia = bc.rectTransform;
+            barraCheia.anchorMin = new Vector2(0, 0); barraCheia.anchorMax = new Vector2(0, 1); barraCheia.pivot = new Vector2(0, 0.5f);
+            barraCheia.anchoredPosition = new Vector2(4, 0); barraCheia.sizeDelta = new Vector2(0, -8);
+            foreach (float f in new[] { 0.22f, 0.4f, 0.6f })
+            {
+                var m = ITMUI.Txt(barra, "Marca", "★", 40, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Local(m.rectTransform, -450 + 900 * f, 0, 50, 50); ITMUI.Contorno(m, ITMUI.AzulEscuro, 3f);
+            }
+            tPontos = ITMUI.Txt(palco, "Pontos", "0", 52, Color.white, TextAnchor.MiddleRight);
+            ITMUI.PosC(tPontos.rectTransform, 1700, 100, 400, 64); ITMUI.Contorno(tPontos, ITMUI.AzulEscuro, 4f);
+            // salpico de sumo no ecrã (aparece e some)
+            salpico = ITMUI.Img(palco, "Salpico", "Sprites/circulo", new Color(1, 0.3f, 0.3f, 0)); ITMUI.PosC(salpico.rectTransform, 960, 540, 420, 300); salpico.raycastTarget = false;
             Atualizar();
         }
 
         void Apanhar(Peca p, ArcadeKart k, float t)
         {
-            combo = t - ultimaT <= 1.6f ? combo + 1 : 1;
+            combo = t - ultimaT <= 2.2f ? combo + 1 : 1;   // V2.1j: trilhos seguidos — até 2,2 s entre frutas
             ultimaT = t;
             melhorCombo = Mathf.Max(melhorCombo, combo); MelhorCombo = melhorCombo;
             int ganho = p.valor;
             Apanhadas += ganho;
+            pontos += (p.ouro ? 300 : 100) * Multi;
+            Sumo(p);
             pulo = 1f;
             // velocidade: cada fruta dá o empurrão de uma moeda; a dourada dá 3 (turbo curto)
             var cond = k != null ? k.GetComponent<ITMConducao>() : null;
             if (cond != null) for (int i = 0; i < ganho; i++) cond.ApanhouMoeda();
-            string msg = combo >= 3 ? "COMBO x" + combo + "!" : "";
+            string msg = combo >= 5 ? "x" + Multi + "  COMBO " + combo + "!" : "";
             if (p.ouro) msg = "FRUTA DOURADA! +3";
             if (p.fila >= 0 && filaFalta.ContainsKey(p.fila))
             {
                 filaFalta[p.fila]--;
-                if (filaFalta[p.fila] == 0) { Apanhadas += 3; Total += 3; msg = "FILA PERFEITA! +3"; }   // o bónus não baixa a percentagem de ninguém
+                if (filaFalta[p.fila] == 0) { Apanhadas += 3; Total += 3; msg = "TRILHO PERFEITO! +3"; pontos += 500 * Multi; }   // o bónus não baixa a percentagem de ninguém
             }
             if (msg.Length > 0 && tCombo != null) { tCombo.text = msg; comboMostrar = 1.4f; }
             if (combo % 5 == 0 || p.ouro) ITMSons.Caixa();   // som só nos marcos (5, 10, 15...) e na dourada
@@ -206,6 +263,7 @@ namespace ITMJogo
             if (tCont == null) return;
             int e = Estrelas(Apanhadas, Total);
             tCont.text = Apanhadas + " / " + Total;
+            if (barraCheia != null && Total > 0) barraCheia.sizeDelta = new Vector2(Mathf.Clamp01(Apanhadas / (float)Total) * 892f, -8);
             for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < e ? ITMUI.Amarelo : ITMUI.Hex("3a3d64");
         }
 
@@ -227,10 +285,13 @@ namespace ITMJogo
                     p.t.localScale = Vector3.one * (1f + u * 0.8f) * (1f - u);
                     continue;
                 }
-                if ((p.base_ - kp).sqrMagnitude > 2500f) continue;   // só anima as que estão perto (50 m)
+                float d2 = (p.base_ - kp).sqrMagnitude;
+                bool ver = d2 < 160f * 160f;                          // V2.1j: só se desenham as frutas a menos de 160 m (desempenho)
+                if (p.t.gameObject.activeSelf != ver) p.t.gameObject.SetActive(ver);
+                if (d2 > 2500f) continue;   // só anima as que estão perto (50 m)
                 p.t.position = p.base_ + Vector3.up * (Mathf.Sin(t * 3f + p.fase) * 0.25f);
                 p.t.rotation = Quaternion.Euler(0, t * 90f + p.fase * 40f, 0);
-                if ((p.base_ - kp).sqrMagnitude < 4f * 4f)   // v0.9o: íman de 4 m
+                if (d2 < 4.5f * 4.5f)   // V2.1j: íman de 4,5 m (fruta maior)
                 {
                     p.apanhada = true; p.morte = t;
                     Apanhar(p, k, t);
@@ -240,7 +301,29 @@ namespace ITMJogo
             {
                 comboMostrar -= Time.deltaTime;
                 tCombo.color = new Color(tCombo.color.r, tCombo.color.g, tCombo.color.b, Mathf.Clamp01(comboMostrar * 2f));
-                if (t - ultimaT > 1.6f) combo = 0;
+                if (t - ultimaT > 2.2f) combo = 0;
+            }
+            for (int i = pedacos.Count - 1; i >= 0; i--)
+            {
+                var q = pedacos[i];
+                q.vida -= Time.deltaTime;
+                if (q.vida <= 0f || q.t == null) { if (q.t != null) Destroy(q.t.gameObject); pedacos.RemoveAt(i); continue; }
+                q.v += Vector3.down * 18f * Time.deltaTime;
+                q.t.position += q.v * Time.deltaTime;
+                q.t.Rotate(400f * Time.deltaTime, 300f * Time.deltaTime, 0);
+                q.t.localScale *= 1f - Time.deltaTime * 1.2f;
+            }
+            if (salpico != null && salpicoT > 0f)
+            {
+                salpicoT -= Time.deltaTime;
+                var sc = salpico.color; sc.a = Mathf.Clamp01(salpicoT / 0.35f) * 0.38f; salpico.color = sc;
+                salpico.rectTransform.localScale = Vector3.one * (1.25f - salpicoT);
+            }
+            Pontos = pontos;
+            if (tPontos != null)
+            {
+                pontosMostrados = Mathf.MoveTowards(pontosMostrados, pontos, Mathf.Max(400f, (pontos - pontosMostrados) * 6f) * Time.deltaTime);
+                tPontos.text = Mathf.RoundToInt(pontosMostrados).ToString("#,0").Replace(",", " ") + (Multi > 1 ? "  <color=#FFD23F>x" + Multi + "</color>" : "");
             }
             if (caixa != null)
             {

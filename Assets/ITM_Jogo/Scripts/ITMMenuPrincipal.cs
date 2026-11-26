@@ -573,6 +573,10 @@ namespace ITMJogo
                 case 1: // 2 jogadores no mesmo PC (ecrã dividido)
                     PlayerPrefs.SetInt(ITMMultijogador.ChaveJogadores, i == 0 ? 1 : 2);
                     PlayerPrefs.Save();
+                    // V2.1j: 2 JOGADORES é só FREE PLAY (karts, personagens e mapas que o jogador já tem) — nada da história
+                    ITMHistoria.Sair(); ITMTacasAB.EventoAtivo = -1; ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1;
+                    ITMHistoriaUI.AbrirNaPista = ITMHistoriaUI.AbrirGaragemAoEntrar = false;
+                    if (i == 1) ITMModo.Atual = ITMModo.Modo.Corrida;
                     ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = i == 0;   // V2.1: JOGAR abre o MODO HISTÓRIA (com o FREE PLAY lá dentro)
                     SceneManager.LoadScene(CenaSelecao);
                     return;

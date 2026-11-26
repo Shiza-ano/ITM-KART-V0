@@ -7,7 +7,7 @@ namespace ITMJogo
     public class ITMNata : MonoBehaviour
     {
         public ArcadeKart dono, alvo;
-        float vida = 7f;
+        float vida = 9f;
         Vector3 dir;
 
         public static void Lancar(ArcadeKart k)
@@ -18,6 +18,7 @@ namespace ITMJogo
                 var cl = ITMPista.Atual.Classificacao();
                 int i = cl.IndexOf(k);
                 if (i > 0) alvo = cl[i - 1];
+                else if (cl.Count > 1 && i == 0) alvo = cl[1];   // V2.1j: em 1.º, vai atrás do 2.º
             }
             var go = new GameObject("Nata");
             go.transform.position = k.transform.position + k.transform.forward * 2.2f + Vector3.up * 0.7f;
@@ -54,16 +55,20 @@ namespace ITMJogo
             if (alvo != null)
             {
                 Vector3 d = (alvo.transform.position + Vector3.up * 0.6f) - p;
-                if (d.magnitude < 1.6f)
+                if (d.magnitude < 2.4f)
                 {
                     var it = alvo.GetComponent<ITMItens>();
                     if (it != null) it.Atingido(dono, "nata");
                     Destroy(gameObject);
                     return;
                 }
-                dir = Vector3.Slerp(dir, d.normalized, Time.deltaTime * 4f);
+                dir = Vector3.Slerp(dir, d.normalized, Time.deltaTime * 7f);
             }
-            transform.position = p + dir * 32f * Time.deltaTime;
+            // V2.1j: ia a 32 m/s (115 km/h) e os karts andam a 140+: nunca apanhava ninguém. Agora vai sempre 25 m/s mais
+            // rápido do que o alvo (mínimo 55 m/s ≈ 200 km/h) e acelera ao fim de 1 s
+            float va = alvo != null && alvo.Rigidbody != null ? alvo.Rigidbody.linearVelocity.magnitude : 0f;
+            float vel = Mathf.Max(55f, va + 25f) * (vida < 8f ? 1.15f : 1f);
+            transform.position = p + dir * vel * Time.deltaTime;
             // segue o chão
             RaycastHit hit;
             if (Physics.Raycast(transform.position + Vector3.up * 3f, Vector3.down, out hit, 8f, ~0, QueryTriggerInteraction.Ignore))

@@ -71,6 +71,7 @@ namespace ITMJogo
             }
             bool partida = ComecarNaPartida;
             ComecarNaPartida = false;
+            if (DoisJogadores) { ITMHistoria.Sair(); AbrirHistoriaAoEntrar = false; ITMHistoriaUI.AbrirNaPista = ITMHistoriaUI.AbrirGaragemAoEntrar = false; }   // V2.1j: 2 jogadores = só free play
             if (AbrirHistoriaAoEntrar && !DoisJogadores) { AbrirHistoriaAoEntrar = false; AbrirHistoria(); return; }
             AbrirHistoriaAoEntrar = false;
             if (AbrirTacaAoEntrar >= 0 && !DoisJogadores) { int t = AbrirTacaAoEntrar; AbrirTacaAoEntrar = -1; AbrirTaca(t); return; }

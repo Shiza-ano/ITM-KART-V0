@@ -20,12 +20,20 @@ namespace ITMJogo
         Text tAviso; float avisoT;
         readonly List<RectTransform> pulsar = new List<RectTransform>();
 
+        // V2.1j: o JOGAR do menu abre SEMPRE o mundo; só o botão MODOS do fim da corrida volta à pista e o CONCLUIR à
+        // garagem do bioma que se estava a jogar
+        public static bool AbrirNaPista, AbrirGaragemAoEntrar;
+
         public static void Abrir(System.Action aoFreePlay)
         {
             freePlay = aoFreePlay;
             var ui = Criar();
             int fb = ITMHistoria.FocoBioma, fp = ITMHistoria.FocoPista;
-            if (fb >= 0 && fp >= 0 && ITMHistoria.PistaAberta(fb, fp)) ui.MostrarPista(fb, fp, -1);
+            bool naPista = AbrirNaPista, naGaragem = AbrirGaragemAoEntrar;
+            AbrirNaPista = AbrirGaragemAoEntrar = false;
+            bool valido = fb >= 0 && fp >= 0 && ITMHistoria.PistaAberta(fb, fp);
+            if (valido && naGaragem) { ui.b = fb; ui.p = fp; ui.e = -1; ui.AbrirGaragem(true); }
+            else if (valido && naPista) ui.MostrarPista(fb, fp, -1);
             else ui.MostrarMundo();
         }
 
@@ -35,7 +43,17 @@ namespace ITMJogo
             var palco = ITMUI.NovoCanvas("UI Historia", 20, out cv);
             var ui = cv.gameObject.AddComponent<ITMHistoriaUI>();
             ui.palco = palco;
+            atual = ui;
             return ui;
+        }
+
+        // V2.1j: depois de um comando de admin (abrir tudo / zerar) o ecrã aberto volta a desenhar-se
+        static ITMHistoriaUI atual;
+        public static void Refrescar()
+        {
+            if (atual == null || atual.palco == null) return;
+            if (atual.emPista && ITMHistoria.PistaAberta(atual.b, atual.p)) atual.MostrarPista(atual.b, atual.p, atual.e);
+            else atual.MostrarMundo();
         }
 
         void Limpar()
