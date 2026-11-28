@@ -297,15 +297,20 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] Entrega: ITM > V2 > 4 faz a build com nome "ITM Kart" + ícone da coroa e cria Builds/ITMKart.zip.
 - [ ] GDD_ITMKart.pdf · decidir raridades/poderes · tirar os poderes únicos das caixas?
 
-## Bloco 17 — PEDIDO DO AUGUSTO (28/11, 15:45), ainda por fazer — fazer tudo numa sessão
+## Bloco 17 (V2.1p) — FEITO a 28/11
 - [x] Ícone do .exe = a COROA (3.ª imagem) — já é o `Icone/icone_exe.png` usado no ITM > V2 > 4.
-- [ ] Tirar das caixas os 8 poderes que são de personagens (Onda, Bolha íman, Bomba, Tornado, Órbita, Voo, Mergulho,
+- [x] Tirar das caixas os 8 poderes que são de personagens (Onda, Bolha íman, Bomba, Tornado, Órbita, Voo, Mergulho,
       Hipnose) → ficam 11 itens: Óleo, Bola, Muro, Escudo, Fumo, Turbo, Nata, Triplo turbo, Bola de picos, Modo lenda, Trovoada.
-- [ ] Kuma com IPPON PRÓPRIO (diferente do Mergulho do Gavião): agarra o kart da frente e atira-o para trás, sem voar.
-- [ ] A SEGUIR: ajuste de força dos poderes pela raridade (Francesinha só o 1.º, Cria 3 chinelos, Hélder 3 turbos + escudo,
+- [x] Kuma com IPPON PRÓPRIO (diferente do Mergulho do Gavião): agarra o kart da frente e atira-o para trás, sem voar.
+- [x] A SEGUIR: ajuste de força dos poderes pela raridade (Francesinha só o 1.º, Cria 3 chinelos, Hélder 3 turbos + escudo,
       Team Dino 2 picos teleguiados, MJC bomba mais pequena, Animatronic onda maior que a da Mei Vox).
-- [ ] Raridades vs visual: ver a análise (bosses "normais" a mais: Hélder, Cria, Mentelisa; Santos e Hélder parecem Comuns).
-- [ ] ADMIN: APAGAR os atalhos M, K, N, F, U, B, H. Ficam J, T, L, P, Z, C. O J passa a ser um painel de admin 100 %
+- [x] Raridades vs visual: ver a análise (bosses "normais" a mais: Hélder, Cria, Mentelisa; Santos e Hélder parecem Comuns).
+- [x] ADMIN: APAGAR os atalhos M, K, N, F, U, B, H. Ficam J, T, L, P, Z, C. O J passa a ser um painel de admin 100 %
       completo e atualizado: personagens, skins, versões, karts (e níveis/dourado), pinturas, emotes, exclusivos, mapas do
       free play, biomas/pistas/estrelas da história, moedas e joias (substitui o M), XP/fama, taças, extras, títulos.
 - [ ] GDD_ITMKart.pdf (depois). Entrega: 7/12 até às 11:30 (Teams aceita várias submissões).
+- [x] V2.1p extra: Santos (fio de prata, brinco, t-shirt branca), Santos Gym (fita, luvas, placa), Hélder (fato de ski
+      vermelho, luvas, óculos de ski na testa), João o Sujo (coroa de lata com caricas, capa de saco do lixo, tampa-escudo),
+      João o Limpo (ceptro de sabonete, bolhas, patinho). Gavião ↔ Cria do Rio: Gavião Épico, Cria S. Raro.
+- [x] Óculos da EQUIPA DINO: hastes curtas que entram na cabeça (eram barras compridas a flutuar) e aro no máx. 70 % da cabeça.
+- [x] Spritesheets (personagens + skins, karts LENDA na ordem do free play) enviadas ao Augusto (não estão no repo).

@@ -30,6 +30,7 @@ namespace ITMJogo
             private set { PlayerPrefs.SetInt(Chave, Mathf.Max(0, value)); PlayerPrefs.Save(); }
         }
         public static int Joias { get { return Gemas; } }
+        public static void AdmDefinir(int n) { Gemas = n; }   // V2.1p: painel de admin (separador GERAL)
 
         public static string Nome(int n) { return n == 1 ? "JOIA" : "JOIAS"; }
 

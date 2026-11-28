@@ -11,7 +11,7 @@ FICHEIROS = ["Paulo", "Kuma", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "
              "Vicente", "SantosGym", "Helder", "Espectro", "CriaRio", "GunaPorto", "JoaoLimpo", "Mentelisa", "Dragao", "Gaviao",
              "Coxinha", "Paula", "MeiVox", "RuiTurbo", "MeiSakura", "RuiRetro"]
 # raridade da base (0 Comum ... 6 Celestial) — igual ao ITMClasses (as skins usam a da base)
-RAR = [0, 4, 0, 5, 5, 5, 5, 3, 3, 3, 0, 0, 2, 4, 3, 0, 1, 5, 1, 2, 2, 6, 3, 3, 5, 5, 5, 2, 2, 1, 4, 4, 4, 4]
+RAR = [0, 4, 0, 5, 5, 5, 5, 3, 3, 3, 0, 0, 2, 4, 3, 0, 1, 5, 1, 2, 2, 6, 2, 2, 5, 5, 5, 3, 2, 1, 4, 4, 4, 4]
 CORES_RAR = ["9AA3AD", "3CB44B", "2F6BEA", "9B4DFF", "E63946", "FFB000", "7FE7FF"]
 # símbolo do efeito de cada piloto (o mesmo da base nas skins)
 SIMB = {0: 'escudo', 1: 'mergulho', 2: 'escudo', 3: 'onda', 4: 'onda', 5: 'orbita', 6: 'orbita', 7: 'escudo_turbo', 8: 'picos', 9: 'picos',

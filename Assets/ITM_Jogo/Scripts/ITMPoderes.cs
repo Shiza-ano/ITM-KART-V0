@@ -46,7 +46,7 @@ namespace ITMJogo
         const ITMItens.Item ONDA = ITMItens.Item.Onda, INTANG = ITMItens.Item.Intangivel, BOLHA = ITMItens.Item.BolhaIma, BOMBA = ITMItens.Item.Bomba,
                             TORN = ITMItens.Item.Tornado, ROLO = ITMItens.Item.BolaRolante, ORB = ITMItens.Item.Orbita, LASER = ITMItens.Item.Laser,
                             LAVA = ITMItens.Item.Lava, HIPN = ITMItens.Item.Hipnose, NUVEM = ITMItens.Item.Nuvem, TEMPO = ITMItens.Item.TempoParado,
-                            VOO = ITMItens.Item.Voo, MERG = ITMItens.Item.Mergulho;
+                            VOO = ITMItens.Item.Voo, MERG = ITMItens.Item.Mergulho, IPPON = ITMItens.Item.Ippon;
 
         // pela ordem de ITMElenco (0 Paulo, 1 Kuma, 2 Mecha Paulo, ...); a raridade está no comentário.
         // v0.9o (2.ª versão): 24 personagens (as SKINS usam o poder da base — ver ITMSkins) e, do Super Raro para cima,
@@ -54,33 +54,33 @@ namespace ITMJogo
         static readonly Poder[] porPiloto =
         {
             /* 0 Paulo · COMUM */           P("CAMISA DO BAIANO", "escudo de 6 s", ESCUDO, 1, Escudo(6f)),
-            /* 1 Kuma · MÍTICO */           P("IPPON", "agarra o kart da frente e projeta-o: fá-lo rodar", MERG, 1, Fx(MERG)),   // V2.1n
+            /* 1 Kuma · MÍTICO */           P("IPPON", "agarra o kart da frente (até 40 m) e atira-o por cima de ti para trás + turbo", IPPON, 1, Fx(IPPON)),   // V2.1p: próprio
             /* 2 Mecha Paulo · skin (V2.1n: usa o do Paulo) */     P("MÍSSEIS MECHA", "2 bolas de picos teleguiadas", PICOS, 1, Arma(PICOS, 2)),
-            /* 3 Animatronic · S. RARO */   P("SUSTO DA MEIA-NOITE", "rebenta à volta: roda quem estiver a 8 m + turbo", ONDA, 1, Fx(ONDA, 8f, 9f)),
-            /* 4 Golden · skin */           P("SUSTO DA MEIA-NOITE", "rebenta à volta: roda quem estiver a 8 m + turbo", ONDA, 1, Fx(ONDA, 8f, 9f)),
+            /* 3 Animatronic · LENDÁRIO */  P("SUSTO DA MEIA-NOITE", "rebenta à volta: roda quem estiver a 12 m + turbo", ONDA, 1, Fx(ONDA, 12f, 10f)),   // V2.1p: era 8 m (menos que a Mei Vox)
+            /* 4 Golden · skin */           P("SUSTO DA MEIA-NOITE", "rebenta à volta: roda quem estiver a 12 m + turbo", ONDA, 1, Fx(ONDA, 12f, 10f)),
             /* 5 Dino · LENDÁRIO */         P("OVOS EM ÓRBITA", "3 ovos a girar à volta 12 s (rodam quem toca) e +10 % de velocidade", ORB, 1, Fx(ORB, 0f, 12f)),
             /* 6 Mecha Dino · LENDÁRIO */   P("LASER DO MECHA", "raio de 80 m: acerta em todos os que estão à frente", LASER, 1, Fx(LASER, 80f)),
             /* 7 Indian Pride · ÉPICO */    P("ORGULHO", "turbo longo com escudo enquanto dura", TURBO, 1, Turbo(11f, 2.8f), Escudo(2.8f)),
-            /* 8 Team Dino Guy · RARO */    P("BOLA DA TEAM DINO", "bola de picos", PICOS, 1, Arma(PICOS)),
-            /* 9 Team Magma · skin */       P("BOLA DA TEAM DINO", "bola de picos", PICOS, 1, Arma(PICOS)),
+            /* 8 Team Dino Guy · ÉPICO */   P("BOLAS DA TEAM DINO", "2 bolas de picos teleguiadas", PICOS, 1, Arma(PICOS, 2)),   // V2.1p: era 1
+            /* 9 Team Magma · skin */       P("BOLAS DA TEAM DINO", "2 bolas de picos teleguiadas", PICOS, 1, Arma(PICOS, 2)),
             /* 10 Mourão · COMUM */         P("PASTEL DE NATA", "uma nata lançada para a frente", NATA, 1, Arma(NATA)),
             /* 11 Jhonny B. · COMUM */      P("ÓLEO DE BARBA", "uma mancha de óleo atrás", OLEO, 1, Arma(OLEO)),
             /* 12 Santos · COMUM */         P("ZERO MEDO DAS CURVAS", "3 turbos curtos", TRIPLO, 3, Turbo(9f, 1.1f)),
             /* 13 Magma · LENDÁRIO */       P("RASTO DE LAVA", "turbo forte de 3 s que deixa lava atrás (6 s)", LAVA, 1, Fx(LAVA, 13f, 3f)),
             /* 14 .PNG Guy · S. RARO */     P("FUNDO TRANSPARENTE", "intangível 5 s: atravessa karts e nada lhe acerta", INTANG, 1, Fx(INTANG, 0f, 5f)),
-            /* 15 MJC · ÉPICO */            P("CARTÃO VERMELHO", "bomba à frente que rebenta numa área de 10 m", BOMBA, 1, Fx(BOMBA, 10f)),
-            /* 16 Francesinha · MÍTICO */   P("TORNADO PICANTE", "tornado de 60 m pela estrada: roda todos os que apanha", TORN, 1, Fx(TORN, 60f)),
+            /* 15 MJC · COMUM */            P("CARTÃO VERMELHO", "bomba à frente que rebenta numa área de 6 m", BOMBA, 1, Fx(BOMBA, 6f)),   // V2.1p: era 10 m
+            /* 16 Francesinha · RARO */     P("TORNADO PICANTE", "tornado de 60 m pela estrada: roda o 1.º kart que apanhar", TORN, 1, Fx(TORN, 60f, 1f)),   // V2.1p: era todos
             /* 17 João o Sujo · CELESTIAL */P("NUVEM DE MOSCAS", "trovoada por cima de si 8 s (a 10 m) + turbo", NUVEM, 1, Fx(NUVEM, 10f, 8f)),
             /* 18 Vicente · COMUM */        P("CABEÇADA", "uma bola rematada para a frente", BOLA, 1, Arma(BOLA)),
             /* 19 Santos Gym · skin */      P("ZERO MEDO DAS CURVAS", "3 turbos curtos", TRIPLO, 3, Turbo(9f, 1.1f)),
-            /* 20 Hélder · RARO */          P("SEMPRE À FRENTE", "2 turbos", TRIPLO, 2, Turbo(10f, 1.6f)),
+            /* 20 Hélder · S. RARO (boss) */P("DESCIDA DE SKI", "3 turbos, cada um com escudo de 1,5 s", TRIPLO, 3, Turbo(10.5f, 1.6f), Escudo(1.5f)),   // V2.1p: eram 2 turbos
             /* 21 Espectro · CELESTIAL */   P("TEMPO PARADO", "os outros em câmara lenta 3 s e ele em modo lenda", TEMPO, 1, Fx(TEMPO, 0f, 3f)),
-            /* 22 Cria do Rio · RARO */     P("CHINELO VOADOR", "2 natas seguidas", NATA, 1, Arma(NATA, 2)),
-            /* 23 Guna do Porto · skin */   P("CHINELO VOADOR", "2 natas seguidas", NATA, 1, Arma(NATA, 2)),
+            /* 22 Cria do Rio · S. RARO */  P("CHINELO VOADOR", "3 chinelos seguidos", NATA, 1, Arma(NATA, 3)),   // V2.1p: eram 2
+            /* 23 Guna do Porto · skin */   P("CHINELO VOADOR", "3 chinelos seguidos", NATA, 1, Arma(NATA, 3)),
             /* 24 João o Limpo · skin */    P("NUVEM DE MOSCAS", "trovoada por cima de si 8 s (a 10 m) + turbo", NUVEM, 1, Fx(NUVEM, 10f, 8f)),
             /* 25 Mentelisa · LENDÁRIO */   P("HIPNOSE", "os 3 da frente andam aos ziguezagues e mais lentos 4 s", HIPN, 1, Fx(HIPN, 3f, 4f)),
             /* 26 Dragão Azul · CELESTIAL */P("SOPRO AZUL", "voa por cima da pista 6 s em piloto automático, imune", VOO, 1, Fx(VOO, 0f, 6f)),
-            /* 27 Gavião · CELESTIAL */     P("VOO RASANTE", "mergulha para a frente do kart da frente e fá-lo rodar", MERG, 1, Fx(MERG)),
+            /* 27 Gavião · ÉPICO */     P("VOO RASANTE", "mergulha para a frente do kart da frente e fá-lo rodar", MERG, 1, Fx(MERG)),
             /* 28 Coxinha · MÍTICO */       P("CROCÂNCIA", "coxinha gigante a rolar 5 s: empurra os karts para os lados", ROLO, 1, Fx(ROLO, 0f, 5f)),
             /* 29 Paula · S. RARO */        P("CARACÓIS", "bolha 6 s que protege e puxa as moedas a 6 m", BOLHA, 1, Fx(BOLHA, 6f, 6f)),
             /* 30 Mei Vox · MÍTICO */       P("NOTA ALTA", "onda de som: roda quem estiver a 10 m + turbo", ONDA, 1, Fx(ONDA, 10f, 9f)),

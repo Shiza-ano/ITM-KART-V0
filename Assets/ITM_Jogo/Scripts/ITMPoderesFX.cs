@@ -147,7 +147,7 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ 5. TORNADO (Hal): segue a estrada e faz rodar quem apanha
-        public static void Tornado(ITMItens it, float metros, Color cor)
+        public static void Tornado(ITMItens it, float metros, Color cor, bool atravessa = true)
         {
             var k = it.kart;
             var g = Raiz("Poder_Tornado", null);
@@ -160,7 +160,7 @@ namespace ITMJogo
                 anel.Add(a.transform);
             }
             var tp = g.AddComponent<ITMProjetilPista>();
-            tp.dono = k; tp.vel = 30f; tp.vida = metros / 30f; tp.raioToque = 3f; tp.atravessa = true; tp.altura = 0.1f;
+            tp.dono = k; tp.vel = 30f; tp.vida = metros / 30f; tp.raioToque = 3f; tp.atravessa = atravessa; tp.altura = 0.1f;
             tp.aoAndar = t =>
             {
                 for (int i = 0; i < anel.Count; i++)
@@ -418,6 +418,70 @@ namespace ITMJogo
             it.imuneT = Mathf.Max(it.imuneT, 1.4f);
             float v0 = k.Rigidbody != null ? k.Rigidbody.linearVelocity.magnitude : 20f;
             it.StartCoroutine(PeloAr(k, p, Mathf.Max(v0, 28f), 0.7f, 6f, destino, alvo, null));
+        }
+
+        // ------------------------------------------------------------ 15. IPPON (Kuma, V2.1p): agarra o kart da frente e
+        // atira-o POR CIMA DE SI, em arco com uma cambalhota, para 7 m atrás de si (o Kuma não voa: fica no chão e ganha um turbo)
+        public static void Ippon(ITMItens it)
+        {
+            var k = it.kart;
+            var p = ITMPista.Atual;
+            var cl = ITMPowerups.Karts();
+            int eu = cl.IndexOf(k);
+            if (p == null || p.pontos == null || eu <= 0) { ITMMoeda.Turbo(k, 13f, 2f, "item"); if (EJogador(k)) ITMPista.Mensagem("JÁ VAIS EM 1.º: TURBO!"); return; }
+            var alvo = cl[eu - 1];
+            if (alvo == null || (alvo.transform.position - k.transform.position).sqrMagnitude > 40f * 40f)
+            { ITMMoeda.Turbo(k, 13f, 2f, "item"); if (EJogador(k)) ITMPista.Mensagem("NINGUÉM A 40 m: TURBO!"); return; }
+            var ita = alvo.GetComponent<ITMItens>();
+            if (ita != null && ita.Protegido) { if (EJogador(k)) ITMPista.Mensagem("DEFENDEU O IPPON!"); return; }
+            if (EJogador(k)) ITMPista.Mensagem("IPPON!");
+            it.StartCoroutine(Projetar(k, alvo, p));
+        }
+
+        static int AndarPistaTras(ITMPista p, int i, float metros)
+        {
+            int n = p.pontos.Length; float d = 0f;
+            for (int k = 0; k < n && d < metros; k++)
+            {
+                int j = i - 1; if (j < 0) { if (p.fimIdx > 0) break; j = n - 1; }
+                d += Vector3.Distance(p.pontos[i], p.pontos[j]); i = j;
+            }
+            return i;
+        }
+
+        static IEnumerator Projetar(ArcadeKart k, ArcadeKart alvo, ITMPista p)
+        {
+            var rb = alvo.Rigidbody;
+            if (rb == null) yield break;
+            const float dur = 0.65f;
+            isentoAte[alvo] = Time.time + dur + 1f;
+            var restricoes = rb.constraints;
+            rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+            rb.constraints = RigidbodyConstraints.FreezeAll;
+            Vector3 a0 = alvo.transform.position; Quaternion r0 = alvo.transform.rotation;
+            int n = p.pontos.Length;
+            float t = 0f; Vector3 fim = a0; Vector3 dir = alvo.transform.forward;
+            while (t < dur && alvo != null && k != null)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                int iDest = AndarPistaTras(p, Idx(p, k.transform.position), 7f);   // segue o Kuma (ele continua a andar)
+                fim = p.pontos[iDest] + Vector3.up * 0.6f;
+                Vector3 d = p.pontos[(iDest + 2) % n] - p.pontos[iDest]; d.y = 0f;
+                if (d.sqrMagnitude > 0.0001f) dir = d.normalized;
+                Vector3 pos = Vector3.Lerp(a0, fim, u) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * 4.5f);
+                var rot = Quaternion.Slerp(r0, Quaternion.LookRotation(dir, Vector3.up), u) * Quaternion.Euler(u * 360f, 0f, 0f);   // cambalhota
+                alvo.transform.SetPositionAndRotation(pos, rot);
+                rb.position = pos; rb.rotation = rot;
+                yield return null;
+            }
+            if (alvo == null) yield break;
+            alvo.transform.rotation = Quaternion.LookRotation(dir, Vector3.up); rb.rotation = alvo.transform.rotation;
+            rb.constraints = restricoes;
+            rb.linearVelocity = dir * 4f;
+            ITMPowerups.Atingir(alvo, k, "ippon", 1.4f);
+            ITMPista.AcertarAgente(alvo, alvo.transform.position, dir);
+            if (k != null) ITMMoeda.Turbo(k, 9f, 1f, "item");
         }
 
         // anda pelo ar ao longo da estrada (VOO: 'dur' segundos à velocidade v; MERGULHO: em 'dur' segundos até ao ponto

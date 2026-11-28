@@ -35,8 +35,8 @@ namespace ITMJogo
             Raridade.Lendario, Raridade.Lendario, Raridade.Epico, Raridade.Epico, Raridade.Epico,   // Dino, Mecha Dino, Indian Pride, Team Dino Guy, Team Magma Guy
             Raridade.Comum, Raridade.Comum, Raridade.SuperRaro, Raridade.Mitico, Raridade.Epico,   // Mourão, Jhonny B. (V2.1n: Porto), Santos (V2.1n: Brasil), Magma, .PNG Guy
             Raridade.Comum, Raridade.Raro, Raridade.Lendario, Raridade.Raro, Raridade.Raro,   // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
-            Raridade.SuperRaro, Raridade.Celestial, Raridade.Epico, Raridade.Epico, Raridade.Lendario,   // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
-            Raridade.Lendario, Raridade.Lendario, Raridade.SuperRaro, Raridade.SuperRaro, Raridade.Raro,   // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula (V2.1n: Atlântico)
+            Raridade.SuperRaro, Raridade.Celestial, Raridade.SuperRaro, Raridade.SuperRaro, Raridade.Lendario,   // Hélder, Espectro, Cria do Rio (V2.1p: S. Raro, trocou com o Gavião), Guna do Porto, João o Limpo
+            Raridade.Lendario, Raridade.Lendario, Raridade.Epico, Raridade.SuperRaro, Raridade.Raro,   // Mentelisa, Dragão Azul, Gavião (V2.1p: Épico), Coxinha, Paula (V2.1n: Atlântico)
             Raridade.Mitico, Raridade.Mitico, Raridade.Mitico, Raridade.Mitico,   // Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
         };
 

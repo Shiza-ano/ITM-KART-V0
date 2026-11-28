@@ -207,6 +207,7 @@ namespace ITMJogo
                 case ITMItens.Item.Onda: case ITMItens.Item.Bomba: c = Som("p_boom", 0.7f, 120f, 40f, 0.75f, 0f, 0f, false, 70f, 0.55f, 200f); break;
                 case ITMItens.Item.Laser: c = Som("p_laser", 0.4f, 1800f, 300f, 0.05f, 30f, 0.05f, true, 0f, 0.3f); break;
                 case ITMItens.Item.Voo: c = Som("p_voo", 1.2f, 300f, 900f, 0.7f, 7f, 0.2f, false, 0f, 0.4f, 6f); break;
+                case ITMItens.Item.Ippon:
                 case ITMItens.Item.Mergulho: c = Som("p_mergulho", 0.75f, 1600f, 380f, 0.15f, 0f, 0f, false, 0f, 0.35f); break;
                 case ITMItens.Item.Intangivel: c = Som("p_glitch", 0.55f, 300f, 1400f, 0.2f, 22f, 0.6f, true, 0f, 0.28f); break;
                 case ITMItens.Item.BolhaIma: c = Som("p_bolha", 0.55f, 600f, 1250f, 0f, 12f, 0.08f, false, 0f, 0.35f); break;

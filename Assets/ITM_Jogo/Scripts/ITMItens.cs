@@ -15,7 +15,8 @@ namespace ITMJogo
     {
         public enum Item { Nada, Turbo, Escudo, Oleo, Nata, Moedas, TriploTurbo, Bola, Muro, Lenda, Trovoada, Fumo, Picos, SuperSaco,
                            // v0.9o: mecânicas dos poderes dos pilotos (ITMPoderesFX)
-                           Onda, Intangivel, BolhaIma, Bomba, Tornado, BolaRolante, Orbita, Laser, Lava, Hipnose, Nuvem, TempoParado, Voo, Mergulho }
+                           Onda, Intangivel, BolhaIma, Bomba, Tornado, BolaRolante, Orbita, Laser, Lava, Hipnose, Nuvem, TempoParado, Voo, Mergulho,
+                           Ippon }   // V2.1p: IPPON do Kuma (no fim, para não mudar os números dos outros)
 
         public static string Nome(Item i)
         {
@@ -47,6 +48,7 @@ namespace ITMJogo
                 case Item.TempoParado: return "TEMPO PARADO";
                 case Item.Voo: return "VOO";
                 case Item.Mergulho: return "MERGULHO";
+                case Item.Ippon: return "IPPON";
             }
             return "";
         }
@@ -82,6 +84,7 @@ namespace ITMJogo
                 case Item.Lava: return "Itens/lava";
                 case Item.Voo: return "Itens/voo";
                 case Item.Mergulho: return "Itens/mergulho";
+                case Item.Ippon: return "Itens/mergulho";
             }
             return null;
         }
@@ -107,12 +110,14 @@ namespace ITMJogo
         // Item ao calhas, melhor para quem vai atrás (como no Mario Kart).
         // v0.9o: as caixas dos circuitos também dão algumas MECÂNICAS NOVAS dos poderes (onda, bolha, bomba, tornado, órbita;
         // e o VOO e o MERGULHO para quem vai lá atrás, para apanhar os da frente)
-        static readonly Item[] Frente = { Item.Oleo, Item.Bola, Item.Muro, Item.Escudo, Item.Fumo, Item.Turbo, Item.Onda, Item.BolhaIma };
-        static readonly float[] PFrente = { 18, 18, 13, 13, 13, 5, 7, 6 };   // v0.9u: sem o peso do Super Saco
-        static readonly Item[] Meio = { Item.Bola, Item.Nata, Item.Turbo, Item.TriploTurbo, Item.Oleo, Item.Fumo, Item.Muro, Item.Escudo, Item.Picos, Item.Bomba, Item.Tornado, Item.Orbita };
-        static readonly float[] PMeio = { 15, 13, 10, 9, 9, 8, 7, 6, 5, 7, 6, 5 };
-        static readonly Item[] Tras = { Item.TriploTurbo, Item.Lenda, Item.Picos, Item.Nata, Item.Turbo, Item.Bola, Item.Trovoada, Item.Escudo, Item.Voo, Item.Mergulho, Item.Hipnose };
-        static readonly float[] PTras = { 17, 11, 10, 12, 10, 8, 7, 4, 7, 6, 5 };
+        // V2.1p: as caixas já NÃO dão os 8 poderes das personagens (Onda, Bolha íman, Bomba, Tornado, Órbita, Voo, Mergulho,
+        // Hipnose): assim cada poder é mesmo único. Ficam 11 itens normais.
+        static readonly Item[] Frente = { Item.Oleo, Item.Bola, Item.Muro, Item.Escudo, Item.Fumo, Item.Turbo };
+        static readonly float[] PFrente = { 20, 20, 15, 15, 15, 8 };
+        static readonly Item[] Meio = { Item.Bola, Item.Nata, Item.Turbo, Item.TriploTurbo, Item.Oleo, Item.Fumo, Item.Muro, Item.Escudo, Item.Picos };
+        static readonly float[] PMeio = { 17, 15, 12, 11, 10, 9, 8, 8, 10 };
+        static readonly Item[] Tras = { Item.TriploTurbo, Item.Lenda, Item.Picos, Item.Nata, Item.Turbo, Item.Bola, Item.Trovoada, Item.Escudo };
+        static readonly float[] PTras = { 20, 14, 13, 13, 12, 10, 12, 6 };
 
         static Item Pesar(Item[] itens, float[] pesos)
         {
@@ -280,6 +285,7 @@ namespace ITMJogo
                 case Item.Orbita: ITMPoderesFX.Orbita(this, 8f); Msg("ÓRBITA!"); break;
                 case Item.Voo: ITMPoderesFX.Voo(this, 4f); Msg("A VOAR!"); break;
                 case Item.Mergulho: ITMPoderesFX.Mergulho(this); Msg("MERGULHO!"); break;
+                case Item.Ippon: ITMPoderesFX.Ippon(this); break;
                 case Item.Hipnose: ITMPoderesFX.Hipnose(this, 2, 3f); break;
             }
         }
@@ -339,7 +345,7 @@ namespace ITMJogo
                         case Item.Intangivel: ITMPoderesFX.Intangivel(this, ps.dur); break;
                         case Item.BolhaIma: ITMPoderesFX.BolhaIma(this, ps.dur, ps.forca); break;
                         case Item.Bomba: ITMPoderesFX.Bomba(this, ps.forca, new Color(0.9f, 0.1f, 0.12f)); break;
-                        case Item.Tornado: ITMPoderesFX.Tornado(this, ps.forca, new Color(1f, 0.35f, 0.1f)); break;
+                        case Item.Tornado: ITMPoderesFX.Tornado(this, ps.forca, new Color(1f, 0.35f, 0.1f), ps.dur <= 0f); break;   // V2.1p: dur > 0 = pára no 1.º kart
                         case Item.BolaRolante: ITMPoderesFX.BolaRolante(this, ps.dur); break;
                         case Item.Orbita: ITMPoderesFX.Orbita(this, ps.dur); break;
                         case Item.Laser: ITMPoderesFX.Laser(this, ps.forca); break;
@@ -349,6 +355,7 @@ namespace ITMJogo
                         case Item.TempoParado: ITMPoderesFX.TempoParado(this, ps.dur); break;
                         case Item.Voo: ITMPoderesFX.Voo(this, ps.dur); break;
                         case Item.Mergulho: ITMPoderesFX.Mergulho(this); break;
+                        case Item.Ippon: ITMPoderesFX.Ippon(this); break;
                     }
                     if (ps.vezes > 1 && ps.tipo != Item.Moedas) yield return new WaitForSeconds(0.35f);
                 }

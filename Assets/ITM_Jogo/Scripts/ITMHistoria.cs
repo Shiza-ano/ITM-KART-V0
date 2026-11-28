@@ -127,6 +127,7 @@ namespace ITMJogo
         public static bool MapaAberto(string cena)
         {
             if (string.IsNullOrEmpty(cena) || Adm) return true;
+            if (ITMProgresso.Flag("adm_mapa_" + cena)) return true;   // V2.1p: mapa aberto no painel de admin
             if (System.Array.IndexOf(MapasGratis, cena) >= 0) return true;   // V2.1l: 6 mapas abertos desde o início (1 por bioma)
             if (ITMEventoSemana.Ativo && ITMEventoSemana.Atual.cena == cena) return true;   // o mapa do evento da semana
             bool existe = false;

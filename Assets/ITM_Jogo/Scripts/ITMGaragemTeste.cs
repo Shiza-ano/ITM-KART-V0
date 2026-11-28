@@ -152,6 +152,35 @@ namespace ITMJogo
             return "MODO HISTÓRIA";
         }
 
+        // V2.1p ADMIN: põe um kart no nível LENDA (10 gomos em cada coluna) ou no nível 1, sem gastar moedas
+        public static void AdmNivel(string id, bool lenda)
+        {
+            int k = IndiceKart(id); if (k < 0) return;
+            var regs = new List<string>(); bool ouro = false;
+            foreach (var reg in PlayerPrefs.GetString("ITM_GaragemProgresso2", "").Split(';'))
+            {
+                if (reg.Length == 0) continue;
+                int dp = reg.IndexOf(':');
+                if (dp >= 0 && reg.Substring(0, dp) == id) { var p = reg.Substring(dp + 1).Split(','); ouro = p.Length >= 6 && p[5] == "1"; continue; }
+                regs.Add(reg);
+            }
+            int g = lenda ? Segmentos : 0;
+            regs.Add(id + ":" + (lenda ? 5 : 1) + "," + g + "," + g + "," + g + "," + g + "," + (ouro && lenda ? "1" : "0"));
+            PlayerPrefs.SetString("ITM_GaragemProgresso2", string.Join(";", regs.ToArray()) + ";");
+            PlayerPrefs.Save();
+        }
+        public static string AdmNivelTexto(string id)
+        {
+            foreach (var reg in PlayerPrefs.GetString("ITM_GaragemProgresso2", "").Split(';'))
+            {
+                int dp = reg.IndexOf(':'); if (dp < 0 || reg.Substring(0, dp) != id) continue;
+                var p = reg.Substring(dp + 1).Split(','); int s = 0, v;
+                for (int c = 1; c <= 4 && c < p.Length; c++) if (int.TryParse(p[c], out v)) s += v;
+                return s >= Segmentos * 4 ? "LENDA" : "gomos " + s + "/" + (Segmentos * 4);
+            }
+            return "nível 1";
+        }
+
         // prepara o kart "id" para a próxima corrida (nível e gomos guardados desse kart), sem abrir a garagem
         public static void PrepararKartCorrida(string id)
         {

@@ -309,6 +309,21 @@ namespace ITMJogo
         }
 
         // a "bola" principal da cabeça (peça Cabeca), para a largura; se não houver, a cabeça toda
+        // V2.1p: a ESFERA da cabeça (peças "Cabeca", "Cabeca_22", "Cabeca_K"...: a maior), sem orelhas, cabelo nem bonés.
+        // Antes só se aceitava o nome exato "Cabeca" e no Paulo, Kuma, Santos, Paula... a caixa incluía o cabelo e as orelhas.
+        static Bounds EsferaCabeca(Transform cab)
+        {
+            Renderer melhor = null; float vol = 0f;
+            foreach (var r in cab.GetComponentsInChildren<Renderer>())
+            {
+                string n = r.name;
+                if (!(n == "Cabeca" || n.StartsWith("Cabeca_") || n == "Cara" || n == "Elmo")) continue;
+                var s = r.bounds.size; float v = s.x * s.y * s.z;
+                if (v > vol) { vol = v; melhor = r; }
+            }
+            return melhor != null ? melhor.bounds : LimitesCabeca(cab);
+        }
+
         static Bounds LimitesCabeca(Transform cab)
         {
             foreach (var r in cab.GetComponentsInChildren<Renderer>())
@@ -451,13 +466,13 @@ namespace ITMJogo
             if (!tem)   // capacete sem olhos à vista (Team Dino/Magma Guy): os óculos vão por cima da viseira
                 foreach (var r in cab.GetComponentsInChildren<Renderer>())
                     if (r.name.StartsWith("Viseira") || r.name.StartsWith("Visor")) { if (!tem) { eb = r.bounds; tem = true; } else eb.Encapsulate(r.bounds); }
-            var hb = LimitesCabeca(cab); float hw = Mathf.Min(Mathf.Max(hb.size.x, hb.size.z), hb.size.y * 1.4f);
+            var hb = EsferaCabeca(cab); float hw = Mathf.Min(Mathf.Max(hb.size.x, hb.size.z), hb.size.y * 1.4f);
             Vector3 absDir = new Vector3(Mathf.Abs(dir.x), Mathf.Abs(dir.y), Mathf.Abs(dir.z));
             float larg, alt; Vector3 c;
             if (tem)
             {
                 float vao = Vector3.Dot(eb.size, absDir);
-                larg = Mathf.Clamp(vao * 1.3f, hw * 0.3f, hw * 0.85f);
+                larg = Mathf.Clamp(vao * 1.2f, hw * 0.3f, hw * 0.7f);   // V2.1p: no máx. 70 % da cabeça (eram 85 %: o Cria ficava com uma máscara)
                 alt = Mathf.Clamp(Vector3.Dot(eb.size, new Vector3(Mathf.Abs(up.x), Mathf.Abs(up.y), Mathf.Abs(up.z))) * 1.15f, larg * 0.28f, larg * 0.45f);
                 c = eb.center;
             }
@@ -475,14 +490,20 @@ namespace ITMJogo
             foreach (float ld in new[] { -1f, 1f })
                 Lente(pai, mBase, c + dir * ld * larg * 0.24f + fr * esp * 0.4f, rot, new Vector3(larg * 0.4f, alt * 0.66f, esp), preto);   // lentes
             Lente(pai, mBase, c + up * alt * 0.28f + fr * esp * 0.7f, rot, new Vector3(larg * 0.85f, alt * 0.1f, esp * 0.5f), new Color(1f, 0.7f, 0.85f));   // brilho
-            // v0.9x: hastes dos lados até às orelhas (de lado já não parecem uma placa a flutuar à frente da cara, ex.: Cria do Rio)
-            float fundo = Mathf.Max(hw * 0.25f, Vector3.Dot(c - hb.center, fr) + hw * 0.05f);
-            float meiaLarg = Mathf.Max(larg * 0.5f, Vector3.Dot(hb.extents, absDir) * 0.92f);
+            // V2.1p HASTES CURTAS: saem do aro direto para trás e entram na cabeça logo ali (15 % do raio para dentro).
+            // Antes iam até à "orelha" calculada pela caixa da cabeça e ficavam barras cor-de-rosa a voar ao lado da cara
+            // (Kuma, Paulo, João o Sujo, Cria do Rio... em todas as personagens da EQUIPA DINO).
+            float ex = Mathf.Max(0.01f, Vector3.Dot(hb.extents, absDir));
+            float ez = Mathf.Max(0.01f, Vector3.Dot(hb.extents, new Vector3(Mathf.Abs(fr.x), Mathf.Abs(fr.y), Mathf.Abs(fr.z))));
+            float frenteC = Vector3.Dot(c - hb.center, fr);                       // a que distância do centro da cabeça está o aro
+            float xa = Mathf.Min(larg * 0.5f, ex * 0.95f);
+            float sup = ez * Mathf.Sqrt(Mathf.Max(0f, 1f - (xa / ex) * (xa / ex)));   // superfície da cabeça atrás da ponta do aro
+            float comp = Mathf.Clamp(frenteC - sup + ez * 0.15f, esp * 3f, ez * 0.9f);
             foreach (float ld in new[] { -1f, 1f })
             {
                 Lente(pai, mBase, c + dir * ld * larg * 0.5f - fr * esp, rot, new Vector3(esp * 1.2f, alt * 0.55f, esp * 2f), rosa);   // dobradiça
-                var p0 = c + dir * ld * larg * 0.5f + up * alt * 0.2f; var p1 = c + dir * ld * meiaLarg - fr * fundo + up * alt * 0.2f;
-                Lente(pai, mBase, (p0 + p1) * 0.5f, Quaternion.LookRotation(p0 - p1, up), new Vector3(esp * 0.9f, alt * 0.16f, (p1 - p0).magnitude), rosa);
+                var p0 = c + dir * ld * larg * 0.48f + up * alt * 0.2f - fr * esp;
+                Lente(pai, mBase, p0 - fr * (comp * 0.5f), rot, new Vector3(esp * 0.9f, alt * 0.16f, comp), rosa);
             }
         }
 

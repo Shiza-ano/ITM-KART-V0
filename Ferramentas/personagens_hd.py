@@ -54,6 +54,22 @@ novos['hd_fivela'] = dict(cor='#e8b43a', liso=0.8, metal=0.8, em=None, emi=0, te
 novos['hd_relogio'] = dict(cor='#1b1c22', liso=0.7, metal=0.3, em=None, emi=0, tex=None, rec=False)
 novos['hd_ecra'] = dict(cor='#35e0ff', liso=0.9, metal=0, em='#35e0ff', emi=0.8, tex=None, rec=False)
 novos['hd_ouro'] = dict(cor='#f0c040', liso=0.85, metal=0.9, em=None, emi=0, tex=None, rec=False)
+# V2.1p: materiais das remodelações (Santos, Santos Gym, Hélder, João o Sujo e João o Limpo)
+def _m(cor, liso=0.4, metal=0.0, em=None, emi=0.0): return dict(cor=cor, liso=liso, metal=metal, em=em, emi=emi, tex=None, rec=False)
+novos['hd_prata'] = _m('#d6dbe2', 0.85, 0.9)
+novos['hd_tshirt'] = _m('#f2f2ee', 0.3)
+novos['hd_faixa_verm'] = _m('#d8302f', 0.35)
+novos['hd_luva'] = _m('#22252c', 0.45)
+novos['hd_ski'] = _m('#e0352b', 0.55)
+novos['hd_ski_branco'] = _m('#f4f6f8', 0.55)
+novos['hd_ski_calca'] = _m('#1d2330', 0.5)
+novos['hd_lente_ski'] = _m('#ff9a2e', 0.95, 0.4, '#ff8a1a', 0.35)
+novos['hd_lata'] = _m('#b9c0c8', 0.75, 0.85)
+novos['hd_capa_lixo'] = _m('#1e3a24', 0.7)
+novos['hd_tampa_azul'] = _m('#2f6bea', 0.6, 0.3)
+novos['hd_sabonete'] = _m('#ff9ec4', 0.8, 0.0, '#ff9ec4', 0.15)
+novos['hd_pato'] = _m('#ffd23f', 0.75)
+novos['hd_bolha'] = _m('#bfefff', 0.95, 0.2, '#bfefff', 0.25)
 
 
 def f(v): return ('%.4f' % v).rstrip('0').rstrip('.') + 'f' if v != 0 else '0f'
@@ -514,11 +530,120 @@ def _coxinha(gr, pa):
     return o
 
 
+# ------------------------------------------------------------------ V2.1p REMODELAÇÕES (raridade)
+import math as _mm
+def _santos(gr, pa):
+    """Santos (Super Raro): fio de prata, brinco, t-shirt branca por baixo do casaco e tachas na gola (a cabeça aparece no menu)"""
+    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
+    for k in range(9):
+        a = -1 + k * 0.25
+        out.append(_pp(T, 'HD_EloPrata%d' % k, 'Esfera', (a * 0.1, 0.37 - (1 - a * a) * 0.1, 0.198 + (1 - a * a) * 0.008), (0, 0, 0), (0.026, 0.026, 0.018), 'hd_prata'))
+    out.append(_pp(T, 'HD_Medalha', 'CaixaRedonda', (0, 0.255, 0.205), (0, 0, 45), (0.055, 0.055, 0.015), 'hd_prata', 0.3))
+    out.append(_pp(C, 'HD_Brinco', 'Esfera', (0.362, 0.25, 0.01), (0, 0, 0), (0.032, 0.032, 0.03), 'hd_prata'))
+    for s_ in (-1, 1):
+        for k in range(3):
+            out.append(_pp(T, 'HD_Tacha', 'Esfera', (s_ * (0.12 + k * 0.04), 0.33 + k * 0.015, 0.175 - k * 0.012), (0, 0, 0), (0.018, 0.018, 0.012), 'hd_prata'))
+    return out
+
+
+def _santos_gym(gr, pa):
+    """Santos Gym: fita na cabeça, luvas de ginásio e placa militar ao peito"""
+    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
+    out.append(_pp(C, 'HD_Fita', 'Cilindro', (0, 0.5, -0.02), (-8, 0, 0), (0.76, 0.05, 0.72), 'hd_faixa_verm'))
+    out.append(_pp(C, 'HD_FitaNo', 'CaixaRedonda', (0, 0.5, -0.37), (20, 0, 0), (0.07, 0.12, 0.03), 'hd_faixa_verm', 0.4))
+    for lado in ('E', 'D'):
+        g = m.get('Antebraco' + lado)
+        out.append(_pp(g, 'HD_Luva', 'Esfera', (0, -0.15, 0.005), (0, 0, 0), (0.172, 0.15, 0.172), 'hd_luva'))
+        out.append(_pp(g, 'HD_LuvaFita', 'Cilindro', (0, -0.085, 0), (0, 0, 0), (0.165, 0.03, 0.165), 'hd_faixa_verm'))
+    for k in range(7):
+        a = -1 + k / 3.0
+        out.append(_pp(T, 'HD_Corrente%d' % k, 'Esfera', (a * 0.1, 0.4 - (1 - a * a) * 0.13, 0.15 + (1 - a * a) * 0.04), (0, 0, 0), (0.022, 0.022, 0.016), 'hd_prata'))
+    out.append(_pp(T, 'HD_Placa', 'CaixaRedonda', (0, 0.25, 0.205), (0, 0, 0), (0.06, 0.085, 0.012), 'hd_prata', 0.5))
+    return out
+
+
+def _helder(gr, pa):
+    """Hélder (esquiador na vida real): fato de ski vermelho (cor nova no RECOR), gola alta, fecho, riscas brancas,
+    luvas e óculos de ski na testa"""
+    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
+    out.append(_pp(T, 'HD_GolaAlta', 'Cilindro', (0, 0.385, 0), (0, 0, 0), (0.22, 0.07, 0.22), 'hd_ski_branco'))
+    out.append(_pp(T, 'HD_Fecho', 'CaixaRedonda', (0, 0.17, 0.153), (0, 0, 0), (0.018, 0.42, 0.012), 'hd_prata', 0.4))
+    out.append(_pp(T, 'HD_PeitoRisca', 'CaixaRedonda', (0, 0.27, 0.0), (0, 0, 0), (0.48, 0.06, 0.31), 'hd_ski_branco', 0.4))
+    for lado in ('E', 'D'):
+        b, ab = m.get('Braco' + lado), m.get('Antebraco' + lado)
+        out.append(_pp(b, 'HD_MangaRisca', 'Cilindro', (0, -0.12, 0), (0, 0, 0), (0.145, 0.025, 0.145), 'hd_ski_branco'))
+        out.append(_pp(ab, 'HD_Luva', 'Esfera', (0, -0.15, 0.005), (0, 0, 0), (0.17, 0.165, 0.17), 'hd_luva'))
+        out.append(_pp(ab, 'HD_LuvaPunho', 'Cilindro', (0, -0.075, 0), (0, 0, 0), (0.17, 0.05, 0.17), 'hd_luva'))
+    # óculos de ski na testa (elástico à volta da cabeça)
+    out.append(_pp(C, 'HD_Elastico', 'Cilindro', (0, 0.5, -0.02), (-10, 0, 0), (0.755, 0.05, 0.71), 'hd_ski_calca'))
+    out.append(_pp(C, 'HD_OculosSki', 'CaixaRedonda', (0, 0.52, 0.29), (-28, 0, 0), (0.42, 0.13, 0.08), 'hd_luva', 0.6))
+    out.append(_pp(C, 'HD_LenteSki', 'CaixaRedonda', (0, 0.522, 0.325), (-28, 0, 0), (0.37, 0.095, 0.03), 'hd_lente_ski', 0.6))
+    return out
+
+
+def _joao_sujo(gr, pa):
+    """João o Sujo (Lendário, REI DAS MOSCAS): coroa de lata amolgada com caricas, capa real de saco do lixo e
+    tampa de caixote como escudo"""
+    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
+    out.append(_pp(C, 'HD_Coroa', 'Cilindro', (0, 0.66, -0.03), (-6, 0, 4), (0.5, 0.07, 0.5), 'hd_lata'))
+    for k in range(5):
+        a = (k - 2) * 0.55
+        px, pz = _mm.sin(a) * 0.235, _mm.cos(a) * 0.235 - 0.03
+        out.append(_pp(C, 'HD_CoroaPonta', 'Cone', (px, 0.74, pz), (-6 - (k == 2) * 4, 0, (k - 2) * -8), (0.07, 0.12, 0.07), 'hd_lata'))
+        cor = ('fio_vermelho', 'hd_tampa_azul', 'hd_ouro')[k % 3]
+        out.append(_pp(C, 'HD_Carica', 'Cilindro', (px * 1.03, 0.665, pz * 1.03 + 0.01), (90 - abs(k - 2) * 6, -a * 57.3, 0), (0.055, 0.012, 0.055), cor))
+    # capa: dos ombros até aos joelhos, a abrir em baixo, com a ponta rasgada
+    out.append(_pp(T, 'HD_Capa', 'CaixaRedonda', (0, 0.05, -0.215), (6, 0, 0), (0.6, 0.72, 0.03), 'hd_capa_lixo', 0.3))
+    out.append(_pp(T, 'HD_CapaGola', 'CaixaRedonda', (0, 0.39, -0.12), (0, 0, 0), (0.62, 0.08, 0.2), 'hd_capa_lixo', 0.5))
+    for k in range(5):
+        out.append(_pp(T, 'HD_CapaRasgo', 'Cone', ((k - 2) * 0.12, -0.33, -0.255), (186, 0, (k - 2) * 6), (0.12, 0.1, 0.03), 'hd_capa_lixo'))
+    g = m.get('AntebracoE')
+    out.append(_pp(g, 'HD_Tampa', 'Cilindro', (-0.1, -0.07, 0.02), (0, 0, 90), (0.3, 0.025, 0.3), 'hd_lata'))
+    out.append(_pp(g, 'HD_TampaPega', 'CaixaRedonda', (-0.12, -0.07, 0.02), (0, 0, 90), (0.1, 0.03, 0.04), 'hd_luva', 0.5))
+    return out
+
+
+def _joao_limpo(gr, pa):
+    """João o Limpo (Lendário): ceptro de ouro com um sabonete na ponta, bolhas à volta e um patinho de borracha ao ombro"""
+    m = _gt(gr); T = m.get('T'); out = []
+    g = m.get('AntebracoD')
+    out.append(_pp(g, 'HD_Ceptro', 'Cilindro', (0, -0.15, 0.06), (90, 0, 0), (0.035, 0.22, 0.035), 'hd_ouro'))
+    out.append(_pp(g, 'HD_Sabonete', 'CaixaRedonda', (0, -0.15, 0.31), (0, 0, 0), (0.13, 0.08, 0.09), 'hd_sabonete', 0.7))
+    for k, (dx, dy, dz, r) in enumerate(((0.06, 0.06, 0.36, 0.05), (-0.05, 0.09, 0.33, 0.035), (0.02, 0.14, 0.39, 0.028))):
+        out.append(_pp(g, 'HD_Bolha%d' % k, 'Esfera', (dx, -0.15 + dy, dz), (0, 0, 0), (r, r, r), 'hd_bolha'))
+    b = m.get('BracoE')
+    out.append(_pp(T, 'HD_Pato', 'Esfera', (-0.2, 0.47, 0.0), (0, 0, 0), (0.12, 0.1, 0.13), 'hd_pato'))
+    out.append(_pp(T, 'HD_PatoCabeca', 'Esfera', (-0.2, 0.56, 0.04), (0, 0, 0), (0.075, 0.075, 0.075), 'hd_pato'))
+    out.append(_pp(T, 'HD_PatoBico', 'CaixaRedonda', (-0.2, 0.55, 0.085), (0, 0, 0), (0.04, 0.02, 0.04), 'fio_vermelho', 0.5))
+    out.append(_pp(T, 'HD_PatoOlho', 'Esfera', (-0.17, 0.575, 0.07), (0, 0, 0), (0.014, 0.014, 0.01), 'olho'))
+    out.append(_pp(T, 'HD_PatoOlho', 'Esfera', (-0.23, 0.575, 0.07), (0, 0, 0), (0.014, 0.014, 0.01), 'olho'))
+    return out
+
+
+# V2.1p cores trocadas em peças das personagens base: cid -> [(nome da peça (regex), material antigo, material novo)]
+RECOR = {
+    12: [(r'^(Blusa|Peitoral)', 'blusa_preta', 'hd_tshirt')],
+    20: [(r'.*', 'he_polo', 'hd_ski'), (r'.*', 'he_polo_gola', 'hd_ski_branco'), (r'.*', 'he_calca', 'hd_ski_calca'),
+         (r'^(Braco|Antebraco)', 'he_pele', 'hd_ski')],
+}
+
+
 # v0.9v: peças das personagens base que saem (substituídas pelas novas do EXTRA)
 REMOVER = {
+    20: re.compile(r'^(GolaPonta[ED]|Botoes|Gola)$'),   # V2.1p: o pólo do Hélder passou a fato de ski
     26: re.compile(r'^(Asa\w+|Orelha2?[ED]|Chifre[ED]|ChifrePonta[ED])$'),
     28: re.compile(r'^(Bico|Dentada|Fio\d|Catupiry|Escorre\d|Ponta)$'),
 }
+for _cid, _lst in RECOR.items():
+    if _cid in chars:
+        _ls = []
+        for l in chars[_cid]['body'].split('\n'):
+            mm_ = PARTE.search(l)
+            if mm_:
+                for rx_, ve, no in _lst:
+                    if mm_.group(5) == ve and re.match(rx_, mm_.group(2)): l = l.replace('"%s", ' % ve, '"%s", ' % no); break
+            _ls.append(l)
+        chars[_cid]['body'] = '\n'.join(_ls)
 for _cid, _rx in REMOVER.items():
     if _cid in chars:
         chars[_cid]['body'] = '\n'.join(l for l in chars[_cid]['body'].split('\n')
@@ -532,15 +657,15 @@ EXTRA = {
     9: _team_magma,                                 # v0.9u Team Magma Guy (remodel)
     10: _relogio('E'),                              # Mourão
     11: juntar(_corrente, _pulseira('E')),          # Jhonny B.
-    12: _relogio('D'),                              # Santos
+    12: juntar(_relogio('D'), _santos),             # Santos (V2.1p: fio, brinco, t-shirt branca)
     15: juntar(_brincos, _pestanas),                # MJC
-    17: _pulseira('D'),                             # João o Sujo
+    17: juntar(_pulseira('D'), _joao_sujo),         # João o Sujo (V2.1p: coroa de lata, capa, tampa)
     18: _relogio('E'),                              # Vicente
-    19: _pulseira('E'),                             # Santos Gym
-    20: _relogio('D'),                              # Hélder
+    19: _santos_gym,                                # Santos Gym (V2.1p: fita, luvas, placa)
+    20: _helder,                                    # Hélder (V2.1p: fato de ski)
     22: juntar(_corrente, _pulseira('D')),          # Cria do Rio
     23: _corrente,                                  # Guna do Porto
-    24: _relogio('E'),                              # João o Limpo
+    24: juntar(_relogio('E'), _joao_limpo),         # João o Limpo (V2.1p: ceptro de sabonete, patinho)
     25: juntar(_brincos, _pestanas),                # Mentelisa
     26: _dragao,                                    # v0.9v Dragão Azul: asas novas + cabeça
     28: _coxinha,                                   # v0.9v Coxinha: gota, crosta, dentada
@@ -602,6 +727,9 @@ if len(sys.argv) > 1:
     for cid, (fn, extra) in dados_prev.items():
         if cid in REMOVER:
             d['chars'][str(cid)]['parts'] = [p for p in d['chars'][str(cid)]['parts'] if not REMOVER[cid].match(p['nome'])]
+        for p_ in d['chars'][str(cid)]['parts']:
+            for rx_, ve, no in RECOR.get(cid, []):
+                if p_['mat'] == ve and re.match(rx_, p_['nome']): p_['mat'] = no; break
         for e in extra:
             d['chars'][str(cid)]['parts'].append(dict(pai=e['g'], nome=e['nome'], forma=e['forma'], pos=e['pos'], rot=e['rot'], esc=e['esc'], mat=e['mat'], param=e['param']))
     json.dump(d, open(sys.argv[1], 'w'))
