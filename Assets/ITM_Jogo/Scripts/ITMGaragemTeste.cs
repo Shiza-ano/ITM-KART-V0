@@ -388,7 +388,7 @@ namespace ITMJogo
             kartRaiz.localPosition = new Vector3(0, 0.14f, 0);
             kartRaiz.localScale = Vector3.one * 0.01f * EscalaKart;      // modelos em cm (maior do que o piloto)
             // o piloto: o último que o jogador escolheu (v0.9o — antes voltava sempre ao Paulo), de pé atrás do kart
-            int ult = Mathf.Clamp(Jogador == 2 ? PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 1) : PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+            int ult = Mathf.Clamp(Jogador == 2 ? PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 0) : PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
             PorPiloto(ITMLoja.PilotoDesbloqueado(ult) ? ult : ITMLoja.PilotoGratis);
             // luz: "sol" morno vindo de cima (candeeiros) e duas luzes pontuais dos candeeiros pendurados
             var lg = new GameObject("Luz Oficina"); lg.transform.SetParent(t, false);

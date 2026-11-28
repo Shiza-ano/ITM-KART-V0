@@ -13,7 +13,7 @@ namespace ITMJogo
         // id da personagem (ITMElenco) -> pasta da voz
         static readonly string[] Pastas =
         {
-            "paulo", "paulo", "mecha_paulo", "animatronic", "animatronic",      // 0 Paulo · 1 Paulo Judo · 2 Mecha Paulo · 3 Animatronic · 4 Golden
+            "paulo", "kuma", "mecha_paulo", "animatronic", "animatronic",       // 0 Paulo · 1 Kuma (V2.1n: voz do Paulo mais aguda) · 2 Mecha Paulo · 3 Animatronic · 4 Golden
             "dino", "mecha_dino", "paulo", "team_dino", "team_magma",           // 5 Dino · 6 Mecha Dino · 7 (Indian Pride) · 8 Team Dino · 9 Team Magma
             "mourao", "jhonny", "santos", "magma", "png",                       // 10 Mourão · 11 Jhonny B. · 12 Santos · 13 Magma · 14 .PNG Guy
             "mjc", "francesinha", "joao_sujo", "vicente", "santos_gym",         // 15 MJC · 16 Francesinha · 17 João o Sujo · 18 Vicente · 19 Santos Gym

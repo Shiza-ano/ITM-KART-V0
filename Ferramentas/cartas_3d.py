@@ -13,12 +13,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 UI = os.path.join(RAIZ, 'Assets/ITM_Jogo/Resources/ITM_UI/')
 FONTE = os.path.join(RAIZ, 'Assets/ITM_Jogo/Resources/ITM_Fonte/LilitaOne-Regular.ttf')
-NOMES = ["Paulo", "Paulo Judo", "Mecha Paulo", "Paulo Animatronic", "Paulo Golden Animatronic", "Dino", "Mecha Dino", "Indian Pride", "Team Dino Guy", "Team Magma Guy", "Mourão", "Jhonny B.", "Santos", "Magma", ".PNG Guy", "MJC", "Francesinha", "João o Sujo", "Vicente", "Santos Gym", "Hélder", "Espectro", "Cria do Rio", "Guna do Porto", "João o Limpo", "Mentelisa", "Dragão Azul", "Gavião", "Coxinha", "Paula", "Mei Vox", "Rui Turbo", "Mei Sakura", "Rui Retro"]
-FICH = ["Paulo", "PauloJudo", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride", "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy", "MJC", "Francesinha", "JoaoSujo", "Vicente", "SantosGym", "Helder", "Espectro", "CriaRio", "GunaPorto", "JoaoLimpo", "Mentelisa", "Dragao", "Gaviao", "Coxinha", "Paula", "MeiVox", "RuiTurbo", "MeiSakura", "RuiRetro"]
-RAR = [0, 0, 3, 3, 3, 5, 5, 3, 2, 2, 0, 0, 0, 4, 1, 1, 2, 5, 0, 0, 1, 6, 2, 2, 5, 4, 6, 5, 2, 1, 4, 3, 4, 3]   # = ITMClasses
+NOMES = ["Paulo", "Kuma", "Mecha Paulo", "Paulo Animatronic", "Paulo Golden Animatronic", "Dino", "Mecha Dino", "Indian Pride", "Team Dino Guy", "Team Magma Guy", "Mourão", "Jhonny B.", "Santos", "Magma", ".PNG Guy", "MJC", "Francesinha", "João o Sujo", "Vicente", "Santos Gym", "Hélder", "Espectro", "Cria do Rio", "Guna do Porto", "João o Limpo", "Mentelisa", "Dragão Azul", "Gavião", "Coxinha", "Paula", "Mei Vox", "Rui Turbo", "Mei Sakura", "Rui Retro"]
+FICH = ["Paulo", "Kuma", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride", "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy", "MJC", "Francesinha", "JoaoSujo", "Vicente", "SantosGym", "Helder", "Espectro", "CriaRio", "GunaPorto", "JoaoLimpo", "Mentelisa", "Dragao", "Gaviao", "Coxinha", "Paula", "MeiVox", "RuiTurbo", "MeiSakura", "RuiRetro"]
+RAR = [0, 4, 0, 5, 5, 5, 5, 3, 3, 3, 0, 0, 2, 4, 3, 0, 1, 5, 1, 1, 2, 6, 3, 3, 5, 5, 5, 2, 2, 1, 4, 4, 4, 4]   # = ITMClasses
 NOMES_RAR = ["COMUM", "RARO", "SUPER RARO", "ÉPICO", "MÍTICO", "LENDÁRIO", "CELESTIAL"]
 CORES_RAR = ["9AA3AD", "3CB44B", "2F6BEA", "9B4DFF", "E63946", "FFB000", "7FE7FF"]
-SKINS = [[0, 1], [3, 4], [12, 19], [17, 24], [8, 9], [22, 23], [5, 6], [30, 32], [31, 33]]   # = ITMSkins (a primeira é a base)
+SKINS = [[0, 2], [3, 4], [12, 19], [17, 24], [8, 9], [22, 23], [5, 6], [30, 32], [31, 33]]   # = ITMSkins (a primeira é a base)
 REMOVIDOS = {7}
 PASTAS = ["Cartas", "CartasPrata", "CartasOuro", "CartasSombra", "CartasDino", "CartasMagma"]
 VERSAO = ["", "PRATEADO", "DOURADO", "POSSUÍDO", "EQUIPA DINO", "EQUIPA MAGMA"]

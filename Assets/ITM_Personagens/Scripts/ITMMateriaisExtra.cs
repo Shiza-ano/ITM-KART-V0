@@ -208,6 +208,12 @@ namespace ITMPersonagens
             { "mg_lava_fundo", new DefMaterial("#ff5a12", 0.8f, 0f, "#ff4a0a", 1.4f, null, false) },
             { "mg_espinho", new DefMaterial("#f6f0e4", 0.55f, 0f, null, 0f, null, false) },
             { "mg_ponto", new DefMaterial("#fbf7ee", 0.6f, 0f, null, 0f, null, false) },
+            // V2.1n: Kuma (peluche do Paulo, de quimono)
+            { "kuma_pelo", new DefMaterial("#c98a4c", 0.12f, 0f, null, 0f, null, false) },
+            { "kuma_castanho", new DefMaterial("#6a3720", 0.12f, 0f, null, 0f, null, false) },
+            { "kuma_creme", new DefMaterial("#eee5d3", 0.12f, 0f, null, 0f, null, false) },
+            { "kuma_gi", new DefMaterial("#f2eee5", 0.2f, 0f, null, 0f, null, false) },
+            { "kuma_gi_sombra", new DefMaterial("#d9d2c4", 0.2f, 0f, null, 0f, null, false) },
         };
     }
 }

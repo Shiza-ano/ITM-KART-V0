@@ -89,6 +89,16 @@ namespace ITMJogo
         // liberta quem já cumpriu a condição (com aviso no ecrã)
         public static void Verificar()
         {
+            // V2.1n: a ordem da história mudou — quem já tinha a pista feita recebe o personagem que ela dá agora
+            // (ex.: a 1.ª pista do Porto passou a dar o Jhonny B.; a 2.ª da Riviera, o Kuma)
+            for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
+                for (int p = 0; p < ITMHistoria.NPistas; p++)
+                {
+                    int id = ITMHistoria.Biomas[b].pistas[p].personagem;
+                    if (id < 0 || ITMLoja.PilotoDesbloqueado(id) || !ITMHistoria.PistaFeita(b, p)) continue;
+                    PlayerPrefs.SetInt("ITM_Comprado_P_" + id, 1); PlayerPrefs.Save();
+                    ITMAvisos.Mostrar("NOVO PILOTO!", ITMPersonagens.ITMElenco.Nomes[id] + " juntou-se a ti (" + ITMHistoria.Biomas[b].nome + ")", ITMUI.Amarelo);
+                }
             foreach (int id in Ids)
             {
                 if (ITMLoja.PilotoDesbloqueado(id) || !Cumprida(id)) continue;

@@ -18,7 +18,7 @@ namespace ITMJogo
         // por id de personagem (ver ITMElenco.Nomes): classe e raridade
         static readonly int[] classe =
         {
-            0, 0, 0, 0, 0,      // Paulo, Paulo Judo, Mecha Paulo, Paulo Animatronic, Paulo Golden Animatronic
+            0, 0, 0, 0, 0,      // Paulo, Kuma, Mecha Paulo, Paulo Animatronic, Paulo Golden Animatronic
             1, 1, 0, 1, 1,      // Dino, Mecha Dino, Paulo Indian Pride, Team Dino Guy, Team Magma Guy
             2, 2, 2, 1, 3,      // Mourão, Jhonny B., Santos, Magma, .PNG Guy
             2, 3, 2, 2, 2,      // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
@@ -31,12 +31,12 @@ namespace ITMJogo
         // (Mítico fica ABAIXO de Lendário.) As skins ficam com a raridade da personagem base.
         static readonly Raridade[] raridade =
         {
-            Raridade.Comum, Raridade.Comum, Raridade.Raro, Raridade.Lendario, Raridade.Lendario,   // Paulo, Paulo Judo, Mecha Paulo, Paulo Animatronic, Paulo Golden Animatronic
+            Raridade.Comum, Raridade.Mitico, Raridade.Comum, Raridade.Lendario, Raridade.Lendario,   // Paulo, Kuma (Riviera), Mecha Paulo (skin), Paulo Animatronic, Paulo Golden Animatronic
             Raridade.Lendario, Raridade.Lendario, Raridade.Epico, Raridade.Epico, Raridade.Epico,   // Dino, Mecha Dino, Indian Pride, Team Dino Guy, Team Magma Guy
-            Raridade.Comum, Raridade.Mitico, Raridade.Raro, Raridade.Mitico, Raridade.Epico,   // Mourão, Jhonny B., Santos, Magma, .PNG Guy
+            Raridade.Comum, Raridade.Comum, Raridade.SuperRaro, Raridade.Mitico, Raridade.Epico,   // Mourão, Jhonny B. (V2.1n: Porto), Santos (V2.1n: Brasil), Magma, .PNG Guy
             Raridade.Comum, Raridade.Raro, Raridade.Lendario, Raridade.Raro, Raridade.Raro,   // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
             Raridade.SuperRaro, Raridade.Celestial, Raridade.Epico, Raridade.Epico, Raridade.Lendario,   // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
-            Raridade.Lendario, Raridade.Lendario, Raridade.SuperRaro, Raridade.SuperRaro, Raridade.SuperRaro,   // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
+            Raridade.Lendario, Raridade.Lendario, Raridade.SuperRaro, Raridade.SuperRaro, Raridade.Raro,   // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula (V2.1n: Atlântico)
             Raridade.Mitico, Raridade.Mitico, Raridade.Mitico, Raridade.Mitico,   // Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
         };
 
@@ -49,7 +49,7 @@ namespace ITMJogo
         public static readonly string[] CoresPeso = { "7FE7FF", "FFD23F", "FF7A3C" };
         static readonly Peso[] pesos =
         {
-            Peso.Medio, Peso.Medio, Peso.Pesado, Peso.Pesado, Peso.Pesado,     // Paulo, Paulo Judo, Mecha Paulo, Paulo Animatronic, Paulo Golden
+            Peso.Medio, Peso.Leve, Peso.Pesado, Peso.Pesado, Peso.Pesado,      // Paulo, Kuma (peluche: leve), Mecha Paulo, Paulo Animatronic, Paulo Golden
             Peso.Medio, Peso.Pesado, Peso.Medio, Peso.Medio, Peso.Medio,       // Dino, Mecha Dino, Indian Pride, Team Dino Guy, Team Magma Guy
             Peso.Medio, Peso.Leve, Peso.Medio, Peso.Pesado, Peso.Leve,         // Mourão, Jhonny B., Santos, Magma, .PNG Guy
             Peso.Medio, Peso.Pesado, Peso.Medio, Peso.Leve, Peso.Pesado,       // MJC, Francesinha, João o Sujo, Vicente, Santos Gym
@@ -169,7 +169,7 @@ namespace ITMJogo
         // a primeira de cada grupo é a base
         static readonly int[][] Grupos =
         {
-            new[] { 0, 1 },     // Paulo · Paulo Judo
+            new[] { 0, 2 },     // V2.1n: Paulo · Mecha Paulo (como Dino · Mecha Dino; o Paulo Judo saiu e o id 1 é o Kuma)
             new[] { 3, 4 },     // Paulo Animatronic · Paulo Golden Animatronic
             new[] { 12, 19 },   // Santos · Santos Gym
             new[] { 17, 24 },   // João o Sujo · João o Limpo

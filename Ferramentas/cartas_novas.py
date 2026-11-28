@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageOps
 AQUI = os.path.dirname(os.path.abspath(__file__))
 UI = os.path.join(AQUI, '..', 'Assets', 'ITM_Jogo', 'Resources', 'ITM_UI')
 FONTE = os.path.join(AQUI, '..', 'Assets', 'ITM_Jogo', 'Resources', 'ITM_Fonte', 'LilitaOne-Regular.ttf')
-FICHEIROS = ["Paulo", "PauloJudo", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride",
+FICHEIROS = ["Paulo", "Kuma", "MechaPaulo", "PauloAnimatronic", "PauloGolden", "Dino", "MechaDino", "PauloIndianPride",
              "TeamDinoGuy", "TeamMagmaGuy", "Mourao", "JhonnyB", "Santos", "Magma", "PngGuy", "MJC", "Francesinha", "JoaoSujo",
              "Vicente", "SantosGym", "Helder", "Espectro", "CriaRio", "GunaPorto", "JoaoLimpo", "Mentelisa", "Dragao", "Gaviao",
              "Coxinha", "Paula"]

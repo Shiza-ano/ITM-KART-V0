@@ -1032,7 +1032,7 @@ namespace ITMJogo
             return p;
         }
 
-        // IPPON (Paulo Judo): saudação, guarda com as mãos a agarrar o kimono, PROJEÇÃO pelo ombro (seoi-nage) e salto de vitória
+        // IPPON (Kuma, era do Paulo Judo): saudação, guarda com as mãos a agarrar o kimono, PROJEÇÃO pelo ombro (seoi-nage) e salto de vitória
         static Pose Ippon(float t)
         {
             var p = new Pose(); float PI = Mathf.PI; float c = t % 4.8f;

@@ -22,7 +22,7 @@ namespace ITMJogo
         public static readonly string[] Descricoes =
         {
             "O original. Bom em tudo e sempre com estilo.",
-            "Faixa preta nas curvas. Não larga a pista.",
+            "O peluche do Paulo, de quimono e faixa preta. Pequeno, fofo e perigoso.",   // V2.1n: Kuma (era o Paulo Judo)
             "Versão robô: blindado, pesado e barulhento.",
             "Algo correu mal na oficina da escola...",
             "Brilha no escuro. Lenda da 6.ª noite.",

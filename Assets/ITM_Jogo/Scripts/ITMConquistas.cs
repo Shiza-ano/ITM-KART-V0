@@ -31,7 +31,7 @@ namespace ITMJogo
         public static readonly Def[] Lista =
         {
             new Def("HIGIENE EM DIA", "Ganha uma corrida com o João o Sujo e outra com o João o Limpo.", 300),
-            new Def("O PAULO MULTIVERSO", "Ganha corridas com 5 versões diferentes do Paulo (a Paula conta).", 400),
+            new Def("O PAULO MULTIVERSO", "Ganha corridas com as 5 versões do Paulo: Paulo, Mecha, Animatronic, Golden e Paula.", 400),
             new Def("SEM TRAVÕES, SEM LIMITES", "Acaba no pódio sem tocar uma única vez no travão.", 200),
             new Def("PAPEL CARTÃO DE OURO", "Fica em último lugar 3 corridas seguidas. Alguém tinha de ser.", 150),
             new Def("PIÃO DO CAMPEÃO", "Ganha uma corrida depois de seres atingido 5 vezes nela.", 300),
@@ -112,7 +112,7 @@ namespace ITMJogo
             return "";
         }
 
-        static readonly int[] versoesPaulo = { 0, 1, 2, 3, 4, 29 };
+        static readonly int[] versoesPaulo = { 0, 2, 3, 4, 29 };   // V2.1n: o Paulo Judo saiu
         static int VersoesPaulo()
         {
             int n = 0;

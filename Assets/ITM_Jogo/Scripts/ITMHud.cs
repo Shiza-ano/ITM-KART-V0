@@ -22,7 +22,7 @@ namespace ITMJogo
         int PilotoEu(ArcadeKart k)
         {
             if (k == pista.KartJogador) return PlayerPrefs.GetInt("ITM_Piloto", 0);
-            if (k == pista.KartJogador2) return PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 1);
+            if (k == pista.KartJogador2) return PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 0);
             return ITMPista.PilotoDe(k);
         }
 

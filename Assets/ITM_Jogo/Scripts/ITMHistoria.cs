@@ -34,20 +34,20 @@ namespace ITMJogo
         {
             new Bioma { nome = "PORTO", frase = "Casa. Onde a malta do ITM começa a volta ao mundo.", cor = "2F6BEA", foto = "Mapas/porto_ab",
                 karts = new[] { "colegio", "rabelo", "eletrico", "trono" }, pistas = new[] {
-                new Pista { nome = "SÉ · RUAS DE PEDRA", cena = "ITM_PortoAB", troco = true, personagem = -1 },
+                new Pista { nome = "SÉ · RUAS DE PEDRA", cena = "ITM_PortoAB", troco = true, personagem = 11 },
                 new Pista { nome = "PORTO · AVENIDA DOS ALIADOS", cena = "ITM_Porto", personagem = 10 },
                 new Pista { nome = "COLÉGIO DE GAIA · RECREIO", cena = "ITM_Colgaia", personagem = 15 },
                 new Pista { nome = "RIBEIRA ABAIXO", cena = "ITM_PortoAB", personagem = 16 } } },
             new Bioma { nome = "ATLÂNTICO NORTE", frase = "A base Mecha está escondida no vulcão dos Açores. Foge para o gelo!", cor = "2FA8A0", foto = "Mapas/montes_verdes",
                 karts = new[] { "chuveiro", "treno", "vulcao", "tanque" }, pistas = new[] {
-                new Pista { nome = "SETE CIDADES · MIRADOURO", cena = "ITM_Descida", troco = true, personagem = 12 },
+                new Pista { nome = "SETE CIDADES · MIRADOURO", cena = "ITM_Descida", troco = true, personagem = 29 },
                 new Pista { nome = "BASE MECHA · HANGAR DO VULCÃO", cena = "ITM_Mecha", personagem = 2 },
                 new Pista { nome = "LAPÓNIA · ROVANIEMI", cena = "ITM_Natal", personagem = 18 },
                 new Pista { nome = "LAGOAS ABAIXO", cena = "ITM_Descida", personagem = 20 } } },
             new Bioma { nome = "BRASIL", frase = "Do Cristo Redentor ao estádio: o Rio não perdoa.", cor = "2F9E4A", foto = "Mapas/rio_ab",
                 karts = new[] { "banana", "taco", "fusca", "kombi" }, pistas = new[] {
                 new Pista { nome = "MORRO · CRISTO REDENTOR", cena = "ITM_RioAB", troco = true, personagem = 28 },
-                new Pista { nome = "FAVELA · BANDEIRINHAS", cena = "ITM_Favela", personagem = 29 },
+                new Pista { nome = "FAVELA · BANDEIRINHAS", cena = "ITM_Favela", personagem = 12 },
                 new Pista { nome = "NEO QUÍMICA ARENA", cena = "ITM_Arena", personagem = 27 },
                 new Pista { nome = "MORRO ABAIXO", cena = "ITM_RioAB", personagem = 22 } } },
             new Bioma { nome = "FAROESTE", frase = "O deserto onde o Dino e o Magma lutam há milhões de anos.", cor = "E8742A", foto = "Mapas/canyon_ab",
@@ -59,7 +59,7 @@ namespace ITMJogo
             new Bioma { nome = "RIVIERA DO FUTURO", frase = "Mónaco à noite, cheio de néons... e daqui parte-se para o espaço.", cor = "FF4FA0", foto = "Mapas/monaco_ab",
                 karts = new[] { "jdm", "formula", "nave", "ninja" }, pistas = new[] {
                 new Pista { nome = "CORNICHE · FALÉSIA", cena = "ITM_MonacoAB", troco = true, personagem = 31 },
-                new Pista { nome = "MÓNACO · GRANDE PRÉMIO", cena = "ITM_Monaco", personagem = 11 },
+                new Pista { nome = "MÓNACO · GRANDE PRÉMIO", cena = "ITM_Monaco", personagem = 1 },
                 new Pista { nome = "GALACTIC WAR", cena = "ITM_Galactico", personagem = 30 },
                 new Pista { nome = "CORNICHE ABAIXO", cena = "ITM_MonacoAB", personagem = 25 } } },
             new Bioma { nome = "REINO DO ESPECTRO", frase = "O fim da volta ao mundo. Ninguém o vê passar...", cor = "B040FF", foto = "Mapas/espectro_ab",
@@ -88,8 +88,11 @@ namespace ITMJogo
         // na 3.ª ronda do boss do bioma os outros 4 bots correm para o proteger
         public static bool BossComEscolta { get { return EmDesbloqueio && P == PistaBoss && RondaAtual >= 2; } }
 
-        // rival do desbloqueio: o personagem da pista (no tutorial do Porto, o Paulo Judo)
-        public static int Rival(int b, int p) { int id = Biomas[b].pistas[p].personagem; return id >= 0 ? id : 1; }
+        // rival do desbloqueio: o personagem da pista
+        // V2.1n (ordem do Augusto): Porto Jhonny B · Mourão · MJC · Francesinha | Atlântico Paula · Mecha Paulo · Vicente · Hélder |
+        // Brasil Coxinha · Santos · Gavião · Cria | Faroeste Team Dino · .PNG · Dino · Magma | Riviera Rui Turbo · KUMA · Mei Vox ·
+        // Mentelisa | Espectro João o Sujo · Dragão · Animatronic · Espectro (24 personagens + o Paulo, que é de todos)
+        public static int Rival(int b, int p) { int id = Biomas[b].pistas[p].personagem; return id >= 0 ? id : 0; }
 
         public static void Sair() { Ativo = false; }
 

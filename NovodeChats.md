@@ -273,3 +273,15 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       CARIMBADO" (e só conta mapas que existem).
 - [x] Verificação: agora com o Roslyn (dotnet-sdk-8.0 instalado na sessão); stubs: RectTransformUtility, RaycastAll, ZipArchive.
 - [ ] Por decidir: desafio semanal "eventos das taças" (taças são só free play); folha de testes para 5–10 testers.
+
+## Bloco 15 (V2.1n) — 28/11/2026: Kuma substitui o Paulo Judo, nova ordem da história
+- [x] **Kuma** (id 1, era o Paulo Judo): o peluche real do Paulo (cabeça grande castanho-clara, manchas castanhas nos
+      olhos, focinho creme, quimono branco) + FAIXA PRETA. Modelo em `personagens_base/ITMElenco.cs` (C1_Kuma) →
+      `personagens_hd.py`; materiais `kuma_*` em ITMMateriaisExtra. MÍTICO, LEVE, poder IPPON (projeta o kart da frente),
+      voz = Paulo mais aguda (`ITM_Vozes/kuma`), emote IPPON e título FAIXA PRETA mantêm-se. Ficheiros `01_Kuma.png`.
+- [x] Skins: Mecha Paulo passa a skin do Paulo (como Mecha Dino/Dino; usa o poder do Paulo). Continua a ganhar-se na história.
+- [x] Ordem nova (provisória, o Augusto vai ver se faz sentido): Porto Jhonny B · Mourão · MJC · Francesinha |
+      Atlântico Paula · Mecha Paulo · Vicente · Hélder | Brasil Coxinha · Santos · Gavião · Cria | Faroeste igual |
+      Riviera Rui Turbo · Kuma · Mei Vox · Mentelisa | Espectro igual. Raridades: Jhonny Comum, Paula Rara, Santos S. Raro.
+      Quem já tinha a pista feita recebe o personagem novo dela (ITMDesbloqueios.Verificar).
+- [x] Cartas, retratos e ícones de poder refeitos para TODOS com as raridades certas da V2.1 (estavam com as antigas).

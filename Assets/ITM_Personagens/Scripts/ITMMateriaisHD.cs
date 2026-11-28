@@ -23,7 +23,6 @@ namespace ITMPersonagens
             { "hd_calca_ganga_esc", new DefMaterial("#192648", 0.25f, 0.0f, null, 0f, null, false) },
             { "hd_paulo_tshirt_esc", new DefMaterial("#08665b", 0.3f, 0.0f, null, 0f, null, false) },
             { "hd_paulo_cabelo_esc", new DefMaterial("#1d1612", 0.35f, 0.0f, null, 0f, null, false) },
-            { "hd_judo_azul_esc", new DefMaterial("#163777", 0.2f, 0.0f, null, 0f, null, false) },
             { "hd_mecha_azul_esc", new DefMaterial("#171d35", 0.65f, 0.45f, null, 0f, null, false) },
             { "hd_anim_calca_esc", new DefMaterial("#1f273a", 0.2f, 0.0f, null, 0f, null, false) },
             { "hd_anim_tshirt_esc", new DefMaterial("#2b564f", 0.2f, 0.0f, null, 0f, null, false) },

@@ -48,14 +48,14 @@ namespace ITMJogo
                             LAVA = ITMItens.Item.Lava, HIPN = ITMItens.Item.Hipnose, NUVEM = ITMItens.Item.Nuvem, TEMPO = ITMItens.Item.TempoParado,
                             VOO = ITMItens.Item.Voo, MERG = ITMItens.Item.Mergulho;
 
-        // pela ordem de ITMElenco (0 Paulo, 1 Paulo Judo, 2 Mecha Paulo, ...); a raridade está no comentário.
+        // pela ordem de ITMElenco (0 Paulo, 1 Kuma, 2 Mecha Paulo, ...); a raridade está no comentário.
         // v0.9o (2.ª versão): 24 personagens (as SKINS usam o poder da base — ver ITMSkins) e, do Super Raro para cima,
         // cada uma com uma MECÂNICA só dela (inspiradas no Angry Birds Go). Os Comuns e Raros usam os itens simples.
         static readonly Poder[] porPiloto =
         {
             /* 0 Paulo · COMUM */           P("CAMISA DO BAIANO", "escudo de 6 s", ESCUDO, 1, Escudo(6f)),
-            /* 1 Paulo Judo · skin */       P("CAMISA DO BAIANO", "escudo de 6 s", ESCUDO, 1, Escudo(6f)),
-            /* 2 Mecha Paulo · ÉPICO */     P("MÍSSEIS MECHA", "2 bolas de picos teleguiadas", PICOS, 1, Arma(PICOS, 2)),
+            /* 1 Kuma · MÍTICO */           P("IPPON", "agarra o kart da frente e projeta-o: fá-lo rodar", MERG, 1, Fx(MERG)),   // V2.1n
+            /* 2 Mecha Paulo · skin (V2.1n: usa o do Paulo) */     P("MÍSSEIS MECHA", "2 bolas de picos teleguiadas", PICOS, 1, Arma(PICOS, 2)),
             /* 3 Animatronic · S. RARO */   P("SUSTO DA MEIA-NOITE", "rebenta à volta: roda quem estiver a 8 m + turbo", ONDA, 1, Fx(ONDA, 8f, 9f)),
             /* 4 Golden · skin */           P("SUSTO DA MEIA-NOITE", "rebenta à volta: roda quem estiver a 8 m + turbo", ONDA, 1, Fx(ONDA, 8f, 9f)),
             /* 5 Dino · LENDÁRIO */         P("OVOS EM ÓRBITA", "3 ovos a girar à volta 12 s (rodam quem toca) e +10 % de velocidade", ORB, 1, Fx(ORB, 0f, 12f)),
@@ -111,7 +111,7 @@ namespace ITMJogo
         public static int IdPara(ITMItens it)
         {
             if (!it.bot && it.jogadorN == 1) return PlayerPrefs.GetInt("ITM_Piloto", 0);
-            if (!it.bot) return PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 1);
+            if (!it.bot) return PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 0);
             int id = ITMPista.PilotoDe(it.kart);
             return id >= 0 ? id : Mathf.Abs(it.GetInstanceID()) % porPiloto.Length;
         }

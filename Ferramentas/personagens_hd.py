@@ -527,7 +527,6 @@ for _cid, _rx in REMOVER.items():
 
 EXTRA = {
     0: _relogio('D'),                               # Paulo: relógio inteligente
-    1: _pulseira('E'),                              # Paulo Judo
     7: _pulseira('D'),                              # Indian Pride
     8: _team_dino,                                  # v0.9u Team Dino Guy (remodel)
     9: _team_magma,                                 # v0.9u Team Magma Guy (remodel)

@@ -51,7 +51,7 @@ EFEITOS = {
 }
 # voz (pasta) -> (ficheiro mãe, efeito)
 VOZES = {
-    'paulo': ('paulo', 'normal'), 'mecha_paulo': ('paulo', 'robo'),
+    'paulo': ('paulo', 'normal'), 'mecha_paulo': ('paulo', 'robo'), 'kuma': ('paulo', 'agudo_fofo'),   # V2.1n (feita à parte com pitch=1.38)
     'animatronic': ('animatronic', 'normal'),
     'dino': ('dragao_dino_magma', 'normal'), 'mecha_dino': ('dragao_dino_magma', 'robo'),
     'dragao': ('dragao_dino_magma', 'celestial'), 'magma': ('dragao_dino_magma', 'lava'),
