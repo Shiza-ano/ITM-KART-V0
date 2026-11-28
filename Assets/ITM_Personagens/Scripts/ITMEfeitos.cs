@@ -116,7 +116,8 @@ namespace ITMPersonagens
         // ================================================================ João o Sujo
         void CriarSujo()
         {
-            for (int i = 0; i < 7; i++)
+            // V2.1r (pedido do Augusto: "cheguei demais"): 3 moscas (eram 7), menos fumo verde e 1 onda de fedor (eram 3)
+            for (int i = 0; i < 3; i++)
             {
                 var m = Nova(PrimitiveType.Sphere, Color.black, false);
                 m.t.localScale = new Vector3(0.045f, 0.035f, 0.06f);
@@ -129,14 +130,14 @@ namespace ITMPersonagens
                 foreach (var a in new[] { m.asaE, m.asaD }) a.localScale = new Vector3(1.1f, 0.25f, 0.7f);
                 moscas.Add(m);
             }
-            for (int i = 0; i < 16; i++)
+            for (int i = 0; i < 6; i++)
             {
                 var f = Nova(PrimitiveType.Sphere, new Color(0.5f, 0.85f, 0.2f, 0f));
                 f.vida = 0f; f.t.gameObject.SetActive(false);
                 fumos.Add(f);
             }
             // 3 "ondas" de fedor (tracinhos verdes a subir em zigue-zague)
-            for (int o = 0; o < 3; o++)
+            for (int o = 1; o < 2; o++)
                 for (int i = 0; i < 7; i++)
                 {
                     var p = Nova(PrimitiveType.Sphere, new Color(0.45f, 0.8f, 0.15f, 0.8f));
@@ -166,7 +167,7 @@ namespace ITMPersonagens
 
             if (t > proxFumo)
             {
-                proxFumo = t + 0.18f;
+                proxFumo = t + 0.55f;
                 foreach (var f in fumos)
                 {
                     if (f.t.gameObject.activeSelf) continue;
@@ -174,7 +175,7 @@ namespace ITMPersonagens
                     f.pos = new Vector3(Mathf.Cos(a) * 0.3f, Random.Range(0.35f, 1.15f), Mathf.Sin(a) * 0.22f);
                     f.vel = new Vector3(Mathf.Cos(a) * 0.08f, Random.Range(0.35f, 0.55f), Mathf.Sin(a) * 0.08f);
                     f.dur = Random.Range(1.6f, 2.4f); f.vida = 0f; f.fase = Random.value * 6f;
-                    f.tam0 = Random.Range(0.06f, 0.1f); f.tam1 = Random.Range(0.25f, 0.36f);
+                    f.tam0 = Random.Range(0.05f, 0.08f); f.tam1 = Random.Range(0.15f, 0.22f);
                     f.t.gameObject.SetActive(true);
                     break;
                 }
@@ -188,7 +189,7 @@ namespace ITMPersonagens
                 f.pos += f.vel * dt;
                 f.t.localPosition = f.pos + new Vector3(Mathf.Sin(t * 3f + f.fase) * 0.05f, 0f, 0f);
                 f.t.localScale = Vector3.one * Mathf.Lerp(f.tam0, f.tam1, Mathf.Sqrt(k));
-                Cor(f, new Color(0.48f, 0.82f, 0.18f, 0.42f * (1f - k) * Mathf.Clamp01(k * 6f)));
+                Cor(f, new Color(0.48f, 0.82f, 0.18f, 0.25f * (1f - k) * Mathf.Clamp01(k * 6f)));
             }
 
             foreach (var p in ondas)

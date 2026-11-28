@@ -364,7 +364,8 @@ namespace ITMJogo
             bool adm = (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) &&
                        (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt) || Input.GetKey(KeyCode.AltGr));
             // V2.1p: U, B e H apagados (estão no painel J, separadores GERAL e HISTÓRIA)
-            if (adm && Input.GetKeyDown(KeyCode.Z)) ITMAdmin.Zerar();             // V2.1j: zera o jogo (história, joias, desbloqueios)
+            if (adm && Input.GetKeyDown(KeyCode.Z)) ITMAdmin.Zerar();
+            if (adm && Input.GetKeyDown(KeyCode.A)) ITMContaLocal.AlternarApresentacao();   // V2.1r: modo apresentação (liga/desliga)             // V2.1j: zera o jogo (história, joias, desbloqueios)
             if (adm && Input.GetKeyDown(KeyCode.C))
             {
                 ITMLoja.Ganhar(10000);

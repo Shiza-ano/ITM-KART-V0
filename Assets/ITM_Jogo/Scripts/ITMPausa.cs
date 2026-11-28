@@ -89,8 +89,8 @@ namespace ITMJogo
             string cena = SceneManager.GetActiveScene().name;
             continuar = Botao(palco, "Continuar", "CONTINUAR", 460, Retomar);
             Botao(palco, "Recomecar", "RECOMEÇAR", 590, () => Sair(() => ITMCarregamento.Ir(cena)));
-            Botao(palco, "Menu", "VOLTAR AO MENU", 720, () => Sair(() => SceneManager.LoadScene(ITMMenuPrincipal.Cena)));
-            Botao(palco, "ComoJogar", "COMO JOGAR", 850, () => ITMComoJogar.Abrir(90));   // V2.1q
+            Botao(palco, "Menu", "VOLTAR AO MENU", 850, () => Sair(() => SceneManager.LoadScene(ITMMenuPrincipal.Cena)));
+            Botao(palco, "ComoJogar", "COMO JOGAR", 720, () => ITMComoJogar.Abrir(90));   // V2.1q
 
             var dica = ITMUI.Txt(palco, "Dica", "ESC / P para continuar", 30, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(dica.rectTransform, 960, 960, 1000, 50);

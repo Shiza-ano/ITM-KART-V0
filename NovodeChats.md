@@ -341,3 +341,10 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       detalhes pretos, esquis às costas), Cria (corrente nova no peito), óculos Dino do Limpo (ignoram o patinho).
 - [x] Admin: saíram as 2 "FUGA" do Pesadelo (Animatronic e Golden compram-se; Pesadelo fica só para dev).
 - [ ] Faltam exclusivas: Rio (2/3), Pizzaria (1), Dino vs Magma e Espectro (1 partilhada), Canyon (1).
+
+## Bloco 20 (V2.1r, 2.ª parte) — 28/11/2026
+- [x] Músicas com GUID novos (o Unity não as carregava; se continuar mudo: botão direito em ITM_Musica > Reimport) e
+      plano B (se a escolhida não carregar, toca outra da lista; aviso na consola).
+- [x] Boss/rival com cadeado: o botão GO! nem aparece. Pausa: COMO JOGAR trocou com VOLTAR AO MENU.
+- [x] Hélder: esquis azuis e mais baixos. Sujo: sem coroa; efeitos reduzidos (3 moscas em vez de 7, fumo 3x menos, 1 onda).
+- [x] Conta local (GUARDAR/CARREGAR CÓPIA nas Opções) e MODO APRESENTAÇÃO (CTRL+SHIFT+ALT+A liga/desliga). Ver V2/LEIA-ME.md.

@@ -21,7 +21,7 @@ namespace ITMPersonagens
             { "hd_ski_branco", new DefMaterial("#16181d", 0.5f, 0.0f, null, 0.0f, null, false) },
             { "hd_ski_calca", new DefMaterial("#eef1f5", 0.3f, 0.0f, null, 0.0f, null, false) },
             { "hd_ski_gomo", new DefMaterial("#d5dbe3", 0.45f, 0.0f, null, 0.0f, null, false) },
-            { "hd_ski_tabua", new DefMaterial("#d8302f", 0.8f, 0.1f, null, 0.0f, null, false) },
+            { "hd_ski_tabua", new DefMaterial("#2f7bff", 0.8f, 0.1f, null, 0.0f, null, false) },
             { "hd_capa_forro", new DefMaterial("#7a1fa2", 0.55f, 0.0f, null, 0.0f, null, false) },
             { "hd_arminho", new DefMaterial("#f6f3ea", 0.2f, 0.0f, null, 0.0f, null, false) },
             { "hd_lente_ski", new DefMaterial("#ff9a2e", 0.95f, 0.4f, "#ff8a1a", 0.35f, null, false) },

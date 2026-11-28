@@ -59,7 +59,16 @@ namespace ITMJogo
             {
                 var lista = ListaDe(cena);
                 r = lista[Random.Range(0, lista.Length)];
-                if (Clip(r) == null) r = Voltas[0];
+            }
+            // V2.1r: se o ficheiro escolhido não carregar, experimenta as outras da lista e depois as gerais (nunca fica mudo)
+            if (Clip(r) == null)
+            {
+                Debug.LogWarning("ITM Música: não encontrei Resources/" + Pasta + r + " (reimportar a pasta ITM_Musica?)");
+                string alt = null;
+                foreach (var n in ListaDe(cena)) if (Clip(n) != null) { alt = n; break; }
+                if (alt == null) foreach (var n in Voltas) if (Clip(n) != null) { alt = n; break; }
+                if (alt == null) foreach (var c in Resources.LoadAll<AudioClip>(Pasta)) if (c != null && c.name != Menu && c.name != "intro" && c.name != "ganhar" && c.name != "perder") { alt = c.name; break; }
+                if (alt != null) r = alt;
             }
             if (s.name == cena) { escolhaCena = s.handle; escolha = r; }
             return r;

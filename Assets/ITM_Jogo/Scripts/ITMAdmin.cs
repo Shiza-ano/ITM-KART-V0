@@ -441,4 +441,114 @@ namespace ITMJogo
             Destroy(gameObject);
         }
     }
+
+    // V2.1r CONTA LOCAL + MODO APRESENTAÇÃO (pedido do Augusto para mostrar o jogo na aula)
+    //  - O progresso fica sempre guardado no PC (PlayerPrefs, no registo do Windows). O jogo exportado (.exe) começa
+    //    com uma conta NOVA: o Editor guarda noutro sítio, por isso o que se fez no Unity não passa para o .exe.
+    //  - Opções > GUARDAR CÓPIA / CARREGAR CÓPIA: cópia de TODA a conta para um ficheiro (ITM_conta_local.sav).
+    //  - CTRL+SHIFT+ALT+A (qualquer ecrã, também no .exe): 1.ª vez guarda a tua conta e LIBERA TUDO (personagens,
+    //    versões, karts LENDA, emotes, maestria 5 e fama máxima em todos, 99 999 999 moedas, 99 999 joias, história e
+    //    mapas abertos); 2.ª vez volta exatamente à tua conta. Funciona mesmo que feches o jogo pelo meio.
+    public static class ITMContaLocal
+    {
+        public const string FicheiroCopia = "ITM_conta_local.sav", FicheiroApresentacao = "ITM_antes_da_apresentacao.sav";
+        static string Caminho(string f) { return System.IO.Path.Combine(Application.persistentDataPath, f); }
+        public static bool EmApresentacao { get { return System.IO.File.Exists(Caminho(FicheiroApresentacao)); } }
+
+        // o registo do Windows por reflexão (assim compila em qualquer perfil do .NET e não parte noutros sistemas)
+        static object ChaveRegisto()
+        {
+            var tReg = System.Type.GetType("Microsoft.Win32.Registry, mscorlib") ?? System.Type.GetType("Microsoft.Win32.Registry, Microsoft.Win32.Registry");
+            if (tReg == null) return null;
+            var cu = tReg.GetField("CurrentUser").GetValue(null);
+            string sub = (Application.isEditor ? @"Software\Unity\UnityEditor\" : @"Software\") + Application.companyName + @"\" + Application.productName;
+            return cu.GetType().GetMethod("OpenSubKey", new[] { typeof(string) }).Invoke(cu, new object[] { sub });
+        }
+
+        // grava a conta inteira num ficheiro: uma linha por valor (tipo|nome|dados em base64)
+        public static bool Guardar(string ficheiro)
+        {
+            try
+            {
+                PlayerPrefs.Save();
+                var k = ChaveRegisto(); if (k == null) return false;
+                var t = k.GetType();
+                var nomes = (string[])t.GetMethod("GetValueNames").Invoke(k, null);
+                var sb = new System.Text.StringBuilder();
+                foreach (var n in nomes)
+                {
+                    var v = t.GetMethod("GetValue", new[] { typeof(string) }).Invoke(k, new object[] { n });
+                    byte[] dados; string tipo;
+                    if (v is int) { tipo = "i"; dados = System.BitConverter.GetBytes((int)v); }
+                    else if (v is long) { tipo = "q"; dados = System.BitConverter.GetBytes((long)v); }
+                    else if (v is byte[]) { tipo = "b"; dados = (byte[])v; }
+                    else continue;
+                    sb.Append(tipo).Append('|').Append(System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(n))).Append('|').Append(System.Convert.ToBase64String(dados)).Append('\n');
+                }
+                t.GetMethod("Close").Invoke(k, null);
+                System.IO.File.WriteAllText(Caminho(ficheiro), sb.ToString());
+                return nomes.Length > 0;
+            }
+            catch (System.Exception e) { Debug.LogWarning("ITM conta local: não deu para guardar (" + e.Message + ")"); return false; }
+        }
+
+        // repõe: apaga tudo e volta a pôr cada valor pelo próprio PlayerPrefs (o Unity fica a par das mudanças)
+        public static bool Carregar(string ficheiro)
+        {
+            string c = Caminho(ficheiro);
+            if (!System.IO.File.Exists(c)) return false;
+            try
+            {
+                var linhas = System.IO.File.ReadAllLines(c);
+                if (linhas.Length == 0) return false;
+                PlayerPrefs.DeleteAll();
+                foreach (var l in linhas)
+                {
+                    var p = l.Split('|'); if (p.Length != 3) continue;
+                    string nome = System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(p[1]));
+                    int h = nome.LastIndexOf("_h"); if (h > 0) nome = nome.Substring(0, h);   // o Unity junta "_h<número>" ao nome
+                    var d = System.Convert.FromBase64String(p[2]);
+                    if (p[0] == "i") PlayerPrefs.SetInt(nome, System.BitConverter.ToInt32(d, 0));
+                    else if (p[0] == "q") PlayerPrefs.SetFloat(nome, (float)System.BitConverter.Int64BitsToDouble(System.BitConverter.ToInt64(d, 0)));
+                    else
+                    {
+                        int n = d.Length; while (n > 0 && d[n - 1] == 0) n--;
+                        PlayerPrefs.SetString(nome, System.Text.Encoding.UTF8.GetString(d, 0, n));
+                    }
+                }
+                PlayerPrefs.Save();
+                return true;
+            }
+            catch (System.Exception e) { Debug.LogWarning("ITM conta local: não deu para carregar (" + e.Message + ")"); return false; }
+        }
+
+        public static void AlternarApresentacao()
+        {
+            if (EmApresentacao)
+            {
+                if (!Carregar(FicheiroApresentacao)) { ITMAvisos.Mostrar("ERRO", "não deu para voltar à tua conta", ITMUI.Vermelho); return; }
+                System.IO.File.Delete(Caminho(FicheiroApresentacao));
+                ITMSons.Compra();
+                ITMAvisos.Mostrar("DE VOLTA À TUA CONTA", "o progresso verdadeiro voltou tal e qual", ITMUI.Amarelo);
+                UnityEngine.SceneManagement.SceneManager.LoadScene(ITMMenuPrincipal.Cena);
+                return;
+            }
+            if (!Guardar(FicheiroApresentacao)) { ITMAvisos.Mostrar("ERRO", "não deu para guardar a tua conta (só funciona no Windows)", ITMUI.Vermelho); return; }
+            ITMAdmin.TudoOuNada(true);
+            ITMLoja.DefinirMoedas(99999999);
+            ITMGemas.AdmDefinir(99999);
+            for (int id = 0; id < ITMElenco.Total; id++)
+            {
+                PlayerPrefs.SetInt("ITM_XP_" + id, ITMMaestria.XPNivel[ITMMaestria.NivelMax]);
+                PlayerPrefs.SetInt("ITM_MaeN_" + id, ITMMaestria.NivelMax);
+                ITMProgresso.DesbloquearTitulo("m:" + id); ITMProgresso.DesbloquearTitulo("d:" + id);
+                ITMFama.Definir(id, ITMFama.XPFama[ITMFama.Max]);
+            }
+            for (int k = 0; k < ITMGaragemTeste.Total; k++) ITMGaragemTeste.AdmNivel(ITMGaragemTeste.IdKart(k), true);
+            ITMProgresso.DesbloquearTitulo("a:1");
+            PlayerPrefs.Save();
+            ITMAvisos.Mostrar("MODO APRESENTAÇÃO: TUDO LIBERADO", "CTRL+SHIFT+ALT+A outra vez = voltar à tua conta", ITMUI.Hex("3CC43A"));
+            UnityEngine.SceneManagement.SceneManager.LoadScene(ITMMenuPrincipal.Cena);
+        }
+    }
 }

@@ -744,6 +744,13 @@ namespace ITMJogo
                 Avisar("PROGRESSO REPOSTO: 0 MOEDAS");
             });
             ITMUI.Local((RectTransform)repor.transform, 0, -230, 560, 56);
+            // V2.1r: cópia da conta inteira num ficheiro do PC
+            var bg = ITMUI.Botao(p, "GuardarConta", "Sprites/painel", ITMUI.Hex("2F6BEA"), "GUARDAR CÓPIA DA CONTA", 24, Color.white, () =>
+            { if (ITMContaLocal.Guardar(ITMContaLocal.FicheiroCopia)) { ITMSons.Compra(); Avisar("CONTA GUARDADA NO PC"); } else { ITMSons.Erro(); Avisar("NÃO DEU PARA GUARDAR"); } });
+            ITMUI.Local((RectTransform)bg.transform, -200, -300, 380, 56);
+            var bcar = ITMUI.Botao(p, "CarregarConta", "Sprites/painel", ITMUI.Hex("2F6BEA"), "CARREGAR CÓPIA DA CONTA", 24, Color.white, () =>
+            { if (ITMContaLocal.Carregar(ITMContaLocal.FicheiroCopia)) { ITMSons.Compra(); SceneManager.LoadScene(Cena); } else { ITMSons.Erro(); Avisar("AINDA NÃO HÁ CÓPIA GUARDADA"); } });
+            ITMUI.Local((RectTransform)bcar.transform, 200, -300, 380, 56);
 
             AudioListener.volume = vol;
             atualizar();

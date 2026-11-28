@@ -65,7 +65,7 @@ novos['hd_ski'] = _m('#f3f5f8', 0.3)
 novos['hd_ski_branco'] = _m('#16181d', 0.5)    # (nome antigo) = os detalhes PRETOS do fato: gola, riscas, fecho
 novos['hd_ski_calca'] = _m('#eef1f5', 0.3)
 novos['hd_ski_gomo'] = _m('#d5dbe3', 0.45)     # costuras/gomos do acolchoado
-novos['hd_ski_tabua'] = _m('#d8302f', 0.8, 0.1)
+novos['hd_ski_tabua'] = _m('#2f7bff', 0.8, 0.1)   # V2.1r: esquis azuis
 novos['hd_capa_forro'] = _m('#7a1fa2', 0.55)   # forro roxo da capa do João o Sujo
 novos['hd_arminho'] = _m('#f6f3ea', 0.2)
 novos['hd_lente_ski'] = _m('#ff9a2e', 0.95, 0.4, '#ff8a1a', 0.35)
@@ -590,30 +590,19 @@ def _helder(gr, pa):
     out.append(_pp(C, 'HD_Elastico', 'Cilindro', (0, 0.5, -0.02), (-10, 0, 0), (0.738, 0.028, 0.695), 'hd_ski_branco'))
     out.append(_pp(C, 'HD_OculosSki', 'CaixaRedonda', (0, 0.52, 0.29), (-28, 0, 0), (0.42, 0.13, 0.08), 'hd_luva', 0.6))
     out.append(_pp(C, 'HD_LenteSki', 'CaixaRedonda', (0, 0.522, 0.325), (-28, 0, 0), (0.37, 0.095, 0.03), 'hd_lente_ski', 0.6))
-    # esquis cruzados às costas (com as pontas viradas)
+    # esquis cruzados às costas, mais baixos (as pontas ficam abaixo dos ombros, longe da cabeça)
     for lado in (-1, 1):
-        out.append(_pp(T, 'HD_Ski', 'CaixaRedonda', (lado * 0.02, 0.14, -0.2 - (lado > 0) * 0.025), (0, 0, lado * 20), (0.075, 0.9, 0.02), 'hd_ski_tabua', 0.6))
-        out.append(_pp(T, 'HD_SkiPonta', 'CaixaRedonda', (lado * -0.13, 0.56, -0.215 - (lado > 0) * 0.025), (-25, 0, lado * 20), (0.075, 0.1, 0.02), 'hd_ski_tabua', 0.6))
-        out.append(_pp(T, 'HD_SkiFixacao', 'CaixaRedonda', (lado * -0.01, 0.12, -0.22 - (lado > 0) * 0.025), (0, 0, lado * 20), (0.09, 0.08, 0.03), 'hd_ski_branco', 0.5))
+        out.append(_pp(T, 'HD_Ski', 'CaixaRedonda', (lado * 0.0, 0.02, -0.2 - (lado > 0) * 0.025), (0, 0, lado * 22), (0.07, 0.62, 0.02), 'hd_ski_tabua', 0.6))
+        out.append(_pp(T, 'HD_SkiPonta', 'CaixaRedonda', (lado * -0.115, 0.3, -0.215 - (lado > 0) * 0.025), (-25, 0, lado * 22), (0.07, 0.08, 0.02), 'hd_ski_tabua', 0.6))
+        out.append(_pp(T, 'HD_SkiFixacao', 'CaixaRedonda', (0, 0.02, -0.22 - (lado > 0) * 0.025), (0, 0, lado * 22), (0.085, 0.07, 0.03), 'hd_ski_branco', 0.5))
     return out
 
 
 def _joao_sujo(gr, pa):
-    """João o Sujo (Lendário, REI DAS MOSCAS). V2.1r: a coroa de lata assenta POR CIMA do cabelo (antes estava dentro
-    da cabeça) e é oca (vê-se a casca de banana lá dentro); capa real de saco do lixo maior, com forro roxo, gola alta,
+    """João o Sujo (Lendário, REI DAS MOSCAS). V2.1r: sem coroa; capa real de saco do lixo maior, com forro roxo, gola alta,
     gola de arminho branca às pintas, bainha dourada e a ponta rasgada; tampa de caixote como escudo"""
     m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
-    # cabelo: elipsoide com centro (0, 0.45, -0.06) e 0.79 x 0.64 x 0.72 -> a 0.70 de altura tem 0.25 de raio
-    cy, cz, R, n = 0.715, -0.055, 0.265, 12
-    for k in range(n):
-        a = k * 2 * _mm.pi / n
-        out.append(_pp(C, 'HD_Coroa', 'CaixaRedonda', (_mm.sin(a) * R, cy, cz + _mm.cos(a) * R * 0.94), (0, a * 57.3, 0), (0.15, 0.12, 0.03), 'hd_lata', 0.3))
-    for k in range(5):
-        a = (k - 2) * 0.6
-        px, pz = _mm.sin(a) * R, cz + _mm.cos(a) * R * 0.94
-        out.append(_pp(C, 'HD_CoroaPonta', 'Cone', (px, cy + 0.11, pz), (-4 - (k == 2) * 5, 0, (k - 2) * -9), (0.08, 0.13, 0.08), 'hd_lata'))
-        cor = ('fio_vermelho', 'hd_tampa_azul', 'hd_ouro')[k % 3]
-        out.append(_pp(C, 'HD_Carica', 'Cilindro', (px * 1.06, cy + 0.005, pz + _mm.cos(a) * 0.017), (90, -a * 57.3, 0), (0.06, 0.012, 0.06), cor))
+    # V2.1r: a coroa saiu de vez (pedido do Augusto)
     # capa: dos ombros até aos joelhos, larga, a abrir dos lados
     out.append(_pp(T, 'HD_Capa', 'CaixaRedonda', (0, 0.02, -0.23), (7, 0, 0), (0.66, 0.8, 0.03), 'hd_capa_lixo', 0.3))
     for lado in (-1, 1):

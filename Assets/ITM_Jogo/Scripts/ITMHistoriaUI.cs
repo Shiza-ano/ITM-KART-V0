@@ -369,8 +369,12 @@ namespace ITMJogo
                     obj = "Já ganhaste as 3 rondas! Podes repetir a última por diversão.";
                 var to = ITMUI.Txt(pn.transform, "Obj", obj, 24, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Local(to.rectTransform, 0, -16, 900, 84); ITMUI.Caber(to, obj, 24, 14);
-                var go = Botao(palco, "GO", ITMUI.Hex("FF7A1A"), "GO!", 70, Color.white, 1700, 960, 300, 140, Ir);
-                pulsar.Add((RectTransform)go.transform);
+                // V2.1r: com o rival/boss FECHADO (cadeado) o botão GO! nem aparece
+                if (!(e == ITMHistoria.EventoDesbloqueio && !ITMHistoria.DesbloqueioAberto(b, p)))
+                {
+                    var go = Botao(palco, "GO", ITMUI.Hex("FF7A1A"), "GO!", 70, Color.white, 1700, 960, 300, 140, Ir);
+                    pulsar.Add((RectTransform)go.transform);
+                }
                 string kartNome = KartNome();
                 Botao(palco, "Garagem", ITMUI.Amarelo, "GARAGEM\n<size=20>" + kartNome + "</size>", 30, ITMUI.AzulEscuro, 1700, 815, 300, 96, AbrirGaragem);
             }

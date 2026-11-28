@@ -32,3 +32,16 @@ Cada ramo é uma "versão paralela" do projeto: mexer num não estraga o outro.
 ## Proteger a V1 com uma "tag" (1 minuto, opcional)
 Esta sessão não teve permissão para criar a tag no GitHub. Para marcar a V1: no site do GitHub, **Releases > Create a new
 release** → *Choose a tag*: escreve `v1-final` → *Target*: **main** → **Publish release**.
+
+## Apresentação na aula e conta local (V2.1r)
+- O **.exe começa com uma conta NOVA** (só o Paulo, o kart básico, 0 joias). O Unity guarda o progresso noutro sítio,
+  por isso o que se fez no Editor não passa para o .exe.
+- O progresso do .exe fica **guardado sozinho no PC** (registo do Windows) entre sessões.
+- **Opções > GUARDAR CÓPIA DA CONTA / CARREGAR CÓPIA DA CONTA**: cópia de toda a conta no ficheiro
+  `ITM_conta_local.sav` (pasta `%USERPROFILE%\AppData\LocalLow\<empresa>\<jogo>`).
+- **CTRL + SHIFT + ALT + A** (em qualquer ecrã, também no .exe) = **MODO APRESENTAÇÃO**:
+  - 1.ª vez: guarda a tua conta em `ITM_antes_da_apresentacao.sav` e libera TUDO — todas as personagens, skins e
+    versões, os 24 karts no nível LENDA, todos os emotes, maestria 5 e fama máxima em todas as personagens,
+    99 999 999 moedas, 99 999 joias, os 6 biomas, as 24 pistas e todos os mapas abertos.
+  - 2.ª vez: volta exatamente à tua conta (o ficheiro de cópia é apagado). Se fechares o jogo a meio, o próximo
+    CTRL+SHIFT+ALT+A também volta à conta.

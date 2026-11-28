@@ -733,6 +733,8 @@ namespace UnityEngine
     {
         public static bool isPlaying { get { return true; } }
         public static event System.Action quitting;
+        public static string companyName { get { return ""; } }
+        public static string productName { get { return ""; } }
         public static bool isEditor { get { return false; } }
         public static bool isBatchMode { get { return false; } }
         public static bool isFocused { get { return true; } }
