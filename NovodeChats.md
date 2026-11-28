@@ -328,3 +328,16 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] Desempenho: pilotos dos bots sem sombras, luzes pequenas sem sombras, metade do rasto do kart.
 - [ ] Testers ainda pedem: som de drift com início, música própria de cada mapa (mp3 em Resources/ITM_Musica/mapa_<nome>.mp3),
       música do pódio (podio.mp3). Multijogador LAN: fica para depois da entrega.
+
+## Bloco 19 (V2.1r) — 28/11/2026
+- [x] Música: Arena = mistura das faixas do Arena.zip (a "arena (2)" vinha em silêncio, -91 dB); voltas_2 apagada;
+      ab_2 só no Canyon; novas: Rio 2, Pizzaria (dos 40 s), Mecha 1 e 2, Mecha·Espectro·Dino, 3 Voltas II, Boss Final.
+      Tudo em Ogg sem silêncio nas pontas (loop sem buraco). Listas por mapa no `ITMMusica.Listas` (≥3 por mapa, Arena 1).
+      Jingle do fim com fade (1,2 s a sair / 1 s a entrar) e sem o som de vitória do GameFlowManager do Karting.
+- [x] Fala ao trocar de SKIN; porta única no `ITMHistoria.Comecar` (boss/rival fechado nunca arranca).
+- [x] Opções: GRÁFICOS com 4 níveis (BAIXO/MÉDIO/ALTO/ULTRA: escala 70/85/100/100 %, sombras 25/50/90/150 m, MSAA);
+      ECRÃ INTEIRO a sério (só no jogo exportado). Legenda dos ícones numa pílula por baixo; DESAFIOS sem botões tapados.
+- [x] Modelos: Sujo (coroa oca por cima do cabelo, capa com forro roxo/arminho/bainha), Hélder (fato branco acolchoado,
+      detalhes pretos, esquis às costas), Cria (corrente nova no peito), óculos Dino do Limpo (ignoram o patinho).
+- [x] Admin: saíram as 2 "FUGA" do Pesadelo (Animatronic e Golden compram-se; Pesadelo fica só para dev).
+- [ ] Faltam exclusivas: Rio (2/3), Pizzaria (1), Dino vs Magma e Espectro (1 partilhada), Canyon (1).

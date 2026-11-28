@@ -85,7 +85,7 @@ namespace ITMJogo.Editor
             {
                 var m = new GameObject("MusicaMenu");
                 var a = m.AddComponent<AudioSource>();
-                a.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/ITM_Jogo/Resources/ITM_Musica/menu.mp3");   // v0.9v: tema principal do ITM Kart
+                a.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/ITM_Jogo/Resources/ITM_Musica/menu.ogg");   // v0.9v: tema principal do ITM Kart
                 a.loop = true;
                 a.playOnAwake = true;
                 a.volume = 0.45f;

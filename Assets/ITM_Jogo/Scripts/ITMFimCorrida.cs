@@ -29,6 +29,13 @@ namespace ITMJogo
         Transform podio;
         float angCam;
 
+        // V2.1r: o GameFlowManager do Karting tinha um som de vitória próprio (tocava de repente, sem fade, por cima do
+        // jingle do ITM). Tira-se o som logo no arranque; o jingle com fade fica a cargo do ITMMusica.
+        void Start()
+        {
+            foreach (var g in FindObjectsByType<GameFlowManager>(FindObjectsSortMode.InstanceID)) g.victorySound = null;
+        }
+
         void Update()
         {
             if (!acabou && pista != null && pista.JogadorTerminou) StartCoroutine(Fim());

@@ -448,16 +448,22 @@ namespace ITMJogo
                 case "Music": return new[] { "Karting Theme", "Unity Karting Microgame" };
                 // v0.9v: banda sonora do ITM Kart
                 case "menu": return new[] { "ITM Kart (tema principal)", "Banda sonora ITM Kart" };
-                case "voltas_1": return new[] { "3 Voltas I", "Banda sonora ITM Kart" };
-                case "voltas_2": return new[] { "3 Voltas II", "Banda sonora ITM Kart" };
-                case "ab_1": return new[] { "Ponto A-B I", "Banda sonora ITM Kart" };
-                case "ab_2": return new[] { "Ponto A-B II", "Banda sonora ITM Kart" };
-                case "todos_1": return new[] { "Pista I", "Banda sonora ITM Kart" };
-                case "todos_2": return new[] { "Pista II", "Banda sonora ITM Kart" };
-                case "todos_3": return new[] { "Pista III", "Banda sonora ITM Kart" };
-                case "arena": return new[] { "Arena", "Banda sonora ITM Kart" };
-                case "rio": return new[] { "Rio", "Banda sonora ITM Kart" };
-                case "boss": return new[] { "Boss", "Banda sonora ITM Kart" };
+                case "geral_voltas_1": return new[] { "3 Voltas I", "Banda sonora ITM Kart" };
+                case "geral_voltas_2": return new[] { "3 Voltas II", "Banda sonora ITM Kart" };
+                case "geral_ab_1": return new[] { "Ponto A-B", "Banda sonora ITM Kart" };
+                case "geral_todos_1": return new[] { "Pista I", "Banda sonora ITM Kart" };
+                case "geral_todos_2": return new[] { "Pista II", "Banda sonora ITM Kart" };
+                case "geral_todos_3": return new[] { "Pista III", "Banda sonora ITM Kart" };
+                case "mapa_arena": return new[] { "Arena", "Banda sonora ITM Kart" };
+                case "mapa_rio_1": return new[] { "Rio I", "Banda sonora ITM Kart" };
+                case "mapa_rio_2": return new[] { "Rio II", "Banda sonora ITM Kart" };
+                case "mapa_pizzaria_1": return new[] { "Pizzaria", "Banda sonora ITM Kart" };
+                case "mapa_mecha_1": return new[] { "Base Mecha I", "Banda sonora ITM Kart" };
+                case "mapa_mecha_2": return new[] { "Base Mecha II", "Banda sonora ITM Kart" };
+                case "mapa_mecha_espectro_batalha": return new[] { "Mecha · Espectro · Dino", "Banda sonora ITM Kart" };
+                case "mapa_canyon_1": return new[] { "Canyon", "Banda sonora ITM Kart" };
+                case "boss_historia": return new[] { "Boss", "Banda sonora ITM Kart" };
+                case "boss_final": return new[] { "Boss Final", "Banda sonora ITM Kart" };
                 case "intro": return new[] { "Race Intro", "Banda sonora ITM Kart" };
             }
             return new[] { clip, "ITM Kart" };

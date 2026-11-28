@@ -13,10 +13,11 @@ Feito a partir do zip `ITM_Kart_SoundTracks.zip` do Augusto (extraído em `/home
 ## V2 (23/11/2026)
 - Música a 100 %, nunca baixa (falas, power-ups e drift já não a abafam); fade de 0,6 s a sair e 0,8 s a entrar entre músicas;
   fanfarra dos semáforos (`intro`) a 45 %; drift do kart 85 % mais baixo (`ArcadeEngineAudio`).
-- **Música própria de cada mapa** (opcional): pôr em `Assets/ITM_Jogo/Resources/ITM_Musica/` com o nome `mapa_<nome>.mp3`.
-  O mapa de 3 voltas e o A-B usam a mesma: `mapa_colgaia`, `mapa_porto`, `mapa_pizzaria`, `mapa_monaco`, `mapa_galactico`,
-  `mapa_natal` (Lapónia), `mapa_canyon`, `mapa_mecha` (Base Mecha), `mapa_espectro`, `mapa_batalha`, `mapa_descida`…
-  (o nome é o da cena sem `ITM_` e sem `AB`, em minúsculas). O Rio continua com `rio.mp3`.
-- **Pódio**: `podio.mp3` toca depois do jingle de vitória (se não existir, volta a música do mapa a 70 %).
+- **Músicas dos mapas (V2.1r)**: tudo em **Ogg** (sem silêncio no início/fim, para o loop não ter buraco) em
+  `Assets/ITM_Jogo/Resources/ITM_Musica/`: `geral_*` (qualquer mapa), `mapa_<mapa>_<n>` (exclusivas), `boss_historia`,
+  `boss_final`. A lista de cada mapa está no dicionário `Listas` do `ITMMusica.cs` (os mapas sem lista usam as gerais
+  de 3 voltas ou A-B) e o título do HUD em `ITMMusicas.Info` (ITMHud.cs). Tabela completa: zip `ITM_Kart_Musicas_Mapas`.
+  Converter uma nova: `ffmpeg -i x.mp3 -af "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse" -c:a libvorbis -q:a 6 mapa_x_1.ogg`.
+- **Pódio**: `podio.ogg` toca depois do jingle de vitória (se não existir, volta a música do mapa a 70 %).
 - Sons novos dos poderes (Onda, Trovoada, Fumo, Laser, Lava, Muro) cortados para 0,7–4 s com fade e volume igualado.
 - Voz nova da Mei Vox (serve também a Mei Sakura) cortada em 13 falas; tirado o `esc_0` da Paula; Mecha Paulo +8,5 dB.

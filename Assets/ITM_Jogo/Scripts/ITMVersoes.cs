@@ -474,14 +474,19 @@ namespace ITMJogo
         {
             var fr = go.transform.forward; var dir = go.transform.right; var up = go.transform.up; var rot = go.transform.rotation;
             Bounds eb = new Bounds(); bool tem = false; Transform pai = cab;
-            foreach (var r in go.GetComponentsInChildren<Renderer>())
-            {
-                var m = r.sharedMaterial; if (m == null || r.name.StartsWith("Contorno_")) continue;
-                string nm = m.name.ToLowerInvariant();
-                bool olho = (nm.Contains("olho") && !nm.Contains("sobrolho")) || nm.Contains("pupila") || nm.Contains("iris");
-                if (!olho || r.bounds.size.magnitude < 0.01f) continue;
-                if (!tem) { eb = r.bounds; tem = true; pai = r.transform.parent != null ? r.transform.parent : cab; } else eb.Encapsulate(r.bounds);
-            }
+            // V2.1r: procura os olhos PRIMEIRO na cabeça; só se lá não houver é que procura no corpo todo (Coxinha).
+            // O João o Limpo tem um patinho ao ombro com olhos ("HD_PatoOlho") e os óculos ficavam enormes, entre a cara
+            // e o pato, a flutuar.
+            for (int passo = 0; passo < 2 && !tem; passo++)
+                foreach (var r in (passo == 0 ? cab : go.transform).GetComponentsInChildren<Renderer>())
+                {
+                    var m = r.sharedMaterial; if (m == null || r.name.StartsWith("Contorno_") || r.name.StartsWith("HD_Pato") || r.name.StartsWith("Versao")) continue;
+                    string nm = m.name.ToLowerInvariant();
+                    bool olho = (nm.Contains("olho") && !nm.Contains("sobrolho")) || nm.Contains("pupila") || nm.Contains("iris");
+                    if (!olho || r.bounds.size.magnitude < 0.01f) continue;
+                    if (!tem) { eb = r.bounds; tem = true; pai = r.transform.parent != null ? r.transform.parent : cab; } else eb.Encapsulate(r.bounds);
+                }
+            bool olhosNaCabeca = tem && pai.IsChildOf(cab);
             if (!tem)   // capacete sem olhos à vista (Team Dino/Magma Guy): os óculos vão por cima da viseira
                 foreach (var r in cab.GetComponentsInChildren<Renderer>())
                     if (r.name.StartsWith("Viseira") || r.name.StartsWith("Visor")) { if (!tem) { eb = r.bounds; tem = true; } else eb.Encapsulate(r.bounds); }
@@ -500,7 +505,7 @@ namespace ITMJogo
             float frente;
             // v0.9u: com olhos, os óculos ficam à frente dos olhos e nunca vão parar à pala de um boné (Cria do Rio)
             float frenteOlhos = tem ? Vector3.Dot(c, fr) + Vector3.Dot(eb.extents, new Vector3(Mathf.Abs(fr.x), Mathf.Abs(fr.y), Mathf.Abs(fr.z))) : 0f;
-            if (Frente(go.transform, c, larg * 0.5f, fr, out frente) && (!tem || frente - frenteOlhos < hw * 0.08f)) c += fr * (frente - Vector3.Dot(c, fr) + hw * 0.015f);
+            if (Frente(olhosNaCabeca ? cab : go.transform, c, larg * 0.5f, fr, out frente) && (!tem || frente - frenteOlhos < hw * 0.08f)) c += fr * (frente - Vector3.Dot(c, fr) + hw * 0.015f);
             else if (tem) c += fr * (frenteOlhos - Vector3.Dot(c, fr) + hw * 0.02f);
             else c += fr * (hw * 0.5f);
             var rosa = new Color(1f, 0.35f, 0.62f); var preto = new Color(0.05f, 0.05f, 0.07f);

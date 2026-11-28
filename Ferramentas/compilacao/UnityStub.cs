@@ -732,6 +732,7 @@ namespace UnityEngine
     public static class Application
     {
         public static bool isPlaying { get { return true; } }
+        public static event System.Action quitting;
         public static bool isEditor { get { return false; } }
         public static bool isBatchMode { get { return false; } }
         public static bool isFocused { get { return true; } }
@@ -754,7 +755,7 @@ namespace UnityEngine
         public static bool fullScreen { get; set; }
         public static FullScreenMode fullScreenMode { get; set; }
         public static float dpi { get { return 0; } }
-        public static void SetResolution(int w, int h, bool f) { }
+        public static void SetResolution(int w, int h, bool f) { } public static void SetResolution(int w, int h, FullScreenMode m) { }
         public static Resolution currentResolution { get { return default(Resolution); } }
         public static Resolution[] resolutions { get { return null; } }
     }
@@ -1796,6 +1797,7 @@ namespace UnityEngine.Rendering.Universal
     public class Tonemapping : UnityEngine.Rendering.VolumeComponent { public TonemappingModeParameter mode; }
     public class WhiteBalance : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.ClampedFloatParameter temperature; public UnityEngine.Rendering.ClampedFloatParameter tint; }
     public class LiftGammaGain : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.Vector4Parameter lift; public UnityEngine.Rendering.Vector4Parameter gamma; public UnityEngine.Rendering.Vector4Parameter gain; }
+    public class UniversalRenderPipelineAsset : ScriptableObject { public float renderScale { get; set; } public float shadowDistance { get; set; } public int msaaSampleCount { get; set; } }   // V2.1r
     public class UniversalAdditionalCameraData : MonoBehaviour { public bool renderPostProcessing { get; set; } }
     public static class CameraExtensions { public static UniversalAdditionalCameraData GetUniversalAdditionalCameraData(this Camera c) { return null; } }
 }

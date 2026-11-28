@@ -294,6 +294,7 @@ namespace ITMJogo
             int nova = ITMSkins.Seguinte(Id);
             ITMSkins.Escolher(nova);
             ITMSons.Passar();
+            if (!ITMVozes.Tocar(nova, "esc", true)) ITMVozes.Tocar(ITMSkins.Base(nova), "esc", true);   // V2.1r: fala ao trocar de skin
             Avisar(ITMElenco.Nomes[nova].ToUpperInvariant() + (ITMLoja.PilotoDesbloqueado(nova) ? "" : "\n<size=30>skin por desbloquear</size>"));
             PorPiloto(nova, -1);
             Atualizar(false);

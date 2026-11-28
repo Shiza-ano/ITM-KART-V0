@@ -136,8 +136,6 @@ namespace ITMJogo
         {
             { "MODO PESADELO no menu (só por ADM; atalho CTRL+SHIFT+ALT+P)", "adm_pesadelo" },
             { "6.ª NOITE aberta", "adm_sexta" },
-            { "FUGA na NOITE NORMAL (liberta o Paulo Animatronic)", "pesadelo_1" },
-            { "FUGA na 6.ª NOITE (liberta o Paulo Golden)", "pesadelo_2" },
             { "JOÃO O LIMPO: ganhou com o Sujo no Chuveiro", "limpo_ok" },
             { "TUTORIAL já perguntado (bloquear = volta a perguntar)", "@tut" },
             { "TODOS OS KARTS DA GARAGEM abertos", "adm_karts" },

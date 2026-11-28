@@ -60,12 +60,17 @@ novos['hd_prata'] = _m('#d6dbe2', 0.85, 0.9)
 novos['hd_tshirt'] = _m('#f2f2ee', 0.3)
 novos['hd_faixa_verm'] = _m('#d8302f', 0.35)
 novos['hd_luva'] = _m('#22252c', 0.45)
-novos['hd_ski'] = _m('#e0352b', 0.55)
-novos['hd_ski_branco'] = _m('#f4f6f8', 0.55)
-novos['hd_ski_calca'] = _m('#1d2330', 0.5)
+# V2.1r: o fato de ski do Hélder passou a BRANCO acolchoado com detalhes pretos (foto de referência do Augusto)
+novos['hd_ski'] = _m('#f3f5f8', 0.3)
+novos['hd_ski_branco'] = _m('#16181d', 0.5)    # (nome antigo) = os detalhes PRETOS do fato: gola, riscas, fecho
+novos['hd_ski_calca'] = _m('#eef1f5', 0.3)
+novos['hd_ski_gomo'] = _m('#d5dbe3', 0.45)     # costuras/gomos do acolchoado
+novos['hd_ski_tabua'] = _m('#d8302f', 0.8, 0.1)
+novos['hd_capa_forro'] = _m('#7a1fa2', 0.55)   # forro roxo da capa do João o Sujo
+novos['hd_arminho'] = _m('#f6f3ea', 0.2)
 novos['hd_lente_ski'] = _m('#ff9a2e', 0.95, 0.4, '#ff8a1a', 0.35)
 novos['hd_lata'] = _m('#b9c0c8', 0.75, 0.85)
-novos['hd_capa_lixo'] = _m('#1e3a24', 0.7)
+novos['hd_capa_lixo'] = _m('#21462a', 0.88)   # saco do lixo brilhante
 novos['hd_tampa_azul'] = _m('#2f6bea', 0.6, 0.3)
 novos['hd_sabonete'] = _m('#ff9ec4', 0.8, 0.0, '#ff9ec4', 0.15)
 novos['hd_pato'] = _m('#ffd23f', 0.75)
@@ -202,7 +207,7 @@ def _corrente(gr, pa):
     out = []
     for k in range(9):
         a = -1 + k * 0.25
-        out.append(dict(g=g, nome='HD_Elo%d' % k, forma='Esfera', pos=[x + a * sx * 0.22, y + sy * 0.38 - (1 - a * a) * sy * 0.22, z + sz * 0.5], rot=[0, 0, 0], esc=[0.03, 0.03, 0.02], mat='hd_ouro', param=0))
+        out.append(dict(g=g, nome='HD_Elo%d' % k, forma='Esfera', pos=[x + a * sx * 0.22, y + sy * 0.38 - (1 - a * a) * sy * 0.22, z + sz * 0.5 + 0.012], rot=[0, 0, 0], esc=[0.036, 0.036, 0.026], mat='hd_ouro', param=0))
     return out
 
 
@@ -563,43 +568,82 @@ def _santos_gym(gr, pa):
 
 
 def _helder(gr, pa):
-    """Hélder (esquiador na vida real): fato de ski vermelho (cor nova no RECOR), gola alta, fecho, riscas brancas,
-    luvas e óculos de ski na testa"""
+    """Hélder (esquiador na vida real). V2.1r: fato de ski BRANCO acolchoado (gomos), detalhes pretos (gola alta, fecho,
+    riscas, luvas, botas), óculos de ski na testa (a cara e a careca continuam à vista) e os esquis cruzados às costas"""
     m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
     out.append(_pp(T, 'HD_GolaAlta', 'Cilindro', (0, 0.385, 0), (0, 0, 0), (0.22, 0.07, 0.22), 'hd_ski_branco'))
-    out.append(_pp(T, 'HD_Fecho', 'CaixaRedonda', (0, 0.17, 0.153), (0, 0, 0), (0.018, 0.42, 0.012), 'hd_prata', 0.4))
-    out.append(_pp(T, 'HD_PeitoRisca', 'CaixaRedonda', (0, 0.27, 0.0), (0, 0, 0), (0.48, 0.06, 0.31), 'hd_ski_branco', 0.4))
+    out.append(_pp(T, 'HD_Fecho', 'CaixaRedonda', (0, 0.17, 0.158), (0, 0, 0), (0.022, 0.42, 0.012), 'hd_ski_branco', 0.4))
+    for k, y in enumerate((-0.01, 0.1, 0.21, 0.31)):   # gomos do casaco acolchoado (um bocadinho mais largos que o tronco)
+        out.append(_pp(T, 'HD_Gomo%d' % k, 'CaixaRedonda', (0, y, 0), (0, 0, 0), (0.51 - (k == 3) * 0.03, 0.035, 0.335), 'hd_ski_gomo', 0.5))
+    out.append(_pp(T, 'HD_Bolso', 'CaixaRedonda', (0.12, 0.25, 0.163), (0, 0, 0), (0.11, 0.07, 0.015), 'hd_ski_branco', 0.4))
+    out.append(_pp(T, 'HD_Cintura', 'CaixaRedonda', (0, -0.06, 0), (0, 0, 0), (0.5, 0.05, 0.33), 'hd_ski_branco', 0.4))
     for lado in ('E', 'D'):
         b, ab = m.get('Braco' + lado), m.get('Antebraco' + lado)
-        out.append(_pp(b, 'HD_MangaRisca', 'Cilindro', (0, -0.12, 0), (0, 0, 0), (0.145, 0.025, 0.145), 'hd_ski_branco'))
+        out.append(_pp(b, 'HD_MangaPufo', 'Capsula', (0, -0.1, 0), (0, 0, 0), (0.17, 0.14, 0.17), 'hd_ski'))
+        out.append(_pp(b, 'HD_MangaRisca', 'Cilindro', (0, -0.04, 0), (0, 0, 0), (0.175, 0.025, 0.175), 'hd_ski_branco'))
+        out.append(_pp(ab, 'HD_AntebracoPufo', 'Capsula', (0, -0.05, 0), (0, 0, 0), (0.16, 0.08, 0.16), 'hd_ski'))
         out.append(_pp(ab, 'HD_Luva', 'Esfera', (0, -0.15, 0.005), (0, 0, 0), (0.17, 0.165, 0.17), 'hd_luva'))
-        out.append(_pp(ab, 'HD_LuvaPunho', 'Cilindro', (0, -0.075, 0), (0, 0, 0), (0.17, 0.05, 0.17), 'hd_luva'))
-    # óculos de ski na testa (elástico à volta da cabeça)
-    out.append(_pp(C, 'HD_Elastico', 'Cilindro', (0, 0.5, -0.02), (-10, 0, 0), (0.755, 0.05, 0.71), 'hd_ski_calca'))
+        out.append(_pp(ab, 'HD_LuvaPunho', 'Cilindro', (0, -0.075, 0), (0, 0, 0), (0.175, 0.05, 0.175), 'hd_luva'))
+        cn = m.get('Canela' + lado)
+        if cn: out.append(_pp(cn, 'HD_Joelho', 'Cilindro', (0, 0.0, 0), (0, 0, 0), (0.19, 0.025, 0.19), 'hd_ski_gomo'))
+    # óculos de ski na testa (elástico preto à volta da cabeça): não tapam a cara nem a careca
+    out.append(_pp(C, 'HD_Elastico', 'Cilindro', (0, 0.5, -0.02), (-10, 0, 0), (0.738, 0.028, 0.695), 'hd_ski_branco'))
     out.append(_pp(C, 'HD_OculosSki', 'CaixaRedonda', (0, 0.52, 0.29), (-28, 0, 0), (0.42, 0.13, 0.08), 'hd_luva', 0.6))
     out.append(_pp(C, 'HD_LenteSki', 'CaixaRedonda', (0, 0.522, 0.325), (-28, 0, 0), (0.37, 0.095, 0.03), 'hd_lente_ski', 0.6))
+    # esquis cruzados às costas (com as pontas viradas)
+    for lado in (-1, 1):
+        out.append(_pp(T, 'HD_Ski', 'CaixaRedonda', (lado * 0.02, 0.14, -0.2 - (lado > 0) * 0.025), (0, 0, lado * 20), (0.075, 0.9, 0.02), 'hd_ski_tabua', 0.6))
+        out.append(_pp(T, 'HD_SkiPonta', 'CaixaRedonda', (lado * -0.13, 0.56, -0.215 - (lado > 0) * 0.025), (-25, 0, lado * 20), (0.075, 0.1, 0.02), 'hd_ski_tabua', 0.6))
+        out.append(_pp(T, 'HD_SkiFixacao', 'CaixaRedonda', (lado * -0.01, 0.12, -0.22 - (lado > 0) * 0.025), (0, 0, lado * 20), (0.09, 0.08, 0.03), 'hd_ski_branco', 0.5))
     return out
 
 
 def _joao_sujo(gr, pa):
-    """João o Sujo (Lendário, REI DAS MOSCAS): coroa de lata amolgada com caricas, capa real de saco do lixo e
-    tampa de caixote como escudo"""
+    """João o Sujo (Lendário, REI DAS MOSCAS). V2.1r: a coroa de lata assenta POR CIMA do cabelo (antes estava dentro
+    da cabeça) e é oca (vê-se a casca de banana lá dentro); capa real de saco do lixo maior, com forro roxo, gola alta,
+    gola de arminho branca às pintas, bainha dourada e a ponta rasgada; tampa de caixote como escudo"""
     m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
-    out.append(_pp(C, 'HD_Coroa', 'Cilindro', (0, 0.66, -0.03), (-6, 0, 4), (0.5, 0.07, 0.5), 'hd_lata'))
+    # cabelo: elipsoide com centro (0, 0.45, -0.06) e 0.79 x 0.64 x 0.72 -> a 0.70 de altura tem 0.25 de raio
+    cy, cz, R, n = 0.715, -0.055, 0.265, 12
+    for k in range(n):
+        a = k * 2 * _mm.pi / n
+        out.append(_pp(C, 'HD_Coroa', 'CaixaRedonda', (_mm.sin(a) * R, cy, cz + _mm.cos(a) * R * 0.94), (0, a * 57.3, 0), (0.15, 0.12, 0.03), 'hd_lata', 0.3))
     for k in range(5):
-        a = (k - 2) * 0.55
-        px, pz = _mm.sin(a) * 0.235, _mm.cos(a) * 0.235 - 0.03
-        out.append(_pp(C, 'HD_CoroaPonta', 'Cone', (px, 0.74, pz), (-6 - (k == 2) * 4, 0, (k - 2) * -8), (0.07, 0.12, 0.07), 'hd_lata'))
+        a = (k - 2) * 0.6
+        px, pz = _mm.sin(a) * R, cz + _mm.cos(a) * R * 0.94
+        out.append(_pp(C, 'HD_CoroaPonta', 'Cone', (px, cy + 0.11, pz), (-4 - (k == 2) * 5, 0, (k - 2) * -9), (0.08, 0.13, 0.08), 'hd_lata'))
         cor = ('fio_vermelho', 'hd_tampa_azul', 'hd_ouro')[k % 3]
-        out.append(_pp(C, 'HD_Carica', 'Cilindro', (px * 1.03, 0.665, pz * 1.03 + 0.01), (90 - abs(k - 2) * 6, -a * 57.3, 0), (0.055, 0.012, 0.055), cor))
-    # capa: dos ombros até aos joelhos, a abrir em baixo, com a ponta rasgada
-    out.append(_pp(T, 'HD_Capa', 'CaixaRedonda', (0, 0.05, -0.215), (6, 0, 0), (0.6, 0.72, 0.03), 'hd_capa_lixo', 0.3))
-    out.append(_pp(T, 'HD_CapaGola', 'CaixaRedonda', (0, 0.39, -0.12), (0, 0, 0), (0.62, 0.08, 0.2), 'hd_capa_lixo', 0.5))
+        out.append(_pp(C, 'HD_Carica', 'Cilindro', (px * 1.06, cy + 0.005, pz + _mm.cos(a) * 0.017), (90, -a * 57.3, 0), (0.06, 0.012, 0.06), cor))
+    # capa: dos ombros até aos joelhos, larga, a abrir dos lados
+    out.append(_pp(T, 'HD_Capa', 'CaixaRedonda', (0, 0.02, -0.23), (7, 0, 0), (0.66, 0.8, 0.03), 'hd_capa_lixo', 0.3))
+    for lado in (-1, 1):
+        out.append(_pp(T, 'HD_CapaAba', 'CaixaRedonda', (lado * 0.32, 0.0, -0.2), (7, lado * -14, lado * -5), (0.17, 0.76, 0.025), 'hd_capa_lixo', 0.3))
+        out.append(_pp(T, 'HD_CapaAbaForro', 'CaixaRedonda', (lado * 0.312, 0.0, -0.186), (7, lado * -14, lado * -5), (0.155, 0.74, 0.012), 'hd_capa_forro', 0.3))
+        out.append(_pp(T, 'HD_Fecho', 'Cilindro', (lado * 0.16, 0.37, 0.165), (90, 0, 0), (0.075, 0.012, 0.075), 'hd_ouro'))
+    out.append(_pp(T, 'HD_CapaBainha', 'CaixaRedonda', (0, -0.37, -0.28), (7, 0, 0), (0.67, 0.035, 0.035), 'hd_ouro', 0.5))
     for k in range(5):
-        out.append(_pp(T, 'HD_CapaRasgo', 'Cone', ((k - 2) * 0.12, -0.33, -0.255), (186, 0, (k - 2) * 6), (0.12, 0.1, 0.03), 'hd_capa_lixo'))
+        out.append(_pp(T, 'HD_CapaRasgo', 'Cone', ((k - 2) * 0.13, -0.43, -0.288), (187, 0, (k - 2) * 7), (0.13, 0.11 + (k % 2) * 0.04, 0.03), 'hd_capa_lixo'))
+    # gola alta atrás do pescoço (verde por fora, roxa por dentro)
+    out.append(_pp(T, 'HD_CapaGola', 'CaixaRedonda', (0, 0.48, -0.25), (-22, 0, 0), (0.56, 0.22, 0.03), 'hd_capa_lixo', 0.4))
+    out.append(_pp(T, 'HD_CapaGolaForro', 'CaixaRedonda', (0, 0.475, -0.235), (-22, 0, 0), (0.52, 0.2, 0.012), 'hd_capa_forro', 0.4))
+    # gola de arminho por cima dos ombros
+    for k in range(9):
+        a = (-1 + k * 0.25) * 1.75
+        px, pz = _mm.sin(a) * 0.25, -_mm.cos(a) * 0.15
+        out.append(_pp(T, 'HD_Arminho', 'Esfera', (px, 0.415, pz), (0, 0, 0), (0.15, 0.115, 0.15), 'hd_arminho'))
+        if k % 2: out.append(_pp(T, 'HD_ArminhoPinta', 'Esfera', (px * 1.04, 0.43, pz * 1.04 + (0.03 if abs(a) > 1.3 else 0)), (0, 0, 0), (0.025, 0.04, 0.025), 'hd_luva'))
     g = m.get('AntebracoE')
     out.append(_pp(g, 'HD_Tampa', 'Cilindro', (-0.1, -0.07, 0.02), (0, 0, 90), (0.3, 0.025, 0.3), 'hd_lata'))
     out.append(_pp(g, 'HD_TampaPega', 'CaixaRedonda', (-0.12, -0.07, 0.02), (0, 0, 90), (0.1, 0.03, 0.04), 'hd_luva', 0.5))
+    return out
+
+
+def _corrente_cria(gr, pa):
+    """V2.1r Cria do Rio: corrente de ouro grossa a cair no peito até à medalha (a antiga começava no queixo)"""
+    T = _gt(gr).get('T'); out = []
+    for k in range(11):
+        a = -1 + k * 0.2
+        out.append(_pp(T, 'HD_Elo%d' % k, 'Esfera', (a * 0.125, 0.37 - (1 - a * a) * 0.095, 0.158 + (1 - a * a) * 0.008), (0, 0, 0), (0.04, 0.04, 0.03), 'hd_ouro'))
     return out
 
 
@@ -624,13 +668,14 @@ def _joao_limpo(gr, pa):
 RECOR = {
     12: [(r'^(Blusa|Peitoral)', 'blusa_preta', 'hd_tshirt')],
     20: [(r'.*', 'he_polo', 'hd_ski'), (r'.*', 'he_polo_gola', 'hd_ski_branco'), (r'.*', 'he_calca', 'hd_ski_calca'),
-         (r'^(Braco|Antebraco)', 'he_pele', 'hd_ski')],
+         (r'^(Braco|Antebraco)', 'he_pele', 'hd_ski'), (r'^Sapato', 'branco', 'hd_luva')],   # V2.1r: botas pretas
 }
 
 
 # v0.9v: peças das personagens base que saem (substituídas pelas novas do EXTRA)
 REMOVER = {
-    20: re.compile(r'^(GolaPonta[ED]|Botoes|Gola)$'),   # V2.1p: o pólo do Hélder passou a fato de ski
+    20: re.compile(r'^(GolaPonta[ED]|Botoes|Gola|Emblema)$'),   # V2.1p: o pólo do Hélder passou a fato de ski
+    22: re.compile(r'^Fio\d$'),   # V2.1r: o fio antigo do Cria começava no queixo (parecia uma barba); fica só a corrente HD
     26: re.compile(r'^(Asa\w+|Orelha2?[ED]|Chifre[ED]|ChifrePonta[ED])$'),
     28: re.compile(r'^(Bico|Dentada|Fio\d|Catupiry|Escorre\d|Ponta)$'),
 }
@@ -663,7 +708,7 @@ EXTRA = {
     18: _relogio('E'),                              # Vicente
     19: _santos_gym,                                # Santos Gym (V2.1p: fita, luvas, placa)
     20: _helder,                                    # Hélder (V2.1p: fato de ski)
-    22: juntar(_corrente, _pulseira('D')),          # Cria do Rio
+    22: juntar(_corrente_cria, _pulseira('D')),   # V2.1r: corrente própria          # Cria do Rio
     23: _corrente,                                  # Guna do Porto
     24: juntar(_relogio('E'), _joao_limpo),         # João o Limpo (V2.1p: ceptro de sabonete, patinho)
     25: juntar(_brincos, _pestanas),                # Mentelisa

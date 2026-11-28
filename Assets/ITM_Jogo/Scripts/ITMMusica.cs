@@ -14,11 +14,30 @@ namespace ITMJogo
         public const string Pasta = "ITM_Musica/";
         public const string Menu = "menu";
 
-        // v0.9v BANDA SONORA NOVA (zip do Augusto): menu, músicas aleatórias por tipo de mapa (3 voltas / A-B / todos),
-        // e mapas com música própria (Arena, os do Rio) e as corridas contra os BOSSES. A escolha aleatória fica guardada
-        // por cena carregada (o HUD mostra o título da mesma música que está a tocar).
-        static readonly string[] Voltas = { "voltas_1", "voltas_2", "todos_1", "todos_2", "todos_3" };
-        static readonly string[] AB = { "ab_1", "ab_2", "todos_1", "todos_2", "todos_3" };
+        // V2.1r LISTAS DE MÚSICA POR MAPA (pedido do Augusto): cada mapa tem pelo menos 3 músicas (a Arena só tem uma).
+        // Ficheiros em Resources/ITM_Musica (Ogg, sem silêncio no início/fim, para o loop não ter buraco):
+        //   geral_*  = músicas de qualquer mapa · mapa_<nome>_N = exclusivas · boss_historia / boss_final = bosses.
+        // A escolha aleatória fica guardada por cena carregada (o HUD mostra o título da mesma música que está a tocar).
+        static readonly string[] Voltas = { "geral_voltas_1", "geral_voltas_2", "geral_todos_1", "geral_todos_2", "geral_todos_3" };
+        static readonly string[] AB = { "geral_ab_1", "geral_todos_1", "geral_todos_2", "geral_todos_3" };
+        public static readonly System.Collections.Generic.Dictionary<string, string[]> Listas = new System.Collections.Generic.Dictionary<string, string[]>
+        {
+            { "ITM_Arena",     new[] { "mapa_arena" } },
+            { "ITM_Favela",    new[] { "mapa_rio_1", "mapa_rio_2", "geral_todos_2" } },
+            { "ITM_RioAB",     new[] { "mapa_rio_1", "mapa_rio_2", "geral_ab_1" } },
+            { "ITM_Pizzaria",  new[] { "mapa_pizzaria_1", "geral_voltas_2", "geral_todos_1" } },
+            { "ITM_Mecha",     new[] { "mapa_mecha_1", "mapa_mecha_2", "mapa_mecha_espectro_batalha" } },
+            { "ITM_Batalha",   new[] { "mapa_mecha_espectro_batalha", "geral_voltas_1", "geral_todos_2" } },
+            { "ITM_Espectro",  new[] { "mapa_mecha_espectro_batalha", "geral_voltas_2", "geral_todos_3" } },
+            { "ITM_Canyon",    new[] { "mapa_canyon_1", "geral_voltas_1", "geral_todos_2" } },
+            { "ITM_CanyonAB",  new[] { "mapa_canyon_1", "geral_ab_1", "geral_todos_1" } },
+        };
+        public static string[] ListaDe(string cena)
+        {
+            string[] l;
+            if (cena != null && Listas.TryGetValue(cena, out l)) return l;
+            return ITMMapas.EAB(cena) ? AB : Voltas;
+        }
         static int escolhaCena = -1; static string escolha;
 
         static bool EMapa(string cena)
@@ -35,22 +54,15 @@ namespace ITMJogo
             var s = SceneManager.GetActiveScene();
             if (s.name == cena && s.handle == escolhaCena) return escolha;
             string r;
-            if (ITMTacasAB.EmBoss) r = "boss";
-            else if (cena == "ITM_Arena") r = "arena";
-            else if (cena == "ITM_Favela" || cena == "ITM_RioAB") r = "rio";
-            else if (Clip(Propria(cena)) != null) r = Propria(cena);   // V2: música própria do mapa, se existir
-            else { var lista = ITMMapas.EAB(cena) ? AB : Voltas; r = lista[Random.Range(0, lista.Length)]; }
+            if (ITMTacasAB.EmBoss) r = cena == "ITM_EspectroAB" && Clip("boss_final") != null ? "boss_final" : "boss_historia";   // boss final = Queda do Espectro
+            else
+            {
+                var lista = ListaDe(cena);
+                r = lista[Random.Range(0, lista.Length)];
+                if (Clip(r) == null) r = Voltas[0];
+            }
             if (s.name == cena) { escolhaCena = s.handle; escolha = r; }
             return r;
-        }
-
-        // V2: nome do ficheiro da música própria de um mapa: ITM_Canyon e ITM_CanyonAB -> "mapa_canyon"
-        // (pôr em Resources/ITM_Musica/mapa_<nome>.mp3; lista em Ferramentas/sons/LEIA-ME.md)
-        public static string Propria(string cena)
-        {
-            string n = cena.StartsWith("ITM_") ? cena.Substring(4) : cena;
-            if (n.EndsWith("AB")) n = n.Substring(0, n.Length - 2);
-            return "mapa_" + n.ToLowerInvariant();
         }
 
         public static AudioClip Clip(string nome)
@@ -173,7 +185,7 @@ namespace ITMJogo
         }
 
         // toca quando o ficheiro já estiver carregado (os mp3 carregam em segundo plano; Play antes disso ficava mudo)
-        System.Collections.IEnumerator Tocar(AudioClip c, bool loop, float vol)
+        System.Collections.IEnumerator Tocar(AudioClip c, bool loop, float vol, float tSai = 0.6f, float tEntra = 0.8f)
         {
             if (c.loadState != AudioDataLoadState.Loaded) c.LoadAudioData();
             float limite = Time.realtimeSinceStartup + 5f;
@@ -181,10 +193,10 @@ namespace ITMJogo
             // fade: a música que está a tocar desce em 0,6 s e a nova sobe em 0,8 s
             if (fonte.isPlaying && fonte.clip != null && fonte.clip != c)
             {
-                while (fade > 0f) { fade = Mathf.MoveTowards(fade, 0f, Time.unscaledDeltaTime / 0.6f); yield return null; }
+                while (fade > 0f) { fade = Mathf.MoveTowards(fade, 0f, Time.unscaledDeltaTime / tSai); yield return null; }
             }
             fonte.Stop(); fonte.clip = c; fonte.loop = loop; volAlvo = vol; fade = 0f; fonte.volume = 0f; fonte.Play();
-            while (fade < 1f) { fade = Mathf.MoveTowards(fade, 1f, Time.unscaledDeltaTime / 0.8f); yield return null; }
+            while (fade < 1f) { fade = Mathf.MoveTowards(fade, 1f, Time.unscaledDeltaTime / tEntra); yield return null; }
         }
 
         // fim da corrida: jingle de vitória (pódio) ou de derrota, e depois a música do mapa mais baixinha
@@ -201,13 +213,14 @@ namespace ITMJogo
             var j = Clip(ganhou ? "ganhar" : "perder");
             if (j != null)
             {
-                yield return Tocar(j, false, volume);
-                yield return new WaitForSecondsRealtime(Mathf.Max(0f, j.length - 0.8f));
+                // V2.1r: a música do mapa desce em 1,2 s e o jingle entra em 1 s (antes cortava de repente)
+                yield return Tocar(j, false, volume, 1.2f, 1f);
+                yield return new WaitForSecondsRealtime(Mathf.Max(0f, j.length - 1f));
             }
             // V2: música do pódio (Resources/ITM_Musica/podio.mp3) se existir; senão volta a do mapa
             var podio = ganhou ? Clip("podio") : null;
             if (podio != null) yield return Tocar(podio, true, volume);
-            else if (musica != null) yield return Tocar(musica, true, volume * 0.7f);
+            else if (musica != null) yield return Tocar(musica, true, volume * 0.7f, 0.6f, 2.5f);
         }
     }
 }

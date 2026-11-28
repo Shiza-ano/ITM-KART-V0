@@ -6,6 +6,7 @@ public class DisplayMessage : MonoBehaviour { public void Display() { } }
 public class GameFlowManager : MonoBehaviour
 {
     public DisplayMessage winDisplayMessage, loseDisplayMessage;
+    public AudioClip victorySound;
     public PlayableDirector raceCountdownTrigger;
     public GameState gameState { get; private set; }
     public KartGame.KartSystems.ArcadeKart playerKart;

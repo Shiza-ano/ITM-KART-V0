@@ -122,9 +122,14 @@ namespace ITMJogo
                 pilulas[i] = (RectTransform)b.transform;
             }
 
-            legenda = ITMUI.Txt(palco, "Legenda", "", 26, Color.white, TextAnchor.MiddleRight);
-            ITMUI.Pos(legenda.rectTransform, 1300, 106, 1906, 140); Ancorar(legenda.rectTransform, 1f, 1f);
-            ITMUI.Sombra(legenda, new Color(0, 0, 0.25f, 0.9f), 2);
+            // V2.1r: a legenda aparece numa pílula por BAIXO do ícone em que o rato está (antes era uma caixa de 34 px
+            // encostada à direita e o "CRÉDITOS" ficava cortado)
+            fundoLegenda = ITMUI.Img(palco, "LegendaFundo", "Sprites/pilula", new Color(0.04f, 0.06f, 0.24f, 0.92f));
+            ITMUI.PosC(fundoLegenda.rectTransform, 1770, 136, 200, 50); Ancorar(fundoLegenda.rectTransform, 1f, 1f);
+            ITMUI.Contorno(fundoLegenda, ITMUI.Amarelo, 2f); fundoLegenda.raycastTarget = false;
+            legenda = ITMUI.Txt(fundoLegenda.transform, "Legenda", "", 26, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.Encher(legenda.rectTransform); legenda.raycastTarget = false; legenda.horizontalOverflow = HorizontalWrapMode.Overflow;
+            fundoLegenda.gameObject.SetActive(false);
 
             aviso = ITMUI.Txt(palco, "Aviso", "", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(aviso.rectTransform, 1100, 880, 1100, 80);
@@ -418,7 +423,21 @@ namespace ITMJogo
                 EventSystem.current.SetSelectedGameObject(primeiro.gameObject);
         }
 
-        public void MostrarLegenda(string t) { if (legenda != null) legenda.text = t; }
+        Image fundoLegenda;
+        public void MostrarLegenda(string t)
+        {
+            if (legenda == null || fundoLegenda == null) return;
+            legenda.text = t;
+            fundoLegenda.gameObject.SetActive(!string.IsNullOrEmpty(t));
+            if (string.IsNullOrEmpty(t)) return;
+            float larg = Mathf.Max(120f, legenda.preferredWidth + 44f);
+            float x = 1770f;
+            for (int i = 0; i < pilulas.Length; i++) if (pilulas[i] != null && pilulas[i].name == "Pilula_" + t) x = pilulas[i].anchoredPosition.x + 1920f;
+            x = Mathf.Min(x, 1910f - larg * 0.5f);   // nunca sai do ecrã pela direita
+            var r = fundoLegenda.rectTransform;
+            r.sizeDelta = new Vector2(larg, 50f);
+            r.anchoredPosition = new Vector2(x - 1920f, r.anchoredPosition.y);
+        }
 
         void Avisar(string t)
         {
@@ -534,24 +553,25 @@ namespace ITMJogo
             var p = NovoPainel("DESAFIOS", 860);
             ((RectTransform)p).sizeDelta = new Vector2(1300, 860);
             var dia = ITMDesafios.DoDia();
-            for (int i = 0; i < dia.Count; i++) LinhaDesafio(p, dia[i], 250 - i * 130, false);
+            for (int i = 0; i < dia.Count; i++) LinhaDesafio(p, dia[i], 300 - i * 118, false);
             var b = ITMUI.Txt(p, "Bonus", ITMDesafios.BonusRecebido ? "BÓNUS DOS 3 DESAFIOS: RECEBIDO!" : "faz os 3 de hoje: bónus de +" + ITMDesafios.PremioBonus + " moedas",
                               28, ITMDesafios.BonusRecebido ? ITMUI.Hex("3CB44B") : ITMUI.Amarelo, TextAnchor.MiddleCenter);
-            ITMUI.Local(b.rectTransform, 0, -120, 1100, 40);
+            ITMUI.Local(b.rectTransform, 0, -20, 1100, 40);
             ITMUI.Contorno(b, ITMUI.AzulEscuro, 2);
-            LinhaDesafio(p, ITMDesafios.DaSemana(), -210, true);
+            LinhaDesafio(p, ITMDesafios.DaSemana(), -100, true);
             // v0.9o: desafio de amigo no contra-relógio (código copiado)
             var bc = ITMUI.Botao(p, "ColarCodigo", "Sprites/hexagono", ITMUI.Hex("2F6BEA"), "COLAR CÓDIGO DE UM AMIGO", 26, Color.white, () => { var msg = ITMDesafioAmigo.Colar().Split('\n'); ITMAvisos.Mostrar(msg[0], msg.Length > 1 ? msg[1].Replace("<size=32>", "").Replace("<size=30>", "").Replace("</size>", "") : "", ITMUI.Hex("2F6BEA")); });
-            ITMUI.Local((RectTransform)bc.transform, 465, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bc), 26, 12);
+            ITMUI.Local((RectTransform)bc.transform, 465, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bc), 26, 12);
             var brec = ITMUI.Botao(p, "Recordes", "Sprites/hexagono", ITMUI.Amarelo, "RANKING DO CONTRA-RELÓGIO", 24, ITMUI.AzulEscuro, ITMRecordesEcra.Abrir);   // v0.9p
-            ITMUI.Local((RectTransform)brec.transform, -465, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(brec), 24, 12);
+            ITMUI.Local((RectTransform)brec.transform, -465, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(brec), 24, 12);
+            // V2.1r: os 4 botões numa fila a y -250 (antes estavam à altura do VOLTAR e tapavam-se)
             // V2.1l: missões das personagens e evento da semana
             var bmis = ITMUI.Botao(p, "Missoes", "Sprites/hexagono", ITMUI.Hex("3FE0D0"), "MISSÕES · " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 24, ITMUI.AzulEscuro, ITMMissoes.Abrir);
-            ITMUI.Local((RectTransform)bmis.transform, -155, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bmis), 24, 12);
+            ITMUI.Local((RectTransform)bmis.transform, -155, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bmis), 24, 12);
             var bev = ITMUI.Botao(p, "Evento", "Sprites/hexagono", ITMUI.Hex("FF7A1A"), "EVENTO: " + ITMEventoSemana.Atual.nome + (ITMEventoSemana.Feito ? " (FEITO)" : ""), 24, Color.white, ITMEventoSemana.AbrirJanela);
-            ITMUI.Local((RectTransform)bev.transform, 155, -360, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bev), 24, 12);
+            ITMUI.Local((RectTransform)bev.transform, 155, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bev), 24, 12);
             var r = ITMUI.Txt(p, "Renova", "novos desafios daqui a " + ITMDesafios.TempoAteAmanha() + " · sem castigos se faltares um dia", 24, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.Local(r.rectTransform, 0, -300, 1100, 36);
+            ITMUI.Local(r.rectTransform, 0, -182, 1100, 36);
         }
 
         void LinhaDesafio(Transform p, ITMDesafios.Desafio d, float y, bool semanal)
@@ -680,9 +700,8 @@ namespace ITMJogo
                 tMus.text = "MÚSICA:  " + Mathf.RoundToInt(ITMAudio.Musica * 100f) + "%";
                 tEf.text = "EFEITOS:  " + Mathf.RoundToInt(ITMAudio.Efeitos * 100f) + "%";
                 tVoz.text = "VOZES:  " + Mathf.RoundToInt(ITMAudio.Vozes * 100f) + "%";
-                tEcra.text = "ECRÃ INTEIRO:  " + (Screen.fullScreen ? "SIM" : "NÃO");
-                var q = QualitySettings.names;
-                tQual.text = "GRÁFICOS:  " + (q.Length > 0 ? q[QualitySettings.GetQualityLevel()].ToUpper() : "-");
+                tEcra.text = "ECRÃ INTEIRO:  " + (ITMGraficos.EcraInteiro ? "SIM" : "NÃO") + (Application.isEditor ? "  <size=22>(só no jogo exportado)</size>" : "");
+                tQual.text = "GRÁFICOS:  " + ITMGraficos.Nomes[ITMGraficos.Nivel] + "  <size=22>" + ITMGraficos.Detalhe() + "</size>";
                 tAssist.text = "CONDUÇÃO ASSISTIDA:  " + (ITMAssistencia.Ligada ? "SIM" : "NÃO") + "\n<size=22>(acelera sozinho e não sai da estrada)</size>";
             };
             System.Func<float, System.Action<float>, Text> linhaVol = (y, mudar) =>
@@ -699,18 +718,18 @@ namespace ITMJogo
             tEf = linhaVol(190, d => ITMAudio.Efeitos = Mathf.Round((ITMAudio.Efeitos + d) * 20f) / 20f);
             tVoz = linhaVol(125, d => ITMAudio.Vozes = Mathf.Round((ITMAudio.Vozes + d) * 20f) / 20f);
 
-            var ecra = ITMUI.Botao(p, "Ecra", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(DepoisDeUmFrame(atualizar)); });
+            var ecra = ITMUI.Botao(p, "Ecra", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { ITMSons.Clique(); ITMGraficos.EcraInteiro = !ITMGraficos.EcraInteiro; StartCoroutine(DepoisDeUmFrame(atualizar)); });
             ITMUI.Local((RectTransform)ecra.transform, 0, 45, 760, 64);
-            tEcra = Linha(ecra.transform, 0, null);
+            tEcra = Linha(ecra.transform, 0, null); ITMUI.Local(tEcra.rectTransform, 0, 0, 740, 60);
 
             var qual = ITMUI.Botao(p, "Qualidade", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () =>
             {
-                int n = QualitySettings.names.Length;
-                if (n > 0) QualitySettings.SetQualityLevel((QualitySettings.GetQualityLevel() + 1) % n, true);
+                ITMSons.Clique();
+                ITMGraficos.Nivel = (ITMGraficos.Nivel + 1) % ITMGraficos.Nomes.Length;   // V2.1r: BAIXO › MÉDIO › ALTO › ULTRA
                 atualizar();
             });
             ITMUI.Local((RectTransform)qual.transform, 0, -30, 760, 64);
-            tQual = Linha(qual.transform, 0, null);
+            tQual = Linha(qual.transform, 0, null); ITMUI.Local(tQual.rectTransform, 0, 0, 740, 60);
 
             var assist = ITMUI.Botao(p, "Assistida", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { ITMAssistencia.Ligada = !ITMAssistencia.Ligada; atualizar(); });
             ITMUI.Local((RectTransform)assist.transform, 0, -125, 760, 90);
@@ -744,6 +763,71 @@ namespace ITMJogo
             float v = Mathf.Clamp01(Mathf.Round((AudioListener.volume + d) * 10f) / 10f);
             AudioListener.volume = v;
             PlayerPrefs.SetFloat("ITM_Volume", v);
+        }
+    }
+
+    // V2.1r GRÁFICOS E ECRÃ (o projeto só tem 1 nível de qualidade, "DEFAULT", por isso o botão antigo não fazia nada).
+    // Agora 4 níveis mexem diretamente no URP: escala de render, distância das sombras, antisserrilhado (MSAA) e LOD.
+    // Fica guardado em PlayerPrefs e aplica-se logo no arranque. No Editor os valores originais do URP voltam ao sair.
+    public static class ITMGraficos
+    {
+        public static readonly string[] Nomes = { "BAIXO", "MÉDIO", "ALTO", "ULTRA" };
+        static readonly float[] Escala = { 0.7f, 0.85f, 1f, 1f };
+        static readonly float[] Sombras = { 25f, 50f, 90f, 150f };
+        static readonly int[] Msaa = { 1, 1, 2, 4 };
+        static readonly float[] Lod = { 0.6f, 0.8f, 1f, 1.5f };
+
+        public static int Nivel
+        {
+            get { return Mathf.Clamp(PlayerPrefs.GetInt("ITM_Graficos", 2), 0, Nomes.Length - 1); }
+            set { PlayerPrefs.SetInt("ITM_Graficos", Mathf.Clamp(value, 0, Nomes.Length - 1)); PlayerPrefs.Save(); Aplicar(); }
+        }
+
+        public static string Detalhe()
+        {
+            int n = Nivel;
+            return "(" + Mathf.RoundToInt(Escala[n] * 100f) + "% resolução · sombras " + Mathf.RoundToInt(Sombras[n]) + " m" + (Msaa[n] > 1 ? " · MSAA " + Msaa[n] + "x" : "") + ")";
+        }
+
+        public static bool EcraInteiro
+        {
+            get { return Screen.fullScreen; }
+            set
+            {
+                if (value) { var r = Screen.currentResolution; Screen.SetResolution(r.width, r.height, FullScreenMode.FullScreenWindow); }
+                else { Screen.fullScreenMode = FullScreenMode.Windowed; Screen.SetResolution(1600, 900, false); }
+                PlayerPrefs.SetInt("ITM_EcraInteiro", value ? 1 : 0); PlayerPrefs.Save();
+            }
+        }
+
+        static bool guardado; static float escala0, sombras0; static int msaa0; static float lod0;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Arranque() { Aplicar(); }
+
+        public static void Aplicar()
+        {
+            int n = Nivel;
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            if (urp != null)
+            {
+                if (!guardado)
+                {
+                    guardado = true; escala0 = urp.renderScale; sombras0 = urp.shadowDistance; msaa0 = urp.msaaSampleCount; lod0 = QualitySettings.lodBias;
+                    if (Application.isEditor) Application.quitting += Repor;   // no Editor não estraga o asset do URP
+                }
+                urp.renderScale = Escala[n];
+                urp.shadowDistance = Sombras[n];
+                urp.msaaSampleCount = Msaa[n];
+            }
+            QualitySettings.lodBias = Lod[n];
+        }
+
+        static void Repor()
+        {
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            if (urp != null && guardado) { urp.renderScale = escala0; urp.shadowDistance = sombras0; urp.msaaSampleCount = msaa0; }
+            QualitySettings.lodBias = lod0;
         }
     }
 }

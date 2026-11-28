@@ -57,7 +57,7 @@ namespace ITMJogo
             asset = GraphicsSettings.currentRenderPipeline;
             if (asset == null) return;
             propEscala = asset.GetType().GetProperty("renderScale", BindingFlags.Instance | BindingFlags.Public);
-            if (propEscala != null && propEscala.CanWrite && (float)propEscala.GetValue(asset, null) < 1f) propEscala.SetValue(asset, 1f, null);
+            ITMGraficos.Aplicar();   // V2.1r: a escala/sombras vêm agora do nível de GRÁFICOS das opções (ALTO = 100 %, como antes)
         }
 
         // ------------------------------------------------------------ registo de picos de lag (v0.6.5)

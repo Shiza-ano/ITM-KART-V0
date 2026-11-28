@@ -233,6 +233,8 @@ namespace ITMJogo
         // ------------------------------------------------------------ começar um evento
         public static void Comecar(int b, int p, int e)
         {
+            // V2.1r: porta única — um boss/rival fechado nunca arranca, venha o pedido de onde vier
+            if (!PistaAberta(b, p) || (e == EventoDesbloqueio && !DesbloqueioAberto(b, p))) { Debug.LogWarning("ITM História: pista/desbloqueio fechado (" + b + "," + p + "," + e + ")"); return; }
             B = Mathf.Clamp(b, 0, Biomas.Length - 1); P = Mathf.Clamp(p, 0, NPistas - 1); E = Mathf.Clamp(e, 0, NEventos - 1);
             RondaAtual = Mathf.Clamp(Rondas(B, P), 0, 2);
             Ativo = true;
