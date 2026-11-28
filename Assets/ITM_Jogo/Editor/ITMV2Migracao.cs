@@ -142,7 +142,7 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ V2 BUILDS (perfis de PC e de browser)
-        [MenuItem("ITM/V2/4. Build para PC (Windows)", false, 20)]
+        [MenuItem("ITM/V2/4. Build para PC + ZIP de entrega (Builds/ITMKart.zip)", false, 20)]
         static void BuildPC()
         {
             global::ITMJogo.Editor.ITMJogoMenu.ConfigurarBuild(false);
@@ -152,10 +152,37 @@ namespace ITMJogo
             EditorUserBuildSettings.overrideMaxTextureSize = 0;
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneWindows64)
                 EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64);
-            string pasta = "Builds/ITMKart_PC";
+            // V2.1o ENTREGA: nome "ITM Kart" na janela e ícone da coroa no .exe só durante a build (o productName do projeto
+            // fica "kartt" para não apagar os saves que tens no Editor: o Unity guarda-os pelo nome do produto)
+            string nomeAntes = PlayerSettings.productName, empresaAntes = PlayerSettings.companyName;
+            PlayerSettings.productName = "ITM Kart";
+            PlayerSettings.companyName = "ITM Colegio de Gaia";
+            var icone = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ITM_Jogo/Resources/ITM_UI/Icone/icone_exe.png");
+            if (icone != null) PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icone }, IconKind.Any);
+            string pasta = "Builds/ITMKart";
+            if (System.IO.Directory.Exists(pasta)) System.IO.Directory.Delete(pasta, true);
             System.IO.Directory.CreateDirectory(pasta);
-            BuildPipeline.BuildPlayer(cenas.ToArray(), pasta + "/ITMKart.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
-            EditorUtility.RevealInFinder(pasta + "/ITMKart.exe");
+            try { BuildPipeline.BuildPlayer(cenas.ToArray(), pasta + "/ITMKart.exe", BuildTarget.StandaloneWindows64, BuildOptions.None); }
+            finally { PlayerSettings.productName = nomeAntes; PlayerSettings.companyName = empresaAntes; }
+            // ZIP com o nome que o professor pede (NomeJogo.zip), sem a pasta "_BurstDebugInformation_DoNotShip"
+            string zip = "Builds/ITMKart.zip";
+            if (!System.IO.File.Exists(pasta + "/ITMKart.exe")) { EditorUtility.DisplayDialog("ITM Kart", "A build falhou (vê a Consola).", "OK"); return; }
+            if (System.IO.File.Exists(zip)) System.IO.File.Delete(zip);
+            var ficheiros = System.IO.Directory.GetFiles(pasta, "*", System.IO.SearchOption.AllDirectories);
+            using (var fs = new System.IO.FileStream(zip, System.IO.FileMode.Create))
+            using (var arq = new System.IO.Compression.ZipArchive(fs, System.IO.Compression.ZipArchiveMode.Create))
+                for (int i = 0; i < ficheiros.Length; i++)
+                {
+                    string rel = "ITMKart/" + ficheiros[i].Substring(pasta.Length + 1).Replace('\\', '/');
+                    if (rel.Contains("DoNotShip")) continue;
+                    EditorUtility.DisplayProgressBar("ITM Kart", "A fazer o ZIP: " + rel, i / (float)ficheiros.Length);
+                    var e = arq.CreateEntry(rel, System.IO.Compression.CompressionLevel.Optimal);
+                    using (var dst = e.Open()) using (var src = System.IO.File.OpenRead(ficheiros[i])) src.CopyTo(dst);
+                }
+            EditorUtility.ClearProgressBar();
+            long mb = new System.IO.FileInfo(zip).Length / (1024 * 1024);
+            EditorUtility.DisplayDialog("ITM Kart", "Pronto!\n\n" + zip + " (" + mb + " MB)\n\nÉ este ficheiro que se entrega" + (mb > 1900 ? " (passa dos 2 GB do Teams: usa o WeTransfer e avisa o professor)." : "."), "OK");
+            EditorUtility.RevealInFinder(zip);
         }
 
         // ------------------------------------------------------------ V2 LUZ COZINHADA (Adaptive Probe Volumes)
@@ -169,7 +196,7 @@ namespace ITMJogo
         // Os karts e pilotos (que se mexem) não entram no cozinhado.
         static readonly string[] CenasMenu = { "ITM_Menu", "ITM_SelecaoPersonagem", "ITM_Carregamento" };
 
-        [MenuItem("ITM/V2/5a. Luz cozinhada (APV) — SÓ o mapa aberto", false, 30)]
+        // V2.1o: menu tirado (a luz cozida APV estragava a relva; ficou só o 5f para desligar)
         static void APVMapaAberto()
         {
             if (!LigarAPVNoPipeline()) return;
@@ -178,7 +205,7 @@ namespace ITMJogo
             else EditorUtility.DisplayDialog("ITM Kart · APV", "Luz cozinhada no mapa " + cena.name + ".", "OK");
         }
 
-        [MenuItem("ITM/V2/5b. Luz cozinhada (APV) — TODOS os mapas (demora muito)", false, 31)]
+        // V2.1o: menu tirado (a luz cozida APV estragava a relva; ficou só o 5f para desligar)
         static void APVTodos()
         {
             if (!EditorUtility.DisplayDialog("ITM Kart · APV", "Vou abrir e cozinhar a luz de TODOS os mapas das Build Settings, um a um.\nPode demorar bastante (minutos por mapa). Continuar?", "Cozinhar", "Cancelar")) return;
@@ -199,7 +226,7 @@ namespace ITMJogo
 
         // V2.1i: CONTINUAR o 5b sem recomeçar: salta os mapas que já têm luz cozida e coze os que faltam com as sondas
         // mais espaçadas (os A-B de 3,5 km com sondas a 1 m demoravam 5-6 h cada e enchiam a memória a 97%).
-        [MenuItem("ITM/V2/5e. Luz cozinhada — CONTINUAR (salta os já cozidos, mais rápido)", false, 34)]
+        // V2.1o: menu tirado (a luz cozida APV estragava a relva; ficou só o 5f para desligar)
         static void APVContinuar()
         {
             var lista = new List<string>(); var feitos = new List<string>();

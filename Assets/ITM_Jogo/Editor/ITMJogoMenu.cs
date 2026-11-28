@@ -108,10 +108,8 @@ namespace ITMJogo.Editor
                 PastaCenas + "/ITM_Colgaia.unity",
                 PastaCenas + "/ITM_Porto.unity",
                 PastaCenas + "/ITM_Pizzaria.unity",
-                "Assets/Karting/Scenes/MainScene.unity",
-                "Assets/Karting/Scenes/WinScene.unity",
-                "Assets/Karting/Scenes/LoseScene.unity",
-                "Assets/Karting/Scenes/IntroMenu.unity",
+                // V2.1o: as cenas do Karting Microgame (MainScene, Win, Lose, IntroMenu) saíram da build: o jogo nunca as abre
+                // e arrastavam centenas de MB de modelos do pacote para o .exe
             };
             var lista = new List<EditorBuildSettingsScene>();
             var vistos = new HashSet<string>();

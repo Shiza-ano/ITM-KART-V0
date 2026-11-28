@@ -105,7 +105,7 @@ namespace ITMJogo
             if (!Application.CanStreamedLevelBeLoaded(cena))
             {
                 Debug.LogWarning("ITM: a cena '" + cena + "' não está nas Build Settings. Corre o menu ITM > Jogo > 3. Configurar Build Settings.");
-                cena = "MainScene";
+                cena = ITMMenuPrincipal.Cena;   // V2.1o: a MainScene do Karting saiu da build
             }
             float t0 = Time.unscaledTime;
             var op = SceneManager.LoadSceneAsync(cena);

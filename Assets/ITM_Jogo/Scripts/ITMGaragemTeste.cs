@@ -244,6 +244,9 @@ namespace ITMJogo
         static int K(int kart) { return Mathf.Clamp(kart, 0, raridade.Length - 1); }
         static float G(int gomos) { return Mathf.Clamp(gomos, 0, Segmentos) / (float)Segmentos; }
 
+        // V2.1o: velocidade máxima do melhor kart do jogo no nível LENDA (os bots não passam disto)
+        public static float KmhTopo(bool ab) { float m = 0f; foreach (var v in maxKmh) m = Mathf.Max(m, v); m += TesteKmhExtra; return ab ? m : m - 20f; }
+
         public static float Kmh(int kart, int gomosVel, bool ab)
         {
             int k = K(kart);

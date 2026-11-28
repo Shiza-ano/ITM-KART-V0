@@ -59,8 +59,10 @@ namespace ITMJogo
             ITMPowerups.Atingir(k, null, "bola_gigante");
             if (k.Rigidbody != null)
             {
+                // V2.1o: empurra para o lado mas guarda metade da velocidade para a frente (antes ficava a 0 km/h no meio da estrada)
                 Vector3 empurra = k.transform.position - transform.position; empurra.y = 0f;
-                k.Rigidbody.linearVelocity = empurra.normalized * 9f + Vector3.up * 4f;
+                Vector3 frente = Vector3.Project(k.Rigidbody.linearVelocity, k.transform.forward); frente.y = 0f;
+                k.Rigidbody.linearVelocity = frente * 0.5f + empurra.normalized * 6f + Vector3.up * 3f;
             }
             if (ITMPista.EJogador(k)) ITMPista.Mensagem("BOLADA!");
         }

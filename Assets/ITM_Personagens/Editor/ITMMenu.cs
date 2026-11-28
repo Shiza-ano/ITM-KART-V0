@@ -153,7 +153,6 @@ namespace ITMPersonagens.EditorTools
             var cena = EditorSceneManager.GetActiveScene();
             var p = Object.FindFirstObjectByType<ITMPilotos>();
             if (p == null) p = new GameObject("ITM_Pilotos").AddComponent<ITMPilotos>();
-            p.prefabs = CarregarPrefabs(true);
             EditorUtility.SetDirty(p);
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);

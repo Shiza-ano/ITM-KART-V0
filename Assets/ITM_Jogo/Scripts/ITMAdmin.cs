@@ -6,15 +6,14 @@ using UnityEngine.UI;
 
 namespace ITMJogo
 {
-    // Comandos de admin ESCONDIDOS (só no menu principal, com CTRL + SHIFT + ALT seguros):
-    //   CTRL+SHIFT+ALT+J  página de admin: liberar / bloquear personagens, versões, karts, pintura dourada,
-    //                     emotes, emotes exclusivos, taças e extras (modo pesadelo, tutorial...) e mudar XP / fama
-    //   CTRL+SHIFT+ALT+M  mudar o número de moedas
-    //   CTRL+SHIFT+ALT+C  +10 000 moedas em QUALQUER ecrã (garagem, corrida...) — v0.9o, ver ITMFoto
-    //   CTRL+SHIFT+ALT+T  título de admin brilhante (só para o jogador 1)
-    //   CTRL+SHIFT+ALT+G  liga/desliga o TESTE do estilo novo (ITMEstiloNovo)
-    //   CTRL+SHIFT+ALT+N  liga/desliga o TESTE do estilo Kenney em 5 personagens (ITMKenney)
-    //   CTRL+SHIFT+ALT+K  GARAGEM de teste: o kart novo a evoluir em 5 níveis (ITMGaragemTeste)
+    // Comandos de admin ESCONDIDOS (CTRL + SHIFT + ALT seguros + a tecla). Lista em vigor (V2.1o):
+    //  só no MENU PRINCIPAL:
+    //   J  página de admin (liberar/bloquear personagens, versões, karts, pintura, emotes, exclusivos, XP/fama, taças, extras)
+    //   M  escrever o número de moedas      T  título « ADMIN SUPREMO DO ITM » no jogador 1
+    //   K  garagem de teste (kart a evoluir) L  abrir/fechar todos os karts (e o dourado)
+    //   N  teste do estilo Kenney (5 personagens)   P  Modo Pesadelo   F  fundo do menu de teste
+    //  em QUALQUER ecrã (ITMJornada):
+    //   U  libera tudo   B  tira tudo   H  abre/fecha todos os biomas, pistas e mapas   Z  zera o jogo   C  +10 000 moedas
     // Não aparecem em lado nenhum do jogo.
     public static class ITMAdmin
     {

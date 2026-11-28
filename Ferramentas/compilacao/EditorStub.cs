@@ -269,6 +269,7 @@ public class MeshCombiner : MonoBehaviour { public List<GameObject> combineParen
 namespace UnityEditor
 {
     public enum BuildTarget { StandaloneOSX = 2, StandaloneWindows64 = 19, WebGL = 20 }
+    public enum IconKind { Any = -1, Application = 0, Settings = 1, Notification = 2, Spotlight = 3, Store = 4 }
     public enum BuildTargetGroup { Standalone = 1, WebGL = 13 }
     [Flags] public enum BuildOptions { None = 0 }
     public enum WebGLCompressionFormat { Brotli, Gzip, Disabled }
@@ -287,7 +288,8 @@ namespace UnityEditor
     public static class PlayerSettings
     {
         public static int defaultWebScreenWidth, defaultWebScreenHeight;
-        public static string productName = "";
+        public static string productName = "", companyName = "";
+        public static void SetIcons(UnityEditor.Build.NamedBuildTarget t, Texture2D[] icons, IconKind kind) { }
         public static class WebGL
         {
             public static WebGLCompressionFormat compressionFormat;
@@ -310,4 +312,9 @@ namespace System.IO.Compression
         public ZipArchiveEntry CreateEntry(string n, CompressionLevel l) { return null; }
         public void Dispose() { }
     }
+}
+
+namespace UnityEditor.Build
+{
+    public struct NamedBuildTarget { public static readonly NamedBuildTarget Unknown = new NamedBuildTarget(); public static readonly NamedBuildTarget Standalone = new NamedBuildTarget(); }
 }

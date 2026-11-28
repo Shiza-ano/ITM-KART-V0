@@ -285,3 +285,14 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       Riviera Rui Turbo · Kuma · Mei Vox · Mentelisa | Espectro igual. Raridades: Jhonny Comum, Paula Rara, Santos S. Raro.
       Quem já tinha a pista feita recebe o personagem novo dela (ITMDesbloqueios.Verificar).
 - [x] Cartas, retratos e ícones de poder refeitos para TODOS com as raridades certas da V2.1 (estavam com as antigas).
+
+## Bloco 16 (V2.1o) — 28/11/2026: pente fino (bots, dano, lixo) e preparação da entrega (7/12)
+- [x] Bots: nunca acima de +2 % do kart do jogador nem do Coroa LENDA (141 A-B / 121 circuitos); fator INSANO 1,01→1,00,
+      ritmo +3 % no máx. (era +8 %), aceleração INSANO 1,25→1,12, viragem 4,9→4,6. Intro sem o "150 km/h".
+- [x] Dano: estilhaços sem física (os karts batiam neles = "bater em nada"); jogador aguenta 7 pancadas (eram 5; bots 8);
+      muro só parte acima de ~61 km/h de frente (era 47). Bola gigante guarda metade da velocidade.
+- [x] Lixo: 4 cenas do Karting fora da build (MainScene, Win, Lose, IntroMenu), lista "prefabs" do ITMPilotos (30 prefabs
+      antigos na build), Baking Sets/LightingData/ReflectionProbes órfãos (~11 MB), ITMArrastar, ITMTeclas, ITMLuzZip,
+      menus 5a/5b/5e (APV).
+- [x] Entrega: ITM > V2 > 4 faz a build com nome "ITM Kart" + ícone da coroa e cria Builds/ITMKart.zip.
+- [ ] GDD_ITMKart.pdf · decidir raridades/poderes · tirar os poderes únicos das caixas?

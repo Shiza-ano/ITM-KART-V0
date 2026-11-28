@@ -10,7 +10,7 @@ namespace ITMJogo
         public const string Chave = "ITM_Dificuldade";
         public static readonly string[] Nomes = { "FÁCIL", "NORMAL", "DIFÍCIL", "INSANO" };
         static readonly float[] acelBots = { 5.6f, 6.6f, 7.6f, 8.6f };   // v0.6: aceleração mais natural (como os karts dos jogadores)
-        static readonly float[] viragemBots = { 4.2f, 4.4f, 4.6f, 4.9f };
+        static readonly float[] viragemBots = { 4.0f, 4.2f, 4.4f, 4.6f };   // V2.1o: no INSANO viravam 4,9 (melhor que qualquer kart: máx. 4,6)
         public static readonly float[] Multiplicador = { 0.6f, 1f, 1.6f, 2.4f };
         // prémio base por lugar (1.º, 2.º, ...); multiplicado pela dificuldade
         static readonly int[] premioBase = { 180, 130, 90, 60, 40, 25 };   // v0.9o: +50 % (a garagem passou a usar as moedas a sério)
@@ -33,12 +33,12 @@ namespace ITMJogo
         public static float KmhClasse { get { return Cilindrada[Atual]; } }
         public static float KmhBots { get { return KmhClasse * FatorBots; } }
         // os bots andam quase à velocidade da classe (antes iam de 86 % a 112 %: diferenças grandes demais)
-        static readonly float[] fatorBots = { 0.95f, 0.97f, 0.99f, 1.01f };
-        static readonly float[] fatorAcelBots = { 0.9f, 1f, 1.12f, 1.25f };
+        static readonly float[] fatorBots = { 0.90f, 0.95f, 0.98f, 1.0f };   // V2.1o: no INSANO os bots já não passam o teu kart (eram 1,01 × ritmo até 1,09)
+        static readonly float[] fatorAcelBots = { 0.9f, 1f, 1.06f, 1.12f };   // V2.1o: era 1,12 / 1,25
         public static float FatorBots { get { return fatorBots[Atual] * Ritmo; } }
         // v0.9o RITMO JUSTO (entre corridas, nunca a meio): 3 derrotas seguidas fora do pódio → bots 2 % mais lentos;
         // 3 vitórias seguidas → 2 % mais rápidos; no máximo ±8 % em cada dificuldade. Nada de "acelerar do nada" na corrida.
-        public static float Ritmo { get { return 1f + PlayerPrefs.GetFloat("ITM_Ritmo_" + Atual, 0f); } }
+        public static float Ritmo { get { return 1f + Mathf.Clamp(PlayerPrefs.GetFloat("ITM_Ritmo_" + Atual, 0f), -0.08f, 0.03f); } }   // V2.1o: para cima no máximo +3 %
         public static void Resultado(int lugar)
         {
             string k = "ITM_RitmoSeq_" + Atual;

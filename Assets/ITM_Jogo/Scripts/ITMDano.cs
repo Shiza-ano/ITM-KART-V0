@@ -10,7 +10,7 @@ namespace ITMJogo
     // volta ao sítio (o mecânico invisível).
     public class ITMDano : MonoBehaviour
     {
-        public const int PecasJogador = 5, PecasBot = 8;
+        public const int PecasJogador = 7, PecasBot = 8;   // V2.1o: o jogador aguentava só 5 (partia-se 2 vezes numa descida)
         public const float TempoPartido = 3f, Recuperar = 25f;
 
         ArcadeKart kart;
@@ -135,7 +135,7 @@ namespace ITMJogo
             var n = c.GetContact(0).normal;
             if (Mathf.Abs(n.y) > 0.55f) return;   // chão ou rampa
             float v = Vector3.Dot(c.relativeVelocity, n);
-            if (Mathf.Abs(v) < 13f || Time.time - ultimoMuro < 1f) return;   // ~47 km/h de frente contra a parede
+            if (Mathf.Abs(v) < 17f || Time.time - ultimoMuro < 1.5f) return;   // V2.1o: ~61 km/h DE FRENTE (antes 47: raspar no muro a 140 numa curva já partia peças)
             ultimoMuro = Time.time;
             Golpe(kart, Mathf.Clamp01((Mathf.Abs(v) - 13f) / 10f) + 0.5f);
         }
@@ -153,12 +153,15 @@ namespace ITMJogo
                 g.transform.rotation = Random.rotation;
                 var c = i % 4 == 0 ? new Color(0.2f, 0.2f, 0.22f) : (i % 4 == 1 ? new Color(0.7f, 0.72f, 0.75f) : corKart);
                 g.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(c, null, 0f, 0f, 0.3f);
-                g.layer = 2;   // não colide com os karts nem com as câmaras
-                var rb = g.AddComponent<Rigidbody>();
-                rb.mass = 0.2f;
+                // V2.1o: SEM física. Antes cada estilhaço tinha Rigidbody e colisor (camada 2 colide com tudo): os karts
+                // batiam nos bocados no ar ("bater em nada" nas curvas), o que até tirava mais peças, e pesava no CPU.
+                Destroy(g.GetComponent<Collider>());
+                g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 var v = kart != null && kart.Rigidbody != null ? kart.Rigidbody.linearVelocity * 0.6f : Vector3.zero;
-                rb.linearVelocity = v + (Random.onUnitSphere + Vector3.up * 1.2f) * forca;
-                rb.angularVelocity = Random.onUnitSphere * 12f;
+                var e = g.AddComponent<ITMEstilhaco>();
+                e.vel = v + (Random.onUnitSphere + Vector3.up * 1.2f) * forca;
+                e.rot = Random.onUnitSphere * 700f;
+                e.chao = transform.position.y + 0.05f;
                 Destroy(g, 2.5f);
             }
         }
@@ -181,6 +184,24 @@ namespace ITMJogo
             g.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(c, null, 0.5f, 0f, 0f);   // com brilho: a sombra do toon fazia-o preto
             g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var cs = g.AddComponent<ITMCrescerSumir>(); cs.ate = 0.55f; cs.dur = 0.7f; cs.subir = 0.8f;
+        }
+    }
+
+    // V2.1o: estilhaço "de mentira" (sem física): voa, cai, ressalta no chão e encolhe no fim
+    public class ITMEstilhaco : MonoBehaviour
+    {
+        public Vector3 vel, rot;
+        public float chao;
+        float t;
+        void Update()
+        {
+            float dt = Time.deltaTime; t += dt;
+            vel += Physics.gravity * dt;
+            var p = transform.position + vel * dt;
+            if (p.y < chao) { p.y = chao; vel = new Vector3(vel.x * 0.6f, -vel.y * 0.35f, vel.z * 0.6f); rot *= 0.6f; }
+            transform.position = p;
+            transform.Rotate(rot * dt, Space.World);
+            if (t > 2f) transform.localScale *= 1f - Mathf.Clamp01(dt * 4f);
         }
     }
 

@@ -256,7 +256,7 @@ namespace ITMJogo
             string modo = ITMModo.Nomes[(int)ITMModo.Atual];
             
             if (ITMModo.Atual == ITMModo.Modo.Serie && ITMModo.SerieAtiva) modo = "SÉRIE · CORRIDA " + (ITMModo.SerieCorrida + 1) + " · " + ITMModo.SerieVitorias[1] + " - " + ITMModo.SerieVitorias[2];
-            if (!ITMModo.ContraRelogio) modo += " · " + ITMDificuldade.Nomes[ITMDificuldade.Atual] + " " + Mathf.RoundToInt(ITMDificuldade.KmhClasse) + " km/h";
+            if (!ITMModo.ContraRelogio) modo += " · " + ITMDificuldade.Nomes[ITMDificuldade.Atual];   // V2.1o: sem o "150 km/h" (os karts andam à velocidade do kart da garagem)
             var topo = ITMUI.Txt(palco, "Modo", modo, 40, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(topo.rectTransform, 960, 60, 1800, 60);
             ITMUI.Contorno(topo, ITMUI.AzulEscuro, 3);

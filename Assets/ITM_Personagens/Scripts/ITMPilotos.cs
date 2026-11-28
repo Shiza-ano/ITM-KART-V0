@@ -17,8 +17,7 @@ namespace ITMPersonagens
         public bool personagensNosBots = true;
         [Tooltip("Aumenta ou diminui o tamanho dos pilotos")]
         [Range(0.6f, 1.6f)] public float ajusteTamanho = 1f;
-        [Tooltip("Já não é usado: as personagens são sempre criadas pelo código (ficam sempre atualizadas).")]
-        public GameObject[] prefabs;
+        // V2.1o: saiu a lista "prefabs" (já não era usada e fazia entrar os 30 prefabs antigos em todas as builds)
         public bool mostrarAjuda = true;
 
         readonly List<ITMSentar.Lugar> pilotos = new List<ITMSentar.Lugar>();
