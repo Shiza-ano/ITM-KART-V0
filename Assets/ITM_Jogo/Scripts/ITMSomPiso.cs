@@ -82,7 +82,7 @@ namespace ITMJogo
             if (v > 18f && noChao)
             {
                 rastoT -= Time.deltaTime;
-                if (rastoT <= 0f) { rastoT = raridade >= 2 ? 0.035f : 0.07f; Rasto(); }
+                if (rastoT <= 0f) { rastoT = raridade >= 2 ? 0.07f : 0.12f; Rasto(); }   // V2.1q: metade dos objetos (desempenho)
             }
         }
 

@@ -364,7 +364,7 @@ namespace ITMJogo
                 ITMUI.Local(tt.rectTransform, 0, 48, 900, 40); ITMUI.Contorno(tt, ITMUI.AzulEscuro, 3f);
                 string obj = ITMHistoria.Objetivo(e);
                 if (e == ITMHistoria.EventoDesbloqueio && !ITMHistoria.DesbloqueioAberto(b, p))
-                    obj = "FECHADO: precisas de " + ITMHistoria.EstrelasParaDesbloqueio(b, p) + " ★ nesta pista (tens " + ec + "). Faz os outros 4 eventos!";
+                    obj = "FECHADO: " + ITMHistoria.FaltaDesbloqueio(b, p) + ". Faz os outros 4 eventos!";
                 else if (e == ITMHistoria.EventoDesbloqueio && ITMHistoria.PistaFeita(b, p))
                     obj = "Já ganhaste as 3 rondas! Podes repetir a última por diversão.";
                 var to = ITMUI.Txt(pn.transform, "Obj", obj, 24, Color.white, TextAnchor.MiddleCenter);
@@ -429,7 +429,7 @@ namespace ITMJogo
             if (!ITMHistoria.DesbloqueioAberto(b, p))
             {
                 var tl = ITMUI.Img(raiz, "Fechado", "Sprites/pilula", new Color(0.03f, 0.04f, 0.18f, 0.88f)); ITMUI.Local(tl.rectTransform, 0, 120, 260, 60); tl.raycastTarget = false;
-                var tlt = ITMUI.Txt(tl.transform, "T", "<color=#FFD23F>★</color> " + ITMHistoria.EstrelasPista(b, p) + " / " + ITMHistoria.EstrelasParaDesbloqueio(b, p), 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tlt.rectTransform); tlt.raycastTarget = false;
+                var tlt = ITMUI.Txt(tl.transform, "T", "<color=#FFD23F>★</color> " + ITMHistoria.EstrelasPista(b, p) + " / " + ITMHistoria.EstrelasParaDesbloqueio(b, p) + (p == ITMHistoria.PistaBoss ? "<size=20>  · bioma " + ITMHistoria.EstrelasBioma(b) + "/" + ITMHistoria.EstrelasBiomaParaBoss(b) + "</size>" : ""), 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tlt.rectTransform); tlt.raycastTarget = false;
             }
             anel.raycastTarget = true; var bt = anel.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;
             System.Action aC = () => { ITMSons.Clique(); MostrarPista(b, p, ITMHistoria.EventoDesbloqueio); };
@@ -464,7 +464,7 @@ namespace ITMJogo
             if (!ITMHistoria.PistaAberta(b, p)) { ITMSons.Erro(); return; }
             if (e == ITMHistoria.EventoDesbloqueio && !ITMHistoria.DesbloqueioAberto(b, p))
             {
-                ITMSons.Erro(); Avisar("PRECISAS DE " + ITMHistoria.EstrelasParaDesbloqueio(b, p) + " ★ NESTA PISTA"); return;
+                ITMSons.Erro(); Avisar(ITMHistoria.FaltaDesbloqueio(b, p).ToUpperInvariant()); return;
             }
             var m = ITMMapas.Indice(ITMHistoria.Biomas[b].pistas[p].cena);
             if (m < 0 || !ITMMapas.Lista[m].Existe) { ITMSons.Erro(); Avisar("ESTE MAPA AINDA NÃO FOI CRIADO NO UNITY (ITM > JOGO > 2b)"); return; }

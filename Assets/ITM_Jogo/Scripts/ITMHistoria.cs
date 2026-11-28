@@ -118,8 +118,25 @@ namespace ITMJogo
             if (p <= 0 || Adm) return true;
             return PistaFeita(b, p - 1);
         }
-        public static int EstrelasParaDesbloqueio(int b, int p) { return p == PistaBoss ? 8 : (b == 0 && p == 0 ? 3 : 6); }
-        public static bool DesbloqueioAberto(int b, int p) { return PistaAberta(b, p) && (Adm || EstrelasPista(b, p) >= EstrelasParaDesbloqueio(b, p)); }
+        // V2.1q PROGRESSÃO: o desbloqueio de cada rival pede mais estrelas à medida que se avança no bioma
+        // (1.ª pista 5 ★ — 3 no tutorial do Porto —, 2.ª 6 ★, 3.ª 7 ★, boss 8 ★) e o BOSS ainda pede estrelas no bioma todo:
+        // 16 ★ no Porto, 18 no Atlântico ... 26 no Espectro (de 48). Assim o boss é mesmo o fim do bioma.
+        public static int EstrelasParaDesbloqueio(int b, int p) { return p == PistaBoss ? 8 : p == 0 ? (b == 0 ? 3 : 5) : p == 1 ? 6 : 7; }
+        public static int EstrelasBiomaParaBoss(int b) { return 16 + 2 * Mathf.Clamp(b, 0, 5); }
+        public static bool DesbloqueioAberto(int b, int p)
+        {
+            if (!PistaAberta(b, p)) return false;
+            if (Adm) return true;
+            return EstrelasPista(b, p) >= EstrelasParaDesbloqueio(b, p) && (p != PistaBoss || EstrelasBioma(b) >= EstrelasBiomaParaBoss(b));
+        }
+        // texto do que falta para o desbloqueio ("" se já está aberto)
+        public static string FaltaDesbloqueio(int b, int p)
+        {
+            if (DesbloqueioAberto(b, p)) return "";
+            string s = "precisas de " + EstrelasParaDesbloqueio(b, p) + " ★ nesta pista (tens " + EstrelasPista(b, p) + ")";
+            if (p == PistaBoss) s += " e " + EstrelasBiomaParaBoss(b) + " ★ no bioma (tens " + EstrelasBioma(b) + ")";
+            return s;
+        }
         public static bool BiomaFeito(int b) { return PistaFeita(b, PistaBoss); }
 
         // free play: um mapa abre quando chegas à pista dele na história
@@ -164,18 +181,20 @@ namespace ITMJogo
 
         // ------------------------------------------------------------ regras da corrida
         public static int Dificuldade { get { return new[] { 1, 1, 2, 2, 3, 3 }[Mathf.Clamp(B, 0, 5)]; } }
+        // V2.1q: os rivais do desbloqueio ficam mais fortes de bioma para bioma (Porto 0,55/0,70/0,85 ... Espectro 0,95/1/1)
         public static float HabilidadeBots
         {
             get
             {
-                if (EmDesbloqueio) return new[] { 0.62f, 0.82f, 1f }[Mathf.Clamp(RondaAtual, 0, 2)];
+                if (EmDesbloqueio) return Mathf.Min(1f, 0.55f + 0.08f * Mathf.Clamp(B, 0, 5) + 0.15f * Mathf.Clamp(RondaAtual, 0, 2) + (P == PistaBoss ? 0.05f : 0f));
                 return new[] { 0.45f, 0.55f, 0.7f, 0.78f, 0.9f, 1f }[Mathf.Clamp(B, 0, 5)];
             }
         }
         // velocidade do rival no desbloqueio: perto da do jogador e cada ronda um pouco mais (o boss do bioma ainda mais)
         public static float KmhRival(float kmhJogador)
         {
-            float f = new[] { 0.97f, 1.0f, 1.035f }[Mathf.Clamp(RondaAtual, 0, 2)] + (P == PistaBoss ? 0.02f : 0f);
+            // V2.1q: + 0,5 % por bioma (o Espectro na 3.ª ronda vai a 1,02 + 0,025 + 0,015 = 1,06 × o teu kart)
+            float f = new[] { 0.96f, 0.99f, 1.02f }[Mathf.Clamp(RondaAtual, 0, 2)] + 0.005f * Mathf.Clamp(B, 0, 5) + (P == PistaBoss ? 0.015f : 0f);
             return Mathf.Max(100f, kmhJogador * f);
         }
         public static int FimTroco(int fimReal) { return Mathf.Min(fimReal, TrocoAmostras); }
@@ -296,8 +315,9 @@ namespace ITMJogo
             r.passou = est > 0;
             if (est > r.antes)
             {
-                int pistaAntes = EstrelasPista(b, p);
+                int pistaAntes = EstrelasPista(b, p); bool abertoAntes = DesbloqueioAberto(b, p);
                 PlayerPrefs.SetInt(K("E", b, p, e), est);
+                ITMEquipas.EventoHistoria(b, p, e, est, PlayerPrefs.GetInt("ITM_Piloto", 0));   // V2.1q: segredo do Imponente
                 int pistaDepois = EstrelasPista(b, p);
                 int moedas = (est - r.antes) * 40;
                 ITMLoja.Ganhar(moedas);
@@ -309,7 +329,7 @@ namespace ITMJogo
                     PlayerPrefs.SetInt(K("T", b, 0), 1);
                     ITMGemas.Ganhar(ITMGemas.PorBiomaPerfeito, "todas as estrelas do " + Biomas[b].nome);
                 }
-                bool abriu = pistaAntes < EstrelasParaDesbloqueio(b, p) && pistaDepois >= EstrelasParaDesbloqueio(b, p);
+                bool abriu = !abertoAntes && DesbloqueioAberto(b, p);
                 r.texto = "+" + (est - r.antes) + " ★ NOVA" + (est - r.antes > 1 ? "S" : "") + (abriu ? " · O DESBLOQUEIO CONTRA " + nomeRival + " ABRIU!" : "");
             }
             else r.texto = est > 0 ? "JÁ TINHAS " + r.antes + " ★ NESTE EVENTO" : "SEM ESTRELAS DESTA VEZ";
@@ -349,7 +369,17 @@ namespace ITMJogo
                     Dar(Biomas[b + 1].karts[0]);
                     extra += " · O " + Biomas[b + 1].nome + " ABRIU!";
                 }
-                else extra += " · VOLTA AO MUNDO COMPLETA!";
+                else
+                {
+                    extra += " · VOLTA AO MUNDO COMPLETA!";
+                    // V2.1q: o Espectro vencido abre todos os POSSUÍDOS (antes era a taça antiga) e mostra o ecrã da vitória final
+                    if (PlayerPrefs.GetInt("ITM_TodosPossuidos", 0) == 0)
+                    {
+                        PlayerPrefs.SetInt("ITM_TodosPossuidos", 1);
+                        ITMAvisos.Mostrar("O ESPECTRO POSSUIU TODOS!", "todas as versões POSSUÍDO estão abertas", ITMUI.Hex("B040FF"));
+                    }
+                    if (PlayerPrefs.GetInt("ITM_VitoriaFinal", 0) == 0) { PlayerPrefs.SetInt("ITM_VitoriaFinal", 1); ITMVitoriaFinal.Pendente = true; }
+                }
             }
             r.texto += extra;
             PlayerPrefs.Save();

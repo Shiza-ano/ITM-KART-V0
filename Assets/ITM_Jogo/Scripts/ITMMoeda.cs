@@ -79,6 +79,7 @@ namespace ITMJogo
             // chama com a cor do kart e lente mais aberta
             var c = k.GetComponent<ITMConducao>();
             if (c != null) c.TurboVisual(velocidade, tempo);
+            if (ITMPista.EJogador(k)) ITMSons.Boost();   // V2.1q: "whoosh" baixinho em qualquer turbo (testers)
         }
     }
 }

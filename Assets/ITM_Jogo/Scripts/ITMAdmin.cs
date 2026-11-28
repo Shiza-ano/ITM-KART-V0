@@ -11,6 +11,7 @@ namespace ITMJogo
     //   J  PAINEL DE ADMIN COMPLETO (personagens e skins, versões, karts e nível, pintura, emotes, exclusivos, XP/fama,
     //      história, mapas, taças, GERAL = moedas, joias, abrir/fechar tudo; extras)
     //   T  título « ADMIN SUPREMO DO ITM » no jogador 1   L  abrir/fechar todos os karts   P  Modo Pesadelo
+    //   V  ver o ecrã da VITÓRIA FINAL (o que aparece ao vencer o Espectro)
     //  em QUALQUER ecrã (ITMJornada):   Z  zera o jogo   C  +10 000 moedas
     //  (apagados na V2.1p: M, K, N, F, U, B, H — o que faziam está no painel J)
     // Não aparecem em lado nenhum do jogo.
@@ -39,8 +40,7 @@ namespace ITMJogo
             for (int k = 0; k < ITMGaragemTeste.Total; k++) { string kid = ITMGaragemTeste.IdKart(k); if (sim) ITMGaragemTeste.Dar(kid); else if (k > 0) PlayerPrefs.DeleteKey("ITM_GaragemTem_" + kid); }
             if (sim) ITMProgresso.Marcar("adm_kartouro"); else ITMProgresso.Desmarcar("adm_kartouro");
             for (int e = 0; e < ITMEmote.Total; e++) { if (sim) PlayerPrefs.SetInt("ITM_Comprado_E_" + e, 1); else PlayerPrefs.DeleteKey("ITM_Comprado_E_" + e); }
-            for (int t = 0; t < ITMTacasAB.Lista.Length; t++)
-                for (int e = 0; e < 5; e++) { if (sim) ITMTacasAB.Marcar(t, e); else PlayerPrefs.DeleteKey("ITM_TacaAB2_" + ITMTacasAB.Lista[t].cena + "_" + e); }
+            if (sim) PlayerPrefs.SetInt("ITM_TodosPossuidos", 1); else PlayerPrefs.DeleteKey("ITM_TodosPossuidos");
             foreach (var c in new[] { "adm_pesadelo", "adm_sexta", "pesadelo_1", "pesadelo_2", "limpo_ok", "adm_tacas", "adm_karts", "adm_historia" })   // V2.1j: + todos os biomas, pistas e mapas
                 if (sim) ITMProgresso.Marcar(c); else ITMProgresso.Desmarcar(c);
             if (!sim) { PlayerPrefs.SetInt("ITM_Piloto", ITMLoja.PilotoGratis); }
@@ -82,9 +82,7 @@ namespace ITMJogo
         }
 
         // CTRL+SHIFT+ALT+F: troca o fundo do menu pelo fundo de teste (e volta ao original). Só para testes.
-        public static bool TrocouFundo() { return false; }   // V2.1p: atalho F apagado (pedido do Augusto)
-        public static bool FundoTeste { get { return PlayerPrefs.GetInt("ITM_FundoTeste", 0) == 1; } }
-        public static string CaminhoFundo { get { return FundoTeste ? "Fundos/fundo_menu_teste" : "Fundos/fundo_menu"; } }
+        // V2.1q: o fundo de teste do menu (atalho F) foi apagado
 
         // devolve o ecrã aberto (ou null)
         public static RectTransform Verificar()
@@ -92,6 +90,7 @@ namespace ITMJogo
             if (!Combo()) return null;
             if (Input.GetKeyDown(KeyCode.J)) return (RectTransform)ITMAdminPainel.Abrir().transform;
             if (Input.GetKeyDown(KeyCode.T)) { TituloAdmin(); return null; }
+            if (Input.GetKeyDown(KeyCode.V)) return (RectTransform)ITMVitoriaFinal.Abrir().transform;   // V2.1q: ver o ecrã da vitória final
             // V2.1p: M (moedas) e K (garagem de teste) apagados — as moedas e as joias estão no painel J (separador GERAL)
             if (Input.GetKeyDown(KeyCode.L))
             {
@@ -130,8 +129,8 @@ namespace ITMJogo
         public System.Action aoFechar;
 
         // V2.1p: painel 100 % completo — 0 PERSONAGENS (e skins) · 1 VERSÕES · 2 KARTS (e nível LENDA) · 3 PINTURA · 4 EMOTES ·
-        // 5 EXCLUSIVOS · 6 XP/FAMA · 7 HISTÓRIA (24 pistas) · 8 MAPAS do free play · 9 TAÇAS · 10 GERAL (moedas, joias, tudo) · 11 EXTRAS
-        static readonly string[] Abas = { "PERSONAGENS", "VERSÕES", "KARTS", "PINTURA", "EMOTES", "EXCLUSIVOS", "XP / FAMA", "HISTÓRIA", "MAPAS", "TAÇAS", "GERAL", "EXTRAS" };
+        // 5 EXCLUSIVOS · 6 XP/FAMA · 7 HISTÓRIA (24 pistas) · 8 MAPAS do free play · 9 GERAL (moedas, joias, tudo) · 10 EXTRAS
+        static readonly string[] Abas = { "PERSONAGENS", "VERSÕES", "KARTS", "PINTURA", "EMOTES", "EXCLUSIVOS", "XP / FAMA", "HISTÓRIA", "MAPAS", "GERAL", "EXTRAS" };   // V2.1q: sem TAÇAS (saíram do jogo)
         // EXTRAS: flags do modo pesadelo, condições especiais e o tutorial ("@tut" = a pergunta do 1.º arranque)
         static readonly string[,] Extras =
         {
@@ -141,7 +140,6 @@ namespace ITMJogo
             { "FUGA na 6.ª NOITE (liberta o Paulo Golden)", "pesadelo_2" },
             { "JOÃO O LIMPO: ganhou com o Sujo no Chuveiro", "limpo_ok" },
             { "TUTORIAL já perguntado (bloquear = volta a perguntar)", "@tut" },
-            { "TAÇAS A-B todas abertas (sem vencer os bosses)", "adm_tacas" },
             { "TODOS OS KARTS DA GARAGEM abertos", "adm_karts" },
             { "TODOS OS BIOMAS, PISTAS E MAPAS abertos (sem jogar)", "adm_historia" },
         };
@@ -238,11 +236,8 @@ namespace ITMJogo
                     for (int m = 0; m < ITMMapas.Lista.Length; m++)
                         if (ITMMapas.Lista[m].Existe) itens.Add(new Item { nome = ITMMapas.Lista[m].nome, chave = ITMMapas.Lista[m].cena });
                     break;
-                case 9:
-                    for (int i = 0; i < ITMTacasAB.Lista.Length; i++) itens.Add(new Item { nome = ITMTacasAB.Lista[i].nome + " (boss vencido)", a = i });
-                    break;
-                case 10: break;   // GERAL: só botões
-                case 11:
+                case 9: break;   // GERAL: só botões
+                case 10:
                     for (int i = 0; i < Extras.GetLength(0); i++) itens.Add(new Item { nome = Extras[i, 0], chave = Extras[i, 1] });
                     break;
             }
@@ -261,8 +256,7 @@ namespace ITMJogo
                 case 6: return ITMMaestria.Nivel(it.a) >= ITMMaestria.NivelMax;
                 case 7: return ITMHistoria.PistaFeita(it.a, it.b);
                 case 8: return ITMHistoria.MapaAberto(it.chave);
-                case 9: return ITMTacasAB.Feito(it.a, 4);
-                case 11: return it.chave == "@tut" ? PlayerPrefs.HasKey(ITMTutorial.ChavePerguntado) : ITMProgresso.Flag(it.chave);
+                case 10: return it.chave == "@tut" ? PlayerPrefs.HasKey(ITMTutorial.ChavePerguntado) : ITMProgresso.Flag(it.chave);
             }
             return false;
         }
@@ -300,10 +294,7 @@ namespace ITMJogo
                 case 8:
                     if (sim) ITMProgresso.Marcar("adm_mapa_" + it.chave); else ITMProgresso.Desmarcar("adm_mapa_" + it.chave);
                     break;
-                case 9:
-                    for (int e = 0; e < 5; e++) { if (sim) ITMTacasAB.Marcar(it.a, e); else PlayerPrefs.DeleteKey("ITM_TacaAB2_" + ITMTacasAB.Lista[it.a].cena + "_" + e); }
-                    break;
-                case 11:
+                case 10:
                     if (it.chave == "@tut") { if (sim) PlayerPrefs.SetInt(ITMTutorial.ChavePerguntado, 1); else PlayerPrefs.DeleteKey(ITMTutorial.ChavePerguntado); }
                     else if (sim) ITMProgresso.Marcar(it.chave); else ITMProgresso.Desmarcar(it.chave);
                     break;
@@ -315,7 +306,7 @@ namespace ITMJogo
 
         void LiberarTudo(bool sim)
         {
-            if (aba == 6 || aba == 10) return;
+            if (aba == 6 || aba == 9) return;
             var copia = new List<Item>(itens);
             foreach (var it in copia) Liberar(it, sim);
         }
@@ -378,7 +369,7 @@ namespace ITMJogo
                 }
             }
 
-            if (aba == 10)   // V2.1p GERAL: carteira e comandos globais (o que faziam os atalhos M, U, B e H)
+            if (aba == 9)   // V2.1p GERAL: carteira e comandos globais (o que faziam os atalhos M, U, B e H)
             {
                 tInfo.text = "GERAL\n<color=#FFD23F>" + ITMLoja.Moedas.ToString("#,0").Replace(",", " ") + " MOEDAS  ·  " + ITMGemas.Joias + " JOIAS</color>\n" +
                              "<size=22>ABRIR TUDO = personagens, versões, karts, emotes, taças, biomas e mapas (a maestria e a fama ficam).</size>";

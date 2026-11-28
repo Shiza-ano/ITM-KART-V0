@@ -16,6 +16,8 @@ namespace KartGame.KartSystems
         public AudioSource RunningSound;
         [Tooltip("What audio clip should play when the kart is drifting")]
         public AudioSource Drift;
+        // V2.1q: volume do drift (o ITM põe aqui o volume dos EFEITOS das opções × 0,3; os testers achavam-no baixo demais)
+        public static float VolumeDrift = 0.3f;
         [Tooltip("Maximum Volume the running sound will be at full speed")]
         [Range(0.1f, 1.0f)]public float RunningSoundMaxVolume = 1.0f;
         [Tooltip("Maximum Pitch the running sound will be at full speed")]
@@ -40,7 +42,7 @@ namespace KartGame.KartSystems
             if (arcadeKart != null)
             {
                 kartSpeed = arcadeKart.LocalSpeed();
-                Drift.volume = arcadeKart.IsDrifting && arcadeKart.GroundPercent > 0.0f ? arcadeKart.Rigidbody.linearVelocity.magnitude / arcadeKart.GetMaxSpeed() * 0.15f : 0.0f;   // V2: drift 85 % mais baixo
+                Drift.volume = arcadeKart.IsDrifting && arcadeKart.GroundPercent > 0.0f ? arcadeKart.Rigidbody.linearVelocity.magnitude / arcadeKart.GetMaxSpeed() * VolumeDrift : 0.0f;   // V2.1q: 0,15 → 0,30 × efeitos
             }
 
             IdleSound.volume    = Mathf.Lerp(0.6f, 0.0f, kartSpeed * 4);

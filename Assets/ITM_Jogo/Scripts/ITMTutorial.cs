@@ -25,11 +25,11 @@ namespace ITMJogo
             {
                 new Pagina { titulo = "BEM-VINDO AO ITM KART", teclas = new string[0],
                     texto = "Corridas de karts com a malta do ITM:\n" + Y + ITMClasses.OrdemBases.Length + " pilotos" + F + " (e " + (ITMClasses.Ordem.Length - ITMClasses.OrdemBases.Length) + " skins), " + Y + ITMGaragemTeste.Total + " karts" + F + ", " +
-                            Y + ab + " descidas de A a B" + F + ", " + Y + voltas + " circuitos" + F + " e " + Y + ITMTacasAB.Lista.Length + " taças" + F + ".\n\n" +
+                            Y + ab + " descidas de A a B" + F + ", " + Y + voltas + " circuitos" + F + ".\n\n" +
                             "Estas páginas mostram os comandos e como se ganha tudo.\n<size=26>Podes voltar a vê-las quando quiseres no botão TUTORIAL do menu.</size>" },
                 new Pagina { titulo = "CONDUZIR", teclas = new[] { "W", "A", "S", "D" },
                     texto = Y + "W" + F + " acelera · " + Y + "S" + F + " trava (e faz marcha-atrás) · " + Y + "A" + F + " e " + Y + "D" + F + " viram\n<size=28>Também dá com as SETAS.</size>\n\n" +
-                            "Cuidado com as pancadas: cada pancada forte arranca uma peça ao kart.\nÀ " + Y + "5.ª pancada o kart parte-se" + F + ": ficas 3 s parado e voltas inteiro ao último checkpoint." },
+                            "Cuidado com as pancadas: cada pancada forte arranca uma peça ao kart.\nÀ " + Y + "7.ª pancada o kart parte-se" + F + ": ficas 3 s parado e voltas inteiro ao último checkpoint." },
                 new Pagina { titulo = "DRIFT E MINI-TURBO", teclas = new[] { "SHIFT" },
                     texto = Y + "Segura o SHIFT enquanto viras" + F + " para fazer DRIFT.\nQuanto mais tempo seguras, mais forte é o turbo quando largas:\n<color=#7FE7FF>CLARO</color>  ›  <color=#FF9F1C>FORTE</color>  ›  <color=#B26BFF>ULTRA</color>\n<size=26>(as 3 bolinhas por cima do velocímetro mostram o nível)</size>" },
                 new Pagina { titulo = "SALTOS E TRUQUES", teclas = new[] { "ESPAÇO" },
@@ -41,7 +41,7 @@ namespace ITMJogo
                 new Pagina { titulo = "MODOS DE JOGO", teclas = new string[0],
                     texto = Y + "CORRIDA A-B" + F + " · descer a montanha até à meta, contra 4 bots\n" + Y + "3 VOLTAS" + F + " · circuitos de cerca de 1 km\n" +
                             Y + "CONTRA-RELÓGIO" + F + " · bater o teu recorde e ganhar medalhas\n" + Y + "APANHA-FRUTA" + F + " · apanhar as filas de fruta (estrelas a 22, 40 e 60 % da fruta)\n" +
-                            Y + "TAÇAS" + F + " · 4 eventos e um BOSS no fim. Vencer o boss dá-te um kart novo.\n\n<size=28>Na corrida livre escolhes a dificuldade com Q e E. Nas taças é fixa.</size>" },
+                            Y + "MODO HISTÓRIA" + F + " · 6 biomas: estrelas em 4 eventos, depois o DESBLOQUEIO contra o rival (3 rondas) e o BOSS.\n\n<size=28>No free play escolhes a dificuldade com Q e E. Na história sobe sozinha de bioma para bioma.</size>" },
                 new Pagina { titulo = "A GARAGEM", teclas = new string[0],
                     texto = "Antes de cada corrida escolhes o " + Y + "PILOTO" + F + " e o " + Y + "KART" + F + " na garagem.\nRaridades: <color=#B8C2CC>COMUM</color> · <color=#4FA8FF>RARO</color> · <color=#B060FF>ÉPICO</color> · <color=#FFB020>LENDÁRIO</color> · <color=#7FE7FF>CELESTIAL</color>\n" +
                             "<size=28>" + precos + ". Os Celestiais só se ganham nos bosses.</size>\n\n" +
@@ -53,13 +53,12 @@ namespace ITMJogo
                     texto = "No mesmo PC, com o ecrã dividido (botão 2 JOGADORES).\nCada jogador escolhe o seu piloto e o seu kart na garagem.\n\n" +
                             "<color=#FF4A55>JOGADOR 1</color>: WASD · SHIFT drift · ESPAÇO salto · E poder · R\n<color=#7FE7FF>JOGADOR 2</color>: SETAS · SHIFT dir. drift · CTRL dir. salto · ENTER · BACKSPACE" },
                 new Pagina { titulo = "A JORNADA (TODOS OS DIAS)", teclas = new[] { "F12" },
-                    texto = Y + "PASSE DO MÊS" + F + ": 30 níveis grátis (melhorias, emotes, joias, um kart). Cada corrida e cada desafio dão XP.\n" +
-                            Y + "MAPA DA SEMANA" + F + ": prémios a dobrar e +" + ITMJornada.PremioSemana + " moedas por 5 pódios. " + Y + "1.ª VITÓRIA DO DIA" + F + ": +" + ITMJornada.BonusVitoriaDia + ".\n" +
+                    texto = Y + "MAPA DA SEMANA" + F + ": prémios a dobrar e +" + ITMJornada.PremioSemana + " moedas por 5 pódios. " + Y + "1.ª VITÓRIA DO DIA" + F + ": +" + ITMJornada.BonusVitoriaDia + ".\n" +
                             Y + "RIVAL" + F + ": em cada corrida há um bot marcado a vermelho; acaba à frente dele. " + Y + "MELHORIA GRÁTIS" + F + " a cada " + ITMJornada.KmPorGomo.ToString("0") + " km.\n" +
                             "<size=28>Contra-relógio: o jogo dá-te um CÓDIGO para desafiares amigos (eles colam-no nos DESAFIOS). F12 tira uma foto.</size>" },
                 new Pagina { titulo = "COMO SE GANHA TUDO", teclas = new string[0],
                     texto = Y + "MOEDAS" + F + ": ganham-se nas corridas e compram MELHORIAS (as barras do kart) e emotes. " + Y + "JOIAS" + F + ": compram karts, dourados e skins (ganham-se no modo história, nas missões e no evento da semana).\n" + Y + "MAESTRIA" + F + ": cada corrida dá XP ao piloto (títulos, emote exclusivo, versão dourada).\n" +
-                            Y + "CONQUISTAS" + F + " e " + Y + "DESAFIOS" + F + " do dia dão prémios extra. Os " + Y + "BOSSES" + F + " das taças dão um kart e juntam-se a ti como pilotos.\n\n<size=28>Abre o jogo todos os dias: o PRÉMIO DIÁRIO cresce até ao 7.º dia seguido.</size>" },
+                            Y + "CONQUISTAS" + F + " e " + Y + "DESAFIOS" + F + " do dia dão prémios extra. Os " + Y + "PERSONAGENS" + F + " ganham-se no MODO HISTÓRIA (vence-os nas 3 rondas) e os " + Y + "BOSSES" + F + " dão karts.\n\n<size=28>Abre o jogo todos os dias: o PRÉMIO DIÁRIO cresce até ao 7.º dia seguido.</size>" },
             };
         }
 
@@ -190,7 +189,7 @@ namespace ITMJogo
                     "Programação · controlo de versões", "Paulo", "Programação · testes", "Mourão" },
             new[] { "TESTES DE JOGO", "", "Augusto · João · Paulo · Mourão", "", "e os colegas da turma que testaram cada versão" },
             new[] { "ARTE E MUNDO", "Personagens, karts, mapas e interface", "Equipa ITM KART" },
-            new[] { "TECNOLOGIA", "Motor de jogo", "Unity 2022.3 · Universal Render Pipeline", "Projeto base", "Unity Karting Microgame (Unity Technologies)",
+            new[] { "TECNOLOGIA", "Motor de jogo", "Unity 6 · Universal Render Pipeline 17", "Projeto base", "Unity Karting Microgame (Unity Technologies)",
                     "Modelos 3D dos karts", "Blender", "Tipo de letra", "Lilita One (SIL Open Font License)" },
             new[] { "ASSISTÊNCIA", "Apoio na programação, ferramentas e modelos", "Claude (Anthropic)" },
         };

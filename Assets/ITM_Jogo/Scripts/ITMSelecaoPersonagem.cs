@@ -13,7 +13,6 @@ namespace ITMJogo
         // vindo do fim da corrida ("OUTRO MAPA"): abre logo nos mapas
         public static bool ComecarNaPartida;
         // vindo do fim de um evento de taça ("VOLTAR À TAÇA"): abre a janela dessa taça
-        public static int AbrirTacaAoEntrar = -1;
         // V2.1: ao entrar abre o ecrã do MODO HISTÓRIA (biomas / pista) em vez da garagem
         public static bool AbrirHistoriaAoEntrar;
         [Tooltip("Mapa escolhido por defeito")]
@@ -74,8 +73,6 @@ namespace ITMJogo
             if (DoisJogadores) { ITMHistoria.Sair(); AbrirHistoriaAoEntrar = false; ITMHistoriaUI.AbrirNaPista = ITMHistoriaUI.AbrirGaragemAoEntrar = false; }   // V2.1j: 2 jogadores = só free play
             if (AbrirHistoriaAoEntrar && !DoisJogadores) { AbrirHistoriaAoEntrar = false; AbrirHistoria(); return; }
             AbrirHistoriaAoEntrar = false;
-            if (AbrirTacaAoEntrar >= 0 && !DoisJogadores) { int t = AbrirTacaAoEntrar; AbrirTacaAoEntrar = -1; AbrirTaca(t); return; }
-            AbrirTacaAoEntrar = -1;
             if (partida) AbrirMapas(); else AbrirGaragem();
         }
 
@@ -137,16 +134,6 @@ namespace ITMJogo
                 mapa = i;
                 Iniciar();
             }, DoisJogadores ? (System.Action)AbrirGaragem2 : AbrirGaragem);
-        }
-
-        void AbrirTaca(int t)
-        {
-            ITMJanelaTaca.Abrir(Mathf.Max(0, t), (cena, modo) =>
-            {
-                ITMModo.Atual = modo;
-                mapa = ITMMapas.Indice(cena);
-                Iniciar();
-            }, AbrirMapas);
         }
 
         void Iniciar()

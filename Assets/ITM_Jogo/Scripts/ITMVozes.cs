@@ -64,7 +64,7 @@ namespace ITMJogo
             if (cs.Length == 0) return false;
             var c = cs[Random.Range(0, cs.Length)];
             var f = Fonte();
-            f.Stop(); f.clip = c; f.Play();
+            f.Stop(); f.clip = c; f.volume = 0.9f * ITMAudio.Vozes; f.Play();   // V2.1q: volume das VOZES das opções
             livreEm = Time.unscaledTime + c.length + (forcar ? 0.2f : 0.8f);   // v0.9v: pausa curta entre falas (era 2,5 s)
             ITMMusica.Abafar(c.length + 0.25f, 0.35f);                          // a música baixa enquanto fala
             Conversa.Garantir();

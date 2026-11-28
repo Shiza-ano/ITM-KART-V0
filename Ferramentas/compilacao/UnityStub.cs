@@ -1801,3 +1801,5 @@ namespace UnityEngine.Rendering.Universal
 }
 
 namespace TMPro { public class TMP_Text : UnityEngine.Behaviour { public string text { get; set; } } }
+
+namespace Unity.Collections.LowLevel.Unsafe { public static class UnsafeUtility { } }

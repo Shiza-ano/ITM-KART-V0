@@ -298,8 +298,8 @@ namespace ITMJogo
         static void GerarSemana()
         {
             var rng = new System.Random(Semana);
-            Tipo[] tipos = { Tipo.Vitorias, Tipo.MiniTurbos, Tipo.Corridas, Tipo.Top3, Tipo.Taca, Tipo.Acertos };
-            int[] metas = { 10, 120, 25, 15, 4, 30 };
+            Tipo[] tipos = { Tipo.Vitorias, Tipo.MiniTurbos, Tipo.Corridas, Tipo.Top3, Tipo.Acertos };   // V2.1q: sem o das taças (saíram)
+            int[] metas = { 10, 120, 25, 15, 30 };
             int k = rng.Next(tipos.Length);
             PlayerPrefs.SetInt("ITM_DesS_T", (int)tipos[k]);
             PlayerPrefs.SetInt("ITM_DesS_N", metas[k]);
@@ -425,7 +425,6 @@ namespace ITMJogo
             {
                 PlayerPrefs.SetInt(pre + "OK" + i, 1);
                 ITMLoja.Ganhar(premio);
-                ITMJornada.GanharXP(pre == "ITM_DesS_" ? 500 : 200);   // v0.9o: os desafios também dão XP do passe
                 var d = new Desafio { tipo = t, meta = meta, param = param };
                 ITMAvisos.Mostrar(pre == "ITM_DesS_" ? "DESAFIO SEMANAL FEITO!" : "DESAFIO DO DIA FEITO!", Texto(d) + "  ·  +" + premio + " moedas", ITMUI.Hex("3CB44B"));
             }

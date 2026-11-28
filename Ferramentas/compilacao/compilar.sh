@@ -9,7 +9,7 @@ R="$D/../../Assets"
 AVISOS=0618,0414,0649,0169,0219,0168,0162,0067,0108,0114,8632
 FS=$(find "$R/ITM_Jogo" "$R/ITM_Personagens" -name "*.cs" -not -path "*/Editor/*")
 FE=$(find "$R/ITM_Jogo" "$R/ITM_Personagens" -path "*/Editor/*" -name "*.cs")
-KART="$R/Karting/Scripts/AI/KartAgent.cs $R/Karting/Scripts/KartSystems/ArcadeKart.cs $R/Karting/Scripts/KartSystems/Inputs/BaseInput.cs $R/Karting/Scripts/KartSystems/Inputs/KeyboardInput.cs"
+KART="$R/Karting/Scripts/AI/KartAgent.cs $R/Karting/Scripts/KartSystems/ArcadeKart.cs $R/Karting/Scripts/KartSystems/Inputs/BaseInput.cs $R/Karting/Scripts/KartSystems/Inputs/KeyboardInput.cs $R/Karting/Scripts/KartSystems/KartAudio/ArcadeEngineAudio.cs"
 CSCDLL=$(ls /usr/lib/dotnet/sdk/*/Roslyn/bincore/csc.dll /usr/share/dotnet/sdk/*/Roslyn/bincore/csc.dll 2>/dev/null | tail -1)
 M=/usr/lib/mono/4.5
 if [ -n "$CSCDLL" ] && [ -f "$M/mscorlib.dll" ]; then

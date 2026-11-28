@@ -88,7 +88,7 @@ namespace ITMJogo
 
         void LateUpdate()
         {
-            if (fonte != null && fonte.clip != null) fonte.volume = volAlvo * fade;
+            if (fonte != null && fonte.clip != null) fonte.volume = volAlvo * fade * ITMAudio.Musica * (corrida ? 1f : ITMAudio.MenuMusica);   // V2.1q: volume das opções
         }
 
         void Update()
@@ -131,6 +131,7 @@ namespace ITMJogo
                     var a = mm.GetComponent<AudioSource>();
                     var c = Clip(Menu);
                     if (a != null && c != null && a.clip != c) { c.LoadAudioData(); a.clip = c; a.loop = true; a.Play(); }
+                    if (a != null) a.volume = ITMAudio.Musica * ITMAudio.MenuMusica;   // V2.1q
                     if (fonte.isPlaying && fonte.clip == c) { StopAllCoroutines(); fonte.Stop(); }
                 }
                 else if (mm == null && EMenu(s.name))

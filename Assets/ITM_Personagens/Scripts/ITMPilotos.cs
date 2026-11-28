@@ -83,7 +83,11 @@ namespace ITMPersonagens
                     }
                     if (ITMJogo.ITMTacasAB.EmBoss && (nBot == 0 || !ITMJogo.ITMHistoria.BossComEscolta)) escolhido = ITMJogo.ITMTacasAB.Ativa.piloto;   // v0.9n: o boss da taça (V2.1: com escolta só o 1.º bot é o boss)
                     nBot++;
-                    ITMSentar.Sentar(p, escolhido, ajusteTamanho);
+                    var gb = ITMSentar.Sentar(p, escolhido, ajusteTamanho);
+                    // V2.1q DESEMPENHO (testers: "baixa quando tenho gente à frente"): os pilotos dos BOTS não projetam
+                    // sombras — cada um tem ~100 peças e cada peça desenhava outra vez para as sombras. O kart já tem a
+                    // sombra redonda por baixo (ITMOito), por isso quase não se nota.
+                    if (gb != null) foreach (var r in gb.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     livres.Remove(escolhido);
                 }
             }

@@ -59,7 +59,7 @@ namespace ITMJogo
             d.ultimoGolpe = Time.time;
             d.pecas--;
             d.Estilhacos(3 + Mathf.RoundToInt(forca * 2f), 6f);
-            if (ITMPista.EJogador(k)) ITMCamaraColisao.Abanar(0.35f * forca);
+            if (ITMPista.EJogador(k)) { ITMCamaraColisao.Abanar(0.35f * forca); ITMSons.Impacto(); }   // V2.1q: som do impacto com dano
             if (d.pecas <= 0) d.StartCoroutine(d.Partir());
             else if (ITMPista.EJogador(k) && d.pecas <= 2) ITMPista.Mensagem(d.pecas == 1 ? "MAIS UMA E PARTE-SE!" : "O KART ESTÁ A DESFAZER-SE!");
         }
@@ -135,6 +135,7 @@ namespace ITMJogo
             var n = c.GetContact(0).normal;
             if (Mathf.Abs(n.y) > 0.55f) return;   // chão ou rampa
             float v = Vector3.Dot(c.relativeVelocity, n);
+            if (Mathf.Abs(v) > 5f && Mathf.Abs(v) < 17f && !bot && ITMPista.EJogador(kart)) ITMSons.Toque();   // V2.1q: toque leve = som leve
             if (Mathf.Abs(v) < 17f || Time.time - ultimoMuro < 1.5f) return;   // V2.1o: ~61 km/h DE FRENTE (antes 47: raspar no muro a 140 numa curva já partia peças)
             ultimoMuro = Time.time;
             Golpe(kart, Mathf.Clamp01((Mathf.Abs(v) - 13f) / 10f) + 0.5f);

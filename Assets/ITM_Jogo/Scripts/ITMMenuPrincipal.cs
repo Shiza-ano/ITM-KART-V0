@@ -35,7 +35,7 @@ namespace ITMJogo
             // borda, o passe estica até às margens e o lado esquerdo encosta à esquerda.
             palco.anchorMin = Vector2.zero; palco.anchorMax = Vector2.one; palco.sizeDelta = Vector2.zero; palco.anchoredPosition = Vector2.zero;
             ITMHistoria.Sair(); ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1; ITMEventoSemana.Ativo = false;   // V2.1: de volta ao menu
-            fundoMenu = ITMUI.Fundo(cv.transform, ITMAdmin.CaminhoFundo, Color.white);
+            fundoMenu = ITMUI.Fundo(cv.transform, "Fundos/fundo_menu", Color.white);
 
             // v0.9p MENU REFEITO: fundo 3D com 5 pilotos, gradiente suave à esquerda (para os botões se lerem), logo em cima à
             // esquerda, ícones e moedas em cima à direita, "chips" com o que há para fazer hoje e o PASSE em faixa horizontal em
@@ -296,102 +296,9 @@ namespace ITMJogo
             }
             return "250";
         }
-        static string IconePremio(int n)
-        {
-            switch (n)
-            {
-                case 5: case 20: return "Sprites/passe_gomo";
-                case 10: return "Sprites/passe_emote";
-                case 15: return "Sprites/passe_piloto";
-                case 25: return "Sprites/passe_prata";
-                case 30: return "Sprites/passe_kart";
-            }
-            return "Sprites/moeda";
-        }
-        static bool PremioGrande(int n) { return n % 5 == 0; }
-
-        // um quadrado de recompensa (usado na faixa do menu e no ecrã do passe)
-        void Recompensa(Transform pai, int n, float x, float y, float w, float h, int nv)
-        {
-            bool porRec = ITMJornada.PorRecolher(n);
-            bool feito = n <= nv && !porRec, proximo = n == nv + 1, grande = PremioGrande(n);
-            if (porRec)
-            {
-                // por recolher: quadrado dourado a pulsar; carregar dá o prémio
-                var bt = ITMUI.Botao(pai, "Recolher" + n, "Sprites/painel", ITMUI.Amarelo, null, 0, Color.white, () => RecolherPasse(n));
-                ITMUI.Local((RectTransform)bt.transform, x, y, w, h);
-                bt.GetComponent<Image>().pixelsPerUnitMultiplier = 2.5f;
-                ITMUI.Contorno(bt.GetComponent<Image>(), Color.white, 3f);
-                bt.gameObject.AddComponent<ITMPulsar>();
-                float l2 = Mathf.Min(w, h) * 0.42f;
-                var ic2 = ITMUI.Img(bt.transform, "Ic", IconePremio(n), Color.white); ic2.preserveAspect = true;
-                ITMUI.Local(ic2.rectTransform, 0, h * 0.14f, l2, l2);
-                var t2 = ITMUI.Txt(bt.transform, "T", "RECOLHER!", Mathf.RoundToInt(h * 0.2f), ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
-                ITMUI.Local(t2.rectTransform, 0, -h * 0.3f, w - 8, h * 0.36f);
-                t2.resizeTextForBestFit = true; t2.resizeTextMinSize = 10; t2.resizeTextMaxSize = Mathf.RoundToInt(h * 0.2f);
-                return;
-            }
-            Color fundo = feito ? new Color(0.12f, 0.36f, 0.2f, 0.95f) : grande ? new Color(0.36f, 0.16f, 0.55f, 0.97f) : new Color(0.08f, 0.1f, 0.32f, 0.95f);
-            var c = ITMUI.Img(pai, "Nivel" + n, "Sprites/painel", fundo);
-            ITMUI.Local(c.rectTransform, x, y, w, h);
-            c.pixelsPerUnitMultiplier = 2.5f;
-            ITMUI.Contorno(c, proximo ? ITMUI.Amarelo : grande ? ITMUI.Hex("C9A6FF") : new Color(1, 1, 1, 0.18f), proximo ? 4f : 2f);
-            if (proximo) c.gameObject.AddComponent<ITMPulsar>();
-            float lado = Mathf.Min(w, h) * 0.42f;
-            var ic = ITMUI.Img(c.transform, "Ic", IconePremio(n), Color.white);
-            ic.preserveAspect = true;
-            ITMUI.Local(ic.rectTransform, 0, h * 0.14f, lado, lado);
-            if (feito) ic.color = new Color(ic.color.r, ic.color.g, ic.color.b, 0.45f);
-            var t = ITMUI.Txt(c.transform, "T", PremioCurto(n), Mathf.RoundToInt(h * 0.2f), feito ? new Color(1, 1, 1, 0.6f) : Color.white, TextAnchor.MiddleCenter);
-            ITMUI.Local(t.rectTransform, 0, -h * 0.3f, w - 8, h * 0.36f); ITMUI.Contorno(t, ITMUI.AzulEscuro, 2f);
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = Mathf.RoundToInt(h * 0.2f); t.lineSpacing = 0.8f;
-            if (feito)
-            {
-                var v = ITMUI.Txt(c.transform, "Ok", "✔", Mathf.RoundToInt(h * 0.34f), ITMUI.Hex("7CFF8A"), TextAnchor.MiddleCenter);
-                ITMUI.Local(v.rectTransform, w * 0.3f, h * 0.3f, 40, 40); ITMUI.Contorno(v, Color.black, 2f);
-            }
-        }
-
-        // a linha de progresso com os números dos níveis por baixo dos quadrados
-        static void Linha(Transform pai, int primeiro, int quantos, float x0, float passo, float y, int nv, float progresso, float raio)
-        {
-            var fundo = ITMUI.Img(pai, "Linha", null, new Color(1, 1, 1, 0.16f));
-            ITMUI.Local(fundo.rectTransform, x0 + passo * (quantos - 1) * 0.5f, y, passo * (quantos - 1), 8);
-            // parte cheia: até ao nível atual + a fração do próximo
-            float cheio = Mathf.Clamp((nv - primeiro) + progresso, 0f, quantos - 1);
-            if (cheio > 0f)
-            {
-                var ch = ITMUI.Img(pai, "Cheia", null, ITMUI.Hex("B060FF"));
-                ITMUI.Local(ch.rectTransform, x0 + passo * cheio * 0.5f, y, passo * cheio, 8);
-            }
-            for (int k = 0; k < quantos; k++)
-            {
-                int n = primeiro + k;
-                bool feito = n <= nv, proximo = n == nv + 1;
-                var bola = ITMUI.Img(pai, "No" + n, "Sprites/circulo", feito ? ITMUI.Hex("B060FF") : proximo ? ITMUI.Amarelo : ITMUI.Hex("232a66"));
-                ITMUI.Local(bola.rectTransform, x0 + k * passo, y, raio * 2, raio * 2);
-                ITMUI.Contorno(bola, ITMUI.AzulEscuro, 2f);
-                var tn = ITMUI.Txt(bola.transform, "N", n.ToString(), Mathf.RoundToInt(raio * 1.05f), proximo ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter);
-                ITMUI.Encher(tn.rectTransform);
-            }
-        }
-
         RectTransform faixaPasse;
-        void RecolherPasse(int n)
-        {
-            string p = ITMJornada.Recolher(n);
-            if (p == null) return;
-            ITMSons.Compra();
-            ITMAvisos.Mostrar("PASSE · NÍVEL " + n, p, ITMUI.Hex("B060FF"));
-            if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas;
-            if (faixaPasse != null) Destroy(faixaPasse.gameObject);
-            FaixaPasse();
-            if (conteudoPasse != null && conteudoPasse.parent != null) PaginaPasse((RectTransform)conteudoPasse.parent);
-        }
-
         void FaixaPasse()
         {
-            int nv = ITMJornada.NivelPasse;
             var f = ITMUI.Botao(palco, "Passe", "Sprites/painel", new Color(0.04f, 0.05f, 0.2f, 0.9f), null, 0, Color.white, AbrirHistoriaMenu);
             var fr = (RectTransform)f.transform; ITMUI.PosC(fr, 960, 989, 1820, 138); faixaPasse = fr;
             EstiloPainel(f.GetComponent<Image>()); Ancorar(fr, 0.5f, 0f);   // V2: colada ao fundo do ecrã em qualquer proporção
@@ -450,41 +357,6 @@ namespace ITMJogo
             SceneManager.LoadScene(CenaSelecao);
         }
 
-        int paginaPasse;
-        RectTransform conteudoPasse;
-        void AbrirPasse()
-        {
-            if (painelAtual != null) return;
-            var p = NovoPainel("PASSE DE " + ITMJornada.NomeMes, 760);
-            p.sizeDelta = new Vector2(1780, 760);
-            int nv = ITMJornada.NivelPasse;
-            paginaPasse = Mathf.Clamp(nv / 10, 0, 2);
-            var info = ITMUI.Txt(p, "Info", "NÍVEL " + nv + " / " + ITMJornada.Niveis + "  ·  " + (nv < ITMJornada.Niveis ? Mathf.RoundToInt(ITMJornada.ProgressoNivel * ITMJornada.XPNivel) + " / " + ITMJornada.XPNivel + " XP para o próximo" : "COMPLETO!") +
-                "\n<size=22><color=#C9A6FF>ganhas XP em todas as corridas · carrega nos quadrados dourados para RECOLHER · o passe recomeça no dia 1</color></size>", 32, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.Local(info.rectTransform, 0, 250, 1500, 90); ITMUI.Contorno(info, ITMUI.AzulEscuro, 2f);
-            var esq = ITMUI.Botao(p, "Esq", "Sprites/circulo", ITMUI.Laranja, "◀", 40, ITMUI.AzulEscuro, () => { paginaPasse = Mathf.Max(0, paginaPasse - 1); PaginaPasse(p); });
-            ITMUI.Local((RectTransform)esq.transform, -830, 0, 80, 80);
-            var dir = ITMUI.Botao(p, "Dir", "Sprites/circulo", ITMUI.Laranja, "▶", 40, ITMUI.AzulEscuro, () => { paginaPasse = Mathf.Min(2, paginaPasse + 1); PaginaPasse(p); });
-            ITMUI.Local((RectTransform)dir.transform, 830, 0, 80, 80);
-            PaginaPasse(p);
-        }
-
-        void PaginaPasse(RectTransform p)
-        {
-            if (conteudoPasse != null) Destroy(conteudoPasse.gameObject);
-            conteudoPasse = ITMUI.Novo(p, "Pagina"); ITMUI.Local(conteudoPasse, 0, 0, 1600, 500);
-            int nv = ITMJornada.NivelPasse, primeiro = paginaPasse * 10 + 1;
-            float x0 = -702f, passo = 156f;
-            for (int k = 0; k < 10; k++) Recompensa(conteudoPasse, primeiro + k, x0 + k * passo, 40, 140, 190, nv);
-            Linha(conteudoPasse, primeiro, 10, x0, passo, -100, nv, ITMJornada.ProgressoNivel, 22);
-            var pg = ITMUI.Txt(conteudoPasse, "Pg", "níveis " + primeiro + "–" + (primeiro + 9) + "   ·   página " + (paginaPasse + 1) + "/3", 24, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter);
-            ITMUI.Local(pg.rectTransform, 0, -165, 800, 32);
-            // o prémio grande desta página, por extenso
-            int grande = primeiro + 9;
-            var tg = ITMUI.Txt(conteudoPasse, "Grande", "NÍVEL " + (primeiro + 4) + ": " + ITMJornada.TextoPremio(primeiro + 4) + "   ·   NÍVEL " + grande + ": " + ITMJornada.TextoPremio(grande), 26, ITMUI.Amarelo, TextAnchor.MiddleCenter);
-            ITMUI.Local(tg.rectTransform, 0, -205, 1500, 34); ITMUI.Contorno(tg, ITMUI.AzulEscuro, 2f);
-        }
-
         // os botões entram a deslizar da esquerda
         IEnumerator Entrada()
         {
@@ -521,19 +393,6 @@ namespace ITMJogo
             }
 
             // comandos escondidos (ver ITMAdmin)
-            if (ITMAdmin.TrocouFundo() && fundoMenu != null)
-            {
-                PlayerPrefs.SetInt("ITM_FundoTeste", ITMAdmin.FundoTeste ? 0 : 1);
-                PlayerPrefs.Save();
-                var sp = ITMUI.Spr(ITMAdmin.CaminhoFundo);
-                if (sp != null)
-                {
-                    fundoMenu.sprite = sp;
-                    var arf = fundoMenu.GetComponent<AspectRatioFitter>();
-                    if (arf != null) arf.aspectRatio = sp.rect.width / sp.rect.height;
-                }
-                Avisar(ITMAdmin.FundoTeste ? "FUNDO DE TESTE" : "FUNDO ORIGINAL");
-            }
             if (painelAtual == null)
             {
                 var adm = ITMAdmin.Verificar();
@@ -544,6 +403,8 @@ namespace ITMJogo
                     if (loja != null) loja.aoFechar = AoFecharEcra;
                     var pa = adm.GetComponent<ITMAdminPainel>();
                     if (pa != null) pa.aoFechar = AoFecharEcra;
+                    var vf = adm.GetComponent<ITMVitoriaFinal>();
+                    if (vf != null) vf.aoFechar = AoFecharEcra;
                 }
                 if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas;
             }
@@ -611,29 +472,14 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ primeira vez: tutorial?
+        // V2.1q: na 1.ª vez abre logo o COMO JOGAR (3 cartões com os comandos); dali vai-se ao tutorial completo
         IEnumerator PerguntarTutorial()
         {
             yield return new WaitForSecondsRealtime(1.3f);
             if (painelAtual != null) yield break;
-            PlayerPrefs.SetInt(ITMTutorial.ChavePerguntado, 1);
-            PlayerPrefs.Save();
-            var p = NovoPainel("PRIMEIRA VEZ?", 560);
-            var t = ITMUI.Txt(p, "Texto", "", 36, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.Local(t.rectTransform, 0, 40, 780, 200);
-            ITMUI.Caber(t, "Queres ver como se joga?\n<size=26>(podes ver mais tarde no botão TUTORIAL, em baixo no menu)</size>", 36, 18);
-            // o VOLTAR do painel passa a ser "AGORA NÃO"
-            var voltar = p.Find("Voltar");
-            if (voltar != null) { ((RectTransform)voltar).anchoredPosition = new Vector2(190, -210); ITMUI.TextoDe(voltar.GetComponent<Button>()).text = "AGORA NÃO"; }
-            var sim = ITMUI.Botao(p, "Sim", "Sprites/hexagono", ITMUI.Amarelo, "VER TUTORIAL", 34, ITMUI.AzulEscuro, () =>
-            {
-                FecharPainel();
-                var tut = ITMTutorial.Abrir();
-                painelAtual = (RectTransform)tut.transform;
-                tut.aoFechar = AoFecharEcra;
-            });
-            ITMUI.Local((RectTransform)sim.transform, -190, -210, 330, 76);
-            sim.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 76f;
-            EventSystem.current.SetSelectedGameObject(sim.gameObject);
+            var cj = ITMComoJogar.Abrir();
+            painelAtual = (RectTransform)cj.transform;
+            cj.aoFechar = AoFecharEcra;
         }
 
         // ------------------------------------------------------------ modo pesadelo
@@ -824,27 +670,37 @@ namespace ITMJogo
 
         void AbrirOpcoes()
         {
-            var p = NovoPainel("OPÇÕES", 840);   // v0.9s: mais alto, o REPOR já não fica por cima do VOLTAR
+            var p = NovoPainel("OPÇÕES", 960);   // V2.1q: + volumes de MÚSICA, EFEITOS e VOZES (pedido dos testers)
             float vol = PlayerPrefs.GetFloat("ITM_Volume", 1f);
 
-            Text tVol = null, tEcra = null, tQual = null, tAssist = null;
+            Text tVol = null, tMus = null, tEf = null, tVoz = null, tEcra = null, tQual = null, tAssist = null;
             System.Action atualizar = () =>
             {
-                tVol.text = "VOLUME:  " + Mathf.RoundToInt(AudioListener.volume * 100f) + "%";
+                tVol.text = "VOLUME GERAL:  " + Mathf.RoundToInt(AudioListener.volume * 100f) + "%";
+                tMus.text = "MÚSICA:  " + Mathf.RoundToInt(ITMAudio.Musica * 100f) + "%";
+                tEf.text = "EFEITOS:  " + Mathf.RoundToInt(ITMAudio.Efeitos * 100f) + "%";
+                tVoz.text = "VOZES:  " + Mathf.RoundToInt(ITMAudio.Vozes * 100f) + "%";
                 tEcra.text = "ECRÃ INTEIRO:  " + (Screen.fullScreen ? "SIM" : "NÃO");
                 var q = QualitySettings.names;
                 tQual.text = "GRÁFICOS:  " + (q.Length > 0 ? q[QualitySettings.GetQualityLevel()].ToUpper() : "-");
                 tAssist.text = "CONDUÇÃO ASSISTIDA:  " + (ITMAssistencia.Ligada ? "SIM" : "NÃO") + "\n<size=22>(acelera sozinho e não sai da estrada)</size>";
             };
-
-            tVol = Linha(p, 250, null);
-            var menos = ITMUI.Botao(p, "Menos", "Sprites/pilula", ITMUI.Laranja, "-", 50, ITMUI.AzulEscuro, () => { MudarVolume(-0.1f); atualizar(); });
-            ITMUI.Local((RectTransform)menos.transform, -330, 250, 90, 62);
-            var mais = ITMUI.Botao(p, "Mais", "Sprites/pilula", ITMUI.Laranja, "+", 50, ITMUI.AzulEscuro, () => { MudarVolume(0.1f); atualizar(); });
-            ITMUI.Local((RectTransform)mais.transform, 330, 250, 90, 62);
+            System.Func<float, System.Action<float>, Text> linhaVol = (y, mudar) =>
+            {
+                var t = Linha(p, y, null); t.fontSize = 34;
+                var menos = ITMUI.Botao(p, "Menos", "Sprites/pilula", ITMUI.Laranja, "-", 44, ITMUI.AzulEscuro, () => { mudar(-0.05f); ITMSons.Clique(); atualizar(); });
+                ITMUI.Local((RectTransform)menos.transform, -330, y, 84, 54);
+                var mais = ITMUI.Botao(p, "Mais", "Sprites/pilula", ITMUI.Laranja, "+", 44, ITMUI.AzulEscuro, () => { mudar(0.05f); ITMSons.Clique(); atualizar(); });
+                ITMUI.Local((RectTransform)mais.transform, 330, y, 84, 54);
+                return t;
+            };
+            tVol = linhaVol(320, d => MudarVolume(d * 2f));
+            tMus = linhaVol(255, d => ITMAudio.Musica = Mathf.Round((ITMAudio.Musica + d) * 20f) / 20f);
+            tEf = linhaVol(190, d => ITMAudio.Efeitos = Mathf.Round((ITMAudio.Efeitos + d) * 20f) / 20f);
+            tVoz = linhaVol(125, d => ITMAudio.Vozes = Mathf.Round((ITMAudio.Vozes + d) * 20f) / 20f);
 
             var ecra = ITMUI.Botao(p, "Ecra", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(DepoisDeUmFrame(atualizar)); });
-            ITMUI.Local((RectTransform)ecra.transform, 0, 160, 760, 70);
+            ITMUI.Local((RectTransform)ecra.transform, 0, 45, 760, 64);
             tEcra = Linha(ecra.transform, 0, null);
 
             var qual = ITMUI.Botao(p, "Qualidade", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () =>
@@ -853,22 +709,22 @@ namespace ITMJogo
                 if (n > 0) QualitySettings.SetQualityLevel((QualitySettings.GetQualityLevel() + 1) % n, true);
                 atualizar();
             });
-            ITMUI.Local((RectTransform)qual.transform, 0, 70, 760, 70);
+            ITMUI.Local((RectTransform)qual.transform, 0, -30, 760, 64);
             tQual = Linha(qual.transform, 0, null);
 
             var assist = ITMUI.Botao(p, "Assistida", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { ITMAssistencia.Ligada = !ITMAssistencia.Ligada; atualizar(); });
-            ITMUI.Local((RectTransform)assist.transform, 0, -40, 760, 96);
+            ITMUI.Local((RectTransform)assist.transform, 0, -125, 760, 90);
             tAssist = Linha(assist.transform, 0, null);
-            ITMUI.Local(tAssist.rectTransform, 0, 0, 740, 90);
+            ITMUI.Local(tAssist.rectTransform, 0, 0, 740, 84);
 
-            // só para testes: volta a 0 moedas e bloqueia tudo outra vez
-            var repor = ITMUI.Botao(p, "Repor", "Sprites/painel", new Color(0.9f, 0.22f, 0.27f, 0.9f), "REPOR PROGRESSO (TESTE)", 28, Color.white, () =>
+            // volta a 0 moedas e bloqueia tudo outra vez
+            var repor = ITMUI.Botao(p, "Repor", "Sprites/painel", new Color(0.9f, 0.22f, 0.27f, 0.9f), "REPOR PROGRESSO", 28, Color.white, () =>
             {
                 ITMLoja.ReporProgresso();
                 tCarteira.text = "x " + ITMLoja.Moedas;
                 Avisar("PROGRESSO REPOSTO: 0 MOEDAS");
             });
-            ITMUI.Local((RectTransform)repor.transform, 0, -160, 560, 58);
+            ITMUI.Local((RectTransform)repor.transform, 0, -230, 560, 56);
 
             AudioListener.volume = vol;
             atualizar();

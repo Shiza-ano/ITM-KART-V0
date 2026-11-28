@@ -2,6 +2,18 @@ using UnityEngine;
 
 namespace ITMJogo
 {
+    // V2.1q VOLUMES DAS OPÇÕES (pedido dos testers): MÚSICA, EFEITOS e VOZES, de 0 a 100 %. Valores por omissão já
+    // mais baixos na música (75 %; o menu ainda leva × 0,8) — os testers diziam que a música estava alta.
+    public static class ITMAudio
+    {
+        public static float Musica { get { return PlayerPrefs.GetFloat("ITM_VolMusica", 0.75f); } set { PlayerPrefs.SetFloat("ITM_VolMusica", Mathf.Clamp01(value)); Aplicar(); } }
+        public static float Efeitos { get { return PlayerPrefs.GetFloat("ITM_VolEfeitos", 0.85f); } set { PlayerPrefs.SetFloat("ITM_VolEfeitos", Mathf.Clamp01(value)); Aplicar(); } }
+        public static float Vozes { get { return PlayerPrefs.GetFloat("ITM_VolVozes", 1f); } set { PlayerPrefs.SetFloat("ITM_VolVozes", Mathf.Clamp01(value)); Aplicar(); } }
+        public const float MenuMusica = 0.8f;   // a música do menu um pouco mais baixa que a das corridas
+        public static void Aplicar() { KartGame.KartSystems.ArcadeEngineAudio.VolumeDrift = 0.3f * Efeitos; PlayerPrefs.Save(); }
+        [RuntimeInitializeOnLoadMethod] static void Arranque() { KartGame.KartSystems.ArcadeEngineAudio.VolumeDrift = 0.3f * Efeitos; }
+    }
+
     // Sons curtos dos menus e das moedas, criados por código (não precisam de ficheiros de áudio).
     public static class ITMSons
     {
@@ -10,7 +22,7 @@ namespace ITMJogo
         static float ultimoPassar;
         // v0.9v: volume dos efeitos (deriva, caixas, avisos...) abaixo da música; o clique dos botões está desligado por agora
         public const float Efeitos = 0.5f;
-        public static bool CliqueLigado = false;
+        public static bool CliqueLigado = true;   // V2.1q: de volta, bem baixinho (pedido dos testers: "sutil como o pop das personagens")
 
         static AudioSource Fonte()
         {
@@ -22,8 +34,8 @@ namespace ITMJogo
                 fonte.playOnAwake = false;
                 fonte.spatialBlend = 0f;
                 fonte.ignoreListenerPause = true;
-                fonte.volume = Efeitos;
             }
+            fonte.volume = Efeitos * ITMAudio.Efeitos;   // V2.1q: volume dos EFEITOS das opções
             return fonte;
         }
 
@@ -61,7 +73,7 @@ namespace ITMJogo
         {
             if (!CliqueLigado) return;   // v0.9v: desligado a pedido (o som continua em Resources/ITM_Sons/clique.ogg)
             var f = Ficheiro("clique");
-            if (f != null) { Fonte().PlayOneShot(f, 0.8f); return; }
+            if (f != null) { Fonte().PlayOneShot(f, 0.35f); return; }
             if (clique == null) clique = Bip("clique", 0.09f, 880f, 1320f, 0.35f, false);
             Fonte().PlayOneShot(clique);
         }
@@ -81,6 +93,50 @@ namespace ITMJogo
             if (bipContagem == null) bipContagem = Bip("contagem", 0.22f, 660f, 660f, 0.3f, true);
             if (bipPartir == null) bipPartir = Bip("partir", 0.45f, 990f, 990f, 0.32f, true);
             Fonte().PlayOneShot(partir ? bipPartir : bipContagem);
+        }
+
+        // V2.1q (testers): pancadas — TOQUE leve (sem dano) e IMPACTO com dano têm sons diferentes; e um "whoosh" baixinho
+        // em qualquer turbo. Sintetizados (ruído filtrado), sem ficheiros.
+        static AudioClip toque, impacto, boost, pontape;
+        static float ultimoToque, ultimoBoost;
+        static AudioClip Ruido(string nome, float dur, float grave, float vol, float subida)
+        {
+            int sr = 44100, n = Mathf.CeilToInt(sr * dur);
+            var d = new float[n]; var rng = new System.Random(nome.GetHashCode());
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / n;
+                float w = (float)(rng.NextDouble() * 2 - 1);
+                float a = Mathf.Lerp(grave, grave * subida, t);   // filtro passa-baixo que abre/fecha
+                lp += (w - lp) * a;
+                float env = Mathf.Min(1f, t * 60f) * Mathf.Pow(1f - t, 2.2f);
+                d[i] = lp * env * vol + Mathf.Sin(i * 2f * Mathf.PI * 70f / sr) * env * vol * 0.6f * (1f - t);
+            }
+            var c = AudioClip.Create(nome, n, 1, sr, false); c.SetData(d, 0); return c;
+        }
+        public static void Toque()
+        {
+            if (Time.unscaledTime - ultimoToque < 0.25f) return; ultimoToque = Time.unscaledTime;
+            if (toque == null) toque = Ruido("toque", 0.16f, 0.08f, 0.9f, 0.5f);
+            Fonte().PlayOneShot(toque, 0.6f);
+        }
+        public static void Impacto()
+        {
+            ultimoToque = Time.unscaledTime;
+            if (impacto == null) impacto = Ruido("impacto", 0.45f, 0.35f, 1f, 0.15f);
+            Fonte().PlayOneShot(impacto, 0.9f);
+        }
+        public static void Boost()
+        {
+            if (Time.unscaledTime - ultimoBoost < 0.3f) return; ultimoBoost = Time.unscaledTime;
+            if (boost == null)
+            {
+                int sr = 44100, n = sr / 2; var d = new float[n]; var rng = new System.Random(7); float lp = 0f;
+                for (int i = 0; i < n; i++) { float t = (float)i / n; lp += ((float)(rng.NextDouble() * 2 - 1) - lp) * Mathf.Lerp(0.02f, 0.25f, t); d[i] = lp * Mathf.Sin(t * Mathf.PI) * 0.8f; }
+                boost = AudioClip.Create("boost", n, 1, sr, false); boost.SetData(d, 0);
+            }
+            Fonte().PlayOneShot(boost, 0.5f);
         }
 
         public static void Passar()
@@ -230,10 +286,12 @@ namespace ITMJogo
         // toca o som de um poder ou item (o do jogador alto; o dos outros mais baixo)
         public static void Poder(ITMItens.Item i, bool meu)
         {
+            // V2.1q (testers): a BOLA soava a canhão — agora é um pontapé (baque curto e seco)
+            if (i == ITMItens.Item.Bola) { if (pontape == null) pontape = Ruido("pontape", 0.13f, 0.55f, 1f, 0.25f); Fonte().PlayOneShot(pontape, meu ? 0.9f : 0.25f); return; }
             var f = Ficheiro("Poderes/" + i.ToString().ToLowerInvariant());   // v0.9v: sons do ficheiro dos power-ups
             var c = f != null ? f : SomDe(i);
             // o power-up do jogador ouve-se bem (a música já não baixa — V2); os dos outros ficam baixinhos
-            Fonte().PlayOneShot(c, meu ? 1f / Efeitos : 0.35f);
+            Fonte().PlayOneShot(c, meu ? 0.7f / Efeitos : 0.25f);   // V2.1q: itens 30 % mais baixos (testers)
         }
     }
 }

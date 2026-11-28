@@ -30,6 +30,10 @@ namespace ITMJogo
         {
             var cam = Camera.main;
             if (cam != null) cam.farClipPlane = Distancia(cam.farClipPlane);
+            // V2.1q (testers: lag nos TÚNEIS da Arena e do Galactic, no Rio...): as luzes pequenas (candeeiros, néons, túneis)
+            // deixam de fazer sombras — cada luz com sombra voltava a desenhar a cena toda à volta dela. Só o sol faz sombras.
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if (l.type != LightType.Directional) l.shadows = LightShadows.None;
             // v0.6.5: terreno (Natal, Submerso, Colégio...) desenhado pela placa gráfica em vez do processador,
             // sem sombras próprias e com menos detalhe ao longe — a grande velocidade o terreno recalculava os pedaços
             foreach (var t in FindObjectsByType<Terrain>(FindObjectsSortMode.InstanceID))

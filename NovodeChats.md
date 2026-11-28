@@ -314,3 +314,17 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       João o Limpo (ceptro de sabonete, bolhas, patinho). Gavião ↔ Cria do Rio: Gavião Épico, Cria S. Raro.
 - [x] Óculos da EQUIPA DINO: hastes curtas que entram na cabeça (eram barras compridas a flutuar) e aro no máx. 70 % da cabeça.
 - [x] Spritesheets (personagens + skins, karts LENDA na ordem do free play) enviadas ao Augusto (não estão no repo).
+
+## Bloco 18 (V2.1q) — 28/11/2026
+- [x] Passe do Mês apagado (código, ecrã, sprites passe_*); taças antigas do free play apagadas (ITMJanelaTaca, botões,
+      separador do admin, desafio semanal). O ITMTacasAB fica só como motor do BOSS da história. Possuídos e o segredo
+      do Imponente passaram para a história (vencer o Espectro; 4 eventos da Queda do Espectro com 3 ★ com Espectro/Magma).
+- [x] Lixo: ITMKenney + 16 malhas kn_*, fundo de teste do menu (atalho F).
+- [x] Progressão: desbloqueio 5/6/7/8 ★ (Porto P1 3 ★) e o BOSS pede também 16–26 ★ no bioma; rivais mais fortes por bioma.
+- [x] Ecrã da VITÓRIA FINAL (ITMVitoriaFinal.cs) ao vencer o Espectro (1 vez); admin CTRL+SHIFT+ALT+V para ver.
+- [x] COMO JOGAR (3 cartões) na 1.ª vez e na PAUSA; tutorial completo atualizado (sem taças/passe, 7 pancadas).
+- [x] Áudio (testers): volumes MÚSICA/EFEITOS/VOZES nas opções (passos de 5 %), música 75 % (menu × 0,8), itens −30 %,
+      drift 2× mais alto, clique baixinho de volta, sons de toque/impacto/turbo, bola = pontapé (sem o som de canhão).
+- [x] Desempenho: pilotos dos bots sem sombras, luzes pequenas sem sombras, metade do rasto do kart.
+- [ ] Testers ainda pedem: som de drift com início, música própria de cada mapa (mp3 em Resources/ITM_Musica/mapa_<nome>.mp3),
+      música do pódio (podio.mp3). Multijogador LAN: fica para depois da entrega.

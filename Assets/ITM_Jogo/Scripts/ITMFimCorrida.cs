@@ -221,30 +221,12 @@ namespace ITMJogo
                 TabelaResultados(classif, kartJ, kartJ2);
                 // v0.9p: o presente aparece no pódio (top 3) ou de 4 em 4 corridas (todas as corridas tirava-lhe a graça)
                 if (melhor <= 3 || ITMProgresso.Contador("corridas") % 4 == 0) ITMPresente.Por(palco, melhor, 260, 690);
-                if (ITMTacasAB.EventoAtivo >= 0) FaixaTaca(ITMTacasAB.Avaliar(pos, 0, 0));
                 if (ITMHistoria.Ativo) FaixaHistoria(ITMHistoria.Avaliar(pos, 0, 0));   // V2.1 modo história
                 BotoesFim(SceneManager.GetActiveScene().name);
             }
         }
 
-        // ------------------------------------------------------------ v0.9n: taças (eventos) e botões do fim
-        void FaixaTaca(bool ok)
-        {
-            int e = ITMTacasAB.EventoAtivoIdx;
-            var f = ITMUI.Img(palco, "FaixaTaca", "Sprites/pilula", ok ? ITMUI.Hex("3cc43a") : ITMUI.Vermelho);
-            ITMUI.PosC(f.rectTransform, 960, 46, 1100, 72);
-            ITMUI.Sombra(f, new Color(0, 0, 0, 0.4f), 5f);
-            string txt = ok ? (e == 4 ? "BOSS VENCIDO! " + (ITMTacasAB.TacaAtiva + 1 < ITMTacasAB.Lista.Length ? "A TAÇA SEGUINTE ABRIU!" : "AS TAÇAS SÃO TUAS!") : "EVENTO CONCLUÍDO!  +" + ITMTacasAB.Premios[e])
-                            : "AINDA NÃO: " + ITMTacasAB.Objetivos[e];
-            var t = ITMUI.Txt(f.transform, "T", txt, 36, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.Encher(t.rectTransform); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f);
-            if (ok) { ITMSons.Fanfarra(); StartCoroutine(Confetis(e == 4 ? 160 : 60)); }
-            // v0.9p: as 3 missões do evento
-            var classif = pista.Classificacao(); int lugarJ = Mathf.Clamp(classif.IndexOf(pista.KartJogador) + 1, 1, 99);
-            var tm = ITMUI.Txt(palco, "Missoes", ITMTacasAB.AvaliarMissoes(lugarJ), 24, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(tm.rectTransform, 960, 112, 1700, 40); ITMUI.Contorno(tm, ITMUI.AzulEscuro, 3f);
-            if (ok && e == 4) { ITMCartaoBoss.Mostrar(true); ITMEquipas.BossVencido(ITMTacasAB.TacaAtiva, Piloto(1)); }   // v0.9p: possuídos
-        }
+        // V2.1q: as taças antigas do free play saíram (o boss da história usa o ITMTacasAB por dentro)
 
         // ------------------------------------------------------------ V2.1: resultado no MODO HISTÓRIA
         void FaixaHistoria(ITMHistoria.Resultado r)
@@ -262,6 +244,13 @@ namespace ITMJogo
             }
             if (r.passou) { ITMSons.Fanfarra(); StartCoroutine(Confetis(r.pistaFeita ? 180 : 60)); }
             if (r.pistaFeita) ITMCartaoBoss.Mostrar(true);
+            if (r.pistaFeita && ITMVitoriaFinal.Pendente) StartCoroutine(VitoriaFinal());   // V2.1q: venceste o Espectro
+        }
+
+        System.Collections.IEnumerator VitoriaFinal()
+        {
+            yield return new WaitForSecondsRealtime(3.2f);
+            ITMVitoriaFinal.Abrir();
         }
 
         void BotoesFim(string cena)
@@ -275,14 +264,6 @@ namespace ITMJogo
                 // V2.1j: CONCLUIR volta à GARAGEM DO BIOMA que se está a jogar (antes ia para a do free play)
                 Botao("CONCLUIR", 1360, () => { ITMHistoria.Sair(); ITMHistoriaUI.AbrirGaragemAoEntrar = true; ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true; ITMGaragemTeste.EntrarComElevador = true; ITMModo.Terminar(); SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
                 return;   // V2.1j: sem botão pré-escolhido (o ESPAÇO do acelerador/salto já não repete a corrida sem querer)
-            }
-            if (ITMTacasAB.EventoAtivo >= 0)
-            {
-                int t = ITMTacasAB.TacaAtiva;
-                var bt = Botao("VOLTAR À TAÇA", 560, () => { ITMSelecaoPersonagem.AbrirTacaAoEntrar = t; ITMTacasAB.EventoAtivo = -1; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
-                Botao("REPETIR", 960, () => ITMCarregamento.Ir(cena));
-                Botao("CONCLUIR", 1360, () => { ITMTacasAB.EventoAtivo = -1; Concluir(); });
-                return;
             }
             var b = Botao("REPETIR", 560, () => ITMCarregamento.Ir(cena));
             Botao("OUTRO MAPA", 960, () => { ITMEventoSemana.Ativo = false; ITMSelecaoPersonagem.ComecarNaPartida = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
@@ -328,8 +309,7 @@ namespace ITMJogo
             }
             var info = ITMUI.Txt(palco, "Info", "+" + moedas + " moedas" + (novo ? " · NOVO RECORDE!" : antes > 0 ? " · recorde: " + antes : ""), 34, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(info.rectTransform, 960, 720, 1200, 60); ITMUI.Contorno(info, ITMUI.AzulEscuro, 3);
-            if (ITMTacasAB.EventoAtivo >= 0) FaixaTaca(ITMTacasAB.Avaliar(0, 0, est));
-            else if (ITMHistoria.Ativo) FaixaHistoria(ITMHistoria.Avaliar(0, 0, est));
+            if (ITMHistoria.Ativo) FaixaHistoria(ITMHistoria.Avaliar(0, 0, est));
             else if (est > 0) { ITMSons.Fanfarra(); StartCoroutine(Confetis(40 + est * 30)); }
             float t = 0f;
             while (t < 1.2f)
@@ -588,7 +568,6 @@ namespace ITMJogo
             corpo.lineSpacing = 1.15f;
 
             if (novo || medalha >= 3) { ITMSons.Fanfarra(); StartCoroutine(Confetis(novo ? 120 : 60)); } else ITMSons.Clique();
-            if (ITMTacasAB.EventoAtivo >= 0) FaixaTaca(ITMTacasAB.Avaliar(0, medalha, 0));
             if (ITMHistoria.Ativo) FaixaHistoria(ITMHistoria.Avaliar(0, medalha, 0));
             BotoesFim(cena);
             yield break;
