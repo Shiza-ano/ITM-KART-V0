@@ -348,3 +348,9 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] Boss/rival com cadeado: o botão GO! nem aparece. Pausa: COMO JOGAR trocou com VOLTAR AO MENU.
 - [x] Hélder: esquis azuis e mais baixos. Sujo: sem coroa; efeitos reduzidos (3 moscas em vez de 7, fumo 3x menos, 1 onda).
 - [x] Conta local (GUARDAR/CARREGAR CÓPIA nas Opções) e MODO APRESENTAÇÃO (CTRL+SHIFT+ALT+A liga/desliga). Ver V2/LEIA-ME.md.
+
+## Bloco 21 (V2.1r, 3.ª parte) — 28/11/2026 (testes do .exe)
+- [x] Conta NOVA: o ITMKartsNaCorrida saía logo sem kart guardado (kart do Karting e 4 rivais em vez de 1). Corrigido.
+- [x] Joias só para karts/dourados/skins: saiu a troca 5 joias = 1000 moedas.
+- [x] CTRL+SHIFT+ALT+K = recuperar o título ADMIN SUPREMO DO ITM (TEMPORÁRIO: apagar no ITMJornada depois).
+- [ ] "Sem chão" no .exe: falta saber em que mapa.

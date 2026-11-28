@@ -13,7 +13,9 @@ namespace ITMJogo
         public static void AoCarregar(Scene cena)
         {
             ITMConducao.PerfilJogador = "";
-            if (!PlayerPrefs.HasKey(ITMKarts.Chave)) return;
+            // V2.1r (bug do .exe numa conta NOVA): sem kart guardado saía logo daqui -> ficava o kart do Karting e os bots
+            // não eram tratados (na corrida do rival apareciam 4 rivais). Agora usa o kart grátis.
+            if (!PlayerPrefs.HasKey(ITMKarts.Chave)) { PlayerPrefs.SetString(ITMKarts.Chave, ITMLoja.KartGratis); PlayerPrefs.Save(); }
             var opcoes = ITMKarts.Opcoes;
             if (opcoes.Count == 0) return;
 

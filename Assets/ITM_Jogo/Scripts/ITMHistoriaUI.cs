@@ -225,11 +225,7 @@ namespace ITMJogo
             var sfp = ITMUI.Txt(fp.transform, "Sub", "todos os mapas, modos e karts que já abriste", 18, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Local(sfp.rectTransform, 0, -40, 480, 24); ITMUI.UmaLinha(sfp, 18, 10);
             ITMUI.TextoDe(fp).rectTransform.offsetMin = new Vector2(10, 22);
-            Botao(palco, "Trocar", ITMUI.Hex("3FE0D0"), ITMGemas.TrocaJoias + " JOIAS = " + ITMGemas.TrocaMoedas + " MOEDAS", 24, ITMUI.AzulEscuro, 1690, 990, 380, 80, () =>
-            {
-                if (!ITMGemas.Trocar()) { ITMSons.Erro(); Avisar("PRECISAS DE " + ITMGemas.TrocaJoias + " JOIAS (TENS " + ITMGemas.Joias + ")"); return; }
-                ITMSons.Compra(); MostrarMundo(); Avisar("+" + ITMGemas.TrocaMoedas + " MOEDAS · TENS " + ITMLoja.Moedas);
-            });
+            // V2.1r: a troca de JOIAS por moedas saiu (as joias ficam só para karts, dourados e skins)
             Aviso();
         }
 

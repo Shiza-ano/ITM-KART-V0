@@ -114,7 +114,7 @@ namespace ITMJogo
             return null;
         }
 
-        static void TituloAdmin()
+        public static void TituloAdmin()
         {
             ITMProgresso.DesbloquearTitulo("a:1");
             ITMProgresso.EquiparTitulo(1, "a:1");
