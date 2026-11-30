@@ -491,7 +491,7 @@ namespace ITMJogo
             tonto.Comecar(ITMPista.EJogador(k) ? 1.2f : 2.2f);
             if (ITMPista.EJogador(k))
             {
-                ITMPowerups.Ecra(new Color(0.36f, 0.38f, 0.43f, 0.97f), 3.2f);
+                ITMPowerups.Ecra(new Color(0.36f, 0.38f, 0.43f, 0.97f), 1.8f);   // V2.1r: o fumo dura menos (era 3,2 s)
                 ITMPista.Mensagem("NÃO SE VÊ NADA!");
                 ITMSons.Erro();
             }

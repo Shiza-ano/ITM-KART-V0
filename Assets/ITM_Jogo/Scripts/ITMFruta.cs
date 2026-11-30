@@ -254,7 +254,8 @@ namespace ITMJogo
                 if (filaFalta[p.fila] == 0) { Apanhadas += 3; Total += 3; msg = "TRILHO PERFEITO! +3"; pontos += 500 * Multi; }   // o bónus não baixa a percentagem de ninguém
             }
             if (msg.Length > 0 && tCombo != null) { tCombo.text = msg; comboMostrar = 1.4f; }
-            if (combo % 5 == 0 || p.ouro) ITMSons.Caixa();   // som só nos marcos (5, 10, 15...) e na dourada
+            if (ITMPista.EJogador(k)) ITMSons.Fruta(combo);   // V2.1r: cada fruta faz um "bloop" que sobe com o combo
+            if (combo % 5 == 0 || p.ouro) ITMSons.Caixa();   // e um brilho nos marcos (5, 10, 15...) e na dourada
             Atualizar();
         }
 

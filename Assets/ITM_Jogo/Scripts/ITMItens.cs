@@ -223,7 +223,8 @@ namespace ITMJogo
                 if (i == Item.Trovoada && pista != null && kart != null && pista.Posicao(kart) >= pista.TotalCorredores) st.trovoadaEmUltimo = true;
             }
             cargas--;
-            if (!bot) { ITMSons.Poder(i, true); ITMVozes.Jogador(jogadorN, "cor", 0.9f); }   // v0.9o: som do item; v0.9v: o piloto fala quase sempre
+            if (!bot) { ITMSons.Poder(i, true); ITMVozes.Jogador(jogadorN, "cor", 0.9f); }
+            else if (kart != null) ITMSons.Poder(i, false, kart.transform.position);   // V2.1r: os itens dos bots ouvem-se pela distância   // v0.9o: som do item; v0.9v: o piloto fala quase sempre
             if (cargas <= 0) item = Item.Nada;
             if (cargas <= 0 && ITMPoderes.Ativo) { inicioRecarga = ITMPista.TempoCorrida; proximoPoder = inicioRecarga + 55f; }
             else usarEm = Time.time + Random.Range(0.6f, 1.5f);
@@ -313,7 +314,7 @@ namespace ITMJogo
             if (!bot && kart != null) ITMPoderAnuncio.Onda(kart.transform, new Color(1f, 0.82f, 0.25f));   // v0.9q: sem cartão (usar e pronto)
             var pj = ITMPista.Atual != null ? ITMPista.Atual.KartJogador : null;
             bool perto = !bot || (pj != null && kart != null && (kart.transform.position - pj.transform.position).sqrMagnitude < 1600f);
-            if (perto && p.passos != null && p.passos.Length > 0) ITMSons.Poder(p.passos[0].tipo, !bot);   // v0.9o: som de cada poder (os bots só perto de ti)
+            if (perto && p.passos != null && p.passos.Length > 0 && kart != null) ITMSons.Poder(p.passos[0].tipo, !bot, kart.transform.position);   // v0.9o: som de cada poder (os bots só perto de ti)
             StartCoroutine(Executar(p));
         }
 
@@ -349,7 +350,7 @@ namespace ITMJogo
                         case Item.BolaRolante: ITMPoderesFX.BolaRolante(this, ps.dur); break;
                         case Item.Orbita: ITMPoderesFX.Orbita(this, ps.dur); break;
                         case Item.Laser: ITMPoderesFX.Laser(this, ps.forca); break;
-                        case Item.Lava: ITMPoderesFX.Lava(this, ps.forca, ps.dur, 6f); break;
+                        case Item.Lava: ITMPoderesFX.Lava(this, ps.forca, ps.dur, 9f); break;   // V2.1r: o rasto de lava dura 9 s (eram 6)
                         case Item.Hipnose: ITMPoderesFX.Hipnose(this, Mathf.RoundToInt(ps.forca), ps.dur); break;
                         case Item.Nuvem: ITMPoderesFX.Nuvem(this, ps.dur, ps.forca); break;
                         case Item.TempoParado: ITMPoderesFX.TempoParado(this, ps.dur); break;
@@ -403,7 +404,7 @@ namespace ITMJogo
                 var aa = ITMAnimPiloto.De(atacante);
                 if (aa != null) aa.Tocar(ITMAnimPiloto.Tipo.Festejar, 1f);
             }
-            if (!bot) { Msg("UPS!"); ITMSons.Erro(); }
+            if (!bot) { Msg("UPS!"); ITMSons.Impacto(); }
         }
 
         // ---- pião visual: roda só as peças visíveis (não os colisores nem as rodas da física)

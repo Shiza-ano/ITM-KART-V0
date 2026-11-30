@@ -334,7 +334,7 @@ namespace ITMJogo
         static int[] Uns(int n) { var a = new int[n]; for (int i = 0; i < n; i++) a[i] = 1; return a; }
         readonly bool[] dourado = new bool[Karts.Length];
         readonly List<Image>[] barras = { new List<Image>(), new List<Image>(), new List<Image>(), new List<Image>() };
-        Text tNome, tCC, tNivel, tAviso, tCor, tMais, tCarteira, tNota;
+        Text tNome, tCC, tNivel, tAviso, tCor, tMais, tCarteira, tNota, tJoias;
         readonly List<RectTransform> botoesMais = new List<RectTransform>();
         readonly List<Text> textosMais = new List<Text>();
         Image iconePiloto;
@@ -485,6 +485,13 @@ namespace ITMJogo
             ITMUI.PosC(moeda.rectTransform, 62, 92, 96, 96);
             tCarteira = ITMUI.Txt(cart.transform, "Valor", "", 40, ITMUI.Hex("ffb43a"), TextAnchor.MiddleLeft);
             ITMUI.Local(tCarteira.rectTransform, 30, 0, 250, 60);
+            // V2.1r: contador de JOIAS por baixo das moedas (antes não aparecia em lado nenhum da garagem)
+            var cartJ = ITMUI.Img(palco, "CarteiraJoias", "Sprites/pilula", ITMUI.Hex("1e1f24"));
+            ITMUI.PosC(cartJ.rectTransform, 205, 172, 330, 64);
+            var joia = ITMUI.Img(palco, "Joia", "Sprites/joia", Color.white); joia.preserveAspect = true;
+            ITMUI.PosC(joia.rectTransform, 62, 172, 80, 80);
+            tJoias = ITMUI.Txt(cartJ.transform, "Valor", "", 36, ITMUI.Hex("3FE0D0"), TextAnchor.MiddleLeft);
+            ITMUI.Local(tJoias.rectTransform, 30, 0, 250, 56);
 
             // cartão branco com as 4 melhorias
             var tabua = ITMUI.Img(palco, "Tabua", "Sprites/painel", ITMUI.Hex("f3f2ec"));
@@ -1197,6 +1204,7 @@ namespace ITMJogo
                 {
                     // V2: comprar o dourado com JOIAS (+4 km/h)
                     int preco = ITMGemas.Preco(Raridade(atual));
+                    if (ITMGemas.Gemas >= preco && !Confirmar("dourado" + atual, "DOURADO POR " + preco + " JOIAS?")) return;
                     if (!ITMGemas.ComprarDourado(Karts[atual].id, Raridade(atual)))
                     {
                         ITMSons.Erro(); Aviso("DOURADO: " + preco + " JOIAS (+4 KM/H)\n<size=40>TENS " + ITMGemas.Gemas + " · GANHAM-SE NO MODO HISTÓRIA</size>"); return;
@@ -1394,6 +1402,16 @@ namespace ITMJogo
             AtualizarUI();
         }
 
+        // V2.1r CONFIRMAR COMPRAS (pedido do Augusto): o 1.º clique pergunta, o 2.º (em 5 s) compra
+        string confirmar; float confirmarAte;
+        bool Confirmar(string chave, string pergunta)
+        {
+            if (confirmar == chave && Time.unscaledTime < confirmarAte) { confirmar = null; return true; }
+            confirmar = chave; confirmarAte = Time.unscaledTime + 5f;
+            ITMSons.Passar(); Aviso(pergunta + "\n<size=40>carrega outra vez para confirmar</size>");
+            return false;
+        }
+
         void ComprarKart()
         {
             int preco = PrecoJoias(atual);
@@ -1401,6 +1419,7 @@ namespace ITMJogo
             // V2.1r: só se compram karts de biomas já abertos no modo história
             int bk, ik;
             if (BiomaDe(atual, out bk, out ik) && !ITMHistoria.BiomaAberto(bk)) { ITMSons.Erro(); Aviso("BIOMA FECHADO\n<size=40>abre o " + ITMHistoria.Biomas[bk].nome + " no modo história para o poderes comprar</size>"); return; }
+            if (ITMGemas.Joias >= preco && !Confirmar("kart" + atual, "COMPRAR " + Karts[atual].nome + " POR " + preco + " JOIAS?")) return;
             if (!ITMGemas.Gastar(preco)) { ITMSons.Erro(); Aviso("FALTAM " + (preco - ITMGemas.Joias) + " JOIAS\n<size=40>" + OndeSeGanha(atual) + "</size>"); return; }
             Dar(Karts[atual].id);
             ITMSons.Compra();
@@ -1453,6 +1472,7 @@ namespace ITMJogo
                                     : Forca(atual, g3).ToString("0.00");
             }
             tCarteira.text = carteira.ToString("#,0").Replace(",", " ");
+            if (tJoias != null) tJoias.text = ITMGemas.Joias + " JOIAS";
             if (tNota != null)
                 tNota.text = ITMJornada.GomosGratis > 0
                     ? "<color=#2BA84A><b>" + ITMJornada.GomosGratis + " MELHORIA" + (ITMJornada.GomosGratis > 1 ? "S" : "") + " GRÁTIS</b></color> · o próximo em " + ITMJornada.KmParaGomo.ToString("0") + " km"
@@ -1494,7 +1514,7 @@ namespace ITMJogo
         {
             if (prato == null) return;
             if (iconePiloto != null) { float e = iconePiloto.transform.localScale.x; if (e > 1.001f) iconePiloto.transform.localScale = Vector3.one * Mathf.Lerp(e, 1f, Time.unscaledDeltaTime * 10f); }
-            if (tCarteira != null && Time.frameCount % 15 == 0) tCarteira.text = carteira.ToString("#,0").Replace(",", " ");   // (o admin pode dar moedas a meio)
+            if (tCarteira != null && Time.frameCount % 15 == 0) { tCarteira.text = carteira.ToString("#,0").Replace(",", " "); if (tJoias != null) tJoias.text = ITMGemas.Joias + " JOIAS"; }   // (o admin pode dar moedas a meio)
             if (bonusAviso && tAviso != null) { bonusAviso = false; Aviso("BEM-VINDO À GARAGEM!\n<size=40>+500 MOEDAS PARA OS PRIMEIRAS MELHORIAS</size>"); }
             float dt = Time.unscaledDeltaTime;
             if (Time.unscaledTime - ultimoToque > 2f) prato.Rotate(0f, rodar * dt, 0f, Space.Self);

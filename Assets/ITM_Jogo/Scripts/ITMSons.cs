@@ -73,7 +73,7 @@ namespace ITMJogo
         {
             if (!CliqueLigado) return;   // v0.9v: desligado a pedido (o som continua em Resources/ITM_Sons/clique.ogg)
             var f = Ficheiro("clique");
-            if (f != null) { Fonte().PlayOneShot(f, 0.35f); return; }
+            if (f != null) { Fonte().PlayOneShot(f, 0.16f); return; }   // V2.1r: mais subtil (testers)
             if (clique == null) clique = Bip("clique", 0.09f, 880f, 1320f, 0.35f, false);
             Fonte().PlayOneShot(clique);
         }
@@ -119,24 +119,100 @@ namespace ITMJogo
         {
             if (Time.unscaledTime - ultimoToque < 0.25f) return; ultimoToque = Time.unscaledTime;
             if (toque == null) toque = Ruido("toque", 0.16f, 0.08f, 0.9f, 0.5f);
-            Fonte().PlayOneShot(toque, 0.6f);
+            Fonte().PlayOneShot(toque, 0.8f);
         }
         public static void Impacto()
         {
             ultimoToque = Time.unscaledTime;
-            if (impacto == null) impacto = Ruido("impacto", 0.45f, 0.35f, 1f, 0.15f);
-            Fonte().PlayOneShot(impacto, 0.9f);
+            if (impacto == null) impacto = Ruido("impacto", 0.5f, 0.45f, 1.3f, 0.12f);
+            Fonte().PlayOneShot(impacto, 1f);
+            if (miniExpC == null) miniExpC = Som("miniexp", 0.35f, 180f, 60f, 0.8f, 0f, 0f, false, 70f, 0.6f, 300f);
+            Fonte().PlayOneShot(miniExpC, 0.35f);   // V2.1r: mais "peso" na pancada
         }
-        public static void Boost()
+        // V2.1r: turbo sem item = RAJADA DE VENTO (era um "swipe" que nem se notava). Os dos outros ouvem-se pela distância.
+        public static void Boost(float vol = 1f)
         {
-            if (Time.unscaledTime - ultimoBoost < 0.3f) return; ultimoBoost = Time.unscaledTime;
+            if (Time.unscaledTime - ultimoBoost < 0.25f) return; ultimoBoost = Time.unscaledTime;
             if (boost == null)
             {
-                int sr = 44100, n = sr / 2; var d = new float[n]; var rng = new System.Random(7); float lp = 0f;
-                for (int i = 0; i < n; i++) { float t = (float)i / n; lp += ((float)(rng.NextDouble() * 2 - 1) - lp) * Mathf.Lerp(0.02f, 0.25f, t); d[i] = lp * Mathf.Sin(t * Mathf.PI) * 0.8f; }
+                int sr = 44100, n = (int)(sr * 0.8f); var d = new float[n]; var rng = new System.Random(7); float lp = 0f, lp2 = 0f;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = (float)i / n;
+                    float w = (float)(rng.NextDouble() * 2 - 1);
+                    lp += (w - lp) * Mathf.Lerp(0.06f, 0.32f, Mathf.Sin(t * Mathf.PI));   // o "vento" abre e fecha
+                    lp2 += (lp - lp2) * 0.5f;
+                    float env = Mathf.Min(1f, t * 12f) * Mathf.Pow(1f - t, 1.4f);
+                    d[i] = (lp - lp2 * 0.6f) * env * 1.6f;
+                }
                 boost = AudioClip.Create("boost", n, 1, sr, false); boost.SetData(d, 0);
             }
-            Fonte().PlayOneShot(boost, 0.5f);
+            Fonte().PlayOneShot(boost, 0.65f * vol);
+        }
+
+        // V2.1r: sons com TOM (mini-turbo a subir de nível, frutas em combo, moedas): fontes próprias com pitch
+        static readonly AudioSource[] tons = new AudioSource[4]; static int tomI;
+        static void Tom(AudioClip c, float pitch, float vol)
+        {
+            if (c == null) return;
+            var f = tons[tomI];
+            if (f == null)
+            {
+                var go = new GameObject("ITM_SonsTom" + tomI); Object.DontDestroyOnLoad(go);
+                f = go.AddComponent<AudioSource>(); f.playOnAwake = false; f.spatialBlend = 0f; tons[tomI] = f;
+            }
+            tomI = (tomI + 1) % tons.Length;
+            f.pitch = pitch; f.volume = ITMAudio.Efeitos; f.PlayOneShot(c, vol);
+        }
+        static AudioClip chimeMT, frutaC, moedaC, explosaoC, miniExpC;
+        public static void MiniTurboNivel(int n)
+        {
+            if (chimeMT == null) chimeMT = Melodia("mt", new[] { 1046f, 1568f }, new[] { 0.05f, 0.12f }, 0.22f, false);
+            Tom(chimeMT, new[] { 1f, 1f, 1.26f, 1.5f }[Mathf.Clamp(n, 0, 3)], 0.8f);
+        }
+        // fruta: "bloop" sumarento + brilho, cada vez mais agudo com o combo (como no Angry Birds Go)
+        public static void Fruta(int combo)
+        {
+            if (frutaC == null)
+            {
+                int sr = 44100, n = (int)(sr * 0.22f); var d = new float[n]; double fa = 0, fb = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = (float)i / n;
+                    fa += 2 * Mathf.PI * Mathf.Lerp(420f, 980f, Mathf.Sqrt(t)) / sr;
+                    fb += 2 * Mathf.PI * 2350f / sr;
+                    float env = Mathf.Min(1f, t * 80f) * Mathf.Pow(1f - t, 2f);
+                    d[i] = (Mathf.Sin((float)fa) * 0.55f + Mathf.Sin((float)fb) * 0.18f * (1f - t)) * env;
+                }
+                frutaC = AudioClip.Create("fruta", n, 1, sr, false); frutaC.SetData(d, 0);
+            }
+            Tom(frutaC, 1f + Mathf.Min(combo, 15) * 0.045f, 0.7f);
+        }
+        // moeda apanhada na pista: "pop" curtinho e baixo (nada de "ding" de máquina)
+        static float ultimaMoeda;
+        public static void MoedaApanhada()
+        {
+            if (Time.unscaledTime - ultimaMoeda < 0.07f) return; ultimaMoeda = Time.unscaledTime;
+            if (moedaC == null) moedaC = Bip("moedaPop", 0.06f, 1600f, 2300f, 0.22f, false);
+            Tom(moedaC, Random.Range(0.94f, 1.08f), 0.5f);
+        }
+        // explosões: TNT das A-B (grande) e motor que rebenta / mini-turbo falhado (pequena)
+        public static void Explosao(float vol = 1f)
+        {
+            if (explosaoC == null) explosaoC = Som("explosao", 0.9f, 110f, 30f, 0.85f, 0f, 0f, false, 55f, 0.75f, 300f);
+            Fonte().PlayOneShot(explosaoC, vol);
+        }
+        public static void MiniExplosao()
+        {
+            if (miniExpC == null) miniExpC = Som("miniexp", 0.35f, 180f, 60f, 0.8f, 0f, 0f, false, 70f, 0.6f, 300f);
+            Fonte().PlayOneShot(miniExpC, 0.8f);
+        }
+        // volume pela distância ao jogador: perto ouve-se, a 45 m já não (sons dos outros pilotos e dos obstáculos)
+        public static float PelaDistancia(Vector3 pos, float raio = 45f)
+        {
+            var p = ITMPista.Atual; if (p == null || p.KartJogador == null) return 0f;
+            float d = Vector3.Distance(p.KartJogador.transform.position, pos);
+            return Mathf.Clamp01(1f - d / raio);
         }
 
         public static void Passar()
@@ -169,7 +245,7 @@ namespace ITMJogo
 
         public static void Caixa()
         {
-            if (caixa == null) caixa = Bip("caixa", 0.35f, 300f, 1200f, 0.3f, true);
+            if (caixa == null) caixa = Melodia("caixa", new[] { 1046f, 1318f, 1568f, 2093f }, new[] { 0.04f, 0.04f, 0.04f, 0.16f }, 0.16f, false);   // V2.1r: brilho (era um "salto")
             Fonte().PlayOneShot(caixa);
         }
 
@@ -260,10 +336,11 @@ namespace ITMJogo
             if (sonsPoder.TryGetValue(i, out c) && c != null) return c;
             switch (i)
             {
-                case ITMItens.Item.Onda: case ITMItens.Item.Bomba: c = Som("p_boom", 0.7f, 120f, 40f, 0.75f, 0f, 0f, false, 70f, 0.55f, 200f); break;
+                case ITMItens.Item.Onda: c = Som("p_nota", 1.0f, 1320f, 1320f, 0f, 6f, 0.02f, false, 0f, 0.28f, 30f); break;   // V2.1r: NOTA ALTA (era onda do mar)
+                case ITMItens.Item.Bomba: c = Som("p_boom", 0.7f, 120f, 40f, 0.75f, 0f, 0f, false, 70f, 0.55f, 200f); break;
                 case ITMItens.Item.Laser: c = Som("p_laser", 0.4f, 1800f, 300f, 0.05f, 30f, 0.05f, true, 0f, 0.3f); break;
                 case ITMItens.Item.Voo: c = Som("p_voo", 1.2f, 300f, 900f, 0.7f, 7f, 0.2f, false, 0f, 0.4f, 6f); break;
-                case ITMItens.Item.Ippon:
+                case ITMItens.Item.Ippon: c = Som("p_ippon", 0.55f, 170f, 55f, 0.55f, 0f, 0f, false, 50f, 0.65f, 250f); break;   // V2.1r: projeção de judo (baque)
                 case ITMItens.Item.Mergulho: c = Som("p_mergulho", 0.75f, 1600f, 380f, 0.15f, 0f, 0f, false, 0f, 0.35f); break;
                 case ITMItens.Item.Intangivel: c = Som("p_glitch", 0.55f, 300f, 1400f, 0.2f, 22f, 0.6f, true, 0f, 0.28f); break;
                 case ITMItens.Item.BolhaIma: c = Som("p_bolha", 0.55f, 600f, 1250f, 0f, 12f, 0.08f, false, 0f, 0.35f); break;
@@ -276,7 +353,8 @@ namespace ITMJogo
                 case ITMItens.Item.TempoParado: c = Som("p_tempo", 1.1f, 800f, 110f, 0.05f, 3f, 0.15f, false, 0f, 0.35f); break;
                 case ITMItens.Item.Turbo: case ITMItens.Item.TriploTurbo: case ITMItens.Item.Lenda: c = Som("p_turbo", 0.6f, 200f, 700f, 0.55f, 0f, 0f, false, 0f, 0.4f, 12f); break;
                 case ITMItens.Item.Escudo: c = Som("p_escudo", 0.45f, 500f, 1000f, 0f, 10f, 0.05f, false, 0f, 0.3f); break;
-                case ITMItens.Item.Oleo: case ITMItens.Item.Muro: case ITMItens.Item.Fumo: c = Som("p_largar", 0.35f, 220f, 120f, 0.5f, 0f, 0f, false, 80f, 0.4f); break;
+                case ITMItens.Item.Oleo: c = Som("p_oleo", 0.5f, 320f, 80f, 0.6f, 16f, 0.35f, false, 0f, 0.4f, 90f); break;   // V2.1r: "splash" de líquido a cair
+                case ITMItens.Item.Muro: case ITMItens.Item.Fumo: c = Som("p_largar", 0.35f, 220f, 120f, 0.5f, 0f, 0f, false, 80f, 0.4f); break;
                 default: c = Som("p_lancar", 0.3f, 500f, 1100f, 0.2f, 0f, 0f, true, 0f, 0.25f); break;
             }
             sonsPoder[i] = c;
@@ -284,14 +362,30 @@ namespace ITMJogo
         }
 
         // toca o som de um poder ou item (o do jogador alto; o dos outros mais baixo)
-        public static void Poder(ITMItens.Item i, bool meu)
+        // V2.1r: os ficheiros que não combinavam com o poder (onda do mar na NOTA ALTA, papel no PNG GUY, "abastecer" no
+        // ÓLEO, mergulho no IPPON) foram trocados por sons sintetizados; turbo, escudo e tornado mais baixos.
+        static readonly System.Collections.Generic.HashSet<ITMItens.Item> semFicheiro = new System.Collections.Generic.HashSet<ITMItens.Item>
+            { ITMItens.Item.Onda, ITMItens.Item.Intangivel, ITMItens.Item.Oleo, ITMItens.Item.Ippon };
+        static float Ganho(ITMItens.Item i)
         {
-            // V2.1q (testers): a BOLA soava a canhão — agora é um pontapé (baque curto e seco)
-            if (i == ITMItens.Item.Bola) { if (pontape == null) pontape = Ruido("pontape", 0.13f, 0.55f, 1f, 0.25f); Fonte().PlayOneShot(pontape, meu ? 0.9f : 0.25f); return; }
-            var f = Ficheiro("Poderes/" + i.ToString().ToLowerInvariant());   // v0.9v: sons do ficheiro dos power-ups
+            switch (i)
+            {
+                case ITMItens.Item.Turbo: case ITMItens.Item.TriploTurbo: case ITMItens.Item.Lenda: return 0.6f;
+                case ITMItens.Item.Escudo: return 0.5f;
+                case ITMItens.Item.Tornado: return 0.6f;
+            }
+            return 1f;
+        }
+        // toca o som de um poder ou item: o do jogador alto; o dos outros pela DISTÂNCIA (raio de 45 m)
+        public static void Poder(ITMItens.Item i, bool meu) { Poder(i, meu, meu ? 1f : 0.35f); }
+        public static void Poder(ITMItens.Item i, bool meu, Vector3 pos) { if (meu) Poder(i, true, 1f); else { float d = PelaDistancia(pos); if (d > 0.02f) Poder(i, false, d); } }
+        static void Poder(ITMItens.Item i, bool meu, float perto)
+        {
+            // V2.1q: a BOLA é um pontapé; V2.1r: com mais peso
+            if (i == ITMItens.Item.Bola) { if (pontape == null) pontape = Ruido("pontape", 0.18f, 0.4f, 1.2f, 0.25f); Fonte().PlayOneShot(pontape, meu ? 1f : 0.6f * perto); return; }
+            var f = semFicheiro.Contains(i) ? null : Ficheiro("Poderes/" + i.ToString().ToLowerInvariant());
             var c = f != null ? f : SomDe(i);
-            // o power-up do jogador ouve-se bem (a música já não baixa — V2); os dos outros ficam baixinhos
-            Fonte().PlayOneShot(c, meu ? 0.7f / Efeitos : 0.25f);   // V2.1q: itens 30 % mais baixos (testers)
+            Fonte().PlayOneShot(c, (meu ? 0.7f / Efeitos : 0.6f * perto) * Ganho(i));
         }
     }
 }

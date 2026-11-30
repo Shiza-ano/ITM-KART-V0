@@ -402,7 +402,7 @@ namespace ITMJogo
                 asa.name = "Asa";
             }
             float v0 = k.Rigidbody != null ? k.Rigidbody.linearVelocity.magnitude : 20f;
-            it.StartCoroutine(PeloAr(k, p, Mathf.Max(v0, 30f), dur, 4.5f, -1, null, g));
+            it.StartCoroutine(PeloAr(k, p, Mathf.Max(v0 * 1.35f, 42f), dur, 4.5f, -1, null, g));   // V2.1r: voar passa a ser 35 % mais rápido (testers: era mais lento que conduzir)
         }
 
         // ------------------------------------------------------------ 14. MERGULHO (Gavião): para a frente do kart da frente

@@ -591,7 +591,8 @@ namespace ITMJogo
                 if (Mathf.Abs(d.y) > 2.2f || new Vector2(d.x, d.z).sqrMagnitude > 1.65f * 1.65f) continue;
                 ITMPowerups.Atingir(k, null, "tnt", 1.6f);
                 if (k.Rigidbody != null) k.Rigidbody.linearVelocity = k.Rigidbody.linearVelocity * 0.35f + Vector3.up * 7f;
-                if (ITMPista.EJogador(k)) { ITMPista.Mensagem("BUUUM!"); ITMSons.Erro(); ITMCamaraColisao.Abanar(0.9f); }
+                if (ITMPista.EJogador(k)) { ITMPista.Mensagem("BUUUM!"); ITMSons.Explosao(); ITMCamaraColisao.Abanar(0.9f); }
+                else { float dd = ITMSons.PelaDistancia(k.transform.position); if (dd > 0.05f) ITMSons.Explosao(dd * 0.7f); }   // V2.1r: TNT com explosão
                 var b = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 Destroy(b.GetComponent<Collider>());
                 b.transform.position = transform.position + Vector3.up;
@@ -673,7 +674,7 @@ namespace ITMJogo
                     ultimoGolpe[i] = Time.time;
                     ITMPowerups.Atingir(k, null, "esmagador", 1.5f);
                     if (k.Rigidbody != null) k.Rigidbody.linearVelocity *= 0.6f;
-                    if (ITMPista.EJogador(k)) { ITMPista.Mensagem("ESMAGADO!"); ITMSons.Erro(); }
+                    if (ITMPista.EJogador(k)) { ITMPista.Mensagem("ESMAGADO!"); ITMSons.Impacto(); }
                 }
             }
         }
@@ -757,7 +758,7 @@ namespace ITMJogo
                     ITMPowerups.Atingir(k, null, "comboio", 1.5f);
                     if (k.Rigidbody != null)
                         k.Rigidbody.linearVelocity = transform.forward * (l.z >= 0f ? 8f : -8f) + transform.right * 5f + Vector3.up * 3f;
-                    if (ITMPista.EJogador(k)) { ITMPista.Mensagem(estilo == 2 ? "OLHA O MATE!" : "ATROPELADO!"); ITMSons.Erro(); }
+                    if (ITMPista.EJogador(k)) { ITMPista.Mensagem(estilo == 2 ? "OLHA O MATE!" : "ATROPELADO!"); ITMSons.Impacto(); }
                 }
             }
         }

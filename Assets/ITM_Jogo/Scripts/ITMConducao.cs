@@ -260,7 +260,7 @@ namespace ITMJogo
         }
         ITMItens itens;
         float pausaMiniTurbo;
-        bool precisaSoltar;
+        bool precisaSoltar; float contraT;
         public float voarAte = -1f;          // atalho: o ITMAtalho está a levar o kart pelo ar (não o puxar para o chão)
         public int moedasCorrida;          // 0..10 (velocidade extra)
         float carga;                        // carga do mini-turbo
@@ -427,7 +427,7 @@ namespace ITMJogo
                 semMoverAte = Time.time + 1.5f;
                 kart.SetCanMove(false);
                 Msg("MOTOR EXPLODIU!");
-                ITMSons.Erro();
+                ITMSons.MiniExplosao();
             }
             else if (resultado == 2) ITMMoeda.Turbo(kart, 5f, 0.8f, "arranque"); // bots: arranque bom
         }
@@ -507,13 +507,17 @@ namespace ITMJogo
             {
                 if (!estavaADerrapar) { direcaoDrift = kart.Input.TurnInput >= 0f ? 1 : -1; carga = 0f; nivelMostrado = 0; }
                 float vir = kart.Input.TurnInput * direcaoDrift;
+                // V2.1r (testers: drift logo a seguir para o lado contrário não carregava): se o drift continua mas viras
+                // com força para o OUTRO lado durante 0,2 s, conta como um drift novo nesse sentido
+                if (vir < -0.6f) { contraT += Time.deltaTime; if (contraT > 0.2f) { direcaoDrift = -direcaoDrift; carga = 0f; nivelMostrado = 0; contraT = 0f; vir = -vir; } }
+                else contraT = 0f;
                 float rapidez = vir > 0.6f ? 1.45f : vir > 0.25f ? 1f : vir > -0.25f ? 0.35f : 0.15f;
                 var rbd = kart.Rigidbody;
                 if (rbd != null && rbd.linearVelocity.magnitude < baseTop * 0.45f) rapidez *= 0.3f;   // devagar quase não carrega
                 if (Time.time < pausaMiniTurbo || precisaSoltar) rapidez = 0f;
                 carga += Time.deltaTime * rapidez * taxaMiniTurbo;
                 int n = Nivel(carga);
-                if (n > nivelMostrado && n > 0 && !bot) { nivelMostrado = n; ITMSons.Passar(); }
+                if (n > nivelMostrado && n > 0 && !bot) { nivelMostrado = n; ITMSons.MiniTurboNivel(n); }   // V2.1r: um som por nível (mais agudo)
             }
             else if (estavaADerrapar)
             {
@@ -523,7 +527,7 @@ namespace ITMJogo
                     float[] forca = { 0f, 4f, 6.5f, 10f };     // v0.9o: o ULTRA vale mais (premeia quem domina o drift)
                     float[] tempo = { 0f, 0.6f, 1f, 1.6f };
                     ITMMoeda.Turbo(kart, forca[nivel], tempo[nivel], "drift");
-                    pausaMiniTurbo = Time.time + 0.6f;   // v0.9o: era 0,9 s
+                    pausaMiniTurbo = Time.time + 0.25f;   // V2.1r: era 0,6 s (o drift seguinte não carregava)
                     if (nivel == 3) Animar(ITMAnimPiloto.Tipo.Festejar, 0.9f);
                     Msg(nivel == 3 ? "ULTRA MINI-TURBO!" : nivel == 2 ? "SUPER MINI-TURBO!" : "MINI-TURBO!");
                     var st = Stats;
@@ -676,7 +680,10 @@ namespace ITMJogo
             Vector3 w = rb.angularVelocity;
             Vector3 frente = kart.transform.forward;
             float rolar = Vector3.Dot(w, frente);
-            if (Mathf.Abs(rolar) > 0.5f) rb.angularVelocity = w - frente * rolar * (chao ? 0.25f : 0.1f);
+            if (Mathf.Abs(rolar) > 0.5f) rb.angularVelocity = w - frente * rolar * (chao ? 0.6f : 0.1f);   // V2.1r: 0,25 -> 0,6 no chão
+            // V2.1r (testers: nas rampas inclinadas/curvas A-B o drift batia num "degrau" invisível e o kart capotava):
+            // se já está deitado de lado (mais de ~55°) e ainda toca no chão, põe-se direito logo ali
+            if (chao && up.y < 0.57f) Endireitar(false);
         }
 
         // põe o kart direito ali mesmo (sem o levar para trás na pista)
@@ -729,7 +736,7 @@ namespace ITMJogo
                     if (choqueT <= 0f && (!bot || !o.bot))
                     {
                         choqueT = 0.4f; o.choqueT = 0.4f;
-                        ITMSons.Erro();
+                        ITMSons.Toque();   // V2.1r: choque entre karts = som de colisão (era o som de "errado")
                     }
                 }
                 // nunca empurra para cima (era isto que os fazia passar por cima)

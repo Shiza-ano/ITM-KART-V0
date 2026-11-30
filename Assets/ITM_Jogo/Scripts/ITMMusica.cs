@@ -18,18 +18,18 @@ namespace ITMJogo
         // Ficheiros em Resources/ITM_Musica (Ogg, sem silêncio no início/fim, para o loop não ter buraco):
         //   geral_*  = músicas de qualquer mapa · mapa_<nome>_N = exclusivas · boss_historia / boss_final = bosses.
         // A escolha aleatória fica guardada por cena carregada (o HUD mostra o título da mesma música que está a tocar).
-        static readonly string[] Voltas = { "geral_voltas_1", "geral_voltas_2", "geral_todos_1", "geral_todos_2", "geral_todos_3" };
-        static readonly string[] AB = { "geral_ab_1", "geral_todos_1", "geral_todos_2", "geral_todos_3" };
+        static readonly string[] Voltas = { "geral_voltas_1", "geral_voltas_2", "geral_todos_1", "geral_todos_3" };   // V2.1r: sem a geral_todos_2 (testers: "parece um anúncio")
+        static readonly string[] AB = { "geral_ab_1", "geral_todos_1", "geral_todos_3" };
         public static readonly System.Collections.Generic.Dictionary<string, string[]> Listas = new System.Collections.Generic.Dictionary<string, string[]>
         {
             { "ITM_Arena",     new[] { "mapa_arena" } },
-            { "ITM_Favela",    new[] { "mapa_rio_1", "mapa_rio_2", "geral_todos_2" } },
+            { "ITM_Favela",    new[] { "mapa_rio_1", "mapa_rio_2", "geral_todos_1" } },
             { "ITM_RioAB",     new[] { "mapa_rio_1", "mapa_rio_2", "geral_ab_1" } },
             { "ITM_Pizzaria",  new[] { "mapa_pizzaria_1", "geral_voltas_2", "geral_todos_1" } },
             { "ITM_Mecha",     new[] { "mapa_mecha_1", "mapa_mecha_2", "mapa_mecha_espectro_batalha" } },
-            { "ITM_Batalha",   new[] { "mapa_mecha_espectro_batalha", "geral_voltas_1", "geral_todos_2" } },
+            { "ITM_Batalha",   new[] { "mapa_mecha_espectro_batalha", "geral_voltas_1", "geral_todos_3" } },
             { "ITM_Espectro",  new[] { "mapa_mecha_espectro_batalha", "geral_voltas_2", "geral_todos_3" } },
-            { "ITM_Canyon",    new[] { "mapa_canyon_1", "geral_voltas_1", "geral_todos_2" } },
+            { "ITM_Canyon",    new[] { "mapa_canyon_1", "geral_voltas_1", "geral_todos_1" } },
             { "ITM_CanyonAB",  new[] { "mapa_canyon_1", "geral_ab_1", "geral_todos_1" } },
         };
         public static string[] ListaDe(string cena)

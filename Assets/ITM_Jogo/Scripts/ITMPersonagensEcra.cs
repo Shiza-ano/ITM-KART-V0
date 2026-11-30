@@ -277,6 +277,16 @@ namespace ITMJogo
             if (!ITMLoja.PilotoDesbloqueado(id) && ITMDesbloqueios.Especial(id)) { ITMSons.Erro(); Avisar(ITMDesbloqueios.Texto(id).ToUpperInvariant()); return; }
             if (!ITMLoja.PilotoDesbloqueado(id))
             {
+                // V2.1r: confirmar antes de gastar
+                bool skin = !ITMSkins.EBase(id);
+                bool chega = skin ? ITMGemas.Joias >= ITMGemas.PrecoSkin(id) : ITMLoja.Moedas >= ITMLoja.PrecoDoPiloto(id);
+                if (chega && (confirmarCompra != id || Time.unscaledTime > confirmarCompraAte))
+                {
+                    confirmarCompra = id; confirmarCompraAte = Time.unscaledTime + 5f; ITMSons.Passar();
+                    Avisar("COMPRAR " + ITMElenco.Nomes[id].ToUpperInvariant() + " POR " + (skin ? ITMGemas.PrecoSkin(id) + " JOIAS" : ITMLoja.PrecoDoPiloto(id) + " MOEDAS") + "?\n<size=30>carrega outra vez para confirmar</size>");
+                    return;
+                }
+                confirmarCompra = -1;
                 if (!ITMLoja.ComprarPiloto(id)) { ITMSons.Erro(); Avisar(!ITMSkins.EBase(id) ? "FALTAM JOIAS (" + ITMGemas.PrecoSkin(id) + ")" : "FALTAM MOEDAS (" + ITMLoja.PrecoDoPiloto(id) + ")"); return; }
                 ITMSons.Compra(); Avisar(ITMElenco.Nomes[id].ToUpperInvariant() + " É TEU!");
             }
@@ -301,7 +311,7 @@ namespace ITMJogo
             Atualizar(false);
         }
 
-        int confirmarPrata = -1; float confirmarAte;
+        int confirmarPrata = -1; float confirmarAte; int confirmarCompra = -1; float confirmarCompraAte;
         void TrocarVersao()
         {
             int id = Id, atual = ITMVariantes.Escolhida(id), v = (atual + 1) % ITMVariantes.Total;

@@ -144,6 +144,15 @@ namespace ITMJogo
             ITMUI.Local(icMoeda.rectTransform, -62, 0, 54, 54); icMoeda.preserveAspect = true;
             tCarteira = ITMUI.Txt(cart.transform, "Valor", "x " + ITMLoja.Moedas, 36, ITMUI.Amarelo, TextAnchor.MiddleLeft);
             ITMUI.Local(tCarteira.rectTransform, 30, 0, 130, 60);
+            // V2.1r: as JOIAS também à vista no menu (ao lado das moedas)
+            var cartJ = ITMUI.Img(palco, "CarteiraJoias", "Sprites/pilula", ITMUI.Hex("1e1f24"));
+            ITMUI.PosC(cartJ.rectTransform, 1185, 62, 190, 66); Ancorar(cartJ.rectTransform, 1f, 1f);
+            ITMUI.Contorno(cartJ, ITMUI.Hex("3FE0D0"), 2f); ITMUI.Sombra(cartJ, new Color(0f, 0f, 0.1f, 0.55f), 4f);
+            cartJ.pixelsPerUnitMultiplier = 128f / 66f;
+            var icJ = ITMUI.Img(cartJ.transform, "Joia", "Sprites/joia", Color.white); icJ.preserveAspect = true;
+            ITMUI.Local(icJ.rectTransform, -58, 0, 52, 52);
+            var tJ = ITMUI.Txt(cartJ.transform, "Valor", "x " + ITMGemas.Joias, 36, ITMUI.Hex("3FE0D0"), TextAnchor.MiddleLeft);
+            ITMUI.Local(tJ.rectTransform, 25, 0, 120, 60);
 
 
 

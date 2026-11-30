@@ -129,7 +129,7 @@ namespace ITMJogo
                         queimou[j] = true; res[j] = -1;
                         resultado.text = (dois ? "J" + j + ": " : "") + "CEDO DEMAIS! O MOTOR EXPLODIU!";
                         resultado.color = new Color(1f, 0.3f, 0.3f);
-                        ITMSons.Erro();
+                        ITMSons.MiniExplosao();
                         var k = j == 2 ? pista.KartJogador2 : pista.KartJogador;
                         if (k != null)
                         {
