@@ -283,6 +283,8 @@ namespace ITMJogo
         }
 
         // Que personagem ITM conduz este kart (pelo nome "Piloto ITM: ..."); -1 se ainda não há.
+        // V2.1s: muda em cada corrida (as personalidades dos bots não se repetem sempre iguais)
+        public static int TempoInicioSemente = System.Environment.TickCount;
         public static int PilotoDe(ArcadeKart k)
         {
             if (k == null) return -1;

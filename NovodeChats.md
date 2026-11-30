@@ -384,3 +384,6 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] (V2.1s, 3.ª parte) T-Rex LENDA de volta ao original. Karts com as 7 raridades das personagens pelo bioma
       (Porto Comum · Atlântico Raro · Brasil Super Raro · Faroeste Épico · Riviera Mítico · Espectro Lendário ·
       Coroa Celestial) e a garagem (free play e história) passa pelos karts por essa ordem.
+- [x] (V2.1s, 4.ª parte) Bots já não andam em comboio: cada um tem a sua velocidade (0,95–1,05×) e aceleração
+      (0,92–1,08×), diferentes em cada corrida. Build MUITO mais rápida: GPU Resident Drawer desligado e as variantes
+      "Keep All" (instancing e BatchRendererGroup) voltaram ao normal (eram elas que faziam a build passar de 1 h).

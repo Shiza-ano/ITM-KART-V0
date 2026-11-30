@@ -119,16 +119,28 @@ namespace ITMJogo
             // 141 km/h nos A-B, 121 nos de 3 voltas). Antes, no INSANO, iam a 1,01 × ritmo (até +9 %) e pareciam ter um kart melhor que o Coroa.
             float botNormal = ITMHistoria.Ativo ? ITMHistoria.KmhBots(ab) : Mathf.Min(kmhJog * ITMDificuldade.FatorBots, kmhJog * 1.02f, Mathf.Max(kmhJog, ITMGaragemTeste.KmhTopo(ab)));   // V2.1r: na história, velocidade fixa do bioma
             if (teste120) kmh = bot ? (ITMHistoria.EmDesbloqueio ? ITMHistoria.KmhRival(kmhJog, ab) : ITMTacasAB.EmBoss ? ITMTacasAB.KmhBoss() : Mathf.Max(ab ? 110f : 90f, botNormal)) : kmhJog;
+            // V2.1s (bots "em comboio": todos à mesma velocidade, na mesma linha, colados uns aos outros): cada bot tem a SUA
+            // personalidade — velocidade de 0,95 a 1,05 × e aceleração de 0,92 a 1,08 × (fixas na corrida). Assim espalham-se,
+            // lutam entre eles e os da frente são mesmo difíceis de apanhar. O rival/boss do desbloqueio fica como está.
+            float pers = 1f, persAcel = 1f;
+            if (bot && !(ITMHistoria.EmDesbloqueio && !ITMHistoria.BossComEscolta))
+            {
+                var rnd = new System.Random(k.GetInstanceID() * 7919 + ITMPista.TempoInicioSemente);
+                pers = 0.95f + (float)rnd.NextDouble() * 0.10f;
+                persAcel = 0.92f + (float)rnd.NextDouble() * 0.16f;
+                if (ITMHistoria.EmDesbloqueio && ITMPista.PilotoDe(k) == ITMTacasAB.Ativa.piloto) pers = persAcel = 1f;   // o boss com escolta continua o mesmo
+                kmh *= pers;
+            }
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —
             // quanto mais raro, mais depressa acelera (Comum ~5,5 s até ao máximo, Celestial ~3 s)
-            s.Acceleration = bot ? AcelPorRaridade(ChaveBot) * ITMDificuldade.FatorAcelBots : AcelPorRaridade(j2 ? PerfilJogador2 : PerfilJogador);
+            s.Acceleration = bot ? AcelPorRaridade(ChaveBot) * ITMDificuldade.FatorAcelBots * persAcel : AcelPorRaridade(j2 ? PerfilJogador2 : PerfilJogador);
             s.AccelerationCurve = 0.5f;
             // v0.9j fase de teste: aceleração forte para chegar MESMO aos 120 (só com a aceleração da raridade ficava nos 90 e tal)
             if (teste120)
             {
-                s.Acceleration = bot ? (ITMTacasAB.EmBoss ? 15f : ITMGaragemTeste.Acel(kartG, gomos[1]) * ITMDificuldade.FatorAcelBots) : ITMGaragemTeste.Acel(kartG, gomos[1]);
+                s.Acceleration = bot ? (ITMTacasAB.EmBoss ? 15f : ITMGaragemTeste.Acel(kartG, gomos[1]) * ITMDificuldade.FatorAcelBots * persAcel) : ITMGaragemTeste.Acel(kartG, gomos[1]);
                 s.AccelerationCurve = 1f;
                 if (!bot) p.viragem = ITMGaragemTeste.Viragem(kartG, gomos[2]);
                 else if (ITMTacasAB.EmBoss) p.viragem = 5.4f;   // v0.9q: o boss já não perde tempo nas curvas

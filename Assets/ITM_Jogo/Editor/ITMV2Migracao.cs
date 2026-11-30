@@ -66,7 +66,7 @@ namespace ITMJogo
         static void PorFloat(SerializedObject so, string campo, float v) { var p = so.FindProperty(campo); if (p != null) p.floatValue = v; }
 
         // SSAO (sombra suave nos cantos), Forward+ (muitas luzes) e GPU Resident Drawer (props repetidos com pouco CPU)
-        [MenuItem("ITM/V2/2. Gráficos do Unity 6 (SSAO + Forward+ + GPU Resident Drawer)", false, 2)]
+        [MenuItem("ITM/V2/2. Gráficos do Unity 6 (SSAO + Forward+ + GPU Resident Drawer) — NÃO USAR antes da build: ligar o GPU Resident Drawer faz a build demorar mais de 1 h (V2.1s)", false, 2)]
         static void Graficos()
         {
             var pipe = AssetDatabase.LoadAssetAtPath<ScriptableObject>(Pipeline);
