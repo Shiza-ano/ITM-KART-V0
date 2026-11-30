@@ -66,6 +66,116 @@ namespace KartGame.AI
         public static void DefinirPista(Vector3[] pontos, float[] larguras, bool circuito)
         {
             s_Pontos = pontos; s_Larguras = larguras; s_Circuito = circuito;
+            s_Passo = 1f; s_IdxJogador = -1;
+            if (pontos != null && pontos.Length > 1)
+            {
+                float tot = 0f; for (int i = 1; i < pontos.Length; i++) tot += Vector3.Distance(pontos[i - 1], pontos[i]);
+                s_Passo = Mathf.Max(0.1f, tot / (pontos.Length - 1));
+            }
+        }
+
+        // ------------------------------------------------------------ V2.1s PILOTOS COM CABEÇA (pesquisa: GameAIPro cap. 38
+        // "AI in Racing Games", rubber band do "Pure", linhas alternativas para ultrapassar). Cada bot tem uma PERSONA
+        // (perícia, agressividade, consistência); ULTRAPASSA por fora ou por dentro em vez de ficar colado atrás; apanha o
+        // VÁCUO; faz "mini-turbos" à saída das curvas; e o ELÁSTICO (coreógrafo da corrida) puxa os de trás e abranda um
+        // pouco os que fogem demasiado, para a corrida estar sempre disputada.
+        public static float ForcaElastico = 1f;                                  // 0 = sem elástico (o jogo dá-o pela dificuldade)
+        public static System.Func<ArcadeKart> Jogador;                           // o kart do jogador 1 (dado pelo jogo)
+        public static System.Func<ArcadeKart, bool> EBoss;                       // o rival/boss não abranda quando vai à frente
+        static float s_Passo = 1f;
+        static int s_IdxJogador = -1, s_FrameJogador = -1;
+        static ArcadeKart[] s_Karts = new ArcadeKart[0];
+        static float s_KartsT = -10f;
+
+        static int IndicePerto(Vector3 pos, int hint)
+        {
+            int n = Contar(); if (n == 0) return -1;
+            int de = 0, ate = n - 1;
+            if (hint >= 0) { de = hint - 10; ate = hint + 60; }
+            float md = float.MaxValue; int mi = Mathf.Clamp(hint, 0, n - 1);
+            for (int j = de; j <= ate; j++)
+            {
+                int i = s_Circuito ? ((j % n) + n) % n : Mathf.Clamp(j, 0, n - 1);
+                Vector3 d = s_Pontos[i] - pos; float dd = d.x * d.x + d.z * d.z + d.y * d.y * 16f;
+                if (dd < md) { md = dd; mi = i; }
+            }
+            return mi;
+        }
+
+        // metros de avanço deste bot em relação ao jogador (+ = vou à frente)
+        float AvancoSobreJogador()
+        {
+            var j = Jogador != null ? Jogador() : null;
+            if (j == null || Contar() == 0 || m_Idx < 0) return 0f;
+            if (s_FrameJogador != Time.frameCount)
+            {
+                s_FrameJogador = Time.frameCount;
+                s_IdxJogador = IndicePerto(j.transform.position, s_IdxJogador);
+            }
+            int n = Contar(), d = m_Idx - s_IdxJogador;
+            if (s_Circuito) { d = ((d % n) + n) % n; if (d > n / 2) d -= n; }
+            return d * s_Passo;
+        }
+
+        static ArcadeKart[] Karts()
+        {
+            if (Time.time - s_KartsT > 2f || s_Karts == null) { s_KartsT = Time.time; s_Karts = Object.FindObjectsByType<ArcadeKart>(FindObjectsSortMode.None); }
+            return s_Karts;
+        }
+
+        float m_Pericia, m_Agressao;          // persona: 0..1
+        float m_LinhaUltrap, m_UltrapT;       // linha extra para ultrapassar (-0,6..0,6) e quanto tempo dura
+        float m_ElasticoT, m_CurvaPico, m_MiniT;
+        float m_Vacuo;                         // 0..1: atrás de alguém numa reta
+
+        // vê se há um kart à frente na minha linha; se houver, escolhe o lado mais livre e passa
+        void Ultrapassar(Vector3 pos, Vector3 frente, float rapidez)
+        {
+            if (m_UltrapT > 0f) m_UltrapT -= Time.deltaTime;
+            m_Vacuo = Mathf.MoveTowards(m_Vacuo, 0f, Time.deltaTime);
+            Vector3 lado = Vector3.Cross(Vector3.up, frente);
+            foreach (var o in Karts())
+            {
+                if (o == null || o == m_Kart || !o.gameObject.activeInHierarchy) continue;
+                Vector3 d = o.transform.position - pos; d.y = 0f;
+                float fz = Vector3.Dot(d, frente), lx = Vector3.Dot(d, lado);
+                if (fz < 2f || fz > 16f + rapidez * 0.3f || Mathf.Abs(lx) > 3.2f) continue;
+                Vector3 vo = o.Rigidbody != null ? o.Rigidbody.linearVelocity : Vector3.zero;
+                float aproxima = rapidez - Vector3.Dot(vo, frente);
+                if (Mathf.Abs(lx) < 1.6f && fz < 14f) m_Vacuo = 1f;                       // mesmo atrás dele: vácuo
+                if (aproxima < -1f && m_Agressao < 0.6f) continue;                      // ele vai mais rápido: deixa ir
+                if (m_UltrapT <= 0f || Mathf.Sign(m_LinhaUltrap) == Mathf.Sign(lx))
+                {
+                    // passa pelo lado contrário ao dele (se ele vai à direita, eu vou pela esquerda)
+                    m_LinhaUltrap = (lx >= 0f ? -1f : 1f) * Mathf.Lerp(0.45f, 0.62f, m_Agressao);
+                    m_UltrapT = 1.6f + 1.4f * m_Agressao;
+                }
+            }
+        }
+
+        // elástico + vácuo + mini-turbo, todos como "power-ups" curtinhos do ArcadeKart (o próprio kart soma-os)
+        void Ritmo(float maxVBase, float curvaMax)
+        {
+            m_ElasticoT -= Time.deltaTime;
+            m_CurvaPico = Mathf.Max(m_CurvaPico * Mathf.Exp(-Time.deltaTime * 0.6f), curvaMax);
+            // mini-turbo à saída de uma curva forte (como o jogador faz com o drift); os mais habilidosos fazem mais vezes
+            if (m_MiniT > 0f) m_MiniT -= Time.deltaTime;
+            else if (m_CurvaPico > 40f && curvaMax < 14f)
+            {
+                m_CurvaPico = 0f; m_MiniT = 2.5f;
+                if (Random.value < 0.25f + 0.6f * m_Pericia)
+                    m_Kart.AddPowerup(new ArcadeKart.StatPowerup { PowerUpID = "bot_mini", MaxTime = 0.6f + 0.5f * m_Pericia, modifiers = new ArcadeKart.Stats { TopSpeed = maxVBase * 0.1f, Acceleration = 8f } });
+            }
+            if (m_ElasticoT > 0f) return;
+            m_ElasticoT = 0.25f;
+            float extra = 0f;
+            float gap = AvancoSobreJogador();
+            bool boss = EBoss != null && EBoss(m_Kart);
+            if (gap < -8f) extra += Mathf.Clamp01((-gap - 8f) / 140f) * 0.11f * ForcaElastico * (boss ? 0.5f : 1f);   // ficou para trás: puxa
+            else if (gap > 45f && !boss) extra -= Mathf.Clamp01((gap - 45f) / 220f) * 0.07f * ForcaElastico;          // fugiu muito: abranda um pouco
+            extra += m_Vacuo * 0.035f;                                                                                  // vácuo
+            if (Mathf.Abs(extra) > 0.002f)
+                m_Kart.AddPowerup(new ArcadeKart.StatPowerup { PowerUpID = "bot_ritmo", MaxTime = 0.27f, modifiers = new ArcadeKart.Stats { TopSpeed = maxVBase * extra, Acceleration = extra > 0f ? 4f * extra / 0.11f : 0f } });
         }
 
         ArcadeKart m_Kart;
@@ -90,8 +200,11 @@ namespace KartGame.AI
             if (AgentSensorTransform == null) AgentSensorTransform = transform;
             var r = new System.Random(GetInstanceID());
             m_Linha = (float)(r.NextDouble() * 2.0 - 1.0) * 0.35f;
-            m_Ousadia = 0.86f + 0.14f * Habilidade + (float)r.NextDouble() * 0.08f;
             m_Semente = (float)r.NextDouble() * 100f;
+            // V2.1s persona: perícia à volta da habilidade da dificuldade (uns melhores que outros) e agressividade
+            m_Pericia = Mathf.Clamp01(Habilidade + (float)(r.NextDouble() * 0.4 - 0.25));
+            m_Agressao = (float)r.NextDouble();
+            m_Ousadia = 0.95f + 0.05f * m_Pericia;   // era 0,86..1,08 x (os fracos iam a 86 % da velocidade máxima numa reta)
         }
 
         void Start()
@@ -180,7 +293,8 @@ namespace KartGame.AI
                     // linha: a preferida do bot + uma ondulação lenta + um pouco por dentro nas curvas
                     // bots fracos ondulam mais (linha menos limpa): Fácil ±0,32, Insano ±0,15 da meia-largura
                     float onda = (Mathf.PerlinNoise(m_Semente, Time.time * 0.07f) - 0.5f) * (0.3f + 0.35f * (1f - Habilidade));
-                    float l = Mathf.Clamp(m_Linha + onda - curva * 0.35f, -0.6f, 0.6f);
+                    float w = Mathf.Clamp01(m_UltrapT / 0.6f);
+                    float l = Mathf.Clamp(Mathf.Lerp(m_Linha + onda, m_LinhaUltrap, w) - curva * 0.35f, -0.62f, 0.62f);
                     return p + lado * l * Largura(i);
                 }
                 acc += s; a = b; i++;
@@ -232,6 +346,14 @@ namespace KartGame.AI
             }
             else alvo = pos + transform.forward * 10f;
 
+            // V2.1s: ultrapassagens, vácuo, mini-turbos e elástico
+            if (Contar() > 0 && m_JaAndou)
+            {
+                Vector3 fr0 = transform.forward; fr0.y = 0f;
+                if (fr0.sqrMagnitude > 0.01f) Ultrapassar(pos, fr0.normalized, rapidez);
+                Ritmo(m_Kart.baseStats.TopSpeed, curvaMax);
+            }
+
             // virar para o alvo
             Vector3 para = alvo - pos; para.y = 0f;
             Vector3 frente = transform.forward; frente.y = 0f;
@@ -243,11 +365,12 @@ namespace KartGame.AI
             m_ViragemSuave = Mathf.MoveTowards(m_ViragemSuave, vir, Time.deltaTime * (3.5f + 4f * Habilidade));   // reflexos
             // erro de vez em quando (só nos fáceis): levanta o pé ~0,6 s, mais ou menos de 25 em 25 s no Fácil
             if (m_ErroT > 0f) m_ErroT -= Time.deltaTime;
-            else if (Habilidade < 0.75f && Random.value < Time.deltaTime * (0.75f - Habilidade) * 0.11f) m_ErroT = 0.6f;
+            else if (m_Pericia < 0.75f && Random.value < Time.deltaTime * (0.75f - m_Pericia) * 0.11f) m_ErroT = 0.6f;
 
             // velocidade: mais devagar antes das curvas apertadas (e se estiver muito torto em relação ao alvo)
             float fechada = Mathf.Clamp01(curvaMax / GrausCurvaFechada);
-            float desejada = maxV * Mathf.Lerp(1f, VelCurvaFechada, fechada * fechada) * m_Ousadia;
+            float velCurva = Mathf.Lerp(VelCurvaFechada, VelCurvaFechada + 0.18f, m_Pericia);   // V2.1s: os bons travam menos
+            float desejada = maxV * Mathf.Lerp(1f, velCurva, fechada * fechada) * m_Ousadia;
             if (Mathf.Abs(ang) > 70f) desejada = Mathf.Min(desejada, maxV * 0.45f);
             if (m_ErroT > 0f) desejada *= 0.8f;
             bool acelera = rapidez < desejada + 0.5f;

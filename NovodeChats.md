@@ -387,3 +387,7 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] (V2.1s, 4.ª parte) Bots já não andam em comboio: cada um tem a sua velocidade (0,95–1,05×) e aceleração
       (0,92–1,08×), diferentes em cada corrida. Build MUITO mais rápida: GPU Resident Drawer desligado e as variantes
       "Keep All" (instancing e BatchRendererGroup) voltaram ao normal (eram elas que faziam a build passar de 1 h).
+- [x] (V2.1s, 5.ª parte) BOTS NOVOS (KartAgent): persona por bot (perícia/agressividade), velocidade em reta 95–100 %
+      (eram 86–100 %), curvas mais rápidas para os bons, ULTRAPASSAGENS por linha alternativa (deixam de andar em
+      cardume), vácuo (+3,5 %), mini-turbo à saída das curvas e ELÁSTICO (coreógrafo): atrás até +11 % de velocidade,
+      muito à frente até −7 % (o rival/boss não abranda). Força pela dificuldade (Fácil 0,6 ... Insano 1,5; história 1,15).

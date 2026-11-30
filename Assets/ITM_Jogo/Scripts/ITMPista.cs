@@ -62,6 +62,10 @@ namespace ITMJogo
             if (ITMModo.Fruta && fimIdx <= 0) voltas = 1;
             KartGame.AI.KartAgent.DefinirPista(pontos, larguras, fimIdx <= 0);   // V2: os bots seguem a linha da pista
             KartGame.AI.KartAgent.Habilidade = ITMHistoria.Ativo ? ITMHistoria.HabilidadeBots : ITMTacasAB.EmBoss ? 1f : new[] { 0.35f, 0.6f, 0.82f, 1f }[Mathf.Clamp(ITMDificuldade.Atual, 0, 3)];
+            // V2.1s: bots com cabeça — elástico pela dificuldade (Fácil 0,6 · Normal 1 · Difícil 1,25 · Insano 1,5; história 1,15)
+            KartGame.AI.KartAgent.ForcaElastico = ITMHistoria.Ativo ? 1.15f : new[] { 0.6f, 1f, 1.25f, 1.5f }[Mathf.Clamp(ITMDificuldade.Atual, 0, 3)];
+            KartGame.AI.KartAgent.Jogador = () => Atual != null ? Atual.KartJogador : null;
+            KartGame.AI.KartAgent.EBoss = k => ITMHistoria.EmDesbloqueio && PilotoDe(k) == ITMTacasAB.Ativa.piloto;
             Moedas = 0;
             ITMEventos.Reset();
             ITMMundoEspectro.Talvez();   // v0.9p gigantes, relâmpagos e brasas no Mundo do Espectro
