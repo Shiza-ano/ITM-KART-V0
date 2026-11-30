@@ -19,7 +19,7 @@ namespace ITMJogo
         static readonly string[] Nomes =
         {
             "ACENAR", "67", "PASSINHO DO JAMAL", "MOONWALK", "RODOPIO",
-            "PUNHO NO AR", "RUNNING MAN", "FLEXÃO", "FLOSS", "DAB",
+            "MACARENA", "RUNNING MAN", "FLEXÃO", "FLOSS", "DAB",
             "ROBÔ", "GALINHA", "BATERIA NO AR", "VÉNIA", "GLITCH",
         };
 
@@ -162,6 +162,28 @@ namespace ITMJogo
             raiz.localPosition = pos0 + (Vector3.up * p.salto + p.desloc) * esc;
         }
 
+        // V2.1r MACARENA: 8 tempos de 0,42 s — braço direito à frente, o esquerdo, os dois a cruzar, mãos atrás da cabeça
+        // (2 tempos), mãos na anca a abanar (2 tempos) e no fim um saltinho; as ancas abanam o tempo todo.
+        static readonly Vector3[] MacD = { new Vector3(-90, 0, 0), new Vector3(-90, 0, 0), new Vector3(-95, 0, -20), new Vector3(-80, 0, -30), new Vector3(0, 0, 150), new Vector3(0, 0, 150), new Vector3(10, 0, 35), new Vector3(10, 0, 35) };
+        static readonly Vector3[] MacDa = { Vector3.zero, Vector3.zero, Vector3.zero, new Vector3(0, 0, 60), new Vector3(0, 0, 110), new Vector3(0, 0, 110), new Vector3(-70, 0, -40), new Vector3(-70, 0, -40) };
+        static readonly Vector3[] MacE = { new Vector3(10, 0, -8), new Vector3(-90, 0, 0), new Vector3(-95, 0, 20), new Vector3(-80, 0, 30), new Vector3(10, 0, -8), new Vector3(0, 0, -150), new Vector3(10, 0, -8), new Vector3(10, 0, -35) };
+        static readonly Vector3[] MacEa = { Vector3.zero, Vector3.zero, Vector3.zero, new Vector3(0, 0, -60), Vector3.zero, new Vector3(0, 0, -110), Vector3.zero, new Vector3(-70, 0, 40) };
+        static Pose Macarena(float t)
+        {
+            const float Tempo = 0.42f;
+            float x = t / Tempo; int i = Mathf.FloorToInt(x) % 8, a = (i + 7) % 8;
+            float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((x - Mathf.Floor(x)) / 0.35f));
+            var p = new Pose();
+            p.bD = Vector3.Lerp(MacD[a], MacD[i], u); p.aD = Vector3.Lerp(MacDa[a], MacDa[i], u);
+            p.bE = Vector3.Lerp(MacE[a], MacE[i], u); p.aE = Vector3.Lerp(MacEa[a], MacEa[i], u);
+            float anca = S(t * Mathf.PI / Tempo);
+            p.tr = new Vector3(0, 6 * anca, 7 * anca);
+            p.cab = new Vector3(-4, -6 * anca, -5 * anca);
+            p.pE = new Vector3(-8 * Mathf.Max(0f, anca), 0, 0); p.pD = new Vector3(-8 * Mathf.Max(0f, -anca), 0, 0);
+            if (i == 7) p.salto = Mathf.Sin(u * Mathf.PI) * 0.12f;
+            return p;
+        }
+
         static float S(float x) { return Mathf.Sin(x); }
         static float Ruido(int q, int canal) { float v = Mathf.Sin(q * 12.9898f + canal * 78.233f) * 43758.5453f; return (v - Mathf.Floor(v)) * 2f - 1f; }
         static float Pos(float x) { return Mathf.Max(0f, Mathf.Sin(x)); }
@@ -264,18 +286,7 @@ namespace ITMJogo
                     break;
                 }
 
-                case 5: // PUNHO NO AR
-                {
-                    float soco = Abs(t * 6f);
-                    p.bD = new Vector3(-10, 0, 150 + 15 * soco);
-                    p.aD = new Vector3(0, 0, 30 * (1 - soco));
-                    p.bE = new Vector3(10, 0, -35);
-                    p.aE = new Vector3(-70, 0, 40); // mão na anca
-                    p.cab = new Vector3(-12 - 6 * soco, 0, 0);
-                    p.tr = new Vector3(-6, 0, -4);
-                    p.salto = soco * 0.06f;
-                    break;
-                }
+                case 5: return Macarena(t);          // V2.1r: MACARENA (era PUNHO NO AR, muito parecido com o ACENAR)
 
                 case 6: return RunningMan(t);        // v0.9x: RUNNING MAN (era DANÇA DO KART)
 

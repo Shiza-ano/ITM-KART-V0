@@ -1569,6 +1569,10 @@ import karts_v21 as _V21
 _V21.registar(globals())
 NOVOS += [k for k in _V21.BASES if k not in NOVOS]
 LENDAS.update(_V21.BASES); LENDA5.update(_V21.LENDAS21); PINTURAS.update(_V21.PINTURAS21)
+# V2.1s: T-Rex (Huracán STO), Nave (DeLorean) e Vulcão (Skyline R34) LENDA com carroçaria de carro a sério
+import lendas_v21s as _L21s
+_L21s.registar(globals())
+LENDA5.update({k: getattr(_L21s, f) for k, f in _L21s.LENDAS_V21S.items()})
 
 CONSTR = dict(itm=lambda N, M, P: k_itm(N, M, P), coroa=lambda N, M, P: k_itm(N, M, P, True), furia=k_furia, tacho=k_tacho,
               foguete=k_foguete, jdm=k_jdm, hotdog=k_hotdog, fusca=k_fusca, bolha=k_bolha, chuveiro=k_chuveiro, tanque=k_tanque, pesadelo=k_pesadelo)
@@ -1775,6 +1779,12 @@ if __name__ == '__main__':
             for N in range(1, 5):
                 pecas, tipo = construir(k, N); exportar(pecas, 'kg_%s_%d' % (k, N))
                 if pasta: prever(pasta, k, N, tipo)
+        sys.exit(0)
+    if args[:1] == ['lendas21s']:   # V2.1s: só os 3 LENDA novos
+        for k in (args[1:] or list(_L21s.LENDAS_V21S)):
+            pecas, tipo = construir(k, 5); exportar(pecas, 'kg_%s_5' % k)
+            if pasta: prever(pasta, k, 5, tipo)
+            print('KART', k, 5, tipo)
         sys.exit(0)
     if args[:1] == ['v21']:   # V2.1f: os 12 karts novos do modo história, 5 níveis cada
         for k in (args[1:] or list(_V21.BASES)):

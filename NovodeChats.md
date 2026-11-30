@@ -354,3 +354,19 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] Joias só para karts/dourados/skins: saiu a troca 5 joias = 1000 moedas.
 - [x] CTRL+SHIFT+ALT+K = recuperar o título ADMIN SUPREMO DO ITM (TEMPORÁRIO: apagar no ITMJornada depois).
 - [ ] "Sem chão" no .exe: falta saber em que mapa.
+
+## Bloco 22 (V2.1s) — 30/11/2026 (testes do .exe + testers)
+- [x] Terreno/relevo invisível no .exe: variantes "instanced" do terreno e do nevoeiro deixam de ser cortadas na build
+      (GraphicsSettings: Instancing = Keep All, Fog = todos) e o jogo já não força o drawInstanced.
+- [x] Som horrível ao entrar no mapa: som geral a 0 nos 1,5 s iniciais e sobe em 0,5 s. Sons do semáforo do Karting
+      (StartSound01/02) silenciados. Música por defeito 40 %. Jingle do fim < 1 s.
+- [x] Boss certo no Espectro (segue o piloto do boss, não o 1.º lugar). Opções na pausa; clicar fora fecha os painéis.
+- [x] Economia: karts com preço pela posição no bioma (6/10/16/26 + 4/6/8/12 por bioma), só de biomas abertos;
+      4.º kart de cada bioma é o mais rápido; melhorias 2x mais caras; 1 gomo grátis a cada 35 km (eram 20).
+      Rival da história com velocidade FIXA do bioma (não copia o teu kart); bots mais hábeis. Pizza <-> Ninja.
+- [x] Confirmação: prateado, karts, dourado, pilotos e skins (2.º clique em 5 s). Contador de joias (menu e garagem).
+- [x] Sons: proximidade (itens/turbos dos bots e TNT), rajada no turbo, mini-turbo por nível, caixa, moedas, frutas,
+      explosões, impactos, choque entre karts, nota alta, ippon, óleo; turbo/escudo/tornado mais baixos.
+- [x] Drift contrário logo a seguir carrega; anti-capotar nas rampas; voo +35 %; fumo 1,8 s; lava 9 s; dança MACARENA.
+- [x] LENDA novos (lendas_v21s.py): T-Rex "Fóssil STO" (Huracán), Nave "Hover 88" (DeLorean), Vulcão "Erupção R34".
+- [ ] Multijogador (UI a inclinar, lado cinzento), chinelo/coxinha/águia com sons por projétil, nova música do Rio.
