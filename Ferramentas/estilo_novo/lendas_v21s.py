@@ -303,4 +303,4 @@ def k_vulcao_r34(M, P):
     return 'gorda'
 
 
-LENDAS_V21S = dict(trex='k_trex_sto', nave='k_nave_delorean', vulcao='k_vulcao_r34')
+LENDAS_V21S = dict(nave='k_nave_delorean', vulcao='k_vulcao_r34')   # V2.1s: o T-Rex voltou ao LENDA original (o Augusto preferiu)

@@ -69,8 +69,8 @@ namespace ITMJogo
         // compram em cada coluna (0..10) sobem a estatística dessa coluna. Velocidade máxima:
         //   mapas A-B: 110 + 3·raridade + gomos·(1,4 + 0,1·raridade) ± personalidade  → LENDA: 124 (Comum) ... 140 (Celestial)
         //   3 voltas:  20 km/h abaixo (mínimo 90)
-        public static readonly string[] NomesRaridade = { "COMUM", "RARO", "ÉPICO", "LENDÁRIO", "CELESTIAL" };
-        public static readonly string[] CoresRaridade = { "B8C2CC", "4FA8FF", "B060FF", "FFB020", "7FE7FF" };
+        public static readonly string[] NomesRaridade = ITMClasses.NomesRaridade;   // V2.1s: as mesmas 7 raridades das personagens
+        public static readonly string[] CoresRaridade = ITMClasses.CoresRaridade;
         // v0.9o: 12 karts POR ORDEM DE RARIDADE: 3 Comuns, 3 Raros, 2 Épicos, 2 Lendários (Trono, Pesadelo), 2 Celestiais (Dragão, Coroa)
         // v0.9s: o Trono e o Dragão trocaram de lugar (e de estatísticas): Trono LENDÁRIO, Dragão CELESTIAL
         //                                           TACO PIZZA BANANA JDM CHUV. BROCA NINJA TANQUE TRONO PESADELO DRAGÃO COROA
@@ -270,13 +270,15 @@ namespace ITMJogo
             return abrir;
         }
 
-        // V2.1s RARIDADE PELO BIOMA (em todo o lado: história, free play, garagem, preços): Porto Comum · Atlântico e Brasil
-        // Raros · Faroeste Épicos · Riviera e Espectro Lendários · a Coroa Celestial
-        static readonly int[] RaridadeBioma = { 0, 1, 1, 2, 3, 3 };
+        // V2.1s RARIDADE PELO BIOMA, com a lógica das personagens (em todo o lado: história, free play, garagem, preços):
+        // Porto COMUM · Atlântico RARO · Brasil SUPER RARO · Faroeste ÉPICO · Riviera MÍTICO · Espectro LENDÁRIO ·
+        // a Coroa é a única CELESTIAL
+        static readonly int[] RaridadeBioma = { 0, 1, 2, 3, 4, 5 };
+        public const int Celestial = 6;
         public static int Raridade(int kart)
         {
             int k = Mathf.Clamp(kart, 0, raridade.Length - 1);
-            if (raridade[k] >= 4) return raridade[k];
+            if (raridade[k] >= 4) return Celestial;
             int b, i; return BiomaDe(k, out b, out i) ? RaridadeBioma[b] : raridade[k];
         }
         // V2.1s: velocidade máxima (LENDA) pela posição no bioma — o 4.º de cada bioma é o mais rápido
@@ -1017,7 +1019,10 @@ namespace ITMJogo
         {
             if (ordemFree != null && ordemFree.Length == Karts.Length) return ordemFree;
             var l = new List<int>(); for (int i = 0; i < Karts.Length; i++) l.Add(i);
-            l.Sort((a, b) => VL(a, Segmentos, Segmentos, Segmentos, Segmentos).CompareTo(VL(b, Segmentos, Segmentos, Segmentos, Segmentos)));
+            // V2.1s: pela ordem dos BIOMAS (Porto, Atlântico, Brasil, Faroeste, Riviera, Espectro) e, dentro de cada um, do 1.º ao
+            // 4.º — assim a raridade sobe sempre (Comuns, Raros, Épicos, Lendários e a Coroa, o único Celestial, no fim)
+            System.Func<int, int> chave = k => { int b, i; return BiomaDe(k, out b, out i) ? b * 10 + i : 1000 + k; };
+            l.Sort((a, b) => chave(a).CompareTo(chave(b)));
             ordemFree = l.ToArray();
             return ordemFree;
         }
@@ -1025,17 +1030,14 @@ namespace ITMJogo
 
         void Trocar(int d)
         {
-            if (FiltroKarts == null)
+            // V2.1s: sempre pela ordem dos biomas; na garagem da história salta os karts de outros biomas
+            var o = OrdemFree(); int p = System.Array.IndexOf(o, atual); if (p < 0) p = 0;
+            for (int tent = 0; tent < o.Length; tent++)
             {
-                var o = OrdemFree(); int p = System.Array.IndexOf(o, atual); if (p < 0) p = 0;
-                atual = o[(p + d + o.Length) % o.Length];
+                p = (p + d + o.Length) % o.Length;
+                if (FiltroKarts == null || NoFiltro(o[p])) break;
             }
-            else
-            for (int tent = 0; tent < Karts.Length; tent++)   // V2.1: na garagem da história salta os karts de outros biomas
-            {
-                atual = (atual + d + Karts.Length) % Karts.Length;
-                if (NoFiltro(atual)) break;
-            }
+            atual = o[p];
             selecionada = -1;
             // v0.9p ELEVADOR (como no Angry Birds Go; mais lento a pedido dos testers: ~1,75 s): o kart desce por um buraco no prato e o novo sobe numa base dourada
             if (elevador != null) { StopCoroutine(elevador); LimparElevador(); }

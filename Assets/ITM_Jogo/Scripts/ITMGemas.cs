@@ -19,8 +19,8 @@ namespace ITMJogo
     public static class ITMGemas
     {
         const string Chave = "ITM_Gemas";
-        public static readonly int[] PrecoDourado = { 4, 5, 6, 8, 10 };
-        public static readonly int[] PrecoKart = { 12, 18, 26, 40, -1 };
+        public static readonly int[] PrecoDourado = { 4, 5, 5, 6, 8, 9, 10 };   // V2.1s: 7 raridades (como as personagens)
+        public static readonly int[] PrecoKart = { 12, 18, 22, 26, 33, 40, -1 };
         public const int PorEvento = 1, PorBoss = 10, PorSemanaEquipas = 2, PorPersonagem = 3, PorBiomaPerfeito = 15, PorDiaDesafios = 1;
         public const int TrocaJoias = 5, TrocaMoedas = 1000;
 
