@@ -23,3 +23,7 @@ namespace KartGame.KartSystems
         public Wheel frontLeftWheel, frontRightWheel, rearLeftWheel, rearRightWheel;
     }
 }
+namespace KartGame.Track   // V2.1s
+{
+    public class TimeDisplay : UnityEngine.MonoBehaviour { public UnityEngine.MonoBehaviour bestLapText, currentLapText, finishedLapsParent; }
+}

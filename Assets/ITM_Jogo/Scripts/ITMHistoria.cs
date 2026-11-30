@@ -45,25 +45,25 @@ namespace ITMJogo
                 new Pista { nome = "LAPÓNIA · ROVANIEMI", cena = "ITM_Natal", personagem = 18 },
                 new Pista { nome = "LAGOAS ABAIXO", cena = "ITM_Descida", personagem = 20 } } },
             new Bioma { nome = "BRASIL", frase = "Do Cristo Redentor ao estádio: o Rio não perdoa.", cor = "2F9E4A", foto = "Mapas/rio_ab",
-                karts = new[] { "banana", "taco", "fusca", "kombi" }, pistas = new[] {
+                karts = new[] { "banana", "pizza", "fusca", "kombi" }   /* V2.1s: a Pizza (comida, como a Banana) */, pistas = new[] {
                 new Pista { nome = "MORRO · CRISTO REDENTOR", cena = "ITM_RioAB", troco = true, personagem = 28 },
                 new Pista { nome = "FAVELA · BANDEIRINHAS", cena = "ITM_Favela", personagem = 12 },
                 new Pista { nome = "NEO QUÍMICA ARENA", cena = "ITM_Arena", personagem = 27 },
                 new Pista { nome = "MORRO ABAIXO", cena = "ITM_RioAB", personagem = 22 } } },
             new Bioma { nome = "FAROESTE", frase = "O deserto onde o Dino e o Magma lutam há milhões de anos.", cor = "E8742A", foto = "Mapas/canyon_ab",
-                karts = new[] { "broca", "diligencia", "trex", "dragao" }, pistas = new[] {
+                karts = new[] { "taco", "broca", "diligencia", "trex" }   /* V2.1s: o Taco (México/faroeste) */, pistas = new[] {
                 new Pista { nome = "DESFILADEIRO · TOPO", cena = "ITM_CanyonAB", troco = true, personagem = 8 },
                 new Pista { nome = "CANYON · CIDADE FANTASMA", cena = "ITM_Canyon", personagem = 14 },
                 new Pista { nome = "DINO vs MAGMA", cena = "ITM_Batalha", personagem = 5 },
                 new Pista { nome = "DESFILADEIRO ABAIXO", cena = "ITM_CanyonAB", personagem = 13 } } },
             new Bioma { nome = "RIVIERA DO FUTURO", frase = "Mónaco à noite, cheio de néons... e daqui parte-se para o espaço.", cor = "FF4FA0", foto = "Mapas/monaco_ab",
-                karts = new[] { "jdm", "formula", "nave", "pizza" }, pistas = new[] {
+                karts = new[] { "jdm", "formula", "nave", "ninja" }, pistas = new[] {
                 new Pista { nome = "CORNICHE · FALÉSIA", cena = "ITM_MonacoAB", troco = true, personagem = 31 },
                 new Pista { nome = "MÓNACO · GRANDE PRÉMIO", cena = "ITM_Monaco", personagem = 1 },
                 new Pista { nome = "GALACTIC WAR", cena = "ITM_Galactico", personagem = 30 },
                 new Pista { nome = "CORNICHE ABAIXO", cena = "ITM_MonacoAB", personagem = 25 } } },
             new Bioma { nome = "REINO DO ESPECTRO", frase = "O fim da volta ao mundo. Ninguém o vê passar...", cor = "B040FF", foto = "Mapas/espectro_ab",
-                karts = new[] { "ninja", "abobora", "pesadelo", "coroa" }   /* V2.1r: Pizza (Riviera, perto de Itália) <-> Ninja (sombra, combina com o Espectro) */, pistas = new[] {
+                karts = new[] { "dragao", "abobora", "pesadelo", "coroa" }   /* V2.1s: o Dragão (o do Reino do Espectro) */, pistas = new[] {
                 new Pista { nome = "ALTAR · TORRE EM RUÍNAS", cena = "ITM_EspectroAB", troco = true, personagem = 17 },
                 new Pista { nome = "REINO DO ESPECTRO", cena = "ITM_Espectro", personagem = 26 },
                 new Pista { nome = "PIZZARIA ABANDONADA", cena = "ITM_Pizzaria", personagem = 3 },

@@ -616,8 +616,14 @@ def k_formula(M, P, L=False):
     c = loft([(y, _secao_redonda(w, z0, zt)) for (y, w, z0, zt) in est], 'monocoque')
     boole(c, caixa((0, -22, 42), (34, 70, 30), 8), 'DIFFERENCE')
     bevel(c, 1.0, 2, 40); P(c, pele, 35)
+    if n >= 3:   # V2.1s: duas riscas VERDES do bico ao cockpit (o Augusto: "merece listras verdes")
+        for x in (-4.2, 4.2):
+            st = c.copy(); st.data = c.data.copy(); bpy.context.collection.objects.link(st)
+            boole(st, cubo((x, 50, 40), (3.2, 160, 40)), 'INTERSECT'); _L09.solidificar(st, 0.5, off=1.0); P(st, M['ALF'], 30)
     for s in (1, -1):   # pontões
         P(caixa((s * 32, -20, 20), (18, 80, 18), 7), pele); P2(caixa((s * 32, 20, 22), (14, 4, 12), 2), M['PRETO'])
+        if n >= 3: P(caixa((s * 24.4, -20, 29.4), (2.6, 76, 0.8), 0.3, seg=1), M['ALF'])               # risca verde no pontão
+        if n >= 3: P(caixa((s * 41.3, -20, 22), (0.8, 76, 3), 0.3, seg=1), M['ALF'])
     # asa da frente com placas
     P(caixa((0, 128, 8), (96, 18, 2.2), 1, rot=(-4, 0, 0)), D); P3(caixa((0, 122, 13), (90, 10, 1.8), 0.8, rot=(-10, 0, 0)), pele)
     for s in (1, -1): P4(caixa((s * 48, 126, 12), (2, 22, 12), 0.6), D)

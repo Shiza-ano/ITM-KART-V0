@@ -370,3 +370,14 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] Drift contrário logo a seguir carrega; anti-capotar nas rampas; voo +35 %; fumo 1,8 s; lava 9 s; dança MACARENA.
 - [x] LENDA novos (lendas_v21s.py): T-Rex "Fóssil STO" (Huracán), Nave "Hover 88" (DeLorean), Vulcão "Erupção R34".
 - [ ] Multijogador (UI a inclinar, lado cinzento), chinelo/coxinha/águia com sons por projétil, nova música do Rio.
+
+## Bloco 23 (V2.1s, 2.ª parte) — 30/11/2026
+- [x] Garagem: preço "FECHADO" (o "BIOMA FECHADO" partia em 2 linhas); joias ao lado das moedas.
+- [x] Raridade e velocidade pelo BIOMA em todo o lado (Porto Comum · Atlântico/Brasil Raro · Faroeste Épico ·
+      Riviera/Espectro Lendário · Coroa Celestial). Biomas: Brasil banana/PIZZA/fusca/kombi · Faroeste TACO/broca/
+      diligência/trex · Riviera jdm/fórmula/nave/NINJA · Espectro DRAGÃO/abóbora/pesadelo/coroa.
+- [x] HUD menos poluído: etiqueta da história por baixo da caixa do item, cartão do boss mais abaixo, sem a lista de
+      voltas/"melhor volta" do Karting.
+- [x] Sons do tester: itemBox, click-normal1/2 (botões normais), boostNormal, miniTurbo1-3.
+- [x] Fórmula Riviera com riscas verdes (L3-L5). T-Rex LENDA cor de osso com caixa torácica, cauda, garras e néon
+      verde. Nave LENDA (DeLorean) sem nada por cima do piloto (portas levantadas ao lado, sem tejadilho).

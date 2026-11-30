@@ -52,6 +52,13 @@ namespace ITMJogo
                 t.shadowCastingMode = ShadowCastingMode.Off;
             }
             // depois de um pico, o Unity tentava "apanhar" a física com até 16 passos seguidos (ainda mais lag)
+            // V2.1s (ecrã "poluído" em cima): do HUD antigo do Karting fica só o tempo da volta atual; a lista das voltas
+            // feitas e a "melhor volta" (que repetiam tempos por baixo do cartão do boss) desaparecem
+            foreach (var td in FindObjectsByType<KartGame.Track.TimeDisplay>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (td.finishedLapsParent != null) td.finishedLapsParent.gameObject.SetActive(false);
+                if (td.bestLapText != null) td.bestLapText.gameObject.SetActive(false);
+            }
             Time.maximumDeltaTime = 0.1f;
             Physics.reuseCollisionCallbacks = true;
             gcAntes = System.GC.CollectionCount(0);

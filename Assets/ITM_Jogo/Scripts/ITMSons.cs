@@ -72,6 +72,9 @@ namespace ITMJogo
         public static void Clique()
         {
             if (!CliqueLigado) return;   // v0.9v: desligado a pedido (o som continua em Resources/ITM_Sons/clique.ogg)
+            // V2.1s: cliques dos testers (click-normal1/2) para os botões normais, alternados
+            var cn = Ficheiro(Random.value < 0.5f ? "clique_normal1" : "clique_normal2");
+            if (cn != null) { Fonte().PlayOneShot(cn, 0.45f); return; }
             var f = Ficheiro("clique");
             if (f != null) { Fonte().PlayOneShot(f, 0.16f); return; }   // V2.1r: mais subtil (testers)
             if (clique == null) clique = Bip("clique", 0.09f, 880f, 1320f, 0.35f, false);
@@ -133,6 +136,8 @@ namespace ITMJogo
         public static void Boost(float vol = 1f)
         {
             if (Time.unscaledTime - ultimoBoost < 0.25f) return; ultimoBoost = Time.unscaledTime;
+            var fb = Ficheiro("boost_normal");   // V2.1s: som do tester
+            if (fb != null) { Fonte().PlayOneShot(fb, 0.6f * vol); return; }
             if (boost == null)
             {
                 int sr = 44100, n = (int)(sr * 0.8f); var d = new float[n]; var rng = new System.Random(7); float lp = 0f, lp2 = 0f;
@@ -167,6 +172,8 @@ namespace ITMJogo
         static AudioClip chimeMT, frutaC, moedaC, explosaoC, miniExpC;
         public static void MiniTurboNivel(int n)
         {
+            var fm = Ficheiro("miniturbo" + Mathf.Clamp(n, 1, 3));   // V2.1s: os 3 sons do tester (um por nível)
+            if (fm != null) { Fonte().PlayOneShot(fm, 0.7f); return; }
             if (chimeMT == null) chimeMT = Melodia("mt", new[] { 1046f, 1568f }, new[] { 0.05f, 0.12f }, 0.22f, false);
             Tom(chimeMT, new[] { 1f, 1f, 1.26f, 1.5f }[Mathf.Clamp(n, 0, 3)], 0.8f);
         }
@@ -245,6 +252,8 @@ namespace ITMJogo
 
         public static void Caixa()
         {
+            var fc = Ficheiro("caixa_item");   // V2.1s: som do tester
+            if (fc != null) { Fonte().PlayOneShot(fc, 0.7f); return; }
             if (caixa == null) caixa = Melodia("caixa", new[] { 1046f, 1318f, 1568f, 2093f }, new[] { 0.04f, 0.04f, 0.04f, 0.16f }, 0.16f, false);   // V2.1r: brilho (era um "salto")
             Fonte().PlayOneShot(caixa);
         }

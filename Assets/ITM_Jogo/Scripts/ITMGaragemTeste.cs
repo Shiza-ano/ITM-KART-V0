@@ -270,7 +270,18 @@ namespace ITMJogo
             return abrir;
         }
 
-        public static int Raridade(int kart) { return raridade[Mathf.Clamp(kart, 0, raridade.Length - 1)]; }
+        // V2.1s RARIDADE PELO BIOMA (em todo o lado: história, free play, garagem, preços): Porto Comum · Atlântico e Brasil
+        // Raros · Faroeste Épicos · Riviera e Espectro Lendários · a Coroa Celestial
+        static readonly int[] RaridadeBioma = { 0, 1, 1, 2, 3, 3 };
+        public static int Raridade(int kart)
+        {
+            int k = Mathf.Clamp(kart, 0, raridade.Length - 1);
+            if (raridade[k] >= 4) return raridade[k];
+            int b, i; return BiomaDe(k, out b, out i) ? RaridadeBioma[b] : raridade[k];
+        }
+        // V2.1s: velocidade máxima (LENDA) pela posição no bioma — o 4.º de cada bioma é o mais rápido
+        static readonly float[,] KmhBioma = { { 121, 123, 125, 127 }, { 126, 128, 129, 131 }, { 128, 129, 131, 133 }, { 132, 133, 135, 137 }, { 135, 136, 138, 140 }, { 137, 138, 140, 143 } };
+        static float MaxKmh(int k) { int b, i; return BiomaDe(k, out b, out i) ? KmhBioma[b, i] : maxKmh[k]; }
         // v0.9x TESTE: +15 km/h na velocidade máxima de todos os karts (e do boss, para continuar a ser difícil). Pôr 0 para tirar.
         public const float TesteKmhExtra = 0f;   // V2.1l: o teste dos +15 km/h acabou (140 km/h no Trono comum era demais)
         public static float KmhMaxRaridade(int r, bool ab) { float v = 124f + 4f * r + TesteKmhExtra; return ab ? v : v - 20f; }
@@ -296,11 +307,11 @@ namespace ITMJogo
         public static float Kmh(int kart, int gomosVel, bool ab)
         {
             int k = K(kart);
-            float v = Mathf.Lerp(110f + 2f * raridade[k], maxKmh[k], G(gomosVel)) + TesteKmhExtra;
+            float v = Mathf.Lerp(110f + 2f * Raridade(k), MaxKmh(k), G(gomosVel)) + TesteKmhExtra;
             return ab ? Mathf.Max(110f, v) : Mathf.Max(90f, v - 20f);
         }
-        public static float Acel(int kart, int gomos) { int k = K(kart); return Mathf.Lerp(8.5f + 0.3f * raridade[k], maxAcel[k], G(gomos)); }
-        public static float Viragem(int kart, int gomos) { int k = K(kart); return Mathf.Lerp(3.5f + 0.05f * raridade[k], maxMan[k], G(gomos)); }
+        public static float Acel(int kart, int gomos) { int k = K(kart); return Mathf.Lerp(8.5f + 0.3f * Raridade(k), maxAcel[k], G(gomos)); }
+        public static float Viragem(int kart, int gomos) { int k = K(kart); return Mathf.Lerp(3.5f + 0.05f * Raridade(k), maxMan[k], G(gomos)); }
         public static float Forca(int kart, int gomos) { int k = K(kart); return Mathf.Lerp(1f, maxForca[k], G(gomos)); }
         public static int VL(int kart, int gv, int ga, int gm, int gf)
         {
@@ -487,11 +498,11 @@ namespace ITMJogo
             ITMUI.Local(tCarteira.rectTransform, 30, 0, 250, 60);
             // V2.1r: contador de JOIAS por baixo das moedas (antes não aparecia em lado nenhum da garagem)
             var cartJ = ITMUI.Img(palco, "CarteiraJoias", "Sprites/pilula", ITMUI.Hex("1e1f24"));
-            ITMUI.PosC(cartJ.rectTransform, 205, 172, 330, 64);
+            ITMUI.PosC(cartJ.rectTransform, 560, 92, 280, 64);   // ao lado das moedas (por baixo tapava o cartão)
             var joia = ITMUI.Img(palco, "Joia", "Sprites/joia", Color.white); joia.preserveAspect = true;
-            ITMUI.PosC(joia.rectTransform, 62, 172, 80, 80);
+            ITMUI.PosC(joia.rectTransform, 435, 92, 76, 76);
             tJoias = ITMUI.Txt(cartJ.transform, "Valor", "", 36, ITMUI.Hex("3FE0D0"), TextAnchor.MiddleLeft);
-            ITMUI.Local(tJoias.rectTransform, 30, 0, 250, 56);
+            ITMUI.Local(tJoias.rectTransform, 40, 0, 200, 56);
 
             // cartão branco com as 4 melhorias
             var tabua = ITMUI.Img(palco, "Tabua", "Sprites/painel", ITMUI.Hex("f3f2ec"));
@@ -1480,7 +1491,7 @@ namespace ITMJogo
             int rr = Raridade(atual);
             if (!Aberto(atual))
             {
-                { int bk2, ik2; tCC.text = PrecoJoias(atual) < 0 ? "HISTÓRIA" : BiomaDe(atual, out bk2, out ik2) && !ITMHistoria.BiomaAberto(bk2) ? "BIOMA FECHADO" : PrecoJoias(atual) + " JOIAS"; }
+                { int bk2, ik2; tCC.text = PrecoJoias(atual) < 0 ? "HISTÓRIA" : BiomaDe(atual, out bk2, out ik2) && !ITMHistoria.BiomaAberto(bk2) ? "FECHADO" : PrecoJoias(atual) + " JOIAS"; }
                 for (int s2 = 0; s2 < 4; s2++) { var t2 = textosMais[s2]; t2.text = "$"; t2.fontSize = 44; }
             }
             tNivel.text = "<color=#" + CoresRaridade[rr] + ">" + NomesRaridade[rr] + "</color>  ·  NÍVEL " + nivel + " · " + NomeNivel(nivel)

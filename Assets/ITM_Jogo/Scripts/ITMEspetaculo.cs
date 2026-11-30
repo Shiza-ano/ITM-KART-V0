@@ -284,7 +284,7 @@ namespace ITMJogo
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Boss", 30, out cv);
             var painel = ITMUI.Img(palco, "Painel", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.85f));
-            ITMUI.PosC(painel.rectTransform, 1640, 210, 470, 96);
+            ITMUI.PosC(painel.rectTransform, 1640, 300, 470, 96);   // V2.1s: mais abaixo (tapava os tempos)
             var carta = ITMUI.Img(painel.transform, "Carta", ITMVariantes.Carta(ITMTacasAB.Ativa.piloto, 0), Color.white); carta.preserveAspect = true;
             ITMUI.Local(carta.rectTransform, -180, 4, 84, 104);
             var nome = ITMUI.Txt(painel.transform, "Nome", "BOSS · " + ITMTacasAB.Ativa.boss, 22, cor, TextAnchor.MiddleLeft);
@@ -292,7 +292,7 @@ namespace ITMJogo
             tDist = ITMUI.Txt(painel.transform, "Dist", "", 30, Color.white, TextAnchor.MiddleLeft);
             ITMUI.Local(tDist.rectTransform, 50, -16, 340, 40); ITMUI.Contorno(tDist, ITMUI.AzulEscuro, 3f);
             fundoFala = ITMUI.Img(palco, "Fala", "Sprites/pilula", Color.white);
-            ITMUI.PosC(fundoFala.rectTransform, 1560, 300, 640, 70);
+            ITMUI.PosC(fundoFala.rectTransform, 1560, 390, 640, 70);
             tFala = ITMUI.Txt(fundoFala.transform, "T", "", 26, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Encher(tFala.rectTransform); tFala.resizeTextForBestFit = true; tFala.resizeTextMinSize = 16; tFala.resizeTextMaxSize = 26;
             fundoFala.gameObject.SetActive(false);

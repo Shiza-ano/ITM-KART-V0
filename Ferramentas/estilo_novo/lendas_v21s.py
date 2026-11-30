@@ -81,8 +81,8 @@ def k_trex_sto(M, P):
     arcos(c, 6.5, 52)
     corte = lambda: caixa((0, -16, 46), (44, 58, 32), 6)
     boole(c, corte(), 'DIFFERENCE')
-    bevel(c, 0.8, 2, 40); P(c, VERDE, 35)
-    _copia_tira(c, 0, 28, 9, OSSO, P, corte=lambda: caixa((0, -16, 42), (46, 60, 32), 6))
+    bevel(c, 0.8, 2, 40); P(c, OSSO, 35)   # V2.1s: carroçaria cor de OSSO (era verde: parecia mais carro que esqueleto)
+    _copia_tira(c, 0, 28, 9, VERDE, P, corte=lambda: caixa((0, -16, 42), (46, 60, 32), 6))
     for x in (-5.4, 5.4): _copia_tira(c, x, 28, 1.0, NEON, P, corte=lambda: caixa((0, -16, 42), (46, 60, 32), 6))
     # frente: splitter, entradas hexagonais, canards, faróis em Y
     P(caixa((0, 111, 6.6), (84, 9, 1.4), 0.6, seg=2), CARB)
@@ -96,7 +96,7 @@ def k_trex_sto(M, P):
     for s in (1, -1):
         P(caixa((s * 16, 86, 31.4), (14, 16, 1.2), 0.5, rot=(-10, 0, 0), seg=1), PRETO)
         for j in range(4): P(caixa((s * 16, 80.5 + j * 3.6, 32.0 - j * 0.6), (13, 0.7, 0.6), 0.2, rot=(-10, 0, 0), seg=1), CARB)
-    _cranio(M, P, 0.48, 82, 28.5, OSSO)
+    _cranio(M, P, 0.62, 76, 28.5, OSSO)   # V2.1s: crânio maior
     # para-brisas, arco de carbono e as barras do "tejadilho"
     P(caixa((0, 17, 42.6), (66, 1.4, 10), 1.0, rot=(-62, 0, 0), seg=2), M['VIDRO'])
     P(caixa((0, 12.6, 46.4), (68, 2.6, 1.8), 0.8, rot=(-62, 0, 0), seg=2), PRETO)
@@ -140,9 +140,23 @@ def k_trex_sto(M, P):
         P(caixa((s * 46.9, -104, 61), (0.5, 20, 1.0), 0.2, seg=1), NEON)
     P(caixa((0, -104, 64.4), (92, 16, 2.2), 0.9, rot=(-8, 0, 0), seg=2), CARB)
     P(caixa((0, -112, 66.2), (90, 1.2, 2.4), 0.4, seg=1), OSSO)
+    # V2.1s ESQUELETO À VISTA: caixa torácica por fora (6 costelas grossas de cada lado, do tejadilho à saia), com
+    # néon verde entre elas, garras à frente das rodas e a CAUDA de vértebras a sair por baixo da asa
+    for s in (1, -1):
+        for j in range(6):
+            y0 = 30 - j * 13
+            P(tubo([(s * 22, y0, 47 - abs(j - 2) * 0.6), (s * 44, y0 - 2, 44), (s * 56, y0 - 5, 30), (s * 53.5, y0 - 7, 13)], 2.0, 'costela'), OSSO)
+            if j < 5: P(tubo([(s * 53.4, y0 - 7, 28), (s * 54.6, y0 - 12, 22)], 0.7, 'neon'), NEON)
+        P(tubo([(s * 52, 10, 47), (s * 52, -58, 46)], 1.6, 'esterno'), OSSO)
+        for j in range(3): P(cil((s * (34 + j * 6), 84 + j * 2, 10), 1.8, 9, v=6, r2=0.2, rot=(-60, 0, s * 20)), M['BRANCO'])   # garras
+        P(caixa((s * 52, 60, 30), (0.8, 30, 1.0), 0.3, seg=1), NEON)
+    for j in range(9):
+        t = j / 8.0
+        P(esfera((0, -112 - j * 7, 26 + t * 14 - t * t * 6), (4.6 - t * 3, 4.4 - t * 2.6, 4 - t * 2.4), 12, 8), OSSO)
+        P(cil((0, -112 - j * 7, 31 + t * 14 - t * t * 6), 1.0, 5 - t * 2, v=6, r2=0.2), OSSO)
     banco(M, P, -34, 22, larg=30); volante(M, P, 2, 44)
     P(caixa((0, 8, 31), (22, 8, 8), 3, rot=(-20, 0, 0)), PRETO)
-    neon_baixo(M, P, 30, 170)
+    neon_baixo(M, P, 30, 170); neon_baixo(M, P, 44, 120, 10)
     return 'gorda'
 
 
@@ -176,18 +190,20 @@ def k_nave_delorean(M, P):
         P(caixa((s * 41, 127, 12), (5, 0.8, 2), 0.3, seg=1), M['FAROLIN'])
     P(caixa((0, 127.6, 15), (8, 0.5, 2), 0.2, seg=1), MET)
     # para-brisas inclinado e tejadilho com as PORTAS DE ASA DE GAIVOTA abertas para cima
-    P(caixa((0, 18, 32.6), (66, 1.4, 12), 1.0, rot=(-50, 0, 0), seg=2), M['VIDRO'])
-    P(caixa((0, 14.4, 37.2), (68, 2.4, 1.6), 0.6, rot=(-50, 0, 0), seg=2), PRETO)
-    P(caixa((0, -20, 49), (40, 34, 2), 0.8, seg=2), INOX)                                     # tejadilho em T
+    P(caixa((0, 17, 31.2), (62, 1.4, 11), 1.0, rot=(-50, 0, 0), seg=2), M['VIDRO'])
+    P(caixa((0, 13.8, 35.0), (64, 2.4, 1.6), 0.6, rot=(-50, 0, 0), seg=2), PRETO)
+    # V2.1s: sem tejadilho nem nada por cima do piloto; as PORTAS DE ASA DE GAIVOTA abrem para cima e para fora dos
+    # lados (ficam ao lado da cabeça do piloto, nunca por dentro dele)
     for s in (1, -1):
-        P(caixa((s * 20, -2, 44), (2, 3, 10), 0.6, seg=1), INOX)
-        P(caixa((s * 20, -38, 44), (2, 3, 10), 0.6, seg=1), INOX)
-        # porta aberta: painel de inox com o vidro, a rodar 70° para cima a partir da dobradiça do tejadilho
-        P(caixa((s * 34, -20, 62), (2.2, 40, 26), 0.8, rot=(0, s * 70, 0), seg=2), INOX)
-        P(caixa((s * 30.5, -14, 58), (1.0, 22, 12), 0.4, rot=(0, s * 70, 0), seg=1), M['VIDRO'])
-        P(tubo([(s * 22, -34, 47), (s * 30, -34, 60)], 0.6, 'macaco'), MET)                  # amortecedor da porta
+        P(caixa((s * 53, -20, 50), (2.2, 40, 26), 0.8, rot=(0, s * 14, 0), seg=2), INOX)              # porta levantada
+        P(caixa((s * 54.4, -14, 52), (0.8, 22, 12), 0.4, rot=(0, s * 14, 0), seg=1), M['VIDRO'])
+        P(caixa((s * 49, -20, 36), (3, 40, 2), 0.6, seg=1), PRETO)                            # dobradiça na borda
+        P(tubo([(s * 48, -34, 34), (s * 51, -34, 44)], 0.6, 'macaco'), MET)
+        P(caixa((s * 50.2, 24, 24.5), (5, 4, 3), 1, seg=2), PRETO); P(caixa((s * 52.6, 24.4, 24.5), (0.6, 3, 2.2), 0.3, seg=1), MET)   # espelho
+    P(caixa((0, 128, 9), (88, 2, 4), 0.8, seg=2), PRETO)                                       # para-choques de borracha
+    P(caixa((0, -125.6, 10), (88, 2, 4), 0.8, seg=2), PRETO)
     # traseira: persianas pretas no vidro, farolins de riscas, matrícula "OUTATIME"
-    for j in range(7): P(caixa((0, -48 - j * 6, 34.6 - j * 0.7), (54, 3.2, 0.8), 0.3, rot=(-8, 0, 0), seg=1), PRETO)
+    for j in range(5): P(caixa((0, -56 - j * 6, 34.0 - j * 0.7), (54, 3.2, 0.8), 0.3, rot=(-8, 0, 0), seg=1), PRETO)
     P(caixa((0, -125, 22), (88, 1.4, 10), 0.6, seg=2), PRETO)
     for s in (1, -1):
         for j in range(3): P(caixa((s * 28, -125.8, 18.5 + j * 3.2), (26, 0.8, 1.8), 0.3, seg=1), M['FAROLIN'] if j != 1 else M['LUZ'])
@@ -202,8 +218,8 @@ def k_nave_delorean(M, P):
         P(cil((s * 22, -127, 18), 4.4, 3, rot=(90, 0, 0), v=20), MET); P(cil((s * 22, -128.8, 18), 3.4, 0.8, rot=(90, 0, 0), v=20), NEON)
     for a in (90, 210, 330):   # condensador de fluxo (Y luminoso) atrás do banco
         r = math.radians(a)
-        P(caixa((math.cos(r) * 3.5, -52, 38 + math.sin(r) * 3.5), (1.2, 1.0, 7), 0.3, rot=(0, -a + 90, 0), seg=1), NEON)
-    P(caixa((0, -51.6, 38), (16, 1.4, 16), 0.8, seg=2), PRETO)
+        P(caixa((math.cos(r) * 3.5, -90, 44 + math.sin(r) * 3.5), (1.2, 1.0, 7), 0.3, rot=(0, -a + 90, 0), seg=1), NEON)
+    P(caixa((0, -89.6, 44), (16, 1.4, 16), 0.8, seg=2), PRETO)
     # discos de hover azuis por baixo (as rodas "deitam-se" no filme: aqui fica a luz por baixo de cada uma)
     for s in (1, -1):
         for y in (58.6, -68.1): P(cil((s * 40, y, 3), 14, 1.0, v=32), NEON)
