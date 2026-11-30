@@ -243,11 +243,12 @@ namespace ITMJogo
 
             int ex = ITMEmote.Exclusivo(id);
             bool exOk = ITMMaestria.EmoteExclusivo(id);
-            L("EMOTE EXCLUSIVO: <color=#FFD23F>" + ITMEmote.Nome(ex) + "</color>" + (exOk ? "" : "  <size=20>(maestria 4)</size>"), 24, Color.white, 40);
+            var tEx = L("EMOTE EXCLUSIVO: <color=#FFD23F>" + ITMEmote.Nome(ex) + "</color>" + (exOk ? "" : "  <size=20>(maestria 4)</size>"), 24, Color.white, 40);
+            ITMUI.UmaLinha(tEx, 24, 12);   // V2.1r: no .exe partia em 2 linhas e ficava por cima do "ESPECIAL"
 
             // botões em baixo da ficha
             bool especial = !tem && ITMDesbloqueios.Especial(id);
-            if (especial) L("<color=#C9A6FF>ESPECIAL: " + ITMDesbloqueios.Texto(id) + "</color>", 22, Color.white, 34);
+            if (especial) { var tEsp = L("<color=#C9A6FF>ESPECIAL: " + ITMDesbloqueios.Texto(id) + "</color>", 22, Color.white, 52); tEsp.resizeTextForBestFit = true; tEsp.resizeTextMinSize = 13; tEsp.resizeTextMaxSize = 22; }   // V2.1r: cabe em 2 linhas
             string tPrincipal = tem ? (escolhido == id ? "ESCOLHIDO ✔" : "ESCOLHER") : especial ? "MODO HISTÓRIA" : !ITMSkins.EBase(id) ? "SKIN · " + ITMGemas.PrecoSkin(id) + " JOIAS" : "COMPRAR " + ITMLoja.PrecoDoPiloto(id);
             var bp = ITMUI.Botao(ficha, "Principal", "Sprites/hexagono", tem ? ITMUI.Hex("3cc43a") : ITMUI.Amarelo, tPrincipal, 32, tem ? Color.white : ITMUI.AzulEscuro, Selecionar);
             var bpr = (RectTransform)bp.transform; bpr.anchorMin = bpr.anchorMax = new Vector2(0.5f, 0); bpr.pivot = new Vector2(0.5f, 0);
@@ -300,10 +301,22 @@ namespace ITMJogo
             Atualizar(false);
         }
 
+        int confirmarPrata = -1; float confirmarAte;
         void TrocarVersao()
         {
             int id = Id, atual = ITMVariantes.Escolhida(id), v = (atual + 1) % ITMVariantes.Total;
-            if (v == ITMVariantes.Prata && !ITMVariantes.Desbloqueada(id, v) && ITMVariantes.ComprarPrata(id)) ITMSons.Compra();
+            // V2.1r: o PRATEADO já não se compra sozinho — 1.º clique pergunta, 2.º clique (em 5 s) confirma a compra
+            if (v == ITMVariantes.Prata && !ITMVariantes.Desbloqueada(id, v))
+            {
+                if (confirmarPrata != id || Time.unscaledTime > confirmarAte)
+                {
+                    confirmarPrata = id; confirmarAte = Time.unscaledTime + 5f; ITMSons.Passar();
+                    Avisar("PRATEADO: " + ITMVariantes.ComoDesbloquear(id, v).ToUpperInvariant() + "\n<size=30>carrega outra vez em VERSÃO para comprar</size>");
+                    return;
+                }
+                confirmarPrata = -1;
+                if (ITMVariantes.ComprarPrata(id)) ITMSons.Compra();
+            }
             // v0.9p: passa à próxima versão desbloqueada (as 6 em roda)
             int volta = 0;
             while (!ITMVariantes.Desbloqueada(id, v) && volta++ < ITMVariantes.Total) v = (v + 1) % ITMVariantes.Total;

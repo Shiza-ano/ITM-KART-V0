@@ -57,13 +57,13 @@ namespace ITMJogo
                 new Pista { nome = "DINO vs MAGMA", cena = "ITM_Batalha", personagem = 5 },
                 new Pista { nome = "DESFILADEIRO ABAIXO", cena = "ITM_CanyonAB", personagem = 13 } } },
             new Bioma { nome = "RIVIERA DO FUTURO", frase = "Mónaco à noite, cheio de néons... e daqui parte-se para o espaço.", cor = "FF4FA0", foto = "Mapas/monaco_ab",
-                karts = new[] { "jdm", "formula", "nave", "ninja" }, pistas = new[] {
+                karts = new[] { "jdm", "formula", "nave", "pizza" }, pistas = new[] {
                 new Pista { nome = "CORNICHE · FALÉSIA", cena = "ITM_MonacoAB", troco = true, personagem = 31 },
                 new Pista { nome = "MÓNACO · GRANDE PRÉMIO", cena = "ITM_Monaco", personagem = 1 },
                 new Pista { nome = "GALACTIC WAR", cena = "ITM_Galactico", personagem = 30 },
                 new Pista { nome = "CORNICHE ABAIXO", cena = "ITM_MonacoAB", personagem = 25 } } },
             new Bioma { nome = "REINO DO ESPECTRO", frase = "O fim da volta ao mundo. Ninguém o vê passar...", cor = "B040FF", foto = "Mapas/espectro_ab",
-                karts = new[] { "pizza", "abobora", "pesadelo", "coroa" }, pistas = new[] {
+                karts = new[] { "ninja", "abobora", "pesadelo", "coroa" }   /* V2.1r: Pizza (Riviera, perto de Itália) <-> Ninja (sombra, combina com o Espectro) */, pistas = new[] {
                 new Pista { nome = "ALTAR · TORRE EM RUÍNAS", cena = "ITM_EspectroAB", troco = true, personagem = 17 },
                 new Pista { nome = "REINO DO ESPECTRO", cena = "ITM_Espectro", personagem = 26 },
                 new Pista { nome = "PIZZARIA ABANDONADA", cena = "ITM_Pizzaria", personagem = 3 },
@@ -186,16 +186,30 @@ namespace ITMJogo
         {
             get
             {
-                if (EmDesbloqueio) return Mathf.Min(1f, 0.55f + 0.08f * Mathf.Clamp(B, 0, 5) + 0.15f * Mathf.Clamp(RondaAtual, 0, 2) + (P == PistaBoss ? 0.05f : 0f));
-                return new[] { 0.45f, 0.55f, 0.7f, 0.78f, 0.9f, 1f }[Mathf.Clamp(B, 0, 5)];
+                if (EmDesbloqueio) return Mathf.Min(1f, 0.68f + 0.06f * Mathf.Clamp(B, 0, 5) + 0.15f * Mathf.Clamp(RondaAtual, 0, 2) + (P == PistaBoss ? 0.05f : 0f));
+                return new[] { 0.6f, 0.68f, 0.76f, 0.84f, 0.92f, 1f }[Mathf.Clamp(B, 0, 5)];   // V2.1r: mais difíceis (eram 0,45 ... 1)
             }
         }
         // velocidade do rival no desbloqueio: perto da do jogador e cada ronda um pouco mais (o boss do bioma ainda mais)
-        public static float KmhRival(float kmhJogador)
+        // V2.1r DIFICULDADE A SÉRIO (Augusto: "ganhei ao boss com o kart inicial sem melhorias"): o rival já não copia a
+        // velocidade do teu kart. Anda a uma velocidade FIXA do bioma: entre o 1.º kart do bioma sem melhorias e o melhor
+        // kart do bioma no LENDA, a subir com a pista e a ronda. Ex. Porto A-B: pista 1 ronda 1 ≈ 113 km/h ...
+        // boss ronda 3 ≈ 125,6 km/h (o Trono LENDA faz 127). Para o boss é preciso melhorar o kart ou ter o melhor do bioma.
+        public static float KmhRival(float kmhJogador, bool ab = true)
         {
-            // V2.1q: + 0,5 % por bioma (o Espectro na 3.ª ronda vai a 1,02 + 0,025 + 0,015 = 1,06 × o teu kart)
-            float f = new[] { 0.96f, 0.99f, 1.02f }[Mathf.Clamp(RondaAtual, 0, 2)] + 0.005f * Mathf.Clamp(B, 0, 5) + (P == PistaBoss ? 0.015f : 0f);
-            return Mathf.Max(100f, kmhJogador * f);
+            var ks = BiomaAtual.karts;
+            int k0 = ITMGaragemTeste.IndiceKart(ks[0]), k3 = ITMGaragemTeste.IndiceKart(ks[ks.Length - 1]);
+            float lento = ITMGaragemTeste.Kmh(k0, 0, ab), rapido = ITMGaragemTeste.Kmh(k3, ITMGaragemTeste.Segmentos, ab);
+            float prog = Mathf.Clamp(0.12f + 0.22f * P + 0.08f * Mathf.Clamp(RondaAtual, 0, 2) + (P == PistaBoss ? 0.05f : 0f), 0f, 0.92f);
+            return Mathf.Lerp(lento, rapido, prog);
+        }
+        // os bots normais dos 4 eventos: um pouco abaixo do rival da mesma pista (1.ª ronda)
+        public static float KmhBots(bool ab)
+        {
+            var ks = BiomaAtual.karts;
+            int k0 = ITMGaragemTeste.IndiceKart(ks[0]), k3 = ITMGaragemTeste.IndiceKart(ks[ks.Length - 1]);
+            float lento = ITMGaragemTeste.Kmh(k0, 0, ab), rapido = ITMGaragemTeste.Kmh(k3, ITMGaragemTeste.Segmentos, ab);
+            return Mathf.Lerp(lento, rapido, Mathf.Clamp01(0.05f + 0.2f * P));
         }
         public static int FimTroco(int fimReal) { return Mathf.Min(fimReal, TrocoAmostras); }
         public static int AcertosPara(int estrelas) { return estrelas >= 3 ? 5 : estrelas == 2 ? 3 : 1; }

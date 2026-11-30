@@ -107,8 +107,14 @@ namespace ITMJogo
         // já não baixa a música (fica para os scripts que ainda a chamam)
         public static void Abafar(float segundos, float nivel = 0.35f) { }
 
+        // V2.1r (testers: "som terrível" ao entrar no mapa, quando os karts e os pilotos ITM substituem os do Karting):
+        // nos primeiros 1,5 s de cada corrida o som geral fica a zero e depois sobe em 0,5 s.
+        float inicioCena = -10f;
         void LateUpdate()
         {
+            float tc = Time.realtimeSinceStartup - inicioCena;
+            if (corrida && tc < 2.5f) AudioListener.volume = PlayerPrefs.GetFloat("ITM_Volume", 1f) * Mathf.Clamp01((tc - 1.5f) / 0.5f);
+            else if (corrida && tc < 2.6f) AudioListener.volume = PlayerPrefs.GetFloat("ITM_Volume", 1f);
             if (fonte != null && fonte.clip != null) fonte.volume = volAlvo * fade * ITMAudio.Musica * (corrida ? 1f : ITMAudio.MenuMusica);   // V2.1q: volume das opções
         }
 
@@ -123,6 +129,7 @@ namespace ITMJogo
                 if (!eraMenu) fonte.Stop();   // entre ecrãs de menu o tema continua sem recomeçar
                 string nome = DoMapa(s.name);
                 corrida = nome != null;
+                if (corrida) { inicioCena = Time.realtimeSinceStartup; AudioListener.volume = 0f; }
                 comecou = acabou = false;
                 musica = corrida ? Clip(nome) : null;
                 if (corrida && musica != null)
@@ -223,8 +230,8 @@ namespace ITMJogo
             if (j != null)
             {
                 // V2.1r: a música do mapa desce em 1,2 s e o jingle entra em 1 s (antes cortava de repente)
-                yield return Tocar(j, false, volume, 1.2f, 1f);
-                yield return new WaitForSecondsRealtime(Mathf.Max(0f, j.length - 1f));
+                yield return Tocar(j, false, volume, 0.35f, 0.25f);   // V2.1r: menos de 1 s (testers)
+                yield return new WaitForSecondsRealtime(Mathf.Max(0f, j.length - 0.25f));
             }
             // V2: música do pódio (Resources/ITM_Musica/podio.mp3) se existir; senão volta a do mapa
             var podio = ganhou ? Clip("podio") : null;

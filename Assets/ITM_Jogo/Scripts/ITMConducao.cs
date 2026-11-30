@@ -117,8 +117,8 @@ namespace ITMJogo
             if (!bot && ITMGaragemTeste.DouradoComBonus(j2 ? 2 : 1)) kmhJog += ITMVariantes.BonusDourado;   // V2: dourado comprado com gemas
             // V2.1o: os bots normais nunca passam 2 % acima do teu kart nem o máximo do melhor kart do jogo (Coroa LENDA:
             // 141 km/h nos A-B, 121 nos de 3 voltas). Antes, no INSANO, iam a 1,01 × ritmo (até +9 %) e pareciam ter um kart melhor que o Coroa.
-            float botNormal = Mathf.Min(kmhJog * ITMDificuldade.FatorBots, kmhJog * 1.02f, Mathf.Max(kmhJog, ITMGaragemTeste.KmhTopo(ab)));
-            if (teste120) kmh = bot ? (ITMHistoria.EmDesbloqueio ? ITMHistoria.KmhRival(kmhJog) : ITMTacasAB.EmBoss ? ITMTacasAB.KmhBoss() : Mathf.Max(ab ? 110f : 90f, botNormal)) : kmhJog;
+            float botNormal = ITMHistoria.Ativo ? ITMHistoria.KmhBots(ab) : Mathf.Min(kmhJog * ITMDificuldade.FatorBots, kmhJog * 1.02f, Mathf.Max(kmhJog, ITMGaragemTeste.KmhTopo(ab)));   // V2.1r: na história, velocidade fixa do bioma
+            if (teste120) kmh = bot ? (ITMHistoria.EmDesbloqueio ? ITMHistoria.KmhRival(kmhJog, ab) : ITMTacasAB.EmBoss ? ITMTacasAB.KmhBoss() : Mathf.Max(ab ? 110f : 90f, botNormal)) : kmhJog;
             var s = k.baseStats;
             s.TopSpeed = kmh / 3.6f;
             // aceleração mais natural (antes chegava à velocidade máxima em ~2 s): depende só da RARIDADE do kart —

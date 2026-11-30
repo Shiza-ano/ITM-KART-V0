@@ -6,7 +6,7 @@ namespace ITMJogo
     // mais baixos na música (75 %; o menu ainda leva × 0,8) — os testers diziam que a música estava alta.
     public static class ITMAudio
     {
-        public static float Musica { get { return PlayerPrefs.GetFloat("ITM_VolMusica", 0.75f); } set { PlayerPrefs.SetFloat("ITM_VolMusica", Mathf.Clamp01(value)); Aplicar(); } }
+        public static float Musica { get { return PlayerPrefs.GetFloat("ITM_VolMusica", 0.4f); } set { PlayerPrefs.SetFloat("ITM_VolMusica", Mathf.Clamp01(value)); Aplicar(); } }
         public static float Efeitos { get { return PlayerPrefs.GetFloat("ITM_VolEfeitos", 0.85f); } set { PlayerPrefs.SetFloat("ITM_VolEfeitos", Mathf.Clamp01(value)); Aplicar(); } }
         public static float Vozes { get { return PlayerPrefs.GetFloat("ITM_VolVozes", 1f); } set { PlayerPrefs.SetFloat("ITM_VolVozes", Mathf.Clamp01(value)); Aplicar(); } }
         public const float MenuMusica = 0.8f;   // a música do menu um pouco mais baixa que a das corridas

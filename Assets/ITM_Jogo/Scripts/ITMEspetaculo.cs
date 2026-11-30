@@ -274,7 +274,10 @@ namespace ITMJogo
         void Start()
         {
             eu = pista.KartJogador;
-            foreach (var k in pista.Classificacao()) if (k != null && k != eu) { boss = k; break; }
+            // V2.1r: o boss é o kart com o PILOTO do boss (na ronda com escolta ia o 1.º da classificação, que não era o Espectro)
+            int idBoss = ITMTacasAB.Ativa.piloto;
+            foreach (var k in pista.Classificacao()) if (k != null && k != eu && ITMPista.PilotoDe(k) == idBoss) { boss = k; break; }
+            if (boss == null) foreach (var k in pista.Classificacao()) if (k != null && k != eu) { boss = k; break; }
             if (boss == null || eu == null) { Destroy(gameObject); return; }
             cor = ITMUI.Hex(ITMTacasAB.Ativa.cor);
             var au = boss.gameObject.AddComponent<ITMAuraDourada>(); au.cor = Color.Lerp(cor, Color.white, 0.2f);
@@ -307,6 +310,15 @@ namespace ITMJogo
         void Update()
         {
             if (boss == null || eu == null || tDist == null) return;
+            // os pilotos sentam-se uns frames depois do Start: confirma de vez em quando que seguimos o boss certo
+            if (Time.frameCount % 20 == 0 && ITMPista.PilotoDe(boss) != ITMTacasAB.Ativa.piloto)
+                foreach (var k in pista.Classificacao())
+                    if (k != null && k != eu && ITMPista.PilotoDe(k) == ITMTacasAB.Ativa.piloto)
+                    {
+                        var velha = boss.GetComponent<ITMAuraDourada>(); if (velha != null) Destroy(velha);
+                        boss = k; var au2 = boss.gameObject.AddComponent<ITMAuraDourada>(); au2.cor = Color.Lerp(cor, Color.white, 0.2f);
+                        break;
+                    }
             if (pista.JogadorTerminou) { if (tDist.transform.parent != null) tDist.transform.parent.gameObject.SetActive(false); fundoFala.gameObject.SetActive(false); return; }
             float dt = Time.deltaTime;
             if (falaT > 0f)

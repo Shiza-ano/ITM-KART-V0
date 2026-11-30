@@ -645,6 +645,9 @@ namespace ITMJogo
             var p = ITMUI.Img(escuro.transform, "Painel", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.97f));
             ITMUI.Local(p.rectTransform, 0, 0, 900, h);
             ITMUI.Contorno(p, new Color(1f, 1f, 1f, 0.2f), 4f);
+            // V2.1r: clicar FORA do painel fecha (testers); clicar no painel não
+            var fora = escuro.gameObject.AddComponent<Button>(); fora.transition = Selectable.Transition.None; fora.onClick.AddListener(() => { if (painelAtual == escuro.rectTransform) FecharPainel(); });
+            p.raycastTarget = true; p.gameObject.AddComponent<Button>().transition = Selectable.Transition.None;
             var fx = ITMUI.Img(p.transform, "Faixa", "Sprites/pilula", ITMUI.Amarelo);
             ITMUI.Local(fx.rectTransform, 0, h * 0.5f, 620, 92);
             ITMUI.Sombra(fx, new Color(0, 0, 0, 0.4f), 5f);

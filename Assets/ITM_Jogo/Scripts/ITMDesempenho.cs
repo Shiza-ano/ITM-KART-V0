@@ -38,7 +38,13 @@ namespace ITMJogo
             // sem sombras próprias e com menos detalhe ao longe — a grande velocidade o terreno recalculava os pedaços
             foreach (var t in FindObjectsByType<Terrain>(FindObjectsSortMode.InstanceID))
             {
-                t.drawInstanced = true;
+                // V2.1r (terreno INVISÍVEL no .exe): o "instanced" só era ligado aqui, em jogo, e a build cortava essas
+                // variantes do shader do terreno. Fica como vem na cena; se o material não servir, põe um Terrain/Lit novo.
+                if (t.materialTemplate == null || t.materialTemplate.shader == null || !t.materialTemplate.shader.isSupported)
+                {
+                    var sh = Shader.Find("Universal Render Pipeline/Terrain/Lit");
+                    if (sh != null) t.materialTemplate = new Material(sh);
+                }
                 // v0.9u: menos agressivo (com 8 de erro e o "basemap" a 150 m as paisagens ficavam desfocadas e a mudar de
                 // forma ao longe — era a queixa de "o cenário não renderiza como antes")
                 t.heightmapPixelError = Mathf.Clamp(t.heightmapPixelError, 1f, 3f);

@@ -40,7 +40,7 @@ namespace ITMJogo
         public static bool UsarGomoGratis() { if (GomosGratis <= 0) return false; GomosGratis = GomosGratis - 1; return true; }
 
         // ------------------------------------------------------------ quilómetros de cada kart
-        public const float KmPorGomo = 20f;
+        public const float KmPorGomo = 35f;   // V2.1r: era 20 km (progressão rápida demais)
         public static float Km(string kartId) { return PlayerPrefs.GetFloat("ITM_KmKart_" + kartId, 0f); }
         public static float KmTotal { get { return PlayerPrefs.GetFloat("ITM_KmTotal", 0f); } }
         // falta quanto (km) para o próximo gomo grátis
@@ -366,7 +366,7 @@ namespace ITMJogo
             // V2.1p: U, B e H apagados (estão no painel J, separadores GERAL e HISTÓRIA)
             if (adm && Input.GetKeyDown(KeyCode.Z)) ITMAdmin.Zerar();
             if (adm && Input.GetKeyDown(KeyCode.A)) ITMContaLocal.AlternarApresentacao();
-            if (adm && Input.GetKeyDown(KeyCode.K)) ITMAdmin.TituloAdmin();   // V2.1r TEMPORÁRIO: recuperar o título ADMIN SUPREMO DO ITM (apagar depois)   // V2.1r: modo apresentação (liga/desliga)             // V2.1j: zera o jogo (história, joias, desbloqueios)
+
             if (adm && Input.GetKeyDown(KeyCode.C))
             {
                 ITMLoja.Ganhar(10000);

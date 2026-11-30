@@ -20,7 +20,7 @@ namespace ITMJogo
         public static readonly string[] NomesNivel = { "SUCATA", "REMENDOS", "PINTADO", "TURBO", "LENDA" };
         static readonly string[] Stats = { "Velocidade", "Aceleração", "Manobra", "Força" };
         readonly Text[] valoresTxt = new Text[4];
-        const int Segmentos = 10;
+        public const int Segmentos = 10;
         static readonly Vector3 Origem = new Vector3(0f, -1000f, 0f);
 
         // os 12 karts: nome, modelo, pintura (corpo, detalhe, escuro, jantes, emblema, néon; null = pinturas do Kart ITM), rodas por nível
@@ -215,7 +215,24 @@ namespace ITMJogo
 
         // ---- v0.9o QUEM TEM CADA KART: os Comuns estão abertos; os outros compram-se (Raro 2 000, Épico 5 000, Lendário 10 000)
         // ou ganham-se nos BOSSES das taças (cada boss dá um kart da raridade seguinte). Os Celestiais só se ganham.
-        public static readonly int[] PrecoRaridade = ITMGemas.PrecoKart;   // V2.1: em JOIAS (Comum 12 · Raro 18 · Épico 26 · Lendário 40; a Coroa só se ganha)
+        public static readonly int[] PrecoRaridade = ITMGemas.PrecoKart;
+        // V2.1r PREÇO PELA POSIÇÃO NO BIOMA (pedido do Augusto: o melhor kart do bioma não pode custar o mesmo que o mais fraco).
+        // 1.º kart (dado ao abrir o bioma) 6+4b · 2.º 10+6b · 3.º 16+8b · 4.º (o melhor) 26+12b joias. Ex.: Porto 6/10/16/26,
+        // Brasil 14/22/32/50, Espectro 26/40/56/86. A Coroa continua a só se ganhar.
+        public static int PrecoJoias(int k)
+        {
+            if (PrecoRaridade[Raridade(k)] < 0) return -1;
+            int b, i; if (!BiomaDe(k, out b, out i)) return PrecoRaridade[Raridade(k)];
+            int[] base_ = { 6, 10, 16, 26 }, passo = { 4, 6, 8, 12 };
+            return base_[i] + passo[i] * b;
+        }
+        public static bool BiomaDe(int k, out int b, out int i)
+        {
+            string id = IdKart(k);
+            for (b = 0; b < ITMHistoria.Biomas.Length; b++)
+                for (i = 0; i < ITMHistoria.Biomas[b].karts.Length; i++) if (ITMHistoria.Biomas[b].karts[i] == id) return true;
+            b = -1; i = -1; return false;
+        }   // V2.1: em JOIAS (Comum 12 · Raro 18 · Épico 26 · Lendário 40; a Coroa só se ganha)
         public static readonly string[] PremioBoss = { "jdm", "ninja", "pesadelo", "dragao", "coroa" };   // v0.9s: o Dragão passou a Celestial (só se ganha) e o Trono a Lendário (compra-se)
         public static bool Aberto(int k)
         {
@@ -266,7 +283,7 @@ namespace ITMJogo
         //          Dragão 205 · Pesadelo 208 · Trono 218 · Coroa 219
         //                                        TACO   PIZZA  BANANA JDM    CHUV.  BROCA  NINJA  TANQUE TRONO  PESAD. DRAGÃO COROA
         //                                        COLÉG  RABEL  ELÉTR  TRONO  CHUV   TRENÓ  VULC   TANQ   BANAN  TACO   FUSCA  KOMBI  BROCA  DILIG  TREX   DRAG   JDM    FÓRM   NAVE   NINJA  PIZZA  FÚNEB  PESAD  COROA
-        static readonly float[] maxKmh =        { 123,   122,   126,   125,   127,   130,   128,   126,   128,   129,   128,   131,   132,   131,   133,   134,   135,   138,   136,   136,   136,   137,   138,   141 };
+        static readonly float[] maxKmh =        { 121,   123,   125,   127,   126,   128,   129,   131,   128,   129,   131,   133,   132,   133,   135,   137,   135,   136,   138,   137,   140,   138,   140,   143 };   // V2.1r: dentro de cada bioma o 4.º kart é o mais rápido
         static readonly float[] maxAcel =       { 12.0f, 11.4f, 10.8f, 11.6f, 12.2f, 11.2f, 11.8f, 11.0f, 12.6f, 12.0f, 12.8f, 11.0f, 11.4f, 12.4f, 12.0f, 12.6f, 13.4f, 12.8f, 13.2f, 13.2f, 13.0f, 12.6f, 13.2f, 13.6f };
         static readonly float[] maxMan =        { 4.25f, 4.10f, 3.95f, 4.05f, 4.25f, 4.10f, 4.05f, 3.90f, 4.40f, 4.25f, 4.35f, 4.00f, 3.95f, 4.35f, 4.05f, 4.30f, 4.45f, 4.55f, 4.60f, 4.55f, 4.40f, 4.30f, 4.45f, 4.60f };
         static readonly float[] maxForca =      { 1.25f, 1.55f, 1.45f, 1.60f, 1.40f, 1.25f, 1.65f, 1.90f, 1.15f, 1.30f, 1.25f, 1.60f, 1.80f, 1.45f, 1.75f, 1.60f, 1.30f, 1.25f, 1.35f, 1.40f, 1.55f, 1.80f, 1.70f, 1.95f };
@@ -1108,7 +1125,7 @@ namespace ITMJogo
 
         void Jogar()
         {
-            if (!Aberto(atual)) { ITMSons.Erro(); Aviso(PrecoRaridade[Raridade(atual)] < 0 ? "AINDA NÃO TENS ESTE KART\n<size=40>" + OndeSeGanha(atual) + "</size>" : "GANHA-O NA HISTÓRIA OU COMPRA-O\n<size=40>CARREGA NUM + (" + PrecoRaridade[Raridade(atual)] + " JOIAS)</size>"); return; }
+            if (!Aberto(atual)) { ITMSons.Erro(); Aviso(PrecoJoias(atual) < 0 ? "AINDA NÃO TENS ESTE KART\n<size=40>" + OndeSeGanha(atual) + "</size>" : "GANHA-O NA HISTÓRIA OU COMPRA-O\n<size=40>CARREGA NUM + (" + PrecoJoias(atual) + " JOIAS)</size>"); return; }
             PlayerPrefs.SetInt(ChaveAtivo, 1);
             string sf = Suf(Jogador);
             if (Jogador == 2) PlayerPrefs.SetString(ChaveKartId + "2", Karts[atual].id); else GuardarKartAtual(atual);
@@ -1329,7 +1346,7 @@ namespace ITMJogo
         // v0.9o: e com a RARIDADE do kart (×1 Comum ... ×2,6 Celestial): até LENDA ~11 000 moedas num Comum, ~28 000 num Celestial
         // V2 PREÇOS JUSTOS: LENDA de um Comum 10 600 → 7 860 moedas; Celestial 27 550 → 15 720 (os 12 karts 216 250 → 135 580)
         // V2.1l: melhorias 40 % mais baratas (os testers e a simulação: os LENDA demoravam muito a pagar)
-        int Preco(int s) { return Mathf.RoundToInt((45 + 22 * valores[atual, s] + 30 * (nivel - 1)) * (1f + 0.25f * Raridade(atual)) * 0.6f / 5f) * 5; }
+        int Preco(int s) { return Mathf.RoundToInt((45 + 22 * valores[atual, s] + 30 * (nivel - 1)) * (1f + 0.25f * Raridade(atual)) * 1.2f / 5f) * 5; }   // V2.1r: 2x mais caras (o kart inicial chegava ao máximo logo no início)
         // quanto já se gastou em gomos em cada kart (o REPOR devolve tudo)
         static string ChaveGasto(int k) { return "ITM_GaragemGasto_" + IdKart(k); }
 
@@ -1379,8 +1396,11 @@ namespace ITMJogo
 
         void ComprarKart()
         {
-            int r = Raridade(atual), preco = PrecoRaridade[r];
+            int preco = PrecoJoias(atual);
             if (preco < 0) { ITMSons.Erro(); Aviso("SÓ SE GANHA\n<size=40>" + OndeSeGanha(atual) + "</size>"); return; }
+            // V2.1r: só se compram karts de biomas já abertos no modo história
+            int bk, ik;
+            if (BiomaDe(atual, out bk, out ik) && !ITMHistoria.BiomaAberto(bk)) { ITMSons.Erro(); Aviso("BIOMA FECHADO\n<size=40>abre o " + ITMHistoria.Biomas[bk].nome + " no modo história para o poderes comprar</size>"); return; }
             if (!ITMGemas.Gastar(preco)) { ITMSons.Erro(); Aviso("FALTAM " + (preco - ITMGemas.Joias) + " JOIAS\n<size=40>" + OndeSeGanha(atual) + "</size>"); return; }
             Dar(Karts[atual].id);
             ITMSons.Compra();
@@ -1440,7 +1460,7 @@ namespace ITMJogo
             int rr = Raridade(atual);
             if (!Aberto(atual))
             {
-                tCC.text = PrecoRaridade[rr] < 0 ? "HISTÓRIA" : PrecoRaridade[rr] + " JOIAS";
+                { int bk2, ik2; tCC.text = PrecoJoias(atual) < 0 ? "HISTÓRIA" : BiomaDe(atual, out bk2, out ik2) && !ITMHistoria.BiomaAberto(bk2) ? "BIOMA FECHADO" : PrecoJoias(atual) + " JOIAS"; }
                 for (int s2 = 0; s2 < 4; s2++) { var t2 = textosMais[s2]; t2.text = "$"; t2.fontSize = 44; }
             }
             tNivel.text = "<color=#" + CoresRaridade[rr] + ">" + NomesRaridade[rr] + "</color>  ·  NÍVEL " + nivel + " · " + NomeNivel(nivel)
