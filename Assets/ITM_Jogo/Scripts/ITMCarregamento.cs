@@ -28,7 +28,6 @@ namespace ITMJogo
             "Maestria 5 com uma personagem = versão DOURADA com aura.",
             "Os desafios do dia mudam à meia-noite. Faz os 3 para um bónus!",
             "No contra-relógio corres contra o fantasma do recorde.",
-            "Diz-se que há um Paulo dourado escondido no modo pesadelo...",
         };
 
         // Centro do anel no desenho (1920x1080) e raio

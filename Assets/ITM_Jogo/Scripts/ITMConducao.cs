@@ -431,7 +431,7 @@ namespace ITMJogo
             if (st != null) st.arranque = resultado;
             if (resultado == 1)
             {
-                ITMMoeda.Turbo(kart, 9f, 1.4f, "arranque");
+                ITMMoeda.Turbo(kart, 7f, 1.2f, "arranque");
                 Msg("ARRANQUE PERFEITO!");
             }
             else if (resultado == -1)
@@ -496,7 +496,7 @@ namespace ITMJogo
                 {
                     // v0.6.4: aterra direito (antes o turbo do truque com o kart torto atirava-o ao ar / virava-o)
                     Endireitar(false);
-                    ITMMoeda.Turbo(kart, 6f, 0.9f, "truque");
+                    ITMMoeda.Turbo(kart, 5f, 0.8f, "truque");
                     Msg("TRUQUE!");
                     if (Stats != null) Stats.truques++;
                 }
@@ -536,7 +536,7 @@ namespace ITMJogo
                 int nivel = Nivel(carga);
                 if (nivel > 0)
                 {
-                    float[] forca = { 0f, 4f, 6.5f, 10f };     // v0.9o: o ULTRA vale mais (premeia quem domina o drift)
+                    float[] forca = { 0f, 3f, 5f, 7.5f };   // V2.1s: eram 4/6,5/10 (testers: turbos a mais nas 3 voltas)     // v0.9o: o ULTRA vale mais (premeia quem domina o drift)
                     float[] tempo = { 0f, 0.6f, 1f, 1.6f };
                     ITMMoeda.Turbo(kart, forca[nivel], tempo[nivel], "drift");
                     pausaMiniTurbo = Time.time + 0.25f;   // V2.1r: era 0,6 s (o drift seguinte não carregava)
@@ -641,7 +641,7 @@ namespace ITMJogo
             {
                 vacuoT = 0f;
                 vacuoEspera = 2f;
-                ITMMoeda.Turbo(kart, 6f, 1.1f, "vacuo");
+                ITMMoeda.Turbo(kart, 4.5f, 1f, "vacuo");
                 Msg("VÁCUO!");
                 if (Stats != null) Stats.vacuos++;
             }

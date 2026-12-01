@@ -391,3 +391,6 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       (eram 86–100 %), curvas mais rápidas para os bons, ULTRAPASSAGENS por linha alternativa (deixam de andar em
       cardume), vácuo (+3,5 %), mini-turbo à saída das curvas e ELÁSTICO (coreógrafo): atrás até +11 % de velocidade,
       muito à frente até −7 % (o rival/boss não abranda). Força pela dificuldade (Fácil 0,6 ... Insano 1,5; história 1,15).
+- [x] (V2.1s, 6.ª parte) "CARREGA E PARA USAR O ITEM" por baixo das dicas; dica do carregamento sobre o modo pesadelo
+      apagada; aviso da condução assistida no início da corrida + opção na pausa; turbos do jogador mais fracos
+      (mini-turbo 3/5/7,5 em vez de 4/6,5/10; arranque 7; truque 5; vácuo 4,5).

@@ -106,7 +106,7 @@ namespace ITMJogo
             var fb = fundo.gameObject.AddComponent<Button>(); fb.transition = Selectable.Transition.None;
             fb.onClick.AddListener(() => { ITMSons.Clique(); Destroy(fundo.gameObject); });
             var p = ITMUI.Img(fundo.transform, "Painel", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.97f));
-            ITMUI.Local(p.rectTransform, 0, 0, 900, 640); ITMUI.Contorno(p, new Color(1, 1, 1, 0.2f), 4f);
+            ITMUI.Local(p.rectTransform, 0, 0, 900, 660); ITMUI.Contorno(p, new Color(1, 1, 1, 0.2f), 4f);
             p.raycastTarget = true; p.gameObject.AddComponent<Button>().transition = Selectable.Transition.None;   // clicar no painel não fecha
             var t = ITMUI.Txt(p.transform, "Titulo", "OPÇÕES", 60, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Local(t.rectTransform, 0, 250, 800, 80); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f);
             Text tMus = null, tEf = null, tVoz = null, tGr = null;
@@ -132,8 +132,12 @@ namespace ITMJogo
             var g = ITMUI.Botao(p.transform, "Graficos", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { ITMSons.Clique(); ITMGraficos.Nivel = (ITMGraficos.Nivel + 1) % ITMGraficos.Nomes.Length; atualizar(); });
             ITMUI.Local((RectTransform)g.transform, 0, -110, 760, 64);
             tGr = ITMUI.Txt(g.transform, "T", "", 36, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tGr.rectTransform);
+            Text tAs = null;
+            var asb = ITMUI.Botao(p.transform, "Assistida", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { ITMSons.Clique(); ITMAssistencia.Ligada = !ITMAssistencia.Ligada; tAs.text = "CONDUÇÃO ASSISTIDA:  " + (ITMAssistencia.Ligada ? "SIM" : "NÃO"); });
+            ITMUI.Local((RectTransform)asb.transform, 0, -180, 760, 56);
+            tAs = ITMUI.Txt(asb.transform, "T", "CONDUÇÃO ASSISTIDA:  " + (ITMAssistencia.Ligada ? "SIM" : "NÃO"), 32, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tAs.rectTransform);
             var f = ITMUI.Botao(p.transform, "Fechar", "Sprites/hexagono", ITMUI.Laranja, "FECHAR", 40, ITMUI.AzulEscuro, () => { ITMSons.Clique(); Destroy(fundo.gameObject); });
-            ITMUI.Local((RectTransform)f.transform, 0, -240, 320, 84);
+            ITMUI.Local((RectTransform)f.transform, 0, -262, 320, 70);
             atualizar();
         }
 

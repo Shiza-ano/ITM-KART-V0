@@ -718,6 +718,9 @@ namespace ITMJogo
                 ITMUI.Contorno(tAjuda, ITMUI.AzulEscuro, 3f);
             }
 
+            // V2.1s: avisar que a condução assistida está ligada e onde se desliga
+            if (jogador2 == null && ITMAssistencia.Ligada)
+                ITMAvisos.Mostrar("CONDUÇÃO ASSISTIDA LIGADA", "o kart acelera sozinho e não sai da estrada · desliga em OPÇÕES (no menu ou na pausa)", ITMUI.Amarelo);
             var hud = gameObject.AddComponent<ITMHud>();
             hud.pista = this;
             hud.Montar(cv);

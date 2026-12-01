@@ -161,7 +161,7 @@ namespace ITMJogo
             transform.SetParent(cv.transform, false);
             txt = ITMUI.Txt(palco, "T", ITMConducao.TeclaItem(1) + " = ITEM     SHIFT = DRIFT     " + ITMConducao.TeclaSalto(1) + " = SALTO", 26, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(txt.rectTransform, 960, 1040, 1200, 40); ITMUI.Contorno(txt, ITMUI.AzulEscuro, 3f);
-            caixa = ITMUI.Img(palco, "Dica", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.88f)); ITMUI.PosC(caixa.rectTransform, 960, 820, 640, 76);
+            caixa = ITMUI.Img(palco, "Dica", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.88f)); ITMUI.PosC(caixa.rectTransform, 960, 888, 640, 76);   // V2.1s: por baixo das dicas grandes (ficavam por cima)
             ITMUI.Contorno(caixa, ITMUI.Amarelo, 4f);
             dica = ITMUI.Txt(caixa.transform, "T", "", 38, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(dica.rectTransform); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 3f);
             caixa.gameObject.SetActive(false);
