@@ -397,3 +397,9 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] (V2.1s, 7.ª parte) Bots DERRAPAM a sério (KartAgent.QuerDrift -> DriftButton: faíscas e mini-turbo verdadeiros),
       só com espaço e sem muro à frente; truques em quase todos os saltos (7/s depois de 0,22 s no ar). Dificuldade:
       habilidade 0,68..1, bots normais +0,09 de progresso, rival +0,04 (boss com o mesmo teto), elástico 1,3 na história.
+
+## Bloco 24 (V2.1s) — 01/12/2026
+- [x] **5.ª simulação com 100 jogadores** (doc "ITM Kart V2 — 5.ª simulação com 100 jogadores"): média 7,8 → 8,0;
+      96 de 100 dão 7 ou mais (eram 93); 1 h por dia 94 (eram 86). Subiu mais: bots (7,5 → 8,2), bugs e desempenho
+      (6,5 → 7,1), primeiro contacto (7,8 → 8,3). Desceu: itens nos circuitos (7,7 → 7,5, só 11 itens nas caixas).
+      Pedidos: online 32, progressão mais difícil + LENDA/melhorias caras 24, ranking online 8, mais itens nas caixas 7.
