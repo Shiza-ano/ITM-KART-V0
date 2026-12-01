@@ -187,7 +187,7 @@ namespace ITMJogo
             get
             {
                 if (EmDesbloqueio) return Mathf.Min(1f, 0.68f + 0.06f * Mathf.Clamp(B, 0, 5) + 0.15f * Mathf.Clamp(RondaAtual, 0, 2) + (P == PistaBoss ? 0.05f : 0f));
-                return new[] { 0.6f, 0.68f, 0.76f, 0.84f, 0.92f, 1f }[Mathf.Clamp(B, 0, 5)];   // V2.1r: mais difíceis (eram 0,45 ... 1)
+                return new[] { 0.68f, 0.75f, 0.82f, 0.89f, 0.95f, 1f }[Mathf.Clamp(B, 0, 5)];   // V2.1s: mais difíceis   // V2.1r: mais difíceis (eram 0,45 ... 1)
             }
         }
         // velocidade do rival no desbloqueio: perto da do jogador e cada ronda um pouco mais (o boss do bioma ainda mais)
@@ -200,7 +200,7 @@ namespace ITMJogo
             var ks = BiomaAtual.karts;
             int k0 = ITMGaragemTeste.IndiceKart(ks[0]), k3 = ITMGaragemTeste.IndiceKart(ks[ks.Length - 1]);
             float lento = ITMGaragemTeste.Kmh(k0, 0, ab), rapido = ITMGaragemTeste.Kmh(k3, ITMGaragemTeste.Segmentos, ab);
-            float prog = Mathf.Clamp(0.12f + 0.22f * P + 0.08f * Mathf.Clamp(RondaAtual, 0, 2) + (P == PistaBoss ? 0.05f : 0f), 0f, 0.92f);
+            float prog = Mathf.Clamp(0.16f + 0.22f * P + 0.08f * Mathf.Clamp(RondaAtual, 0, 2) + (P == PistaBoss ? 0.05f : 0f), 0f, 0.92f);   // V2.1s: +0,04 (o boss continua com teto de 0,92)
             return Mathf.Lerp(lento, rapido, prog);
         }
         // os bots normais dos 4 eventos: um pouco abaixo do rival da mesma pista (1.ª ronda)
@@ -209,7 +209,7 @@ namespace ITMJogo
             var ks = BiomaAtual.karts;
             int k0 = ITMGaragemTeste.IndiceKart(ks[0]), k3 = ITMGaragemTeste.IndiceKart(ks[ks.Length - 1]);
             float lento = ITMGaragemTeste.Kmh(k0, 0, ab), rapido = ITMGaragemTeste.Kmh(k3, ITMGaragemTeste.Segmentos, ab);
-            return Mathf.Lerp(lento, rapido, Mathf.Clamp01(0.05f + 0.2f * P));
+            return Mathf.Lerp(lento, rapido, Mathf.Clamp01(0.14f + 0.2f * P));   // V2.1s: era 0,05 + 0,2 por pista
         }
         public static int FimTroco(int fimReal) { return Mathf.Min(fimReal, TrocoAmostras); }
         public static int AcertosPara(int estrelas) { return estrelas >= 3 ? 5 : estrelas == 2 ? 3 : 1; }

@@ -280,6 +280,7 @@ namespace ITMJogo
         bool estavaADerrapar;
         float saltoT = -10f, arT, vacuoT, vacuoEspera, boostT, boostDur = 1f, semMoverAte = -1f, fovExtra;
         bool saltoProprio, truque, noAr;
+        KartGame.AI.KartAgent agente;
         Color cor = new Color(1f, 0.62f, 0.11f);
         bool corFeita;
         static Material matParticulas;
@@ -485,7 +486,13 @@ namespace ITMJogo
                     }
                 }
             }
-            else if (!chao && !saltoProprio && arT > 0.35f && !truque && Random.value < Time.deltaTime * 2f) Truque();
+            else
+            {
+                // V2.1s: os bots derrapam a sério (o KartAgent decide quando) e fazem truques em quase todos os saltos
+                if (agente == null) agente = kart.GetComponent<KartGame.AI.KartAgent>();
+                kart.DriftButton = agente != null && agente.QuerDrift && !ITMPausa.Pausado;
+                if (!chao && !saltoProprio && arT > 0.22f && !truque && Random.value < Time.deltaTime * 7f) Truque();
+            }
 
             // no ar / aterrar
             if (!chao) { arT += Time.deltaTime; noAr = true; }

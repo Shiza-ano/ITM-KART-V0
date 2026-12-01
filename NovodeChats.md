@@ -394,3 +394,6 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] (V2.1s, 6.ª parte) "CARREGA E PARA USAR O ITEM" por baixo das dicas; dica do carregamento sobre o modo pesadelo
       apagada; aviso da condução assistida no início da corrida + opção na pausa; turbos do jogador mais fracos
       (mini-turbo 3/5/7,5 em vez de 4/6,5/10; arranque 7; truque 5; vácuo 4,5).
+- [x] (V2.1s, 7.ª parte) Bots DERRAPAM a sério (KartAgent.QuerDrift -> DriftButton: faíscas e mini-turbo verdadeiros),
+      só com espaço e sem muro à frente; truques em quase todos os saltos (7/s depois de 0,22 s no ar). Dificuldade:
+      habilidade 0,68..1, bots normais +0,09 de progresso, rival +0,04 (boss com o mesmo teto), elástico 1,3 na história.

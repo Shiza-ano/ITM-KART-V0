@@ -127,6 +127,10 @@ namespace KartGame.AI
         float m_LinhaUltrap, m_UltrapT;       // linha extra para ultrapassar (-0,6..0,6) e quanto tempo dura
         float m_ElasticoT, m_CurvaPico, m_MiniT;
         float m_Vacuo;                         // 0..1: atrás de alguém numa reta
+        // V2.1s DRIFT A SÉRIO: o ITMConducao lê isto e carrega no botão de drift do kart do bot (faíscas e mini-turbo
+        // verdadeiros, como o jogador). Só derrapa em curvas fortes, com espaço, sem muro perto e a boa velocidade.
+        public bool QuerDrift { get; private set; }
+        float m_DriftT, m_DriftSinal; bool m_DriftNestaCurva, m_DecidiuCurva;
 
         // vê se há um kart à frente na minha linha; se houver, escolhe o lado mais livre e passa
         void Ultrapassar(Vector3 pos, Vector3 frente, float rapidez)
@@ -163,7 +167,7 @@ namespace KartGame.AI
             else if (m_CurvaPico > 40f && curvaMax < 14f)
             {
                 m_CurvaPico = 0f; m_MiniT = 2.5f;
-                if (Random.value < 0.25f + 0.6f * m_Pericia)
+                if (!m_DriftNestaCurva && !QuerDrift && Random.value < 0.15f + 0.35f * m_Pericia)
                     m_Kart.AddPowerup(new ArcadeKart.StatPowerup { PowerUpID = "bot_mini", MaxTime = 0.6f + 0.5f * m_Pericia, modifiers = new ArcadeKart.Stats { TopSpeed = maxVBase * 0.1f, Acceleration = 8f } });
             }
             if (m_ElasticoT > 0f) return;
@@ -204,7 +208,7 @@ namespace KartGame.AI
             // V2.1s persona: perícia à volta da habilidade da dificuldade (uns melhores que outros) e agressividade
             m_Pericia = Mathf.Clamp01(Habilidade + (float)(r.NextDouble() * 0.4 - 0.25));
             m_Agressao = (float)r.NextDouble();
-            m_Ousadia = 0.95f + 0.05f * m_Pericia;   // era 0,86..1,08 x (os fracos iam a 86 % da velocidade máxima numa reta)
+            m_Ousadia = 0.97f + 0.03f * m_Pericia;   // era 0,86..1,08 x (os fracos iam a 86 % da velocidade máxima numa reta)
         }
 
         void Start()
@@ -356,6 +360,7 @@ namespace KartGame.AI
 
             // virar para o alvo
             Vector3 para = alvo - pos; para.y = 0f;
+            Drift(rapidez, maxV, curvaMax, alvo - pos);
             Vector3 frente = transform.forward; frente.y = 0f;
             float ang = para.sqrMagnitude > 0.01f && frente.sqrMagnitude > 0.01f ? Vector3.SignedAngle(frente, para, Vector3.up) : 0f;
             float vir = Mathf.Clamp(ang / GrausViragemMax, -1f, 1f);
@@ -389,6 +394,39 @@ namespace KartGame.AI
             m_Acceleration = acelera && !trava;
             m_Brake = trava;
             m_Steering = m_ViragemSuave;
+        }
+
+        void Drift(float rapidez, float maxV, float curvaMax, Vector3 para)
+        {
+            if (Contar() == 0 || !m_JaAndou || m_MarchaAtrasT > 0f) { QuerDrift = false; return; }
+            Vector3 fr = transform.forward; fr.y = 0f; para.y = 0f;
+            float ang = fr.sqrMagnitude > 0.01f && para.sqrMagnitude > 0.01f ? Vector3.SignedAngle(fr, para, Vector3.up) : 0f;
+            bool chao = m_Kart.GroundPercent > 0.4f;
+            float larg = Largura(Mathf.Max(0, m_Idx));
+            // à entrada de cada curva forte decide se derrapa (os bons quase sempre, os fracos de vez em quando)
+            if (curvaMax > 32f && !m_DecidiuCurva)
+            {
+                m_DecidiuCurva = true;
+                m_DriftNestaCurva = Random.value < 0.3f + 0.65f * m_Pericia;
+            }
+            if (curvaMax < 12f) { m_DecidiuCurva = false; m_DriftNestaCurva = false; }
+            // perigo: muro perto à frente, kart muito torto, estrada estreita ou devagar -> não derrapa (ou larga já)
+            Vector3 o = transform.position + Vector3.up * 0.4f;
+            bool muro = Physics.Raycast(o, transform.forward, 4f + rapidez * 0.25f, Mask, QueryTriggerInteraction.Ignore);
+            bool seguro = chao && !muro && larg >= 4f && rapidez > maxV * 0.55f && Mathf.Abs(ang) < 55f && m_ErroT <= 0f;
+            if (!QuerDrift)
+            {
+                if (m_DriftNestaCurva && seguro && Mathf.Abs(ang) > 6f && curvaMax > 32f)
+                {
+                    QuerDrift = true; m_DriftT = 0f; m_DriftSinal = Mathf.Sign(ang);
+                }
+            }
+            else
+            {
+                m_DriftT += Time.deltaTime;
+                bool sentidoTrocou = Mathf.Abs(ang) > 12f && Mathf.Sign(ang) != m_DriftSinal;
+                if (!seguro || curvaMax < 10f || m_DriftT > 3.2f || sentidoTrocou) { QuerDrift = false; m_DriftNestaCurva = false; }
+            }
         }
 
         static readonly RaycastHit[] s_Hits = new RaycastHit[6];

@@ -448,6 +448,7 @@ namespace UnityEngine
         public static bool Raycast(Vector3 o, Vector3 d) { return false; }
         public static bool Raycast(Vector3 o, Vector3 d, float m) { return false; }
         public static bool Raycast(Vector3 o, Vector3 d, float m, int l) { return false; }
+        public static bool Raycast(Vector3 o, Vector3 d, float m, int l, QueryTriggerInteraction q) { return false; }
         public static bool Raycast(Vector3 o, Vector3 d, out RaycastHit h) { h = default(RaycastHit); return false; }
         public static bool Raycast(Vector3 o, Vector3 d, out RaycastHit h, float m) { h = default(RaycastHit); return false; }
         public static bool Raycast(Vector3 o, Vector3 d, out RaycastHit h, float m, int l) { h = default(RaycastHit); return false; }
