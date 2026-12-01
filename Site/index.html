@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITM Kart — o jogo de karts do ITM · Colégio de Gaia</title>
+<meta name="description" content="ITM Kart: o jogo de karts feito pelos alunos de ITM do Colégio de Gaia. 24 pilotos, 18 mapas, modo história e 2 jogadores.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  /* =================================================================================================
+     ITM KART — site do jogo. PARA PÔR O DOWNLOAD: muda só as 3 linhas do bloco "CONFIGURAÇÃO" no fim do ficheiro.
+     ================================================================================================= */
+  /* a mesma letra do jogo (Lilita One, que vem no projeto) */
+  @font-face { font-family: 'ITM'; src: url('fonte/LilitaOne-Regular.ttf') format('truetype'); font-display: swap; }
+  :root {
+    --azul: #1a2170; --azul2: #2f6bea; --noite: #0b1040; --amarelo: #ffd23f; --laranja: #ff7a1a;
+    --roxo: #9b4dff; --verde: #3cc43a; --branco: #fff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif; color: var(--branco); background: var(--noite); overflow-x: hidden; }
+  h1, h2, h3, .botao, .chip, nav a { font-family: 'ITM', 'Arial Black', Impact, sans-serif; letter-spacing: .02em; font-weight: 400; }
+  a { color: inherit; }
+
+  /* xadrez animado de fundo (bandeira de chegada) */
+  .xadrez {
+    position: fixed; inset: -50%; z-index: -2; opacity: .07;
+    background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 120px 120px;
+    transform: rotate(-12deg); animation: correr 18s linear infinite;
+  }
+  @keyframes correr { to { background-position: 1200px 0; } }
+
+  /* ---------- barra de cima ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 22px;
+    padding: 10px 28px; background: rgba(11, 16, 64, .82); backdrop-filter: blur(8px); border-bottom: 3px solid var(--amarelo);
+  }
+  nav img { height: 42px; }
+  nav .links { display: flex; gap: 20px; margin-left: auto; flex-wrap: wrap; }
+  nav a { text-decoration: none; font-size: 20px; color: var(--branco); transition: color .15s; }
+  nav a:hover { color: var(--amarelo); }
+  .som { background: none; border: 2px solid var(--amarelo); color: var(--amarelo); border-radius: 999px; padding: 6px 14px;
+         font-family: 'ITM', 'Arial Black', sans-serif; font-size: 16px; cursor: pointer; }
+
+  /* ---------- topo ---------- */
+  header {
+    min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 120px 20px 80px; position: relative;
+    background: linear-gradient(180deg, rgba(11,16,64,.15), rgba(11,16,64,.85) 85%, var(--noite)), url('img/fundo.jpg') center/cover;
+  }
+  header .logo { width: min(720px, 90vw); filter: drop-shadow(0 12px 0 rgba(0,0,0,.35)); animation: flutuar 3.2s ease-in-out infinite; }
+  @keyframes flutuar { 50% { transform: translateY(-12px) rotate(-1deg); } }
+  header p.lema { font-size: clamp(18px, 2.4vw, 26px); font-weight: 800; margin: 18px auto 34px; max-width: 760px; text-shadow: 0 3px 0 rgba(0,0,0,.5); }
+  .botao {
+    display: inline-flex; align-items: center; gap: 12px; padding: 18px 44px; font-size: clamp(26px, 3.4vw, 40px);
+    color: var(--azul); background: var(--amarelo); border: 0; border-radius: 22px; cursor: pointer; text-decoration: none;
+    box-shadow: 0 8px 0 #c79400, 0 14px 28px rgba(0,0,0,.45); transition: transform .12s, box-shadow .12s;
+  }
+  .botao:hover { transform: translateY(-3px) scale(1.03); }
+  .botao:active { transform: translateY(5px); box-shadow: 0 3px 0 #c79400; }
+  .botao.desligado { background: #8a8fa8; box-shadow: 0 8px 0 #5c6075; cursor: not-allowed; color: #23284f; }
+  .info-dl { margin-top: 16px; font-size: 16px; opacity: .9; }
+  .chips { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+  .chip { background: rgba(26,33,112,.85); border: 3px solid var(--amarelo); border-radius: 999px; padding: 8px 18px; font-size: 20px; }
+  .seta { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 34px; animation: saltar 1.4s infinite; text-decoration: none; }
+  @keyframes saltar { 50% { transform: translate(-50%, 10px); } }
+
+  /* ---------- secções ---------- */
+  section { padding: 90px 22px; max-width: 1240px; margin: 0 auto; }
+  section h2 {
+    font-size: clamp(38px, 5vw, 60px); text-align: center; color: var(--amarelo); text-shadow: 0 5px 0 var(--azul), 0 8px 18px rgba(0,0,0,.5);
+    margin-bottom: 10px;
+  }
+  section .sub { text-align: center; font-size: 19px; opacity: .9; margin-bottom: 40px; }
+
+  /* pilotos */
+  .filtros { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 30px; }
+  .filtros button { font-family: 'ITM', 'Arial Black', sans-serif; font-size: 17px; padding: 7px 16px; border-radius: 999px; border: 3px solid transparent;
+                    background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
+  .filtros button.ativo { border-color: var(--amarelo); background: var(--azul); }
+  .grelha { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px; }
+  .carta { perspective: 900px; height: 270px; cursor: pointer; }
+  .carta .vira { position: relative; width: 100%; height: 100%; transition: transform .55s cubic-bezier(.3,1.4,.5,1); transform-style: preserve-3d; }
+  .carta:hover .vira, .carta.virada .vira { transform: rotateY(180deg); }
+  .carta .frente, .carta .verso { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 18px; overflow: hidden; }
+  .carta .frente img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+  .carta .verso { transform: rotateY(180deg); background: linear-gradient(160deg, var(--azul), #0d1450); border: 4px solid var(--cor, #9aa3ad);
+                  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px; gap: 8px; }
+  .verso h3 { font-size: 24px; }
+  .verso .rar { font-family: 'ITM', 'Arial Black', sans-serif; font-size: 15px; color: var(--cor); }
+  .verso .poder { font-family: 'ITM', 'Arial Black', sans-serif; color: var(--amarelo); font-size: 18px; margin-top: 6px; }
+  .verso p { font-size: 14px; line-height: 1.3; opacity: .92; }
+
+  /* modo história */
+  .biomas { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; }
+  .bioma { position: relative; border-radius: 22px; overflow: hidden; border: 4px solid var(--cor); aspect-ratio: 1 / 1.9;
+           box-shadow: 0 10px 0 rgba(0,0,0,.35); transition: transform .2s; }
+  .bioma:hover { transform: translateY(-8px) rotate(-1deg); }
+  .bioma img { width: 100%; height: 100%; object-fit: cover; }
+  .bioma .faixa { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 12px; background: linear-gradient(transparent, rgba(5,8,40,.95) 40%); }
+  .bioma .num { position: absolute; top: 10px; left: 12px; font-family: 'ITM', 'Arial Black', sans-serif; font-size: 30px; text-shadow: 0 3px 0 #000; }
+  .bioma h3 { font-size: 22px; color: var(--cor); }
+  .bioma p { font-size: 13.5px; opacity: .95; }
+  .passos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 34px; }
+  .passo { background: rgba(26,33,112,.75); border: 3px solid rgba(255,210,63,.6); border-radius: 18px; padding: 20px; }
+  .passo b { font-family: 'ITM', 'Arial Black', sans-serif; font-weight: 400; color: var(--amarelo); font-size: 22px; display: block; margin-bottom: 6px; }
+
+  /* mapas */
+  .mapas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .mapa { position: relative; border-radius: 16px; overflow: hidden; border: 3px solid #fff3; aspect-ratio: 2 / 1; }
+  .mapa img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+  .mapa:hover img { transform: scale(1.08); }
+  .mapa span { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 8px; font-family: 'ITM', 'Arial Black', sans-serif; font-size: 19px;
+               background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+  .mapa em { position: absolute; top: 8px; right: 8px; font-style: normal; font-family: 'ITM', 'Arial Black', sans-serif; font-size: 13px;
+             background: var(--laranja); padding: 3px 10px; border-radius: 999px; }
+
+  /* como jogar */
+  .teclas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .tecla { background: #fff; color: var(--azul); border-radius: 20px; padding: 22px; box-shadow: 0 8px 0 #c7cbe0; }
+  .tecla h3 { font-size: 24px; margin-bottom: 10px; }
+  .tecla li { list-style: none; margin: 8px 0; font-weight: 800; }
+  kbd { font-family: 'ITM', 'Arial Black', sans-serif; background: var(--azul); color: var(--amarelo); border-radius: 8px; padding: 2px 9px; margin-right: 6px; font-size: 16px; }
+
+  /* instalar */
+  .instalar { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; counter-reset: p; }
+  .instalar div { background: rgba(26,33,112,.8); border-radius: 18px; padding: 22px 20px 20px 70px; position: relative; border: 3px solid var(--azul2); }
+  .instalar div::before { counter-increment: p; content: counter(p); position: absolute; left: 16px; top: 16px; width: 40px; height: 40px; border-radius: 50%;
+                          background: var(--amarelo); color: var(--azul); display: grid; place-items: center; font-family: 'ITM', 'Arial Black', sans-serif; font-size: 24px; }
+  .aviso { margin-top: 22px; background: rgba(255,122,26,.15); border: 3px dashed var(--laranja); border-radius: 18px; padding: 18px 22px; font-size: 16px; }
+
+  /* créditos */
+  footer { text-align: center; padding: 60px 20px 80px; background: linear-gradient(transparent, #050826); }
+  footer img { width: 220px; margin-bottom: 14px; }
+  footer p { opacity: .85; margin: 6px 0; }
+
+  /* aparecer ao fazer scroll */
+  .aparece { opacity: 0; transform: translateY(40px); transition: opacity .6s, transform .6s; }
+  .aparece.visivel { opacity: 1; transform: none; }
+  @media (max-width: 700px) { nav .links { display: none; } .carta { height: 240px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="xadrez"></div>
+
+<nav>
+  <img src="img/logo.png" alt="ITM Kart">
+  <div class="links">
+    <a href="#pilotos">Pilotos</a><a href="#historia">Modo história</a><a href="#mapas">Mapas</a>
+    <a href="#jogar">Como jogar</a><a href="#instalar">Instalar</a>
+  </div>
+  <button class="som" id="som" title="Música do menu">♪ SOM: NÃO</button>
+</nav>
+
+<header>
+  <div>
+    <img class="logo" src="img/logo.png" alt="ITM Kart">
+    <p class="lema">O jogo de karts feito pelos alunos de ITM do Colégio de Gaia. Escolhe o teu piloto, melhora o kart e dá a volta ao mundo!</p>
+    <a class="botao" id="descarregar" href="#">⬇ DESCARREGAR</a>
+    <div class="info-dl" id="info-dl"></div>
+    <div class="chips">
+      <span class="chip">24 PILOTOS</span><span class="chip">24 KARTS</span><span class="chip">18 MAPAS</span>
+      <span class="chip">MODO HISTÓRIA</span><span class="chip">2 JOGADORES</span>
+    </div>
+  </div>
+  <a class="seta" href="#pilotos">▼</a>
+</header>
+
+<section id="pilotos" class="aparece">
+  <h2>Os pilotos</h2>
+  <p class="sub">Cada um com o seu poder. Passa o rato (ou toca) numa carta para a virar.</p>
+  <div class="filtros" id="filtros"></div>
+  <div class="grelha" id="grelha"></div>
+</section>
+
+<section id="historia" class="aparece">
+  <h2>Volta ao mundo</h2>
+  <p class="sub">O modo história: 6 biomas, 24 pistas, rivais para desbloquear e um boss no fim de cada bioma.</p>
+  <div class="biomas" id="biomas"></div>
+  <div class="passos">
+    <div class="passo"><b>Estrelas</b>Cada pista tem 4 eventos — corrida, apanha-fruta, contra-relógio e caça — com até 3 estrelas cada.</div>
+    <div class="passo"><b>Desbloqueio</b>Junta estrelas e desafia o rival da pista em 3 rondas. Ganha e ele corre na tua equipa.</div>
+    <div class="passo"><b>Boss</b>No fim do bioma espera-te o boss. Vais precisar do melhor kart do bioma… e de muito drift.</div>
+    <div class="passo"><b>Garagem</b>Moedas compram melhorias, joias compram karts, dourados e skins. Cada kart tem 5 níveis até LENDA.</div>
+  </div>
+</section>
+
+<section id="mapas" class="aparece">
+  <h2>Os mapas</h2>
+  <p class="sub">Corridas de 3 voltas e descidas de ponto A a ponto B — do Porto ao espaço.</p>
+  <div class="mapas" id="listaMapas"></div>
+</section>
+
+<section id="jogar" class="aparece">
+  <h2>Como jogar</h2>
+  <p class="sub">Dá para jogar a dois no mesmo PC, com o ecrã dividido.</p>
+  <div class="teclas">
+    <div class="tecla"><h3>Conduzir</h3><ul>
+      <li><kbd>W</kbd><kbd>↑</kbd> acelerar</li><li><kbd>A</kbd><kbd>D</kbd> virar</li><li><kbd>S</kbd> travar / marcha-atrás</li><li><kbd>R</kbd> voltar à pista</li></ul></div>
+    <div class="tecla"><h3>Ganhar tempo</h3><ul>
+      <li><kbd>SHIFT</kbd> numa curva: drift — larga para o mini-turbo (azul → laranja → roxo)</li>
+      <li><kbd>ESPAÇO</kbd> saltar · no ar: truque e turbo</li><li>Arranque no momento certo = turbo</li></ul></div>
+    <div class="tecla"><h3>Itens e poder</h3><ul>
+      <li><kbd>E</kbd> usar o item da caixa</li><li>Enche a barra do poder e usa o poder do teu piloto</li><li><kbd>ESC</kbd> pausa (volume e gráficos)</li></ul></div>
+  </div>
+</section>
+
+<section id="instalar" class="aparece">
+  <h2>Instalar</h2>
+  <p class="sub">Windows 10 ou 11. Não precisa de instalação: é descomprimir e jogar.</p>
+  <div class="instalar">
+    <div>Carrega em <b>DESCARREGAR</b> e guarda o ficheiro <b>ITMKart.zip</b>.</div>
+    <div>Clica com o botão direito no .zip e escolhe <b>Extrair tudo…</b></div>
+    <div>Abre a pasta e dá dois cliques em <b>ITMKart.exe</b>.</div>
+  </div>
+  <div class="aviso">
+    <b>"O Windows protegeu o seu PC"?</b> É normal: o jogo é de um projeto escolar e não tem assinatura digital paga.
+    Carrega em <b>Mais informações</b> e depois em <b>Executar mesmo assim</b>. Na primeira vez pode demorar um pouco a abrir
+    enquanto o antivírus o verifica.
+  </div>
+</section>
+
+<footer>
+  <img src="img/logo.png" alt="ITM Kart">
+  <p><b>ITM Kart</b> — projeto do curso de ITM (Informática e Tecnologias Multimédia) · Colégio de Gaia · 2026</p>
+  <p id="creditos">Feito pela turma de ITM.</p>
+</footer>
+
+<audio id="musica" src="audio/menu.mp3" loop preload="none"></audio>
+
+<script>
+// ======================================================================================== CONFIGURAÇÃO
+// Quando tiverem o .zip final (por exemplo no GitHub Releases ou no Google Drive), ponham o link aqui:
+const LINK_DOWNLOAD = "";              // ex.: "https://github.com/Shiza-ano/ITM-KART-V0/releases/download/v1.0/ITMKart.zip"
+const TAMANHO = "";                    // ex.: "650 MB"
+const VERSAO = "v1.0";
+const EQUIPA = "";                     // ex.: "Augusto · ... · ... · ..." (aparece nos créditos)
+// ======================================================================================================
+
+const RAR = { "COMUM": "#9AA3AD", "RARO": "#3CB44B", "SUPER RARO": "#2F6BEA", "ÉPICO": "#9B4DFF", "MÍTICO": "#E63946", "LENDÁRIO": "#FFB000", "CELESTIAL": "#7FE7FF" };
+const PILOTOS = [
+  [0, "Paulo", "COMUM", "Camisa do Baiano", "Escudo durante 6 s."],
+  [10, "Mourão", "COMUM", "Pastel de Nata", "Uma nata lançada para a frente."],
+  [11, "Jhonny B.", "COMUM", "Óleo de Barba", "Uma mancha de óleo atrás de si."],
+  [15, "MJC", "COMUM", "Cartão Vermelho", "Bomba à frente que rebenta numa área de 6 m."],
+  [16, "Francesinha", "RARO", "Tornado Picante", "Tornado de 60 m pela estrada: roda o 1.º kart que apanhar."],
+  [18, "Vicente", "RARO", "Cabeçada", "Uma bola rematada para a frente."],
+  [29, "Paula", "RARO", "Caracóis", "Bolha de 6 s que protege e puxa as moedas."],
+  [12, "Santos", "SUPER RARO", "Zero Medo das Curvas", "3 turbos curtos."],
+  [20, "Hélder", "SUPER RARO", "Descida de Ski", "3 turbos, cada um com escudo."],
+  [22, "Cria do Rio", "SUPER RARO", "Chinelo Voador", "3 chinelos seguidos."],
+  [28, "Coxinha", "SUPER RARO", "Crocância", "Coxinha gigante a rolar 5 s: empurra os karts para os lados."],
+  [8, "Team Dino Guy", "ÉPICO", "Bolas da Team Dino", "2 bolas de picos teleguiadas."],
+  [14, ".PNG Guy", "ÉPICO", "Fundo Transparente", "Intangível 5 s: atravessa karts e nada lhe acerta."],
+  [27, "Gavião", "ÉPICO", "Voo Rasante", "Mergulha para a frente do kart da frente e fá-lo rodar."],
+  [1, "Kuma", "MÍTICO", "Ippon", "Agarra o kart da frente e atira-o por cima para trás."],
+  [13, "Magma", "MÍTICO", "Rasto de Lava", "Turbo forte que deixa lava atrás."],
+  [30, "Mei Vox", "MÍTICO", "Nota Alta", "Onda de som: roda quem estiver a 10 m."],
+  [31, "Rui Turbo", "MÍTICO", "Pit Stop Perfeito", "Turbo longo de 3 s com escudo."],
+  [3, "Paulo Animatronic", "LENDÁRIO", "Susto da Meia-Noite", "Rebenta à volta: roda quem estiver a 12 m."],
+  [5, "Dino", "LENDÁRIO", "Ovos em Órbita", "3 ovos a girar à volta e +10 % de velocidade."],
+  [17, "João o Sujo", "LENDÁRIO", "Nuvem de Moscas", "Trovoada por cima de si durante 8 s."],
+  [25, "Mentelisa", "LENDÁRIO", "Hipnose", "Os 3 da frente andam aos ziguezagues durante 4 s."],
+  [26, "Dragão Azul", "LENDÁRIO", "Sopro Azul", "Voa por cima da pista 6 s, imune a tudo."],
+  [21, "Espectro", "CELESTIAL", "Tempo Parado", "Os outros em câmara lenta e ele em modo lenda."],
+];
+const BIOMAS = [
+  ["porto", "Porto", "#2F6BEA", "Casa. Onde a malta do ITM começa a volta ao mundo."],
+  ["atlantico", "Atlântico Norte", "#2FA8A0", "A base Mecha está escondida no vulcão dos Açores. Foge para o gelo!"],
+  ["brasil", "Brasil", "#2F9E4A", "Do Cristo Redentor ao estádio: o Rio não perdoa."],
+  ["faroeste", "Faroeste", "#E8742A", "O deserto onde o Dino e o Magma lutam há milhões de anos."],
+  ["riviera", "Riviera do Futuro", "#FF4FA0", "Mónaco à noite, cheio de néons… e daqui parte-se para o espaço."],
+  ["espectro", "Reino do Espectro", "#B040FF", "O fim da volta ao mundo. Ninguém o vê passar…"],
+];
+const MAPAS = [
+  ["colgaia", "Colégio de Gaia", "3 VOLTAS"], ["porto", "Porto", "3 VOLTAS"], ["porto_ab", "Porto · Ribeira Abaixo", "A-B"],
+  ["favela", "Rio de Janeiro", "3 VOLTAS"], ["rio_ab", "Rio · Morro Abaixo", "A-B"], ["arena", "Neo Química Arena", "3 VOLTAS"],
+  ["montes_verdes", "Açores · Sete Cidades", "A-B"], ["natal", "Lapónia · Rovaniemi", "3 VOLTAS"], ["mecha", "Base Mecha", "3 VOLTAS"],
+  ["canyon", "Canyon", "3 VOLTAS"], ["canyon_ab", "Canyon · Desfiladeiro", "A-B"], ["batalha", "Dino vs Magma", "3 VOLTAS"],
+  ["monaco", "Mónaco", "3 VOLTAS"], ["monaco_ab", "Mónaco · Corniche", "A-B"], ["galactico", "Galactic War", "3 VOLTAS"],
+  ["pizzaria", "Pizzaria Abandonada", "3 VOLTAS"], ["espectro", "Reino do Espectro", "3 VOLTAS"], ["espectro_ab", "Queda do Espectro", "A-B"],
+];
+
+// botão de download (fica "EM BREVE" enquanto não houver link)
+const dl = document.getElementById("descarregar"), info = document.getElementById("info-dl");
+if (LINK_DOWNLOAD) {
+  dl.href = LINK_DOWNLOAD; dl.setAttribute("download", "");
+  info.textContent = ["Windows 10/11", VERSAO, TAMANHO].filter(Boolean).join(" · ");
+} else {
+  dl.classList.add("desligado"); dl.textContent = "⏳ EM BREVE"; dl.removeAttribute("href");
+  info.textContent = "O download aparece aqui depois da entrega do projeto.";
+}
+if (EQUIPA) document.getElementById("creditos").textContent = "Feito por " + EQUIPA + ".";
+
+// pilotos + filtros por raridade
+const grelha = document.getElementById("grelha"), filtros = document.getElementById("filtros");
+function desenhar(f) {
+  grelha.innerHTML = "";
+  PILOTOS.filter(p => f === "TODOS" || p[2] === f).forEach(([id, nome, rar, poder, desc]) => {
+    const c = document.createElement("div"); c.className = "carta"; c.style.setProperty("--cor", RAR[rar]);
+    c.innerHTML = `<div class="vira"><div class="frente"><img loading="lazy" src="img/cartas/${String(id).padStart(2, "0")}.webp" alt="${nome}"></div>
+      <div class="verso"><h3>${nome}</h3><span class="rar">${rar}</span><span class="poder">${poder}</span><p>${desc}</p></div></div>`;
+    c.addEventListener("click", () => c.classList.toggle("virada"));
+    grelha.appendChild(c);
+  });
+}
+["TODOS", ...Object.keys(RAR)].forEach((r, i) => {
+  const b = document.createElement("button"); b.textContent = r; if (i === 0) b.className = "ativo";
+  if (r !== "TODOS") b.style.color = RAR[r];
+  b.onclick = () => { filtros.querySelectorAll("button").forEach(x => x.classList.remove("ativo")); b.classList.add("ativo"); desenhar(r); };
+  filtros.appendChild(b);
+});
+desenhar("TODOS");
+
+// biomas e mapas
+document.getElementById("biomas").innerHTML = BIOMAS.map(([f, n, cor, frase], i) =>
+  `<div class="bioma" style="--cor:${cor}"><img loading="lazy" src="img/biomas/${f}.webp" alt="${n}"><span class="num">${i + 1}</span>
+   <div class="faixa"><h3>${n}</h3><p>${frase}</p></div></div>`).join("");
+document.getElementById("listaMapas").innerHTML = MAPAS.map(([f, n, t]) =>
+  `<div class="mapa"><img loading="lazy" src="img/mapas/${f}.jpg" alt="${n}"><em>${t}</em><span>${n}</span></div>`).join("");
+
+// música do menu (só toca se a pessoa carregar no botão)
+const som = document.getElementById("som"), musica = document.getElementById("musica");
+musica.volume = 0.35;
+som.onclick = () => {
+  if (musica.paused) { musica.play(); som.textContent = "♪ SOM: SIM"; } else { musica.pause(); som.textContent = "♪ SOM: NÃO"; }
+};
+
+// secções a aparecer ao fazer scroll
+const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visivel"); obs.unobserve(e.target); } }), { threshold: 0.12 });
+document.querySelectorAll(".aparece").forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
