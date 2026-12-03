@@ -36,6 +36,8 @@ namespace ITMPersonagens
             if (usarEscolhaGuardada && PlayerPrefs.HasKey("ITM_Piloto")) pilotoJogador = PlayerPrefs.GetInt("ITM_Piloto");
             pilotoJogador = Mathf.Clamp(pilotoJogador, 0, total - 1);
             if (!ITMJogo.ITMLoja.PilotoDesbloqueado(pilotoJogador)) pilotoJogador = ITMJogo.ITMLoja.PilotoGratis;
+            bool online = ITMJogo.ITMOnline.EmCorrida;   // V2.2: na corrida online o piloto é o escolhido na sala (pode ser um que não tens, em TUDO LIBERADO)
+            if (online) pilotoJogador = Mathf.Clamp(ITMJogo.ITMOnline.PilotoLocal(pilotoJogador), 0, total - 1);
 
             var karts = new List<MonoBehaviour>();
             foreach (var mb in Todos()) if (mb != null && mb.GetType().Name == "ArcadeKart" && mb.gameObject.activeInHierarchy) karts.Add(mb);
@@ -51,7 +53,18 @@ namespace ITMPersonagens
             foreach (var k in karts)
             {
                 bool bot = Tem(k.gameObject, "KartAgent");
-                if (Tem(k.gameObject, "ITMJogador2"))
+                var remoto = k.GetComponent<ITMJogo.ITMRemoto>();
+                if (remoto != null)
+                {
+                    // V2.2 ONLINE: o kart de um amigo leva o piloto e a versão que ele escolheu
+                    var pr = ITMSentar.Medir(k.transform);
+                    pilotos.Add(pr);
+                    int idr = Mathf.Clamp(remoto.piloto, 0, total - 1);
+                    var gr = ITMSentar.Sentar(pr, idr, ajusteTamanho);
+                    ITMJogo.ITMVariantes.Aplicar(gr, remoto.variante, idr);
+                    if (gr != null) foreach (var r in gr.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                else if (Tem(k.gameObject, "ITMJogador2"))
                 {
                     // multijogador local: o jogador 2 leva o piloto que escolheu
                     var p2 = ITMSentar.Medir(k.transform);
@@ -66,7 +79,8 @@ namespace ITMPersonagens
                     jogador = ITMSentar.Medir(k.transform);
                     pilotos.Add(jogador);
                     var g1 = ITMSentar.Sentar(jogador, pilotoJogador, ajusteTamanho);
-                    ITMJogo.ITMVariantes.Aplicar(g1, ITMJogo.ITMVariantes.Escolhida(pilotoJogador), pilotoJogador);
+                    int v1 = online ? ITMJogo.ITMOnline.VarianteLocal(0) : ITMJogo.ITMVariantes.Escolhida(pilotoJogador);
+                    ITMJogo.ITMVariantes.Aplicar(g1, v1, pilotoJogador);
                 }
                 else if (personagensNosBots)
                 {

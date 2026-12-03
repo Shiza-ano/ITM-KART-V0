@@ -100,6 +100,7 @@ namespace ITMJogo
             Conversa.Garantir();
             if (Random.value > chance) return;
             int id = PlayerPrefs.GetInt(n == 2 ? ITMMultijogador.ChavePiloto2 : "ITM_Piloto", 0);
+            if (n == 1) id = ITMOnline.PilotoLocal(id);   // V2.2: online, a voz do piloto escolhido na sala
             Tocar(id, momento, momento == "vit");
         }
     }

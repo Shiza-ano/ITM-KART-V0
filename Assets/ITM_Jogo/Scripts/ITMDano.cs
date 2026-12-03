@@ -51,6 +51,7 @@ namespace ITMJogo
         // pancada forte: tira uma peça (com um pequeno intervalo para a mesma pancada não contar duas vezes)
         public static void Golpe(ArcadeKart k, float forca = 1f)
         {
+            if (k != null && k.GetComponent<ITMRemoto>() != null) return;   // V2.2: o kart de um amigo parte-se no PC dele (chega o aviso)
             var d = De(k);
             if (d == null || d.partido || Time.time - d.ultimoGolpe < 0.7f) return;
             var itn = k.GetComponent<ITMItens>();
@@ -68,6 +69,7 @@ namespace ITMJogo
         {
             partido = true;
             bool jog = ITMPista.EJogador(kart);
+            if (jog) ITMOnlineCorrida.Parti();   // V2.2: os amigos veem o meu kart a partir-se
             ITMSons.KartDestruido(jog);   // v0.9v: som do kart a partir-se
             if (jog) { ITMPista.Mensagem("KART PARTIDO!"); ITMCamaraColisao.Abanar(1f); }
             var ap = ITMAnimPiloto.De(kart); if (ap != null) ap.Tocar(ITMAnimPiloto.Tipo.Tonto, TempoPartido);
@@ -101,6 +103,28 @@ namespace ITMJogo
             var itn = kart.GetComponent<ITMItens>();
             if (itn != null) ITMPoderesFX.Intangivel(itn, 3f);
             ultimoGolpe = Time.time + 2.5f;
+        }
+
+        // V2.2 ONLINE: o kart de um amigo partiu-se (no PC dele): estilhaços, a carroçaria some 3 s e volta
+        public static void PartidoRemoto(ArcadeKart k)
+        {
+            var d = De(k);
+            if (d == null || d.partido) return;
+            d.StartCoroutine(d.PartirVisual());
+        }
+
+        IEnumerator PartirVisual()
+        {
+            partido = true;
+            ITMSons.KartDestruido(false);
+            var ap = ITMAnimPiloto.De(kart); if (ap != null) ap.Tocar(ITMAnimPiloto.Tipo.Tonto, TempoPartido);
+            Estilhacos(16, 11f);
+            Bola(transform.position + Vector3.up * 0.8f);
+            var kit = Kit();
+            if (kit != null) kit.gameObject.SetActive(false);
+            yield return new WaitForSeconds(TempoPartido);
+            if (kit != null) kit.gameObject.SetActive(true);
+            partido = false;
         }
 
         Transform Kit()

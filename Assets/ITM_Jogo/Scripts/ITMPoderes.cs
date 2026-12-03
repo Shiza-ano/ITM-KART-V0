@@ -9,7 +9,7 @@ namespace ITMJogo
     // O 1.º poder chega aos 18 s e volta a carregar depois de usado (1 a 2 por descida de ~1:50).
     public static class ITMPoderes
     {
-        public static bool Ativo { get { return ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0; } }
+        public static bool Ativo { get { return ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0 && (!ITMOnline.EmCorrida || ITMOnline.RegrasCorrida.poderes); } }   // V2.2: na sala online o anfitrião pode desligar
         public const float Primeiro = 18f;
 
         // um efeito do poder: tipo (efeito base dos itens), quantas vezes (projéteis seguidos), força e duração
@@ -110,7 +110,7 @@ namespace ITMJogo
         public static Poder Para(ITMItens it) { return De(IdPara(it)); }
         public static int IdPara(ITMItens it)
         {
-            if (!it.bot && it.jogadorN == 1) return PlayerPrefs.GetInt("ITM_Piloto", 0);
+            if (!it.bot && it.jogadorN == 1) return ITMOnline.PilotoLocal(PlayerPrefs.GetInt("ITM_Piloto", 0));   // V2.2: online, o piloto da sala
             if (!it.bot) return PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 0);
             int id = ITMPista.PilotoDe(it.kart);
             return id >= 0 ? id : Mathf.Abs(it.GetInstanceID()) % porPiloto.Length;

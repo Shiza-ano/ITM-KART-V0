@@ -46,6 +46,15 @@ namespace ITMJogo
             ITMUI.Encher(escuro.rectTransform);
             escuro.rectTransform.SetAsFirstSibling();
 
+            // V2.2 ONLINE: espera que todos tenham a corrida carregada; o anfitrião marca a hora da partida (igual para todos)
+            if (ITMOnline.EmCorrida)
+            {
+                var espera = ITMUI.Txt(palco, "Espera", "À ESPERA DOS OUTROS JOGADORES...", 48, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+                ITMUI.PosC(espera.rectTransform, 960, 540, 1600, 80); ITMUI.Contorno(espera, ITMUI.AzulEscuro, 4);
+                float limite = Time.realtimeSinceStartup + 45f;
+                while (ITMOnline.EmCorrida && (ITMOnline.T0 < 0 || ITMOnlineRede.Tempo < ITMOnline.T0) && Time.realtimeSinceStartup < limite) yield return null;
+                Destroy(espera.gameObject);
+            }
             var cartoes = MontarCartoes();
             // entrar
             float t = 0f;
@@ -56,7 +65,7 @@ namespace ITMJogo
             {
                 t += Time.deltaTime;
                 foreach (var c in cartoes) c.Animar(t);
-                if (t > 1f && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.KeypadEnter))) { ITMMusica.SaltarIntro(); break; }
+                if (t > 1f && !ITMOnline.EmCorrida && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.KeypadEnter))) { ITMMusica.SaltarIntro(); break; }
                 yield return null;
             }
             // sair
@@ -77,7 +86,8 @@ namespace ITMJogo
             //  - acelerar ANTES do verde  = o motor EXPLODE (fica parado 1,5 s depois da partida);
             //  - acelerar logo no verde    = TURBO DE ARRANQUE (janela depende de t: t 0,5 s -> 70 ms · t 1,1 s -> 118 ms);
             //  - acelerar tarde            = arranque normal.
-            float passo = ab ? Random.Range(0.5f, 1.1f) : Random.Range(0.45f, 0.85f);   // v0.9u: A-B como sempre (0,5-1,1 s por luz); 3 voltas 0,45-0,85 s (nem lento nem rápido demais)
+            float passo = ab ? Random.Range(0.5f, 1.1f) : Random.Range(0.45f, 0.85f);
+            if (ITMOnline.EmCorrida) passo = ab ? Mathf.Lerp(0.5f, 1.1f, ITMOnline.Passo01) : Mathf.Lerp(0.45f, 0.85f, ITMOnline.Passo01);   // V2.2: o mesmo ritmo em todos os PCs   // v0.9u: A-B como sempre (0,5-1,1 s por luz); 3 voltas 0,45-0,85 s (nem lento nem rápido demais)
             janela = Mathf.Clamp(0.08f * passo + 0.03f, 0.06f, 0.12f);   // v0.6.6: era 0,28-0,49 s (largo demais); agora 70-118 ms
             var num = ITMUI.Txt(palco, "Contagem", "", 200, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(num.rectTransform, 960, 470, 1400, 300);
@@ -256,7 +266,8 @@ namespace ITMJogo
             string modo = ITMModo.Nomes[(int)ITMModo.Atual];
             
             if (ITMModo.Atual == ITMModo.Modo.Serie && ITMModo.SerieAtiva) modo = "SÉRIE · CORRIDA " + (ITMModo.SerieCorrida + 1) + " · " + ITMModo.SerieVitorias[1] + " - " + ITMModo.SerieVitorias[2];
-            if (!ITMModo.ContraRelogio) modo += " · " + ITMDificuldade.Nomes[ITMDificuldade.Atual];   // V2.1o: sem o "150 km/h" (os karts andam à velocidade do kart da garagem)
+            if (ITMOnline.EmCorrida) modo = "ONLINE · " + ITMOnline.Jogadores.Count + " JOGADORES · " + (ITMOnline.RegrasCorrida.tudoLiberado ? "TUDO LIBERADO" : "O MEU JOGO") + (ITMOnline.RegrasCorrida.igualar ? " · VELOCIDADE IGUAL" : "");
+            else if (!ITMModo.ContraRelogio) modo += " · " + ITMDificuldade.Nomes[ITMDificuldade.Atual];   // V2.1o: sem o "150 km/h" (os karts andam à velocidade do kart da garagem)
             var topo = ITMUI.Txt(palco, "Modo", modo, 40, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(topo.rectTransform, 960, 60, 1800, 60);
             ITMUI.Contorno(topo, ITMUI.AzulEscuro, 3);
@@ -266,7 +277,7 @@ namespace ITMJogo
             l.Add(new Cartao { r = topo.rectTransform, fim = topo.rectTransform.anchoredPosition, ini = topo.rectTransform.anchoredPosition + new Vector2(0, 200), atraso = 0f });
             l.Add(new Cartao { r = tMapa.rectTransform, fim = tMapa.rectTransform.anchoredPosition, ini = tMapa.rectTransform.anchoredPosition + new Vector2(0, 260), atraso = 0.05f });
 
-            int id1 = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+            int id1 = Mathf.Clamp(ITMOnline.PilotoLocal(PlayerPrefs.GetInt("ITM_Piloto", 0)), 0, ITMElenco.Total - 1);
             if (!dois)
             {
                 l.Add(CartaoJogador(1, id1, 430, 560, 1f, -900f));
@@ -300,7 +311,7 @@ namespace ITMJogo
         {
             var g = ITMUI.Novo(palco, "Cartao J" + jogador);
             ITMUI.PosC(g, cx, cy, 10, 10);
-            int v = ITMVariantes.Escolhida(id);
+            int v = ITMOnline.EmCorrida && jogador == 1 ? ITMOnline.VarianteLocal(0) : ITMVariantes.Escolhida(id);
             float w = 380 * esc, h = w * 512f / 420f;
             var brilho = ITMUI.Img(g, "Brilho", "Sprites/circulo", v == ITMVariantes.Ouro ? new Color(1f, 0.8f, 0.2f, 0.35f) : new Color(1f, 1f, 1f, 0.12f));
             ITMUI.Local(brilho.rectTransform, 0, 30, w * 1.6f, w * 1.6f);
@@ -347,10 +358,15 @@ namespace ITMJogo
             var g = ITMUI.Novo(palco, "Adversarios");
             ITMUI.PosC(g, cx, cy, 10, 10);
             var ids = new List<int>();
+            var nomes = new List<string>(); var cartas = new List<string>();   // V2.2 ONLINE: os amigos aparecem com o nome deles e a versão escolhida
             foreach (var k in pista.Classificacao())
             {
                 if (ITMEventos.Jogador(k) > 0) continue;
-                ids.Add(ITMPista.PilotoDe(k));
+                int pid = ITMPista.PilotoDe(k);
+                var rem = k.GetComponent<ITMRemoto>();
+                ids.Add(rem != null ? rem.piloto : pid);
+                nomes.Add(rem != null ? rem.nome : null);
+                cartas.Add(rem != null ? ITMVariantes.Carta(Mathf.Clamp(rem.piloto, 0, ITMElenco.Total - 1), rem.variante) : null);
             }
             int n = ids.Count;
             float w = colunas == 1 ? 120f : 190f, h = w * 512f / 420f;
@@ -362,10 +378,10 @@ namespace ITMJogo
                 float x = (c - (cols - 1) * 0.5f) * (w + 24f);
                 float y = ((linhas - 1) * 0.5f - r) * (h + 60f);
                 int id = ids[i];
-                var carta = ITMUI.Img(g, "Bot", id >= 0 ? "Cartas/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id] : null, id >= 0 ? Color.white : ITMUI.Azul);
+                var carta = ITMUI.Img(g, "Bot", cartas[i] ?? (id >= 0 ? "Cartas/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id] : null), id >= 0 ? Color.white : ITMUI.Azul);
                 ITMUI.Local(carta.rectTransform, x, y + 14, w, h);
                 ITMUI.Sombra(carta, new Color(0, 0, 0, 0.5f), 5);
-                var nome = ITMUI.Txt(g, "Nome", id >= 0 ? ITMElenco.Nomes[id].ToUpperInvariant() : "BOT", colunas == 1 ? 18 : 22, Color.white, TextAnchor.MiddleCenter);
+                var nome = ITMUI.Txt(g, "Nome", nomes[i] ?? (id >= 0 ? ITMElenco.Nomes[id].ToUpperInvariant() : "BOT"), colunas == 1 ? 18 : 22, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Local(nome.rectTransform, x, y + 14 - h * 0.5f - 18, w + 18, 30);
                 nome.resizeTextForBestFit = true; nome.resizeTextMinSize = 10; nome.resizeTextMaxSize = colunas == 1 ? 18 : 22;
                 ITMUI.Contorno(nome, ITMUI.AzulEscuro, 2);

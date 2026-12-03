@@ -30,6 +30,9 @@ namespace ITMJogo
                 }
             if (jogador == null) return;
 
+            // V2.2 ONLINE: os amigos ficam nos lugares dos bots (sem bots) e cada um leva o kart e o piloto que escolheu na sala
+            if (ITMOnline.EmCorrida) { PrepararOnline(cena, jogador, bots, opcoes); return; }
+
             // contra-relógio: sozinho na pista (os bots saem antes de começarem)
             if (ITMModo.Sozinho)
             {
@@ -95,6 +98,66 @@ namespace ITMJogo
                 foreach (var ki in kart.GetComponentsInChildren<KeyboardInput>(true)) ki.Jogador = 1;
                 foreach (var ki in k2.GetComponentsInChildren<KeyboardInput>(true)) ki.Jogador = 2;
             }
+        }
+
+        // V2.2 ONLINE: grelha igual em todos os PCs (os 5 lugares da cena pela ordem da pista e a ordem que o anfitrião
+        // mandou); o meu kart vai para o meu lugar e os dos amigos aparecem nos outros, como ITMRemoto (seguem a rede)
+        static void PrepararOnline(Scene cena, ArcadeKart jogador, List<ArcadeKart> bots, IList<ITMKarts.Opcao> opcoes)
+        {
+            ITMKarts.Opcao op = opcoes[0];
+            foreach (var o in opcoes) if (o.chave == ITMLoja.KartGratis) { op = o; break; }
+            var lugares = new List<Pose> { new Pose(jogador.transform.position, jogador.transform.rotation) };
+            foreach (var b in bots) lugares.Add(new Pose(b.transform.position, b.transform.rotation));
+            var pista = Object.FindFirstObjectByType<ITMPista>();
+            var ord = ITMGrelhaOnline.Ordenar(lugares, pista != null ? pista.pontos : null);
+            var grelha = ITMOnline.Grelha;
+            Transform pai = bots.Count > 0 ? bots[0].transform.parent : jogador.transform.parent;
+            var usados = new List<int>();
+            System.Func<int, int> lugarNaGrelha = l =>
+            {
+                int gi = System.Array.IndexOf(grelha, l);
+                if (gi < 0 || gi >= ord.Count || usados.Contains(gi)) { gi = 0; while (gi < ord.Count - 1 && usados.Contains(gi)) gi++; }
+                usados.Add(gi);
+                return gi;
+            };
+
+            // o meu kart
+            GameObject kart = jogador.gameObject;
+            if (op.prefab != null)
+            {
+                ITMConducao.PerfilJogador = op.chave + "|" + op.prefab.name;
+                bool mesmoModelo = jogador.name.Replace("(Clone)", "").Trim() == op.prefab.name;
+                if (!mesmoModelo) kart = Trocar(cena, jogador.gameObject, op.prefab);
+            }
+            var eu = ITMOnline.Eu;
+            if (eu != null) ITMGaragemTeste.NoOnline(kart, eu.kart, eu.nivel, eu.ouro);
+            var pe = ord[lugarNaGrelha(ITMOnline.MeuLugar)];
+            Colocar(kart, pe);
+
+            // os karts dos amigos
+            foreach (var j in ITMOnline.Jogadores)
+            {
+                if (j.lugar == ITMOnline.MeuLugar || op.prefab == null) continue;
+                var pose = ord[lugarNaGrelha(j.lugar)];
+                var k = Object.Instantiate(op.prefab, pose.position, pose.rotation, pai);
+                k.name = "Kart Online: " + j.nome;
+                if (k.scene != cena && k.transform.parent == null) SceneManager.MoveGameObjectToScene(k, cena);
+                var rem = k.AddComponent<ITMRemoto>();
+                rem.lugar = j.lugar; rem.nome = j.nome; rem.piloto = j.piloto; rem.variante = j.variante;
+                ITMGaragemTeste.NoOnline(k, j.kart, j.nivel, j.ouro);
+                rem.Preparar();
+            }
+
+            // sem bots
+            foreach (var b in bots) { if (b == null) continue; b.gameObject.SetActive(false); Object.Destroy(b.gameObject); }
+            bots.Clear();
+        }
+
+        static void Colocar(GameObject kart, Pose p)
+        {
+            kart.transform.SetPositionAndRotation(p.position, p.rotation);
+            var rb = kart.GetComponent<Rigidbody>();
+            if (rb != null) { rb.position = p.position; rb.rotation = p.rotation; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
         }
 
         static bool TemComponente(GameObject g, string tipo)

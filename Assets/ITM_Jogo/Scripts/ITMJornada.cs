@@ -307,7 +307,7 @@ namespace ITMJogo
     {
         public static bool Ligada
         {
-            get { return PlayerPrefs.GetInt("ITM_Assist", ITMProgresso.Contador("corridas") < 3 ? 1 : 0) == 1; }
+            get { return !ITMOnline.EmCorrida && PlayerPrefs.GetInt("ITM_Assist", ITMProgresso.Contador("corridas") < 3 ? 1 : 0) == 1; }   // V2.2: online é justo (sem ajudas)
             set { PlayerPrefs.SetInt("ITM_Assist", value ? 1 : 0); PlayerPrefs.Save(); }
         }
 

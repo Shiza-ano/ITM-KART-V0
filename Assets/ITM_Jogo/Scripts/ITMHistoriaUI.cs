@@ -123,6 +123,8 @@ namespace ITMJogo
 
             Botao(palco, "Voltar", ITMUI.Laranja, "◀ MENU", 34, ITMUI.AzulEscuro, 170, 1010, 240, 90, () => SceneManager.LoadScene(ITMMenuPrincipal.Cena));
             Botao(palco, "Missoes", ITMUI.Hex("3FE0D0"), "MISSÕES  " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 28, ITMUI.AzulEscuro, 1340, 1010, 340, 84, ITMMissoes.Abrir);
+            // V2.2: modo online com amigos (2 a 5 jogadores)
+            Botao(palco, "Online", ITMUI.Hex("B040FF"), "JOGAR COM AMIGOS (ONLINE)", 30, Color.white, 735, 1010, 560, 84, ITMOnlineUI.AbrirMenu);
             Botao(palco, "Evento", ITMUI.Hex("FF7A1A"), ITMEventoSemana.Feito ? "EVENTO · FEITO" : "EVENTO DA SEMANA", 28, Color.white, 1720, 1010, 340, 84, ITMEventoSemana.AbrirJanela);
             Aviso();
         }

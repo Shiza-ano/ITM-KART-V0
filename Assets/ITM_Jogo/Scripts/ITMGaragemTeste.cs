@@ -917,6 +917,29 @@ namespace ITMJogo
             NaCorrida(k2, KartDe(2), NivelDe(2), OuroDe(2), PinturaDe(2));
         }
 
+        // V2.2 ONLINE: o meu kart e os dos amigos, com o kart, o nível e o dourado escolhidos na sala
+        public static void NoOnline(GameObject k, int kartIdx, int nivelK, bool ouroK)
+        {
+            if (k == null) return;
+            NaCorrida(k, Mathf.Clamp(kartIdx, 0, Karts.Length - 1), nivelK, ouroK, 5);
+        }
+        public static bool SoLenda(int k) { return Karts[K(k)].soLenda; }
+        // melhorias (4 colunas) e dourado ligado do kart k, como estão guardados na garagem
+        public static void ProgressoDe(int k, out int[] gomos, out bool ouro)
+        {
+            gomos = new int[4]; ouro = false;
+            string id = IdKart(k);
+            foreach (var reg in PlayerPrefs.GetString("ITM_GaragemProgresso2", "").Split(';'))
+            {
+                int dp = reg.IndexOf(':'); if (dp < 0 || reg.Substring(0, dp) != id) continue;
+                var p = reg.Substring(dp + 1).Split(',');
+                if (p.Length < 6) continue;
+                int v;
+                for (int c = 0; c < 4; c++) if (int.TryParse(p[c + 1], out v)) gomos[c] = Mathf.Clamp(v, 0, Segmentos);
+                ouro = p[5] == "1";
+            }
+        }
+
         // v0.9o: o fantasma do contra-relógio leva o kart da garagem com que o recorde foi feito
         public static void NoFantasma(GameObject k, string id, int nivelK, bool ouroK)
         {

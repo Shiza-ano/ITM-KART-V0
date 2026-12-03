@@ -92,6 +92,7 @@ namespace ITMJogo
         public ArcadeKart kart;
         public bool bot;
         public int jogadorN = 1;   // 1 ou 2 (multijogador local)
+        public bool remoto;        // V2.2 ONLINE: kart de um amigo (os itens dele chegam pela rede; as pancadas decide-as o PC dele)
         public Item item;
         public ITMPoderes.Poder poder;   // v0.9o: poder do piloto em mão (mapas A-B); null = item normal de caixa
         public string NomeAtual { get { return poder != null ? poder.nome : Nome(item); } }
@@ -146,6 +147,7 @@ namespace ITMJogo
 
         public void Receber(Item i)
         {
+            if (remoto) return;   // o amigo apanha as caixas no PC dele
             poder = null;
             item = i;
             cargas = i == Item.TriploTurbo ? 3 : 1;
@@ -185,6 +187,7 @@ namespace ITMJogo
                 }
             }
 
+            if (remoto) return;   // V2.2: o kart de um amigo não usa nada sozinho (espera pela rede)
             if (item == Item.Nada && ITMPoderes.Ativo && ITMPista.TempoCorrida > 0f && ITMPista.TempoCorrida >= proximoPoder)
             {
                 var pd = ITMPoderes.Para(this);
@@ -213,6 +216,8 @@ namespace ITMJogo
 
         public void Usar()
         {
+            // V2.2 ONLINE: o meu item/poder aparece também no meu kart nos PCs dos amigos
+            if (!bot && !remoto && jogadorN == 1 && ITMOnline.EmCorrida) ITMOnlineCorrida.ItemUsado(poder != null ? poder.icone : item, poder != null);
             if (poder != null) { UsarPoder(); return; }
             var i = item;
             if (!bot)
@@ -363,20 +368,55 @@ namespace ITMJogo
             }
         }
 
+        // V2.2 ONLINE: um amigo usou um item/poder (chega pela rede): faz o mesmo no kart dele, aqui
+        public void UsarRemoto(Item i, bool ePoder)
+        {
+            if (!remoto || kart == null || i == Item.Nada) return;
+            if (ePoder)
+            {
+                var pd = ITMPoderes.Para(this);
+                if (pd == null) return;
+                poder = pd; item = pd.icone; cargas = 1;
+            }
+            else { poder = null; item = i; cargas = 1; }
+            Usar();
+        }
+
+        // o amigo levou com alguma coisa no PC dele: aqui só se vê o pião
+        public void GiroRemoto(float dur)
+        {
+            if (!remoto || kart == null || giroT > 0f) return;
+            if (escudoT > 0f) { escudoT = 0f; if (bolha != null) Destroy(bolha); }
+            giroT = giroDur = Mathf.Max(0.3f, dur);
+            IniciarGiro();
+            var ap = ITMAnimPiloto.De(kart);
+            if (ap != null) ap.Tocar(ITMAnimPiloto.Tipo.Tonto, giroDur);
+        }
+
+        public void FimEscudoRemoto()
+        {
+            escudoT = 0f;
+            if (bolha != null) Destroy(bolha);
+        }
+
         // Foi atingido (nata, óleo, bola...): o escudo protege, senão faz um pião.
         // "atacante" e "arma" servem para as estatísticas (desafios e conquistas).
         public void Atingido(ArcadeKart atacante = null, string arma = null, float dur = GiroDur)
         {
+            if (remoto) return;   // V2.2: quem decide se o amigo foi atingido é o PC dele
+            bool euOnline = !bot && jogadorN == 1 && ITMOnline.EmCorrida;
             if (lendaT > 0f || imuneT > 0f) return;
             if (escudoT > 0f)
             {
                 escudoT = 0f;
                 if (bolha != null) Destroy(bolha);
+                if (euOnline) ITMOnlineCorrida.EscudoPartiu();
                 Msg("O ESCUDO SALVOU-TE!");
                 if (!bot) ITMEventos.De(jogadorN).escudoSalvou++;
                 return;
             }
             if (giroT > 0f) return;
+            if (euOnline) ITMOnlineCorrida.FuiAtingido(atacante, arma, dur);
             ITMDano.Golpe(kart, arma == "tnt" || arma == "esmagador" || arma == "comboio" ? 1.2f : 1f);   // v0.9o: pancada forte = perde uma peça
             if (!bot) { ITMEventos.De(jogadorN).atingido++; ITMVozes.Jogador(jogadorN, "dan", 1f); }   // v0.9v: o piloto queixa-se
             int quem = ITMEventos.Jogador(atacante);

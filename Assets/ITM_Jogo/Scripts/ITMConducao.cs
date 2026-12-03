@@ -145,6 +145,14 @@ namespace ITMJogo
                 if (!bot) p.viragem = ITMGaragemTeste.Viragem(kartG, gomos[2]);
                 else if (ITMTacasAB.EmBoss) p.viragem = 5.4f;   // v0.9q: o boss já não perde tempo nas curvas
             }
+            // V2.2 ONLINE: o meu kart com as regras da sala (velocidade igual para todos, ou o meu kart / o kart LENDA)
+            float forcaOnline = -1f;
+            if (!bot && ITMOnline.EmCorrida)
+            {
+                float okmh, oacel, ovir, oforca;
+                ITMOnline.StatsLocais(ab, out okmh, out oacel, out ovir, out oforca);
+                kmh = okmh; s.TopSpeed = okmh / 3.6f; s.Acceleration = oacel; s.AccelerationCurve = 1f; p.viragem = ovir; forcaOnline = oforca;
+            }
             s.Steer = p.viragem;
             s.Grip = p.aderencia;
             s.Braking = Mathf.Max(s.Braking, 20f);
@@ -180,6 +188,7 @@ namespace ITMJogo
             c.taxaMiniTurbo = bot ? 0.8f : p.miniTurbo;
             c.pesoFeito = false;    // o peso da personagem aplica-se quando ela estiver sentada (ver AplicarPeso)
             c.forcaKart = teste120 && !bot ? ITMGaragemTeste.Forca(kartG, gomos[3]) : 1f;
+            if (forcaOnline > 0f) c.forcaKart = forcaOnline;
         }
 
         // V2.1 CURVAS INCLINADAS (feedback: "és lançado ou travado nas curvas inclinadas"): o casco do kart é uma cápsula
@@ -401,6 +410,7 @@ namespace ITMJogo
         }
 
         // para o HUD: nível já carregado (0-3) e quanto falta para o próximo (0..1)
+        public bool EmBoost { get { return boostT > 0f; } }   // V2.2: para os amigos verem a chama do turbo
         public int NivelMiniTurbo { get { return kart != null && kart.IsDrifting ? Nivel(carga) : 0; } }
         public float ProgressoMiniTurbo
         {

@@ -14,14 +14,14 @@ CSCDLL=$(ls /usr/lib/dotnet/sdk/*/Roslyn/bincore/csc.dll /usr/share/dotnet/sdk/*
 M=/usr/lib/mono/4.5
 if [ -n "$CSCDLL" ] && [ -f "$M/mscorlib.dll" ]; then
   CSC="dotnet $CSCDLL -nologo -noconfig -nostdlib -langversion:9 -target:library -nowarn:$AVISOS -r:$M/mscorlib.dll -r:$M/System.dll -r:$M/System.Core.dll"
-  $CSC -out:/tmp/itm_verificacao.dll "$D/UnityStub.cs" "$D/KartStub.cs" $KART $FS 2>&1 | grep -E "error"
+  $CSC -out:/tmp/itm_verificacao.dll "$D/UnityStub.cs" "$D/KartStub.cs" "$D/NetcodeStub.cs" $KART $FS 2>&1 | grep -E "error"
   echo "[jogo] verificado com o Roslyn"
   if [ -f /tmp/itm_verificacao.dll ]; then
     $CSC -r:/tmp/itm_verificacao.dll -out:/tmp/itm_verificacao_editor.dll "$D/EditorStub.cs" $FE 2>&1 | grep -E "error"
     echo "[editor] verificado com o Roslyn"
   fi
 else
-  mcs -target:library -nowarn:$AVISOS -out:/tmp/itm_verificacao.dll "$D/UnityStub.cs" "$D/KartStub.cs" $KART $FS 2>&1 | grep -v "^Compilation"
+  mcs -target:library -nowarn:$AVISOS -out:/tmp/itm_verificacao.dll "$D/UnityStub.cs" "$D/KartStub.cs" "$D/NetcodeStub.cs" $KART $FS 2>&1 | grep -v "^Compilation"
   echo "[jogo] verificado com o mcs (instala o dotnet-sdk-8.0 para verificar também o Editor)"
 fi
 echo "(sem linhas 'error' = compila)"

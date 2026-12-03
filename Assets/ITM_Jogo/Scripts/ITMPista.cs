@@ -29,6 +29,7 @@ namespace ITMJogo
         {
             public ArcadeKart kart;
             public bool bot;
+            public bool remoto;             // V2.2 ONLINE: kart de um amigo (quem o conduz é o PC dele)
             public int idx, voltas;
             public float presoT, foraT, contramaoT, viradoT, muroT, caiuT;
             public int idxContramao = -1;   // v0.9o: onde começou a contramão (volta-se para lá, não se ganha nada)
@@ -60,6 +61,7 @@ namespace ITMJogo
             if (ITMHistoria.Ativo && fimIdx > 0 && ITMHistoria.PistaAtual.troco && ITMHistoria.PistaAtual.cena == gameObject.scene.name)
                 fimIdx = ITMHistoria.FimTroco(fimIdx);
             if (ITMModo.Fruta && fimIdx <= 0) voltas = 1;
+            if (ITMOnline.EmCorrida && fimIdx <= 0) voltas = Mathf.Clamp(ITMOnline.RegrasCorrida.voltas, 1, 5);   // V2.2: voltas escolhidas na sala
             KartGame.AI.KartAgent.DefinirPista(pontos, larguras, fimIdx <= 0);   // V2: os bots seguem a linha da pista
             KartGame.AI.KartAgent.Habilidade = ITMHistoria.Ativo ? ITMHistoria.HabilidadeBots : ITMTacasAB.EmBoss ? 1f : new[] { 0.35f, 0.6f, 0.82f, 1f }[Mathf.Clamp(ITMDificuldade.Atual, 0, 3)];
             // V2.1s: bots com cabeça — elástico pela dificuldade (Fácil 0,6 · Normal 1 · Difícil 1,25 · Insano 1,5; história 1,15)
@@ -90,18 +92,18 @@ namespace ITMJogo
             if (ITMHistoria.Ativo) ITMHistoriaCorrida.Criar(this);   // V2.1: meta do troço, cronómetro, caçada, ambiente do boss
             foreach (var k in FindObjectsByType<ArcadeKart>(FindObjectsSortMode.InstanceID))
             {
-                var c = new Corredor { kart = k, bot = TemComponente(k.gameObject, "KartAgent") };
+                var c = new Corredor { kart = k, bot = TemComponente(k.gameObject, "KartAgent"), remoto = k.GetComponent<ITMRemoto>() != null };
                 c.idx = MaisProximo(k.transform.position, -1, out _);
                 // quem começa atrás da linha conta como volta -1 até a cruzar
                 if (c.idx > pontos.Length / 2) c.voltas = -1;
                 corredores.Add(c);
                 bool j2 = k.GetComponent<ITMJogador2>() != null;
                 if (j2) jogador2 = c;
-                else if (!c.bot && jogador == null) jogador = c;
+                else if (!c.bot && !c.remoto && jogador == null) jogador = c;
                 var it = k.gameObject.GetComponent<ITMItens>();
                 if (it == null) it = k.gameObject.AddComponent<ITMItens>();
-                it.kart = k; it.bot = c.bot; it.jogadorN = j2 ? 2 : 1;
-                ITMConducao.Aplicar(k, c.bot);
+                it.kart = k; it.bot = c.bot || c.remoto; it.remoto = c.remoto; it.jogadorN = j2 ? 2 : 1;
+                if (!c.remoto) ITMConducao.Aplicar(k, c.bot);   // o kart de um amigo não é conduzido aqui
             }
             CriarHud();
             ITMDesempenho.Ligar(gameObject);
@@ -111,7 +113,13 @@ namespace ITMJogo
             ITMBermaBots.Criar(pontos, larguras, humanos);
             AfastarCamara();
             if (jogador != null && Camera.main != null) ITMCamaraColisao.Ligar(Camera.main, jogador.kart);
-            gameObject.AddComponent<ITMFimCorrida>().pista = this;
+            if (ITMOnline.EmCorrida)
+            {
+                // V2.2 ONLINE: fim e resultados da sala (sem pódio nem prémios do jogo normal)
+                gameObject.AddComponent<ITMOnlineCorrida>().pista = this;
+                gameObject.AddComponent<ITMOnlineFim>().pista = this;
+            }
+            else gameObject.AddComponent<ITMFimCorrida>().pista = this;
             gameObject.AddComponent<ITMPausa>().pista = this;
             if (jogador2 != null) gameObject.AddComponent<ITMMultijogador>().pista = this;
             else if (ITMMultijogador.Ativo) Debug.LogWarning("ITM: modo 2 jogadores ligado, mas o kart do jogador 2 não apareceu");
@@ -391,6 +399,7 @@ namespace ITMJogo
                     if (Comecou) { c.temposVolta.Add(TempoCorrida - c.inicioVolta); if (c.tempoFim < 0f) c.tempoFim = TempoCorrida; }
                 }
                 c.idx = novo;
+                if (c.remoto) continue;   // V2.2: o resto (contramão, fora da pista, resgates) é tratado no PC do amigo
 
                 // contramão ou kart virado: conta uns segundos e volta a pôr o kart na pista
                 if (t > 6f)

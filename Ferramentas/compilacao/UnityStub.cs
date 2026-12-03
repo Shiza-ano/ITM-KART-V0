@@ -645,6 +645,7 @@ namespace UnityEngine
     public static class Time
     {
         public static float time, deltaTime, fixedDeltaTime, unscaledTime, unscaledDeltaTime, timeScale, timeSinceLevelLoad, realtimeSinceStartup, smoothDeltaTime, fixedTime, maximumDeltaTime;
+        public static double realtimeSinceStartupAsDouble, timeAsDouble;   // V2.2
         public static int frameCount;
     }
     public static class Input
@@ -1808,3 +1809,4 @@ namespace UnityEngine.Rendering.Universal
 namespace TMPro { public class TMP_Text : UnityEngine.Behaviour { public string text { get; set; } } }
 
 namespace Unity.Collections.LowLevel.Unsafe { public static class UnsafeUtility { } }
+namespace UnityEngine { public struct Pose { public Vector3 position; public Quaternion rotation; public Pose(Vector3 position, Quaternion rotation) { this.position = position; this.rotation = rotation; } } }   // V2.2

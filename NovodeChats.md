@@ -412,3 +412,17 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       cartões com ENTER desaparece em 0,4 s.
 - [x] Ecrã CONTROLOS do menu: drift = SHIFT, salto = ESPAÇO (dizia que o drift era no ESPAÇO).
 - [ ] Multijogador (UI a inclinar, lado cinzento); sons por projétil (chinelo/coxinha/nata), águia, crocância.
+
+## Bloco 26 (V2.2, ramo `online`) — 03/12/2026: modo ONLINE "JOGAR COM AMIGOS"
+- [x] Pacotes: Netcode for GameObjects 2.11.2 + Multiplayer Services 2.5.0 (Packages/manifest.json). Sem NetworkObjects nem
+      prefabs de rede: só o NetworkManager criado por código e mensagens com nome ("ITMK").
+- [x] Salas de 2 a 5: PELA INTERNET (código de 6 letras, Unity Relay) ou REDE LOCAL (IP do anfitrião, porta 7788, sem contas).
+- [x] Sala: 5 lugares (carta, kart, PRONTO, ping, pontos), a tua escolha (piloto/versão/kart/dourado), regras do anfitrião
+      (mapa, TUDO LIBERADO / O MEU JOGO, velocidade igual 132/112 km/h, itens, poderes, voltas 1-5), frases rápidas, expulsar.
+- [x] Corrida: cada PC conduz o seu kart e manda o estado 20x/s; os amigos são ITMRemoto (interpolação 0,12 s). Itens e
+      poderes correm em todos os PCs, quem é atingido decide no seu; choques, kart partido, nomes por cima dos karts,
+      frases nas teclas 1-4, partida pelo relógio do anfitrião, grelha inversa, sem assistida/elástico/evento.
+- [x] Fim: espera pelos outros (30 s depois do 1.º), RESULTADOS (tempo, melhor volta, acertos, pontos 10/8/6/4/2, destaques)
+      e votação REVANCHE / VOLTAR À SALA (20 s). Missão online: 3 corridas = título PILOTO ONLINE + 1500 moedas;
+      ganhar a 2+ amigos = REI DA SALA.
+- [ ] Testar no Unity (2 janelas: REDE LOCAL + IP 127.0.0.1) e com PCs diferentes; ligar o projeto aos Unity Services para a internet.

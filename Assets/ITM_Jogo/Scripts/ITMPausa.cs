@@ -51,7 +51,8 @@ namespace ITMJogo
             if (raiz == null) Montar();
             raiz.SetActive(true);
             Pausado = true;
-            Time.timeScale = 0f;
+            // V2.2 ONLINE: o jogo não pára (os amigos continuam a correr); o menu fica por cima
+            if (!ITMOnline.EmCorrida) Time.timeScale = 0f;
             volumeAntes = AudioListener.volume;
             AudioListener.volume = volumeAntes * 0.4f;
             Cursor.lockState = CursorLockMode.None;
@@ -87,6 +88,19 @@ namespace ITMJogo
             ITMUI.Contorno(titulo, ITMUI.AzulEscuro, 5);
 
             string cena = SceneManager.GetActiveScene().name;
+            if (ITMOnline.EmCorrida)
+            {
+                // V2.2 ONLINE: sem recomeçar (a corrida é de todos)
+                titulo.text = "MENU  <size=40>(o jogo continua!)</size>";
+                continuar = Botao(palco, "Continuar", "CONTINUAR", 430, Retomar);
+                Botao(palco, "ComoJogar", "COMO JOGAR", 540, () => ITMComoJogar.Abrir(90));
+                Botao(palco, "Opcoes", "OPÇÕES", 650, () => AbrirOpcoes(palco));
+                Botao(palco, "SairSala", "SAIR DA SALA", 760, () => Sair(() => ITMOnline.Sair()));
+                var dOn = ITMUI.Txt(palco, "Dica", "ESC / P para continuar", 30, Color.white, TextAnchor.MiddleCenter);
+                ITMUI.PosC(dOn.rectTransform, 960, 975, 1000, 50);
+                ITMUI.Contorno(dOn, ITMUI.AzulEscuro, 3);
+                return;
+            }
             continuar = Botao(palco, "Continuar", "CONTINUAR", 430, Retomar);
             Botao(palco, "Recomecar", "RECOMEÇAR", 540, () => Sair(() => ITMCarregamento.Ir(cena)));
             Botao(palco, "ComoJogar", "COMO JOGAR", 650, () => ITMComoJogar.Abrir(90));   // V2.1q
