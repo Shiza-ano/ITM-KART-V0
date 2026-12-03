@@ -188,7 +188,13 @@ namespace ITMJogo
         public float MetrosDe(ArcadeKart k)
         {
             int n = pontos != null ? pontos.Length : 1;
-            foreach (var c in corredores) if (c.kart == k) return c.Progresso(n) * 2f;
+            foreach (var c in corredores) if (c.kart == k)
+                {
+                    // V2.1s (tester: "quando o boss chega ao fim o contador soma 7 km"): nas A-B, ao cruzar a meta a volta
+                    // passa a 1 e somava a pista inteira outra vez -> fica preso na meta
+                    if (fimIdx > 0) return (c.voltas >= 1 ? fimIdx : Mathf.Min(c.idx, fimIdx)) * 2f;
+                    return c.Progresso(n) * 2f;
+                }
             return 0f;
         }
         // v0.9q: o ESPECTRO (boss) teletransporta-se para perto de "alvo": metrosAtras < 0 = à frente; lateral em metros

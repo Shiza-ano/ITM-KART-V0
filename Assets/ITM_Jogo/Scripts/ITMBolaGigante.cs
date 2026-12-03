@@ -45,8 +45,12 @@ namespace ITMJogo
                 float rodou = (x - ultimoX) / raio * Mathf.Rad2Deg;
                 visual.Rotate(Vector3.Cross(Vector3.up, eixo), -rodou, Space.World);
             }
+            // V2.1s: som da bola a rolar sempre que arranca para o outro lado
+            float dir = Mathf.Sign(x - ultimoX);
+            if (Mathf.Abs(x - ultimoX) > 0.001f && dir != ultimaDir) { ultimaDir = dir; ITMSons.Obstaculo("bola", transform.position, 0.9f); }
             ultimoX = x;
         }
+        float ultimaDir;
 
         float ultimoToque;
         void OnCollisionEnter(Collision c)

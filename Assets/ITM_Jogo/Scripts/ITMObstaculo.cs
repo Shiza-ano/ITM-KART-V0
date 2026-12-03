@@ -659,9 +659,13 @@ namespace ITMJogo
                 pecas[i].localPosition = new Vector3(p.x + treme, p.y - (1f - y) * alturaEsmagador, p.z);
                 Aviso(aviso, i);
                 if (y < 0.15f || baixo) Esmagar(i, p.x);
+                // V2.1s: som ao descer e ao subir (só passa uma vez por ciclo)
+                int fase = c >= desc + 1.65f ? 2 : c >= desc + 1f ? 1 : 0;
+                if (fase != faseSom[i]) { if (fase == 1) ITMSons.Obstaculo("cai", pecas[i].position); else if (fase == 2) ITMSons.Obstaculo("sobe", pecas[i].position, 0.7f); faseSom[i] = fase; }
             }
         }
 
+        readonly int[] faseSom = { -1, -1 };
         void Esmagar(int i, float xCentro)
         {
             if (Time.time - ultimoGolpe[i] < 0.8f) return;
@@ -680,6 +684,7 @@ namespace ITMJogo
         }
 
         // ---------------------------------------------------------------- BOMBA
+        bool caiuSom;
         void Bomba()
         {
             float c = Mathf.Repeat(t, periodo);
@@ -694,6 +699,7 @@ namespace ITMJogo
                     sorteou = true;
                 }
                 explodiu = false;
+                caiuSom = false;
                 Aviso(0f);
                 if (contagem != null && contagem.text != "") contagem.text = "";
                 if (peca != null && peca.gameObject.activeSelf) peca.gameObject.SetActive(false);
@@ -714,6 +720,7 @@ namespace ITMJogo
             {
                 if (!peca.gameObject.activeSelf) peca.gameObject.SetActive(true);
                 float queda = Mathf.Clamp01((k - 0.66f) / 0.34f);
+                if (queda > 0f && !caiuSom) { caiuSom = true; ITMSons.Obstaculo("cai", alvoBomba); }   // V2.1s
                 peca.position = alvoBomba + Vector3.up * Mathf.Lerp(45f, 1f, queda * queda);
             }
             if (k >= 1f && !explodiu)

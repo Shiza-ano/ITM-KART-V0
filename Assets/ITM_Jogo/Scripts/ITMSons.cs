@@ -214,6 +214,13 @@ namespace ITMJogo
             if (miniExpC == null) miniExpC = Som("miniexp", 0.35f, 180f, 60f, 0.8f, 0f, 0f, false, 70f, 0.6f, 300f);
             Fonte().PlayOneShot(miniExpC, 0.8f);
         }
+        // V2.1s: sons dos OBSTÁCULOS da pista (ficheiros do tester: bola a rolar, objeto a cair, objeto a subir), pela distância
+        public static void Obstaculo(string nome, Vector3 pos, float vol = 1f, float raio = 40f)
+        {
+            float d = PelaDistancia(pos, raio); if (d < 0.03f) return;
+            var c = Ficheiro("obstaculo_" + nome); if (c == null) return;
+            Fonte().PlayOneShot(c, vol * d);
+        }
         // volume pela distância ao jogador: perto ouve-se, a 45 m já não (sons dos outros pilotos e dos obstáculos)
         public static float PelaDistancia(Vector3 pos, float raio = 45f)
         {

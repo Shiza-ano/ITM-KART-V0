@@ -625,7 +625,7 @@ namespace ITMJogo
                 case 99: AbrirTexto("CONTROLOS",
                     "<color=#FFD23F>W / CIMA</color>   Acelerar  ·  <color=#FFD23F>S / BAIXO</color>   Travar\n" +
                     "<color=#FFD23F>A D / SETAS</color>   Virar\n" +
-                    "<color=#FFD23F>ESPAÇO</color>   toque = saltinho · segurar a virar = DRIFT\n<size=26>(larga para o MINI-TURBO: claro > forte > ULTRA)</size>\n" +
+                    "<color=#FFD23F>SHIFT</color>   segurar a virar = DRIFT  ·  <color=#FFD23F>ESPAÇO</color>   saltar\n<size=26>(larga o SHIFT para o MINI-TURBO: azul > laranja > roxo)</size>\n" +
                     "<color=#FFD23F>ESPAÇO no ar</color>   truque (turbo ao aterrar)\n" +
                     "<color=#FFD23F>E</color>   Usar item  ·  <color=#FFD23F>R</color>   Voltar à pista  ·  <color=#FFD23F>ESC</color>   Pausa\n" +
                     "<size=26>Arranque perfeito: acelera logo que as 5 luzes apagam · Vácuo: cola-te atrás de um kart</size>\n" +

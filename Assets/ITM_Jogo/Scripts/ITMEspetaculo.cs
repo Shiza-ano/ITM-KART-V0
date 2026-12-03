@@ -334,6 +334,7 @@ namespace ITMJogo
             if (!pista.Comecou) return;
             float dif = pista.MetrosDe(boss) - pista.MetrosDe(eu);     // > 0: o boss vai à frente
             int m = Mathf.RoundToInt(Mathf.Abs(dif));
+            if (pista.Terminou(boss)) { tDist.text = "<color=#FF6B6B>CHEGOU À META</color>"; return; }   // V2.1s
             tDist.text = dif > 0f ? "<color=#FF6B6B>" + m + " m À FRENTE</color>" : "<color=#6BFF8A>ESTÁS " + m + " m À FRENTE</color>";
             int agora = dif > 3f ? 1 : dif < -3f ? -1 : lider;
             var f = ITMHistoria.EmDesbloqueio ? ITMHistoria.FalasRival : Falas[Taca];   // V2.1: falas do rival da história

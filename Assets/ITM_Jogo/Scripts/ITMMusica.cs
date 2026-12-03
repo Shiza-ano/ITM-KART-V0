@@ -92,6 +92,7 @@ namespace ITMJogo
             gestor.fonte.playOnAwake = false;
             gestor.fonte.spatialBlend = 0f;
             gestor.fonte.volume = 1f;
+            gestor.fonte.ignoreListenerVolume = true;   // V2.1s: a música não fica muda nos 1,5 s do arranque (a fanfarra chegava tarde)
         }
 
         AudioSource fonte;
@@ -115,7 +116,7 @@ namespace ITMJogo
             float tc = Time.realtimeSinceStartup - inicioCena;
             if (corrida && tc < 2.5f) AudioListener.volume = PlayerPrefs.GetFloat("ITM_Volume", 1f) * Mathf.Clamp01((tc - 1.5f) / 0.5f);
             else if (corrida && tc < 2.6f) AudioListener.volume = PlayerPrefs.GetFloat("ITM_Volume", 1f);
-            if (fonte != null && fonte.clip != null) fonte.volume = volAlvo * fade * ITMAudio.Musica * (corrida ? 1f : ITMAudio.MenuMusica);   // V2.1q: volume das opções
+            if (fonte != null && fonte.clip != null) fonte.volume = volAlvo * fade * ITMAudio.Musica * (corrida ? 1f : ITMAudio.MenuMusica) * PlayerPrefs.GetFloat("ITM_Volume", 1f) * (ITMPausa.Pausado ? 0.4f : 1f);   // volume geral à mão (ignora o AudioListener)   // V2.1q: volume das opções
         }
 
         void Update()
@@ -136,7 +137,7 @@ namespace ITMJogo
                 {
                     musica.LoadAudioData();
                     var intro = Clip("intro");
-                    StartCoroutine(intro != null ? Tocar(intro, false, VolIntro) : Tocar(musica, true, volume));
+                    StartCoroutine(intro != null ? Tocar(intro, false, VolIntro, 0.3f, 0.05f) : Tocar(musica, true, volume));   // V2.1s: fanfarra entra logo
                 }
             }
             if (corrida && musica != null)
@@ -213,6 +214,19 @@ namespace ITMJogo
             }
             fonte.Stop(); fonte.clip = c; fonte.loop = loop; volAlvo = vol; fade = 0f; fonte.volume = 0f; fonte.Play();
             while (fade < 1f) { fade = Mathf.MoveTowards(fade, 1f, Time.unscaledDeltaTime / tEntra); yield return null; }
+        }
+
+        // V2.1s (tester): ao saltar os cartões dos pilotos com ENTER a fanfarra desaparece em 0,4 s
+        public static void SaltarIntro()
+        {
+            if (gestor == null || !gestor.corrida || gestor.comecou || gestor.fonte == null || !gestor.fonte.isPlaying || gestor.fonte.loop) return;
+            gestor.StopAllCoroutines();
+            gestor.StartCoroutine(gestor.SairIntro());
+        }
+        System.Collections.IEnumerator SairIntro()
+        {
+            while (fade > 0f) { fade = Mathf.MoveTowards(fade, 0f, Time.unscaledDeltaTime / 0.4f); yield return null; }
+            fonte.Stop();
         }
 
         // fim da corrida: jingle de vitória (pódio) ou de derrota, e depois a música do mapa mais baixinha

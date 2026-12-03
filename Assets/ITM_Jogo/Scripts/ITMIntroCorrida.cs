@@ -56,7 +56,7 @@ namespace ITMJogo
             {
                 t += Time.deltaTime;
                 foreach (var c in cartoes) c.Animar(t);
-                if (t > 1f && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.KeypadEnter))) break;
+                if (t > 1f && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.KeypadEnter))) { ITMMusica.SaltarIntro(); break; }
                 yield return null;
             }
             // sair

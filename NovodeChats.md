@@ -403,3 +403,12 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       96 de 100 dão 7 ou mais (eram 93); 1 h por dia 94 (eram 86). Subiu mais: bots (7,5 → 8,2), bugs e desempenho
       (6,5 → 7,1), primeiro contacto (7,8 → 8,3). Desceu: itens nos circuitos (7,7 → 7,5, só 11 itens nas caixas).
       Pedidos: online 32, progressão mais difícil + LENDA/melhorias caras 24, ranking online 8, mais itens nas caixas 7.
+
+## Bloco 25 (V2.1s) — 03/12/2026 (Trello dos testers)
+- [x] Sons dos obstáculos (ficheiros do tester, `ITM_Sons/obstaculo_*.ogg`, pela distância até 40 m): bola gigante a
+      rolar em cada ida, esmagadores a cair e a subir, objetos que caem do céu.
+- [x] Boss nas A-B: ao chegar à meta o cartão somava a pista toda (~7 km); agora mostra "CHEGOU À META".
+- [x] Fanfarra do início: a música já não fica muda nos 1,5 s do arranque (só os efeitos) e entra logo; ao saltar os
+      cartões com ENTER desaparece em 0,4 s.
+- [x] Ecrã CONTROLOS do menu: drift = SHIFT, salto = ESPAÇO (dizia que o drift era no ESPAÇO).
+- [ ] Multijogador (UI a inclinar, lado cinzento); sons por projétil (chinelo/coxinha/nata), águia, crocância.
