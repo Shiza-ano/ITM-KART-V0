@@ -1,25 +1,24 @@
-# Site do ITM Kart
+# Site oficial do ITM Kart
 
-Página do jogo para os colegas descarregarem o .zip depois da entrega. Uma página só (`index.html`), sem servidor.
+Site estático (HTML, CSS e JS sem bibliotecas), feito para a Netlify. Não usa cookies nem carrega nada de outros sites.
 
-## Pôr o download
-Abrir `index.html` e mudar o bloco **CONFIGURAÇÃO** (no fim do ficheiro):
-```js
-const LINK_DOWNLOAD = "https://github.com/Shiza-ano/ITM-KART-V0/releases/download/v1.0/ITMKart.zip";
-const TAMANHO = "650 MB";
-const EQUIPA = "Augusto · ... · ... · ...";
-```
-Enquanto `LINK_DOWNLOAD` estiver vazio, o botão diz **EM BREVE**.
+## Publicar na Netlify
+1. app.netlify.com > **Add new site > Deploy manually** e arrastar **esta pasta** (ou o zip extraído).
+2. Em **Site configuration > Change site name** escolher `itm-kart` (fica `https://itm-kart.netlify.app`).
+3. Se o nome ficar diferente, trocar `itm-kart.netlify.app` em: `index.html` (canonical, og:url, og:image, JSON-LD),
+   `robots.txt` e `sitemap.xml`.
 
-## Onde pôr o .zip
-- **GitHub Releases** (recomendado): no repositório, *Releases > Draft a new release*, arrastar o `ITMKart.zip`
-  (até 2 GB) e copiar o link do ficheiro.
-- Ou Google Drive / OneDrive com link público de download.
+## O que está em cada ficheiro
+- `index.html`: página principal. `js/dados.js`: pilotos, karts, pistas, itens e o link de download (tudo num sítio).
+- `js/site.js`: semáforo, filtros, garagem, sorteio dos itens, teclado. `css/site.css`: o aspeto.
+- `privacidade.html`, `creditos.html`, `404.html` (a Netlify usa-o sozinha quando uma página não existe).
+- `_headers`: cabeçalhos de segurança (CSP, HSTS, etc.) e cache. Por causa da CSP, **não pôr `<script>` nem `style="..."`
+  dentro do HTML**: tudo vai para `js/` e `css/`.
+- `robots.txt`, `sitemap.xml`, `site.webmanifest`, ícones e `og.jpg` (imagem de quando se partilha o link).
 
-## Publicar o site (GitHub Pages, grátis)
-1. Criar um repositório novo (ex.: `itm-kart-site`) e copiar para lá o conteúdo desta pasta `Site`.
-2. *Settings > Pages > Branch: main / root > Save*. Fica em `https://<utilizador>.github.io/itm-kart-site/`.
+## Nova versão do jogo
+Mudar o link nos dois botões de `index.html` (procurar `releases/download`), o tamanho e o SHA-256 em `index.html`
+e `js/dados.js`. SHA-256 no PowerShell: `Get-FileHash .\ITM.Kart.zip`.
 
-## Notas
-- `noindex`: o site não aparece no Google (há colegas e professores reais como personagens); partilhem o link.
-- As imagens vêm do jogo (cartas, fotos dos mapas, arte dos biomas). Para atualizar, substituir os ficheiros em `img/`.
+## Importante
+O link do GitHub só funciona para visitantes se o repositório for **público**. Com o repositório privado dá erro 404.

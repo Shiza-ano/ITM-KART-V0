@@ -1,337 +1,322 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ITM Kart — o jogo de karts do ITM · Colégio de Gaia</title>
-<meta name="description" content="ITM Kart: o jogo de karts feito pelos alunos de ITM do Colégio de Gaia. 24 pilotos, 18 mapas, modo história e 2 jogadores.">
-<meta name="robots" content="noindex">
-<link rel="icon" href="img/icone.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<style>
-  /* =================================================================================================
-     ITM KART — site do jogo. PARA PÔR O DOWNLOAD: muda só as 3 linhas do bloco "CONFIGURAÇÃO" no fim do ficheiro.
-     ================================================================================================= */
-  /* a mesma letra do jogo (Lilita One, que vem no projeto) */
-  @font-face { font-family: 'ITM'; src: url('fonte/LilitaOne-Regular.ttf') format('truetype'); font-display: swap; }
-  :root {
-    --azul: #1a2170; --azul2: #2f6bea; --noite: #0b1040; --amarelo: #ffd23f; --laranja: #ff7a1a;
-    --roxo: #9b4dff; --verde: #3cc43a; --branco: #fff;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body { font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif; color: var(--branco); background: var(--noite); overflow-x: hidden; }
-  h1, h2, h3, .botao, .chip, nav a { font-family: 'ITM', 'Arial Black', Impact, sans-serif; letter-spacing: .02em; font-weight: 400; }
-  a { color: inherit; }
-
-  /* xadrez animado de fundo (bandeira de chegada) */
-  .xadrez {
-    position: fixed; inset: -50%; z-index: -2; opacity: .07;
-    background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 120px 120px;
-    transform: rotate(-12deg); animation: correr 18s linear infinite;
-  }
-  @keyframes correr { to { background-position: 1200px 0; } }
-
-  /* ---------- barra de cima ---------- */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 22px;
-    padding: 10px 28px; background: rgba(11, 16, 64, .82); backdrop-filter: blur(8px); border-bottom: 3px solid var(--amarelo);
-  }
-  nav img { height: 42px; }
-  nav .links { display: flex; gap: 20px; margin-left: auto; flex-wrap: wrap; }
-  nav a { text-decoration: none; font-size: 20px; color: var(--branco); transition: color .15s; }
-  nav a:hover { color: var(--amarelo); }
-  .som { background: none; border: 2px solid var(--amarelo); color: var(--amarelo); border-radius: 999px; padding: 6px 14px;
-         font-family: 'ITM', 'Arial Black', sans-serif; font-size: 16px; cursor: pointer; }
-
-  /* ---------- topo ---------- */
-  header {
-    min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 120px 20px 80px; position: relative;
-    background: linear-gradient(180deg, rgba(11,16,64,.15), rgba(11,16,64,.85) 85%, var(--noite)), url('img/fundo.jpg') center/cover;
-  }
-  header .logo { width: min(720px, 90vw); filter: drop-shadow(0 12px 0 rgba(0,0,0,.35)); animation: flutuar 3.2s ease-in-out infinite; }
-  @keyframes flutuar { 50% { transform: translateY(-12px) rotate(-1deg); } }
-  header p.lema { font-size: clamp(18px, 2.4vw, 26px); font-weight: 800; margin: 18px auto 34px; max-width: 760px; text-shadow: 0 3px 0 rgba(0,0,0,.5); }
-  .botao {
-    display: inline-flex; align-items: center; gap: 12px; padding: 18px 44px; font-size: clamp(26px, 3.4vw, 40px);
-    color: var(--azul); background: var(--amarelo); border: 0; border-radius: 22px; cursor: pointer; text-decoration: none;
-    box-shadow: 0 8px 0 #c79400, 0 14px 28px rgba(0,0,0,.45); transition: transform .12s, box-shadow .12s;
-  }
-  .botao:hover { transform: translateY(-3px) scale(1.03); }
-  .botao:active { transform: translateY(5px); box-shadow: 0 3px 0 #c79400; }
-  .botao.desligado { background: #8a8fa8; box-shadow: 0 8px 0 #5c6075; cursor: not-allowed; color: #23284f; }
-  .info-dl { margin-top: 16px; font-size: 16px; opacity: .9; }
-  .chips { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
-  .chip { background: rgba(26,33,112,.85); border: 3px solid var(--amarelo); border-radius: 999px; padding: 8px 18px; font-size: 20px; }
-  .seta { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 34px; animation: saltar 1.4s infinite; text-decoration: none; }
-  @keyframes saltar { 50% { transform: translate(-50%, 10px); } }
-
-  /* ---------- secções ---------- */
-  section { padding: 90px 22px; max-width: 1240px; margin: 0 auto; }
-  section h2 {
-    font-size: clamp(38px, 5vw, 60px); text-align: center; color: var(--amarelo); text-shadow: 0 5px 0 var(--azul), 0 8px 18px rgba(0,0,0,.5);
-    margin-bottom: 10px;
-  }
-  section .sub { text-align: center; font-size: 19px; opacity: .9; margin-bottom: 40px; }
-
-  /* pilotos */
-  .filtros { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 30px; }
-  .filtros button { font-family: 'ITM', 'Arial Black', sans-serif; font-size: 17px; padding: 7px 16px; border-radius: 999px; border: 3px solid transparent;
-                    background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
-  .filtros button.ativo { border-color: var(--amarelo); background: var(--azul); }
-  .grelha { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px; }
-  .carta { perspective: 900px; height: 270px; cursor: pointer; }
-  .carta .vira { position: relative; width: 100%; height: 100%; transition: transform .55s cubic-bezier(.3,1.4,.5,1); transform-style: preserve-3d; }
-  .carta:hover .vira, .carta.virada .vira { transform: rotateY(180deg); }
-  .carta .frente, .carta .verso { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 18px; overflow: hidden; }
-  .carta .frente img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
-  .carta .verso { transform: rotateY(180deg); background: linear-gradient(160deg, var(--azul), #0d1450); border: 4px solid var(--cor, #9aa3ad);
-                  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px; gap: 8px; }
-  .verso h3 { font-size: 24px; }
-  .verso .rar { font-family: 'ITM', 'Arial Black', sans-serif; font-size: 15px; color: var(--cor); }
-  .verso .poder { font-family: 'ITM', 'Arial Black', sans-serif; color: var(--amarelo); font-size: 18px; margin-top: 6px; }
-  .verso p { font-size: 14px; line-height: 1.3; opacity: .92; }
-
-  /* modo história */
-  .biomas { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; }
-  .bioma { position: relative; border-radius: 22px; overflow: hidden; border: 4px solid var(--cor); aspect-ratio: 1 / 1.9;
-           box-shadow: 0 10px 0 rgba(0,0,0,.35); transition: transform .2s; }
-  .bioma:hover { transform: translateY(-8px) rotate(-1deg); }
-  .bioma img { width: 100%; height: 100%; object-fit: cover; }
-  .bioma .faixa { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 12px; background: linear-gradient(transparent, rgba(5,8,40,.95) 40%); }
-  .bioma .num { position: absolute; top: 10px; left: 12px; font-family: 'ITM', 'Arial Black', sans-serif; font-size: 30px; text-shadow: 0 3px 0 #000; }
-  .bioma h3 { font-size: 22px; color: var(--cor); }
-  .bioma p { font-size: 13.5px; opacity: .95; }
-  .passos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 34px; }
-  .passo { background: rgba(26,33,112,.75); border: 3px solid rgba(255,210,63,.6); border-radius: 18px; padding: 20px; }
-  .passo b { font-family: 'ITM', 'Arial Black', sans-serif; font-weight: 400; color: var(--amarelo); font-size: 22px; display: block; margin-bottom: 6px; }
-
-  /* mapas */
-  .mapas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  .mapa { position: relative; border-radius: 16px; overflow: hidden; border: 3px solid #fff3; aspect-ratio: 2 / 1; }
-  .mapa img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
-  .mapa:hover img { transform: scale(1.08); }
-  .mapa span { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 8px; font-family: 'ITM', 'Arial Black', sans-serif; font-size: 19px;
-               background: linear-gradient(transparent, rgba(0,0,0,.8)); }
-  .mapa em { position: absolute; top: 8px; right: 8px; font-style: normal; font-family: 'ITM', 'Arial Black', sans-serif; font-size: 13px;
-             background: var(--laranja); padding: 3px 10px; border-radius: 999px; }
-
-  /* como jogar */
-  .teclas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-  .tecla { background: #fff; color: var(--azul); border-radius: 20px; padding: 22px; box-shadow: 0 8px 0 #c7cbe0; }
-  .tecla h3 { font-size: 24px; margin-bottom: 10px; }
-  .tecla li { list-style: none; margin: 8px 0; font-weight: 800; }
-  kbd { font-family: 'ITM', 'Arial Black', sans-serif; background: var(--azul); color: var(--amarelo); border-radius: 8px; padding: 2px 9px; margin-right: 6px; font-size: 16px; }
-
-  /* instalar */
-  .instalar { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; counter-reset: p; }
-  .instalar div { background: rgba(26,33,112,.8); border-radius: 18px; padding: 22px 20px 20px 70px; position: relative; border: 3px solid var(--azul2); }
-  .instalar div::before { counter-increment: p; content: counter(p); position: absolute; left: 16px; top: 16px; width: 40px; height: 40px; border-radius: 50%;
-                          background: var(--amarelo); color: var(--azul); display: grid; place-items: center; font-family: 'ITM', 'Arial Black', sans-serif; font-size: 24px; }
-  .aviso { margin-top: 22px; background: rgba(255,122,26,.15); border: 3px dashed var(--laranja); border-radius: 18px; padding: 18px 22px; font-size: 16px; }
-
-  /* créditos */
-  footer { text-align: center; padding: 60px 20px 80px; background: linear-gradient(transparent, #050826); }
-  footer img { width: 220px; margin-bottom: 14px; }
-  footer p { opacity: .85; margin: 6px 0; }
-
-  /* aparecer ao fazer scroll */
-  .aparece { opacity: 0; transform: translateY(40px); transition: opacity .6s, transform .6s; }
-  .aparece.visivel { opacity: 1; transform: none; }
-  @media (max-width: 700px) { nav .links { display: none; } .carta { height: 240px; } }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-</style>
+<title>ITM Kart: jogo de karts grátis para Windows</title>
+<meta name="description" content="ITM Kart é um jogo de karts para Windows feito por alunos do curso de ITM do Colégio de Gaia: 24 pilotos, 24 karts, 18 pistas e um modo história com 6 biomas. Grátis.">
+<link rel="canonical" href="https://itm-kart.netlify.app/">
+<meta name="theme-color" content="#0b1040">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ITM Kart">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="ITM Kart: jogo de karts grátis para Windows">
+<meta property="og:description" content="24 pilotos, 24 karts, 18 pistas e uma volta ao mundo em 6 biomas. Feito por alunos do Colégio de Gaia.">
+<meta property="og:url" content="https://itm-kart.netlify.app/">
+<meta property="og:image" content="https://itm-kart.netlify.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logótipo do ITM Kart sobre karts a correr na Ribeira do Porto ao pôr do sol">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonte/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"ITM Kart","url":"https://itm-kart.netlify.app/","image":"https://itm-kart.netlify.app/og.jpg",
+"description":"Jogo de karts para Windows feito por alunos do curso de ITM do Colégio de Gaia.","genre":"Corridas de karts","gamePlatform":"PC","operatingSystem":"Windows 10, Windows 11",
+"applicationCategory":"Game","inLanguage":"pt-PT","softwareVersion":"2.1","fileSize":"485 MB","playMode":["SinglePlayer","MultiPlayer"],
+"author":[{"@type":"Person","name":"Augusto Santos"},{"@type":"Person","name":"João Barroso"},{"@type":"Person","name":"Paulo Loureiro"},{"@type":"Person","name":"Rodrigo Mourão"}],
+"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
+<script src="/js/dados.js" defer></script>
+<script src="/js/site.js" defer></script>
 </head>
 <body>
-<div class="xadrez"></div>
+<a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 
-<nav>
-  <img src="img/logo.png" alt="ITM Kart">
-  <div class="links">
-    <a href="#pilotos">Pilotos</a><a href="#historia">Modo história</a><a href="#mapas">Mapas</a>
-    <a href="#jogar">Como jogar</a><a href="#instalar">Instalar</a>
+<header class="topo">
+  <div class="caixa">
+    <a class="marca" href="/" aria-label="ITM Kart, início"><img src="/img/logo.webp" alt="" width="900" height="463"></a>
+    <button class="menu-bt" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" aria-label="Secções">
+      <a href="#jogo">O jogo</a>
+      <a href="#pilotos">Pilotos</a>
+      <a href="#garagem">Garagem</a>
+      <a href="#pistas">Pistas</a>
+      <a href="#como-jogar">Como jogar</a>
+      <a href="#perguntas">Perguntas</a>
+    </nav>
+    <a class="botao" href="#descarregar">Descarregar</a>
   </div>
-  <button class="som" id="som" title="Música do menu">♪ SOM: NÃO</button>
-</nav>
-
-<header>
-  <div>
-    <img class="logo" src="img/logo.png" alt="ITM Kart">
-    <p class="lema">O jogo de karts feito pelos alunos de ITM do Colégio de Gaia. Escolhe o teu piloto, melhora o kart e dá a volta ao mundo!</p>
-    <a class="botao" id="descarregar" href="#">⬇ DESCARREGAR</a>
-    <div class="info-dl" id="info-dl"></div>
-    <div class="chips">
-      <span class="chip">24 PILOTOS</span><span class="chip">24 KARTS</span><span class="chip">18 MAPAS</span>
-      <span class="chip">MODO HISTÓRIA</span><span class="chip">2 JOGADORES</span>
-    </div>
-  </div>
-  <a class="seta" href="#pilotos">▼</a>
 </header>
 
-<section id="pilotos" class="aparece">
-  <h2>Os pilotos</h2>
-  <p class="sub">Cada um com o seu poder. Passa o rato (ou toca) numa carta para a virar.</p>
-  <div class="filtros" id="filtros"></div>
-  <div class="grelha" id="grelha"></div>
-</section>
+<main id="conteudo">
 
-<section id="historia" class="aparece">
-  <h2>Volta ao mundo</h2>
-  <p class="sub">O modo história: 6 biomas, 24 pistas, rivais para desbloquear e um boss no fim de cada bioma.</p>
-  <div class="biomas" id="biomas"></div>
-  <div class="passos">
-    <div class="passo"><b>Estrelas</b>Cada pista tem 4 eventos — corrida, apanha-fruta, contra-relógio e caça — com até 3 estrelas cada.</div>
-    <div class="passo"><b>Desbloqueio</b>Junta estrelas e desafia o rival da pista em 3 rondas. Ganha e ele corre na tua equipa.</div>
-    <div class="passo"><b>Boss</b>No fim do bioma espera-te o boss. Vais precisar do melhor kart do bioma… e de muito drift.</div>
-    <div class="passo"><b>Garagem</b>Moedas compram melhorias, joias compram karts, dourados e skins. Cada kart tem 5 níveis até LENDA.</div>
+<section class="abertura" aria-label="Início">
+  <picture>
+    <source media="(max-width: 900px)" srcset="/img/fundo-m.webp">
+    <img src="/img/fundo.webp" alt="" width="1920" height="1080" fetchpriority="high">
+  </picture>
+  <div class="caixa">
+    <h1><img src="/img/logo.webp" alt="ITM Kart" width="900" height="463"></h1>
+    <p class="lema">O jogo de karts da turma de ITM do Colégio de Gaia. Os colegas e os professores são os pilotos, o Porto é a primeira pista e o resto do mundo vem a seguir.</p>
+    <div class="semaforo" id="semaforo" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <a class="botao grande js-dl" id="bt-abertura" href="https://github.com/Shiza-ano/ITM-KART-V0/releases/download/V2.1/ITM.Kart.zip">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v9.6l3.3-3.3 1.4 1.4L12 16.4l-5.7-5.7 1.4-1.4 3.3 3.3zM4 18h16v2H4z"/></svg>
+      Descarregar para Windows
+    </a>
+    <p class="info-dl">Versão 2.1, grátis. Ficheiro ZIP de 462 MB para Windows 10 e 11 (64 bits). <a href="#descarregar">Como instalar</a></p>
   </div>
 </section>
 
-<section id="mapas" class="aparece">
-  <h2>Os mapas</h2>
-  <p class="sub">Corridas de 3 voltas e descidas de ponto A a ponto B — do Porto ao espaço.</p>
-  <div class="mapas" id="listaMapas"></div>
-</section>
+<section class="secao" id="jogo" aria-labelledby="t-jogo">
+  <div class="caixa">
+    <div class="ficha">
+      <div class="texto">
+        <h2 class="titulo" id="t-jogo">Uma volta ao mundo em kart</h2>
+        <p>O ITM Kart começou como uma piada da turma e acabou num jogo com modo história, garagem, maestria e banda sonora original. Corres contra bots, apanhas caixas de itens, fazes drift para carregar o mini-turbo e usas o poder especial do teu piloto quando a barra enche.</p>
+        <p>Feito em Unity 6 por 4 alunos do 12.º ano, ao longo de 3 meses, para a disciplina de Tecnologias e Desenvolvimento Multimédia.</p>
+      </div>
+      <dl>
+        <dt>24</dt><dd><b>pilotos</b> com um poder cada, mais 9 skins e 6 versões de carta</dd>
+        <dt>24</dt><dd><b>karts</b> em 6 biomas, cada um com 5 níveis até ao LENDA</dd>
+        <dt>18</dt><dd><b>pistas</b>: 12 de 3 voltas e 6 de A para B, a descer</dd>
+        <dt>24</dt><dd><b>corridas no modo história</b>, 4 por bioma, com um boss no fim de cada um</dd>
+        <dt>2</dt><dd><b>jogadores</b> no mesmo computador, em ecrã dividido</dd>
+      </dl>
+    </div>
 
-<section id="jogar" class="aparece">
-  <h2>Como jogar</h2>
-  <p class="sub">Dá para jogar a dois no mesmo PC, com o ecrã dividido.</p>
-  <div class="teclas">
-    <div class="tecla"><h3>Conduzir</h3><ul>
-      <li><kbd>W</kbd><kbd>↑</kbd> acelerar</li><li><kbd>A</kbd><kbd>D</kbd> virar</li><li><kbd>S</kbd> travar / marcha-atrás</li><li><kbd>R</kbd> voltar à pista</li></ul></div>
-    <div class="tecla"><h3>Ganhar tempo</h3><ul>
-      <li><kbd>SHIFT</kbd> numa curva: drift — larga para o mini-turbo (azul → laranja → roxo)</li>
-      <li><kbd>ESPAÇO</kbd> saltar · no ar: truque e turbo</li><li>Arranque no momento certo = turbo</li></ul></div>
-    <div class="tecla"><h3>Itens e poder</h3><ul>
-      <li><kbd>E</kbd> usar o item da caixa</li><li>Enche a barra do poder e usa o poder do teu piloto</li><li><kbd>ESC</kbd> pausa (volume e gráficos)</li></ul></div>
+    <div class="modos">
+      <article class="modo">
+        <h3>Modo História</h3>
+        <p>Seis biomas, do Porto ao Reino do Espectro. Cada corrida dá até 4 estrelas e as estrelas abrem a corrida seguinte. Para enfrentar o boss do Porto precisas de 16 estrelas no bioma, e cada bioma pede mais 2 do que o anterior. Ganhar a um boss traz o piloto dele para a tua equipa.</p>
+        <ol class="rota" id="rota"></ol>
+      </article>
+      <article class="modo">
+        <h3>Free Play</h3>
+        <p>Qualquer pista, qualquer kart e qualquer piloto que já tenhas aberto, sem regras de história.</p>
+        <ul class="pontos">
+          <li>Corridas de 3 voltas ou de A para B</li>
+          <li>2 jogadores no mesmo teclado</li>
+          <li>Maestria: cada corrida dá XP ao piloto, e no nível 5 ele ganha a versão dourada</li>
+        </ul>
+      </article>
+    </div>
   </div>
 </section>
 
-<section id="instalar" class="aparece">
-  <h2>Instalar</h2>
-  <p class="sub">Windows 10 ou 11. Não precisa de instalação: é descomprimir e jogar.</p>
-  <div class="instalar">
-    <div>Carrega em <b>DESCARREGAR</b> e guarda o ficheiro <b>ITMKart.zip</b>.</div>
-    <div>Clica com o botão direito no .zip e escolhe <b>Extrair tudo…</b></div>
-    <div>Abre a pasta e dá dois cliques em <b>ITMKart.exe</b>.</div>
-  </div>
-  <div class="aviso">
-    <b>"O Windows protegeu o seu PC"?</b> É normal: o jogo é de um projeto escolar e não tem assinatura digital paga.
-    Carrega em <b>Mais informações</b> e depois em <b>Executar mesmo assim</b>. Na primeira vez pode demorar um pouco a abrir
-    enquanto o antivírus o verifica.
+<section class="secao clara" id="pilotos" aria-labelledby="t-pilotos">
+  <div class="caixa">
+    <h2 class="titulo" id="t-pilotos">Pilotos</h2>
+    <p class="intro">Cada piloto tem um poder próprio e uma raridade, que diz em que parte da história o ganhas. <strong>Carrega numa carta</strong> para ver o poder, as skins e todas as versões.</p>
+    <div class="barra">
+      <div class="grupo"><span class="rot" id="r-versao">Versão</span><div class="seg" id="f-versao" role="group" aria-labelledby="r-versao"></div></div>
+      <div class="grupo"><span class="rot" id="r-rar">Raridade</span><div class="seg" id="f-rar" role="group" aria-labelledby="r-rar"></div></div>
+      <span class="contagem" id="n-pilotos" aria-live="polite"></span>
+    </div>
+    <div class="cartas" id="cartas"></div>
+    <p class="vazio" id="sem-pilotos" hidden>Nenhum piloto tem esta versão com esta raridade. Escolhe outra raridade.</p>
   </div>
 </section>
 
-<footer>
-  <img src="img/logo.png" alt="ITM Kart">
-  <p><b>ITM Kart</b> — projeto do curso de ITM (Informática e Tecnologias Multimédia) · Colégio de Gaia · 2026</p>
-  <p id="creditos">Feito pela turma de ITM.</p>
+<dialog class="ficha-piloto" id="ficha" aria-labelledby="fp-nome">
+  <div class="fp">
+    <div class="grande"><img id="fp-img" src="/img/pilotos/normal/00.webp" alt="" width="300" height="366"></div>
+    <div>
+      <h3 id="fp-nome">Paulo</h3>
+      <p class="rar" id="fp-rar">Comum</p>
+      <p class="poder-nome" id="fp-poder"></p>
+      <p id="fp-desc"></p>
+      <p class="sub">Versões</p>
+      <div class="lista-v" id="fp-versoes"></div>
+      <p class="nota-v" id="fp-nota" aria-live="polite"></p>
+      <div id="fp-skins-bloco"><p class="sub">Skins</p><div class="lista-v" id="fp-skins"></div></div>
+    </div>
+  </div>
+  <button class="fechar" type="button" id="fp-fechar" aria-label="Fechar">×</button>
+</dialog>
+
+<section class="secao" id="garagem" aria-labelledby="t-garagem">
+  <div class="caixa">
+    <h2 class="titulo" id="t-garagem">Garagem</h2>
+    <p class="intro">Cada bioma tem 4 karts. Com moedas sobes cada kart do nível 1 ao 5, e o 5 é o <strong>LENDA</strong>, com peças novas e mais velocidade de ponta. Arrasta a barra para veres a evolução.</p>
+    <div class="garagem">
+      <ul class="biomas-lista" id="biomas" role="tablist" aria-label="Biomas"></ul>
+      <div class="palco" role="tabpanel" id="palco" aria-labelledby="">
+        <div class="cabeca">
+          <div><h3 id="k-nome">Kart do Colégio</h3><p class="bioma-txt" id="k-bioma"></p></div>
+          <span class="rar-k" id="k-rar"></span>
+        </div>
+        <div class="kart-vista"><img id="k-img" src="/img/karts/colegio_1.webp" alt="" width="520" height="400"><span class="selo" id="k-selo" hidden>LENDA</span></div>
+        <div class="karts-bioma" id="karts-bioma" role="group" aria-label="Karts deste bioma"></div>
+        <div class="nivel">
+          <label for="k-nivel">Nível</label>
+          <input type="range" id="k-nivel" min="1" max="5" step="1" value="1">
+          <output id="k-nivel-txt" for="k-nivel">Nível 1</output>
+          <div class="marcas" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>LENDA</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="secao clara" id="itens" aria-labelledby="t-itens">
+  <div class="caixa sorteio">
+    <div class="lado">
+      <h2 class="titulo" id="t-itens">O que sai na caixa</h2>
+      <p>O item que te calha depende da tua posição. Quem vai à frente recebe sobretudo defesas; quem vai atrás recebe com que recuperar. As percentagens abaixo são as do jogo, tiradas diretamente do código.</p>
+      <div class="seg" id="f-posicao" role="group" aria-label="Posição na corrida"></div>
+      <p id="posicao-nota" class="nota-pos" aria-live="polite"></p>
+    </div>
+    <ul class="barras" id="barras"></ul>
+  </div>
+</section>
+
+<section class="secao" id="pistas" aria-labelledby="t-pistas">
+  <div class="caixa">
+    <h2 class="titulo" id="t-pistas">Pistas</h2>
+    <div class="legenda-tipos">
+      <p><b>3 voltas.</b> Circuito fechado: quem fizer 3 voltas primeiro ganha. Há atalhos, saltos e caixas em cada volta.</p>
+      <p><b>De A para B.</b> Uma descida só de ida, com obstáculos que caem, rolam e esmagam. Não há segunda volta para emendar erros.</p>
+    </div>
+    <div class="barra">
+      <div class="seg" id="f-pistas" role="group" aria-label="Tipo de pista"></div>
+      <span class="contagem" id="n-pistas" aria-live="polite"></span>
+    </div>
+    <div class="pistas" id="lista-pistas"></div>
+  </div>
+</section>
+
+<section class="secao clara" id="como-jogar" aria-labelledby="t-como">
+  <div class="caixa">
+    <h2 class="titulo" id="t-como">Como jogar</h2>
+    <p class="intro">Joga-se com o teclado. Passa o rato (ou o dedo) por uma tecla para ver o que faz.</p>
+    <div class="controlos">
+      <div class="teclado" id="teclado" aria-hidden="true">
+        <button class="tecla" data-a="pausa" tabindex="-1">Esc</button><span class="tecla vazia"></span><button class="tecla" data-a="acelerar" tabindex="-1">W</button><button class="tecla" data-a="item" tabindex="-1">E</button><button class="tecla" data-a="voltar" tabindex="-1">R</button><span class="tecla vazia"></span>
+        <span class="tecla vazia"></span><button class="tecla" data-a="virar" tabindex="-1">A</button><button class="tecla" data-a="travar" tabindex="-1">S</button><button class="tecla" data-a="virar" tabindex="-1">D</button><span class="tecla vazia"></span><span class="tecla vazia"></span>
+        <button class="tecla larga" data-a="drift" tabindex="-1">Shift</button><button class="tecla espaco" data-a="saltar" tabindex="-1">Espaço</button>
+      </div>
+      <ul class="acoes" id="acoes">
+        <li data-a="acelerar"><kbd>W ou ↑</kbd><span>Acelerar</span></li>
+        <li data-a="travar"><kbd>S ou ↓</kbd><span>Travar e marcha-atrás</span></li>
+        <li data-a="virar"><kbd>A D ou ← →</kbd><span>Virar</span></li>
+        <li data-a="drift"><kbd>Shift</kbd><span>Segura a virar para fazer drift. Larga para o mini-turbo: azul, depois laranja, depois roxo</span></li>
+        <li data-a="saltar"><kbd>Espaço</kbd><span>Saltar. No ar, faz um truque e ganha turbo ao aterrar</span></li>
+        <li data-a="item"><kbd>E</kbd><span>Usar o item</span></li>
+        <li data-a="voltar"><kbd>R</kbd><span>Voltar à pista</span></li>
+        <li data-a="pausa"><kbd>Esc</kbd><span>Pausa</span></li>
+      </ul>
+    </div>
+    <div class="dicas">
+      <div><h3>Arranque perfeito</h3><p>Acelera no instante em que as 5 luzes do semáforo se apagam.</p></div>
+      <div><h3>Vácuo</h3><p>Cola-te atrás de outro kart durante uns segundos e ganhas um empurrão para o ultrapassar.</p></div>
+      <div><h3>Dois jogadores</h3><p>O jogador 1 usa WASD, Espaço, E e R. O jogador 2 usa as setas, o Shift direito, Enter e Backspace.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="secao" id="descarregar" aria-labelledby="t-dl">
+  <div class="caixa">
+    <h2 class="titulo" id="t-dl">Descarregar e instalar</h2>
+    <p class="intro">Não há instalador: é um ZIP com o jogo pronto a abrir. Demora 2 minutos.</p>
+    <div class="dl">
+      <div>
+        <ol class="passos">
+          <li><div><b>Descarrega o ZIP</b><span>São 462 MB. Numa ligação de 50 Mbit/s demora cerca de 1 minuto e 20 segundos.</span></div></li>
+          <li><div><b>Extrai para uma pasta nova</b><span>Botão direito no ficheiro, <i>Extrair tudo…</i>, e escolhe uma pasta vazia, por exemplo <i>Documentos\ITM Kart</i>. O ZIP não traz pasta própria, por isso não o extraias para o Ambiente de Trabalho. Depois de extraído ocupa 1,6 GB.</span></div></li>
+          <li><div><b>Abre o ITM Kart.exe</b><span>Não abras o jogo de dentro do ZIP sem o extrair: não vai encontrar os ficheiros de que precisa.</span></div></li>
+          <li><div><b>Se o Windows mostrar um aviso azul, carrega em <i>Mais informações</i> e depois em <i>Executar mesmo assim</i></b><span>Explicamos porquê aqui ao lado.</span></div></li>
+        </ol>
+        <div class="aviso">
+          <h3>Porque é que o Windows avisa?</h3>
+          <p>O aviso <span class="ecra">O Windows protegeu o seu PC</span> é do Microsoft Defender SmartScreen. Aparece em qualquer programa sem assinatura digital paga e com poucos downloads, o que é o caso de quase todos os jogos independentes. Não quer dizer que o ficheiro tenha um vírus.</p>
+          <p>Se quiseres confirmar que o ZIP é o original, compara a impressão digital SHA-256 que está ao lado. No PowerShell: <i>Get-FileHash .\ITM.Kart.zip</i></p>
+        </div>
+      </div>
+      <aside class="req" aria-labelledby="t-req">
+        <h3 id="t-req">Requisitos</h3>
+        <table>
+          <tr><th scope="row">Sistema</th><td>Windows 10 (versão 21H1 ou mais recente) ou Windows 11, 64 bits</td></tr>
+          <tr><th scope="row">Placa gráfica</th><td>Compatível com DirectX 11 ou 12, com os controladores atualizados</td></tr>
+          <tr><th scope="row">Memória</th><td>Recomendamos 8 GB de RAM</td></tr>
+          <tr><th scope="row">Espaço</th><td>2,1 GB enquanto extrais, 1,6 GB depois</td></tr>
+          <tr><th scope="row">Controlos</th><td>Teclado</td></tr>
+          <tr><th scope="row">Internet</th><td>Só para descarregar</td></tr>
+          <tr><th scope="row">Mac e Linux</th><td>Não há versão</td></tr>
+        </table>
+        <a class="botao js-dl" href="https://github.com/Shiza-ano/ITM-KART-V0/releases/download/V2.1/ITM.Kart.zip">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v9.6l3.3-3.3 1.4 1.4L12 16.4l-5.7-5.7 1.4-1.4 3.3 3.3zM4 18h16v2H4z"/></svg>
+          Descarregar ITM Kart 2.1
+        </a>
+        <div class="hash">
+          Ficheiro <b>ITM.Kart.zip</b>, 484 674 302 bytes, publicado a 3 de dezembro de 2026. SHA-256:
+          <code id="sha">52b9d412f0b67fe0b07518ade861a8ca4a1b1cc0c24f426f48506b854d0136a2</code>
+          <button class="secundario" type="button" id="copiar-sha">Copiar SHA-256</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="secao clara" id="perguntas" aria-labelledby="t-faq">
+  <div class="caixa">
+    <h2 class="titulo" id="t-faq">Perguntas</h2>
+    <div class="faq">
+      <details><summary>O jogo é mesmo grátis?</summary><p>Sim. É um projeto escolar sem fins lucrativos: não há compras dentro do jogo nem anúncios. As moedas e as joias ganham-se só a jogar.</p></details>
+      <details><summary>Os pilotos são pessoas reais?</summary><p>Muitos são colegas e professores do curso de ITM, que aceitaram aparecer no jogo como personagens. Os poderes e as frases são brincadeiras entre a turma. Se fores uma dessas pessoas e quiseres sair do jogo ou do site, fala connosco (ver Contacto, no fim da página).</p></details>
+      <details><summary>Dá para jogar online?</summary><p>Ainda não. A versão 2.1 tem 2 jogadores no mesmo computador. Um modo online para jogar com amigos está em testes e não faz parte desta versão.</p></details>
+      <details><summary>Onde fica guardado o meu progresso?</summary><p>No próprio computador, automaticamente. Para levares a conta para outro PC, vai a Opções e usa <i>Guardar cópia da conta</i>: cria o ficheiro <i>ITM_conta_local.sav</i>, que depois abres com <i>Carregar cópia da conta</i>.</p></details>
+      <details><summary>O jogo está lento. O que posso fazer?</summary><p>Fecha o navegador e outros programas pesados, liga o portátil à corrente e confirma que o Windows está a usar a placa gráfica dedicada, se tiveres uma (Definições, Sistema, Ecrã, Gráficos).</p></details>
+      <details><summary>Como desinstalo?</summary><p>Apaga a pasta onde extraíste o jogo. Não há instalador nem nada espalhado pelo disco. Para apagar também o progresso, usa antes <i>Opções, Repor progresso</i> dentro do jogo.</p></details>
+      <details><summary>Encontrei um erro. Como o reporto?</summary><p>Diz-nos o que fizeste, em que pista e, se puderes, manda uma captura de ecrã. O contacto está no fim da página.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="secao" id="equipa" aria-labelledby="t-equipa">
+  <div class="caixa">
+    <h2 class="titulo" id="t-equipa">Quem fez</h2>
+    <p class="intro">4 alunos da turma 12ITM2 do curso de Informática e Tecnologias Multimédia do Colégio de Gaia.</p>
+    <div class="equipa">
+      <div><h3>Augusto Santos</h3><p>Personagens, mapas, interface e documento de design</p></div>
+      <div><h3>João Barroso</h3><p>Mecânicas de condução e banda sonora original</p></div>
+      <div><h3>Paulo Loureiro</h3><p>Ideia original do jogo, testes e caça aos erros</p></div>
+      <div><h3>Rodrigo Mourão</h3><p>Testes</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="rodape">
+  <div class="zebra" aria-hidden="true"></div>
+  <div class="caixa">
+    <div>
+      <img class="marca" src="/img/logo.webp" alt="ITM Kart" width="900" height="463" loading="lazy">
+      <p>Jogo de karts gratuito para Windows, feito em 2026 por alunos do curso de ITM do Colégio de Gaia, Vila Nova de Gaia.</p>
+    </div>
+    <div>
+      <h2>Site</h2>
+      <ul>
+        <li><a href="#descarregar">Descarregar</a></li>
+        <li><a href="/privacidade.html">Privacidade e cookies</a></li>
+        <li><a href="/creditos.html">Créditos e licenças</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 id="contacto">Contacto</h2>
+      <ul>
+        <li><a href="https://github.com/Shiza-ano" rel="noopener">github.com/Shiza-ano</a></li>
+        <li>Colégio de Gaia, curso de ITM</li>
+      </ul>
+    </div>
+    <p class="fim">© 2026 Equipa ITM Kart. Projeto escolar sem fins lucrativos. Unity é uma marca registada da Unity Technologies; este jogo não é afiliado nem patrocinado pela Unity.</p>
+  </div>
 </footer>
-
-<audio id="musica" src="audio/menu.mp3" loop preload="none"></audio>
-
-<script>
-// ======================================================================================== CONFIGURAÇÃO
-// Quando tiverem o .zip final (por exemplo no GitHub Releases ou no Google Drive), ponham o link aqui:
-const LINK_DOWNLOAD = "";              // ex.: "https://github.com/Shiza-ano/ITM-KART-V0/releases/download/v1.0/ITMKart.zip"
-const TAMANHO = "";                    // ex.: "650 MB"
-const VERSAO = "v1.0";
-const EQUIPA = "";                     // ex.: "Augusto · ... · ... · ..." (aparece nos créditos)
-// ======================================================================================================
-
-const RAR = { "COMUM": "#9AA3AD", "RARO": "#3CB44B", "SUPER RARO": "#2F6BEA", "ÉPICO": "#9B4DFF", "MÍTICO": "#E63946", "LENDÁRIO": "#FFB000", "CELESTIAL": "#7FE7FF" };
-const PILOTOS = [
-  [0, "Paulo", "COMUM", "Camisa do Baiano", "Escudo durante 6 s."],
-  [10, "Mourão", "COMUM", "Pastel de Nata", "Uma nata lançada para a frente."],
-  [11, "Jhonny B.", "COMUM", "Óleo de Barba", "Uma mancha de óleo atrás de si."],
-  [15, "MJC", "COMUM", "Cartão Vermelho", "Bomba à frente que rebenta numa área de 6 m."],
-  [16, "Francesinha", "RARO", "Tornado Picante", "Tornado de 60 m pela estrada: roda o 1.º kart que apanhar."],
-  [18, "Vicente", "RARO", "Cabeçada", "Uma bola rematada para a frente."],
-  [29, "Paula", "RARO", "Caracóis", "Bolha de 6 s que protege e puxa as moedas."],
-  [12, "Santos", "SUPER RARO", "Zero Medo das Curvas", "3 turbos curtos."],
-  [20, "Hélder", "SUPER RARO", "Descida de Ski", "3 turbos, cada um com escudo."],
-  [22, "Cria do Rio", "SUPER RARO", "Chinelo Voador", "3 chinelos seguidos."],
-  [28, "Coxinha", "SUPER RARO", "Crocância", "Coxinha gigante a rolar 5 s: empurra os karts para os lados."],
-  [8, "Team Dino Guy", "ÉPICO", "Bolas da Team Dino", "2 bolas de picos teleguiadas."],
-  [14, ".PNG Guy", "ÉPICO", "Fundo Transparente", "Intangível 5 s: atravessa karts e nada lhe acerta."],
-  [27, "Gavião", "ÉPICO", "Voo Rasante", "Mergulha para a frente do kart da frente e fá-lo rodar."],
-  [1, "Kuma", "MÍTICO", "Ippon", "Agarra o kart da frente e atira-o por cima para trás."],
-  [13, "Magma", "MÍTICO", "Rasto de Lava", "Turbo forte que deixa lava atrás."],
-  [30, "Mei Vox", "MÍTICO", "Nota Alta", "Onda de som: roda quem estiver a 10 m."],
-  [31, "Rui Turbo", "MÍTICO", "Pit Stop Perfeito", "Turbo longo de 3 s com escudo."],
-  [3, "Paulo Animatronic", "LENDÁRIO", "Susto da Meia-Noite", "Rebenta à volta: roda quem estiver a 12 m."],
-  [5, "Dino", "LENDÁRIO", "Ovos em Órbita", "3 ovos a girar à volta e +10 % de velocidade."],
-  [17, "João o Sujo", "LENDÁRIO", "Nuvem de Moscas", "Trovoada por cima de si durante 8 s."],
-  [25, "Mentelisa", "LENDÁRIO", "Hipnose", "Os 3 da frente andam aos ziguezagues durante 4 s."],
-  [26, "Dragão Azul", "LENDÁRIO", "Sopro Azul", "Voa por cima da pista 6 s, imune a tudo."],
-  [21, "Espectro", "CELESTIAL", "Tempo Parado", "Os outros em câmara lenta e ele em modo lenda."],
-];
-const BIOMAS = [
-  ["porto", "Porto", "#2F6BEA", "Casa. Onde a malta do ITM começa a volta ao mundo."],
-  ["atlantico", "Atlântico Norte", "#2FA8A0", "A base Mecha está escondida no vulcão dos Açores. Foge para o gelo!"],
-  ["brasil", "Brasil", "#2F9E4A", "Do Cristo Redentor ao estádio: o Rio não perdoa."],
-  ["faroeste", "Faroeste", "#E8742A", "O deserto onde o Dino e o Magma lutam há milhões de anos."],
-  ["riviera", "Riviera do Futuro", "#FF4FA0", "Mónaco à noite, cheio de néons… e daqui parte-se para o espaço."],
-  ["espectro", "Reino do Espectro", "#B040FF", "O fim da volta ao mundo. Ninguém o vê passar…"],
-];
-const MAPAS = [
-  ["colgaia", "Colégio de Gaia", "3 VOLTAS"], ["porto", "Porto", "3 VOLTAS"], ["porto_ab", "Porto · Ribeira Abaixo", "A-B"],
-  ["favela", "Rio de Janeiro", "3 VOLTAS"], ["rio_ab", "Rio · Morro Abaixo", "A-B"], ["arena", "Neo Química Arena", "3 VOLTAS"],
-  ["montes_verdes", "Açores · Sete Cidades", "A-B"], ["natal", "Lapónia · Rovaniemi", "3 VOLTAS"], ["mecha", "Base Mecha", "3 VOLTAS"],
-  ["canyon", "Canyon", "3 VOLTAS"], ["canyon_ab", "Canyon · Desfiladeiro", "A-B"], ["batalha", "Dino vs Magma", "3 VOLTAS"],
-  ["monaco", "Mónaco", "3 VOLTAS"], ["monaco_ab", "Mónaco · Corniche", "A-B"], ["galactico", "Galactic War", "3 VOLTAS"],
-  ["pizzaria", "Pizzaria Abandonada", "3 VOLTAS"], ["espectro", "Reino do Espectro", "3 VOLTAS"], ["espectro_ab", "Queda do Espectro", "A-B"],
-];
-
-// botão de download (fica "EM BREVE" enquanto não houver link)
-const dl = document.getElementById("descarregar"), info = document.getElementById("info-dl");
-if (LINK_DOWNLOAD) {
-  dl.href = LINK_DOWNLOAD; dl.setAttribute("download", "");
-  info.textContent = ["Windows 10/11", VERSAO, TAMANHO].filter(Boolean).join(" · ");
-} else {
-  dl.classList.add("desligado"); dl.textContent = "⏳ EM BREVE"; dl.removeAttribute("href");
-  info.textContent = "O download aparece aqui depois da entrega do projeto.";
-}
-if (EQUIPA) document.getElementById("creditos").textContent = "Feito por " + EQUIPA + ".";
-
-// pilotos + filtros por raridade
-const grelha = document.getElementById("grelha"), filtros = document.getElementById("filtros");
-function desenhar(f) {
-  grelha.innerHTML = "";
-  PILOTOS.filter(p => f === "TODOS" || p[2] === f).forEach(([id, nome, rar, poder, desc]) => {
-    const c = document.createElement("div"); c.className = "carta"; c.style.setProperty("--cor", RAR[rar]);
-    c.innerHTML = `<div class="vira"><div class="frente"><img loading="lazy" src="img/cartas/${String(id).padStart(2, "0")}.webp" alt="${nome}"></div>
-      <div class="verso"><h3>${nome}</h3><span class="rar">${rar}</span><span class="poder">${poder}</span><p>${desc}</p></div></div>`;
-    c.addEventListener("click", () => c.classList.toggle("virada"));
-    grelha.appendChild(c);
-  });
-}
-["TODOS", ...Object.keys(RAR)].forEach((r, i) => {
-  const b = document.createElement("button"); b.textContent = r; if (i === 0) b.className = "ativo";
-  if (r !== "TODOS") b.style.color = RAR[r];
-  b.onclick = () => { filtros.querySelectorAll("button").forEach(x => x.classList.remove("ativo")); b.classList.add("ativo"); desenhar(r); };
-  filtros.appendChild(b);
-});
-desenhar("TODOS");
-
-// biomas e mapas
-document.getElementById("biomas").innerHTML = BIOMAS.map(([f, n, cor, frase], i) =>
-  `<div class="bioma" style="--cor:${cor}"><img loading="lazy" src="img/biomas/${f}.webp" alt="${n}"><span class="num">${i + 1}</span>
-   <div class="faixa"><h3>${n}</h3><p>${frase}</p></div></div>`).join("");
-document.getElementById("listaMapas").innerHTML = MAPAS.map(([f, n, t]) =>
-  `<div class="mapa"><img loading="lazy" src="img/mapas/${f}.jpg" alt="${n}"><em>${t}</em><span>${n}</span></div>`).join("");
-
-// música do menu (só toca se a pessoa carregar no botão)
-const som = document.getElementById("som"), musica = document.getElementById("musica");
-musica.volume = 0.35;
-som.onclick = () => {
-  if (musica.paused) { musica.play(); som.textContent = "♪ SOM: SIM"; } else { musica.pause(); som.textContent = "♪ SOM: NÃO"; }
-};
-
-// secções a aparecer ao fazer scroll
-const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visivel"); obs.unobserve(e.target); } }), { threshold: 0.12 });
-document.querySelectorAll(".aparece").forEach(el => obs.observe(el));
-</script>
 </body>
 </html>
