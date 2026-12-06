@@ -426,3 +426,7 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       e votação REVANCHE / VOLTAR À SALA (20 s). Missão online: 3 corridas = título PILOTO ONLINE + 1500 moedas;
       ganhar a 2+ amigos = REI DA SALA.
 - [ ] Testar no Unity (2 janelas: REDE LOCAL + IP 127.0.0.1) e com PCs diferentes; ligar o projeto aos Unity Services para a internet.
+
+## Bloco 27 (6/12/2026): site oficial novo
+- `Site/` refeito para a Netlify (ramos online e v2-unity6): semáforo na abertura, pilotos com 6 versões e skins, garagem com níveis 1–5, sorteio real dos itens (pesos do ITMItens.cs), pistas filtráveis, instalação + SmartScreen + SHA-256, privacidade, créditos, 404, `_headers` (CSP), robots/sitemap. Domínio previsto `itm-kart.netlify.app`.
+- O link do download (release V2.1) só funciona se o repositório ficar público.
