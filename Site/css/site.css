@@ -329,3 +329,4 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+.topo .marca + .botao { margin-left: auto; display: inline-flex; }

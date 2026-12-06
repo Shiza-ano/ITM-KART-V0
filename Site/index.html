@@ -8,10 +8,10 @@
 <link rel="canonical" href="https://itm-kart.netlify.app/">
 <meta name="theme-color" content="#0b1040">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ITM Kart">
 <meta property="og:locale" content="pt_PT">
@@ -23,8 +23,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logótipo do ITM Kart sobre karts a correr na Ribeira do Porto ao pôr do sol">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/fonte/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="css/site.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"ITM Kart","url":"https://itm-kart.netlify.app/","image":"https://itm-kart.netlify.app/og.jpg",
 "description":"Jogo de karts para Windows feito por alunos do curso de ITM do Colégio de Gaia.","genre":"Corridas de karts","gamePlatform":"PC","operatingSystem":"Windows 10, Windows 11",
@@ -32,15 +31,15 @@
 "author":[{"@type":"Person","name":"Augusto Santos"},{"@type":"Person","name":"João Barroso"},{"@type":"Person","name":"Paulo Loureiro"},{"@type":"Person","name":"Rodrigo Mourão"}],
 "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
-<script src="/js/dados.js" defer></script>
-<script src="/js/site.js" defer></script>
+<script src="js/dados.js" defer></script>
+<script src="js/site.js" defer></script>
 </head>
 <body>
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 
 <header class="topo">
   <div class="caixa">
-    <a class="marca" href="/" aria-label="ITM Kart, início"><img src="/img/logo.webp" alt="" width="900" height="463"></a>
+    <a class="marca" href="index.html" aria-label="ITM Kart, início"><img src="img/logo.webp" alt="" width="900" height="463"></a>
     <button class="menu-bt" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     <nav id="menu" aria-label="Secções">
       <a href="#jogo">O jogo</a>
@@ -58,11 +57,11 @@
 
 <section class="abertura" aria-label="Início">
   <picture>
-    <source media="(max-width: 900px)" srcset="/img/fundo-m.webp">
-    <img src="/img/fundo.webp" alt="" width="1920" height="1080" fetchpriority="high">
+    <source media="(max-width: 900px)" srcset="img/fundo-m.webp">
+    <img src="img/fundo.webp" alt="" width="1920" height="1080" fetchpriority="high">
   </picture>
   <div class="caixa">
-    <h1><img src="/img/logo.webp" alt="ITM Kart" width="900" height="463"></h1>
+    <h1><img src="img/logo.webp" alt="ITM Kart" width="900" height="463"></h1>
     <p class="lema">O jogo de karts da turma de ITM do Colégio de Gaia. Os colegas e os professores são os pilotos, o Porto é a primeira pista e o resto do mundo vem a seguir.</p>
     <div class="semaforo" id="semaforo" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
     <a class="botao grande js-dl" id="bt-abertura" href="https://github.com/Shiza-ano/ITM-KART-V0/releases/download/V2.1/ITM.Kart.zip">
@@ -125,7 +124,7 @@
 
 <dialog class="ficha-piloto" id="ficha" aria-labelledby="fp-nome">
   <div class="fp">
-    <div class="grande"><img id="fp-img" src="/img/pilotos/normal/00.webp" alt="" width="300" height="366"></div>
+    <div class="grande"><img id="fp-img" src="img/pilotos/normal/00.webp" alt="" width="300" height="366"></div>
     <div>
       <h3 id="fp-nome">Paulo</h3>
       <p class="rar" id="fp-rar">Comum</p>
@@ -151,7 +150,7 @@
           <div><h3 id="k-nome">Kart do Colégio</h3><p class="bioma-txt" id="k-bioma"></p></div>
           <span class="rar-k" id="k-rar"></span>
         </div>
-        <div class="kart-vista"><img id="k-img" src="/img/karts/colegio_1.webp" alt="" width="520" height="400"><span class="selo" id="k-selo" hidden>LENDA</span></div>
+        <div class="kart-vista"><img id="k-img" src="img/karts/colegio_1.webp" alt="" width="520" height="400"><span class="selo" id="k-selo" hidden>LENDA</span></div>
         <div class="karts-bioma" id="karts-bioma" role="group" aria-label="Karts deste bioma"></div>
         <div class="nivel">
           <label for="k-nivel">Nível</label>
@@ -297,15 +296,15 @@
   <div class="zebra" aria-hidden="true"></div>
   <div class="caixa">
     <div>
-      <img class="marca" src="/img/logo.webp" alt="ITM Kart" width="900" height="463" loading="lazy">
+      <img class="marca" src="img/logo.webp" alt="ITM Kart" width="900" height="463" loading="lazy">
       <p>Jogo de karts gratuito para Windows, feito em 2026 por alunos do curso de ITM do Colégio de Gaia, Vila Nova de Gaia.</p>
     </div>
     <div>
       <h2>Site</h2>
       <ul>
         <li><a href="#descarregar">Descarregar</a></li>
-        <li><a href="/privacidade.html">Privacidade e cookies</a></li>
-        <li><a href="/creditos.html">Créditos e licenças</a></li>
+        <li><a href="privacidade.html">Privacidade e cookies</a></li>
+        <li><a href="creditos.html">Créditos e licenças</a></li>
       </ul>
     </div>
     <div>
