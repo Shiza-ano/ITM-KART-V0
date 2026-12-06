@@ -45,7 +45,7 @@
   /* ---------------------------------------------------------- rota do modo história */
   var rota = $("#rota");
   D.biomas.forEach(function (b) {
-    var li = el("li", null, '<img src="/img/biomas/' + b.id + '.webp" alt="" loading="lazy" width="270" height="480"><span>' + b.nome + "</span>");
+    var li = el("li", null, '<img src="img/biomas/' + b.id + '.webp" alt="" loading="lazy" width="270" height="480"><span>' + b.nome + "</span>");
     li.style.setProperty("--cor", b.cor);
     rota.appendChild(li);
   });
@@ -77,7 +77,7 @@
 
   D.pilotos.forEach(function (p) {
     var b = el("button", { type: "button", class: "carta", "data-id": p[0], "data-rar": p[2] });
-    b.innerHTML = '<img src="/img/pilotos/normal/' + pad(p[0]) + '.webp" alt="" loading="lazy" width="300" height="366">' +
+    b.innerHTML = '<img src="img/pilotos/normal/' + pad(p[0]) + '.webp" alt="" loading="lazy" width="300" height="366">' +
       '<span class="sr">' + p[1] + ", " + p[2] + ". </span><span class=\"poder\">" + p[3] + "</span>";
     b.addEventListener("click", function () { abrirFicha(p); });
     grelha.appendChild(b);
@@ -89,7 +89,7 @@
       var id = +c.dataset.id;
       var ok = (estado.rar === "todas" || c.dataset.rar === estado.rar) && existe(id, estado.versao);
       c.hidden = !ok;
-      if (ok) { n++; c.querySelector("img").src = "/img/pilotos/" + estado.versao + "/" + pad(id) + ".webp"; }
+      if (ok) { n++; c.querySelector("img").src = "img/pilotos/" + estado.versao + "/" + pad(id) + ".webp"; }
     });
     $("#n-pilotos").textContent = n === 1 ? "1 piloto" : n + " pilotos";
     $("#sem-pilotos").hidden = n > 0;
@@ -108,7 +108,7 @@
     $("#fp-desc").textContent = p[4];
     var img = $("#fp-img");
     function mostrar(id, v, nome) {
-      img.src = "/img/pilotos/" + v + "/" + pad(id) + ".webp";
+      img.src = "img/pilotos/" + v + "/" + pad(id) + ".webp";
       img.alt = "Carta de " + nome + ", versão " + nomeVersao[v][1].toLowerCase();
       $("#fp-nota").textContent = nomeVersao[v][1] + ": " + nomeVersao[v][2];
     }
@@ -116,7 +116,7 @@
     D.versoes.forEach(function (v) {
       if (!existe(p[0], v[0])) return;
       var b = el("button", { type: "button", "aria-pressed": v[0] === estado.versao ? "true" : "false", "aria-label": "Versão " + v[1] },
-        '<img src="/img/pilotos/' + v[0] + "/" + pad(p[0]) + '.webp" alt="" width="300" height="366">');
+        '<img src="img/pilotos/' + v[0] + "/" + pad(p[0]) + '.webp" alt="" width="300" height="366">');
       b.addEventListener("click", function () {
         lv.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
         $("#fp-skins").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
@@ -131,11 +131,11 @@
     $("#fp-skins-bloco").hidden = skins.length === 0;
     skins.forEach(function (s) {
       var b = el("button", { type: "button", "aria-pressed": "false", "aria-label": "Skin " + s[1] },
-        '<img src="/img/pilotos/normal/' + pad(s[0]) + '.webp" alt="" width="300" height="366">');
+        '<img src="img/pilotos/normal/' + pad(s[0]) + '.webp" alt="" width="300" height="366">');
       b.addEventListener("click", function () {
         ls.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
         lv.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-        img.src = "/img/pilotos/normal/" + pad(s[0]) + ".webp";
+        img.src = "img/pilotos/normal/" + pad(s[0]) + ".webp";
         img.alt = "Carta da skin " + s[1];
         $("#fp-nota").textContent = s[1] + ": skin de " + p[1] + ", compra-se com joias.";
       });
@@ -152,7 +152,7 @@
   D.biomas.forEach(function (b, i) {
     var li = el("li", { role: "presentation" });
     var bt = el("button", { type: "button", role: "tab", id: "tab-" + b.id, "aria-controls": "palco", "aria-selected": i === 0 ? "true" : "false",
-      tabindex: i === 0 ? "0" : "-1" }, '<img src="/img/biomas/' + b.id + '.webp" alt="" loading="lazy" width="270" height="480"><span>' + b.nome +
+      tabindex: i === 0 ? "0" : "-1" }, '<img src="img/biomas/' + b.id + '.webp" alt="" loading="lazy" width="270" height="480"><span>' + b.nome +
       "<small>" + b.raridade + "</small></span>");
     bt.style.setProperty("--cor", b.cor);
     bt.addEventListener("click", function () { escolherBioma(i, true); });
@@ -171,7 +171,7 @@
     var b = D.biomas[g.bioma], k = b.karts[g.kart];
     var lenda = g.nivel === 5;
     $("#k-nome").textContent = k[1];
-    kimg.src = "/img/karts/" + k[0] + "_" + g.nivel + ".webp";
+    kimg.src = "img/karts/" + k[0] + "_" + g.nivel + ".webp";
     kimg.alt = k[1] + (lenda ? ", nível LENDA" : ", nível " + g.nivel);
     $("#k-selo").hidden = !lenda;
     $("#k-nivel-txt").textContent = lenda ? "LENDA" : "Nível " + g.nivel;
@@ -192,7 +192,7 @@
     var kb = $("#karts-bioma"); kb.innerHTML = "";
     b.karts.forEach(function (k, j) {
       var bt = el("button", { type: "button", "aria-pressed": j === 0 ? "true" : "false" },
-        '<img src="/img/karts/' + k[0] + '_5.webp" alt="" loading="lazy">' + k[1]);
+        '<img src="img/karts/' + k[0] + '_5.webp" alt="" loading="lazy">' + k[1]);
       bt.addEventListener("click", function () { g.kart = j; mostrarKart(true); });
       kb.appendChild(bt);
     });
@@ -203,7 +203,7 @@
   // pré-carrega os 5 níveis do kart visível para a barra não piscar
   slider.addEventListener("pointerdown", function () {
     var k = D.biomas[g.bioma].karts[g.kart][0];
-    for (var n = 1; n <= 5; n++) { var im = new Image(); im.src = "/img/karts/" + k + "_" + n + ".webp"; }
+    for (var n = 1; n <= 5; n++) { var im = new Image(); im.src = "img/karts/" + k + "_" + n + ".webp"; }
   });
 
   /* ---------------------------------------------------------- caixas de itens */
@@ -214,7 +214,7 @@
     barras.innerHTML = "";
     s.p.forEach(function (x) {
       var it = D.itens[x[0]], pct = (Math.round(x[1] / total * 1000) / 10).toString().replace(".", ",");
-      var li = el("li", null, '<img src="/img/itens/' + x[0] + '.webp" alt="" width="112" height="112" loading="lazy">' +
+      var li = el("li", null, '<img src="img/itens/' + x[0] + '.webp" alt="" width="112" height="112" loading="lazy">' +
         '<div class="nome">' + it[0] + "<small>" + it[1] + '</small><div class="trilho"><i></i></div></div><span class="pct">' + pct + " %</span>");
       li.querySelector("i").style.setProperty("--p", (x[1] / s.p[0][1] * 100) + "%");
       barras.appendChild(li);
@@ -228,7 +228,7 @@
   D.mapas.forEach(function (m) {
     var ab = m[2] === "ab";
     var f = el("figure", { class: "pista", "data-tipo": m[2] },
-      '<div class="foto"><img src="/img/mapas/' + m[0] + '.webp" alt="Vista da pista ' + m[1] + '" loading="lazy" width="760" height="380">' +
+      '<div class="foto"><img src="img/mapas/' + m[0] + '.webp" alt="Vista da pista ' + m[1] + '" loading="lazy" width="760" height="380">' +
       '<span class="tipo' + (ab ? " ab" : "") + '">' + (ab ? "A para B" : "3 voltas") + "</span></div><figcaption>" + m[1] + "</figcaption>");
     lp.appendChild(f);
   });

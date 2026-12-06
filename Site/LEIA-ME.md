@@ -17,7 +17,7 @@ Site estático (HTML, CSS e JS sem bibliotecas), feito para a Netlify. Não usa 
 - `robots.txt`, `sitemap.xml`, `site.webmanifest`, ícones e `og.jpg` (imagem de quando se partilha o link).
 
 ## Nova versão do jogo
-Mudar o link nos dois botões de `index.html` (procurar `releases/download`), o tamanho e o SHA-256 em `index.html`
+Os caminhos são relativos, por isso o site também abre com duplo clique no index.html. Mudar o link nos dois botões de `index.html` (procurar `releases/download`), o tamanho e o SHA-256 em `index.html`
 e `js/dados.js`. SHA-256 no PowerShell: `Get-FileHash .\ITM.Kart.zip`.
 
 ## Importante
