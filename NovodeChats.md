@@ -412,3 +412,9 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
       cartões com ENTER desaparece em 0,4 s.
 - [x] Ecrã CONTROLOS do menu: drift = SHIFT, salto = ESPAÇO (dizia que o drift era no ESPAÇO).
 - [ ] Multijogador (UI a inclinar, lado cinzento); sons por projétil (chinelo/coxinha/nata), águia, crocância.
+
+## Bloco 27 (V2.2) — 06/12/2026: 6.ª simulação de 100 jogadores
+- [x] Doc: https://claude.ai/artifact/LcrS7yquW1Yhi3nsAgGG7H (simulou o ramo `online` = v2-unity6 + V2.2).
+- Nota média 8,3 (era 8,0) · 99 com 7 ou mais (eram 96) · 96 jogariam 1 h por dia (eram 94). Os 32 que pediam online sobem +0,5.
+- Pedidos novos: ranking online 13, bots para encher a sala 13, mais personagens da turma 13, LENDA a demorar 11, itens nas caixas 10.
+- [ ] Testar o online no Unity antes da entrega (sem isso a média volta a ~8,1); na apresentação usar REDE LOCAL (porta 7788).
