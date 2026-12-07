@@ -54,7 +54,7 @@ namespace ITMJogo
         {
             palco = ITMUI.NovoCanvas("UI Online Menu", 70, out cv);
             cv.transform.SetParent(transform, false);
-            var fundo = ITMUI.Img(cv.transform, "Fundo", null, new Color(0.06f, 0.03f, 0.18f, 0.97f));
+            var fundo = ITMUI.Img(cv.transform, "Fundo", null, new Color(0.06f, 0.03f, 0.18f, 1f));
             ITMUI.Encher(fundo.rectTransform); fundo.rectTransform.SetAsFirstSibling(); fundo.raycastTarget = true;
             campoIp = PlayerPrefs.GetString("ITM_On_Ip", "192.168.1.");
             ITMOnline.Mudou += QuandoMuda;
@@ -127,8 +127,8 @@ namespace ITMJogo
             Titulo("JOGAR COM AMIGOS", "2 a 5 jogadores · só amigos, sem bots · corrida normal em qualquer mapa");
             // nome
             var ln = ITMUI.Txt(conteudo, "LNome", "O TEU NOME", 30, ITMUI.Amarelo, TextAnchor.MiddleRight);
-            ITMUI.PosC(ln.rectTransform, 700, 250, 300, 50); ITMUI.Contorno(ln, ITMUI.AzulEscuro, 3f);
-            Campo(conteudo, ITMProgresso.Nome(1), 1060, 250, 400, 14, "o teu nome", s => ITMProgresso.MudarNome(1, s));
+            ITMUI.PosC(ln.rectTransform, 700, 224, 300, 50); ITMUI.Contorno(ln, ITMUI.AzulEscuro, 3f);
+            Campo(conteudo, ITMProgresso.Nome(1), 1060, 224, 400, 14, "o teu nome", s => ITMProgresso.MudarNome(1, s));
 
             Cartao(530, "PELA INTERNET", "cria uma sala e dá o CÓDIGO aos amigos\n(cada um no seu PC, em qualquer sítio)", Roxo,
                    "CRIAR SALA", () => { erro = ""; ITMOnline.CriarInternet(); Mostrar(Ecra.ALigar); },
@@ -138,7 +138,7 @@ namespace ITMJogo
             bool esc = ITMOnlineServicos.ModoEscola;
             BotaoSimples(conteudo, esc ? "LIGAÇÃO: MODO ESCOLA (WebSocket)" : "LIGAÇÃO: NORMAL  ·  rede da escola? carrega aqui",
                          esc ? ITMUI.Hex("3FE0D0") : new Color(1f, 1f, 1f, 0.14f), esc ? ITMUI.AzulEscuro : Color.white,
-                         530, 800, 620, 46, 22, () => { ITMOnlineServicos.ModoEscola = !ITMOnlineServicos.ModoEscola; Mostrar(Ecra.Entrada); });
+                         530, 812, 620, 46, 22, () => { ITMOnlineServicos.ModoEscola = !ITMOnlineServicos.ModoEscola; Mostrar(Ecra.Entrada); });
             Cartao(1390, "REDE LOCAL", "todos na MESMA rede (Wi-Fi de casa ou da escola)\nsem contas · o anfitrião diz o IP dele", ITMUI.Hex("2F6BEA"),
                    "CRIAR SALA", () => { erro = ""; ITMOnline.CriarLan(); if (ITMOnline.ALigar || ITMOnline.Ativo) Mostrar(ITMOnline.Ativo ? Ecra.Sala : Ecra.ALigar); },
                    "IP do anfitrião", campoIp, 15, s => { campoIp = s; PlayerPrefs.SetString("ITM_On_Ip", s); },
@@ -164,7 +164,7 @@ namespace ITMJogo
                     System.Action<string> mudou, string tEntrar, System.Action entrar)
         {
             var c = ITMUI.Img(conteudo, "Cartao" + titulo, "Sprites/painel", Painel);
-            ITMUI.PosC(c.rectTransform, cx, 580, 780, 520); ITMUI.Contorno(c, cor, 5f);
+            ITMUI.PosC(c.rectTransform, cx, 600, 780, 520); ITMUI.Contorno(c, cor, 5f);
             var faixa = ITMUI.Img(c.transform, "Faixa", "Sprites/pilula", cor); ITMUI.Local(faixa.rectTransform, 0, 260, 520, 90); ITMUI.Contorno(faixa, ITMUI.AzulEscuro, 4f);
             var tt = ITMUI.Txt(faixa.transform, "T", titulo, 48, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tt.rectTransform); ITMUI.Contorno(tt, ITMUI.AzulEscuro, 3f);
             var fr = ITMUI.Txt(c.transform, "F", frase, 28, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(fr.rectTransform, 0, 150, 720, 90); ITMUI.Contorno(fr, ITMUI.AzulEscuro, 2f);
@@ -253,7 +253,7 @@ namespace ITMJogo
             var pc = Caixa(1590, 770, 600, 420, "PRONTOS?", ITMUI.Hex("3cc43a"));
             if (!string.IsNullOrEmpty(mapa.foto))
             {
-                var mask = ITMUI.Img(pc.transform, "Mascara", "Sprites/painel", Color.white); ITMUI.Local(mask.rectTransform, 0, 70, 520, 200);
+                var mask = ITMUI.Img(pc.transform, "Mascara", "Sprites/painel", Color.white); ITMUI.Local(mask.rectTransform, 0, 52, 520, 176);
                 mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
                 var ft = ITMUI.Img(mask.transform, "Foto", mapa.foto, Color.white); ft.preserveAspect = false; ITMUI.Local(ft.rectTransform, 0, 0, 520, 260);
             }
