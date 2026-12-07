@@ -430,3 +430,11 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 ## Bloco 27 (6/12/2026): site oficial novo
 - `Site/` refeito para a Netlify (ramos online e v2-unity6): semáforo na abertura, pilotos com 6 versões e skins, garagem com níveis 1–5, sorteio real dos itens (pesos do ITMItens.cs), pistas filtráveis, instalação + SmartScreen + SHA-256, privacidade, créditos, 404, `_headers` (CSP), robots/sitemap. Domínio previsto `itm-kart.netlify.app`.
 - O link do download (release V2.1) só funciona se o repositório ficar público.
+
+## Bloco 28 (7/12/2026): online V2.2b depois do 1.º teste a 5
+- [x] Karts online com a carenagem ITM antes do kart da garagem (ficava o kart do Karting); motor do Karting calado nos karts dos amigos.
+- [x] Som online: AudioListener ficava a 0 se um frame saltasse a janela 2,5–2,6 s (ITMMusica.volPendente) + verificação aos 4 s (ITMOnlineCorrida.VerSom).
+- [x] MODO ESCOLA: Relay por WebSocket (WSS) com botão no ecrã de entrada e tentativa automática quando o normal falha.
+- [x] Textos sobrepostos: sala (título/subtítulo/cartas/balão), valores das regras, dica 1–4 na corrida, prémio da missão dentro dos RESULTADOS.
+- [x] Cartão do início mostra a velocidade do teu kart quando VELOCIDADE IGUAL = NÃO.
+- [ ] Augusto: testar em casa e na escola; build V2.2; release no GitHub; atualizar o site (FAQ do online, link, tamanho, SHA-256).

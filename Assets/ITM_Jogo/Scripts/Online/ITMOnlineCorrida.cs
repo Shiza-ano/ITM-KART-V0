@@ -58,8 +58,24 @@ namespace ITMJogo
         }
 
         // ================================================================== ENVIO DO MEU ESTADO
+        // V2.2b: rede de segurança do som online — 4 s depois de a cena abrir confirma que há um AudioListener ligado e que o
+        // volume geral não ficou a zero (se ficou, repõe o das opções)
+        float somVistoT = -1f;
+        void VerSom()
+        {
+            if (somVistoT < 0f) somVistoT = Time.realtimeSinceStartup + 4f;
+            if (somVistoT == 0f || Time.realtimeSinceStartup < somVistoT) return;
+            somVistoT = 0f;
+            bool ha = false;
+            foreach (var l in FindObjectsByType<AudioListener>(FindObjectsSortMode.None)) if (l.isActiveAndEnabled) { ha = true; break; }
+            if (!ha && Camera.main != null) { Camera.main.gameObject.AddComponent<AudioListener>(); Debug.LogWarning("ITM online: não havia AudioListener; pus um na câmara"); }
+            if (AudioListener.volume < 0.01f && !ITMPausa.Pausado) { AudioListener.volume = PlayerPrefs.GetFloat("ITM_Volume", 1f); Debug.LogWarning("ITM online: o som estava a zero; reposto"); }
+            AudioListener.pause = false;
+        }
+
         void Update()
         {
+            VerSom();
             if (!pronto || !ITMOnline.EmCorrida) return;
             if (eu != null && Time.time >= envioT)
             {
@@ -292,7 +308,7 @@ namespace ITMJogo
             tChat = ITMUI.Txt(raiz, "Chat", "", 26, Color.white, TextAnchor.LowerLeft);
             ITMUI.Pos(tChat.rectTransform, 30, 520, 700, 700); ITMUI.Contorno(tChat, ITMUI.AzulEscuro, 3f); tChat.raycastTarget = false;
             tDica = ITMUI.Txt(raiz, "Dica", "TECLAS 1 a 4: " + ITMFrasesOnline.De(0) + " · " + ITMFrasesOnline.De(1) + " · " + ITMFrasesOnline.De(2) + " · " + ITMFrasesOnline.De(3), 24, ITMUI.Amarelo, TextAnchor.MiddleLeft);
-            ITMUI.Pos(tDica.rectTransform, 30, 704, 1000, 736); ITMUI.Contorno(tDica, ITMUI.AzulEscuro, 3f); tDica.raycastTarget = false;
+            ITMUI.Pos(tDica.rectTransform, 30, 758, 1000, 790);   // V2.2b: por baixo da ajuda das teclas (estavam uma por cima da outra) ITMUI.Contorno(tDica, ITMUI.AzulEscuro, 3f); tDica.raycastTarget = false;
         }
 
         void QuandoFrase(int lugar, string texto)

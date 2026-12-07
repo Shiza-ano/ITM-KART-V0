@@ -111,11 +111,19 @@ namespace ITMJogo
         // V2.1r (testers: "som terrível" ao entrar no mapa, quando os karts e os pilotos ITM substituem os do Karting):
         // nos primeiros 1,5 s de cada corrida o som geral fica a zero e depois sobe em 0,5 s.
         float inicioCena = -10f;
+        bool volPendente;
         void LateUpdate()
         {
             float tc = Time.realtimeSinceStartup - inicioCena;
-            if (corrida && tc < 2.5f) AudioListener.volume = PlayerPrefs.GetFloat("ITM_Volume", 1f) * Mathf.Clamp01((tc - 1.5f) / 0.5f);
-            else if (corrida && tc < 2.6f) AudioListener.volume = PlayerPrefs.GetFloat("ITM_Volume", 1f);
+            // V2.2b (online sem som nenhum): o volume só voltava ao normal se houvesse um frame entre 2,5 e 2,6 s. Online, a
+            // criar os karts dos amigos, um frame pode demorar mais de 0,1 s e saltar essa janela -> o som ficava a ZERO a
+            // corrida toda (efeitos, vozes e motor). Agora fica marcado como pendente até ser reposto, aconteça o que acontecer.
+            if (corrida && volPendente)
+            {
+                float v = PlayerPrefs.GetFloat("ITM_Volume", 1f);
+                if (tc < 2.5f) AudioListener.volume = v * Mathf.Clamp01((tc - 1.5f) / 0.5f);
+                else { AudioListener.volume = ITMPausa.Pausado ? v * 0.4f : v; volPendente = false; }
+            }
             if (fonte != null && fonte.clip != null) fonte.volume = volAlvo * fade * ITMAudio.Musica * (corrida ? 1f : ITMAudio.MenuMusica) * PlayerPrefs.GetFloat("ITM_Volume", 1f) * (ITMPausa.Pausado ? 0.4f : 1f);   // volume geral à mão (ignora o AudioListener)   // V2.1q: volume das opções
         }
 
@@ -130,7 +138,8 @@ namespace ITMJogo
                 if (!eraMenu) fonte.Stop();   // entre ecrãs de menu o tema continua sem recomeçar
                 string nome = DoMapa(s.name);
                 corrida = nome != null;
-                if (corrida) { inicioCena = Time.realtimeSinceStartup; AudioListener.volume = 0f; }
+                if (corrida) { inicioCena = Time.realtimeSinceStartup; AudioListener.volume = 0f; volPendente = true; }
+                else if (volPendente) { volPendente = false; AudioListener.volume = PlayerPrefs.GetFloat("ITM_Volume", 1f); }
                 comecou = acabou = false;
                 musica = corrida ? Clip(nome) : null;
                 if (corrida && musica != null)

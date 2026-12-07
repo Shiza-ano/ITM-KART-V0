@@ -66,6 +66,21 @@
 - **Na sala:** cada um escolhe o piloto, a versão e o kart e carrega em **FICAR PRONTO**. O anfitrião escolhe o mapa e as regras e carrega em **COMEÇAR** quando estiverem todos prontos.
 - **Testar sozinho:** abre o .exe 2 vezes. Numa janela faz REDE LOCAL → CRIAR SALA; na outra escreve o IP `127.0.0.1` e carrega em ENTRAR. Para ver as duas janelas, carrega em **Alt+Enter** para passar o jogo a janela.
 
+## Rede da escola (V2.2b: MODO ESCOLA)
+- Muitas escolas bloqueiam o UDP, que é o que o Relay da Unity usa por omissão (DTLS). No ecrã JOGAR COM AMIGOS há o botão
+  **LIGAÇÃO: NORMAL / MODO ESCOLA (WebSocket)**: no modo escola a ligação ao Relay vai por WebSocket seguro (WSS, sobre TCP).
+- Não é preciso lembrar-se: se a ligação normal falhar (a criar a sala, ou a entrar e sem resposta do anfitrião em 15 s),
+  o jogo tenta sozinho pelo modo escola e, se der, deixa-o ligado nesse PC.
+- Cada PC escolhe o seu: o anfitrião pode estar em casa no normal e os amigos na escola no modo escola.
+- Se nem assim der, a escola bloqueia também o WebSocket do Relay: usem a REDE LOCAL (todos no mesmo Wi-Fi) ou o hotspot de um telemóvel.
+
+## Correções V2.2b (depois do 1.º teste a 5)
+- Os karts online ficavam com o kart original do Karting: faltava a carenagem ITM antes do kart da garagem (agora é igual ao jogo normal).
+- O motor do Karting tocava nos karts dos amigos: calado.
+- Sem som online (efeitos e vozes): o volume geral ficava a zero se um frame saltasse a janela de 0,1 s em que era reposto. Agora é reposto sempre, e há uma verificação aos 4 s.
+- Textos sobrepostos: título/subtítulo da sala e as cartas, valores das regras por baixo das setas, dica das teclas 1 a 4 em cima da ajuda, aviso da missão em cima de RESULTADOS.
+- Com VELOCIDADE IGUAL: NÃO, o cartão do início mostra a velocidade de ponta do teu kart (ex.: Kart do Colégio LENDA 121 km/h contra Kart ITM Coroa LENDA 143 km/h nos A-B).
+
 ## Ficheiros
 - `Assets/ITM_Jogo/Scripts/Online/`:
   - `ITMOnline` (sala e mensagens)

@@ -44,6 +44,10 @@ namespace ITMJogo
                 var ns = mb.GetType().Namespace;
                 if (ns != null && ns.StartsWith("KartGame")) mb.enabled = false;
             }
+            // V2.2b: o som do motor do Karting continuava (as AudioSource já estavam a tocar desde o Awake): cala-as todas.
+            // (no PC de cada um o kart dele também não tem motor; os sons do jogo são os nossos)
+            ITMConducao.SemMotor(gameObject);
+            foreach (var a in GetComponentsInChildren<AudioSource>(true)) { a.mute = true; a.Stop(); a.playOnAwake = false; }
             foreach (var wc in GetComponentsInChildren<WheelCollider>(true)) wc.enabled = false;
             foreach (var c in GetComponentsInChildren<Collider>(true)) if (!(c is WheelCollider)) c.isTrigger = true;
             if (rb != null)

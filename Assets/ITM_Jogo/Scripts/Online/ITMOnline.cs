@@ -117,9 +117,23 @@ namespace ITMJogo
 
         async void CriarInternetAsync()
         {
+            bool wss = ITMOnlineServicos.ModoEscola;
             try
             {
-                string c = await ITMOnlineServicos.Criar(MaxJogadores);
+                string c;
+                try { c = await ITMOnlineServicos.Criar(MaxJogadores, wss); }
+                catch (System.Exception e1)
+                {
+                    // V2.2b: a rede bloqueou o Relay normal (UDP)? tenta logo outra vez pelo modo escola (WebSocket)
+                    if (wss || !aLigar || !ITMOnlineServicos.ErroDeRede(e1)) throw;
+                    Debug.LogWarning("ITM online: o Relay normal falhou (" + e1.Message + "); a tentar o MODO ESCOLA (WebSocket)");
+                    await ITMOnlineServicos.Sair();
+                    ITMOnlineRede.Destruir();
+                    await System.Threading.Tasks.Task.Delay(400);   // o NetworkManager velho só desaparece no fim do frame
+                    wss = true;
+                    c = await ITMOnlineServicos.Criar(MaxJogadores, true);
+                    ITMOnlineServicos.ModoEscola = true;   // nesta rede funciona assim: fica ligado para a próxima
+                }
                 if (!aLigar) { await ITMOnlineServicos.Sair(); return; }   // cancelou entretanto
                 codigo = c;
                 if (!ITMOnlineRede.EAnfitriao) { SairPorErro("A SALA FOI CRIADA, MAS O JOGO NÃO FICOU COMO ANFITRIÃO."); return; }
@@ -135,18 +149,44 @@ namespace ITMJogo
             var o = Garantir(); if (o.ligado || o.aLigar) return;
             o.Comecar(true, false);
             o.codigo = cod;
-            o.EntrarInternetAsync(cod);
+            o.tentouWss = false;
+            o.EntrarInternetAsync(cod, ITMOnlineServicos.ModoEscola);
         }
 
-        async void EntrarInternetAsync(string cod)
+        async void EntrarInternetAsync(string cod, bool wss)
         {
             try
             {
-                await ITMOnlineServicos.Entrar(cod);
+                try { await ITMOnlineServicos.Entrar(cod, wss); }
+                catch (System.Exception e1)
+                {
+                    if (wss || !aLigar || !ITMOnlineServicos.ErroDeRede(e1)) throw;
+                    Debug.LogWarning("ITM online: o Relay normal falhou (" + e1.Message + "); a tentar o MODO ESCOLA (WebSocket)");
+                    await ITMOnlineServicos.Sair();
+                    ITMOnlineRede.Destruir();
+                    await System.Threading.Tasks.Task.Delay(400);   // o NetworkManager velho só desaparece no fim do frame
+                    wss = true;
+                    await ITMOnlineServicos.Entrar(cod, true);
+                }
                 if (!aLigar) { await ITMOnlineServicos.Sair(); return; }
+                tentouWss = wss;
                 ligarAte = Time.realtimeSinceStartup + 15f;   // espera pela ligação do Netcode e pela resposta do anfitrião
             }
             catch (System.Exception e) { Debug.LogWarning("ITM online: " + e); SairPorErro(ITMOnlineServicos.Explicar(e)); }
+        }
+        bool tentouWss;
+
+        // V2.2b: entrou na sessão mas o Netcode não chegou ao anfitrião em 15 s (UDP bloqueado): sai e entra pelo modo escola
+        async void TentarOutraVezComWss()
+        {
+            string cod = codigo;
+            ligarAte = -1f;
+            await ITMOnlineServicos.Sair();
+            ITMOnlineRede.Destruir();
+            await System.Threading.Tasks.Task.Delay(400);
+            if (!aLigar) return;
+            Debug.LogWarning("ITM online: sem resposta do anfitrião; a tentar o MODO ESCOLA (WebSocket)");
+            EntrarInternetAsync(cod, true);
         }
 
         public static void CriarLan()
@@ -667,6 +707,7 @@ namespace ITMJogo
             if (meuLugar >= 0 && aLigar)
             {
                 aLigar = false; ligado = true; ligarAte = -1f;
+                if (internet && ITMOnlineServicos.UltimaComWss) ITMOnlineServicos.ModoEscola = true;   // V2.2b: nesta rede só dá assim
             }
             // regra mudou para O MEU JOGO: a minha escolha tem de ser uma coisa que eu tenho
             var e = Eu;
@@ -854,6 +895,7 @@ namespace ITMJogo
             float agora = Time.realtimeSinceStartup;
             if (aLigar && ligarAte > 0f && agora > ligarAte)
             {
+                if (internet && !anfitriao && !tentouWss) { tentouWss = true; TentarOutraVezComWss(); return; }
                 SairPorErro(internet ? "O ANFITRIÃO NÃO RESPONDEU. TENTA OUTRA VEZ." : "NÃO ENCONTREI A SALA NESSE IP. ESTÃO NA MESMA REDE? A FIREWALL DO WINDOWS DEIXOU? (PORTA " + ITMOnlineRede.PortaLan + ")");
                 return;
             }

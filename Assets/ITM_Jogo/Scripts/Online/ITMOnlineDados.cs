@@ -120,23 +120,29 @@ namespace ITMJogo
         public static bool Completa { get { return ITMProgresso.TituloDesbloqueado(TituloPiloto); } }
 
         // chamado no fim de cada corrida online (lugar 1 = venceu; jogadores = quantos acabaram a corrida na sala)
-        public static void Corrida(int lugar, int jogadores)
+        // V2.2b: devolve o texto do prémio (ou null) para aparecer DENTRO do ecrã de resultados — o aviso do topo ficava por
+        // cima do título "RESULTADOS"
+        public static string Corrida(int lugar, int jogadores, bool aviso = true)
         {
-            if (jogadores < 2) return;
+            if (jogadores < 2) return null;
+            string msg = null;
             int n = ITMProgresso.Somar("online_corridas");
             if (lugar == 1) ITMProgresso.Somar("online_vitorias");
             if (n >= Meta && !ITMProgresso.TituloDesbloqueado(TituloPiloto))
             {
                 ITMProgresso.DesbloquearTitulo(TituloPiloto);
                 ITMLoja.Ganhar(PremioMoedas);
-                ITMAvisos.Mostrar("MISSÃO ONLINE COMPLETA!", "título PILOTO ONLINE + " + PremioMoedas + " moedas · equipa-o no PERFIL", ITMUI.Hex("B040FF"));
+                msg = "MISSÃO ONLINE COMPLETA! título PILOTO ONLINE + " + PremioMoedas + " moedas (equipa-o no PERFIL)";
+                if (aviso) ITMAvisos.Mostrar("MISSÃO ONLINE COMPLETA!", "título PILOTO ONLINE + " + PremioMoedas + " moedas · equipa-o no PERFIL", ITMUI.Hex("B040FF"));
             }
             if (lugar == 1 && jogadores >= 3 && !ITMProgresso.TituloDesbloqueado(TituloRei))
             {
                 ITMProgresso.DesbloquearTitulo(TituloRei);
-                ITMAvisos.Mostrar("REI DA SALA!", "ganhaste a 2 ou mais amigos · título REI DA SALA", ITMUI.Amarelo);
+                msg = (msg != null ? msg + "   ·   " : "") + "REI DA SALA! ganhaste a 2 ou mais amigos";
+                if (aviso) ITMAvisos.Mostrar("REI DA SALA!", "ganhaste a 2 ou mais amigos · título REI DA SALA", ITMUI.Amarelo);
             }
             PlayerPrefs.Save();
+            return msg;
         }
     }
 

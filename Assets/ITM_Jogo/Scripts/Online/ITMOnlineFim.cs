@@ -138,7 +138,7 @@ namespace ITMJogo
             // destaques
             var dest = Destaques(lista);
             var td = ITMUI.Txt(palcoRes, "Destaques", dest, 28, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(td.rectTransform, 960, 820, 1600, 70); ITMUI.Contorno(td, ITMUI.AzulEscuro, 3f);
+            ITMUI.PosC(td.rectTransform, 960, 830, 1600, 60); ITMUI.Contorno(td, ITMUI.AzulEscuro, 3f);
 
             // votação
             bRev = ITMUI.Botao(palcoRes, "Revanche", "Sprites/botao", ITMUI.Laranja, "REVANCHE", 40, ITMUI.AzulEscuro, () => Votar(0));
@@ -154,7 +154,16 @@ namespace ITMJogo
             if (!recompensado)
             {
                 recompensado = true;
-                if (e != null && e.terminou) ITMMissaoOnline.Corrida(lugarMeu, acabaram);   // a missão conta as corridas que TU acabaste
+                string premioMissao = e != null && e.terminou ? ITMMissaoOnline.Corrida(lugarMeu, acabaram, false) : null;   // a missão conta as corridas que TU acabaste
+                if (premioMissao != null)
+                {
+                    // V2.2b: o prémio aparece aqui, entre a tabela e os destaques (o aviso do topo tapava o título)
+                    var pm = ITMUI.Img(palcoRes, "Missao", "Sprites/pilula", ITMUI.Hex("5A1E9E"));
+                    ITMUI.PosC(pm.rectTransform, 960, 772, 1300, 46); ITMUI.Contorno(pm, ITMUI.Hex("B040FF"), 3f);
+                    var tpm = ITMUI.Txt(pm.transform, "T", premioMissao, 24, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tpm.rectTransform);
+                    tpm.rectTransform.offsetMin = new Vector2(24, 2); tpm.rectTransform.offsetMax = new Vector2(-24, -2); ITMUI.UmaLinha(tpm, 24, 14);
+                    ITMSons.Fanfarra();
+                }
                 if (!ITMOnline.RegrasCorrida.tudoLiberado && acabaram >= 2 && e != null && e.terminou)
                 {
                     int[] premio = { 300, 200, 150, 100, 100 };

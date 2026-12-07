@@ -129,6 +129,11 @@ namespace ITMJogo
                 bool mesmoModelo = jogador.name.Replace("(Clone)", "").Trim() == op.prefab.name;
                 if (!mesmoModelo) kart = Trocar(cena, jogador.gameObject, op.prefab);
             }
+            // V2.2b: a carenagem ITM (ITM_Carenagem) tem de existir antes do kart da garagem ir por cima — sem ela o
+            // NaCorrida desistia e ficava o kart original do Karting (era o que se via online)
+            int skinOn = ITMKarts.SkinDe(op, 1);
+            if (skinOn < 0) skinOn = 0;
+            ITMKarts.AplicarSkin(kart, skinOn);
             var eu = ITMOnline.Eu;
             if (eu != null) ITMGaragemTeste.NoOnline(kart, eu.kart, eu.nivel, eu.ouro);
             var pe = ord[lugarNaGrelha(ITMOnline.MeuLugar)];
@@ -144,6 +149,7 @@ namespace ITMJogo
                 if (k.scene != cena && k.transform.parent == null) SceneManager.MoveGameObjectToScene(k, cena);
                 var rem = k.AddComponent<ITMRemoto>();
                 rem.lugar = j.lugar; rem.nome = j.nome; rem.piloto = j.piloto; rem.variante = j.variante;
+                ITMKarts.AplicarSkin(k, skinOn);                       // V2.2b: carenagem primeiro (ver acima)
                 ITMGaragemTeste.NoOnline(k, j.kart, j.nivel, j.ouro);
                 rem.Preparar();
             }

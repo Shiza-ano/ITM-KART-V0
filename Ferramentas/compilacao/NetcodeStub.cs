@@ -120,16 +120,20 @@ namespace Unity.Services.Authentication
 
 namespace Unity.Services.Multiplayer
 {
-    public class SessionOptions
+    public class BaseSessionOptions { }
+    public class SessionOptions : BaseSessionOptions
     {
         public int MaxPlayers { get; set; }
         public string Name { get; set; }
         public bool IsPrivate { get; set; }
     }
-    public class JoinSessionOptions { }
+    public class JoinSessionOptions : BaseSessionOptions { }
+    public enum RelayProtocol { Default, UDP, DTLS, WSS }
+    public class NetworkOptions { public RelayProtocol RelayProtocol { get; set; } }
     public static class SessionOptionsExtensions
     {
         public static T WithRelayNetwork<T>(this T options) where T : SessionOptions { return options; }
+        public static T WithNetworkOptions<T>(this T options, NetworkOptions networkOptions) where T : BaseSessionOptions { return options; }
     }
     public interface ISession
     {

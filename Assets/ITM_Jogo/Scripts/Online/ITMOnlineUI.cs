@@ -134,6 +134,11 @@ namespace ITMJogo
                    "CRIAR SALA", () => { erro = ""; ITMOnline.CriarInternet(); Mostrar(Ecra.ALigar); },
                    "código da sala", campoCodigo, 8, s => campoCodigo = s,
                    "ENTRAR", () => { erro = ""; ITMOnline.EntrarInternet(campoCodigo); if (ITMOnline.ALigar) Mostrar(Ecra.ALigar); });
+            // V2.2b MODO ESCOLA: liga ao Relay por WebSocket (passa nas firewalls que bloqueiam o UDP); liga-se sozinho se o normal falhar
+            bool esc = ITMOnlineServicos.ModoEscola;
+            BotaoSimples(conteudo, esc ? "LIGAÇÃO: MODO ESCOLA (WebSocket)" : "LIGAÇÃO: NORMAL  ·  rede da escola? carrega aqui",
+                         esc ? ITMUI.Hex("3FE0D0") : new Color(1f, 1f, 1f, 0.14f), esc ? ITMUI.AzulEscuro : Color.white,
+                         530, 800, 620, 46, 22, () => { ITMOnlineServicos.ModoEscola = !ITMOnlineServicos.ModoEscola; Mostrar(Ecra.Entrada); });
             Cartao(1390, "REDE LOCAL", "todos na MESMA rede (Wi-Fi de casa ou da escola)\nsem contas · o anfitrião diz o IP dele", ITMUI.Hex("2F6BEA"),
                    "CRIAR SALA", () => { erro = ""; ITMOnline.CriarLan(); if (ITMOnline.ALigar || ITMOnline.Ativo) Mostrar(ITMOnline.Ativo ? Ecra.Sala : Ecra.ALigar); },
                    "IP do anfitrião", campoIp, 15, s => { campoIp = s; PlayerPrefs.SetString("ITM_On_Ip", s); },
@@ -189,20 +194,20 @@ namespace ITMJogo
             bool tudo = r.tudoLiberado;
             // topo: código / IP
             string cod = ITMOnline.Codigo;
-            var tt = ITMUI.Txt(conteudo, "Titulo", ITMOnline.PelaInternet ? "SALA  ·  CÓDIGO: <color=#FFD23F>" + cod + "</color>" : "SALA EM REDE LOCAL  ·  IP: <color=#FFD23F>" + cod + "</color>", 56, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(tt.rectTransform, 860, 62, 1500, 80); ITMUI.Contorno(tt, ITMUI.AzulEscuro, 4f);
-            BotaoSimples(conteudo, "COPIAR", ITMUI.Hex("3FE0D0"), ITMUI.AzulEscuro, 1720, 62, 200, 64, 28, () => { GUIUtility.systemCopyBuffer = cod; QuandoFrase(-1, "COPIADO: " + cod); });
+            var tt = ITMUI.Txt(conteudo, "Titulo", ITMOnline.PelaInternet ? "SALA  ·  CÓDIGO: <color=#FFD23F>" + cod + "</color>" : "SALA EM REDE LOCAL  ·  IP: <color=#FFD23F>" + cod + "</color>", 50, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tt.rectTransform, 860, 46, 1500, 70); ITMUI.UmaLinha(tt, 50, 30); ITMUI.Contorno(tt, ITMUI.AzulEscuro, 4f);
+            BotaoSimples(conteudo, "COPIAR", ITMUI.Hex("3FE0D0"), ITMUI.AzulEscuro, 1720, 50, 200, 60, 28, () => { GUIUtility.systemCopyBuffer = cod; QuandoFrase(-1, "COPIADO: " + cod); });
             var st = ITMUI.Txt(conteudo, "Sub", (anf ? "ÉS O ANFITRIÃO: escolhe o mapa e as regras e carrega em COMEÇAR" : "o anfitrião escolhe o mapa e as regras · escolhe o teu piloto e carrega em PRONTO") + "  ·  " + ITMOnline.Jogadores.Count + "/" + ITMOnline.MaxJogadores, 24, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
-            ITMUI.PosC(st.rectTransform, 960, 112, 1700, 34);
+            ITMUI.PosC(st.rectTransform, 960, 98, 1700, 30); ITMUI.UmaLinha(st, 24, 14);
 
             // os 5 lugares
-            for (int i = 0; i < ITMOnline.MaxJogadores; i++) Lugar(i, 960 + (i - 2) * 352, 300, anf);
+            for (int i = 0; i < ITMOnline.MaxJogadores; i++) Lugar(i, 960 + (i - 2) * 352, 322, anf);
 
             // frases rápidas
             for (int f = 0; f < ITMFrasesOnline.Lista.Length; f++)
             {
                 int ff = f;
-                BotaoSimples(conteudo, ITMFrasesOnline.Lista[f], new Color(1, 1, 1, 0.12f), Color.white, 960 + (f - 3.5f) * 214, 515, 204, 46, 22, () => ITMOnline.Dizer(ff));
+                BotaoSimples(conteudo, ITMFrasesOnline.Lista[f], new Color(1, 1, 1, 0.12f), Color.white, 960 + (f - 3.5f) * 214, 528, 204, 42, 22, () => ITMOnline.Dizer(ff));
             }
 
             // a minha escolha
@@ -297,7 +302,7 @@ namespace ITMJogo
             ITMUI.Local(es.rectTransform, 0, 160, 310, 34); ITMUI.Contorno(es, ITMUI.AzulEscuro, 2f);
             if (anf && j.lugar != 0) BotaoSimples(c.transform, "X", ITMUI.Vermelho, Color.white, 140, 160, 44, 40, 24, () => ITMOnline.Expulsar(j.lugar));
             var b = ITMUI.Txt(c.transform, "Balao", "", 28, ITMUI.Amarelo, TextAnchor.MiddleCenter);
-            ITMUI.Local(b.rectTransform, 0, 205, 340, 40); ITMUI.Contorno(b, ITMUI.AzulEscuro, 3f);
+            ITMUI.Local(b.rectTransform, 0, 120, 320, 40); ITMUI.Contorno(b, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(b, 28, 14);
             tBaloes[Mathf.Clamp(i, 0, tBaloes.Length - 1)] = b;
         }
 
@@ -348,7 +353,7 @@ namespace ITMJogo
             var n = ITMUI.Txt(pai.transform, "N" + nome, nome, 22, new Color(0.75f, 0.8f, 1f), TextAnchor.MiddleLeft);
             ITMUI.Local(n.rectTransform, -190, y, 200, 40); ITMUI.UmaLinha(n, 22, 12);
             var v = ITMUI.Txt(pai.transform, "V" + nome, valor, 28, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.Local(v.rectTransform, 90, y, 280, 44); ITMUI.Contorno(v, ITMUI.AzulEscuro, 2f); ITMUI.UmaLinha(v, 28, 12);
+            ITMUI.Local(v.rectTransform, 90, y, muda && mudar != null ? 226 : 300, 44); ITMUI.Contorno(v, ITMUI.AzulEscuro, 2f); ITMUI.UmaLinha(v, 28, 12);
             if (!muda || mudar == null) return;
             BotaoSimples(pai.transform, "◀", ITMUI.Laranja, ITMUI.AzulEscuro, -70, y, 50, 44, 26, () => mudar(-1));
             BotaoSimples(pai.transform, "▶", ITMUI.Laranja, ITMUI.AzulEscuro, 250, y, 50, 44, 26, () => mudar(1));

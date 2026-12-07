@@ -266,7 +266,7 @@ namespace ITMJogo
             string modo = ITMModo.Nomes[(int)ITMModo.Atual];
             
             if (ITMModo.Atual == ITMModo.Modo.Serie && ITMModo.SerieAtiva) modo = "SÉRIE · CORRIDA " + (ITMModo.SerieCorrida + 1) + " · " + ITMModo.SerieVitorias[1] + " - " + ITMModo.SerieVitorias[2];
-            if (ITMOnline.EmCorrida) modo = "ONLINE · " + ITMOnline.Jogadores.Count + " JOGADORES · " + (ITMOnline.RegrasCorrida.tudoLiberado ? "TUDO LIBERADO" : "O MEU JOGO") + (ITMOnline.RegrasCorrida.igualar ? " · VELOCIDADE IGUAL" : "");
+            if (ITMOnline.EmCorrida) modo = "ONLINE · " + ITMOnline.Jogadores.Count + " JOGADORES · " + (ITMOnline.RegrasCorrida.tudoLiberado ? "TUDO LIBERADO" : "O MEU JOGO") + (ITMOnline.RegrasCorrida.igualar ? " · VELOCIDADE IGUAL" : " · O TEU KART: " + KmhOnline() + " km/h");
             else if (!ITMModo.ContraRelogio) modo += " · " + ITMDificuldade.Nomes[ITMDificuldade.Atual];   // V2.1o: sem o "150 km/h" (os karts andam à velocidade do kart da garagem)
             var topo = ITMUI.Txt(palco, "Modo", modo, 40, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(topo.rectTransform, 960, 60, 1800, 60);
@@ -306,6 +306,14 @@ namespace ITMJogo
             if (string.IsNullOrEmpty(t) && ITMMaestria.Nivel(id) >= 2) t = ITMMaestria.Titulo(id);
             return t;
         }
+        // V2.2b: a velocidade de ponta real do meu kart nesta corrida (para se ver que os karts têm stats diferentes)
+        static int KmhOnline()
+        {
+            float k, a, v, f;
+            ITMOnline.StatsLocais(ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0, out k, out a, out v, out f);
+            return Mathf.RoundToInt(k);
+        }
+
 
         Cartao CartaoJogador(int jogador, int id, float cx, float cy, float esc, float de)
         {
