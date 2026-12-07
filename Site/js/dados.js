@@ -1,12 +1,12 @@
-/* ITM Kart: dados do jogo usados pelo site (tirados do código da versão 2.1). */
+/* ITM Kart: dados do jogo usados pelo site (tirados do código da versão 2.2). */
 window.ITM = {
   download: {
-    url: "https://github.com/Shiza-ano/ITM-KART-V0/releases/download/V2.1/ITM.Kart.zip",
-    versao: "2.1",
-    data: "3 de dezembro de 2026",
-    bytes: 484674302,
-    descomprimido: 1710229291,
-    sha256: "52b9d412f0b67fe0b07518ade861a8ca4a1b1cc0c24f426f48506b854d0136a2"
+    url: "https://github.com/Shiza-ano/ITM-KART-V0/releases/download/V2.2/ITM.Kart.zip",
+    versao: "2.2",
+    data: "7 de dezembro de 2026",
+    bytes: 484676069,
+    descomprimido: 1710234411,
+    sha256: "c51db52e99deee12890d48db178f91c26a5ca787a3b1cc6b9f9e422633d48725"
   },
 
   raridades: {
