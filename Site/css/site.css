@@ -109,6 +109,9 @@ p { margin: 0 0 1em; }
   text-align: center; background: linear-gradient(transparent, rgba(5, 8, 40, .95) 45%); }
 .modo ul.pontos { margin: 14px 0 0; padding-left: 18px; color: var(--giz-2); }
 .modo ul.pontos li { margin: 6px 0; }
+.modo.largo { grid-column: 1 / -1; }
+.pontos.duas-col { columns: 2; column-gap: 40px; }
+.pontos.duas-col li { break-inside: avoid; }
 
 /* ---------------------------------------------------------------- controlos segmentados (filtros) */
 .barra { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin-bottom: 28px; }
@@ -301,6 +304,7 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius
   .topo .botao { display: none; }
   .ficha, .modos, .sorteio, .controlos, .dl, .garagem { grid-template-columns: 1fr; gap: 32px; }
   .rota { grid-template-columns: repeat(3, 1fr); }
+  .pontos.duas-col { columns: 1; }
   .biomas-lista { grid-template-columns: repeat(3, 1fr); }
   .biomas-lista button img { display: none; }
   .equipa { grid-template-columns: 1fr 1fr; }
