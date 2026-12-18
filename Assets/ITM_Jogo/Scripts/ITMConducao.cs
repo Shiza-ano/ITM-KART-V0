@@ -192,6 +192,9 @@ namespace ITMJogo
             c.pesoFeito = false;    // o peso da personagem aplica-se quando ela estiver sentada (ver AplicarPeso)
             c.forcaKart = teste120 && !bot ? ITMGaragemTeste.Forca(kartG, gomos[3]) : 1f;
             if (forcaOnline > 0f) c.forcaKart = forcaOnline;
+            // REMAKE: traço de condução do kart LENDA (ITMLendaRK); fora do online, para as regras da sala serem iguais
+            if (!bot && teste120 && !ITMOnline.EmCorrida && ITMGaragemTeste.NivelDe(j2 ? 2 : 1) >= 5)
+                ITMLendaRK.Aplicar(k, c, ITMGaragemTeste.IdKart(kartG));
         }
 
         // V2.1 CURVAS INCLINADAS (feedback: "és lançado ou travado nas curvas inclinadas"): o casco do kart é uma cápsula

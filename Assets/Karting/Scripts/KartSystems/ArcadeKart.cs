@@ -654,7 +654,9 @@ namespace KartGame.KartSystems
         float m_CargaSalto, m_DriftDir, m_TempoAr;
         bool m_SaltoCarregado;
         public float CargaSalto => Mathf.Clamp01((m_CargaSalto - 0.3f) / 0.7f);   // 0..1 (para as faíscas do salto)
-        public int SaltosCarregados { get; private set; }                         // conta os saltos que aterraram (para o ITMConducao)
+        public int SaltosCarregados { get; private set; }
+        // REMAKE: traços dos karts LENDA (ITMLendaRK) — 0,94 = paredes normais; 0,35 = no ar normal; 1 = drift normal
+        public float GuardaParede = 0.94f, ControloAr = 0.35f, SaltoExtra = 0f, DriftExtra = 1f;                         // conta os saltos que aterraram (para o ITMConducao)
 
         static float CurvaViragem(float s)
         {
@@ -723,7 +725,7 @@ namespace KartGame.KartSystems
                     }
                     else if (!botao && m_CargaSalto > 0f)
                     {
-                        if (m_CargaSalto >= 0.3f) { vu = 5.5f + 3f * CargaSalto; vf += 1.5f; m_SaltoCarregado = true; }
+                        if (m_CargaSalto >= 0.3f) { vu = 5.5f + 3f * CargaSalto + SaltoExtra; vf += 1.5f; m_SaltoCarregado = true; }
                         m_CargaSalto = 0f;
                     }
                 }
@@ -737,7 +739,7 @@ namespace KartGame.KartSystems
                 // ---- VIRAR
                 float yawMax = m_FinalStats.Steer * 28f * CurvaViragem(s);
                 float yaw;
-                if (IsDrifting) yaw = m_DriftDir * yawMax * 1.15f * Mathf.Lerp(0.62f, 1f, Mathf.Clamp01(0.5f + 0.5f * turnInput * m_DriftDir));
+                if (IsDrifting) yaw = m_DriftDir * yawMax * 1.15f * DriftExtra * Mathf.Lerp(0.62f, 1f, Mathf.Clamp01(0.5f + 0.5f * turnInput * m_DriftDir));
                 else yaw = turnInput * yawMax * (vf < -0.5f ? -1f : 1f) * Mathf.Clamp01(Mathf.Abs(vf) / 2f);
 
                 // ---- LADO (aderência)
@@ -757,7 +759,7 @@ namespace KartGame.KartSystems
                 m_InAir = true; m_TempoNoAr += dt;
                 if (m_TempoNoAr > 0.6f && IsDrifting) { IsDrifting = false; m_CurrentGrip = m_FinalStats.Grip; }
                 // no ar: 35 % da viragem, sem acelerar
-                float yawMax = m_FinalStats.Steer * 24f * 0.35f;
+                float yawMax = m_FinalStats.Steer * 24f * ControloAr;
                 var av = Rigidbody.angularVelocity; av.y = Mathf.MoveTowards(av.y, turnInput * yawMax * Mathf.Deg2Rad, dt * 6f);
                 Rigidbody.angularVelocity = new Vector3(0f, av.y, 0f);
             }
@@ -799,8 +801,8 @@ namespace KartGame.KartSystems
             float vel = vh.magnitude; if (vel < 4f) return;
             float frontal = Vector3.Dot(vh / vel, -n);   // 1 = de frente
             Vector3 nova;
-            if (frontal < 0.5f) nova = Vector3.ProjectOnPlane(vh, n) * 0.94f + n * 1.5f;   // de raspão (< 60°)
-            else nova = Vector3.Reflect(vh, n) * 0.35f;
+            if (frontal < 0.5f) nova = Vector3.ProjectOnPlane(vh, n) * GuardaParede + n * 1.5f;   // de raspão (< 60°)
+            else nova = Vector3.Reflect(vh, n) * (GuardaParede >= 0.999f ? 0.6f : 0.35f);
             Rigidbody.linearVelocity = new Vector3(nova.x, v.y, nova.z);
             if (IsDrifting && frontal >= 0.5f) { IsDrifting = false; m_CurrentGrip = m_FinalStats.Grip; }
         }

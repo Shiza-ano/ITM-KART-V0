@@ -88,6 +88,12 @@ namespace ITMJogo
             "pizza do inferno: forte", "abóbora: pesada e assustadora", "pesadelo: rápido e forte", "o melhor em tudo",
         };
         public static int Total { get { return Karts.Length; } }
+        static Color CorLenda(KartG k, int i)
+        {
+            if (k.cor == null || k.cor.Length <= i || k.cor[i] == "itm") return i == 0 ? ITMUI.Laranja : ITMUI.Amarelo;
+            return ITMUI.Hex(k.cor[i]);
+        }
+        public static string TracoLenda(int k) { return ITMLendaRK.Texto(IdKart(k)); }
 
         // v0.9o: o kart escolhido fica guardado pelo id (a ordem dos karts mudou: agora é por raridade). Quem tinha um
         // número guardado da ordem antiga é convertido uma vez.
@@ -846,6 +852,7 @@ namespace ITMJogo
             if (lendaIA) cor = ComTexturaIA(k, dourado[atual] && nivel == 5, cor);
             var modelo = ITMEstiloNovo.Por(kartRaiz, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, 0);
             if (modelo != null && k.id == "broca" && nivel == 5) BrocaQueGira(kartRaiz, cor, 0);
+            if (modelo != null && nivel == 5) ITMLendaRK.Visual(kartRaiz, k.id, CorLenda(k, 0), CorLenda(k, 5), 0);
             if (modelo == null)
                 ITMEstiloNovo.Por(kartRaiz, "kart_itm", cor, 0);      // falta o modelo: pelo menos o kart ITM
             if (lendaIA && k.pivosIA != null)
@@ -993,6 +1000,7 @@ namespace ITMJogo
             kit.localScale *= EscalaKart;     // a origem do kit é o chão: as rodas continuam a tocar no chão
             if (ITMEstiloNovo.Por(kit, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, camada) == null) return;
             if (k.id == "broca" && nivel == 5) BrocaQueGira(kit, cor, camada);
+            if (nivel == 5) ITMLendaRK.Visual(kit, k.id, CorLenda(k, 0), CorLenda(k, 5), camada);   // REMAKE: peças próprias do LENDA
             string roda = lendaIA ? k.rodaIA : k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
             if (string.IsNullOrEmpty(roda)) return;
             if (lendaIA && k.pivosIA != null)
@@ -1522,7 +1530,8 @@ namespace ITMJogo
             tNivel.text = "<color=#" + CoresRaridade[rr] + ">" + NomesRaridade[rr] + "</color>  ·  NÍVEL " + nivel + " · " + NomeNivel(nivel)
                         + "\n<size=20>A-B " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], true)) + " KM/H · VOLTAS " + Mathf.RoundToInt(Kmh(atual, valores[atual, 0], false))
                         + " KM/H · " + papel[atual].ToUpper() + " · " + (PosicaoNaLista() + 1) + "/" + Karts.Length
-                        + (nivel < 5 && !Karts[atual].soLenda ? "\nFALTAM " + (GomosNivel[nivel] - Total4(atual)) + " MELHORIAS PARA " + NomeNivel(nivel + 1) : "") + "</size>";
+                        + (nivel < 5 && !Karts[atual].soLenda ? "\nFALTAM " + (GomosNivel[nivel] - Total4(atual)) + " MELHORIAS PARA " + NomeNivel(nivel + 1) : "")
+                        + "\n<color=#" + (nivel >= 5 ? "FFE14D" : "7A7FA8") + ">" + TracoLenda(atual) + (nivel >= 5 ? "" : " (no LENDA)") + "</color></size>";
             for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < nivel ? ITMUI.Amarelo : ITMUI.Hex("3a3d44");
         }
 

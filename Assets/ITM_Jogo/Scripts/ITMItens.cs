@@ -130,6 +130,7 @@ namespace ITMJogo
         public float roletaT;      // REMAKE: a roleta da caixa (1 s) antes de poder usar o item
         public bool aSegurar;      // REMAKE: item seguro ATRÁS do kart (protege de um golpe por trás); larga-se ao soltar a tecla
         GameObject itemAtras;
+        public float EscudoInicio;   // REMAKE: traço LENDA (escudo nos primeiros segundos depois da partida)
         public float refletirT;   // REMAKE: CAMISA DO BAIANO (o escudo devolve o golpe a quem te acertou)   // imuneT (v0.9o): nada lhe acerta (intangível, bolha, bola rolante, voo)
         public int cargas;
         float usarEm;
@@ -210,6 +211,11 @@ namespace ITMJogo
         void Update()
         {
             if (imuneT > 0f) imuneT -= Time.deltaTime;
+            if (EscudoInicio > 0f && ITMPista.Atual != null && ITMPista.Atual.Comecou)
+            {
+                escudoT = Mathf.Max(escudoT, EscudoInicio); EscudoInicio = 0f;
+                MostrarEscudo(new Color(1f, 0.6f, 0.2f, 0.35f));
+            }
             if (refletirT > 0f) refletirT -= Time.deltaTime;
             if (roletaT > 0f) { roletaT -= Time.deltaTime; if (roletaT <= 0f && !bot) ITMSons.Caixa(); }
             if (escudoT > 0f)
