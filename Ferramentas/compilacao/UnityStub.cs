@@ -867,6 +867,7 @@ namespace UnityEngine
     {
         public Material(Shader s) { }
         public Material(Material m) { }
+        public Vector2 GetTextureScale(string n) { return default; }
         public Shader shader { get; set; }
         public Color color { get; set; }
         public Texture mainTexture { get; set; }
@@ -1246,7 +1247,8 @@ namespace UnityEngine
         public int RenderProbe() { return 0; }
         public bool IsFinishedRendering(int id) { return true; }
     }
-    public class LODGroup : Component { }
+    public struct LOD { public float screenRelativeTransitionHeight; public float fadeTransitionWidth; public Renderer[] renderers; public LOD(float h, Renderer[] r) { screenRelativeTransitionHeight = h; fadeTransitionWidth = 0; renderers = r; } }
+    public class LODGroup : Component { public LOD[] GetLODs() { return null; } public void SetLODs(LOD[] l) { } public void RecalculateBounds() { } public int lodCount; }
     public class TerrainLayer : Object { public Texture2D diffuseTexture, normalMapTexture; public Vector2 tileSize, tileOffset; public float smoothness, metallic; }
     public class TerrainData : Object
     {
