@@ -12,6 +12,7 @@ namespace ITMJogo
     //      história, mapas, taças, GERAL = moedas, joias, abrir/fechar tudo; extras)
     //   T  título « ADMIN SUPREMO DO ITM » no jogador 1   L  abrir/fechar todos os karts   P  Modo Pesadelo
     //   V  ver o ecrã da VITÓRIA FINAL (o que aparece ao vencer o Espectro)
+    //   D  REMAKE: troca entre a condução nova e a antiga (para comparar)
     //  em QUALQUER ecrã (ITMJornada):   Z  zera o jogo   C  +10 000 moedas
     //  (apagados na V2.1p: M, K, N, F, U, B, H — o que faziam está no painel J)
     // Não aparecem em lado nenhum do jogo.
@@ -91,6 +92,13 @@ namespace ITMJogo
             if (Input.GetKeyDown(KeyCode.J)) return (RectTransform)ITMAdminPainel.Abrir().transform;
             if (Input.GetKeyDown(KeyCode.T)) { TituloAdmin(); return null; }
             if (Input.GetKeyDown(KeyCode.V)) return (RectTransform)ITMVitoriaFinal.Abrir().transform;   // V2.1q: ver o ecrã da vitória final
+            if (Input.GetKeyDown(KeyCode.D))   // REMAKE: condução nova / antiga (para comparar)
+            {
+                KartGame.KartSystems.ArcadeKart.ModeloRemake = !KartGame.KartSystems.ArcadeKart.ModeloRemake;
+                PlayerPrefs.SetInt("ITM_CondAntiga", KartGame.KartSystems.ArcadeKart.ModeloRemake ? 0 : 1); PlayerPrefs.Save();
+                ITMAvisos.Mostrar(KartGame.KartSystems.ArcadeKart.ModeloRemake ? "CONDUÇÃO NOVA" : "CONDUÇÃO ANTIGA", "CTRL+SHIFT+ALT+D para trocar", ITMUI.Amarelo);
+                return null;
+            }
             // V2.1p: M (moedas) e K (garagem de teste) apagados — as moedas e as joias estão no painel J (separador GERAL)
             if (Input.GetKeyDown(KeyCode.L))
             {

@@ -318,8 +318,11 @@ namespace KartGame.KartSystems
             // apply vehicle physics
             if (m_CanMove)
             {
-                MoveVehicle(Input.Accelerate, Input.Brake, Input.TurnInput);
+                // ITM REMAKE: condução nova (MoverRemake); a antiga fica para comparar (ModeloRemake = false)
+                if (ModeloRemake) MoverRemake(Input.Accelerate, Input.Brake, Input.TurnInput);
+                else MoveVehicle(Input.Accelerate, Input.Brake, Input.TurnInput);
             }
+            else { m_CargaSalto = 0f; }
             GroundAirbourne();
 
             m_PreviousGroundPercent = GroundPercent;
@@ -415,7 +418,11 @@ namespace KartGame.KartSystems
             }
         }
 
-        void OnCollisionEnter(Collision collision) => m_HasCollision = true;
+        void OnCollisionEnter(Collision collision)
+        {
+            m_HasCollision = true;
+            if (ModeloRemake && m_CanMove) Raspar(collision);
+        }
         void OnCollisionExit(Collision collision) => m_HasCollision = false;
 
         void OnCollisionStay(Collision collision)
@@ -629,5 +636,173 @@ namespace KartGame.KartSystems
 
             ActivateDriftVFX(IsDrifting && GroundPercent > 0.0f);
         }
-    }
+    
+        // =====================================================================================================================
+        // ITM REMAKE (18/12/2026): CONDUÇÃO NOVA. Pesquisa: Mario Kart World (salto carregado, deslizar pelas paredes) e os
+        // controladores "arcade" que mandam diretamente na velocidade em vez de simular pneus (Unity "Building an arcade
+        // racer", MadKart, Mix and Jam). A velocidade divide-se em FRENTE, LADO e CIMA (no plano da estrada):
+        //  - FRENTE: acelera pela curva do kart, trava forte, perde 1/4 da gravidade nas subidas e ganha nas descidas;
+        //  - LADO: some-se pela aderência (14 x Grip por segundo); a derrapar quase não some (2,8) e o kart desliza de verdade;
+        //  - VIRAR: rapidez de rotação própria (graus/s), mais viva a meio gás e mais calma a fundo (estável a 140 km/h);
+        //  - DRIFT: saltinho de 3 m/s ao começar, sentido fixo; virar para dentro aperta, para fora alarga (62–100 %);
+        //  - SALTO CARREGADO: segurar o drift a direito carrega (0,3 s a 1 s); ao largar salta (5,5 a 8,5 m/s) e ao aterrar
+        //    ganha um turbo; virar enquanto carrega passa a drift;
+        //  - PAREDES: bater de raspão (menos de 60°) desliza pela parede e guarda 94 % da velocidade; de frente ressalta (35 %);
+        //  - NO AR: 35 % da viragem e o salto carregado conta como truque.
+        // =====================================================================================================================
+        public static bool ModeloRemake = true;
+        float m_CargaSalto, m_DriftDir, m_TempoAr;
+        bool m_SaltoCarregado;
+        public float CargaSalto => Mathf.Clamp01((m_CargaSalto - 0.3f) / 0.7f);   // 0..1 (para as faíscas do salto)
+        public int SaltosCarregados { get; private set; }                         // conta os saltos que aterraram (para o ITMConducao)
+
+        static float CurvaViragem(float s)
+        {
+            s = Mathf.Abs(s);
+            if (s < 0.12f) return Mathf.Lerp(0.25f, 0.85f, s / 0.12f);
+            if (s < 0.4f) return Mathf.Lerp(0.85f, 1f, (s - 0.12f) / 0.28f);
+            return Mathf.Lerp(1f, 0.74f, (s - 0.4f) / 0.6f);
+        }
+
+        void MoverRemake(bool accelerate, bool brake, float turnInput)
+        {
+            float dt = Time.fixedDeltaTime;
+            bool noChao = GroundPercent > 0f || m_HasCollision && m_LastCollisionNormal.y > 0.6f;
+            Vector3 up = noChao ? m_VerticalReference : Vector3.up;
+            Vector3 fwd = Vector3.ProjectOnPlane(transform.forward, up).normalized;
+            if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward;
+            Vector3 right = Vector3.Cross(up, fwd);
+            Vector3 v = Rigidbody.linearVelocity;
+            float vf = Vector3.Dot(v, fwd), vl = Vector3.Dot(v, right), vu = Vector3.Dot(v, up);
+            float top = Mathf.Max(1f, m_FinalStats.TopSpeed), s = vf / top;
+            float accelInput = (accelerate ? 1f : 0f) - (brake ? 1f : 0f);
+
+            if (noChao)
+            {
+                if (m_InAir)
+                {
+                    m_InAir = false;
+                    if (JumpVFX != null && m_TempoNoAr > 0.35f && Time.time - m_UltimoPo > 0.5f) { m_UltimoPo = Time.time; Instantiate(JumpVFX, transform.position, Quaternion.identity); }
+                    if (m_SaltoCarregado)   // aterrou de um salto carregado: turbo
+                    {
+                        m_SaltoCarregado = false; SaltosCarregados++;
+                        AddPowerup(new StatPowerup { PowerUpID = "salto_carregado", MaxTime = 0.7f, modifiers = new Stats { TopSpeed = 3.5f, Acceleration = 25f } });
+                        vf += 3f;
+                    }
+                }
+                m_TempoNoAr = 0f;
+
+                // ---- FRENTE
+                if (accelInput > 0f)
+                {
+                    if (vf < top) vf += m_FinalStats.Acceleration * Mathf.Lerp(m_FinalStats.AccelerationCurve * 5f, 1f, Mathf.Clamp01(s * s)) * dt;
+                    else vf = Mathf.MoveTowards(vf, top, 6f * dt);   // acabou o turbo: volta devagar à velocidade normal
+                    if (vf < -0.5f) vf += m_FinalStats.Braking * dt;   // ia de marcha-atrás
+                }
+                else if (accelInput < 0f)
+                {
+                    if (vf > 0.5f) vf -= m_FinalStats.Braking * dt;
+                    else vf = Mathf.Max(-m_FinalStats.ReverseSpeed, vf - m_FinalStats.ReverseAcceleration * dt);
+                }
+                else vf = Mathf.MoveTowards(vf, 0f, m_FinalStats.CoastingDrag * dt);
+                vf += Vector3.Dot(Physics.gravity, fwd) * 0.75f * dt;   // descidas dão velocidade, subidas tiram
+
+                // ---- SALTO CARREGADO e DRIFT (botão de drift do ITM)
+                bool botao = DriftSoBotao ? DriftButton : brake;
+                if (!IsDrifting)
+                {
+                    if (botao && vf > top * 0.25f && Mathf.Abs(turnInput) < 0.3f && m_CargaSalto >= 0f) m_CargaSalto += dt;
+                    bool querDrift = WantsToDrift && vf > top * MinSpeedPercentToFinishDrift && Mathf.Abs(turnInput) > 0.35f;
+                    if (querDrift)
+                    {
+                        IsDrifting = true; m_DriftDir = Mathf.Sign(turnInput); m_CurrentGrip = DriftGrip;
+                        m_DriftTurningPower = turnInput * m_FinalStats.Steer;
+                        if (m_CargaSalto < 0.3f) vu = Mathf.Max(vu, 3f);   // saltinho do início do drift
+                        m_CargaSalto = 0f;
+                        ActivateDriftVFX(true);
+                    }
+                    else if (!botao && m_CargaSalto > 0f)
+                    {
+                        if (m_CargaSalto >= 0.3f) { vu = 5.5f + 3f * CargaSalto; vf += 1.5f; m_SaltoCarregado = true; }
+                        m_CargaSalto = 0f;
+                    }
+                }
+                else
+                {
+                    m_CargaSalto = 0f;
+                    bool acaba = DriftSoBotao ? !DriftButton : !brake;
+                    if (acaba || vf < top * 0.2f) { IsDrifting = false; m_CurrentGrip = m_FinalStats.Grip; }
+                }
+
+                // ---- VIRAR
+                float yawMax = m_FinalStats.Steer * 28f * CurvaViragem(s);
+                float yaw;
+                if (IsDrifting) yaw = m_DriftDir * yawMax * 1.15f * Mathf.Lerp(0.62f, 1f, Mathf.Clamp01(0.5f + 0.5f * turnInput * m_DriftDir));
+                else yaw = turnInput * yawMax * (vf < -0.5f ? -1f : 1f) * Mathf.Clamp01(Mathf.Abs(vf) / 2f);
+
+                // ---- LADO (aderência)
+                float k = IsDrifting ? 2.8f : 14f * Mathf.Clamp(m_FinalStats.Grip, 0.2f, 1.2f);
+                vl *= Mathf.Exp(-k * dt);
+                if (IsDrifting) vl -= m_DriftDir * Mathf.Abs(vf) * 0.5f * dt;   // o kart "escorrega" para fora da curva
+
+                var avAtual = Rigidbody.angularVelocity;
+                Vector3 inclinar = (avAtual - up * Vector3.Dot(avAtual, up)) * Mathf.Exp(-6f * dt);   // a suspensão continua a inclinar o kart
+                Rigidbody.angularVelocity = inclinar + up * (yaw * Mathf.Deg2Rad);
+                v = fwd * vf + right * vl + up * vu;
+                if (vf > top * 1.6f) v = Vector3.ClampMagnitude(v, top * 1.6f);
+                Rigidbody.linearVelocity = v;
+            }
+            else
+            {
+                m_InAir = true; m_TempoNoAr += dt;
+                if (m_TempoNoAr > 0.6f && IsDrifting) { IsDrifting = false; m_CurrentGrip = m_FinalStats.Grip; }
+                // no ar: 35 % da viragem, sem acelerar
+                float yawMax = m_FinalStats.Steer * 24f * 0.35f;
+                var av = Rigidbody.angularVelocity; av.y = Mathf.MoveTowards(av.y, turnInput * yawMax * Mathf.Deg2Rad, dt * 6f);
+                Rigidbody.angularVelocity = new Vector3(0f, av.y, 0f);
+            }
+
+            // ---- orientação no ar e referência do chão (igual ao modelo antigo)
+            if (Physics.Raycast(transform.position + (transform.up * 0.1f), -transform.up, out RaycastHit hit, 3.0f, 1 << 9 | 1 << 10 | 1 << 11))
+            {
+                Vector3 lerpVector = (m_HasCollision && m_LastCollisionNormal.y > hit.normal.y) ? m_LastCollisionNormal : hit.normal;
+                m_VerticalReference = Vector3.Slerp(m_VerticalReference, lerpVector, Mathf.Clamp01(AirborneReorientationCoefficient * dt * (GroundPercent > 0.0f ? 10.0f : 1.0f)));
+            }
+            else
+            {
+                Vector3 lerpVector = (m_HasCollision && m_LastCollisionNormal.y > 0.0f) ? m_LastCollisionNormal : Vector3.up;
+                m_VerticalReference = Vector3.Slerp(m_VerticalReference, lerpVector, Mathf.Clamp01(AirborneReorientationCoefficient * dt));
+            }
+            if (GroundPercent < 0.7f)
+            {
+                Vector3 dirF = Vector3.ProjectOnPlane(transform.forward, m_VerticalReference).normalized;
+                if (dirF.sqrMagnitude > 0.0f)
+                    Rigidbody.MoveRotation(Quaternion.Lerp(Rigidbody.rotation, Quaternion.LookRotation(dirF, m_VerticalReference), Mathf.Clamp01(AirborneReorientationCoefficient * dt)));
+            }
+            else if (GroundPercent > 0.7f && !m_HasCollision && Vector3.Dot(m_VerticalReference, Vector3.up) > 0.9f)
+            {
+                m_LastValidPosition = transform.position;
+                m_LastValidRotation.eulerAngles = new Vector3(0.0f, transform.rotation.y, 0.0f);
+            }
+            ActivateDriftVFX(IsDrifting && GroundPercent > 0.0f);
+        }
+
+        // PAREDES: de raspão desliza (guarda 94 %), de frente ressalta (35 %). Os choques entre karts ficam com o ITMConducao.
+        void Raspar(Collision c)
+        {
+            if (c.rigidbody != null && c.rigidbody.GetComponent<ArcadeKart>() != null) return;
+            if (c.contactCount == 0) return;
+            Vector3 n = c.GetContact(0).normal;
+            if (Mathf.Abs(n.y) > 0.5f) return;   // chão / rampa, não é parede
+            n.y = 0f; n.Normalize();
+            Vector3 v = Rigidbody.linearVelocity; Vector3 vh = new Vector3(v.x, 0f, v.z);
+            float vel = vh.magnitude; if (vel < 4f) return;
+            float frontal = Vector3.Dot(vh / vel, -n);   // 1 = de frente
+            Vector3 nova;
+            if (frontal < 0.5f) nova = Vector3.ProjectOnPlane(vh, n) * 0.94f + n * 1.5f;   // de raspão (< 60°)
+            else nova = Vector3.Reflect(vh, n) * 0.35f;
+            Rigidbody.linearVelocity = new Vector3(nova.x, v.y, nova.z);
+            if (IsDrifting && frontal >= 0.5f) { IsDrifting = false; m_CurrentGrip = m_FinalStats.Grip; }
+        }
+}
 }

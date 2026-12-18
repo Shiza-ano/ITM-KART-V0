@@ -21,6 +21,7 @@ namespace ITMJogo
 
         public ArcadeKart kart;
         public bool bot;
+        int saltosVistos;
         float choqueT;
 
         static readonly List<ITMConducao> todos = new List<ITMConducao>();
@@ -96,6 +97,7 @@ namespace ITMJogo
 
         public static void Aplicar(ArcadeKart k, bool bot)
         {
+            ArcadeKart.ModeloRemake = PlayerPrefs.GetInt("ITM_CondAntiga", 0) == 0;   // REMAKE: condução nova (ADMIN D troca)
             if (k == null) return;
             bool j2 = k.GetComponent<ITMJogador2>() != null;
             // v0.6.4: velocidade = cilindrada da dificuldade (igual para todos, jogadores e bots) x fator do kart
@@ -487,6 +489,8 @@ namespace ITMJogo
             if (kart == null) return;
             if (!pesoFeito && Time.frameCount % 10 == 0) AplicarPeso();
             if (faiscasE == null && Time.timeSinceLevelLoad > 0.6f) CriarEfeitos();
+            // REMAKE: salto carregado (condução nova): aviso ao aterrar e faíscas brancas enquanto carrega
+            if (kart.SaltosCarregados != saltosVistos) { saltosVistos = kart.SaltosCarregados; if (!bot) { Msg("SALTO CARREGADO!"); ITMSons.Poder(ITMItens.Item.Turbo, true); } }
             bool corre = ITMPista.TempoCorrida > 0f && !ITMPausa.Pausado;
 
             if (semMoverAte > 0f && Time.time > semMoverAte)
