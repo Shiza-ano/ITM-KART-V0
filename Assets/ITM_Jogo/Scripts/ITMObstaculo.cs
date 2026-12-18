@@ -59,6 +59,10 @@ namespace ITMJogo
             { "ITM_Arena", new[] { 0, 0, 7, 7 } }, { "ITM_Canyon", new[] { 3, 9, 1, 4 } }, { "ITM_Favela", new[] { 9, 4, 9, 6 } },
             { "ITM_Galactico", new[] { 1, 10, 4, 3 } }, { "ITM_Monaco", new[] { 5, 6, 4, 8 } }, { "ITM_Natal", new[] { 0, 0, 0, 2 } },
             { "ITM_Pizzaria", new[] { 0, 0, 0, 0 } }, { "ITM_Porto", new[] { 4, 3, 0, 3 } },
+            // REMAKE: mapas novos (estilos dos mapas parecidos)
+            { "ITM_TemploAura", new[] { 7, 8, 11, 12 } }, { "ITM_Evereste", new[] { 10, 11, 8, 10 } }, { "ITM_Minhocao", new[] { 4, 3, 3, 3 } },
+            { "ITM_FugaAulas", new[] { 4, 3, 3, 3 } }, { "ITM_Reentrada", new[] { 1, 10, 4, 3 } }, { "ITM_Autodestruicao", new[] { 6, 7, 10, 11 } },
+            { "ITM_RioLava", new[] { 8, 12, 1, 9 } },
         };
 
         void Start()
