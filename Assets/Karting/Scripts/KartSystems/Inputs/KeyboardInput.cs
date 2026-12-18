@@ -19,8 +19,12 @@ namespace KartGame.KartSystems {
         // ITM Kart v0.9o: CONDUÇÃO ASSISTIDA (o ITMAssistencia liga isto quando a opção está ligada)
         public static System.Func<KeyboardInput, InputData, InputData> Assistencia;
 
+        // ITM Kart REMAKE: modo ESPELHO (a imagem fica ao contrário, por isso a direção também)
+        public static bool Espelho;
+
         public override InputData GenerateInput() {
             var d = Ler();
+            if (Espelho) d.TurnInput = -d.TurnInput;
             return Assistencia != null ? Assistencia(this, d) : d;
         }
 

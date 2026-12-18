@@ -1,0 +1,349 @@
+using System.Collections;
+using System.Collections.Generic;
+using KartGame.KartSystems;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace ITMJogo
+{
+    // REMAKE: CONDIÇÕES DA CORRIDA — clima (com aderência), hora do dia e modo espelho, escolhidos antes da corrida.
+    //  Aderência (kart a 140 km/h): seco 100 %, chuva 80 % (poças tiram 10 km/h), neve 65 %, nevoeiro 100 % (vê-se ~40 m),
+    //  vento 100 % (empurra de lado nas rajadas). "DO MAPA" usa o clima natural de cada mapa (Lapónia neve, Neo-Porto chuva...).
+    public static class ITMCondicoes
+    {
+        public enum Clima { DoMapa, Seco, Chuva, Neve, Nevoeiro, Vento, AoCalhas }
+        public enum Hora { DoMapa, Dia, PorDoSol, Noite }
+        public static readonly string[] NomesClima = { "DO MAPA", "SECO", "CHUVA", "NEVE", "NEVOEIRO", "VENTO", "AO CALHAS" };
+        public static readonly string[] NomesHora = { "DO MAPA", "DIA", "PÔR DO SOL", "NOITE" };
+
+        public static Clima Escolhido
+        {
+            get { return (Clima)Mathf.Clamp(PlayerPrefs.GetInt("ITM_Clima", 0), 0, NomesClima.Length - 1); }
+            set { PlayerPrefs.SetInt("ITM_Clima", (int)value); PlayerPrefs.Save(); }
+        }
+        public static Hora HoraEscolhida
+        {
+            get { return (Hora)Mathf.Clamp(PlayerPrefs.GetInt("ITM_Hora", 0), 0, NomesHora.Length - 1); }
+            set { PlayerPrefs.SetInt("ITM_Hora", (int)value); PlayerPrefs.Save(); }
+        }
+        public static bool EspelhoEscolhido
+        {
+            get { return PlayerPrefs.GetInt("ITM_Espelho", 0) == 1; }
+            set { PlayerPrefs.SetInt("ITM_Espelho", value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        // clima e hora naturais de cada mapa (quando se escolhe "DO MAPA")
+        static readonly Dictionary<string, Clima> ClimaMapa = new Dictionary<string, Clima>
+        {
+            { "ITM_Natal", Clima.Neve }, { "ITM_Evereste", Clima.Neve }, { "ITM_NeoPorto", Clima.Chuva }, { "ITM_Paulista", Clima.Chuva },
+            { "ITM_Minhocao", Clima.Chuva }, { "ITM_TemploAura", Clima.Vento }, { "ITM_Ponte25", Clima.Vento },
+        };
+        static readonly Dictionary<string, Hora> HoraMapa = new Dictionary<string, Hora>
+        {
+            { "ITM_NeoPorto", Hora.Noite }, { "ITM_Paulista", Hora.Noite }, { "ITM_Liberdade", Hora.PorDoSol }, { "ITM_Pizzaria", Hora.Noite },
+        };
+
+        // valores desta corrida (já com "do mapa" e "ao calhas" resolvidos)
+        public static Clima Atual { get; private set; }
+        public static Hora HoraAtual { get; private set; }
+        public static bool EspelhoAtual { get; private set; }
+
+        public static float FatorAderencia
+        {
+            get
+            {
+                switch (Atual) { case Clima.Chuva: return 0.8f; case Clima.Neve: return 0.65f; default: return 1f; }
+            }
+        }
+
+        // chamado pelo ITMConducao quando configura os karts (antes de a corrida começar)
+        static int resolvidaEm = -1;
+        public static void Resolver(string cena)
+        {
+            int h0 = SceneManager.GetActiveScene().handle;
+            if (resolvidaEm == h0) return;   // uma vez por corrida ("ao calhas" não muda a meio)
+            resolvidaEm = h0;
+            bool online = ITMOnline.EmCorrida;   // online: todos iguais (seco, hora do mapa, sem espelho)
+            var c = online ? Clima.Seco : Escolhido;
+            if (c == Clima.AoCalhas) c = (Clima)Random.Range((int)Clima.Seco, (int)Clima.Vento + 1);
+            if (c == Clima.DoMapa) { Clima n; c = ClimaMapa.TryGetValue(cena, out n) ? n : Clima.Seco; }
+            Atual = c;
+            var h = online ? Hora.DoMapa : HoraEscolhida;
+            if (h == Hora.DoMapa) { Hora n; h = HoraMapa.TryGetValue(cena, out n) ? n : Hora.DoMapa; }
+            HoraAtual = h;
+            EspelhoAtual = !online && EspelhoEscolhido;
+            KeyboardInput.Espelho = EspelhoAtual;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Iniciar()
+        {
+            SceneManager.sceneLoaded += (s, m) => { KeyboardInput.Espelho = false; ITMCondicoesCena.Talvez(s); };
+            ITMCondicoesCena.Talvez(SceneManager.GetActiveScene());
+        }
+    }
+
+    // aplica as condições na cena de corrida (só se houver uma pista ITM)
+    public class ITMCondicoesCena : MonoBehaviour
+    {
+        public static void Talvez(Scene s)
+        {
+            if (!s.name.StartsWith("ITM_")) return;
+            var go = new GameObject("ITM_Condicoes");
+            go.AddComponent<ITMCondicoesCena>();
+        }
+
+        ParticleSystem chuva, neve;
+        Camera cam;
+        Vector3 ventoDir;
+        readonly List<Vector3> pocas = new List<Vector3>();
+        readonly Dictionary<Rigidbody, float> pocaT = new Dictionary<Rigidbody, float>();
+        ArcadeKart[] karts = new ArcadeKart[0];
+        float procurar;
+
+        IEnumerator Start()
+        {
+            if (GameObject.Find("ITM_Pista") == null) { Destroy(gameObject); yield break; }
+            ITMCondicoes.Resolver(SceneManager.GetActiveScene().name);   // (o ITMConducao pode já ter resolvido)
+            yield return null; yield return null;   // depois da luz própria do mapa (ITMLuz)
+            yield return new WaitForSeconds(0.1f);
+            AplicarHora(ITMCondicoes.HoraAtual);
+            AplicarClima(ITMCondicoes.Atual);
+            if (ITMCondicoes.EspelhoAtual)
+            {
+                RenderPipelineManager.beginCameraRendering += AntesCamara;
+                RenderPipelineManager.endCameraRendering += DepoisCamara;
+            }
+        }
+
+        void OnDestroy()
+        {
+            RenderPipelineManager.beginCameraRendering -= AntesCamara;
+            RenderPipelineManager.endCameraRendering -= DepoisCamara;
+            GL.invertCulling = false;
+        }
+
+        // ---------------------------------------------------------------- espelho (imagem ao contrário, direção trocada)
+        static bool Espelhavel(Camera c) { return c != null && c.cameraType == CameraType.Game && c.targetTexture == null; }
+        void AntesCamara(ScriptableRenderContext ctx, Camera c)
+        {
+            if (!Espelhavel(c)) return;
+            c.ResetProjectionMatrix();
+            c.projectionMatrix = c.projectionMatrix * Matrix4x4.Scale(new Vector3(-1f, 1f, 1f));
+            GL.invertCulling = true;
+        }
+        void DepoisCamara(ScriptableRenderContext ctx, Camera c)
+        {
+            if (!Espelhavel(c)) return;
+            GL.invertCulling = false;
+            c.ResetProjectionMatrix();
+        }
+
+        // ---------------------------------------------------------------- hora do dia
+        static Light Sol()
+        {
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) return l;
+            return null;
+        }
+
+        void AplicarHora(ITMCondicoes.Hora h)
+        {
+            if (h == ITMCondicoes.Hora.DoMapa) return;
+            var sol = Sol();
+            var sky = RenderSettings.skybox;
+            switch (h)
+            {
+                case ITMCondicoes.Hora.Dia:
+                    if (sol) { sol.color = new Color(1f, 0.96f, 0.88f); sol.intensity = 1.6f; sol.transform.rotation = Quaternion.Euler(50, -30, 0); }
+                    RenderSettings.ambientLight = new Color(0.55f, 0.6f, 0.7f);
+                    break;
+                case ITMCondicoes.Hora.PorDoSol:
+                    if (sol) { sol.color = new Color(1f, 0.58f, 0.3f); sol.intensity = 1.3f; sol.transform.rotation = Quaternion.Euler(9, -70, 0); }
+                    RenderSettings.ambientLight = new Color(0.55f, 0.38f, 0.32f);
+                    RenderSettings.fogColor = new Color(0.95f, 0.6f, 0.42f);
+                    if (sky != null && sky.HasProperty("_Tint")) sky.SetColor("_Tint", new Color(1f, 0.7f, 0.55f));
+                    break;
+                case ITMCondicoes.Hora.Noite:
+                    if (sol) { sol.color = new Color(0.55f, 0.65f, 1f); sol.intensity = 0.28f; sol.transform.rotation = Quaternion.Euler(35, 40, 0); }
+                    RenderSettings.ambientMode = AmbientMode.Flat;
+                    RenderSettings.ambientLight = new Color(0.12f, 0.14f, 0.24f);
+                    RenderSettings.fogColor = new Color(0.05f, 0.06f, 0.12f);
+                    if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.12f);
+                    FarolDosKarts();
+                    break;
+            }
+        }
+
+        // à noite cada kart leva um farol (luz à frente) para se ver a pista
+        void FarolDosKarts()
+        {
+            foreach (var k in FindObjectsByType<ArcadeKart>(FindObjectsSortMode.None))
+            {
+                var g = new GameObject("ITM_Farol");
+                g.transform.SetParent(k.transform, false);
+                g.transform.localPosition = new Vector3(0, 0.8f, 1.2f);
+                g.transform.localRotation = Quaternion.Euler(12, 0, 0);
+                var l = g.AddComponent<Light>();
+                l.type = LightType.Spot; l.range = 38f; l.spotAngle = 70f; l.intensity = 6f; l.color = new Color(1f, 0.95f, 0.82f);
+                l.shadows = LightShadows.None;
+            }
+        }
+
+        // ---------------------------------------------------------------- clima
+        void AplicarClima(ITMCondicoes.Clima c)
+        {
+            cam = Camera.main;
+            switch (c)
+            {
+                case ITMCondicoes.Clima.Chuva:
+                    chuva = Particulas("ITM_Chuva", new Color(0.75f, 0.82f, 0.95f, 0.55f), 2600, 26f, new Vector3(0.03f, 1.1f, 0.03f), true);
+                    Molhado(0.72f, 0.82f);
+                    PorPocas(14);
+                    Nevoeiro(new Color(0.55f, 0.6f, 0.68f), 40f, 420f);
+                    break;
+                case ITMCondicoes.Clima.Neve:
+                    neve = Particulas("ITM_Neve", new Color(1f, 1f, 1f, 0.9f), 1400, 3.2f, new Vector3(0.12f, 0.12f, 0.12f), false);
+                    Molhado(0.35f, 1.15f);
+                    Nevoeiro(new Color(0.82f, 0.86f, 0.92f), 30f, 320f);
+                    break;
+                case ITMCondicoes.Clima.Nevoeiro:
+                    Nevoeiro(new Color(0.7f, 0.72f, 0.76f), 6f, 46f);
+                    break;
+                case ITMCondicoes.Clima.Vento:
+                    float a = Random.Range(0f, 360f) * Mathf.Deg2Rad;
+                    ventoDir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                    break;
+            }
+        }
+
+        static void Nevoeiro(Color cor, float ini, float fim)
+        {
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = cor;
+            RenderSettings.fogStartDistance = ini;
+            RenderSettings.fogEndDistance = fim;
+        }
+
+        // estrada molhada (brilha) ou com neve (mais clara)
+        static void Molhado(float liso, float claro)
+        {
+            var feitos = new HashSet<Material>();
+            var pista = GameObject.Find("ITM_Pista");
+            if (pista == null) return;
+            foreach (var r in pista.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!r.name.StartsWith("Estrada")) continue;
+                var m = r.material;
+                if (feitos.Contains(m)) continue;
+                feitos.Add(m);
+                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", liso);
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", m.GetColor("_BaseColor") * claro);
+            }
+        }
+
+        ParticleSystem Particulas(string nome, Color cor, int max, float vel, Vector3 tam, bool riscos)
+        {
+            var g = new GameObject(nome);
+            if (cam != null) { g.transform.SetParent(cam.transform, false); g.transform.localPosition = new Vector3(0, 14f, 10f); }
+            var ps = g.AddComponent<ParticleSystem>();
+            var r = g.GetComponent<ParticleSystemRenderer>();
+            r.material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default"));
+            r.material.color = cor;
+            r.renderMode = riscos ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
+            if (riscos) { r.velocityScale = 0.06f; r.lengthScale = 2f; }
+            var main = ps.main;
+            main.maxParticles = max; main.startLifetime = riscos ? 1.1f : 6f; main.startSpeed = 0f;
+            main.startSize = riscos ? 0.05f : tam.x;
+            main.startColor = cor; main.simulationSpace = ParticleSystemSimulationSpace.World; main.gravityModifier = 0f;
+            var em = ps.emission; em.rateOverTime = max / main.startLifetime.constant;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(60f, 1f, 60f);
+            var v = ps.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
+            v.x = new ParticleSystem.MinMaxCurve(riscos ? -1f : -0.8f, riscos ? 1f : 0.8f);
+            v.y = new ParticleSystem.MinMaxCurve(-vel); v.z = new ParticleSystem.MinMaxCurve(riscos ? -1f : -0.8f, riscos ? 1f : 0.8f);
+            ps.Play();
+            return ps;
+        }
+
+        // poças: pontos ao calhas no meio da estrada; passar por cima tira 10 km/h (2,8 m/s) uma vez por poça
+        void PorPocas(int n)
+        {
+            var pista = GameObject.Find("ITM_Pista");
+            if (pista == null) return;
+            var cands = new List<Vector3>();
+            foreach (var mf in pista.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!mf.name.StartsWith("Estrada") || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+                var v = mf.sharedMesh.vertices;
+                for (int k = 0; k + 1 < v.Length; k += 4 * 9)
+                    cands.Add(mf.transform.TransformPoint((v[k] + v[k + 1]) * 0.5f));
+            }
+            if (cands.Count < 10) return;
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+            mat.color = new Color(0.12f, 0.14f, 0.18f);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.95f);
+            for (int i = 0; i < n; i++)
+            {
+                var p = cands[(int)((i + 0.5f) / n * cands.Count + Random.Range(-3, 4) + cands.Count) % cands.Count];
+                p += new Vector3(Random.Range(-2.5f, 2.5f), 0.03f, Random.Range(-2.5f, 2.5f));
+                var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                g.name = "ITM_Poca";
+                Destroy(g.GetComponent<Collider>());
+                g.transform.position = p;
+                g.transform.localScale = new Vector3(Random.Range(2.6f, 4.2f), 0.01f, Random.Range(2.2f, 3.6f));
+                g.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                pocas.Add(p);
+            }
+        }
+
+        void FixedUpdate()
+        {
+            procurar -= Time.fixedDeltaTime;
+            if (procurar <= 0f) { karts = FindObjectsByType<ArcadeKart>(FindObjectsSortMode.None); procurar = 2f; }
+            if (ITMCondicoes.Atual == ITMCondicoes.Clima.Vento)
+            {
+                // rajadas: até 2,5 m/s² de lado, a subir e descer em ~6 s
+                float raj = Mathf.Max(0f, Mathf.Sin(Time.time * 1.05f) * 0.7f + Mathf.Sin(Time.time * 0.37f + 1.3f) * 0.5f);
+                foreach (var k in karts)
+                {
+                    if (k == null) continue;
+                    var rb = k.GetComponent<Rigidbody>();
+                    if (rb != null) rb.AddForce(ventoDir * 2.5f * raj, ForceMode.Acceleration);
+                }
+            }
+            if (pocas.Count > 0)
+            {
+                foreach (var k in karts)
+                {
+                    if (k == null) continue;
+                    var rb = k.GetComponent<Rigidbody>();
+                    if (rb == null) continue;
+                    float t;
+                    if (pocaT.TryGetValue(rb, out t) && Time.time - t < 1.2f) continue;
+                    foreach (var p in pocas)
+                    {
+                        var d = rb.position - p; d.y = 0f;
+                        if (d.sqrMagnitude > 4.4f) continue;
+                        var vel = rb.linearVelocity;
+                        float s = vel.magnitude;
+                        if (s > 3f) rb.linearVelocity = vel * ((s - 2.8f) / s);
+                        pocaT[rb] = Time.time;
+                        break;
+                    }
+                }
+            }
+        }
+
+        void LateUpdate()
+        {
+            // a chuva e a neve seguem a câmara (a câmara pode mudar no início da corrida)
+            if (Camera.main != null && Camera.main != cam && (chuva != null || neve != null))
+            {
+                cam = Camera.main;
+                foreach (var ps in new[] { chuva, neve })
+                    if (ps != null) { ps.transform.SetParent(cam.transform, false); ps.transform.localPosition = new Vector3(0, 14f, 10f); }
+            }
+        }
+    }
+}

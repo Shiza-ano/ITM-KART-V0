@@ -330,6 +330,7 @@ namespace UnityEngine
     }
     public struct Matrix4x4
     {
+        public static Matrix4x4 Scale(Vector3 v) { return default(Matrix4x4); }
         public static Matrix4x4 identity;
         public static Matrix4x4 TRS(Vector3 p, Quaternion r, Vector3 s) { return identity; }
         public Vector3 MultiplyPoint(Vector3 p) { return p; }
@@ -1191,8 +1192,13 @@ namespace UnityEngine
         public bool useColorTemperature { get; set; }
     }
     public enum CameraClearFlags { Skybox = 1, Color = 2, SolidColor = 2, Depth = 3, Nothing = 4 }
+    public enum CameraType { Game = 1, SceneView = 2, Preview = 4, VR = 8, Reflection = 16 }
+    public static class GL { public static bool invertCulling { get; set; } }
     public class Camera : Behaviour
     {
+        public CameraType cameraType { get; set; }
+        public Matrix4x4 projectionMatrix { get; set; }
+        public void ResetProjectionMatrix() { }
         public static Camera main { get { return null; } }
         public static Camera current { get { return null; } }
         public static Camera[] allCameras { get { return null; } }

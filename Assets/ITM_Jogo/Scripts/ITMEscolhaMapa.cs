@@ -146,6 +146,28 @@ namespace ITMJogo
                 var si = ITMUI.Img(b.transform, "Seta", s2 < 0 ? "Sprites/seta_esq" : "Sprites/seta_dir", ITMUI.AzulEscuro); si.preserveAspect = true;
                 ITMUI.Local(si.rectTransform, 0, 0, 28, 28);
             }
+            // REMAKE: CONDIÇÕES (clima com aderência, hora do dia, espelho) — canto de cima à esquerda
+            tCond = new Text[3];
+            string[] rotulos = { "CLIMA", "HORA", "ESPELHO" };
+            for (int c = 0; c < 3; c++)
+            {
+                int cc = c;
+                var pc = ITMUI.Img(palco, "Cond" + c, "Sprites/pilula", ITMUI.Hex("070a2c"));
+                ITMUI.PosC(pc.rectTransform, 470, 52 + c * 56, 400, 48); ITMUI.Contorno(pc, new Color(1, 1, 1, 0.18f), 2f);
+                var rot = ITMUI.Txt(pc.transform, "R", rotulos[c], 18, ITMUI.Amarelo, TextAnchor.MiddleLeft);
+                ITMUI.Local(rot.rectTransform, -96, 0, 140, 40);
+                tCond[c] = ITMUI.Txt(pc.transform, "T", "", 22, Color.white, TextAnchor.MiddleCenter);
+                ITMUI.Local(tCond[c].rectTransform, 58, 0, 200, 40); ITMUI.Contorno(tCond[c], ITMUI.AzulEscuro, 2f);
+                for (int s3 = -1; s3 <= 1; s3 += 2)
+                {
+                    int ss3 = s3;
+                    var b3 = ITMUI.Botao(pc.transform, "SetaCond" + s3, "Sprites/circulo", ITMUI.Amarelo, "", 0, Color.white, () => MudarCond(cc, ss3));
+                    ITMUI.Local(b3.GetComponent<RectTransform>(), s3 < 0 ? -30 : 176, 0, 36, 36);
+                    var si3 = ITMUI.Img(b3.transform, "Seta", s3 < 0 ? "Sprites/seta_esq" : "Sprites/seta_dir", ITMUI.AzulEscuro); si3.preserveAspect = true;
+                    ITMUI.Local(si3.rectTransform, 0, 0, 20, 20);
+                }
+            }
+            MostrarCond();
             for (int s = -1; s <= 1; s += 2)
             {
                 int ss = s;
@@ -396,6 +418,23 @@ namespace ITMJogo
             abanoModo = 0.6f;
             ITMSons.Passar();
             Reconstruir(atualMapa);
+        }
+
+        Text[] tCond;
+        void MudarCond(int c, int d)
+        {
+            if (c == 0) ITMCondicoes.Escolhido = (ITMCondicoes.Clima)(((int)ITMCondicoes.Escolhido + d + ITMCondicoes.NomesClima.Length) % ITMCondicoes.NomesClima.Length);
+            else if (c == 1) ITMCondicoes.HoraEscolhida = (ITMCondicoes.Hora)(((int)ITMCondicoes.HoraEscolhida + d + ITMCondicoes.NomesHora.Length) % ITMCondicoes.NomesHora.Length);
+            else ITMCondicoes.EspelhoEscolhido = !ITMCondicoes.EspelhoEscolhido;
+            ITMSons.Passar();
+            MostrarCond();
+        }
+        void MostrarCond()
+        {
+            if (tCond == null) return;
+            tCond[0].text = ITMCondicoes.NomesClima[(int)ITMCondicoes.Escolhido];
+            tCond[1].text = ITMCondicoes.NomesHora[(int)ITMCondicoes.HoraEscolhida];
+            tCond[2].text = ITMCondicoes.EspelhoEscolhido ? "<color=#FFD23F>LIGADO</color>" : "DESLIGADO";
         }
 
         static readonly string[] CoresDif = { "7CC44A", "FFD23F", "FF9F1C", "E63946" };

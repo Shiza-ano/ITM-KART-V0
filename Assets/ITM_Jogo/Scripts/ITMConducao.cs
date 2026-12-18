@@ -154,7 +154,8 @@ namespace ITMJogo
                 kmh = okmh; s.TopSpeed = okmh / 3.6f; s.Acceleration = oacel; s.AccelerationCurve = 1f; p.viragem = ovir; forcaOnline = oforca;
             }
             s.Steer = p.viragem;
-            s.Grip = p.aderencia;
+            ITMCondicoes.Resolver(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            s.Grip = p.aderencia * ITMCondicoes.FatorAderencia;   // REMAKE: chuva 80 %, neve 65 %
             s.Braking = Mathf.Max(s.Braking, 20f);
             s.ReverseSpeed = 12f;
             s.ReverseAcceleration = Mathf.Max(s.ReverseAcceleration, 5f);
@@ -171,7 +172,7 @@ namespace ITMJogo
             // derrapar passa a ~40 % (2,4 → 0,9) e a correção é mais suave — o drift faz curvas largas e longas
             k.DriftAdditionalSteer = p.drift * 0.38f;
             k.DriftControl = p.resposta * 0.85f;   // v0.9p: drift mais preciso (fãs de karts: fugia a alta velocidade)
-            k.DriftGrip = 0.66f;
+            k.DriftGrip = 0.66f * ITMCondicoes.FatorAderencia;
             k.MinSpeedPercentToFinishDrift = 0.3f;
             // v0.6.6: carroçaria sem atrito. Encostado a um muro (ex.: corredor do Setor D), o atrito da caixa do kart
             // contra a parede impedia-o de rodar: "acabei o drift e não conseguia virar outra vez, preso na trajetória".
