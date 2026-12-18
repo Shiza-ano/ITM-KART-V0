@@ -769,6 +769,27 @@ AJUSTAR = {
         (r'^Sapato(_\d+)?$', dict(esc=(1.15, 1.15, 1.1))),                             # sapatilhas chunky
         (r'^Sola(_\d+)?$', dict(esc=(1.16, 1.55, 1.11), pos=(0, -0.006, 0)))],
 }
+# ---- REMAKE 18/12: mudanças por personagem (Ferramentas/personagens_remake.py)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'personagens_remake.py'), encoding='utf-8').read())
+for _cid, _src in RK_BASE_DE.items():
+    _raiz = re.search(r'var raiz = ITMKit\.Raiz\([^)]*\);', chars[_cid]['body']).group(0)
+    chars[_cid]['body'] = re.sub(r'var raiz = ITMKit\.Raiz\([^)]*\);', lambda _m: _raiz, chars[_src]['body'])
+for _cid, _l in RK_RECOR.items(): RECOR[_cid] = _l + RECOR.get(_cid, [])
+for _cid, _rx in RK_REMOVER.items():
+    REMOVER[_cid] = re.compile(_rx + ('|' + REMOVER[_cid].pattern if _cid in REMOVER else ''))
+for _cid, _l in RK_AJUSTAR.items(): AJUSTAR[_cid] = AJUSTAR.get(_cid, []) + _l
+for _cid, _lst in RK_AJUSTAR_G.items():
+    _ls = []
+    for l in chars[_cid]['body'].split('\n'):
+        g_ = GRUPO.search(l)
+        if g_:
+            for rx_, aj in _lst:
+                if re.match(rx_, g_.group(3)):
+                    v = nums(g_.group(4) + ',')
+                    if 'mpos' in aj: v[0:3] = [v[i] * aj['mpos'][i] for i in range(3)]
+                    l = l.replace(g_.group(4), ', '.join(f(x) for x in v)); break
+        _ls.append(l)
+    chars[_cid]['body'] = '\n'.join(_ls)
 for _cid, _lst in AJUSTAR.items():
     if _cid in chars:
         _ls = []
@@ -781,6 +802,7 @@ for _cid, _lst in AJUSTAR.items():
                         pos, rot, esc = v[0:3], v[3:6], v[6:9]
                         if 'esc' in aj: esc = [esc[i] * aj['esc'][i] for i in range(3)]
                         if 'pos' in aj: pos = [pos[i] + aj['pos'][i] for i in range(3)]
+                        if 'mpos' in aj: pos = [pos[i] * aj['mpos'][i] for i in range(3)]
                         ind = l[:len(l) - len(l.lstrip())]
                         l = ind + linha_parte(dict(g=mm_.group(1), nome=mm_.group(2), forma=mm_.group(3), pos=pos, rot=rot, esc=esc, mat=mm_.group(5), param=float(mm_.group(6)))).strip()
                         break
@@ -793,7 +815,7 @@ for _cid, _lst in RECOR.items():
             mm_ = PARTE.search(l)
             if mm_:
                 for rx_, ve, no in _lst:
-                    if mm_.group(5) == ve and re.match(rx_, mm_.group(2)): l = l.replace('"%s", ' % ve, '"%s", ' % no); break
+                    if re.fullmatch(ve, mm_.group(5)) and re.match(rx_, mm_.group(2)): l = l.replace('"%s", ' % mm_.group(5), '"%s", ' % no); break
             _ls.append(l)
         chars[_cid]['body'] = '\n'.join(_ls)
 for _cid, _rx in REMOVER.items():
@@ -823,6 +845,9 @@ EXTRA = {
     28: _coxinha,                                   # v0.9v Coxinha: gota, crosta, dentada
     29: juntar(_brincos, _pestanas),                # Paula
 }
+
+for _cid, (_modo, _fn) in RK_EXTRA.items():
+    EXTRA[_cid] = _fn if _modo == 'trocar' or _cid not in EXTRA else juntar(EXTRA[_cid], _fn)
 
 
 # ------------------------------------------------------------------ REMAKE: degradês automáticos e peças soltas
@@ -898,7 +923,7 @@ def pecas_soltas(linhas):
             e = v[6:9]; fm = p.group(3)
             r = max(e[0] * 0.5, e[1] if fm in ('Cilindro', 'Capsula') else e[1] * 0.5, e[2] * 0.5)
             rmin = min(e[0] * 0.5, (e[1] if fm in ('Cilindro', 'Capsula') else e[1] * 0.5), e[2] * 0.5) if fm != 'Quad' else 0
-            pecas.append((p.group(2), c, r, rmin))
+            pecas.append((p.group(2), c, r, rmin if fm != 'Quad' else ('quad', e)))
     soltas = []
     for i, (n, c, r, _) in enumerate(pecas):
         if not n.startswith(('HD_', 'RK_')): continue
@@ -907,6 +932,8 @@ def pecas_soltas(linhas):
             if i == j: continue
             dd = _mt.sqrt(sum((c[k] - c2[k]) ** 2 for k in range(3)))
             if dd <= r + r2 + 0.015: perto = True; break
+            q = pecas[j][3]
+            if isinstance(q, tuple) and abs(c[0] - c2[0]) <= q[1][0] / 2 + r + 0.015 and abs(c[1] - c2[1]) <= q[1][1] / 2 + r + 0.015 and abs(c[2] - c2[2]) <= r + 0.015: perto = True; break
         if not perto: soltas.append(n)
     return soltas
 

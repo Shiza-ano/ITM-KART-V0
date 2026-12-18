@@ -50,6 +50,8 @@ e **6. Tirar fotos dos mapas** (se mudou cenário de um mapa com foto).
 ## Armadilhas (já custaram tempo)
 - `ITMElencoHD.cs` é GERADO por `Ferramentas/personagens_hd.py`. Mudar personagens no dicionário `EXTRA` do .py e
   correr `python3 Ferramentas/personagens_hd.py /home/claude/prev/elenco.json`; editar o .cs à mão perde-se.
+  REMAKE (ramo `remake`): as mudanças por personagem estão em `Ferramentas/personagens_remake.py` (executado pelo gerador);
+  o gerador avisa "peças soltas" — tem de dar 0 avisos.
 - NÃO voltar a correr os geradores de mapas de raiz (`mapa_colgaia.py`, `mapa_rio.py`, `mapas_novos.py`...): os JSON
   atuais têm passos por cima (luz, carros, decoração). As melhorias da v0.9u são scripts que correm POR CIMA do JSON:
   `rio_brasil.py` (Rio + Rio A-B), `porto_ambiente.py`, `colgaia_unificar.py`, `canyon_ambiente.py`,
