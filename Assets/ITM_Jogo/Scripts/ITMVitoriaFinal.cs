@@ -71,7 +71,7 @@ namespace ITMJogo
             // 3) números da volta ao mundo
             int total = ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12, karts = 0;
             for (int k = 0; k < ITMGaragemTeste.Total; k++) if (ITMGaragemTeste.Aberto(k)) karts++;
-            var caixa = ITMUI.Img(palco, "Numeros", "Sprites/pilula", new Color(0.03f, 0.04f, 0.18f, 0.85f)); ITMUI.PosC(caixa.rectTransform, 960, 820, 1500, 90);
+            var caixa = ITMUI.Img(palco, "Numeros", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.85f)); ITMUI.PosC(caixa.rectTransform, 960, 820, 1500, 90);
             var tn = ITMUI.Txt(caixa.transform, "T", "<color=#FFD23F>★ " + ITMHistoria.EstrelasTotal() + " / " + total + "</color>     ·     PERSONAGENS " + ITMSkins.Tens + " / " + ITMSkins.Ativos +
                                "     ·     KARTS " + karts + " / " + ITMGaragemTeste.Total, 36, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(tn.rectTransform); ITMUI.UmaLinha(tn, 36, 18);

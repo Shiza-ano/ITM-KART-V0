@@ -31,7 +31,7 @@ namespace ITMJogo
                 case "flor_a": return ITMUI.Hex("ffd23f");
                 case "pano": return ITMUI.Hex("f4f0e6");
                 case "azul": return ITMUI.Hex("3a7be0");
-                case "preto": return ITMUI.Hex("1b1c22");
+                case "preto": return ITMUI.Hex("1A1D33");
                 case "terra": return ITMUI.Hex("c08a52");
             }
             return Color.magenta;

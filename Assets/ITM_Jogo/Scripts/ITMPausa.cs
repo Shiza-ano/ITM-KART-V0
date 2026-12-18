@@ -119,7 +119,7 @@ namespace ITMJogo
             fundo.raycastTarget = true;
             var fb = fundo.gameObject.AddComponent<Button>(); fb.transition = Selectable.Transition.None;
             fb.onClick.AddListener(() => { ITMSons.Clique(); Destroy(fundo.gameObject); });
-            var p = ITMUI.Img(fundo.transform, "Painel", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.97f));
+            var p = ITMUI.Img(fundo.transform, "Painel", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.97f));
             ITMUI.Local(p.rectTransform, 0, 0, 900, 660); ITMUI.Contorno(p, new Color(1, 1, 1, 0.2f), 4f);
             p.raycastTarget = true; p.gameObject.AddComponent<Button>().transition = Selectable.Transition.None;   // clicar no painel não fecha
             var t = ITMUI.Txt(p.transform, "Titulo", "OPÇÕES", 60, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Local(t.rectTransform, 0, 250, 800, 80); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f);

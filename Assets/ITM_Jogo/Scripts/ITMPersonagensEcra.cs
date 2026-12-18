@@ -177,7 +177,7 @@ namespace ITMJogo
             for (int i = ficha.childCount - 1; i >= 0; i--) Destroy(ficha.GetChild(i).gameObject);
             bool tem = ITMLoja.PilotoDesbloqueado(id);
             var cor = ITMClasses.CorRaridade(id);
-            var fundo = ITMUI.Img(ficha, "Fundo", "Sprites/painel", new Color(0.04f, 0.06f, 0.22f, 0.92f));
+            var fundo = ITMUI.Img(ficha, "Fundo", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.92f));
             ITMUI.Encher(fundo.rectTransform); ITMUI.Contorno(fundo, cor, 4f);
             float y = 0f;
             System.Func<string, int, Color, float, Text> L = (s, tam, c, alt) =>

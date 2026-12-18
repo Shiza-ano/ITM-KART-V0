@@ -66,7 +66,7 @@ namespace ITMJogo
             if (Camera.main == null)   // fundo liso por trás das janelas (nunca fica o ecrã "sem câmara")
             {
                 var c = new GameObject("Camara Fundo").AddComponent<Camera>();
-                c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = ITMUI.Hex("0d1140"); c.cullingMask = 0;
+                c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = ITMUI.Hex("12142A"); c.cullingMask = 0;
             }
             bool partida = ComecarNaPartida;
             ComecarNaPartida = false;

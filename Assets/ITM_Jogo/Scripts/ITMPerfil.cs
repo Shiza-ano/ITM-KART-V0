@@ -36,7 +36,7 @@ namespace ITMJogo
             for (int i = 0; i < Abas.Length; i++)
             {
                 int k = i;
-                var b = ITMUI.Botao(palco, "Aba" + i, "Sprites/pilula", ITMUI.Hex("1a2170"), Abas[i], 34, Color.white, () => MudarAba(k));
+                var b = ITMUI.Botao(palco, "Aba" + i, "Sprites/pilula", ITMUI.Hex("232842"), Abas[i], 34, Color.white, () => MudarAba(k));
                 ITMUI.PosC((RectTransform)b.transform, 280 + i * 340, 70, 320, 76);
                 b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 76f;
                 fundosAbas.Add(b.GetComponent<Image>());
@@ -79,7 +79,7 @@ namespace ITMJogo
             listaTitulos = 0;
             for (int i = 0; i < fundosAbas.Count; i++)
             {
-                fundosAbas[i].color = i == aba ? ITMUI.Amarelo : ITMUI.Hex("1a2170");
+                fundosAbas[i].color = i == aba ? ITMUI.Amarelo : ITMUI.Hex("232842");
                 var t = fundosAbas[i].GetComponentInChildren<Text>();
                 if (t != null) t.color = i == aba ? ITMUI.AzulEscuro : Color.white;
                 fundosAbas[i].transform.localScale = Vector3.one * (i == aba ? 1.06f : 1f);
@@ -246,7 +246,7 @@ namespace ITMJogo
             var t = ITMUI.Txt(fundo.transform, "Texto", "", 34, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Encher(t.rectTransform);
             t.supportRichText = false;
-            var ph = ITMUI.Txt(fundo.transform, "Dica", "escreve o teu nome", 28, new Color(0.07f, 0.09f, 0.29f, 0.45f), TextAnchor.MiddleCenter);
+            var ph = ITMUI.Txt(fundo.transform, "Dica", "escreve o teu nome", 28, new Color(0.071f, 0.078f, 0.165f, 0.45f), TextAnchor.MiddleCenter);
             ITMUI.Encher(ph.rectTransform);
             var campo = fundo.gameObject.AddComponent<InputField>();
             campo.textComponent = t;

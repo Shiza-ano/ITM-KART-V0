@@ -222,7 +222,7 @@ namespace ITMJogo
                     P(PrimitiveType.Cylinder, cai, new Vector3(0, 1.5f, 0), new Vector3(0.18f, 0.3f, 0.18f), ITMUI.Hex("3a2a1a"));
                     break;
                 case 12: // V2 bola de canhão a arder
-                    P(PrimitiveType.Sphere, cai, Vector3.zero, Vector3.one * 2.4f, ITMUI.Hex("1b1c22"));
+                    P(PrimitiveType.Sphere, cai, Vector3.zero, Vector3.one * 2.4f, ITMUI.Hex("1A1D33"));
                     P(PrimitiveType.Cylinder, cai, new Vector3(0, 1.4f, 0), new Vector3(0.12f, 0.5f, 0.12f), ITMUI.Hex("c9a46a"));
                     P(PrimitiveType.Sphere, cai, new Vector3(0, 1.95f, 0), Vector3.one * 0.5f, new Color(1f, 0.6f, 0.1f));
                     break;
@@ -357,7 +357,7 @@ namespace ITMJogo
                     P(PrimitiveType.Cube, tr, new Vector3(1.2f, 2.3f, 0), new Vector3(1.4f, 0.12f, 1.8f), ITMUI.Hex("9adcff"));
                     P(PrimitiveType.Cylinder, tr, new Vector3(-2.5f, 0.45f, 0), new Vector3(0.9f, 1.15f, 0.9f), ITMUI.Hex("3a3a40"), new Vector3(90, 0, 0));
                     foreach (float x in new[] { -1.5f, 1.6f }) foreach (float z in new[] { -1.05f, 1.05f })
-                        P(PrimitiveType.Cylinder, tr, new Vector3(x, 0.4f, z), new Vector3(0.75f, 0.12f, 0.75f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
+                        P(PrimitiveType.Cylinder, tr, new Vector3(x, 0.4f, z), new Vector3(0.75f, 0.12f, 0.75f), ITMUI.Hex("1A1D33"), new Vector3(90, 0, 0));
                     P(PrimitiveType.Sphere, tr, new Vector3(-0.9f, 3.1f, 0), new Vector3(0.4f, 0.25f, 0.4f), new Color(1f, 0.6f, 0.1f));
                     break;
                 case 8: // V2 TRATOR verde com atrelado de fardos de feno
@@ -366,9 +366,9 @@ namespace ITMJogo
                     P(PrimitiveType.Cylinder, tr, new Vector3(4.3f, 2.5f, 0.4f), new Vector3(0.18f, 0.6f, 0.18f), ITMUI.Hex("2a2a2a"));
                     foreach (float z in new[] { -0.95f, 0.95f })
                     {
-                        P(PrimitiveType.Cylinder, tr, new Vector3(2.3f, 1.0f, z), new Vector3(2f, 0.3f, 2f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
-                        P(PrimitiveType.Cylinder, tr, new Vector3(4.4f, 0.55f, z), new Vector3(1.1f, 0.22f, 1.1f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
-                        P(PrimitiveType.Cylinder, tr, new Vector3(-2.5f, 0.5f, z), new Vector3(1f, 0.2f, 1f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
+                        P(PrimitiveType.Cylinder, tr, new Vector3(2.3f, 1.0f, z), new Vector3(2f, 0.3f, 2f), ITMUI.Hex("1A1D33"), new Vector3(90, 0, 0));
+                        P(PrimitiveType.Cylinder, tr, new Vector3(4.4f, 0.55f, z), new Vector3(1.1f, 0.22f, 1.1f), ITMUI.Hex("1A1D33"), new Vector3(90, 0, 0));
+                        P(PrimitiveType.Cylinder, tr, new Vector3(-2.5f, 0.5f, z), new Vector3(1f, 0.2f, 1f), ITMUI.Hex("1A1D33"), new Vector3(90, 0, 0));
                     }
                     P(PrimitiveType.Cube, tr, new Vector3(-2.5f, 1.0f, 0), new Vector3(4.6f, 0.3f, 2.2f), ITMUI.Hex("8a5a34"));
                     for (int k = 0; k < 3; k++) P(PrimitiveType.Cylinder, tr, new Vector3(-4f + k * 1.5f, 1.9f, 0), new Vector3(1.4f, 0.9f, 1.4f), ITMUI.Hex("e8c46a"), new Vector3(90, 0, 0));
@@ -379,13 +379,13 @@ namespace ITMJogo
                     for (int k = 0; k < 6; k++)
                         foreach (float z in new[] { -1.32f, 1.32f })
                         {
-                            P(PrimitiveType.Cube, tr, new Vector3(-3.6f + k * 1.4f, 1.8f, z), new Vector3(1.1f, 1.8f, 0.05f), ITMUI.Hex("1b1c22"));
+                            P(PrimitiveType.Cube, tr, new Vector3(-3.6f + k * 1.4f, 1.8f, z), new Vector3(1.1f, 1.8f, 0.05f), ITMUI.Hex("1A1D33"));
                             P(PrimitiveType.Cylinder, tr, new Vector3(-3.6f + k * 1.4f, 1.8f, z * 1.02f), new Vector3(0.8f, 0.03f, 0.8f), ITMUI.Hex("3a3a40"), new Vector3(90, 0, 0));
                         }
                     P(PrimitiveType.Cube, tr, new Vector3(0, 3.2f, 0), new Vector3(9.2f, 0.25f, 2.8f), ITMUI.Hex("ff4fa0"));
                     for (int k = 0; k < 8; k++) P(PrimitiveType.Sphere, tr, new Vector3(-4f + k * 1.15f, 3.45f, 0), Vector3.one * 0.35f, k % 3 == 0 ? new Color(1f, 0.2f, 0.6f) : k % 3 == 1 ? new Color(1f, 0.85f, 0.1f) : new Color(0.2f, 0.9f, 0.4f));
                     foreach (float x in new[] { -3.2f, 0.4f, 5f }) foreach (float z in new[] { -1.2f, 1.2f })
-                        P(PrimitiveType.Cylinder, tr, new Vector3(x, 0.55f, z), new Vector3(1.1f, 0.18f, 1.1f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
+                        P(PrimitiveType.Cylinder, tr, new Vector3(x, 0.55f, z), new Vector3(1.1f, 0.18f, 1.1f), ITMUI.Hex("1A1D33"), new Vector3(90, 0, 0));
                     break;
                 case 10: // V2 CAMIÃO BLINDADO da Equipa Mecha (cinzento com faixas laranja e luz rotativa)
                     P(PrimitiveType.Cube, tr, new Vector3(0, 1.9f, 0), new Vector3(7f, 2.6f, 2.6f), ITMUI.Hex("6a6e78"));
@@ -394,7 +394,7 @@ namespace ITMJogo
                     foreach (float z in new[] { -1.32f, 1.32f }) P(PrimitiveType.Cube, tr, new Vector3(0, 1.9f, z), new Vector3(7f, 0.4f, 0.05f), ITMUI.Hex("ff8a1f"));
                     P(PrimitiveType.Sphere, tr, new Vector3(4.2f, 2.8f, 0), new Vector3(0.5f, 0.35f, 0.5f), new Color(1f, 0.5f, 0.1f));
                     foreach (float x in new[] { -2.6f, -0.6f, 4f }) foreach (float z in new[] { -1.2f, 1.2f })
-                        P(PrimitiveType.Cylinder, tr, new Vector3(x, 0.6f, z), new Vector3(1.2f, 0.2f, 1.2f), ITMUI.Hex("1b1c22"), new Vector3(90, 0, 0));
+                        P(PrimitiveType.Cylinder, tr, new Vector3(x, 0.6f, z), new Vector3(1.2f, 0.2f, 1.2f), ITMUI.Hex("1A1D33"), new Vector3(90, 0, 0));
                     break;
                 case 11: // V2 CARRUAGEM FANTASMA (roxa e preta, a flutuar, com cavalos espetrais)
                     P(PrimitiveType.Cube, tr, new Vector3(0, 2.4f, 0), new Vector3(3.6f, 2.2f, 2.2f), ITMUI.Hex("1a0a26"));
@@ -476,12 +476,12 @@ namespace ITMJogo
                     P(PrimitiveType.Cube, transform, new Vector3(-0.12f, 1.45f, 0.0f), new Vector3(0.07f, 2.5f, 0.17f), ITMUI.Hex("19d3c5"), new Vector3(0, 0, 6f));
                     var neon = P(PrimitiveType.Cube, transform, new Vector3(0.0f, 1.45f, -0.09f), new Vector3(0.05f, 2.3f, 0.02f), ITMUI.Hex("7ff6ff"), new Vector3(0, 0, 6f));
                     var rn = neon.GetComponent<Renderer>(); if (rn != null) rn.sharedMaterial = ITMEstiloNovo.Toon(ITMUI.Hex("7ff6ff"), null, 2.2f, 0f, 0f);
-                    P(PrimitiveType.Cube, transform, new Vector3(-0.2f, 2.55f, -0.14f), new Vector3(0.05f, 0.3f, 0.22f), ITMUI.Hex("1b1c22"), new Vector3(0, 0, 6f));
+                    P(PrimitiveType.Cube, transform, new Vector3(-0.2f, 2.55f, -0.14f), new Vector3(0.05f, 0.3f, 0.22f), ITMUI.Hex("1A1D33"), new Vector3(0, 0, 6f));
                     raio = 0.55f; alto = 2.8f;
                     break;
                 }
                 case 7: // V2 boneco de CRASH TEST (amarelo e preto com os alvos redondos)
-                    a = ITMUI.Hex("ffd21f"); b = ITMUI.Hex("1b1c22");
+                    a = ITMUI.Hex("ffd21f"); b = ITMUI.Hex("1A1D33");
                     P(PrimitiveType.Capsule, transform, new Vector3(0, 1.2f, 0), new Vector3(0.9f, 0.8f, 0.6f), a);
                     P(PrimitiveType.Sphere, transform, new Vector3(0, 2.3f, 0), Vector3.one * 0.6f, a);
                     foreach (float sx in new[] { -0.3f, 0.3f }) P(PrimitiveType.Capsule, transform, new Vector3(sx, 0.35f, 0), new Vector3(0.3f, 0.4f, 0.3f), a);

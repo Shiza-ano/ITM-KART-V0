@@ -121,7 +121,7 @@ namespace ITMJogo
             for (int i = 0; i < 8; i++)
             {
                 Vector3 d = Random.onUnitSphere * 0.47f;
-                var m = Peca(PrimitiveType.Sphere, go.transform, d, new Vector3(0.28f, 0.28f, 0.28f), new Color(0.07f, 0.09f, 0.29f));
+                var m = Peca(PrimitiveType.Sphere, go.transform, d, new Vector3(0.28f, 0.28f, 0.28f), new Color(0.071f, 0.078f, 0.165f));
                 m.transform.localRotation = Quaternion.LookRotation(d);
                 m.transform.localScale = new Vector3(0.3f, 0.3f, 0.1f);
             }

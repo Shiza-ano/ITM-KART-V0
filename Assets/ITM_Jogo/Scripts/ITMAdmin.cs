@@ -189,7 +189,7 @@ namespace ITMJogo
             }
             grelha = ITMUI.Novo(palco, "Grelha");
             ITMUI.Pos(grelha, 40, 100, 1880, 720);
-            var info = ITMUI.Img(palco, "Info", "Sprites/painel", new Color(0.1f, 0.12f, 0.3f, 0.95f));
+            var info = ITMUI.Img(palco, "Info", "Sprites/painel", new Color(0.118f, 0.133f, 0.250f, 0.95f));
             ITMUI.Pos(info.rectTransform, 40, 740, 1880, 1060);
             info.pixelsPerUnitMultiplier = 2f;
             tInfo = ITMUI.Txt(info.transform, "Texto", "", 34, Color.white, TextAnchor.UpperLeft);

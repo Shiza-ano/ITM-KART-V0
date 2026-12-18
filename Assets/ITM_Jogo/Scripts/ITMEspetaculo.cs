@@ -187,7 +187,7 @@ namespace ITMJogo
             var a = cv.gameObject.AddComponent<ITMPoderAnuncio>();
             a.cor = cor;
             a.grupo = ITMUI.PosC(ITMUI.Novo(palco, "Grupo"), 560, 330, 10, 10);
-            var fita = ITMUI.Img(a.grupo, "Fita", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.85f));
+            var fita = ITMUI.Img(a.grupo, "Fita", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.85f));
             ITMUI.Local(fita.rectTransform, 190, 0, 560, 110);
             var ic = ITMUI.Img(a.grupo, "Icone", icone, Color.white); ic.preserveAspect = true;
             if (ic.sprite == null) ic.enabled = false;
@@ -283,7 +283,7 @@ namespace ITMJogo
             var au = boss.gameObject.AddComponent<ITMAuraDourada>(); au.cor = Color.Lerp(cor, Color.white, 0.2f);
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Boss", 30, out cv);
-            var painel = ITMUI.Img(palco, "Painel", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.85f));
+            var painel = ITMUI.Img(palco, "Painel", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.85f));
             ITMUI.PosC(painel.rectTransform, 1640, 300, 470, 96);   // V2.1s: mais abaixo (tapava os tempos)
             var carta = ITMUI.Img(painel.transform, "Carta", ITMVariantes.Carta(ITMTacasAB.Ativa.piloto, 0), Color.white); carta.preserveAspect = true;
             ITMUI.Local(carta.rectTransform, -180, 4, 84, 104);

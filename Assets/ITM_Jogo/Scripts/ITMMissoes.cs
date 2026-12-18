@@ -110,7 +110,7 @@ namespace ITMJogo
                 int id = ids[idx];
                 bool tem = ITMLoja.PilotoDesbloqueado(id);
                 float x = j % 2 == 0 ? 500 : 1420, y = 230 + (j / 2) * 200;
-                var c = ITMUI.Img(palco, "C" + id, "Sprites/painel", tem ? new Color(0.07f, 0.09f, 0.29f, 0.95f) : new Color(0.1f, 0.1f, 0.14f, 0.9f));
+                var c = ITMUI.Img(palco, "C" + id, "Sprites/painel", tem ? new Color(0.071f, 0.078f, 0.165f, 0.95f) : new Color(0.1f, 0.1f, 0.14f, 0.9f));
                 ITMUI.PosC(c.rectTransform, x, y, 880, 180); ITMUI.Contorno(c, FeitasDe(id) == 3 ? ITMUI.Hex("3CC43A") : ITMUI.AzulEscuro, 4f);
                 var cara = ITMUI.Img(c.transform, "Cara", "Caras/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id], tem ? Color.white : new Color(0.15f, 0.15f, 0.2f)); cara.preserveAspect = true;
                 ITMUI.Local(cara.rectTransform, -360, 0, 140, 140);

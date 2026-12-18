@@ -98,7 +98,7 @@ namespace ITMJogo
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Evento Semana", 65, out cv);
             var esc = ITMUI.Img(palco, "Fundo", null, new Color(0.02f, 0.03f, 0.12f, 0.85f)); ITMUI.Encher(esc.rectTransform); esc.raycastTarget = true;
-            var p = ITMUI.Img(palco, "Painel", "Sprites/painel", ITMUI.Hex("1a2170")); ITMUI.PosC(p.rectTransform, 960, 540, 1000, 620); ITMUI.Contorno(p, ITMUI.Amarelo, 6f);
+            var p = ITMUI.Img(palco, "Painel", "Sprites/painel", ITMUI.Hex("232842")); ITMUI.PosC(p.rectTransform, 960, 540, 1000, 620); ITMUI.Contorno(p, ITMUI.Amarelo, 6f);
             var ev = Atual;
             var t = ITMUI.Txt(p.transform, "T", "EVENTO DA SEMANA", 40, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Local(t.rectTransform, 0, 250, 900, 56); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f);
             var n = ITMUI.Txt(p.transform, "N", ev.nome, 64, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(n.rectTransform, 0, 175, 900, 80); ITMUI.Contorno(n, ITMUI.AzulEscuro, 4f);

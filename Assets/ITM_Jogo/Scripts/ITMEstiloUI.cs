@@ -7,14 +7,18 @@ namespace ITMJogo
     // fundo azul-noite com o xadrez de corrida a deslizar, faixa da cor do ecrã, títulos amarelos com contorno.
     public static class ITMEstiloUI
     {
+        // REMAKE: em vez do xadrez, FAIXAS na diagonal (asfalto com riscas de estrada) a deslizar
         static Texture2D texXadrez;
         public static Texture2D Xadrez()
         {
             if (texXadrez != null) return texXadrez;
-            texXadrez = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            var a = new Color(0.10f, 0.13f, 0.40f, 1f); var b = new Color(0.07f, 0.09f, 0.31f, 1f);
-            texXadrez.SetPixels(new[] { a, b, b, a });
-            texXadrez.filterMode = FilterMode.Point; texXadrez.wrapMode = TextureWrapMode.Repeat; texXadrez.Apply();
+            const int n = 32;
+            texXadrez = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var a = new Color(0.071f, 0.078f, 0.165f, 1f); var b = new Color(0.115f, 0.13f, 0.25f, 1f);
+            var px = new Color[n * n];
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) px[y * n + x] = ((x + y) % n) < n / 4 ? b : a;
+            texXadrez.SetPixels(px);
+            texXadrez.filterMode = FilterMode.Bilinear; texXadrez.wrapMode = TextureWrapMode.Repeat; texXadrez.Apply();
             return texXadrez;
         }
 
@@ -22,30 +26,36 @@ namespace ITMJogo
         public static RectTransform Fundo(Transform canvas, Color cor)
         {
             var f = ITMUI.Novo(canvas, "FundoNovo"); ITMUI.Encher(f); f.SetAsFirstSibling();
-            var im = f.gameObject.AddComponent<Image>(); im.color = ITMUI.Hex("0d1140"); im.raycastTarget = true;
+            var im = f.gameObject.AddComponent<Image>(); im.color = ITMUI.Hex("12142A"); im.raycastTarget = true;
             var xr = ITMUI.Novo(f, "Xadrez"); xr.anchorMin = xr.anchorMax = new Vector2(0.5f, 0.5f); xr.sizeDelta = new Vector2(3200, 3200);
             xr.localRotation = Quaternion.Euler(0, 0, 14f);
             var raw = xr.gameObject.AddComponent<RawImage>(); raw.texture = Xadrez(); raw.raycastTarget = false;
-            raw.uvRect = new Rect(0, 0, 3200f / 120f, 3200f / 120f);
+            raw.uvRect = new Rect(0, 0, 3200f / 160f, 3200f / 160f);
             xr.gameObject.AddComponent<ITMXadrezMexe>();
-            var faixa = ITMUI.Img(f, "Faixa", null, new Color(cor.r, cor.g, cor.b, 0.85f));
-            ITMUI.Local(faixa.rectTransform, 0, 470, 3000, 120); faixa.rectTransform.localRotation = Quaternion.Euler(0, 0, -2f);
+            // faixa da cor do ecrã inclinada (a "estrada") com uma risca branca tracejada e uma 2.ª faixa fina coral
+            var faixa = ITMUI.Img(f, "Faixa", null, new Color(cor.r, cor.g, cor.b, 0.9f));
+            ITMUI.Local(faixa.rectTransform, 0, 455, 3200, 150); faixa.rectTransform.localRotation = Quaternion.Euler(0, 0, -6f);
+            var fina = ITMUI.Img(f, "FaixaFina", null, new Color(1f, 0.36f, 0.48f, 0.85f));
+            ITMUI.Local(fina.rectTransform, 0, -470, 3200, 26); fina.rectTransform.localRotation = Quaternion.Euler(0, 0, -6f);
             return f;
         }
 
         public static Text Titulo(Transform pai, string s, float cx, float cy, int tam = 60)
         {
-            var t = ITMUI.Txt(pai, "Titulo", s, tam, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(t.rectTransform, cx, cy, 1400, tam + 30); ITMUI.Contorno(t, ITMUI.AzulEscuro, 4f);
+            var t = ITMUI.Txt(pai, "Titulo", s, Mathf.Max(tam, ITMUI.TamanhoTitulo), ITMUI.Branco, TextAnchor.MiddleCenter);
+            ITMUI.PosC(t.rectTransform, cx, cy, 1500, tam + 30); ITMUI.Sombra(t, ITMUI.AzulEscuro, 5f);
             return t;
         }
 
         // painel de conteúdo: azul-noite translúcido com a borda fina da cor do ecrã
         public static Image Painel(Transform pai, float x0, float y0, float x1, float y1, Color borda)
         {
-            var p = ITMUI.Img(pai, "Painel", "Sprites/painel", new Color(0.04f, 0.06f, 0.22f, 0.9f));
+            var p = ITMUI.Img(pai, "Painel", "Sprites/painel", new Color(ITMUI.Painel.r, ITMUI.Painel.g, ITMUI.Painel.b, 0.94f));
             ITMUI.Pos(p.rectTransform, x0, y0, x1, y1);
-            ITMUI.Contorno(p, borda, 4f);
+            ITMUI.Contorno(p, borda, 3f);
+            var aresta = ITMUI.Img(p.transform, "Aresta", null, borda);   // REMAKE: aresta grossa da cor do ecrã à esquerda
+            aresta.rectTransform.anchorMin = new Vector2(0, 0.08f); aresta.rectTransform.anchorMax = new Vector2(0, 0.92f);
+            aresta.rectTransform.sizeDelta = new Vector2(8, 0); aresta.rectTransform.anchoredPosition = new Vector2(4, 0);
             return p;
         }
     }

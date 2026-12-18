@@ -169,7 +169,7 @@ namespace ITMJogo
 
         static GameObject Bloqueio(Transform pai, int preco)
         {
-            var esc = ITMUI.Img(pai, "Bloqueado", null, new Color(0.07f, 0.08f, 0.24f, 0.55f));
+            var esc = ITMUI.Img(pai, "Bloqueado", null, new Color(0.071f, 0.078f, 0.165f, 0.55f));
             ITMUI.Encher(esc.rectTransform);
             var etiqueta = ITMUI.Img(esc.transform, "Preco", "Sprites/pilula", ITMUI.Laranja);
             var r = etiqueta.rectTransform;

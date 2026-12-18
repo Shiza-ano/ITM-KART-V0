@@ -10,17 +10,20 @@ namespace ITMJogo
     // As coordenadas usam o "palco" de 1920x1080 dos desenhos do Canva (x, y a partir do canto superior esquerdo).
     public static class ITMUI
     {
-        // Paleta do ITM Kart
-        public static readonly Color Laranja = Hex("FF9F1C");       // Laranja Turbo: botões e painéis
-        public static readonly Color LaranjaClaro = Hex("FFB84D");
-        public static readonly Color LaranjaSombra = Hex("D4610F"); // borda de baixo dos botões (efeito 3D)
-        public static readonly Color Azul = Hex("2B2F8F");          // Azul ITM
-        public static readonly Color AzulEscuro = Hex("12164A");    // Azul Noite: texto dos botões, contornos
-        public static readonly Color AzulTurbo = Hex("2F6BEA");     // destaques
-        public static readonly Color AzulCeu = Hex("BFE6FF");
-        public static readonly Color Amarelo = Hex("FFD23F");       // Amarelo Coroa: seleção e avisos
-        public static readonly Color Vermelho = Hex("E63946");      // bloqueado / alertas
-        public static readonly Color Branco = Color.white;
+        // REMAKE (18/12/2026) PALETA "RETA" (interface nova): azul-noite de asfalto, menta de bandeira verde (ação principal),
+        // coral de sinal (destaques e avisos), amarelo de faixa (seleção). Os NOMES ficam (há ~430 usos no jogo); as cores mudam.
+        public static readonly Color Laranja = Hex("2EE6A6");       // Menta: botões principais (era o laranja turbo)
+        public static readonly Color LaranjaClaro = Hex("7CF5CF");
+        public static readonly Color LaranjaSombra = Hex("12142A"); // sombra dura dos botões (azul-noite)
+        public static readonly Color Azul = Hex("232842");          // Painel
+        public static readonly Color AzulEscuro = Hex("12142A");    // Noite: texto dos botões, contornos
+        public static readonly Color AzulTurbo = Hex("FF5C7A");     // Coral: destaques
+        public static readonly Color AzulCeu = Hex("C9CCF2");       // texto secundário
+        public static readonly Color Amarelo = Hex("FFE14D");       // Faixa: seleção e avisos
+        public static readonly Color Vermelho = Hex("FF4D5E");      // bloqueado / alertas
+        public static readonly Color Branco = Hex("F2F3FF");
+        public static readonly Color Painel = Hex("1E2240");        // REMAKE: fundo dos painéis
+        public static readonly Color Linha = Hex("3B4175");         // REMAKE: contornos finos e separadores
 
         public static Color Hex(string h)
         {
@@ -29,16 +32,27 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ recursos
-        static Font fonte;
+        // REMAKE: duas letras — BARLOW CONDENSED (texto, estreita e legível) e BUNGEE (títulos grandes, letreiro de estrada)
+        static Font fonte, fonteTitulo;
         public static Font Fonte
         {
             get
             {
+                if (fonte == null) fonte = Resources.Load<Font>("ITM_Fonte/BarlowCondensed-Bold");
                 if (fonte == null) fonte = Resources.Load<Font>("ITM_Fonte/LilitaOne-Regular");
                 if (fonte == null) fonte = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 return fonte;
             }
         }
+        public static Font FonteTitulo
+        {
+            get
+            {
+                if (fonteTitulo == null) fonteTitulo = Resources.Load<Font>("ITM_Fonte/Bungee");
+                return fonteTitulo != null ? fonteTitulo : Fonte;
+            }
+        }
+        public const int TamanhoTitulo = 50;   // a partir deste tamanho o texto usa a letra dos títulos
 
         // bordas para esticar sem deformar (esquerda, baixo, direita, cima) em píxeis
         public static Vector4 Borda(string nome)
@@ -181,9 +195,10 @@ namespace ITMJogo
         {
             var r = Novo(pai, nome);
             var t = r.gameObject.AddComponent<Text>();
-            t.font = Fonte;
+            bool titulo = tamanho >= TamanhoTitulo;
+            t.font = titulo ? FonteTitulo : Fonte;
             t.text = texto;
-            t.fontSize = tamanho;
+            t.fontSize = titulo ? Mathf.RoundToInt(tamanho * 0.84f) : Mathf.RoundToInt(tamanho * 1.06f);   // a Bungee é larga; a Barlow é estreita
             t.color = cor;
             t.alignment = alinhamento;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -235,11 +250,12 @@ namespace ITMJogo
                 t.lineSpacing = 0.85f;
             }
             // borda de baixo mais escura: botão "3D" ao estilo dos jogos de karts
+            // REMAKE: sombra DURA na diagonal (azul-noite), como um autocolante colado na estrada
             if (cor.a > 0.5f)
             {
                 var sombra = im.gameObject.AddComponent<Shadow>();
-                sombra.effectColor = cor == Laranja ? LaranjaSombra : new Color(cor.r * 0.62f, cor.g * 0.62f, cor.b * 0.62f, 1f);
-                sombra.effectDistance = new Vector2(0, -7);
+                sombra.effectColor = new Color(0.03f, 0.035f, 0.09f, 0.9f);
+                sombra.effectDistance = new Vector2(7, -7);
             }
             im.gameObject.AddComponent<ITMBotaoAnimado>();
             return b;

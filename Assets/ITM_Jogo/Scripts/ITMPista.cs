@@ -689,7 +689,7 @@ namespace ITMJogo
             // HUD agarrado aos cantos do ecrã (não ao palco)
             var raiz = (RectTransform)cv.transform;
 
-            var caixa = ITMUI.Img(raiz, "CaixaPosicao", "Sprites/painel", new Color(0.09f, 0.1f, 0.34f, 0.8f));
+            var caixa = ITMUI.Img(raiz, "CaixaPosicao", "Sprites/painel", new Color(0.118f, 0.133f, 0.250f, 0.8f));
             var cr = caixa.rectTransform;
             cr.anchorMin = cr.anchorMax = new Vector2(1, 0); cr.pivot = new Vector2(1, 0);
             cr.sizeDelta = new Vector2(260, 170); cr.anchoredPosition = new Vector2(-30, 270);

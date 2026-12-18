@@ -60,8 +60,8 @@ namespace ITMJogo
         const float CX = 960f, CY = 455f, LargC = 940f, AltC = 470f, Passo = 720f;
         const float LargM = 176f, AltM = 88f, PassoM = 196f, FitaLarg = 1300f;
 
-        static readonly Color Noite = ITMUI.Hex("0d1140");
-        static readonly Color NoiteClara = ITMUI.Hex("1a2170");
+        static readonly Color Noite = ITMUI.Hex("12142A");
+        static readonly Color NoiteClara = ITMUI.Hex("232842");
 
         public static void Abrir(int mapaInicial, System.Action<int> aoJogar, System.Action aoVoltar)
         {
@@ -117,7 +117,7 @@ namespace ITMJogo
             var lm = ITMUI.Txt(palco, "RotuloModo", "MODO DE JOGO", 26, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(lm.rectTransform, CX, 44, 500, 34);
             ITMUI.Sombra(lm, new Color(0, 0, 0, 0.5f), 2f);
-            var pm = ITMUI.Img(palco, "PilulaModo", "Sprites/pilula", ITMUI.Hex("070a2c"));
+            var pm = ITMUI.Img(palco, "PilulaModo", "Sprites/pilula", ITMUI.Hex("0B0C1C"));
             pilulaModo = pm.rectTransform; ITMUI.PosC(pilulaModo, CX, 106, 640, 82);
             ITMUI.Contorno(pm, new Color(1f, 1f, 1f, 0.18f), 3f);
             pilulaCor = ITMUI.Img(pilulaModo, "Cor", "Sprites/pilula", ITMUI.Vermelho);
@@ -134,7 +134,7 @@ namespace ITMJogo
             caixaDif = ITMUI.Novo(palco, "Dificuldade"); ITMUI.PosC(caixaDif, 1660, 96, 420, 110);
             var ld = ITMUI.Txt(caixaDif, "Rotulo", "DIFICULDADE", 22, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.Local(ld.rectTransform, 0, 36, 400, 30); ITMUI.Sombra(ld, new Color(0, 0, 0, 0.5f), 2f);
-            var pd = ITMUI.Img(caixaDif, "Pilula", "Sprites/pilula", ITMUI.Hex("070a2c"));
+            var pd = ITMUI.Img(caixaDif, "Pilula", "Sprites/pilula", ITMUI.Hex("0B0C1C"));
             ITMUI.Local(pd.rectTransform, 0, -12, 380, 64); ITMUI.Contorno(pd, new Color(1, 1, 1, 0.18f), 3f);
             tDif = ITMUI.Txt(pd.transform, "T", "", 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tDif.rectTransform);
             ITMUI.Contorno(tDif, ITMUI.AzulEscuro, 2f);
@@ -152,7 +152,7 @@ namespace ITMJogo
             for (int c = 0; c < 3; c++)
             {
                 int cc = c;
-                var pc = ITMUI.Img(palco, "Cond" + c, "Sprites/pilula", ITMUI.Hex("070a2c"));
+                var pc = ITMUI.Img(palco, "Cond" + c, "Sprites/pilula", ITMUI.Hex("0B0C1C"));
                 ITMUI.PosC(pc.rectTransform, 470, 52 + c * 56, 400, 48); ITMUI.Contorno(pc, new Color(1, 1, 1, 0.18f), 2f);
                 var rot = ITMUI.Txt(pc.transform, "R", rotulos[c], 18, ITMUI.Amarelo, TextAnchor.MiddleLeft);
                 ITMUI.Local(rot.rectTransform, -96, 0, 140, 40);
@@ -293,13 +293,13 @@ namespace ITMJogo
             {
                 // TAÇAS: cada mapa A-B é uma taça (5 eventos); fechada até venceres o boss da anterior
                 int tc = ITMTacasAB.IndiceDe(m.cena);
-                var faixa = ITMUI.Img(mask.transform, "FaixaTaca", null, new Color(0.03f, 0.04f, 0.18f, 0.78f));
+                var faixa = ITMUI.Img(mask.transform, "FaixaTaca", null, new Color(0.071f, 0.078f, 0.165f, 0.78f));
                 ITMUI.Local(faixa.rectTransform, 0, -AltC * 0.5f + 40, LargC, 80);
                 var tt = ITMUI.Txt(faixa.transform, "T", tc >= 0 ? ITMTacasAB.Lista[tc].nome + "   <color=#FFD23F>" + ITMTacasAB.Feitos(tc) + "/5 ★</color>" : "", 38, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Encher(tt.rectTransform);
                 if (tc >= 0 && !ITMTacasAB.Aberta(tc))
                 {
-                    var tapa2 = ITMUI.Img(mask.transform, "Fechada", null, new Color(0.03f, 0.04f, 0.18f, 0.6f));
+                    var tapa2 = ITMUI.Img(mask.transform, "Fechada", null, new Color(0.071f, 0.078f, 0.165f, 0.6f));
                     ITMUI.Encher(tapa2.rectTransform);
                     var cad2 = ITMUI.Img(mask.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad2.preserveAspect = true;
                     ITMUI.Local(cad2.rectTransform, 0, 40, 120, 120);
@@ -309,7 +309,7 @@ namespace ITMJogo
             }
             if (!m.Disponivel)
             {
-                var tapa = ITMUI.Img(mask.transform, "Bloqueado", null, new Color(0.03f, 0.04f, 0.18f, 0.72f));
+                var tapa = ITMUI.Img(mask.transform, "Bloqueado", null, new Color(0.071f, 0.078f, 0.165f, 0.72f));
                 ITMUI.Encher(tapa.rectTransform);
                 var cad = ITMUI.Img(mask.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
                 ITMUI.Local(cad.rectTransform, 0, 30, 130, 130);
@@ -370,7 +370,7 @@ namespace ITMJogo
         {
             if (texXadrez != null) return texXadrez;
             texXadrez = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            var a = new Color(0.10f, 0.13f, 0.40f, 1f); var b = new Color(0.07f, 0.09f, 0.31f, 1f);
+            var a = new Color(0.118f, 0.133f, 0.250f, 1f); var b = new Color(0.118f, 0.133f, 0.250f, 1f);
             texXadrez.SetPixels(new[] { a, b, b, a });
             texXadrez.filterMode = FilterMode.Point; texXadrez.wrapMode = TextureWrapMode.Repeat;
             texXadrez.Apply();
@@ -437,7 +437,7 @@ namespace ITMJogo
             tCond[2].text = ITMCondicoes.EspelhoEscolhido ? "<color=#FFD23F>LIGADO</color>" : "DESLIGADO";
         }
 
-        static readonly string[] CoresDif = { "7CC44A", "FFD23F", "FF9F1C", "E63946" };
+        static readonly string[] CoresDif = { "7CC44A", "FFD23F", "2EE6A6", "E63946" };
         void MudarDif(int d)
         {
             ITMTacasAB.EventoAtivo = -1;

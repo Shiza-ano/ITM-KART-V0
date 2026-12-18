@@ -136,7 +136,7 @@ namespace ITMJogo
         // painel do menu principal: escolher a equipa da semana / ver os pontos
         public static void Painel(RectTransform palco, float cx, float cy)
         {
-            var p = ITMUI.Img(palco, "Equipas", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.9f));
+            var p = ITMUI.Img(palco, "Equipas", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.9f));
             ITMUI.PosC(p.rectTransform, cx, cy, 460, 150);
             int eq = Equipa;
             ITMUI.Contorno(p, eq == 0 ? ITMUI.Hex("FFD23F") : ITMUI.Hex(CoresEquipa[eq]), 4f);
@@ -175,7 +175,7 @@ namespace ITMJogo
                 return imponente ? new Paleta { escuro = new Color(0.05f, 0.01f, 0.08f), claro = new Color(0.62f, 0.32f, 0.95f), brilho = new Color(0.9f, 0.35f, 1f), pele = new Color(0.45f, 0.35f, 0.6f), metal = 0.5f }
                                  : new Paleta { escuro = new Color(0.07f, 0.03f, 0.11f), claro = new Color(0.5f, 0.3f, 0.78f), brilho = new Color(0.75f, 0.25f, 1f), pele = new Color(0.55f, 0.47f, 0.66f), metal = 0.3f };
             if (v == ITMVariantes.EqDino)   // v0.9p: as cores do Dino (azul, com os óculos cor-de-rosa)
-                return new Paleta { escuro = new Color(0.04f, 0.1f, 0.38f), claro = new Color(0.35f, 0.62f, 1f), brilho = new Color(1f, 0.35f, 0.62f), metal = 0.15f };
+                return new Paleta { escuro = new Color(0.118f, 0.133f, 0.250f), claro = new Color(0.35f, 0.62f, 1f), brilho = new Color(1f, 0.35f, 0.62f), metal = 0.15f };
             return new Paleta { escuro = new Color(0.32f, 0.05f, 0.02f), claro = new Color(1f, 0.58f, 0.18f), brilho = new Color(1f, 0.45f, 0.08f), metal = 0.2f };
         }
 

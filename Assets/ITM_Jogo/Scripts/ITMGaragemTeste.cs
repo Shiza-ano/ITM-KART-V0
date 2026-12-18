@@ -492,14 +492,14 @@ namespace ITMJogo
 
             // v0.8e: interface nova (ideia do Augusto): carteira em cima, cartão branco com ícones, botão verde
             // que cresce e mostra o preço (2.º clique compra), placa em escudo com o nível de poder (VL)
-            var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.Hex("1e1f24"));
+            var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.Hex("1E2240"));
             ITMUI.PosC(cart.rectTransform, 205, 92, 330, 74);
             var moeda = ITMUI.Img(palco, "Moeda", "Sprites/moeda", Color.white); moeda.preserveAspect = true;
             ITMUI.PosC(moeda.rectTransform, 62, 92, 96, 96);
             tCarteira = ITMUI.Txt(cart.transform, "Valor", "", 40, ITMUI.Hex("ffb43a"), TextAnchor.MiddleLeft);
             ITMUI.Local(tCarteira.rectTransform, 30, 0, 250, 60);
             // V2.1r: contador de JOIAS por baixo das moedas (antes não aparecia em lado nenhum da garagem)
-            var cartJ = ITMUI.Img(palco, "CarteiraJoias", "Sprites/pilula", ITMUI.Hex("1e1f24"));
+            var cartJ = ITMUI.Img(palco, "CarteiraJoias", "Sprites/pilula", ITMUI.Hex("1E2240"));
             ITMUI.PosC(cartJ.rectTransform, 560, 92, 280, 64);   // ao lado das moedas (por baixo tapava o cartão)
             var joia = ITMUI.Img(palco, "Joia", "Sprites/joia", Color.white); joia.preserveAspect = true;
             ITMUI.PosC(joia.rectTransform, 435, 92, 76, 76);
@@ -729,7 +729,7 @@ namespace ITMJogo
             // candeeiros pendurados (fio a subir para o teto, que fica fora do ecrã) com luz pontual
             foreach (var x in new[] { -2.2f, 1.6f })
             {
-                Forma(PrimitiveType.Cylinder, t, new Vector3(x, 3.5f, -4.4f), new Vector3(0.02f, 1.1f, 0.02f), ITMUI.Hex("1b1c22"), 0f);
+                Forma(PrimitiveType.Cylinder, t, new Vector3(x, 3.5f, -4.4f), new Vector3(0.02f, 1.1f, 0.02f), ITMUI.Hex("1A1D33"), 0f);
                 Forma(PrimitiveType.Sphere, t, new Vector3(x, 2.4f, -4.4f), new Vector3(0.7f, 0.32f, 0.7f), ITMUI.Hex("2f5a3a"), 0.008f);
                 Brilho(t, PrimitiveType.Sphere, new Vector3(x, 2.3f, -4.4f), new Vector3(0.36f, 0.2f, 0.36f), "fff2c0", 1.2f);
                 var lp = new GameObject("Candeeiro"); lp.transform.SetParent(t, false); lp.transform.localPosition = new Vector3(x, 2.1f, -4.2f);
@@ -1305,7 +1305,7 @@ namespace ITMJogo
             escondidosEmotes.Clear();
             foreach (Transform f in palco)
                 if (f.gameObject.activeSelf && f.name != "Carteira" && f.name != "Moeda" && f.name != "Aviso") { f.gameObject.SetActive(false); escondidosEmotes.Add(f.gameObject); }
-            var fundo = ITMUI.Img(palco, "Emotes", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.92f));
+            var fundo = ITMUI.Img(palco, "Emotes", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.92f));
             fundo.raycastTarget = true;
             ITMUI.PosC(fundo.rectTransform, 520, 560, 960, 900);
             ITMUI.Contorno(fundo, ITMUI.Hex("b040ff"), 5f);
@@ -1327,7 +1327,7 @@ namespace ITMJogo
         void CartaoEmote(Transform pai, int e, float x, float y, float w, float h, bool aberto, bool exclusivo)
         {
             bool equipado = exclusivo ? ITMLoja.UsaExclusivo(pilotoAtual) : ITMLoja.EmoteEquipado == e && !ITMLoja.UsaExclusivo(pilotoAtual);   // v0.9o
-            var cor = exclusivo ? (aberto ? ITMUI.Hex("b040ff") : ITMUI.Hex("3a2a5a")) : (aberto ? ITMUI.Hex("2b2f8f") : ITMUI.Hex("23263a"));
+            var cor = exclusivo ? (aberto ? ITMUI.Hex("b040ff") : ITMUI.Hex("3a2a5a")) : (aberto ? ITMUI.Hex("232842") : ITMUI.Hex("23263a"));
             var b = ITMUI.Botao(pai, "Emote" + e, "Sprites/pilula", cor, "", 0, Color.white, () => CarregarEmote(e, aberto, exclusivo));
             ITMUI.Local((RectTransform)b.transform, x, y, w, h);
             if (e == emoteSel) ITMUI.Contorno(b.GetComponent<Image>(), ITMUI.Amarelo, 4f);

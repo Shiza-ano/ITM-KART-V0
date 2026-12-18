@@ -28,7 +28,7 @@ namespace ITMJogo
             var tc = ITMTacasAB.Ativa;
             int t_ = Mathf.Clamp(ITMTacasAB.TacaAtiva, 0, ITMTacasAB.FraseInicio.Length - 1);
             var cor = ITMUI.Hex(tc.cor);
-            var p = ITMUI.Img(palco, "Cartao", "Sprites/painel", derrota ? ITMUI.Hex("3a3d44") : ITMUI.Hex("12164a"));
+            var p = ITMUI.Img(palco, "Cartao", "Sprites/painel", derrota ? ITMUI.Hex("3a3d44") : ITMUI.Hex("12142A"));
             cartao = p.rectTransform; ITMUI.PosC(cartao, 1420, derrota ? 300 : 760, 860, 300);
             ITMUI.Contorno(p, derrota ? ITMUI.Hex("9a9aa0") : cor, 6f);
             ITMUI.Sombra(p, new Color(0, 0, 0, 0.5f), 10f);

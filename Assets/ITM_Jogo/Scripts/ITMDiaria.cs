@@ -61,7 +61,7 @@ namespace ITMJogo
             {
                 bool feito = i < dia, hoje = i == dia, grande = i == Premios.Length - 1;
                 float x = 960 + (i - 3) * 196;
-                var c = ITMUI.Img(palco, "Dia" + i, "Sprites/painel", feito ? ITMUI.Hex("2BA84A") : hoje ? ITMUI.Laranja : new Color(0.1f, 0.13f, 0.4f, 0.95f));
+                var c = ITMUI.Img(palco, "Dia" + i, "Sprites/painel", feito ? ITMUI.Hex("2BA84A") : hoje ? ITMUI.Laranja : new Color(0.118f, 0.133f, 0.250f, 0.95f));
                 ITMUI.PosC(c.rectTransform, x, 520, grande ? 184 : 172, grande ? 290 : 260);
                 c.pixelsPerUnitMultiplier = 1.5f;
                 ITMUI.Contorno(c, hoje ? ITMUI.Amarelo : ITMUI.AzulEscuro, hoje ? 6f : 3f);

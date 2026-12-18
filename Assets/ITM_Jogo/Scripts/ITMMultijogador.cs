@@ -85,10 +85,10 @@ namespace ITMJogo
                 im.raycastTarget = false;
                 return im;
             };
-            Faixa("Fundo", 14f, ITMUI.Hex("0d1140"));
+            Faixa("Fundo", 14f, ITMUI.Hex("12142A"));
             Faixa("Laranja", 6f, ITMUI.Laranja);
             Faixa("Amarelo", 2f, ITMUI.Amarelo);
-            var vs = ITMUI.Img(raiz, "VS", "Sprites/circulo", ITMUI.Hex("0d1140"));
+            var vs = ITMUI.Img(raiz, "VS", "Sprites/circulo", ITMUI.Hex("12142A"));
             var vr = vs.rectTransform; vr.anchorMin = vr.anchorMax = new Vector2(0.5f, 0.5f); vr.sizeDelta = new Vector2(64, 64); vr.anchoredPosition = Vector2.zero;
             ITMUI.Contorno(vs, ITMUI.Laranja, 3f); vs.raycastTarget = false;
             var tv = ITMUI.Txt(vs.transform, "T", "VS", 28, ITMUI.Amarelo, TextAnchor.MiddleCenter);
@@ -160,7 +160,7 @@ namespace ITMJogo
             ITMUI.Contorno(etiqueta, ITMUI.AzulEscuro, 3);
 
             // caixa da posição (a mesma do jogador 1)
-            var caixa = ITMUI.Img(raiz, "CaixaPosicao", "Sprites/painel", new Color(0.09f, 0.1f, 0.34f, 0.8f));
+            var caixa = ITMUI.Img(raiz, "CaixaPosicao", "Sprites/painel", new Color(0.118f, 0.133f, 0.250f, 0.8f));
             var cr = caixa.rectTransform;
             cr.anchorMin = cr.anchorMax = new Vector2(1, 0); cr.pivot = new Vector2(1, 0);
             cr.sizeDelta = new Vector2(260, 170); cr.anchoredPosition = new Vector2(-30, 270);

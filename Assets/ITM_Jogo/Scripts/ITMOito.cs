@@ -51,7 +51,7 @@ namespace ITMJogo
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Top10", 70, out cv);
             var esc = ITMUI.Img(palco, "Fundo", null, new Color(0.02f, 0.03f, 0.12f, 0.9f)); ITMUI.Encher(esc.rectTransform); esc.raycastTarget = true;
-            var p = ITMUI.Img(palco, "P", "Sprites/painel", ITMUI.Hex("1a2170")); ITMUI.PosC(p.rectTransform, 960, 540, 900, 900); ITMUI.Contorno(p, ITMUI.Amarelo, 6f);
+            var p = ITMUI.Img(palco, "P", "Sprites/painel", ITMUI.Hex("232842")); ITMUI.PosC(p.rectTransform, 960, 540, 900, 900); ITMUI.Contorno(p, ITMUI.Amarelo, 6f);
             var t = ITMUI.Txt(p.transform, "T", "TOP 10 · " + m.nome, 44, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Local(t.rectTransform, 0, 390, 820, 60); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(t, 44, 20);
             var recs = ITMContraRelogio.Recordes(m.cena);
             for (int k = 0; k < 10; k++)
@@ -97,7 +97,7 @@ namespace ITMJogo
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Minimapa", 20, out cv);
             transform.SetParent(cv.transform, false);
-            var fundo = ITMUI.Img(palco, "Fundo", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.55f));
+            var fundo = ITMUI.Img(palco, "Fundo", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.55f));
             caixa = ITMUI.PosC(fundo.rectTransform, 170, 880, Tam + 30, Tam + 30);
             var P = pista.pontos;
             mn = new Vector2(float.MaxValue, float.MaxValue); mx = -mn;
@@ -161,7 +161,7 @@ namespace ITMJogo
             transform.SetParent(cv.transform, false);
             txt = ITMUI.Txt(palco, "T", ITMConducao.TeclaItem(1) + " = ITEM     SHIFT = DRIFT     " + ITMConducao.TeclaSalto(1) + " = SALTO", 26, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(txt.rectTransform, 960, 1040, 1200, 40); ITMUI.Contorno(txt, ITMUI.AzulEscuro, 3f);
-            caixa = ITMUI.Img(palco, "Dica", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.88f)); ITMUI.PosC(caixa.rectTransform, 960, 888, 640, 76);   // V2.1s: por baixo das dicas grandes (ficavam por cima)
+            caixa = ITMUI.Img(palco, "Dica", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.88f)); ITMUI.PosC(caixa.rectTransform, 960, 888, 640, 76);   // V2.1s: por baixo das dicas grandes (ficavam por cima)
             ITMUI.Contorno(caixa, ITMUI.Amarelo, 4f);
             dica = ITMUI.Txt(caixa.transform, "T", "", 38, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(dica.rectTransform); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 3f);
             caixa.gameObject.SetActive(false);

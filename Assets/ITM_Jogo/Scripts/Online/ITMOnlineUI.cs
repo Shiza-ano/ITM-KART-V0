@@ -36,7 +36,7 @@ namespace ITMJogo
         }
 
         static readonly Color Roxo = new Color(0.69f, 0.25f, 1f);
-        static readonly Color Painel = new Color(0.04f, 0.05f, 0.2f, 0.9f);
+        static readonly Color Painel = new Color(0.071f, 0.078f, 0.165f, 0.9f);
 
         public static void AbrirMenu() { Abrir().Mostrar(ITMOnline.Ativo ? Ecra.Sala : ITMOnline.ALigar ? Ecra.ALigar : Ecra.Entrada); }
         public static void AbrirSala() { Abrir().Mostrar(Ecra.Sala); }
@@ -54,7 +54,7 @@ namespace ITMJogo
         {
             palco = ITMUI.NovoCanvas("UI Online Menu", 70, out cv);
             cv.transform.SetParent(transform, false);
-            var fundo = ITMUI.Img(cv.transform, "Fundo", null, new Color(0.06f, 0.03f, 0.18f, 1f));
+            var fundo = ITMUI.Img(cv.transform, "Fundo", null, new Color(0.071f, 0.078f, 0.165f, 1f));
             ITMUI.Encher(fundo.rectTransform); fundo.rectTransform.SetAsFirstSibling(); fundo.raycastTarget = true;
             campoIp = PlayerPrefs.GetString("ITM_On_Ip", "192.168.1.");
             ITMOnline.Mudou += QuandoMuda;
@@ -145,7 +145,7 @@ namespace ITMJogo
                    "ENTRAR", () => { erro = ""; ITMOnline.EntrarLan(campoIp); if (ITMOnline.ALigar) Mostrar(Ecra.ALigar); });
 
             // missão online
-            var mi = ITMUI.Img(conteudo, "Missao", "Sprites/pilula", new Color(0.03f, 0.04f, 0.18f, 0.85f));
+            var mi = ITMUI.Img(conteudo, "Missao", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.85f));
             ITMUI.PosC(mi.rectTransform, 960, 905, 1300, 70); ITMUI.Contorno(mi, Roxo, 3f);
             string tm = ITMMissaoOnline.Completa
                 ? "<color=#7CFF8A>MISSÃO ONLINE COMPLETA</color> · título PILOTO ONLINE · vitórias online: " + ITMMissaoOnline.Vitorias
@@ -378,7 +378,7 @@ namespace ITMJogo
             var t = ITMUI.Txt(fundo.transform, "Texto", "", 32, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Encher(t.rectTransform);
             t.supportRichText = false;
-            var ph = ITMUI.Txt(fundo.transform, "Dica", dica, 26, new Color(0.07f, 0.09f, 0.29f, 0.45f), TextAnchor.MiddleCenter);
+            var ph = ITMUI.Txt(fundo.transform, "Dica", dica, 26, new Color(0.071f, 0.078f, 0.165f, 0.45f), TextAnchor.MiddleCenter);
             ITMUI.Encher(ph.rectTransform);
             var campo = fundo.gameObject.AddComponent<InputField>();
             campo.textComponent = t;

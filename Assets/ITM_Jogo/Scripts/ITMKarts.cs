@@ -28,10 +28,10 @@ namespace ITMJogo
             new Skin { corpo = H("1F4FD8"), detalhe = H("FFFFFF"), chassis = H("16245E"), rodas = H("1A1A1A"), painel = "estrela" },           // azul (Dino)
             new Skin { corpo = H("F2F2F2"), detalhe = H("16161A"), chassis = H("1A1A1A"), rodas = H("1A1A1A"), painel = "raio" },              // branco e preto
             new Skin { corpo = H("1C0E0E"), detalhe = H("FF5A1F"), chassis = H("3A0E0E"), rodas = H("140808"), lados = "chama", painel = "chama" }, // magma (chamas)
-            new Skin { corpo = H("FFC93C"), detalhe = H("2B2F8F"), chassis = H("2B2F8F"), rodas = H("1A1A1A"), painel = "raio" },              // amarelo e azul
-            new Skin { corpo = H("2B2F8F"), detalhe = H("FFC93C"), chassis = H("12164A"), rodas = H("1A1A1A"), painel = "coroa", lados = "logo" }, // ITM
-            new Skin { corpo = H("ED5C94"), detalhe = H("40CCCC"), chassis = H("2B2F8F"), rodas = H("1A1A1A"), painel = "estrela" },           // rosa favela
-            new Skin { corpo = H("1FA34A"), detalhe = H("FFD23F"), chassis = H("12164A"), rodas = H("1A1A1A"), painel = "estrela" },           // verde e amarelo
+            new Skin { corpo = H("FFC93C"), detalhe = H("232842"), chassis = H("232842"), rodas = H("1A1A1A"), painel = "raio" },              // amarelo e azul
+            new Skin { corpo = H("232842"), detalhe = H("FFC93C"), chassis = H("12142A"), rodas = H("1A1A1A"), painel = "coroa", lados = "logo" }, // ITM
+            new Skin { corpo = H("ED5C94"), detalhe = H("40CCCC"), chassis = H("232842"), rodas = H("1A1A1A"), painel = "estrela" },           // rosa favela
+            new Skin { corpo = H("1FA34A"), detalhe = H("FFD23F"), chassis = H("12142A"), rodas = H("1A1A1A"), painel = "estrela" },           // verde e amarelo
         };
 
         public struct Opcao

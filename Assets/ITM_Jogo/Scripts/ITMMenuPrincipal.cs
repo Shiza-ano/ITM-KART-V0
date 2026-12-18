@@ -46,7 +46,7 @@ namespace ITMJogo
             grad.anchoredPosition = Vector2.zero; grad.SetSiblingIndex(1);
             var gi = grad.gameObject.AddComponent<RawImage>(); gi.raycastTarget = false;
             var gt = new Texture2D(64, 1, TextureFormat.RGBA32, false); gt.wrapMode = TextureWrapMode.Clamp;
-            for (int x = 0; x < 64; x++) { float u = x / 63f; gt.SetPixel(x, 0, new Color(0.05f, 0.03f, 0.18f, 0.28f * (1f - u * u))); }   // V2: quase nada (o fundo novo vê-se inteiro)
+            for (int x = 0; x < 64; x++) { float u = x / 63f; gt.SetPixel(x, 0, new Color(0.071f, 0.078f, 0.165f, 0.28f * (1f - u * u))); }   // V2: quase nada (o fundo novo vê-se inteiro)
             gt.Apply(); gi.texture = gt;
 
             // V2.1: bandeira axadrezada a ondular no lado esquerdo, atrás do logo e dos botões
@@ -109,7 +109,7 @@ namespace ITMJogo
             for (int i = 0; i < 4; i++)
             {
                 int k = i;
-                var b = ITMUI.Botao(palco, "Pilula_" + dicas[i], "Sprites/circulo", ITMUI.Hex("1a2170"), null, 0, Color.white, () => CarregouPilula(k));
+                var b = ITMUI.Botao(palco, "Pilula_" + dicas[i], "Sprites/circulo", ITMUI.Hex("232842"), null, 0, Color.white, () => CarregouPilula(k));
                 ITMUI.PosC((RectTransform)b.transform, xs[i], 62, 78, 78); Ancorar((RectTransform)b.transform, 1f, 1f);
                 ITMUI.Sombra(b.GetComponent<Image>(), new Color(0f, 0f, 0.1f, 0.55f), 4f);
                 ITMUI.Contorno(b.GetComponent<Image>(), ITMUI.Amarelo, 3f);
@@ -124,7 +124,7 @@ namespace ITMJogo
 
             // V2.1r: a legenda aparece numa pílula por BAIXO do ícone em que o rato está (antes era uma caixa de 34 px
             // encostada à direita e o "CRÉDITOS" ficava cortado)
-            fundoLegenda = ITMUI.Img(palco, "LegendaFundo", "Sprites/pilula", new Color(0.04f, 0.06f, 0.24f, 0.92f));
+            fundoLegenda = ITMUI.Img(palco, "LegendaFundo", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.92f));
             ITMUI.PosC(fundoLegenda.rectTransform, 1770, 136, 200, 50); Ancorar(fundoLegenda.rectTransform, 1f, 1f);
             ITMUI.Contorno(fundoLegenda, ITMUI.Amarelo, 2f); fundoLegenda.raycastTarget = false;
             legenda = ITMUI.Txt(fundoLegenda.transform, "Legenda", "", 26, Color.white, TextAnchor.MiddleCenter);
@@ -136,7 +136,7 @@ namespace ITMJogo
             ITMUI.Contorno(aviso, ITMUI.AzulEscuro, 3);
 
             // carteira de moedas (debaixo do logo)
-            var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.Hex("1e1f24"));
+            var cart = ITMUI.Img(palco, "Carteira", "Sprites/pilula", ITMUI.Hex("1E2240"));
             ITMUI.PosC(cart.rectTransform, 1410, 62, 210, 66); Ancorar(cart.rectTransform, 1f, 1f);
             ITMUI.Contorno(cart, ITMUI.Amarelo, 2f); ITMUI.Sombra(cart, new Color(0f, 0f, 0.1f, 0.55f), 4f);
             cart.pixelsPerUnitMultiplier = 128f / 66f;
@@ -145,7 +145,7 @@ namespace ITMJogo
             tCarteira = ITMUI.Txt(cart.transform, "Valor", "x " + ITMLoja.Moedas, 36, ITMUI.Amarelo, TextAnchor.MiddleLeft);
             ITMUI.Local(tCarteira.rectTransform, 30, 0, 130, 60);
             // V2.1r: as JOIAS também à vista no menu (ao lado das moedas)
-            var cartJ = ITMUI.Img(palco, "CarteiraJoias", "Sprites/pilula", ITMUI.Hex("1e1f24"));
+            var cartJ = ITMUI.Img(palco, "CarteiraJoias", "Sprites/pilula", ITMUI.Hex("1E2240"));
             ITMUI.PosC(cartJ.rectTransform, 1185, 62, 190, 66); Ancorar(cartJ.rectTransform, 1f, 1f);
             ITMUI.Contorno(cartJ, ITMUI.Hex("3FE0D0"), 2f); ITMUI.Sombra(cartJ, new Color(0f, 0f, 0.1f, 0.55f), 4f);
             cartJ.pixelsPerUnitMultiplier = 128f / 66f;
@@ -180,7 +180,7 @@ namespace ITMJogo
         // ------------------------------------------------------------ v0.9o JOGAR JÁ
         // ------------------------------------------------------------ V2 IDENTIDADE VISUAL (botões e painéis iguais em todo o menu)
         static readonly Color CorJogar = ITMUI.Hex("38c43a"), CorSecundario = ITMUI.Hex("ffc72c"), CorJogarJa = ITMUI.Hex("2aa8e8");
-        static readonly Color CorPainel = new Color(0.06f, 0.07f, 0.26f, 0.9f);
+        static readonly Color CorPainel = new Color(0.071f, 0.078f, 0.165f, 0.9f);
 
         // botão "3D" de jogo mobile: lábio escuro por baixo (sombra da própria imagem), contorno azul-noite, brilho
         // branco na metade de cima e uma linha de luz no topo
@@ -313,7 +313,7 @@ namespace ITMJogo
         RectTransform faixaPasse;
         void FaixaPasse()
         {
-            var f = ITMUI.Botao(palco, "Passe", "Sprites/painel", new Color(0.04f, 0.05f, 0.2f, 0.9f), null, 0, Color.white, AbrirHistoriaMenu);
+            var f = ITMUI.Botao(palco, "Passe", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.9f), null, 0, Color.white, AbrirHistoriaMenu);
             var fr = (RectTransform)f.transform; ITMUI.PosC(fr, 960, 989, 1820, 138); faixaPasse = fr;
             EstiloPainel(f.GetComponent<Image>()); Ancorar(fr, 0.5f, 0f);   // V2: colada ao fundo do ecrã em qualquer proporção
             // V2.1: o passe estica até 64 px das bordas do ecrã, sempre centrado; o conteúdo fica ao meio
@@ -342,7 +342,7 @@ namespace ITMJogo
                 ITMUI.Local(foto.rectTransform, 0, 14, 200, 416); foto.raycastTarget = false;   // V2.1g: a arte do bioma (parte do meio)
                 var simbM = ITMUI.Img(moldura.transform, "Simbolo", ITMHistoria.Simbolo(b), aberto ? Color.white : new Color(0.45f, 0.45f, 0.55f)); simbM.preserveAspect = true;
                 ITMUI.Local(simbM.rectTransform, -78, 34, 54, 54); simbM.raycastTarget = false;
-                var faixaN = ITMUI.Img(mask.transform, "Faixa", null, new Color(0.03f, 0.04f, 0.18f, 0.72f));
+                var faixaN = ITMUI.Img(mask.transform, "Faixa", null, new Color(0.071f, 0.078f, 0.165f, 0.72f));
                 ITMUI.Local(faixaN.rectTransform, 0, -30, 200, 38); faixaN.raycastTarget = false;
                 var tn = ITMUI.Txt(faixaN.transform, "T", aberto ? bi.nome + "  <color=#FFD23F>★" + ITMHistoria.EstrelasBioma(b) + "</color>" : bi.nome, 18, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Encher(tn.rectTransform); ITMUI.UmaLinha(tn, 18, 10); tn.raycastTarget = false;
@@ -585,7 +585,7 @@ namespace ITMJogo
 
         void LinhaDesafio(Transform p, ITMDesafios.Desafio d, float y, bool semanal)
         {
-            var c = ITMUI.Img(p, "Desafio", "Sprites/painel", d.feito ? new Color(0.24f, 0.7f, 0.29f, 0.95f) : (semanal ? new Color(0.61f, 0.3f, 1f, 0.9f) : new Color(0.07f, 0.09f, 0.29f, 0.9f)));
+            var c = ITMUI.Img(p, "Desafio", "Sprites/painel", d.feito ? new Color(0.24f, 0.7f, 0.29f, 0.95f) : (semanal ? new Color(0.61f, 0.3f, 1f, 0.9f) : new Color(0.071f, 0.078f, 0.165f, 0.9f)));
             ITMUI.Local(c.rectTransform, 0, y, 1150, 112);
             c.pixelsPerUnitMultiplier = 2.5f;
             var t = ITMUI.Txt(c.transform, "Texto", (semanal ? "<color=#FFD23F>SEMANAL:</color> " : "") + ITMDesafios.Texto(d), 30, Color.white, TextAnchor.MiddleLeft);
@@ -651,7 +651,7 @@ namespace ITMJogo
             ITMUI.Encher(escuro.rectTransform);
             escuro.raycastTarget = true;
             // v0.9o: painel no estilo novo (azul-noite, faixa amarela com o título, borda clara)
-            var p = ITMUI.Img(escuro.transform, "Painel", "Sprites/painel", new Color(0.05f, 0.07f, 0.25f, 0.97f));
+            var p = ITMUI.Img(escuro.transform, "Painel", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.97f));
             ITMUI.Local(p.rectTransform, 0, 0, 900, h);
             ITMUI.Contorno(p, new Color(1f, 1f, 1f, 0.2f), 4f);
             // V2.1r: clicar FORA do painel fecha (testers); clicar no painel não

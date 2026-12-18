@@ -307,7 +307,7 @@ namespace ITMJogo
             var ests = new List<RectTransform>();
             for (int k = 0; k < 3; k++)
             {
-                var e = ITMUI.Img(palco, "Estrela" + k, "Sprites/circulo", k < est ? ITMUI.Amarelo : ITMUI.Hex("3a3d64"));
+                var e = ITMUI.Img(palco, "Estrela" + k, "Sprites/circulo", k < est ? ITMUI.Amarelo : ITMUI.Hex("3B4175"));
                 ITMUI.PosC(e.rectTransform, 960 + (k - 1) * 170, 560 - (k == 1 ? 30 : 0), 140, 140);
                 ITMUI.Contorno(e, ITMUI.AzulEscuro, 5f);
                 var tt = ITMUI.Txt(e.transform, "T", (k == 0 ? 35 : k == 1 ? 55 : 75) + "%", 34, ITMUI.AzulEscuro, TextAnchor.MiddleCenter); ITMUI.Encher(tt.rectTransform);
@@ -429,7 +429,7 @@ namespace ITMJogo
                 int id = j1 ? Piloto(1) : j2 ? Piloto(2) : ITMPista.PilotoDe(k);
                 string nome = j1 ? ITMProgresso.Nome(1) : j2 ? ITMProgresso.Nome(2) : id >= 0 ? ITMElenco.Nomes[id].ToUpperInvariant() : "BOT";
                 float t = pista.TempoFinal(k);
-                var linha = ITMUI.Img(raiz, "Linha" + i, "Sprites/pilula", eu ? new Color(1f, 0.62f, 0.11f, 0.95f) : new Color(0.07f, 0.09f, 0.29f, 0.9f));
+                var linha = ITMUI.Img(raiz, "Linha" + i, "Sprites/pilula", eu ? new Color(1f, 0.62f, 0.11f, 0.95f) : new Color(0.071f, 0.078f, 0.165f, 0.9f));
                 float y = topo - 110f - i * 64f;
                 ITMUI.Local(linha.rectTransform, 0, y, 540, 58);
                 linha.pixelsPerUnitMultiplier = 128f / 58f;
@@ -471,7 +471,7 @@ namespace ITMJogo
         // ------------------------------------------------------------ taça
         RectTransform Painel(string titulo, float cx, float cy, float w, float h, Color cor)
         {
-            var p = ITMUI.Img(palco, "Painel", "Sprites/painel", new Color(0.07f, 0.09f, 0.29f, 0.92f));
+            var p = ITMUI.Img(palco, "Painel", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.92f));
             ITMUI.PosC(p.rectTransform, cx, cy, w, h);
             p.pixelsPerUnitMultiplier = 1.5f;
             var mold = ITMUI.Img(p.transform, "Moldura", "Sprites/moldura", cor);
@@ -583,7 +583,7 @@ namespace ITMJogo
         // ------------------------------------------------------------ confetis no ecrã
         IEnumerator Confetis(int n)
         {
-            string[] cores = { "FFD23F", "FF9F1C", "2F6BEA", "E63946", "FFFFFF", "40CCCC", "ED5C94" };
+            string[] cores = { "FFD23F", "2EE6A6", "2F6BEA", "E63946", "FFFFFF", "40CCCC", "ED5C94" };
             var lista = new List<RectTransform>();
             var vel = new List<Vector3>();
             for (int i = 0; i < n; i++)

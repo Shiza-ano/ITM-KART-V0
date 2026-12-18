@@ -196,7 +196,7 @@ namespace ITMJogo
             var fr = ITMUI.Txt(raiz, "F", frase, 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(fr.rectTransform, 0, -112, W - 60, 80);
             ITMUI.Contorno(fr, ITMUI.AzulEscuro, 3f); fr.raycastTarget = false;
             // pílula de progresso
-            var pil = ITMUI.Img(raiz, "Progresso", "Sprites/pilula", new Color(0.03f, 0.04f, 0.18f, 0.75f)); ITMUI.Local(pil.rectTransform, 0, -192, 620, 56); pil.raycastTarget = false;
+            var pil = ITMUI.Img(raiz, "Progresso", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.75f)); ITMUI.Local(pil.rectTransform, 0, -192, 620, 56); pil.raycastTarget = false;
             var inf = ITMUI.Txt(pil.transform, "I", info, 26, ITMUI.Amarelo, TextAnchor.MiddleCenter); ITMUI.Encher(inf.rectTransform);
             inf.rectTransform.offsetMin = new Vector2(20, 4); inf.rectTransform.offsetMax = new Vector2(-20, -4); ITMUI.UmaLinha(inf, 26, 14); inf.raycastTarget = false;
             // botão JOGAR dentro do cartão
@@ -255,7 +255,7 @@ namespace ITMJogo
             ITMUI.Sombra(simb, new Color(0, 0, 0.1f, 0.5f), 5f);
             var num = ITMUI.Txt(raiz, "Num", (i + 1).ToString(), 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(num.rectTransform, -112, 300, 50, 50); ITMUI.Contorno(num, ITMUI.AzulEscuro, 3f); num.raycastTarget = false;
             // em baixo: estrelas e pistas feitas
-            var baixo = ITMUI.Img(mask.transform, "Baixo", null, new Color(0.03f, 0.04f, 0.18f, 0.82f)); ITMUI.Local(baixo.rectTransform, 0, -215, 250, 90); baixo.raycastTarget = false;
+            var baixo = ITMUI.Img(mask.transform, "Baixo", null, new Color(0.071f, 0.078f, 0.165f, 0.82f)); ITMUI.Local(baixo.rectTransform, 0, -215, 250, 90); baixo.raycastTarget = false;
             int feitas = 0; for (int q = 0; q < ITMHistoria.NPistas; q++) if (ITMHistoria.PistaFeita(i, q)) feitas++;
             var te = ITMUI.Txt(baixo.transform, "Est", aberto ? "<color=#FFD23F>★ " + ITMHistoria.EstrelasBioma(i) + "</color> / 48\n<size=20>PISTAS " + feitas + "/4</size>" : "<size=22>VENCE O BOSS DO\n" + ITMHistoria.Biomas[Mathf.Max(0, i - 1)].nome + "</size>", 32, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(te.rectTransform); ITMUI.Contorno(te, ITMUI.AzulEscuro, 2f); te.raycastTarget = false;
@@ -357,7 +357,7 @@ namespace ITMJogo
                 Centro(bi, pi, cor);
                 for (int k = 0; k < 4; k++) BotaoModo(k);
                 // objetivo do evento escolhido
-                var pn = ITMUI.Img(palco, "Objetivo", "Sprites/painel", new Color(0.04f, 0.06f, 0.22f, 0.92f)); ITMUI.PosC(pn.rectTransform, 960, 905, 960, 150); ITMUI.Contorno(pn, ITMUI.Hex(ITMHistoria.CoresEvento[e]), 4f);
+                var pn = ITMUI.Img(palco, "Objetivo", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.92f)); ITMUI.PosC(pn.rectTransform, 960, 905, 960, 150); ITMUI.Contorno(pn, ITMUI.Hex(ITMHistoria.CoresEvento[e]), 4f);
                 var tt = ITMUI.Txt(pn.transform, "Nome", ITMHistoria.NomesEvento[e], 30, ITMUI.Hex(ITMHistoria.CoresEvento[e]), TextAnchor.MiddleCenter);
                 ITMUI.Local(tt.rectTransform, 0, 48, 900, 40); ITMUI.Contorno(tt, ITMUI.AzulEscuro, 3f);
                 string obj = ITMHistoria.Objetivo(e);
@@ -401,7 +401,7 @@ namespace ITMJogo
             bool sel = e == ITMHistoria.EventoDesbloqueio;
             var raiz = ITMUI.Novo(palco, "Centro"); ITMUI.PosC(raiz, 960, 450, 420, 420);
             var anel = ITMUI.Img(raiz, "Anel", "Sprites/circulo", sel ? ITMUI.Amarelo : cor); ITMUI.Local(anel.rectTransform, 0, 0, 400, 400); ITMUI.Contorno(anel, ITMUI.AzulEscuro, 6f);
-            var disco = ITMUI.Img(raiz, "Disco", "Sprites/circulo", ITMUI.Hex("1a2170")); ITMUI.Local(disco.rectTransform, 0, 0, 360, 360); disco.raycastTarget = false;
+            var disco = ITMUI.Img(raiz, "Disco", "Sprites/circulo", ITMUI.Hex("232842")); ITMUI.Local(disco.rectTransform, 0, 0, 360, 360); disco.raycastTarget = false;
             var mask = ITMUI.Img(raiz, "Mascara", "Sprites/circulo", Color.white); ITMUI.Local(mask.rectTransform, 0, 0, 356, 356);
             mask.gameObject.AddComponent<Mask>().showMaskGraphic = false; mask.raycastTarget = false;
             var cara = ITMUI.Img(mask.transform, "Cara", Cara(id), tem || pi.personagem < 0 ? Color.white : new Color(0.12f, 0.12f, 0.2f)); cara.preserveAspect = true;
@@ -430,7 +430,7 @@ namespace ITMJogo
             }
             if (!ITMHistoria.DesbloqueioAberto(b, p))
             {
-                var tl = ITMUI.Img(raiz, "Fechado", "Sprites/pilula", new Color(0.03f, 0.04f, 0.18f, 0.88f)); ITMUI.Local(tl.rectTransform, 0, 120, 260, 60); tl.raycastTarget = false;
+                var tl = ITMUI.Img(raiz, "Fechado", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.88f)); ITMUI.Local(tl.rectTransform, 0, 120, 260, 60); tl.raycastTarget = false;
                 var tlt = ITMUI.Txt(tl.transform, "T", "<color=#FFD23F>★</color> " + ITMHistoria.EstrelasPista(b, p) + " / " + ITMHistoria.EstrelasParaDesbloqueio(b, p) + (p == ITMHistoria.PistaBoss ? "<size=20>  · bioma " + ITMHistoria.EstrelasBioma(b) + "/" + ITMHistoria.EstrelasBiomaParaBoss(b) + "</size>" : ""), 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tlt.rectTransform); tlt.raycastTarget = false;
             }
             anel.raycastTarget = true; var bt = anel.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None;

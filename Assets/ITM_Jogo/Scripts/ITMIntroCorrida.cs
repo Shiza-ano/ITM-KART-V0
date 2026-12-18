@@ -399,7 +399,7 @@ namespace ITMJogo
 
         Cartao PainelContraRelogio(string cena)
         {
-            var p = ITMUI.Img(palco, "ContraRelogio", "Sprites/painel", new Color(0.07f, 0.09f, 0.29f, 0.9f));
+            var p = ITMUI.Img(palco, "ContraRelogio", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.9f));
             ITMUI.PosC(p.rectTransform, 1330, 560, 820, 640);
             p.pixelsPerUnitMultiplier = 1.5f;
             var mold = ITMUI.Img(p.transform, "Moldura", "Sprites/moldura", ITMUI.Hex("7FE7FF"));

@@ -65,7 +65,7 @@ namespace ITMJogo
         Text tVolta; Image fVolta; int voltaMostrada; float voltaPop;
         void MontarVoltas()
         {
-            fVolta = ITMUI.Img(raiz, "Voltas", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.85f));
+            fVolta = ITMUI.Img(raiz, "Voltas", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.85f));
             Canto(fVolta.rectTransform, new Vector2(1, 0), new Vector2(-30, 428), new Vector2(240, 76));
             fVolta.pixelsPerUnitMultiplier = 128f / 84f;
             tVolta = ITMUI.Txt(fVolta.rectTransform, "T", "", 44, Color.white, TextAnchor.MiddleCenter);
@@ -74,7 +74,7 @@ namespace ITMJogo
         }
 
         int voltaTexto = -99;
-        static readonly Color corVoltaNormal = new Color(0.07f, 0.09f, 0.29f, 0.85f);
+        static readonly Color corVoltaNormal = new Color(0.071f, 0.078f, 0.165f, 0.85f);
         void AtualizarVoltas()
         {
             if (tVolta == null || Eu == null) return;
@@ -109,7 +109,7 @@ namespace ITMJogo
             // nas corridas normais o Karting já mostra o tempo de cada volta (em cima à direita);
             // só no contra-relógio aparece a nossa caixa com o recorde, à esquerda, por baixo do retrato
             if (!ITMModo.ContraRelogio) return;
-            var f = ITMUI.Img(raiz, "Tempo", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.75f));
+            var f = ITMUI.Img(raiz, "Tempo", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.75f));
             Canto(f.rectTransform, new Vector2(0, 1), new Vector2(24, -340), new Vector2(360, 150));
             f.pixelsPerUnitMultiplier = 128f / 66f;
             tTempo = ITMUI.Txt(f.rectTransform, "T", "", 34, Color.white, TextAnchor.MiddleCenter);
@@ -149,7 +149,7 @@ namespace ITMJogo
             while (linhas.Count < cl.Count)
             {
                 var l = new Linha();
-                var fundo = ITMUI.Img(raiz, "Retrato", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.75f));
+                var fundo = ITMUI.Img(raiz, "Retrato", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.75f));
                 l.fundo = fundo; l.rt = fundo.rectTransform;
                 Canto(l.rt, new Vector2(0, 1), new Vector2(24, -235 - linhas.Count * 74), new Vector2(190, 66));
                 fundo.pixelsPerUnitMultiplier = 128f / 66f;
@@ -179,7 +179,7 @@ namespace ITMJogo
                     l.foto.color = id >= 0 ? Color.white : ITMUI.Azul;
                 }
                 l.num.text = (i + 1) + ".º";
-                l.fundo.color = eu ? new Color(1f, 0.62f, 0.11f, 0.9f) : new Color(0.07f, 0.09f, 0.29f, 0.75f);
+                l.fundo.color = eu ? new Color(1f, 0.62f, 0.11f, 0.9f) : new Color(0.071f, 0.078f, 0.165f, 0.75f);
                 l.num.color = eu ? ITMUI.AzulEscuro : Color.white;
                 l.rt.localScale = Vector3.one * (eu ? 1.08f : 1f);
             }
@@ -202,7 +202,7 @@ namespace ITMJogo
             Pintar(cor, N, pts, 4.5f, new Color32(255, 255, 255, 255));
             tex.SetPixels32(cor); tex.Apply();
 
-            var fundo = ITMUI.Img(raiz, "Minimapa", "Sprites/painel", new Color(0.07f, 0.09f, 0.29f, 0.45f));
+            var fundo = ITMUI.Img(raiz, "Minimapa", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.45f));
             mapa = Canto(fundo.rectTransform, new Vector2(0, 0), new Vector2(24, 24), new Vector2(TamMapa, TamMapa));
             var img = ITMUI.Novo(mapa, "Pista");
             ITMUI.Encher(img);
@@ -260,7 +260,7 @@ namespace ITMJogo
         // ------------------------------------------------------------ velocímetro
         void MontarVelocimetro()
         {
-            var fundo = ITMUI.Img(raiz, "Velocimetro", "Sprites/circulo", new Color(0.07f, 0.09f, 0.29f, 0.55f));
+            var fundo = ITMUI.Img(raiz, "Velocimetro", "Sprites/circulo", new Color(0.071f, 0.078f, 0.165f, 0.55f));
             var r = Canto(fundo.rectTransform, new Vector2(1, 0), new Vector2(-30, 24), new Vector2(230, 230));
             var trilho = ITMUI.Img(r, "Trilho", "Sprites/anel", new Color(1, 1, 1, 0.25f));
             ITMUI.Encher(trilho.rectTransform);
@@ -277,7 +277,7 @@ namespace ITMJogo
             pipsMT = new Image[3];
             for (int i = 0; i < 3; i++)
             {
-                var fundoPip = ITMUI.Img(r, "MiniTurboFundo" + i, "Sprites/circulo", new Color(0.07f, 0.09f, 0.29f, 0.6f));
+                var fundoPip = ITMUI.Img(r, "MiniTurboFundo" + i, "Sprites/circulo", new Color(0.071f, 0.078f, 0.165f, 0.6f));
                 ITMUI.Local(fundoPip.rectTransform, (i - 1) * 56f, 148f, 46f, 46f);
                 pipsMT[i] = ITMUI.Img(r, "MiniTurbo" + i, "Sprites/circulo", ITMConducao.CoresMiniTurbo[i + 1]);
                 ITMUI.Local(pipsMT[i].rectTransform, (i - 1) * 56f, 148f, 38f, 38f);
@@ -336,7 +336,7 @@ namespace ITMJogo
         // ------------------------------------------------------------ power-up
         void MontarItem()
         {
-            caixaItem = ITMUI.Img(raiz, "Item", "Sprites/painel", new Color(0.07f, 0.09f, 0.29f, 0.7f));
+            caixaItem = ITMUI.Img(raiz, "Item", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.7f));
             var r = Canto(caixaItem.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(130, 130));
             var mold = ITMUI.Img(r, "Moldura", "Sprites/moldura", ITMUI.Laranja);
             ITMUI.Encher(mold.rectTransform);
@@ -414,7 +414,7 @@ namespace ITMJogo
                     titulo = info[0]; autor = info[1];
                     break;
                 }
-            var f = ITMUI.Img(raiz, "Musica", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.8f));
+            var f = ITMUI.Img(raiz, "Musica", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.8f));
             toast = Canto(f.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -120), new Vector2(560, 92));
             f.pixelsPerUnitMultiplier = 128f / 92f;
             var nota = ITMUI.Img(toast, "Nota", "Itens/musica", ITMUI.Laranja);

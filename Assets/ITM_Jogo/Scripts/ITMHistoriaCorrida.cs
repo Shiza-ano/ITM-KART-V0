@@ -35,7 +35,7 @@ namespace ITMJogo
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Historia", 24, out cv);
             var cor = ITMUI.Hex(ITMHistoria.BiomaAtual.cor);
-            fundo = ITMUI.Img(palco, "Etiqueta", "Sprites/pilula", new Color(0.05f, 0.07f, 0.25f, 0.88f));
+            fundo = ITMUI.Img(palco, "Etiqueta", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.88f));
             ITMUI.PosC(fundo.rectTransform, 960, 214, 560, 92);   // V2.1s: por baixo da caixa do item (antes ficavam uma por cima da outra)
             ITMUI.Contorno(fundo, cor, 4f);
             tTopo = ITMUI.Txt(fundo.transform, "T", "", 34, Color.white, TextAnchor.MiddleCenter);

@@ -40,7 +40,7 @@ namespace ITMJogo
         void CriarEspera()
         {
             palcoEspera = ITMUI.NovoCanvas("UI Online Espera", 45, out cvEspera);
-            var p = ITMUI.Img(palcoEspera, "Painel", "Sprites/painel", new Color(0.04f, 0.05f, 0.2f, 0.88f));
+            var p = ITMUI.Img(palcoEspera, "Painel", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.88f));
             ITMUI.PosC(p.rectTransform, 1640, 470, 500, 520); ITMUI.Contorno(p, ITMUI.Hex("B040FF"), 4f);
             var t = ITMUI.Txt(p.transform, "T", "À ESPERA DOS OUTROS", 34, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.Local(t.rectTransform, 0, 220, 460, 50); ITMUI.Contorno(t, ITMUI.AzulEscuro, 3f);

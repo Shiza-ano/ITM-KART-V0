@@ -29,7 +29,7 @@ namespace ITMJogo
 
         void Montar()
         {
-            var fundo = ITMUI.Img(palco, "Fundo", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.8f));
+            var fundo = ITMUI.Img(palco, "Fundo", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.8f));
             ITMUI.PosC(fundo.rectTransform, CX, Y, Largura + 40, 22);
             var trilho = ITMUI.Img(palco, "Trilho", "Sprites/pilula", new Color(1f, 1f, 1f, 0.25f));
             ITMUI.PosC(trilho.rectTransform, CX, Y, Largura, 10);

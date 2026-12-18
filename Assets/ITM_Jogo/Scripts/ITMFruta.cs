@@ -201,7 +201,7 @@ namespace ITMJogo
         {
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Fruta", 30, out cv);
-            var c = ITMUI.Img(palco, "Caixa", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.8f));
+            var c = ITMUI.Img(palco, "Caixa", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.8f));
             caixa = c.rectTransform; ITMUI.PosC(caixa, 1700, 170, 330, 80);
             var ic = ITMUI.Img(caixa, "Melancia", "Sprites/circulo", ITMUI.Hex("2e8b3a")); ITMUI.Local(ic.rectTransform, -120, 0, 62, 62);
             var pol = ITMUI.Img(ic.transform, "Polpa", "Sprites/circulo", ITMUI.Hex("ff4a5a")); ITMUI.Local(pol.rectTransform, 0, 0, 48, 48);
@@ -211,13 +211,13 @@ namespace ITMJogo
             ITMUI.Local(tCont.rectTransform, 40, 0, 220, 60); ITMUI.Contorno(tCont, ITMUI.AzulEscuro, 3f);
             for (int k = 0; k < 3; k++)
             {
-                var e = ITMUI.Img(caixa, "Estrela" + k, "Sprites/circulo", ITMUI.Hex("3a3d64"));
+                var e = ITMUI.Img(caixa, "Estrela" + k, "Sprites/circulo", ITMUI.Hex("3B4175"));
                 ITMUI.Local(e.rectTransform, -50 + k * 50, -58, 34, 34);
                 ITMUI.Contorno(e, ITMUI.AzulEscuro, 2f);
                 estrelas.Add(e);
             }
             // V2.1j: barra de progresso no topo (como no AB Go) com as marcas das 3 estrelas e os PONTOS à direita
-            var bf = ITMUI.Img(palco, "Barra", "Sprites/pilula", new Color(0.07f, 0.09f, 0.29f, 0.85f)); barra = bf.rectTransform;
+            var bf = ITMUI.Img(palco, "Barra", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.85f)); barra = bf.rectTransform;
             ITMUI.PosC(barra, 960, 46, 900, 34); ITMUI.Contorno(bf, ITMUI.AzulEscuro, 3f);
             var bc = ITMUI.Img(barra, "Cheia", "Sprites/pilula", ITMUI.Hex("ff4a5a")); barraCheia = bc.rectTransform;
             barraCheia.anchorMin = new Vector2(0, 0); barraCheia.anchorMax = new Vector2(0, 1); barraCheia.pivot = new Vector2(0, 0.5f);
@@ -265,7 +265,7 @@ namespace ITMJogo
             int e = Estrelas(Apanhadas, Total);
             tCont.text = Apanhadas + " / " + Total;
             if (barraCheia != null && Total > 0) barraCheia.sizeDelta = new Vector2(Mathf.Clamp01(Apanhadas / (float)Total) * 892f, -8);
-            for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < e ? ITMUI.Amarelo : ITMUI.Hex("3a3d64");
+            for (int k = 0; k < estrelas.Count; k++) estrelas[k].color = k < e ? ITMUI.Amarelo : ITMUI.Hex("3B4175");
         }
 
         void Update()
