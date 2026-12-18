@@ -317,38 +317,12 @@ namespace ITMJogo
 
         Cartao CartaoJogador(int jogador, int id, float cx, float cy, float esc, float de)
         {
-            var g = ITMUI.Novo(palco, "Cartao J" + jogador);
-            ITMUI.PosC(g, cx, cy, 10, 10);
+            // REMAKE: cartão de batalha novo (foto de ação do piloto + placas de nome e título), ver ITMCartaoBatalha
             int v = ITMOnline.EmCorrida && jogador == 1 ? ITMOnline.VarianteLocal(0) : ITMVariantes.Escolhida(id);
-            float w = 380 * esc, h = w * 512f / 420f;
-            var brilho = ITMUI.Img(g, "Brilho", "Sprites/circulo", v == ITMVariantes.Ouro ? new Color(1f, 0.8f, 0.2f, 0.35f) : new Color(1f, 1f, 1f, 0.12f));
-            ITMUI.Local(brilho.rectTransform, 0, 30, w * 1.6f, w * 1.6f);
-            var carta = ITMUI.Img(g, "Carta", ITMVariantes.Carta(id, v), Color.white);
-            if (carta.sprite == null) carta.sprite = ITMUI.Spr(ITMVariantes.Carta(id, 0));
-            if (v == ITMVariantes.Ouro) ITMBrilhoCarta.Por(carta);   // v0.9p
-            ITMUI.Local(carta.rectTransform, 0, 40, w, h);
-            ITMUI.Sombra(carta, new Color(0, 0, 0, 0.6f), 8);
-            var faixa = ITMUI.Img(g, "Faixa", "Sprites/painel", jogador == 2 ? ITMUI.AzulTurbo : ITMUI.Laranja);
-            ITMUI.Local(faixa.rectTransform, 0, 40 - h * 0.5f - 46, w + 60, 96);
-            faixa.pixelsPerUnitMultiplier = 2f;
-            var nome = ITMUI.Txt(faixa.transform, "Nome", ITMProgresso.Nome(jogador), 44, jogador == 2 ? Color.white : ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
-            ITMUI.Local(nome.rectTransform, 0, 14, w + 40, 54);
-            string tit = TituloDe(jogador, id);
-            var tTit = ITMUI.Txt(faixa.transform, "Titulo", tit.Length > 0 ? "« " + tit + " »" : ITMElenco.Nomes[id].ToUpperInvariant(), 24, jogador == 2 ? ITMUI.Amarelo : ITMUI.Azul, TextAnchor.MiddleCenter);
-            ITMUI.Local(tTit.rectTransform, 0, -24, w + 40, 34);
-            tTit.resizeTextForBestFit = true; tTit.resizeTextMinSize = 12; tTit.resizeTextMaxSize = 24;
-            nome.resizeTextForBestFit = true; nome.resizeTextMinSize = 16; nome.resizeTextMaxSize = 44;
-            if (ITMProgresso.Brilhante(ITMProgresso.Titulo(jogador))) tTit.gameObject.AddComponent<ITMArcoIris>();
-            var corFama = ITMProgresso.CorTitulo(ITMProgresso.Titulo(jogador));
-            if (corFama.HasValue) { tTit.color = corFama.Value; ITMUI.Contorno(tTit, ITMUI.AzulEscuro, 2); }
-            if (v != ITMVariantes.Normal)
-            {
-                var sv = ITMUI.Txt(g, "Variante", ITMVariantes.Nome(id, v), 26, v == ITMVariantes.Ouro ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleCenter);
-                ITMUI.Local(sv.rectTransform, 0, 40 + h * 0.5f + 22, w, 36);
-                ITMUI.Contorno(sv, ITMUI.AzulEscuro, 2);
-            }
-            var c = new Cartao { r = g, fim = g.anchoredPosition, ini = g.anchoredPosition + new Vector2(de, 0), atraso = 0.1f };
-            return c;
+            var g = ITMCartaoBatalha.Criar(palco, jogador, id, v, 0.72f * esc);
+            ITMUI.PosC(g, cx, cy, g.sizeDelta.x, g.sizeDelta.y);
+            g.localRotation = Quaternion.Euler(0, 0, jogador == 2 ? 2.5f : -2.5f);
+            return new Cartao { r = g, fim = g.anchoredPosition, ini = g.anchoredPosition + new Vector2(de, 0), atraso = 0.1f };
         }
 
         Cartao VS(float cx, float cy)

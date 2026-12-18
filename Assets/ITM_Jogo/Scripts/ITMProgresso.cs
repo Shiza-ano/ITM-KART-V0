@@ -53,6 +53,27 @@ namespace ITMJogo
             return ITMUI.Hex(c);
         }
 
+        // REMAKE: raridade dos títulos (a placa do cartão de batalha e a lista de títulos ganham a cor dela)
+        //   0 COMUM: feitos · 1 RARO: maestria nível 2 e medalhas de OURO · 2 ÉPICO: maestria nível 5 e missões completas
+        //   3 LENDÁRIO: medalhas LENDA e fama · 4 MÍTICO: feitos secretos, Imponente e admin
+        public static readonly string[] NomesRaridadeTitulo = { "COMUM", "RARO", "ÉPICO", "LENDÁRIO", "MÍTICO" };
+        public static readonly string[] CoresRaridadeTitulo = { "C9CCF2", "2EE6A6", "B040FF", "FFE14D", "FF5C7A" };
+        public static int RaridadeTitulo(string id)
+        {
+            if (string.IsNullOrEmpty(id) || id.Length < 2) return 0;
+            if (id.StartsWith("a:") || id == ITMEquipas.TituloImponente) return 4;
+            string v = id.Substring(2); int n;
+            switch (id[0])
+            {
+                case 'c': return int.TryParse(v, out n) && n >= 0 && n < ITMConquistas.Total && ITMConquistas.Lista[n].secreta ? 4 : 0;
+                case 'm': return 1;
+                case 'd': case 'p': return 2;
+                case 'f': return 3;
+                case 't': return v.EndsWith(".4") ? 3 : 1;
+            }
+            return 1;
+        }
+
         public static void EquiparTitulo(int jogador, string id)
         {
             PlayerPrefs.SetString("ITM_Titulo" + jogador, id ?? "");

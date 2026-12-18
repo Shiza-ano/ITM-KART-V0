@@ -151,33 +151,37 @@ namespace ITMJogo
         // ------------------------------------------------------------ PERFIL (nome, título, números)
         void DesenharPerfil()
         {
+            // REMAKE: cada jogador vê o SEU cartão de batalha (o mesmo do início das corridas) e muda o nome e o título ao lado
             for (int j = 1; j <= 2; j++)
             {
                 int jj = j;
                 float x0 = j == 1 ? 20 : 900;
-                var c = Caixa(x0, 10, x0 + 860, 400, j == 1 ? new Color(1f, 0.62f, 0.11f, 0.9f) : new Color(0.18f, 0.42f, 0.92f, 0.9f));
-                Texto(c, "JOGADOR " + j, 40, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter, 0, 150, 800, 60);
-                Texto(c, "NOME", 26, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleLeft, -300, 80, 200, 40);
-                Campo(c, ITMProgresso.Nome(j), 0, 30, nomeNovo => { ITMProgresso.MudarNome(jj, nomeNovo); });
-                Texto(c, "TÍTULO", 26, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleLeft, -300, -50, 200, 40);
-                string tit = ITMProgresso.TextoTitulo(ITMProgresso.Titulo(j));
-                var bt = ITMUI.Botao(c, "Titulo", "Sprites/pilula", ITMUI.AzulEscuro, tit.Length > 0 ? "« " + tit + " »" : "(sem título)", 28, ITMUI.Amarelo, () => MostrarTitulos(jj));
-                ITMUI.Local((RectTransform)bt.transform, 0, -100, 760, 64);
-                bt.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
-                if (ITMProgresso.Brilhante(ITMProgresso.Titulo(j))) ITMUI.TextoDe(bt).gameObject.AddComponent<ITMArcoIris>();
-                var corFama = ITMProgresso.CorTitulo(ITMProgresso.Titulo(j));
-                if (corFama.HasValue) ITMUI.TextoDe(bt).color = corFama.Value;
-                Texto(c, "carrega para escolher · " + Titulos(j).Count + " títulos desbloqueados", 20, j == 1 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter, 0, -160, 760, 30);
+                var c = Caixa(x0, 10, x0 + 860, 470, new Color(0.03f, 0.04f, 0.15f, 0.7f));
+                int pid = j == 1 ? PlayerPrefs.GetInt("ITM_Piloto", 0) : PlayerPrefs.GetInt(ITMMultijogador.ChavePiloto2, 0);
+                pid = Mathf.Clamp(pid, 0, ITMElenco.Total - 1);
+                var cart = ITMCartaoBatalha.Criar(c, j, pid, ITMVariantes.Escolhida(pid), 0.57f);
+                ITMUI.Local(cart, -255, 0, cart.sizeDelta.x, cart.sizeDelta.y);
+                Texto(c, "JOGADOR " + j, 34, j == 1 ? ITMUI.Laranja : ITMUI.AzulTurbo, TextAnchor.MiddleLeft, 190, 190, 400, 50);
+                Texto(c, "NOME", 24, ITMUI.AzulCeu, TextAnchor.MiddleLeft, 190, 135, 400, 34);
+                Campo(c, ITMProgresso.Nome(j), 110, 90, nomeNovo => { ITMProgresso.MudarNome(jj, nomeNovo); Desenhar(); });
+                Texto(c, "TÍTULO", 24, ITMUI.AzulCeu, TextAnchor.MiddleLeft, 190, 20, 400, 34);
+                string tid = ITMProgresso.Titulo(j);
+                string tit = ITMProgresso.TextoTitulo(tid);
+                var bt = ITMUI.Botao(c, "Titulo", null, new Color(0, 0, 0, 0), null, 0, Color.white, () => MostrarTitulos(jj));
+                ITMUI.Local((RectTransform)bt.transform, 165, -30, 470, 62);
+                ITMCartaoBatalha.PlacaTitulo(bt.transform, tid, tit.Length > 0 ? tit : "(sem título)", 0, 0, 470, 62).raycastTarget = false;
+                Texto(c, "carrega para escolher · " + Titulos(j).Count + " títulos", 20, ITMUI.AzulCeu, TextAnchor.MiddleLeft, 190, -80, 400, 30);
+                Texto(c, "a foto e a versão vêm da personagem escolhida", 18, new Color(1, 1, 1, 0.5f), TextAnchor.MiddleLeft, 190, -190, 400, 30);
             }
-            var e = Caixa(20, 420, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));
-            string resumo = "CORRIDAS: <color=#FFD23F>" + ITMProgresso.Contador("corridas") + "</color>     VITÓRIAS: <color=#FFD23F>" + ITMProgresso.Contador("vitorias") + "</color>" +
-                       "     CONQUISTAS: <color=#FFD23F>" + ITMConquistas.Feitas() + "/" + ITMConquistas.Total + "</color>" +
-                       "\nHISTÓRIA: <color=#FFD23F>★ " + ITMHistoria.EstrelasTotal() + "/" + (ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12) + "</color>" +
-                       "     BOSSES: <color=#FFD23F>" + BossesHistoria() + "/" + ITMHistoria.Biomas.Length + "</color>" +
-                       "     PERSONAGENS: <color=#FFD23F>" + ITMSkins.Tens + "/" + ITMSkins.Ativos + "</color>\n\n" +
-                       "<size=28>" + ITMRivalidade.Texto() + "</size>\n\n" +
-                       "<size=24>Os títulos ganham-se nas CONQUISTAS, na MAESTRIA das personagens (nível 2 e 5) e na FAMA (depois da maestria máxima).\nO teu nome e título aparecem nos cartões do início de cada corrida.</size>";
-            var t = Texto(e, resumo, 34, Color.white, TextAnchor.MiddleCenter, 0, 0, 1680, 300);
+            var e = Caixa(20, 490, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));
+            string resumo = "CORRIDAS: <color=#FFE14D>" + ITMProgresso.Contador("corridas") + "</color>     VITÓRIAS: <color=#FFE14D>" + ITMProgresso.Contador("vitorias") + "</color>" +
+                       "     NÍVEL DE CARREIRA: <color=#FFE14D>" + ITMCarreira.Nivel + "</color>     FEITOS: <color=#FFE14D>" + ITMConquistas.Feitas() + "/" + ITMConquistas.Total + "</color>" +
+                       "\nHISTÓRIA: <color=#FFE14D>★ " + ITMHistoria.EstrelasTotal() + "/" + (ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12) + "</color>" +
+                       "     BOSSES: <color=#FFE14D>" + BossesHistoria() + "/" + ITMHistoria.Biomas.Length + "</color>" +
+                       "     PERSONAGENS: <color=#FFE14D>" + ITMSkins.Tens + "/" + ITMSkins.Ativos + "</color>\n" +
+                       "<size=26>" + ITMRivalidade.Texto() + "</size>\n" +
+                       "<size=22>Títulos: FEITOS e MEDALHAS da caderneta, MISSÕES completas, MAESTRIA e FAMA. A cor da placa é a raridade do título.</size>";
+            var t = Texto(e, resumo, 30, Color.white, TextAnchor.MiddleCenter, 0, 0, 1680, 240);
             t.lineSpacing = 1.1f;
         }
 
@@ -197,6 +201,7 @@ namespace ITMJogo
             listaTitulos = j;
             Limpar();
             var l = Titulos(j);
+            l.Sort((x, y) => ITMProgresso.RaridadeTitulo(y).CompareTo(ITMProgresso.RaridadeTitulo(x)));   // REMAKE: os mais raros primeiro
             l.Insert(0, "");
             const int porPag = 24;
             paginas = Mathf.Max(1, Mathf.CeilToInt(l.Count / (float)porPag));
@@ -212,7 +217,7 @@ namespace ITMJogo
                 float x0 = 20 + (k % 3) * 580, y0 = 75 + (k / 3) * 85;
                 bool eq = id == atual;
                 string txt = id.Length == 0 ? "(sem título)" : ITMProgresso.TextoTitulo(id);
-                var b = ITMUI.Botao(conteudo, "T" + i, "Sprites/pilula", eq ? ITMUI.Laranja : ITMUI.Azul, txt, 26, eq ? ITMUI.AzulEscuro : Color.white, () =>
+                var b = ITMUI.Botao(conteudo, "T" + i, "Sprites/pilula", eq ? ITMUI.Laranja : new Color(0, 0, 0, 0), null, 0, Color.white, () =>
                 {
                     ITMProgresso.EquiparTitulo(j, id);
                     pagina = 0;
@@ -220,17 +225,11 @@ namespace ITMJogo
                     ITMSons.Compra();
                     Desenhar();
                 });
-                ITMUI.UmaLinha(ITMUI.TextoDe(b), 26, 14);   // títulos compridos ("TIPO EH, TIPO AN...") não saem do botão
                 var r = (RectTransform)b.transform;
                 r.anchorMin = r.anchorMax = new Vector2(0, 1); r.pivot = new Vector2(0.5f, 0.5f);
                 r.sizeDelta = new Vector2(560, 72);
                 r.anchoredPosition = new Vector2(x0 + 280, -(y0 + 36));
-                b.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
-                var tb = ITMUI.TextoDe(b);
-                tb.resizeTextForBestFit = true; tb.resizeTextMinSize = 14; tb.resizeTextMaxSize = 26;
-                if (ITMProgresso.Brilhante(id)) tb.gameObject.AddComponent<ITMArcoIris>();
-                var cf = ITMProgresso.CorTitulo(id);
-                if (cf.HasValue) { tb.color = cf.Value; ITMUI.Contorno(tb, ITMUI.AzulEscuro, 2); }
+                ITMCartaoBatalha.PlacaTitulo(b.transform, id, txt, 0, 0, eq ? 540 : 556, eq ? 56 : 66).raycastTarget = false;
             }
             bool p = paginas > 1;
             setaE.gameObject.SetActive(p); setaD.gameObject.SetActive(p);
