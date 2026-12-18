@@ -528,7 +528,7 @@ namespace ITMJogo
             if (Input.GetMouseButtonDown(0) && RatoLivre())
                 for (int i = zonas.Count - 1; i >= 0; i--)
                     if (zonas[i] != null && RectTransformUtility.RectangleContainsScreenPoint(zonas[i], Input.mousePosition, null)) { zonasAcao[i](); return; }
-            if (Input.GetKeyDown(KeyCode.Escape)) { if (emPista) MostrarMundo(); else if (!naEscolha) MostrarEscolha(); else SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
+            if (!ITMCarreiraUI.Bloqueia && Input.GetKeyDown(KeyCode.Escape)) { if (emPista) MostrarMundo(); else if (!naEscolha) MostrarEscolha(); else SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
             if (emPista)
             {
                 if ((Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) && p < ITMHistoria.NPistas - 1) MostrarPista(b, p + 1, -1);

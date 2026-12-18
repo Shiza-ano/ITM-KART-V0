@@ -307,6 +307,7 @@ namespace ITMJogo
             {
                 var st = ITMEventos.De(jogadorN);
                 st.itensUsados++;
+                if (i != Item.Turbo && i != Item.Escudo && i != Item.Moedas && i != Item.TriploTurbo && i != Item.Lenda) st.usouItemDeAtaque = true;
                 var pista = ITMPista.Atual;
                 if (i == Item.Trovoada && pista != null && kart != null && pista.Posicao(kart) >= pista.TotalCorredores) st.trovoadaEmUltimo = true;
             }
@@ -386,7 +387,8 @@ namespace ITMJogo
             if (!bot)
             {
                 var st = ITMEventos.De(jogadorN);
-                st.itensUsados++;
+                st.itensUsados++; st.poderes++; st.usouItemDeAtaque = true;
+                ITMProgresso.Marcar("poder_" + ITMSkins.Base(ITMPoderes.IdPara(this)));
                 var pista = ITMPista.Atual;
                 foreach (var ps in p.passos)
                     if (ps.tipo == Item.Trovoada && pista != null && kart != null && pista.Posicao(kart) >= pista.TotalCorredores) st.trovoadaEmUltimo = true;
@@ -508,13 +510,14 @@ namespace ITMJogo
             {
                 aSegurar = false; MostrarAtras(false); item = Item.Nada; cargas = 0;
                 Msg("O ITEM DE TRÁS PROTEGEU-TE!");
+                if (!bot) ITMEventos.De(jogadorN).bloqueiosAtras++;
                 return;
             }
             if (escudoT > 0f)
             {
                 escudoT = 0f;
                 if (bolha != null) Destroy(bolha);
-                if (refletirT > 0f && atacante != null && atacante != kart) { refletirT = 0f; ITMPowerups.Atingir(atacante, kart, "reflexo", 1.2f); Msg("DEVOLVIDO!"); }
+                if (refletirT > 0f && atacante != null && atacante != kart) { refletirT = 0f; ITMPowerups.Atingir(atacante, kart, "reflexo", 1.2f); Msg("DEVOLVIDO!"); if (!bot) ITMEventos.De(jogadorN).refletidos++; }
                 if (euOnline) ITMOnlineCorrida.EscudoPartiu();
                 Msg("O ESCUDO SALVOU-TE!");
                 if (!bot) ITMEventos.De(jogadorN).escudoSalvou++;

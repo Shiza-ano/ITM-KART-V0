@@ -63,6 +63,17 @@ namespace ITMJogo
             new Def("42", "Faz 42 corridas. A resposta para tudo.", 420),
             // v0.9o: conquista SECRETA (índice 30): ver os créditos até ao fim
             new Def("FATURA CLAUDE 22€", "Viste os créditos até ao fim. Alguém tinha de pagar a assinatura.", 22, true),
+            // REMAKE: feitos da condução nova e dos poderes (31-40)
+            new Def("SALTO DE FÉ", "Faz 5 saltos carregados na mesma corrida.", 250),
+            new Def("DEVOLVE AO REMETENTE", "Devolve 2 ataques com a CAMISA DO BAIANO (ou outro reflexo) na mesma corrida.", 300),
+            new Def("GUARDA-COSTAS", "Bloqueia 3 ataques com um item seguro atrás do kart na mesma corrida.", 300),
+            new Def("O PODER DE TODOS", "Usa o poder de 10 personagens diferentes.", 400),
+            new Def("DE ÚLTIMO A PRIMEIRO", "Ganha uma corrida depois de teres estado em último.", 300),
+            new Def("SEM UM ARRANHÃO", "Ganha uma corrida sem seres atingido uma única vez.", 300),
+            new Def("LENDA NA GARAGEM", "Ganha uma corrida com um kart no nível LENDA.", 250),
+            new Def("PNEUS DE NEVE", "Ganha uma corrida com o clima NEVE.", 250),
+            new Def("PACIFISTA", "Acaba no pódio sem usar nenhum item de ataque.", 250),
+            new Def("CADERNETA CHEIA", "Completa as 5 missões de 5 personagens.", 500),
         };
 
         public static int Total { get { return Lista.Length; } }
@@ -108,6 +119,7 @@ namespace ITMJogo
                 case 27: return Mathf.Min(3, ITMProgresso.Contador("vit_29")) + "/3";
                 case 29: return Mathf.Min(42, ITMProgresso.Contador("corridas")) + "/42";
                 case 23: return Mathf.Min(3, ITMProgresso.Contador("frente_2j")) + "/3";
+                case 34: return Mathf.Min(10, PoderesUsados()) + "/10";
             }
             return "";
         }
@@ -174,6 +186,14 @@ namespace ITMJogo
                 if (ITMProgresso.Contador("vit_dificeis_seguidas") >= 3) Dar(26);
                 if (r.Venceu && r.piloto == 29 && ITMProgresso.Somar("vit_29") >= 3) Dar(27);
                 if (s.itensUsados >= 6 && s.moedas >= 20) Dar(28);
+                if (s.saltosCarregados >= 5) Dar(31);
+                if (s.refletidos >= 2) Dar(32);
+                if (s.bloqueiosAtras >= 3) Dar(33);
+                if (r.Venceu && s.foiUltimo) Dar(35);
+                if (r.Venceu && s.atingido == 0) Dar(36);
+                if (r.Venceu && ITMGaragemTeste.AtivoNaCorrida && ITMGaragemTeste.NivelDe(r.jogador) >= 5) Dar(37);
+                if (r.Venceu && ITMCondicoes.Atual == ITMCondicoes.Clima.Neve) Dar(38);
+                if (r.lugar <= 3 && !s.usouItemDeAtaque) Dar(39);
                 // v0.9o: 2 jogadores — ficar à frente do outro jogador conta para o RIVAL DE ESTIMAÇÃO
                 var pst = ITMPista.Atual;
                 if (pst != null && pst.KartJogador != null && pst.KartJogador2 != null)
@@ -185,7 +205,10 @@ namespace ITMJogo
             if (s.moedas == 67 || (corrida && r.jogador == 1 && ITMPista.Moedas == 67) || ITMLoja.Moedas % 100 == 67) Dar(13);
             if (r.recordeBatido && ITMProgresso.Somar("recordes_batidos", 0) >= 3) Dar(22);
             Verificar();
+            ITMCarreira.FimCorrida(r);   // REMAKE: medalhas da carreira
         }
+
+        static int PoderesUsados() { int n = 0; foreach (var b in ITMMissoes.Bases()) if (ITMProgresso.Flag("poder_" + b)) n++; return n; }
 
         // conquistas que não dependem de uma corrida (coleção, troféus, dourados)
         public static void Verificar()
@@ -195,6 +218,8 @@ namespace ITMJogo
             if (ITMHistoria.BiomaFeito(0) || ITMHistoria.BiomaFeito(1) || ITMHistoria.BiomaFeito(2) || ITMHistoria.BiomaFeito(3) || ITMHistoria.BiomaFeito(4) || ITMHistoria.BiomaFeito(5)) Dar(21);
             if (ITMProgresso.Contador("dourados") >= 1) Dar(24);
             if (ITMProgresso.Contador("corridas") >= 42) Dar(29);
+            if (PoderesUsados() >= 10) Dar(34);
+            { int n = 0; foreach (var b in ITMMissoes.Bases()) if (ITMMissoes.FeitasDe(b) == ITMMissoes.PorPiloto) n++; if (n >= 5) Dar(40); }
             ITMDesbloqueios.Verificar();
         }
 

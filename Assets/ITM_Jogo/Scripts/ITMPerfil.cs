@@ -12,7 +12,7 @@ namespace ITMJogo
     {
         public System.Action aoFechar;
 
-        static readonly string[] Abas = { "PERFIL", "CONQUISTAS", "MAESTRIA", "HISTÓRIA", "RECORDES" };   // V2.1m: TAÇAS → HISTÓRIA
+        static readonly string[] Abas = { "PERFIL", "CADERNETA", "MAESTRIA", "HISTÓRIA", "RECORDES" };   // V2.1m: TAÇAS → HISTÓRIA
         int aba, pagina, paginas = 1, listaTitulos;
         RectTransform palco, conteudo;
         readonly List<Image> fundosAbas = new List<Image>();
@@ -260,21 +260,28 @@ namespace ITMJogo
         // ------------------------------------------------------------ CONQUISTAS
         void DesenharConquistas()
         {
-            const int porPag = 10;
-            paginas = Mathf.CeilToInt(ITMConquistas.Total / (float)porPag);
-            for (int k = 0; k < porPag; k++)
+            // REMAKE: resumo da CADERNETA (carreira, feitos e missões); o ecrã inteiro abre-se no botão
+            int pts = ITMCarreira.Pontos();
+            var topo = Caixa(20, 10, 1760, 200, new Color(0.03f, 0.04f, 0.15f, 0.75f));
+            Texto(topo, "NÍVEL DE CARREIRA " + ITMCarreira.Nivel, 54, ITMUI.Amarelo, TextAnchor.MiddleLeft, -380, 30, 900, 70);
+            Texto(topo, pts + " / " + ITMCarreira.PontosMax + " medalhas   ·   feitos " + ITMConquistas.Feitas() + " / " + ITMConquistas.Total
+                       + "   ·   missões " + ITMMissoes.FeitasTotal() + " / " + ITMMissoes.MaxTotal, 26, Color.white, TextAnchor.MiddleLeft, -380, -40, 900, 40);
+            var b = ITMUI.Botao(topo, "Abrir", "Sprites/hexagono", ITMUI.Laranja, "ABRIR CADERNETA", 30, ITMUI.AzulEscuro, () => ITMCarreiraUI.Abrir(0, Desenhar));
+            ITMUI.Local((RectTransform)b.transform, 640, 0, 380, 90);
+            // as 6 categorias mais perto da próxima medalha
+            var ordem = new List<int>();
+            for (int c = 0; c < ITMCarreira.Total; c++) if (ITMCarreira.Medalha(c) < 4) ordem.Add(c);
+            ordem.Sort((a, d) => ITMCarreira.Progresso(d).CompareTo(ITMCarreira.Progresso(a)));
+            Texto(Caixa(20, 215, 1760, 265, new Color(0, 0, 0, 0)), "QUASE LÁ", 30, ITMUI.AzulCeu, TextAnchor.MiddleLeft, -380, 0, 900, 40);
+            for (int k = 0; k < Mathf.Min(6, ordem.Count); k++)
             {
-                int i = pagina * porPag + k;
-                if (i >= ITMConquistas.Total) break;
-                var d = ITMConquistas.Lista[i];
-                bool feita = ITMConquistas.Feita(i);
-                float x0 = k % 2 == 0 ? 20 : 900, y0 = 10 + (k / 2) * 150;
-                var c = Caixa(x0, y0, x0 + 860, y0 + 140, feita ? new Color(0.24f, 0.7f, 0.29f, 0.9f) : new Color(0.03f, 0.04f, 0.15f, 0.6f));
-                bool oculta = d.secreta && !feita;
-                Texto(c, oculta ? "??? CONQUISTA SECRETA" : d.nome, 32, feita ? Color.white : oculta ? new Color(0.78f, 0.65f, 1f) : ITMUI.Amarelo, TextAnchor.MiddleLeft, -60, 38, 700, 44);
-                Texto(c, oculta ? "Há coisas que só vê quem fica até ao fim..." : d.descricao, 22, Color.white, TextAnchor.UpperLeft, -60, -22, 700, 70);
-                string prog = ITMConquistas.Progresso(i);
-                Texto(c, feita ? "FEITA!" : ("+" + d.moedas + (prog.Length > 0 ? "\n" + prog : "")), 26, feita ? Color.white : ITMUI.Amarelo, TextAnchor.MiddleRight, 330, 0, 160, 100);
+                int c = ordem[k]; var cat = ITMCarreira.Lista[c]; int m = ITMCarreira.Medalha(c);
+                float x0 = 20 + (k % 3) * 585, y0 = 280 + (k / 3) * 220;
+                var cx = Caixa(x0, y0, x0 + 570, y0 + 205, new Color(0.03f, 0.04f, 0.15f, 0.7f));
+                Texto(cx, cat.nome, 36, Color.white, TextAnchor.MiddleLeft, -40, 50, 460, 50);
+                Texto(cx, ITMCarreira.Valor(c) + " " + cat.desc, 22, ITMUI.AzulCeu, TextAnchor.MiddleLeft, -40, 5, 460, 34);
+                Barra(cx, 0, -40, 520, ITMCarreira.Progresso(c), ITMUI.Hex(ITMCarreira.CoresMedalha[m + 1]));
+                Texto(cx, "próxima: " + ITMCarreira.Medalhas[m + 1] + " aos " + cat.metas[m + 1], 22, ITMUI.Hex(ITMCarreira.CoresMedalha[m + 1]), TextAnchor.MiddleLeft, -40, -72, 460, 30);
             }
         }
 
@@ -389,7 +396,7 @@ namespace ITMJogo
             var sel = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
             bool aEscrever = sel != null && sel.GetComponent<InputField>() != null && sel.GetComponent<InputField>().isFocused;
             if (aEscrever) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) { if (listaTitulos > 0) { listaTitulos = 0; pagina = 0; Desenhar(); } else Fechar(); return; }
+            if (!ITMCarreiraUI.Bloqueia && Input.GetKeyDown(KeyCode.Escape)) { if (listaTitulos > 0) { listaTitulos = 0; pagina = 0; Desenhar(); } else Fechar(); return; }
             if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.LeftArrow)) MudarPagina(-1);
             if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.RightArrow)) MudarPagina(1);
             if (Input.GetKeyDown(KeyCode.Tab)) { MudarAba((aba + 1) % Abas.Length); ITMSons.Passar(); }

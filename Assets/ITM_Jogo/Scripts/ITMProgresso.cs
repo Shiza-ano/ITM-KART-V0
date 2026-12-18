@@ -111,6 +111,8 @@ namespace ITMJogo
                 case 'x': return v.ToUpperInvariant();
                 case 'a': return "ADMIN SUPREMO DO ITM";
                 case 'f': return ITMFama.TextoTitulo(v);
+                case 't': return ITMCarreira.TextoTitulo(v);                                    // REMAKE: medalhas OURO/LENDA
+                case 'p': return int.TryParse(v, out n) && n >= 0 && n < ITMPersonagens.ITMElenco.Total ? ITMMissoes.TituloFa(n) : "";   // REMAKE: missões
             }
             return "";
         }
@@ -155,11 +157,13 @@ namespace ITMJogo
             foreach (var tc in ITMTacasAB.Lista) for (int e = 0; e < 5; e++) chaves.Add("ITM_TacaAB2_" + tc.cena + "_" + e);
             for (int t = 0; t < 5; t++) for (int e = 0; e < 5; e++) chaves.Add("ITM_TacaAB_" + t + "_" + e);
             foreach (var m in ITMMapas.Lista) { chaves.Add("ITM_Rec_" + m.cena); chaves.Add("ITM_Med_" + m.cena); chaves.Add("ITM_Fl_corrido_" + m.cena); }
-            for (int i = 0; i < 64; i++) chaves.Add("ITM_Fl_ganhou_" + i);
+            for (int i = 0; i < 128; i++) chaves.Add("ITM_Fl_ganhou_" + i);
             foreach (var f in new[] { "pesadelo_1", "pesadelo_2", "pesadelo_kart", "limpo_ok" }) chaves.Add("ITM_Fl_" + f);
             foreach (var k in chaves) PlayerPrefs.DeleteKey(k);
             foreach (var c in ITMConquistas.ChavesContadores) PlayerPrefs.DeleteKey("ITM_St_" + c);
             ITMDesafios.Repor();
+            ITMCarreira.Repor();
+            foreach (var b in ITMMissoes.Bases()) PlayerPrefs.DeleteKey("ITM_Fl_poder_" + b);
             ITMContraRelogio.ApagarFantasmas();
             PlayerPrefs.Save();
         }
@@ -171,6 +175,7 @@ namespace ITMJogo
     {
         public int miniTurbos, superTurbos, ultraTurbos, truques, vacuos, acertos, acertosBola, atingido, escudoSalvou;
         public int itensUsados, moedas, foraPista, saltos;
+        public int poderes, saltosCarregados, bloqueiosAtras, refletidos;   // REMAKE (caderneta)
         public bool travou, trovoadaEmUltimo, usouItemDeAtaque;
         public int arranque;          // 1 perfeito, -1 motor afogado, 0 normal
         public float tempoEmUltimo;

@@ -493,7 +493,7 @@ namespace ITMJogo
             if (!pesoFeito && Time.frameCount % 10 == 0) AplicarPeso();
             if (faiscasE == null && Time.timeSinceLevelLoad > 0.6f) CriarEfeitos();
             // REMAKE: salto carregado (condução nova): aviso ao aterrar e faíscas brancas enquanto carrega
-            if (kart.SaltosCarregados != saltosVistos) { saltosVistos = kart.SaltosCarregados; if (!bot) { Msg("SALTO CARREGADO!"); ITMSons.Poder(ITMItens.Item.Turbo, true); } }
+            if (kart.SaltosCarregados != saltosVistos) { saltosVistos = kart.SaltosCarregados; if (!bot) { if (Stats != null) Stats.saltosCarregados++; Msg("SALTO CARREGADO!"); ITMSons.Poder(ITMItens.Item.Turbo, true); } }
             bool corre = ITMPista.TempoCorrida > 0f && !ITMPausa.Pausado;
 
             if (semMoverAte > 0f && Time.time > semMoverAte)

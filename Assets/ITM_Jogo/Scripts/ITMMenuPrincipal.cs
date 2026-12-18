@@ -424,7 +424,7 @@ namespace ITMJogo
             }
             else if (painelAtual.name == "UI Admin") { if (tCarteira != null) tCarteira.text = "x " + ITMLoja.Moedas; }
 
-            if (Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null && painelAtual.GetComponent<ITMPerfil>() == null && painelAtual.GetComponent<ITMAdminPainel>() == null && painelAtual.GetComponent<ITMTutorial>() == null && painelAtual.GetComponent<ITMCreditos>() == null && painelAtual.GetComponent<ITMPersonagensEcra>() == null && painelAtual.GetComponent<ITMDiaria>() == null) FecharPainel();
+            if (!ITMCarreiraUI.Bloqueia && Input.GetKeyDown(KeyCode.Escape) && painelAtual != null && painelAtual.GetComponent<ITMLojaEmotes>() == null && painelAtual.GetComponent<ITMPerfil>() == null && painelAtual.GetComponent<ITMAdminPainel>() == null && painelAtual.GetComponent<ITMTutorial>() == null && painelAtual.GetComponent<ITMCreditos>() == null && painelAtual.GetComponent<ITMPersonagensEcra>() == null && painelAtual.GetComponent<ITMDiaria>() == null) FecharPainel();
 
             // se o rato clicar no vazio, devolve a seleção ao teclado
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && painelAtual == null &&
@@ -575,7 +575,7 @@ namespace ITMJogo
             ITMUI.Local((RectTransform)brec.transform, -465, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(brec), 24, 12);
             // V2.1r: os 4 botões numa fila a y -250 (antes estavam à altura do VOLTAR e tapavam-se)
             // V2.1l: missões das personagens e evento da semana
-            var bmis = ITMUI.Botao(p, "Missoes", "Sprites/hexagono", ITMUI.Hex("3FE0D0"), "MISSÕES · " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 24, ITMUI.AzulEscuro, ITMMissoes.Abrir);
+            var bmis = ITMUI.Botao(p, "Missoes", "Sprites/hexagono", ITMUI.Hex("3FE0D0"), "CADERNETA · MISSÕES " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 24, ITMUI.AzulEscuro, ITMMissoes.Abrir);
             ITMUI.Local((RectTransform)bmis.transform, -155, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bmis), 24, 12);
             var bev = ITMUI.Botao(p, "Evento", "Sprites/hexagono", ITMUI.Hex("FF7A1A"), "EVENTO: " + ITMEventoSemana.Atual.nome + (ITMEventoSemana.Feito ? " (FEITO)" : ""), 24, Color.white, ITMEventoSemana.AbrirJanela);
             ITMUI.Local((RectTransform)bev.transform, 155, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bev), 24, 12);
