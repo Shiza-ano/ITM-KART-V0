@@ -1255,7 +1255,7 @@ namespace UnityEngine
     }
     public struct LOD { public float screenRelativeTransitionHeight; public float fadeTransitionWidth; public Renderer[] renderers; public LOD(float h, Renderer[] r) { screenRelativeTransitionHeight = h; fadeTransitionWidth = 0; renderers = r; } }
     public class LODGroup : Component { public LOD[] GetLODs() { return null; } public void SetLODs(LOD[] l) { } public void RecalculateBounds() { } public int lodCount; }
-    public class TerrainLayer : Object { public Texture2D diffuseTexture, normalMapTexture; public Vector2 tileSize, tileOffset; public float smoothness, metallic; }
+    public class TerrainLayer : Object { public Texture2D diffuseTexture, normalMapTexture; public Vector2 tileSize, tileOffset; public float smoothness, metallic; public Vector4 diffuseRemapMin, diffuseRemapMax; }
     public class TerrainData : Object
     {
         public int heightmapResolution, alphamapResolution, baseMapResolution, detailResolution;

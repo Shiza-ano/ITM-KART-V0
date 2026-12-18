@@ -205,6 +205,7 @@ namespace ITMJogo
                 case ITMCondicoes.Clima.Neve:
                     neve = Particulas("ITM_Neve", new Color(1f, 1f, 1f, 0.9f), 1400, 3.2f, new Vector3(0.12f, 0.12f, 0.12f), false);
                     Molhado(0.35f, 1.15f);
+                    ITMNeveMapa.Aplicar();   // REMAKE: o mapa inteiro fica com neve
                     Nevoeiro(new Color(0.82f, 0.86f, 0.92f), 30f, 320f);
                     break;
                 case ITMCondicoes.Clima.Nevoeiro:

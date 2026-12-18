@@ -183,8 +183,10 @@ namespace ITMJogo.Editor
             const float Zona = 80f;
             readonly Dictionary<Material, Dictionary<Vector2Int, List<CombineInstance>>> grupos = new Dictionary<Material, Dictionary<Vector2Int, List<CombineInstance>>>();
             public void Add(Mesh m, Matrix4x4 mtx, Material mat) { Add(m, mtx, mat, 0); }
+            public bool semNeve;   // REMAKE: a própria camada de neve não ganha neve por cima
             public void Add(Mesh m, Matrix4x4 mtx, Material mat, int sub)
             {
+                if (!semNeve) RegistarNeve(m, mtx, mat);
                 Dictionary<Vector2Int, List<CombineInstance>> porZona;
                 if (!grupos.TryGetValue(mat, out porZona)) grupos[mat] = porZona = new Dictionary<Vector2Int, List<CombineInstance>>();
                 Vector4 c = mtx.GetColumn(3);
