@@ -7,7 +7,7 @@ import random as _rr
 def _cor(cor, liso=0.4, metal=0.0, em=None, emi=0.0): return dict(cor=cor, liso=liso, metal=metal, em=em, emi=emi, tex=None, rec=False)
 
 
-RK_BASE_DE, RK_RECOR, RK_REMOVER, RK_AJUSTAR, RK_AJUSTAR_G, RK_EXTRA = {}, {}, {}, {}, {}, {}
+RK_BASE_DE, RK_RECOR, RK_REMOVER, RK_AJUSTAR, RK_AJUSTAR_G, RK_EXTRA, RK_NOVOS = {}, {}, {}, {}, {}, {}, {}
 
 
 def _fio(g, nome, mat, n, larg, y0, queda, z0, zq=0.012, tam=0.024, achatar=0.7):
@@ -346,11 +346,15 @@ for _c, cap, hood, esc, pele in ((8, 'rk_td_capuz', 'rk_td_hoodie', 'rk_td_escur
 
 
 def _team_rk(magma):
-    cap = 'rk_tm_capuz' if magma else 'rk_td_capuz'
-    esc = 'rk_tm_escuro' if magma else 'rk_td_escuro'
-    ac = 'rk_tm_lava' if magma else 'rk_td_acento'
-    esp = 'rk_tm_obsidiana' if magma else 'rk_td_acento'
-    barr = 'rk_tm_lava' if magma else 'rk_td_barriga'
+    esp_ = magma == 'espectro'
+    if esp_:
+        cap, esc, ac, esp, barr = 'rk_te_capuz', 'rk_te_escuro', 'rk_te_runa', 'rk_te_chifre', 'rk_te_runa'
+    else:
+        cap = 'rk_tm_capuz' if magma else 'rk_td_capuz'
+        esc = 'rk_tm_escuro' if magma else 'rk_td_escuro'
+        ac = 'rk_tm_lava' if magma else 'rk_td_acento'
+        esp = 'rk_tm_obsidiana' if magma else 'rk_td_acento'
+        barr = 'rk_tm_lava' if magma else 'rk_td_barriga'
 
     def fn(gr, pa):
         m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
@@ -379,7 +383,7 @@ def _team_rk(magma):
         out.append(_pp(C, 'RK_MascaraPonta', 'Cone', (0, 0.05, 0.3), (180, 0, 0), (0.12, 0.08, 0.04), esc))
         # uniforme: colete tático, emblema, bolsos, faixa da barriga
         out.append(_pp(T, 'RK_Colete', 'CaixaRedonda', (0, 0.19, 0), (0, 0, 0), (0.5, 0.34, 0.33), esc, 0.35))
-        out.append(_pp(T, 'RK_Emblema', 'Quad', (0, 0.22, 0.168), (0, 0, 0), (0.17, 0.17, 1), 'emblema_magma' if magma else 'emblema_dino'))
+        out.append(_pp(T, 'RK_Emblema', 'Quad', (0, 0.22, 0.168), (0, 0, 0), (0.17, 0.17, 1), 'rk_te_emblema' if esp_ else ('emblema_magma' if magma else 'emblema_dino')))
         for s_ in (-1, 1):
             out.append(_pp(T, 'RK_BolsoColete', 'CaixaRedonda', (s_ * 0.15, 0.08, 0.17), (0, 0, 0), (0.1, 0.09, 0.04), esc, 0.4))
             out.append(_pp(T, 'RK_AbaBolso', 'CaixaRedonda', (s_ * 0.15, 0.12, 0.19), (0, 0, 0), (0.105, 0.025, 0.03), ac, 0.4))
@@ -412,7 +416,7 @@ def _team_rk(magma):
             out.append(_pp('raiz', 'RK_Cauda%d' % k, 'Esfera', (0, 0.6 - t * 0.38, -0.2 - t * 0.33), (0, 0, 0), (r, r, r * 1.4), cap))
             if k < 5:
                 out.append(_pp('raiz', 'RK_CaudaEsp%d' % k, 'Cone', (0, 0.6 - t * 0.38 + r * 0.45, -0.2 - t * 0.33), (-35, 0, 0), (0.04, 0.08 - t * 0.03, 0.08), esp))
-        if magma:
+        if magma and not esp_:
             out.append(_pp('raiz', 'RK_CaudaLava', 'Esfera', (0, 0.22, -0.53), (0, 0, 0), (0.08, 0.08, 0.1), 'rk_tm_lava'))
             for k in range(4):   # fendas de lava no capuz
                 out.append(_pp(C, 'RK_Fenda%d' % k, 'CaixaRedonda', (-0.25 + k * 0.17, 0.55 + (k % 2) * 0.12, -0.38 + (k % 2) * 0.05), (20, 0, 30 - k * 20), (0.12, 0.018, 0.03), 'rk_tm_lava', 0.3))
@@ -827,4 +831,291 @@ RK_EXTRA.update({
     31: ('juntar', _rui_rk(False)),
     32: ('juntar', _mei_rk(True)),
     33: ('juntar', _rui_rk(True)),
+})
+
+
+# =================================================================== PERSONAGENS NOVAS (18/12): 5 base + 2 skins
+# ids novos (o jogo só os usa quando entrarem nas listas do ITMElenco / ITMClasses / ITMPoderes)
+novos['rk_te_capuz'] = _g('#4b2a7a', '#170a2c', 0.4)
+novos['rk_te_escuro'] = _g('#24182f', '#0a060e', 0.4)
+novos['rk_te_runa'] = _cor('#c77dff', 0.5, 0, '#b04bff', 2.0)
+novos['rk_te_chifre'] = _g('#2b2233', '#050307', 0.85)
+novos['rk_te_pele'] = _cor('#c9a48c', 0.4)
+novos['rk_te_emblema'] = dict(cor='#ffffff', liso=0.4, metal=0, em=None, emi=0, tex='emblema_espectro', rec=True)
+novos['rk_amarelo_pele'] = _cor('#f5c816', 0.35)
+novos['rk_preto_liso'] = _g('#2b2b2f', '#08080a', 0.45)
+novos['rk_lente_azul'] = _g('#3a7fd0', '#0a1e44', 0.95, 0.2)
+novos['rk_tee_branca'] = _g('#ffffff', '#d8dbe2', 0.3)
+novos['rk_calcao_preto'] = _g('#2a2a2e', '#0b0b0d', 0.3)
+novos['rk_meia_branca'] = _cor('#f4f4f4', 0.3)
+novos['rk_tenis_preto'] = _g('#34343a', '#0c0c0e', 0.5)
+novos['rk_cabelo_castanho'] = _g('#7a4a2a', '#2e1709', 0.45)
+novos['rk_perola'] = _cor('#f7f2e8', 0.9, 0.1)
+novos['rk_pendente_verm'] = _cor('#c0123a', 0.7, 0.2)
+novos['rk_au_pele'] = _cor('#c99472', 0.4)
+novos['rk_au_cabelo'] = _g('#2d2a33', '#050507', 0.8)
+novos['rk_au_camisa'] = _g('#ffffff', '#e8e1d4', 0.35)
+novos['rk_au_calca'] = _g('#efe6d2', '#b9ab8e', 0.3)
+novos['rk_au_sapato'] = _g('#6b3e1f', '#26130a', 0.75)
+novos['rk_aura'] = _cor('#ffd75a', 0.6, 0, '#ffc21a', 2.4)
+novos['rk_aura_branca'] = _cor('#fff6d8', 0.6, 0, '#fff0b0', 1.6)
+novos['rk_fm_pele'] = _cor('#f0c6aa', 0.4)
+novos['rk_fm_cabelo'] = _g('#6a4630', '#24150b', 0.45)
+novos['rk_fm_camisola'] = _g('#2e2e34', '#0c0c0f', 0.25)
+novos['rk_fm_calca'] = _g('#3a3d48', '#15161c', 0.3)
+novos['rk_fm_aro'] = _cor('#1a1a1e', 0.6, 0.4)
+novos['rk_moeda'] = _cor('#f3c84a', 0.85, 0.9)
+novos['rk_yu_pele'] = _cor('#ffe1cf', 0.4)
+novos['rk_yu_cabelo'] = _g('#ffe19a', '#d99a3e', 0.55)
+novos['rk_yu_blazer'] = _g('#3b4a7a', '#151d3a', 0.35)
+novos['rk_yu_camisa'] = _cor('#ffffff', 0.35)
+novos['rk_yu_saia'] = _g('#2f6f78', '#123338', 0.35)
+novos['rk_yu_xadrez'] = _cor('#d9e8ea', 0.3)
+novos['rk_yu_laco'] = _g('#57b6ff', '#1d6fd1', 0.55)
+novos['rk_yu_iris'] = _g('#7fd3ff', '#1b5fd6', 0.9)
+novos['rk_yu_rubor'] = _cor('#ffb3b8', 0.2)
+novos['rk_yu_sapato'] = _g('#7a4528', '#2e160a', 0.7)
+novos['rk_gala_preto'] = _g('#2a2a30', '#060607', 0.55)
+novos['rk_gala_cetim'] = _g('#3a3a42', '#0a0a0c', 0.9)
+novos['rk_gala_camisa'] = _g('#ffffff', '#e3e6ec', 0.4)
+novos['rk_gala_sapato'] = _g('#3a3a40', '#020203', 0.95)
+
+RK_NOVOS.update({34: ('ODoutor', 'O Doutor'), 35: ('PrepucioLopez', 'Prepúcio Lopez'), 36: ('AurelioSupremo', 'Aurélio Supremo'),
+                 37: ('FranciscoMoedas', 'Francisco Moedas'), 38: ('YumiHoshino', 'Yumi Hoshino'),
+                 39: ('PauloGala', 'Paulo de Gala'), 40: ('TeamEspectroGuy', 'Team Espectro Guy')})
+for _c in (34, 35, 36, 37, 38, 40): RK_BASE_DE[_c] = 18
+RK_BASE_DE[39] = 0
+
+
+def _humano(pele, tee, calca, sapato, sola='rk_preto_liso', cabelo='rk_preto_liso', mangas_longas=None):
+    """trocas de cor no corpo do Vicente para fazer uma personagem nova"""
+    braco = mangas_longas or pele
+    return [(r'^(TroncoRoupa|Gola|Manga[ED])$', 'vi_tshirt', tee), (r'^(Braco|Antebraco)[ED]$', 'vi_pele', braco), (r'.*', 'vi_pele', pele),
+            (r'.*', 'vi_calca', calca), (r'^Sapato', 'branco', sapato), (r'^Sola', '.*', sola), (r'.*', 'vi_cinto', 'rk_preto_liso'),
+            (r'.*', 'vi_cabelo', cabelo), (r'^Fivela', '.*', 'hd_prata')]
+
+
+def _oculos_redondos(C, lente, aro, y=0.38, z=0.33, r=0.17):
+    o = []
+    for s_ in (-1, 1):
+        o.append(_pp(C, 'RK_AroOculos', 'Cilindro', (s_ * 0.13, y, z - 0.005), (90, 0, 0), (r + 0.03, 0.02, r + 0.03), aro))
+        o.append(_pp(C, 'RK_LenteOculos', 'Cilindro', (s_ * 0.13, y, z + 0.004), (90, 0, 0), (r, 0.02, r), lente))
+        o.append(_pp(C, 'RK_HasteOculos', 'CaixaRedonda', (s_ * 0.3, y + 0.01, z - 0.17), (0, s_ * 70, 0), (0.3, 0.02, 0.02), aro, 0.3))
+    o.append(_pp(C, 'RK_PonteOculos', 'CaixaRedonda', (0, y + 0.01, z + 0.005), (0, 0, 0), (0.06, 0.02, 0.02), aro, 0.3))
+    return o
+
+
+def _pernas_calcao(m, pele, meia, out):
+    for lado in ('CanelaE', 'CanelaD'):
+        g = m.get(lado)
+        if not g: continue
+        out.append(_pp(g, 'RK_Meia', 'Cilindro', (0, -0.125, 0), (0, 0, 0), (0.165, 0.07, 0.165), meia))
+
+
+# ---- 34 O DOUTOR (personagem que o Augusto criou): pele amarela, nariz comprido, óculos redondos azuis, cabelo raso em bloco
+RK_RECOR[34] = [(r'^Canela[ED]$', 'vi_calca', 'rk_amarelo_pele')] + _humano('rk_amarelo_pele', 'rk_tee_branca', 'rk_calcao_preto', 'rk_tenis_preto')
+RK_REMOVER[34] = r'^(Buzz\w*|Sorriso|Dentes|Cinto|Fivela|Sobrancelha[ED])$'
+RK_AJUSTAR[34] = [(r'^TroncoRoupa$', dict(esc=(1.12, 1.06, 1.15), pos=(0, -0.02, 0))), (r'^Manga[ED]$', dict(esc=(1.2, 1.3, 1.2)))]
+
+
+def _doutor_rk(gr, pa):
+    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
+    out.append(_pp(C, 'RK_Bloco', 'CaixaRedonda', (0, 0.6, -0.05), (0, 0, 0), (0.7, 0.24, 0.62), 'rk_preto_liso', 0.25))
+    out.append(_pp(C, 'RK_Nuca', 'Esfera', (0, 0.44, -0.1), (0, 0, 0), (0.76, 0.6, 0.62), 'rk_preto_liso'))
+    for s_ in (-1, 1):
+        out.append(_pp(C, 'RK_Patilha', 'CaixaRedonda', (s_ * 0.355, 0.42, -0.02), (0, 0, 0), (0.05, 0.2, 0.14), 'rk_preto_liso', 0.4))
+    out.append(_pp(C, 'RK_Nariz', 'Cone', (0, 0.31, 0.41), (82, 0, 0), (0.15, 0.24, 0.13), 'rk_amarelo_pele'))
+    out.append(_pp(C, 'RK_Papo', 'Esfera', (0, 0.12, 0.05), (0, 0, 0), (0.62, 0.28, 0.52), 'rk_amarelo_pele'))
+    out.append(_pp(C, 'RK_Boca', 'CaixaRedonda', (0, 0.2, 0.322), (0, 0, 0), (0.12, 0.012, 0.02), 'boca', 0.3))
+    out += _oculos_redondos(C, 'rk_lente_azul', 'rk_preto_liso')
+    out += _fio(T, 'RK_Corrente', 'hd_prata', 15, 0.17, 0.39, 0.1, 0.165, tam=0.03)
+    out.append(_pp(T, 'RK_Pendente', 'CaixaRedonda', (0, 0.22, 0.19), (0, 0, 0), (0.05, 0.07, 0.012), 'rk_preto_liso', 0.2))
+    out.append(_pp(T, 'RK_PendenteRisca', 'CaixaRedonda', (0, 0.22, 0.197), (0, 0, 0), (0.05, 0.012, 0.006), 'rk_pendente_verm', 0.2))
+    _pernas_calcao(m, 'rk_amarelo_pele', 'rk_meia_branca', out)
+    out += _risca_tenis(m)
+    return out
+
+
+def _risca_tenis(m, mat='rk_meia_branca'):
+    out = []
+    for lado in ('CanelaE', 'CanelaD'):
+        g = m.get(lado)
+        if not g: continue
+        for s_ in (-1, 1):   # risca lateral (genérica, sem logótipo)
+            out.append(_pp(g, 'RK_RiscaTenis', 'CaixaRedonda', (s_ * 0.102, -0.2, 0.06), (0, 0, s_ * 12), (0.012, 0.035, 0.16), mat, 0.4))
+    return out
+
+
+# ---- 35 PREPÚCIO LOPEZ (meme): cabelo comprido castanho com franja direita, colar de pérolas com pendente vermelho
+RK_RECOR[35] = list(RK_RECOR[34])
+RK_REMOVER[35] = r'^(Buzz\w*|Dentes|Cinto|Fivela)$'
+
+
+def _prepucio_rk(gr, pa):
+    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
+    out.append(_pp(C, 'RK_Cabelo', 'Esfera', (0, 0.46, -0.06), (0, 0, 0), (0.8, 0.66, 0.74), 'rk_cabelo_castanho'))
+    out.append(_pp(C, 'RK_TopoPlano', 'CaixaRedonda', (0, 0.7, -0.04), (0, 0, 0), (0.62, 0.12, 0.58), 'rk_cabelo_castanho', 0.3))
+    for k in range(7):   # franja direita até às sobrancelhas
+        x = -0.27 + k * 0.09
+        out.append(_pp(C, 'RK_Franja%d' % k, 'CaixaRedonda', (x, 0.56, 0.27 - abs(x) * 0.35), (8, x * 50, 0), (0.1, 0.16, 0.07), 'rk_cabelo_castanho', 0.4))
+    for s_ in (-1, 1):   # lados compridos até ao queixo
+        out.append(_pp(C, 'RK_Lado', 'CaixaRedonda', (s_ * 0.37, 0.28, -0.04), (0, 0, s_ * 4), (0.1, 0.4, 0.42), 'rk_cabelo_castanho', 0.45))
+    out.append(_pp(C, 'RK_Nuca', 'CaixaRedonda', (0, 0.22, -0.28), (12, 0, 0), (0.6, 0.36, 0.14), 'rk_cabelo_castanho', 0.45))
+    out += _fio(T, 'RK_Perola', 'rk_perola', 17, 0.15, 0.39, 0.13, 0.165, tam=0.028, achatar=1)
+    out.append(_pp(T, 'RK_PendenteV', 'CaixaRedonda', (0.0, 0.2, 0.19), (0, 0, 0), (0.022, 0.08, 0.014), 'rk_pendente_verm', 0.3))
+    out.append(_pp(T, 'RK_PendenteH', 'CaixaRedonda', (0.0, 0.215, 0.19), (0, 0, 0), (0.06, 0.02, 0.014), 'rk_pendente_verm', 0.3))
+    out.append(_pp(T, 'RK_Tatuagem', 'CaixaRedonda', (-0.05, 0.39, 0.06), (0, -20, 70), (0.05, 0.008, 0.01), 'rk_preto_liso', 0.3))
+    _pernas_calcao(m, 'rk_amarelo_pele', 'rk_meia_branca', out)
+    out += _risca_tenis(m)
+    return out
+
+
+# ---- 36 AURÉLIO SUPREMO (o farmador de aura): camisa branca aberta, calças largas creme, mocassins, cabelo penteado e aura dourada
+RK_RECOR[36] = _humano('rk_au_pele', 'rk_au_camisa', 'rk_au_calca', 'rk_au_sapato', 'rk_preto_liso', 'rk_au_cabelo', mangas_longas='rk_au_camisa') + [(r'^Mao', 'vi_pele', 'rk_au_pele')]
+RK_REMOVER[36] = r'^(Buzz\w*|Dentes)$'
+RK_AJUSTAR[36] = [(r'^Perna[ED]$', dict(esc=(1.3, 1, 1.3))), (r'^Canela[ED]$', dict(esc=(1.4, 1, 1.4)))]
+
+
+def _aurelio_rk(gr, pa):
+    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
+    out.append(_pp(C, 'RK_Cabelo', 'Esfera', (0, 0.45, -0.07), (0, 0, 0), (0.78, 0.62, 0.7), 'rk_au_cabelo'))
+    for k in range(5):   # onda penteada para trás
+        out.append(_pp(C, 'RK_Onda%d' % k, 'CaixaRedonda', (-0.16 + k * 0.08, 0.66 - abs(k - 2) * 0.015, 0.14 - abs(k - 2) * 0.02), (-35, 0, (k - 2) * -6), (0.11, 0.07, 0.24), 'rk_au_cabelo', 0.55))
+    out.append(_pp(C, 'RK_Madeixa', 'Capsula', (0.12, 0.52, 0.29), (0, 0, 30), (0.03, 0.07, 0.03), 'rk_au_cabelo'))
+    for s_ in (-1, 1):   # olhar "confiante": pálpebras a meio
+        out.append(_pp(C, 'RK_Palpebra', 'Esfera', (s_ * 0.125, 0.395, 0.31), (0, s_ * 19, 0), (0.115, 0.085, 0.065), 'rk_au_pele'))
+    out.append(_pp(C, 'RK_Sorrisinho', 'CaixaRedonda', (0.03, 0.21, 0.31), (0, 0, 8), (0.09, 0.012, 0.02), 'boca', 0.3))
+    for s_ in (-1, 1):   # gola aberta e decote
+        out.append(_pp(T, 'RK_Gola', 'CaixaRedonda', (s_ * 0.09, 0.36, 0.13), (-25, 0, s_ * -35), (0.12, 0.1, 0.03), 'rk_au_camisa', 0.4))
+    out.append(_pp(T, 'RK_Decote', 'Esfera', (0, 0.33, 0.135), (0, 0, 0), (0.14, 0.12, 0.04), 'rk_au_pele'))
+    out += _fio(T, 'RK_FioOuro', 'hd_ouro', 11, 0.075, 0.385, 0.08, 0.15, tam=0.02)
+    out.append(_pp('raiz', 'RK_CintoAu', 'CaixaRedonda', (0, 0.645, 0), (0, 0, 0), (0.45, 0.045, 0.31), 'rk_au_sapato', 0.4))
+    out.append(_pp('raiz', 'RK_FivelaAu', 'CaixaRedonda', (0, 0.645, 0.158), (0, 0, 0), (0.07, 0.04, 0.015), 'hd_ouro', 0.3))
+    # AURA: chamas douradas arredondadas atrás das costas e dos ombros
+    for k, (x, y, rz, sy) in enumerate(((0, 0.5, 0, 0.42), (-0.17, 0.42, 22, 0.36), (0.17, 0.42, -22, 0.36), (-0.27, 0.22, 38, 0.3), (0.27, 0.22, -38, 0.3),
+                                         (-0.1, 0.62, 10, 0.3), (0.1, 0.62, -10, 0.3))):
+        out.append(_pp(T, 'RK_Aura%d' % k, 'Capsula', (x, y, -0.19), (0, 0, rz), (0.13, sy, 0.06), 'rk_aura'))
+    for lado in ('CanelaE', 'CanelaD'):   # anel de aura nos pés
+        g = m.get(lado)
+        if g: out.append(_pp(g, 'RK_AuraPe', 'Cilindro', (0, -0.25, 0.03), (0, 0, 0), (0.36, 0.012, 0.42), 'rk_aura'))
+    return out
+
+
+# ---- 37 FRANCISCO MOEDAS (da foto): cabelo castanho despenteado, óculos retangulares finos, camisola preta, relógio, moeda de ouro
+RK_RECOR[37] = _humano('rk_fm_pele', 'rk_fm_camisola', 'rk_fm_calca', 'rk_tee_branca', 'rk_preto_liso', 'rk_fm_cabelo', mangas_longas='rk_fm_camisola') + [(r'^Mao', 'vi_pele', 'rk_fm_pele')]
+RK_REMOVER[37] = r'^(Buzz\w*|Cinto|Fivela)$'
+
+
+def _francisco_rk(gr, pa):
+    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
+    out.append(_pp(C, 'RK_Cabelo', 'Esfera', (0, 0.45, -0.06), (0, 0, 0), (0.78, 0.62, 0.72), 'rk_fm_cabelo'))
+    rnd = _rr.Random(37)
+    for k in range(26):   # cabelo ondulado e despenteado por cima
+        u = rnd.uniform(0, 2 * _rm.pi); dy = rnd.uniform(0.45, 0.95); rr_ = _rm.sqrt(1 - dy * dy)
+        dx, dz = rr_ * _rm.cos(u), rr_ * _rm.sin(u)
+        if dz > 0.75: continue
+        out.append(_pp(C, 'RK_Mecha%d' % k, 'CaixaRedonda', (dx * 0.37, 0.45 + dy * 0.29, -0.06 + dz * 0.34), (rnd.uniform(-40, 40), rnd.uniform(0, 180), rnd.uniform(-40, 40)), (0.15, 0.07, 0.11), 'rk_fm_cabelo', 0.7))
+    for k in range(4):   # franja a cair para a testa
+        out.append(_pp(C, 'RK_Franja%d' % k, 'CaixaRedonda', (-0.15 + k * 0.1, 0.6 - (k % 2) * 0.03, 0.24), (50, 0, (k - 1.5) * 15), (0.12, 0.05, 0.15), 'rk_fm_cabelo', 0.6))
+    for s_ in (-1, 1):   # óculos retangulares de aro fino
+        for nome, pos, esc in (('Cima', (s_ * 0.125, 0.43, 0.31), (0.19, 0.016, 0.018)), ('Baixo', (s_ * 0.125, 0.3, 0.31), (0.19, 0.016, 0.018)),
+                               ('Fora', (s_ * 0.22, 0.365, 0.29), (0.016, 0.14, 0.018)), ('Dentro', (s_ * 0.03, 0.365, 0.33), (0.016, 0.14, 0.018))):
+            out.append(_pp(C, 'RK_Aro' + nome, 'CaixaRedonda', pos, (0, s_ * 18, 0), esc, 'rk_fm_aro', 0.2))
+        out.append(_pp(C, 'RK_Haste', 'CaixaRedonda', (s_ * 0.27, 0.4, 0.12), (0, s_ * 75, 0), (0.3, 0.016, 0.016), 'rk_fm_aro', 0.2))
+    out.append(_pp(C, 'RK_Bigodinho', 'CaixaRedonda', (0, 0.27, 0.318), (14, 0, 0), (0.12, 0.014, 0.01), 'rk_fm_cabelo', 0.3))
+    for lado in ('AntebracoE', 'AntebracoD'):
+        g = m.get(lado)
+        if g: out.append(_pp(g, 'RK_Punho', 'Cilindro', (0, -0.085, 0), (0, 0, 0), (0.145, 0.03, 0.145), 'rk_fm_camisola'))
+    g = m.get('AntebracoD')
+    if g:
+        out.append(_pp(g, 'RK_Relogio', 'Cilindro', (0, -0.06, 0), (0, 0, 0), (0.15, 0.03, 0.15), 'hd_prata'))
+        out.append(_pp(g, 'RK_Mostrador', 'Cilindro', (0, -0.06, 0.075), (90, 0, 0), (0.06, 0.01, 0.06), 'rk_preto_liso'))
+    out.append(_pp(T, 'RK_GolaRedonda', 'Cilindro', (0, 0.385, 0), (0, 0, 0), (0.22, 0.03, 0.2), 'rk_fm_camisola'))
+    # porta-chaves com uma moeda de ouro (o "Moedas")
+    for k in range(3):
+        out.append(_pp('raiz', 'RK_ChaveiroElo%d' % k, 'Esfera', (0.17, 0.62 - k * 0.025, 0.16), (0, 0, 0), (0.018, 0.018, 0.012), 'hd_prata'))
+    out.append(_pp('raiz', 'RK_Moeda', 'Cilindro', (0.17, 0.53, 0.165), (90, 0, 0), (0.08, 0.015, 0.08), 'rk_moeda'))
+    out.append(_pp('raiz', 'RK_MoedaCentro', 'Cilindro', (0.17, 0.53, 0.174), (90, 0, 0), (0.05, 0.006, 0.05), 'hd_ouro'))
+    return out
+
+
+# ---- 38 YUMI HOSHINO (anime, estilo visual novel): farda escolar, laço grande, olhos grandes
+RK_RECOR[38] = _humano('rk_yu_pele', 'rk_yu_camisa', 'rk_yu_pele', 'rk_yu_sapato', 'rk_yu_sapato', 'rk_yu_cabelo', mangas_longas='rk_yu_blazer') + [(r'^Mao', 'vi_pele', 'rk_yu_pele')]
+RK_REMOVER[38] = r'^(Buzz\w*|Dentes|Cinto|Fivela)$'
+RK_AJUSTAR[38] = [(r'^Olho[ED]$', dict(esc=(1.15, 1.25, 1))), (r'^TroncoRoupa$', dict(esc=(0.94, 1, 0.95))), (r'^Sorriso$', dict(esc=(0.6, 0.6, 1)))]
+
+
+def _yumi_rk(gr, pa):
+    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
+    # cabelo comprido loiro-mel com franja e rabo de cavalo de lado
+    out.append(_pp(C, 'RK_Cabelo', 'Esfera', (0, 0.46, -0.06), (0, 0, 0), (0.8, 0.68, 0.74), 'rk_yu_cabelo'))
+    out.append(_pp(C, 'RK_Costas', 'CaixaRedonda', (0, 0.05, -0.24), (8, 0, 0), (0.66, 0.75, 0.2), 'rk_yu_cabelo', 0.5))
+    for k in range(7):
+        x = -0.27 + k * 0.09
+        out.append(_pp(C, 'RK_Franja%d' % k, 'Cone', (x, 0.53, 0.27 - abs(x) * 0.35), (165, x * 40, x * -40), (0.11, 0.18, 0.06), 'rk_yu_cabelo'))
+    for s_ in (-1, 1):
+        out.append(_pp(C, 'RK_Madeixa', 'CaixaRedonda', (s_ * 0.33, 0.18, 0.14), (0, 0, s_ * 4), (0.08, 0.42, 0.1), 'rk_yu_cabelo', 0.5))
+        out.append(_pp(C, 'RK_Iris', 'Esfera', (s_ * 0.125, 0.345, 0.326), (-4, s_ * 19, 0), (0.09, 0.13, 0.03), 'rk_yu_iris'))
+        out.append(_pp(C, 'RK_Brilho2', 'Esfera', (s_ * 0.105, 0.31, 0.338), (0, 0, 0), (0.025, 0.025, 0.01), 'brilho'))
+        out.append(_pp(C, 'RK_Rubor', 'Esfera', (s_ * 0.2, 0.25, 0.27), (0, s_ * 30, 0), (0.08, 0.035, 0.02), 'rk_yu_rubor'))
+    # rabo de cavalo do lado direito com laço grande
+    out.append(_pp(C, 'RK_RaboBase', 'Esfera', (0.34, 0.52, -0.1), (0, 0, 0), (0.15, 0.15, 0.15), 'rk_yu_cabelo'))
+    out.append(_pp(C, 'RK_Rabo', 'CaixaRedonda', (0.42, 0.22, -0.12), (0, 0, 12), (0.14, 0.55, 0.14), 'rk_yu_cabelo', 0.6))
+    for s_ in (-1, 1):
+        out.append(_pp(C, 'RK_LacoCabelo', 'Esfera', (0.34 + s_ * 0.09, 0.6, -0.06), (0, 0, s_ * -25), (0.16, 0.1, 0.07), 'rk_yu_laco'))
+        out.append(_pp(C, 'RK_LacoFitaCabelo', 'CaixaRedonda', (0.34 + s_ * 0.05, 0.5, -0.05), (0, 0, s_ * 15), (0.04, 0.12, 0.02), 'rk_yu_laco', 0.3))
+    out.append(_pp(C, 'RK_LacoNo', 'Esfera', (0.34, 0.6, -0.04), (0, 0, 0), (0.07, 0.07, 0.06), 'rk_yu_laco'))
+    # farda: blazer aberto, gola da camisa, laço ao peito, saia plissada, meias
+    for s_ in (-1, 1):
+        out.append(_pp(T, 'RK_Blazer', 'CaixaRedonda', (s_ * 0.165, 0.17, 0.01), (0, 0, 0), (0.2, 0.46, 0.31), 'rk_yu_blazer', 0.4))
+        out.append(_pp(T, 'RK_GolaCamisa', 'CaixaRedonda', (s_ * 0.06, 0.37, 0.13), (-20, 0, s_ * -30), (0.09, 0.07, 0.025), 'rk_yu_camisa', 0.3))
+        out.append(_pp(T, 'RK_LacoPeito', 'Cone', (s_ * 0.05, 0.3, 0.16), (0, 0, s_ * 90), (0.07, 0.08, 0.03), 'rk_yu_laco'))
+        out.append(_pp(T, 'RK_LacoFita', 'CaixaRedonda', (s_ * 0.025, 0.24, 0.162), (0, 0, s_ * 10), (0.035, 0.09, 0.01), 'rk_yu_laco', 0.3))
+    out.append(_pp(T, 'RK_BlazerCostas', 'CaixaRedonda', (0, 0.17, -0.03), (0, 0, 0), (0.5, 0.46, 0.27), 'rk_yu_blazer', 0.4))
+    out.append(_pp(T, 'RK_LacoPeitoNo', 'Esfera', (0, 0.3, 0.165), (0, 0, 0), (0.04, 0.04, 0.03), 'rk_yu_laco'))
+    out.append(_pp('raiz', 'RK_Saia', 'Cone', (0, 0.33, 0), (0, 0, 0), (0.62, 0.32, 0.5), 'rk_yu_saia'))
+    out.append(_pp('raiz', 'RK_Cos', 'CaixaRedonda', (0, 0.6, 0), (0, 0, 0), (0.42, 0.08, 0.3), 'rk_yu_saia', 0.4))
+    for lado in ('CanelaE', 'CanelaD'):
+        g = m.get(lado)
+        if g: out.append(_pp(g, 'RK_MeiaAlta', 'Capsula', (0, -0.09, 0), (0, 0, 0), (0.175, 0.13, 0.175), 'rk_meia_branca'))
+    return out
+
+
+# ---- 39 PAULO DE GALA (skin do Paulo): smoking, laço, sapatos de verniz (o cabelo e a cara do Paulo novo)
+RK_RECOR[39] = [(r'.*', 'paulo_tshirt', 'rk_gala_camisa'), (r'.*', 'manga_preta', 'rk_gala_preto'), (r'^Sobrancelha', 'paulo_cabelo', 'rk_barba'),
+                (r'.*', 'calca_ganga', 'rk_gala_preto'), (r'^Sapato', 'branco', 'rk_gala_sapato'), (r'^Sola', 'sola_escura', 'rk_gala_sapato')]
+RK_REMOVER[39] = r'^(Cabelo|Onda(_\d+)?|Estampa|Manga(_\d+)?)$'
+
+
+def _paulo_gala_rk(gr, pa):
+    tirar = ('RK_Elo', 'RK_Costura', 'RK_Lingua', 'RK_Calcanhar', 'RK_FaixaSola', 'RK_Bainha')
+    out = [e for e in _paulo_rk(gr, pa) if not e['nome'].startswith(tirar)]
+    m = _gt(gr); T = m.get('T')
+    for s_ in (-1, 1):
+        out.append(_pp(T, 'RK_Smoking', 'CaixaRedonda', (s_ * 0.165, 0.17, 0.01), (0, 0, 0), (0.21, 0.47, 0.32), 'rk_gala_preto', 0.4))
+        out.append(_pp(T, 'RK_LapelaCetim', 'CaixaRedonda', (s_ * 0.085, 0.27, 0.165), (-10, s_ * 8, s_ * -22), (0.07, 0.22, 0.02), 'rk_gala_cetim', 0.4))
+        out.append(_pp(T, 'RK_Laco', 'Cone', (s_ * 0.05, 0.37, 0.15), (0, 0, s_ * 90), (0.07, 0.08, 0.035), 'rk_gala_cetim'))
+    out.append(_pp(T, 'RK_SmokingCostas', 'CaixaRedonda', (0, 0.17, -0.03), (0, 0, 0), (0.5, 0.47, 0.28), 'rk_gala_preto', 0.4))
+    out.append(_pp(T, 'RK_LacoNo', 'Esfera', (0, 0.37, 0.16), (0, 0, 0), (0.04, 0.04, 0.03), 'rk_gala_cetim'))
+    out.append(_pp(T, 'RK_LencoBolso', 'CaixaRedonda', (-0.17, 0.26, 0.17), (0, 0, 10), (0.06, 0.035, 0.015), 'rk_teal', 0.3))
+    for k in range(3):
+        out.append(_pp(T, 'RK_BotaoCamisa%d' % k, 'Esfera', (0, 0.28 - k * 0.08, 0.155), (0, 0, 0), (0.02, 0.02, 0.01), 'rk_gala_preto'))
+    out.append(_pp(T, 'RK_BotaoSmoking', 'Esfera', (-0.07, 0.05, 0.168), (0, 0, 0), (0.035, 0.035, 0.015), 'rk_gala_cetim'))
+    for lado in ('AntebracoE', 'AntebracoD'):
+        g = m.get(lado)
+        if g:
+            out.append(_pp(g, 'RK_PunhoCamisa', 'Cilindro', (0, -0.09, 0), (0, 0, 0), (0.135, 0.03, 0.135), 'rk_gala_camisa'))
+            out.append(_pp(g, 'RK_BotaoPunho', 'Esfera', (0.065, -0.09, 0.02), (0, 0, 0), (0.02, 0.02, 0.02), 'hd_ouro'))
+    return out
+
+
+# ---- 40 TEAM ESPECTRO GUY (skin do Team Dino Guy)
+RK_RECOR[40] = [(r'^(TroncoRoupa|Gola|Manga[ED])$', 'vi_tshirt', 'rk_te_capuz'), (r'^(Braco|Antebraco)[ED]$', 'vi_pele', 'rk_te_capuz'), (r'^Mao', 'vi_pele', 'rk_td_luva'),
+                (r'.*', 'vi_pele', 'rk_te_pele'), (r'.*', 'vi_calca', 'rk_te_escuro'), (r'^Sapato', 'branco', 'rk_td_bota'), (r'^Sola', '.*', 'rk_td_luva'),
+                (r'.*', 'vi_cinto', 'rk_td_luva'), (r'.*', 'vi_cabelo', 'rk_td_luva')]
+RK_REMOVER[40] = r'^(Buzz\w*|Sorriso|Dentes|Fivela)$'
+
+RK_EXTRA.update({
+    34: ('trocar', _doutor_rk), 35: ('trocar', _prepucio_rk), 36: ('trocar', _aurelio_rk), 37: ('trocar', _francisco_rk),
+    38: ('trocar', juntar(_pestanas, _yumi_rk)), 39: ('trocar', juntar(_relogio('D'), _paulo_gala_rk)), 40: ('trocar', _team_rk('espectro')),
 })

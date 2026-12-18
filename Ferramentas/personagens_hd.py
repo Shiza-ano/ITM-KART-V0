@@ -771,6 +771,8 @@ AJUSTAR = {
 }
 # ---- REMAKE 18/12: mudanças por personagem (Ferramentas/personagens_remake.py)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'personagens_remake.py'), encoding='utf-8').read())
+for _cid, (_fn, _nome) in RK_NOVOS.items():   # personagens novas do remake (corpo copiado de outra)
+    chars[_cid] = dict(fn='C%d_%s' % (_cid, _fn), nome=_fn, body='\n            var raiz = ITMKit.Raiz("%s");' % _nome)
 for _cid, _src in RK_BASE_DE.items():
     _raiz = re.search(r'var raiz = ITMKit\.Raiz\([^)]*\);', chars[_cid]['body']).group(0)
     chars[_cid]['body'] = re.sub(r'var raiz = ITMKit\.Raiz\([^)]*\);', lambda _m: _raiz, chars[_src]['body'])
@@ -994,6 +996,11 @@ if len(sys.argv) > 1:
     d = json.load(open(tmp))
     for k, v in novos.items(): d['mats'][k] = v
     for cid, (fn, partes_finais) in dados_prev.items():
+        if str(cid) not in d['chars']:   # personagem nova: copia nós e rig da personagem de onde veio o corpo
+            d['chars'][str(cid)] = json.loads(json.dumps(d['chars'][str(RK_BASE_DE[cid])]))
+        elif cid in RK_BASE_DE:
+            src = json.loads(json.dumps(d['chars'][str(RK_BASE_DE[cid])]))
+            d['chars'][str(cid)]['nodes'], d['chars'][str(cid)]['rig'] = src['nodes'], src['rig']
         d['chars'][str(cid)]['parts'] = partes_finais   # REMAKE: a pré-visualização usa exatamente as peças do C#
     json.dump(d, open(sys.argv[1], 'w'))
     print('->', sys.argv[1])

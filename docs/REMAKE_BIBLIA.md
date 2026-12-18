@@ -91,3 +91,10 @@ Os pesos do sorteio por posição ficam iguais aos do jogo antigo, que estavam e
 - 8 modelos com LODs: `Assets/Models/`. Os prefabs são criados em `Assets/Prefabs/Cenario/`.
 - 2 céus HDRI (`kloofendal_48d_partly_cloudy`, `noga`).
 - Cena de teste: **ITM > Remake > Cena de teste dos recursos**.
+
+## Elenco do remake (decidido a 18/12/2026)
+- 30 pilotos base: os 24 atuais + Guna do Porto (deixa de ser skin do Cria) + O Doutor, Prepúcio Lopez, Aurélio Supremo,
+  Francisco Moedas e Yumi Hoshino (ids novos 34–38 no gerador; ainda não estão nas listas do jogo).
+- Skins: 2 por cada um dos 25 primeiros (50 no total). Já feitas no gerador: Paulo de Gala (39) e Team Espectro Guy (40).
+  Falta modelar as outras, incluindo Cria Copa, Guna São João e Guna Inverno. Skins dos 5 novos: a aprovar.
+- As versões (prata, ouro, possuído, equipas) aplicam-se sozinhas a todos os pilotos e skins (`ITMVariantes`).
