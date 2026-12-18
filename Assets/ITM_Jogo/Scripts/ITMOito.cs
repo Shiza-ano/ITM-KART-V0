@@ -440,6 +440,7 @@ namespace ITMJogo
                 foreach (var m in ms)
                 {
                     if (m == null) continue;
+                    ITMPersonagens.ITMKit.DegradeParaCor(m);   // REMAKE: degradês
                     Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : (m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white);
                     float l = Mathf.Clamp01(c.r * 0.3f + c.g * 0.59f + c.b * 0.11f);
                     var n = Color.Lerp(cor * 0.25f, cor, 0.35f + l * 0.65f); n.a = 1f;

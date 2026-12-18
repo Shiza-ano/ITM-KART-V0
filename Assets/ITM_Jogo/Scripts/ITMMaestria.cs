@@ -330,6 +330,7 @@ namespace ITMJogo
                 var m = r.sharedMaterial;
                 if (m == null || m.renderQueue >= 3000) continue;
                 Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.GetColor("_Color") : Color.black;
+                Color gTopo, gBaixo; if (ITMPersonagens.ITMKit.CoresDoDegrade(m, out gTopo, out gBaixo)) c = gTopo;   // REMAKE: degradês
                 float h, sat, val; Color.RGBToHSV(c, out h, out sat, out val);
                 if (sat > 0.45f && val > 0.35f) cand.Add(new KeyValuePair<float, Renderer>(vol, r));
             }
@@ -373,6 +374,7 @@ namespace ITMJogo
             if (m.renderQueue >= 3000) return; // efeitos transparentes ficam como estão
             bool baseCor = m.HasProperty("_BaseColor"), cor = m.HasProperty("_Color");
             if (!baseCor && !cor) return;      // v0.9o: shaders sem cor (contorno) — antes dava erro na consola
+            ITMPersonagens.ITMKit.DegradeParaCor(m);   // REMAKE: degradês
             Color c = baseCor ? m.GetColor("_BaseColor") : m.GetColor("_Color");
             float lum = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
             if (lum < 0.08f) return; // olhos, bocas e buracos continuam escuros

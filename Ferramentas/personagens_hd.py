@@ -87,9 +87,13 @@ def _g(cor_cima, cor_baixo, liso=0.35, metal=0.0, ini=0.0, em=None, emi=0.0):
 novos['rk_paulo_tshirt'] = _g('#22cdb5', '#075a50', 0.32)
 novos['rk_paulo_tshirt_esc'] = _m('#08574e', 0.35)
 novos['rk_paulo_manga'] = _g('#2b2c35', '#101014', 0.38)
-novos['rk_paulo_cabelo'] = _g('#4a3426', '#0c0907', 0.45)
+novos['rk_paulo_cabelo'] = _g('#2b2826', '#050404', 0.5)
 novos['rk_paulo_caracol'] = _g('#4a3527', '#120d0a', 0.5)
 novos['rk_ganga'] = _g('#4a6cbd', '#16214a', 0.28)
+novos['rk_ganga_lavada'] = _g('#9bbbe6', '#4a6aa6', 0.25)
+novos['rk_paulo_fade'] = _g('#0b0a0a', '#5a3d2a', 0.4, ini=0.2)
+novos['rk_barba'] = _m('#120d0a', 0.3)
+novos['rk_paulo_pele'] = _m('#a86c45', 0.45)
 novos['rk_ganga_bolso'] = _m('#22356c', 0.3)
 novos['rk_costura_ouro'] = _m('#d7a43c', 0.45)
 novos['rk_sapatilha'] = _g('#ffffff', '#dfe3ea', 0.55)
@@ -190,7 +194,7 @@ def melhorar(cid, ch):
         if p['forma'] == 'CaixaRedonda' and re.match(r'(mecha|metal|anim|gold)', p['mat']) and sx > 0.2 and sy > 0.2:
             for a in (-1, 1):
                 for b in (-1, 1):
-                    add(p['g'], 'Parafuso', 'Esfera', (x + a * sx * 0.36, y + b * sy * 0.36, z + sz * 0.47), (0.035, 0.035, 0.02), 'metal')
+                    add(p['g'], 'Parafuso', 'Esfera', (x + a * sx * 0.34, y + b * sy * 0.34, z + sz * 0.45), (0.035, 0.035, 0.025), 'metal')
         # cabelo encaracolado: segunda camada de caracóis, mais pequenos, entre os primeiros
         if re.match(r'(Onda|Caracol)', n) and p['forma'] == 'Esfera' and sy < 0.2:
             add(p['g'], 'Caracol2', 'Esfera', (x * 0.92, y + sy * 0.35, z + sz * 0.28), (sx * 0.62, sy * 0.62, sz * 0.62), escuro(p['mat'], 1.35) if lum(mats.get(p['mat'], dict(cor='#000000'))['cor']) < 0.15 else p['mat'])
@@ -663,7 +667,7 @@ def _joao_limpo(gr, pa):
     g = m.get('AntebracoD')
     out.append(_pp(g, 'HD_Ceptro', 'Cilindro', (0, -0.15, 0.06), (90, 0, 0), (0.035, 0.22, 0.035), 'hd_ouro'))
     out.append(_pp(g, 'HD_Sabonete', 'CaixaRedonda', (0, -0.15, 0.31), (0, 0, 0), (0.13, 0.08, 0.09), 'hd_sabonete', 0.7))
-    for k, (dx, dy, dz, r) in enumerate(((0.06, 0.06, 0.36, 0.05), (-0.05, 0.09, 0.33, 0.035), (0.02, 0.14, 0.39, 0.028))):
+    for k, (dx, dy, dz, r) in enumerate(((0.05, 0.05, 0.33, 0.05), (-0.05, 0.045, 0.3, 0.035), (0.0, 0.065, 0.36, 0.03))):
         out.append(_pp(g, 'HD_Bolha%d' % k, 'Esfera', (dx, -0.15 + dy, dz), (0, 0, 0), (r, r, r), 'hd_bolha'))
     b = m.get('BracoE')
     out.append(_pp(T, 'HD_Pato', 'Esfera', (-0.2, 0.47, 0.0), (0, 0, 0), (0.12, 0.1, 0.13), 'hd_pato'))
@@ -675,49 +679,65 @@ def _joao_limpo(gr, pa):
 
 
 def _paulo_rk(gr, pa):
-    """REMAKE Paulo: cabelo com mais caracóis à volta (também atrás), degradês, bolsos e rebites na ganga,
-    costuras laterais na t-shirt, sapatilhas com língua, calcanhar e risca verde-água"""
+    """REMAKE Paulo (aprovado a 18/12/2026, depois mudado para streetwear): t-shirt oversized, ganga larga lavada,
+    sapatilhas chunky, fio de prata, bigode fino ("de cafajeste"), cavanhaque e warrior cut preto
+    (lados em degradê rente, em cima comprido e desfiado para a frente)"""
     import math as _mm, random as _rr
     m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
-    rnd = _rr.Random(5)
-    # caracóis a cobrir o cabelo todo (o original só os tinha à frente e em cima)
-    cx, cy, cz, rx, ry, rz = 0.0, 0.44, -0.07, 0.395, 0.335, 0.355
+    rnd = _rr.Random(9)
+    # --- cabelo: base com fade (pele em baixo -> preto em cima)
+    out.append(_pp(C, 'RK_CabeloFade', 'Esfera', (0, 0.44, -0.07), (0, 0, 0), (0.77, 0.665, 0.695), 'rk_paulo_fade'))
+    # mechas em cima, desfiadas para a frente e para fora (cada uma toca na base)
+    cx, cy, cz, rx, ry, rz = 0.0, 0.44, -0.07, 0.385, 0.3325, 0.3475
     n = 0; t = 0
-    while n < 64 and t < 6000:
+    while n < 38 and t < 5000:
         t += 1
-        u = rnd.uniform(0, 2 * _mm.pi); v = rnd.uniform(-0.35, 1.0)
-        th = _mm.acos(v); dx, dy, dz = _mm.sin(th) * _mm.cos(u), _mm.cos(th), _mm.sin(th) * _mm.sin(u)
-        if dz > 0.25 and dy < 0.55: continue          # testa e cara livres
-        if abs(dx) > 0.82 and dy < 0.15: continue      # orelhas livres
-        r = rnd.uniform(0.1, 0.135) * (1.1 if dy > 0.6 else 1.0)
-        out.append(_pp(C, 'RK_Caracol%d' % n, 'Esfera', (cx + dx * rx * 1.02, cy + dy * ry * 1.02, cz + dz * rz * 1.02), (0, 0, 0), (r, r * 0.78, r), 'rk_paulo_caracol'))
+        u = rnd.uniform(0, 2 * _mm.pi); dy = rnd.uniform(0.5, 1.0); rr = _mm.sqrt(1 - dy * dy)
+        dx, dz = rr * _mm.cos(u), rr * _mm.sin(u)
+        if dz > 0.55: continue                                  # a franja trata da frente
+        px, py, pz = cx + dx * rx * 0.97, cy + dy * ry * 0.97, cz + dz * rz * 0.97
+        tx, ty, tz = dx * 0.5, -0.35, 1.0                      # direção: para a frente, a cair e um pouco para fora
+        l = _mm.sqrt(tx * tx + ty * ty + tz * tz); tx, ty, tz = tx / l, ty / l, tz / l
+        pitch = _mm.degrees(-_mm.asin(ty)); yaw = _mm.degrees(_mm.atan2(tx, tz))
+        comp = rnd.uniform(0.18, 0.25)
+        out.append(_pp(C, 'RK_Mecha%d' % n, 'CaixaRedonda', (px, py, pz), (pitch, yaw, rnd.uniform(-15, 15)), (rnd.uniform(0.12, 0.15), rnd.uniform(0.04, 0.055), comp), 'rk_paulo_cabelo', 0.7))
         n += 1
-    # t-shirt: costuras laterais e uma dobra no ombro
+    # franja a cair sobre a testa (acaba acima das sobrancelhas)
+    for k, x in enumerate((-0.17, -0.085, 0.0, 0.085, 0.17)):
+        out.append(_pp(C, 'RK_Franja%d' % k, 'CaixaRedonda', (x, 0.575 - abs(x) * 0.25, 0.245 - abs(x) * 0.2), (52 + rnd.uniform(-6, 6), x * 60, rnd.uniform(-12, 12)), (0.11, 0.06, 0.17), 'rk_paulo_cabelo', 0.65))
+    # comprimento atrás (o "warrior" tem a nuca mais comprida)
+    for k, x in enumerate((-0.2, -0.12, -0.04, 0.04, 0.12, 0.2)):
+        comp_ = 0.2 - abs(x) * 0.25 + (0.03 if k % 2 else 0)
+        out.append(_pp(C, 'RK_Nuca%d' % k, 'CaixaRedonda', (x, 0.36 - comp_ * 0.35, -0.39 + abs(x) * 0.18), (14, x * -120, x * 40), (0.08, comp_, 0.04), 'rk_paulo_cabelo', 0.6))
+    # --- cara: bigode fino e cavanhaque
     for s_ in (-1, 1):
-        out.append(_pp(T, 'RK_CosturaLado', 'Cubo', (s_ * 0.233, 0.17, 0), (0, 0, 0), (0.012, 0.4, 0.03), 'rk_paulo_tshirt_esc'))
-        out.append(_pp(T, 'RK_CosturaOmbro', 'CaixaRedonda', (s_ * 0.17, 0.385, 0), (0, 0, 0), (0.14, 0.012, 0.26), 'rk_paulo_tshirt_esc', 0.4))
-    # ganga: bolsos de trás com costura dourada, rebites à frente, presilhas
+        out.append(_pp(C, 'RK_Bigode', 'CaixaRedonda', (s_ * 0.048, 0.285, 0.323), (14, 0, s_ * -10), (0.09, 0.017, 0.02), 'rk_barba', 0.5))
+    out.append(_pp(C, 'RK_Cavanhaque', 'CaixaRedonda', (0, 0.138, 0.272), (32, 0, 0), (0.095, 0.06, 0.045), 'rk_barba', 0.55))
+    out.append(_pp(C, 'RK_Mosca', 'CaixaRedonda', (0, 0.168, 0.296), (22, 0, 0), (0.032, 0.03, 0.016), 'rk_barba', 0.5))
+    # --- fio de prata ao pescoço (encostado à t-shirt)
+    for k in range(9):
+        a = -1 + k * 0.25
+        out.append(_pp(T, 'RK_Elo%d' % k, 'Esfera', (a * 0.1, 0.385 - (1 - a * a) * 0.06, 0.168 + (1 - a * a) * 0.01), (0, 0, 0), (0.024, 0.024, 0.016), 'hd_prata'))
+    # --- t-shirt oversized: costuras e ombro descaído
     for s_ in (-1, 1):
-        out.append(_pp('raiz', 'RK_BolsoTras', 'CaixaRedonda', (s_ * 0.1, 0.545, -0.147), (0, 0, 0), (0.13, 0.12, 0.018), 'rk_ganga_bolso', 0.35))
-        out.append(_pp('raiz', 'RK_BolsoTrasCost', 'CaixaRedonda', (s_ * 0.1, 0.598, -0.157), (0, 0, 0), (0.11, 0.01, 0.006), 'rk_costura_ouro', 0.5))
-        out.append(_pp('raiz', 'RK_BolsoFrente', 'CaixaRedonda', (s_ * 0.165, 0.6, 0.146), (0, 0, s_ * 50), (0.08, 0.01, 0.01), 'rk_ganga_bolso', 0.5))
-        out.append(_pp('raiz', 'RK_Rebite', 'Esfera', (s_ * 0.19, 0.62, 0.142), (0, 0, 0), (0.018, 0.018, 0.01), 'rk_rebite'))
-        out.append(_pp('raiz', 'RK_Presilha', 'CaixaRedonda', (s_ * 0.12, 0.655, 0.145), (0, 0, 0), (0.025, 0.06, 0.015), 'rk_ganga_bolso', 0.5))
-        out.append(_pp('raiz', 'RK_PresilhaT', 'CaixaRedonda', (s_ * 0.17, 0.655, -0.145), (0, 0, 0), (0.025, 0.06, 0.015), 'rk_ganga_bolso', 0.5))
-    # sapatilhas: língua, calcanhar verde-água e faixa na sola
+        out.append(_pp(T, 'RK_CosturaLado', 'Cubo', (s_ * 0.262, 0.14, 0), (0, 0, 0), (0.012, 0.44, 0.03), 'rk_paulo_tshirt_esc'))
+        out.append(_pp(T, 'RK_CosturaOmbro', 'CaixaRedonda', (s_ * 0.2, 0.385, 0), (0, 0, s_ * -8), (0.15, 0.012, 0.3), 'rk_paulo_tshirt_esc', 0.4))
+    # --- sapatilhas chunky: língua, calcanhar e faixa na sola em verde-água
     for lado in ('CanelaE', 'CanelaD'):
         g = m.get(lado)
         if not g: continue
-        out.append(_pp(g, 'RK_Lingua', 'CaixaRedonda', (0, -0.13, 0.07), (-25, 0, 0), (0.12, 0.04, 0.1), 'rk_sapatilha', 0.5))
-        out.append(_pp(g, 'RK_Calcanhar', 'CaixaRedonda', (0, -0.18, -0.105), (0, 0, 0), (0.17, 0.09, 0.03), 'rk_teal', 0.45))
-        out.append(_pp(g, 'RK_FaixaSola', 'CaixaRedonda', (0, -0.229, 0.045), (0, 0, 0), (0.21, 0.012, 0.32), 'rk_teal', 0.3))
+        for k in range(2):
+            out.append(_pp(g, 'RK_Bainha%d' % k, 'Esfera', (0, -0.125 + k * 0.045, 0.0), (0, k * 40, 0), (0.27 - k * 0.01, 0.05, 0.265 - k * 0.01), 'rk_ganga_lavada'))
+        out.append(_pp(g, 'RK_Lingua', 'CaixaRedonda', (0, -0.125, 0.06), (-25, 0, 0), (0.13, 0.045, 0.11), 'rk_sapatilha', 0.5))
+        out.append(_pp(g, 'RK_Calcanhar', 'CaixaRedonda', (0, -0.18, -0.118), (0, 0, 0), (0.19, 0.1, 0.035), 'rk_teal', 0.45))
+        out.append(_pp(g, 'RK_FaixaSola', 'CaixaRedonda', (0, -0.236, 0.045), (0, 0, 0), (0.245, 0.014, 0.355), 'rk_teal', 0.3))
     return out
 
 
 # V2.1p cores trocadas em peças das personagens base: cid -> [(nome da peça (regex), material antigo, material novo)]
 RECOR = {
-    0: [(r'.*', 'paulo_tshirt', 'rk_paulo_tshirt'), (r'.*', 'manga_preta', 'rk_paulo_manga'), (r'.*', 'paulo_cabelo', 'rk_paulo_cabelo'),
-        (r'.*', 'calca_ganga', 'rk_ganga'), (r'^Sapato', 'branco', 'rk_sapatilha'), (r'^Sola', 'sola_escura', 'rk_sola')],   # REMAKE Paulo
+    0: [(r'.*', 'paulo_tshirt', 'rk_paulo_tshirt'), (r'.*', 'manga_preta', 'paulo_pele'), (r'^Sobrancelha', 'paulo_cabelo', 'rk_barba'),
+        (r'.*', 'calca_ganga', 'rk_ganga_lavada'), (r'^Sapato', 'branco', 'rk_sapatilha'), (r'^Sola', 'sola_escura', 'rk_sola')],   # REMAKE Paulo streetwear
     12: [(r'^(Blusa|Peitoral)', 'blusa_preta', 'hd_tshirt')],
     20: [(r'.*', 'he_polo', 'hd_ski'), (r'.*', 'he_polo_gola', 'hd_ski_branco'), (r'.*', 'he_calca', 'hd_ski_calca'),
          (r'^(Braco|Antebraco)', 'he_pele', 'hd_ski'), (r'^Sapato', 'branco', 'hd_luva')],   # V2.1r: botas pretas
@@ -726,11 +746,46 @@ RECOR = {
 
 # v0.9v: peças das personagens base que saem (substituídas pelas novas do EXTRA)
 REMOVER = {
+    0: re.compile(r'^(Cabelo|Onda(_\d+)?)$'),   # REMAKE: o Paulo passou a warrior cut
     20: re.compile(r'^(GolaPonta[ED]|Botoes|Gola|Emblema)$'),   # V2.1p: o pólo do Hélder passou a fato de ski
     22: re.compile(r'^Fio\d$'),   # V2.1r: o fio antigo do Cria começava no queixo (parecia uma barba); fica só a corrente HD
     26: re.compile(r'^(Asa\w+|Orelha2?[ED]|Chifre[ED]|ChifrePonta[ED])$'),
     28: re.compile(r'^(Bico|Dentada|Fio\d|Catupiry|Escorre\d|Ponta)$'),
 }
+def linha_parte(e):
+    x, y, z = e['pos']; rx, ry, rz = e['rot']; sx, sy, sz = e['esc']
+    return '            ITMKit.Parte(%s, "%s", Forma.%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, "%s", %s);' % (
+        e['g'], e['nome'], e['forma'], f(x), f(y), f(z), f(rx), f(ry), f(rz), f(sx), f(sy), f(sz), e['mat'], f(e['param']))
+
+
+# REMAKE: medidas novas de peças base. cid -> [(regex do nome, dict(esc=(x,y,z) multiplicar, pos=(x,y,z) somar))]
+AJUSTAR = {
+    0: [(r'^Tronco$', dict(esc=(1.13, 1.11, 1.1), pos=(0, -0.03, 0))),                  # t-shirt oversized
+        (r'^Manga(_\d+)?$', dict(esc=(1.17, 1.55, 1.17), pos=(0, -0.04, 0))),         # mangas largas até ao cotovelo
+        (r'^Estampa$', dict(pos=(0, -0.025, 0.016))),
+        (r'^Anca$', dict(esc=(1.07, 1, 1.07))),
+        (r'^Perna(_\d+)?$', dict(esc=(1.38, 1.05, 1.38))),                             # ganga larga
+        (r'^Perna(_\d+)?_B$', dict(esc=(1.5, 1.08, 1.5))),
+        (r'^Sapato(_\d+)?$', dict(esc=(1.15, 1.15, 1.1))),                             # sapatilhas chunky
+        (r'^Sola(_\d+)?$', dict(esc=(1.16, 1.55, 1.11), pos=(0, -0.006, 0)))],
+}
+for _cid, _lst in AJUSTAR.items():
+    if _cid in chars:
+        _ls = []
+        for l in chars[_cid]['body'].split('\n'):
+            mm_ = PARTE.search(l)
+            if mm_:
+                for rx_, aj in _lst:
+                    if re.match(rx_, mm_.group(2)):
+                        v = nums(mm_.group(4) + ',')
+                        pos, rot, esc = v[0:3], v[3:6], v[6:9]
+                        if 'esc' in aj: esc = [esc[i] * aj['esc'][i] for i in range(3)]
+                        if 'pos' in aj: pos = [pos[i] + aj['pos'][i] for i in range(3)]
+                        ind = l[:len(l) - len(l.lstrip())]
+                        l = ind + linha_parte(dict(g=mm_.group(1), nome=mm_.group(2), forma=mm_.group(3), pos=pos, rot=rot, esc=esc, mat=mm_.group(5), param=float(mm_.group(6)))).strip()
+                        break
+            _ls.append(l)
+        chars[_cid]['body'] = '\n'.join(_ls)
 for _cid, _lst in RECOR.items():
     if _cid in chars:
         _ls = []
@@ -770,6 +825,92 @@ EXTRA = {
 }
 
 
+# ------------------------------------------------------------------ REMAKE: degradês automáticos e peças soltas
+NAO_GRAD = re.compile(r'(olho|brilho|boca|dente|pupila|buraco|lingua|estampa|emblema|visor|ecra|lente|bolha|vidro|neon|luz|chama|fogo|aura|olhos)')
+def _hls(hexc, kl, ks=1.0):
+    h = hexc.lstrip('#'); r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    hh, ll, ss = colorsys.rgb_to_hls(r, g, b)
+    r, g, b = colorsys.hls_to_rgb(hh, max(0.03, min(0.97, ll * kl)), max(0, min(1, ss * ks)))
+    return '#%02x%02x%02x' % (int(r * 255), int(g * 255), int(b * 255))
+def rk_auto(l):
+    """troca o material de cada peça de roupa/cabelo pela versão com degradê (rk_auto_<mat>)"""
+    mm_ = PARTE.search(l)
+    if not mm_: return l
+    mat = mm_.group(5)
+    if mat.startswith(('rk_', 'hd_')) and not mat.startswith('hd_') or mat.startswith('rk_auto'): return l
+    src = mats.get(mat) or novos.get(mat)
+    if src is None or src.get('tex') or src.get('em') or src['metal'] >= 0.5 or NAO_GRAD.search(mat) or 'pele' in mat: return l
+    if lum(src['cor']) < 0.03: return l
+    cab = 'cabelo' in mat or 'barba' in mat
+    novo = 'rk_auto_' + mat
+    if novo not in novos:
+        cima = _hls(src['cor'], 1.32 if cab else 1.1, 1.05)
+        baixo = _hls(src['cor'], 0.55 if cab else 0.66, 1.08)
+        novos[novo] = dict(cor=cima, liso=src['liso'], metal=src['metal'], em=None, emi=0, tex='grad:' + baixo, rec=False)
+    return l.replace('"%s", ' % mat, '"%s", ' % novo, 1)
+
+def detalhes_auto(cid, corpo):
+    """REMAKE: detalhes de roupa para todas as personagens com sapatos (calcanhar e faixa da sola com a cor da camisola)"""
+    if cid == 0: return []          # o Paulo tem os dele
+    partes = [PARTE.search(l) for l in corpo]; partes = [m_ for m_ in partes if m_]
+    tronco = next((m_.group(5) for m_ in partes if m_.group(2) in ('Tronco', 'Torso', 'Corpo')), None)
+    src = (mats.get(tronco) or novos.get(tronco)) if tronco else None
+    if not src or lum(src['cor']) < 0.04: cor = '#d9b35a'
+    else: cor = _hls(src['cor'], 0.85, 1.1)
+    acento = 'rk_acento_%d' % cid
+    novos[acento] = dict(cor=cor, liso=0.45, metal=0, em=None, emi=0, tex=None, rec=False)
+    ind = next((l[:len(l) - len(l.lstrip())] for l in corpo if PARTE.search(l)), '        ')
+    out = []
+    for m_ in partes:
+        if not re.match(r'^Sapato(_\d+)?$', m_.group(2)) or m_.group(3) != 'CaixaRedonda': continue
+        v = nums(m_.group(4) + ','); pos, esc = v[0:3], v[6:9]
+        if esc[0] < 0.12 or esc[2] < 0.18: continue
+        out.append(ind + linha_parte(dict(g=m_.group(1), nome='RK_Calcanhar', forma='CaixaRedonda',
+            pos=[pos[0], pos[1] + esc[1] * 0.1, pos[2] - esc[2] * 0.47], rot=[0, 0, 0], esc=[esc[0] * 0.82, esc[1] * 0.62, 0.035], mat=acento, param=0.45)).strip())
+        out.append(ind + linha_parte(dict(g=m_.group(1), nome='RK_FaixaSapato', forma='CaixaRedonda',
+            pos=[pos[0], pos[1] - esc[1] * 0.28, pos[2]], rot=[0, 0, 0], esc=[esc[0] * 1.03, esc[1] * 0.1, esc[2] * 1.02], mat=acento, param=0.3)).strip())
+    return out
+
+
+import math as _mt
+def _rot(rx, ry, rz):
+    """matriz de rotação do Unity (Z, depois X, depois Y)"""
+    a, b, c = (_mt.radians(x) for x in (rx, ry, rz))
+    cx, sx, cy, sy, cz, sz = _mt.cos(a), _mt.sin(a), _mt.cos(b), _mt.sin(b), _mt.cos(c), _mt.sin(c)
+    Rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]; Ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]; Rz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+    mul = lambda A, B: [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    return mul(Ry, mul(Rx, Rz))
+def _ap(M, v): return [sum(M[i][k] * v[k] for k in range(3)) for i in range(3)]
+def pecas_soltas(linhas):
+    """peças novas (HD_/RK_) que não tocam em nenhuma outra (aproximação por esferas, com folga de 1,5 cm)"""
+    grupos = {'raiz': ([0, 0, 0], [[1, 0, 0], [0, 1, 0], [0, 0, 1]])}
+    pecas = []
+    for l in linhas:
+        g = GRUPO.search(l)
+        if g:
+            v = nums(g.group(4)); pp, pr = grupos.get(g.group(2), grupos['raiz'])
+            R = _rot(*v[3:6]); Rw = [[sum(pr[i][k] * R[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+            grupos[g.group(1)] = ([pp[i] + _ap(pr, v[0:3])[i] for i in range(3)], Rw)
+        p = PARTE.search(l)
+        if p:
+            v = nums(p.group(4) + ','); gp, gr_ = grupos.get(p.group(1), grupos['raiz'])
+            c = [gp[i] + _ap(gr_, v[0:3])[i] for i in range(3)]
+            e = v[6:9]; fm = p.group(3)
+            r = max(e[0] * 0.5, e[1] if fm in ('Cilindro', 'Capsula') else e[1] * 0.5, e[2] * 0.5)
+            rmin = min(e[0] * 0.5, (e[1] if fm in ('Cilindro', 'Capsula') else e[1] * 0.5), e[2] * 0.5) if fm != 'Quad' else 0
+            pecas.append((p.group(2), c, r, rmin))
+    soltas = []
+    for i, (n, c, r, _) in enumerate(pecas):
+        if not n.startswith(('HD_', 'RK_')): continue
+        perto = False
+        for j, (n2, c2, r2, _) in enumerate(pecas):
+            if i == j: continue
+            dd = _mt.sqrt(sum((c[k] - c2[k]) ** 2 for k in range(3)))
+            if dd <= r + r2 + 0.015: perto = True; break
+        if not perto: soltas.append(n)
+    return soltas
+
+
 # ------------------------------------------------------------------ escrever o C#
 def linha_parte(e):
     x, y, z = e['pos']; rx, ry, rz = e['rot']; sx, sy, sz = e['esc']
@@ -796,12 +937,16 @@ for cid in sorted(chars):
         if not inserido and ('ITMKit.Rig(' in l or 'return raiz.gameObject' in l):
             corpo += [linha_parte(e) for e in extra]; inserido = True
         corpo.append(l)
+    corpo = corpo + detalhes_auto(cid, corpo)
+    corpo = [rk_auto(l) for l in corpo]
+    soltas = pecas_soltas(corpo)
+    if soltas: print('  AVISO %s: peças soltas -> %s' % (ch['nome'], ', '.join(soltas)))
     cs.append('        // %d. %s (+%d peças)' % (cid + 1, ch['nome'], len(extra)))
     cs.append('        static GameObject H%d()' % cid)
     cs.append('        {' + '\n'.join(corpo).rstrip())
     cs.append('        }')
     cs.append('')
-    dados_prev[cid] = (ch['fn'], extra)
+    dados_prev[cid] = (ch['fn'], [dict(pai=mm_.group(1), nome=mm_.group(2), forma=mm_.group(3), pos=nums(mm_.group(4) + ',')[0:3], rot=nums(mm_.group(4) + ',')[3:6], esc=nums(mm_.group(4) + ',')[6:9], mat=mm_.group(5), param=float(mm_.group(6))) for mm_ in (PARTE.search(l) for l in corpo) if mm_])
 cs += ['    }', '}', '']
 open(os.path.join(SC, 'ITMElencoHD.cs'), 'w').write('\n'.join(cs))
 
@@ -821,13 +966,7 @@ if len(sys.argv) > 1:
     subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'elenco_json.py'), tmp], check=True, capture_output=True)
     d = json.load(open(tmp))
     for k, v in novos.items(): d['mats'][k] = v
-    for cid, (fn, extra) in dados_prev.items():
-        if cid in REMOVER:
-            d['chars'][str(cid)]['parts'] = [p for p in d['chars'][str(cid)]['parts'] if not REMOVER[cid].match(p['nome'])]
-        for p_ in d['chars'][str(cid)]['parts']:
-            for rx_, ve, no in RECOR.get(cid, []):
-                if p_['mat'] == ve and re.match(rx_, p_['nome']): p_['mat'] = no; break
-        for e in extra:
-            d['chars'][str(cid)]['parts'].append(dict(pai=e['g'], nome=e['nome'], forma=e['forma'], pos=e['pos'], rot=e['rot'], esc=e['esc'], mat=e['mat'], param=e['param']))
+    for cid, (fn, partes_finais) in dados_prev.items():
+        d['chars'][str(cid)]['parts'] = partes_finais   # REMAKE: a pré-visualização usa exatamente as peças do C#
     json.dump(d, open(sys.argv[1], 'w'))
     print('->', sys.argv[1])

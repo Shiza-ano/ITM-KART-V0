@@ -202,6 +202,7 @@ namespace ITMJogo
                     if (m == null || m.renderQueue >= 3000) continue;
                     bool bc = m.HasProperty("_BaseColor"), cc = m.HasProperty("_Color");
                     if (!bc && !cc) continue;
+                    ITMPersonagens.ITMKit.DegradeParaCor(m);   // REMAKE: degradês
                     Color c = bc ? m.GetColor("_BaseColor") : m.GetColor("_Color");
                     float h, s, val; Color.RGBToHSV(c, out h, out s, out val);
                     float lum = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;

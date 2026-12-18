@@ -318,6 +318,55 @@ namespace ITMPersonagens
                 for (int x = 0; x < 4; x++) t.SetPixel(x, y, c);
             }
             t.Apply(false, true);
+            coresDegrade[t] = new KeyValuePair<Color, Color>(cima, baixo);
+            return t;
+        }
+
+        // REMAKE: as versões (prata, ouro, possuído, equipas) pintam pela cor do material; nos degradês a cor fica
+        // branca e a cor verdadeira está na textura, por isso guardam-se aqui as duas pontas de cada degradê
+        static readonly Dictionary<Texture, KeyValuePair<Color, Color>> coresDegrade = new Dictionary<Texture, KeyValuePair<Color, Color>>();
+        static readonly Dictionary<int, Texture2D> cinzas = new Dictionary<int, Texture2D>();
+
+        public static bool CoresDoDegrade(Material m, out Color topo, out Color baixo)
+        {
+            topo = baixo = Color.white;
+            if (m == null) return false;
+            Texture t = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null;
+            KeyValuePair<Color, Color> kv;
+            if (t == null || !coresDegrade.TryGetValue(t, out kv)) return false;
+            topo = kv.Key; baixo = kv.Value; return true;
+        }
+
+        // REMAKE: antes de repintar um material (versões, equipas, possuído...): a cor do topo do degradê passa para a
+        // cor do material e a textura fica um degradê cinzento com a mesma sombra; assim o código antigo continua a funcionar
+        public static void DegradeParaCor(Material m)
+        {
+            Color topo, baixo;
+            if (!CoresDoDegrade(m, out topo, out baixo)) return;
+            float lt = topo.r * 0.3f + topo.g * 0.59f + topo.b * 0.11f, lb = baixo.r * 0.3f + baixo.g * 0.59f + baixo.b * 0.11f;
+            var cinza = DegradeCinzento(Mathf.Clamp(lb / Mathf.Max(0.01f, lt), 0.35f, 1f));
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", cinza);
+            if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", cinza);
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", topo);
+            if (m.HasProperty("_Color")) m.SetColor("_Color", topo);
+        }
+
+        // degradê cinzento (branco em cima, "escuro" em baixo) para multiplicar por uma cor nova
+        public static Texture2D DegradeCinzento(float escuro)
+        {
+            int k = Mathf.RoundToInt(Mathf.Clamp01(escuro) * 20f);
+            Texture2D t;
+            if (cinzas.TryGetValue(k, out t) && t != null) return t;
+            t = new Texture2D(4, 64, TextureFormat.RGBA32, false) { name = "ITM_GradCinza", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            float v0 = k / 20f;
+            for (int y = 0; y < 64; y++)
+            {
+                float a = y / 63f; a = a * a * (3f - 2f * a);
+                var c = Color.Lerp(new Color(v0, v0, v0), Color.white, a);
+                for (int x = 0; x < 4; x++) t.SetPixel(x, y, c);
+            }
+            t.Apply(false, true);
+            cinzas[k] = t;
             return t;
         }
 
