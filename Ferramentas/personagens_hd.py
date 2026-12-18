@@ -780,6 +780,11 @@ for _cid, _l in RK_RECOR.items(): RECOR[_cid] = _l + RECOR.get(_cid, [])
 for _cid, _rx in RK_REMOVER.items():
     REMOVER[_cid] = re.compile(_rx + ('|' + REMOVER[_cid].pattern if _cid in REMOVER else ''))
 for _cid, _l in RK_AJUSTAR.items(): AJUSTAR[_cid] = AJUSTAR.get(_cid, []) + _l
+for _s, _b in RK_SKINS.items():   # skins do remake herdam as regras da base
+    RECOR[_s] = RECOR.get(_s, []) + RECOR.get(_b, [])
+    if _b in REMOVER: REMOVER[_s] = re.compile(REMOVER[_b].pattern + ('|' + REMOVER[_s].pattern if _s in REMOVER else ''))
+    AJUSTAR[_s] = AJUSTAR.get(_b, []) + AJUSTAR.get(_s, [])
+    RK_AJUSTAR_G[_s] = RK_AJUSTAR_G.get(_b, []) + RK_AJUSTAR_G.get(_s, [])
 for _cid, _lst in RK_AJUSTAR_G.items():
     _ls = []
     for l in chars[_cid]['body'].split('\n'):
@@ -850,6 +855,8 @@ EXTRA = {
 
 for _cid, (_modo, _fn) in RK_EXTRA.items():
     EXTRA[_cid] = _fn if _modo == 'trocar' or _cid not in EXTRA else juntar(EXTRA[_cid], _fn)
+for _s, _b in RK_SKINS.items():
+    EXTRA[_s] = juntar(*[_f for _f in (EXTRA.get(_b), RK_SKIN_EXTRA.get(_s)) if _f])
 
 
 # ------------------------------------------------------------------ REMAKE: degradês automáticos e peças soltas
@@ -966,6 +973,18 @@ for cid in sorted(chars):
         if not inserido and ('ITMKit.Rig(' in l or 'return raiz.gameObject' in l):
             corpo += [linha_parte(e) for e in extra]; inserido = True
         corpo.append(l)
+    if cid in RK_TIRAR:
+        corpo = [l for l in corpo if not (PARTE.search(l) and re.match(RK_TIRAR[cid], PARTE.search(l).group(2)))]
+    if cid in RK_TROCA:
+        _c2 = []
+        for l in corpo:
+            mm_ = PARTE.search(l)
+            if mm_:
+                for rx_n, rx_m, novo in RK_TROCA[cid]:
+                    if re.match(rx_n, mm_.group(2)) and re.fullmatch(rx_m, mm_.group(5)):
+                        l = l.replace('"%s", ' % mm_.group(5), '"%s", ' % novo); break
+            _c2.append(l)
+        corpo = _c2
     corpo = corpo + detalhes_auto(cid, corpo)
     corpo = [rk_auto(l) for l in corpo]
     soltas = pecas_soltas(corpo)

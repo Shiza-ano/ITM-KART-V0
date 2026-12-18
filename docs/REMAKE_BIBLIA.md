@@ -95,6 +95,6 @@ Os pesos do sorteio por posição ficam iguais aos do jogo antigo, que estavam e
 ## Elenco do remake (decidido a 18/12/2026)
 - 30 pilotos base: os 24 atuais + Guna do Porto (deixa de ser skin do Cria) + O Doutor, Prepúcio Lopez, Aurélio Supremo,
   Francisco Moedas e Yumi Hoshino (ids novos 34–38 no gerador; ainda não estão nas listas do jogo).
-- Skins: 2 por cada um dos 25 primeiros (50 no total). Já feitas no gerador: Paulo de Gala (39) e Team Espectro Guy (40).
-  Falta modelar as outras, incluindo Cria Copa, Guna São João e Guna Inverno. Skins dos 5 novos: a aprovar.
+- Skins: 2 por piloto base (60 no total, ids 2,4,6,9,19,24,32,33 antigos + 39–90 novos no gerador, `RK_SKINS` em
+  `Ferramentas/personagens_remake.py`). O Francisco tem "Francisco Cripto" (não é a pessoa real Chico Moedas).
 - As versões (prata, ouro, possuído, equipas) aplicam-se sozinhas a todos os pilotos e skins (`ITMVariantes`).
