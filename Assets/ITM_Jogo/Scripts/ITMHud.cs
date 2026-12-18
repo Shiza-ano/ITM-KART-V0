@@ -357,12 +357,23 @@ namespace ITMJogo
             ITMUI.Contorno(tItem, ITMUI.AzulEscuro, 2);
         }
 
+        static readonly ITMItens.Item[] Roleta = { ITMItens.Item.Turbo, ITMItens.Item.Nata, ITMItens.Item.Bola, ITMItens.Item.Escudo, ITMItens.Item.Oleo, ITMItens.Item.Picos, ITMItens.Item.Fumo, ITMItens.Item.Muro };
+
         void AtualizarItem()
         {
             var k = Eu;
             var it = k != null ? k.GetComponent<ITMItens>() : null;
             var atual = it != null ? it.item : ITMItens.Item.Nada;
             int cargas = it != null ? it.cargas : 0;
+            // REMAKE: ROLETA — durante 1 s depois de apanhar a caixa os ícones giram (como nos jogos de karts)
+            if (it != null && it.roletaT > 0f && it.poder == null)
+            {
+                int q = Mathf.FloorToInt(Time.time * 14f) % Roleta.Length;
+                icoItem.sprite = ITMUI.Spr(ITMItens.Icone(Roleta[q])); icoItem.enabled = true;
+                tItem.text = "...";
+                itemMostrado = ITMItens.Item.Nada; cargasMostradas = -1;
+                return;
+            }
             if (atual != itemMostrado || cargas != cargasMostradas)
             {
                 itemMostrado = atual;

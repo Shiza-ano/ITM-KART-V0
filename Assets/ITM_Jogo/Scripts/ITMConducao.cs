@@ -246,6 +246,19 @@ namespace ITMJogo
             return b;
         }
 
+        // REMAKE: o botão do item continua carregado (para SEGURAR o item atrás do kart) e "trás" (para o lançar para trás)
+        public static bool ItemPremido(int jogador = 1)
+        {
+            if (jogador == 2) return Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.Joystick2Button1);
+            if (DoisJog) return Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.Joystick1Button1);
+            return Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.JoystickButton1) || Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter);
+        }
+        public static bool TrasPremido(int jogador = 1)
+        {
+            if (jogador == 2) return Input.GetKey(KeyCode.DownArrow);
+            return Input.GetKey(KeyCode.S) || (!DoisJog && Input.GetKey(KeyCode.DownArrow)) || Input.GetAxisRaw("Vertical") < -0.6f;
+        }
+
         public static bool BotaoAcelerar(int jogador)
         {
             if (jogador == 2) return Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.Joystick2Button0);

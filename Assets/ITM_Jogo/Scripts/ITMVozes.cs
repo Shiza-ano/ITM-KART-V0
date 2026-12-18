@@ -40,7 +40,7 @@ namespace ITMJogo
             return fonte;
         }
 
-        public static string Pasta(int id) { return id >= 0 && id < Pastas.Length ? Pastas[id] : null; }
+        public static string Pasta(int id) { if (id >= Pastas.Length) id = ITMSkins.Base(id); return id >= 0 && id < Pastas.Length ? Pastas[id] : null; }   // REMAKE: as skins novas usam a voz da base (vozes próprias depois)
 
         static AudioClip[] Clips(string voz, string momento)
         {

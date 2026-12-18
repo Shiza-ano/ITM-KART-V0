@@ -62,7 +62,7 @@ namespace ITMJogo
                         var cl = ITMPista.Atual.Classificacao();
                         pos = cl.IndexOf(k) + 1; total = cl.Count;
                     }
-                    var item = ITMItens.Sortear(pos, total);
+                    var item = ITMItens.SortearPara(k, pos, total);   // REMAKE: posição + distância ao 1.º
                     itens.Receber(item);
                     if (jogador) ITMPista.Mensagem(ITMItens.Nome(item) + "!");
                 }

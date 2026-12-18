@@ -381,7 +381,7 @@ namespace ITMJogo
         // V2.1r: os ficheiros que não combinavam com o poder (onda do mar na NOTA ALTA, papel no PNG GUY, "abastecer" no
         // ÓLEO, mergulho no IPPON) foram trocados por sons sintetizados; turbo, escudo e tornado mais baixos.
         static readonly System.Collections.Generic.HashSet<ITMItens.Item> semFicheiro = new System.Collections.Generic.HashSet<ITMItens.Item>
-            { ITMItens.Item.Onda, ITMItens.Item.Intangivel, ITMItens.Item.Oleo, ITMItens.Item.Ippon };
+            { };   // REMAKE: os sons novos já combinam com cada poder
         static float Ganho(ITMItens.Item i)
         {
             switch (i)
@@ -398,7 +398,7 @@ namespace ITMJogo
         static void Poder(ITMItens.Item i, bool meu, float perto)
         {
             // V2.1q: a BOLA é um pontapé; V2.1r: com mais peso
-            if (i == ITMItens.Item.Bola) { if (pontape == null) pontape = Ruido("pontape", 0.18f, 0.4f, 1.2f, 0.25f); Fonte().PlayOneShot(pontape, meu ? 1f : 0.6f * perto); return; }
+            // REMAKE: todos os itens e poderes têm som próprio em ITM_Sons/Poderes (Ferramentas/remake/sons_rk.py)
             var f = semFicheiro.Contains(i) ? null : Ficheiro("Poderes/" + i.ToString().ToLowerInvariant());
             var c = f != null ? f : SomDe(i);
             Fonte().PlayOneShot(c, (meu ? 0.7f / Efeitos : 0.6f * perto) * Ganho(i));

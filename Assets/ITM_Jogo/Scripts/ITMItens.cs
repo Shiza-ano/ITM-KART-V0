@@ -16,7 +16,9 @@ namespace ITMJogo
         public enum Item { Nada, Turbo, Escudo, Oleo, Nata, Moedas, TriploTurbo, Bola, Muro, Lenda, Trovoada, Fumo, Picos, SuperSaco,
                            // v0.9o: mecânicas dos poderes dos pilotos (ITMPoderesFX)
                            Onda, Intangivel, BolhaIma, Bomba, Tornado, BolaRolante, Orbita, Laser, Lava, Hipnose, Nuvem, TempoParado, Voo, Mergulho,
-                           Ippon }   // V2.1p: IPPON do Kuma (no fim, para não mudar os números dos outros)
+                           Ippon,   // V2.1p: IPPON do Kuma (no fim, para não mudar os números dos outros)
+                           // REMAKE: um poder só de cada base (ITMPoderesRK)
+                           Refletir, Fornada, Troca, Falta, Compra, Ricochete, Martelada, Grito, PitStop, ZonaTonta, Abanao, Aura, MoedasFalsas, Apagar }
 
         public static string Nome(Item i)
         {
@@ -49,6 +51,20 @@ namespace ITMJogo
                 case Item.Voo: return "VOO";
                 case Item.Mergulho: return "MERGULHO";
                 case Item.Ippon: return "IPPON";
+                case Item.Refletir: return "ESCUDO ESPELHO";
+                case Item.Fornada: return "FORNADA";
+                case Item.Troca: return "TROCA DE LUGAR";
+                case Item.Falta: return "FALTA DE MATERIAL";
+                case Item.Compra: return "CARTÃO DOURADO";
+                case Item.Ricochete: return "CHINELADA EM CADEIA";
+                case Item.Martelada: return "MARTELADA";
+                case Item.Grito: return "NOTA ALTA";
+                case Item.PitStop: return "PIT STOP";
+                case Item.ZonaTonta: return "CONSULTA MARCADA";
+                case Item.Abanao: return "TERRAMOTO DE SALSA";
+                case Item.Aura: return "AURA MÁXIMA";
+                case Item.MoedasFalsas: return "MOEDAS FALSAS";
+                case Item.Apagar: return "PÁGINA EM BRANCO";
             }
             return "";
         }
@@ -78,13 +94,27 @@ namespace ITMJogo
                 case Item.Orbita: return "Itens/orbita";
                 case Item.Tornado: return "Itens/tornado";
                 case Item.Hipnose: return "Itens/hipnose";
-                case Item.BolaRolante: return "Itens/bola";
+                case Item.BolaRolante: return "Itens/rolo";
                 case Item.Laser: return "Itens/laser";
                 case Item.Nuvem: return "Itens/nuvem";
                 case Item.Lava: return "Itens/lava";
                 case Item.Voo: return "Itens/voo";
                 case Item.Mergulho: return "Itens/mergulho";
-                case Item.Ippon: return "Itens/mergulho";
+                case Item.Ippon: return "Itens/ippon";
+                case Item.Refletir: return "Itens/refletir";
+                case Item.Fornada: return "Itens/fornada";
+                case Item.Troca: return "Itens/troca";
+                case Item.Falta: return "Itens/falta";
+                case Item.Compra: return "Itens/compra";
+                case Item.Ricochete: return "Itens/ricochete";
+                case Item.Martelada: return "Itens/martelada";
+                case Item.Grito: return "Itens/grito";
+                case Item.PitStop: return "Itens/pitstop";
+                case Item.ZonaTonta: return "Itens/zonatonta";
+                case Item.Abanao: return "Itens/abanao";
+                case Item.Aura: return "Itens/aura";
+                case Item.MoedasFalsas: return "Itens/moedasfalsas";
+                case Item.Apagar: return "Itens/apagar";
             }
             return null;
         }
@@ -96,7 +126,11 @@ namespace ITMJogo
         public Item item;
         public ITMPoderes.Poder poder;   // v0.9o: poder do piloto em mão (mapas A-B); null = item normal de caixa
         public string NomeAtual { get { return poder != null ? poder.nome : Nome(item); } }
-        public float escudoT, giroT, lendaT, imuneT;   // imuneT (v0.9o): nada lhe acerta (intangível, bolha, bola rolante, voo)
+        public float escudoT, giroT, lendaT, imuneT;
+        public float roletaT;      // REMAKE: a roleta da caixa (1 s) antes de poder usar o item
+        public bool aSegurar;      // REMAKE: item seguro ATRÁS do kart (protege de um golpe por trás); larga-se ao soltar a tecla
+        GameObject itemAtras;
+        public float refletirT;   // REMAKE: CAMISA DO BAIANO (o escudo devolve o golpe a quem te acertou)   // imuneT (v0.9o): nada lhe acerta (intangível, bolha, bola rolante, voo)
         public int cargas;
         float usarEm;
         float proximoPoder = ITMPoderes.Primeiro, inicioRecarga = 0f;
@@ -132,6 +166,23 @@ namespace ITMJogo
         static readonly Item[] Ataques = { Item.Bola, Item.Oleo, Item.Bomba, Item.Fumo, Item.Tornado, Item.Picos, Item.Nata };
         static readonly float[] PAtaques = { 25, 15, 15, 12, 12, 8, 13 };
 
+        // REMAKE: QUANDO SE GANHA O QUÊ — conta a posição E a DISTÂNCIA ao 1.º (como no Mario Kart 8): quem vai em 4.º mas
+        // a 250 m do líder recebe itens de quem vai lá atrás; quem vai em 4.º colado ao 1.º recebe itens do meio.
+        public static Item SortearPara(ArcadeKart k, int posicao, int total)
+        {
+            var p = ITMPista.Atual;
+            if (p == null || k == null || total <= 1 || ITMHistoria.EmCacada) return Sortear(posicao, total);
+            var cl = p.Classificacao();
+            float gap = cl.Count > 0 && cl[0] != null ? Mathf.Max(0f, p.MetrosDe(cl[0]) - p.MetrosDe(k)) : 0f;
+            float pos = (posicao - 1f) / (total - 1f);
+            float atras = Mathf.Clamp01(Mathf.Max(pos * 0.7f, gap / 260f));
+            if (posicao == 1) atras = 0f;
+            Item ev; if (ITMEventoSemana.Item(out ev)) return ev;
+            if (atras > 0.6f) return Pesar(Tras, PTras);
+            if (atras > 0.25f) return Pesar(Meio, PMeio);
+            return Pesar(Frente, PFrente);
+        }
+
         public static Item Sortear(int posicao, int total)
         {
             if (ITMHistoria.EmCacada) return Pesar(Ataques, PAtaques);
@@ -150,6 +201,7 @@ namespace ITMJogo
             if (remoto) return;   // o amigo apanha as caixas no PC dele
             poder = null;
             item = i;
+            roletaT = bot ? 0f : 1.0f;   // REMAKE: a roleta gira 1 s no HUD antes de o item ficar pronto
             cargas = i == Item.TriploTurbo ? 3 : 1;
             usarEm = Time.time + Random.Range(1.2f, 4f);
             if (!bot) ITMSons.Caixa();
@@ -158,6 +210,8 @@ namespace ITMJogo
         void Update()
         {
             if (imuneT > 0f) imuneT -= Time.deltaTime;
+            if (refletirT > 0f) refletirT -= Time.deltaTime;
+            if (roletaT > 0f) { roletaT -= Time.deltaTime; if (roletaT <= 0f && !bot) ITMSons.Caixa(); }
             if (escudoT > 0f)
             {
                 escudoT -= Time.deltaTime;
@@ -201,9 +255,32 @@ namespace ITMJogo
             if (!bot)
             {
                 // ESPAÇO passou a ser salto/drift: o item usa-se no E (jogador 2: ENTER)
-                if (!ITMPausa.Pausado && ITMPista.TempoCorrida > 0f && ITMConducao.BotaoItem(jogadorN)) Usar();
+                // REMAKE: nata, bola e óleo podem ficar SEGUROS atrás do kart enquanto a tecla está carregada (protegem de
+                // um golpe por trás) e saem ao soltar; a carregar em TRÁS ao soltar, a nata e a bola vão para trás.
+                if (roletaT > 0f || ITMPausa.Pausado || ITMPista.TempoCorrida <= 0f) { }
+                else if (poder == null && Arrastavel(item))
+                {
+                    if (!aSegurar && ITMConducao.BotaoItem(jogadorN)) { aSegurar = true; MostrarAtras(true); }
+                    else if (aSegurar && !ITMConducao.ItemPremido(jogadorN))
+                    {
+                        aSegurar = false; MostrarAtras(false);
+                        ITMPowerups.ParaTras = item != Item.Oleo && ITMConducao.TrasPremido(jogadorN);
+                        Usar();
+                        ITMPowerups.ParaTras = false;
+                    }
+                    else if (aSegurar && itemAtras != null && kart != null)
+                        itemAtras.transform.SetPositionAndRotation(kart.transform.position - kart.transform.forward * 2.1f + Vector3.up * 0.6f, kart.transform.rotation);
+                }
+                else if (ITMConducao.BotaoItem(jogadorN)) Usar();
             }
-            else if (Time.time > usarEm) Usar();
+            else if (Time.time > usarEm)
+            {
+                // REMAKE: um bot em 1.º lugar atira a nata/bola para TRÁS (como faria um jogador)
+                var pb = ITMPista.Atual;
+                ITMPowerups.ParaTras = (item == Item.Nata || item == Item.Bola) && pb != null && kart != null && pb.Posicao(kart) == 1 && Random.value < 0.7f;
+                Usar();
+                ITMPowerups.ParaTras = false;
+            }
         }
 
         // mensagem no ecrã do jogador certo
@@ -362,6 +439,21 @@ namespace ITMJogo
                         case Item.Voo: ITMPoderesFX.Voo(this, ps.dur); break;
                         case Item.Mergulho: ITMPoderesFX.Mergulho(this); break;
                         case Item.Ippon: ITMPoderesFX.Ippon(this); break;
+                        // REMAKE: poderes novos (forca/dur com o significado de cada um, ver ITMPoderes)
+                        case Item.Refletir: ITMPoderesRK.Refletir(this, ps.dur); break;
+                        case Item.Fornada: ITMPoderesRK.Fornada(this); break;
+                        case Item.Troca: ITMPoderesRK.Troca(this); break;
+                        case Item.Falta: ITMPoderesRK.Falta(this, Mathf.RoundToInt(ps.forca), ps.dur); break;
+                        case Item.Compra: ITMPoderesRK.Compra(this); break;
+                        case Item.Ricochete: ITMPoderesRK.Ricochete(this, Mathf.RoundToInt(ps.forca)); break;
+                        case Item.Martelada: ITMPoderesRK.Martelada(this, ps.forca); break;
+                        case Item.Grito: ITMPoderesRK.Grito(this, ps.forca, ps.dur); break;
+                        case Item.PitStop: ITMPoderesRK.PitStop(this); break;
+                        case Item.ZonaTonta: ITMPoderesRK.ZonaTonta(this, ps.forca, ps.dur); break;
+                        case Item.Abanao: ITMPoderesRK.Abanao(this, ps.forca); break;
+                        case Item.Aura: ITMPoderesRK.Aura(this, ps.forca, ps.dur); break;
+                        case Item.MoedasFalsas: ITMPoderesRK.MoedasFalsas(this, Mathf.RoundToInt(ps.forca), ps.dur); break;
+                        case Item.Apagar: ITMPoderesRK.Apagar(this, Mathf.RoundToInt(ps.forca)); break;
                     }
                     if (ps.vezes > 1 && ps.tipo != Item.Moedas) yield return new WaitForSeconds(0.35f);
                 }
@@ -406,10 +498,17 @@ namespace ITMJogo
             if (remoto) return;   // V2.2: quem decide se o amigo foi atingido é o PC dele
             bool euOnline = !bot && jogadorN == 1 && ITMOnline.EmCorrida;
             if (lendaT > 0f || imuneT > 0f) return;
+            if (aSegurar && item != Item.Nada)   // REMAKE: o item seguro atrás leva com o golpe
+            {
+                aSegurar = false; MostrarAtras(false); item = Item.Nada; cargas = 0;
+                Msg("O ITEM DE TRÁS PROTEGEU-TE!");
+                return;
+            }
             if (escudoT > 0f)
             {
                 escudoT = 0f;
                 if (bolha != null) Destroy(bolha);
+                if (refletirT > 0f && atacante != null && atacante != kart) { refletirT = 0f; ITMPowerups.Atingir(atacante, kart, "reflexo", 1.2f); Msg("DEVOLVIDO!"); }
                 if (euOnline) ITMOnlineCorrida.EscudoPartiu();
                 Msg("O ESCUDO SALVOU-TE!");
                 if (!bot) ITMEventos.De(jogadorN).escudoSalvou++;
@@ -494,7 +593,36 @@ namespace ITMJogo
             giro.Clear();
         }
 
-        void OnDisable() { FimGiro(); }
+        void OnDisable() { FimGiro(); MostrarAtras(false); aSegurar = false; }
+
+        static bool Arrastavel(Item i) { return i == Item.Nata || i == Item.Bola || i == Item.Oleo; }
+
+        void MostrarAtras(bool ver)
+        {
+            if (!ver) { if (itemAtras != null) Destroy(itemAtras); itemAtras = null; return; }
+            if (itemAtras != null || kart == null) return;
+            itemAtras = new GameObject("ItemAtras"); itemAtras.layer = 2;
+            Color c = item == Item.Nata ? new Color(1f, 0.78f, 0.3f) : item == Item.Oleo ? new Color(0.12f, 0.1f, 0.08f) : Color.white;
+            ITMPowerups.Peca(item == Item.Nata ? PrimitiveType.Cylinder : PrimitiveType.Sphere, itemAtras.transform, Vector3.zero,
+                             item == Item.Nata ? new Vector3(0.9f, 0.18f, 0.9f) : Vector3.one * 0.9f, c);
+        }
+
+        // REMAKE: escudo com outra cor (CAMISA DO BAIANO = dourado)
+        public void MostrarEscudo(Color cor)
+        {
+            if (bolha == null) bolha = CriarBolha();
+            var r = bolha.GetComponent<Renderer>(); if (r != null) r.sharedMaterial.color = cor;
+        }
+
+        // REMAKE: PÁGINA EM BRANCO — perde o item (ou o poder, que volta a carregar desde o início)
+        public bool Apagar()
+        {
+            if (item == Item.Nada) return false;
+            if (poder != null) { inicioRecarga = ITMPista.TempoCorrida; proximoPoder = inicioRecarga + poder.recarga; poder = null; }
+            item = Item.Nada; cargas = 0;
+            Msg("APAGARAM-TE O ITEM!");
+            return true;
+        }
 
         GameObject CriarBolha()
         {

@@ -28,6 +28,14 @@ namespace ITMJogo
 
         public static bool Partido(ArcadeKart k) { var d = k != null ? k.GetComponent<ITMDano>() : null; return d != null && d.partido; }
 
+        // REMAKE (PIT STOP do Rui Turbo): volta a ter todas as peças (se não estiver partido)
+        public static void Reparar(ArcadeKart k)
+        {
+            var d = De(k);
+            if (d == null || d.partido) return;
+            d.pecas = d.maximo;
+        }
+
         public static ITMDano De(ArcadeKart k)
         {
             if (k == null) return null;

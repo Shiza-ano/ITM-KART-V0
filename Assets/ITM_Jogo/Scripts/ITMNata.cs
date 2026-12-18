@@ -10,8 +10,32 @@ namespace ITMJogo
         float vida = 9f;
         Vector3 dir;
 
+        // REMAKE: nata para TRÁS (persegue o kart de trás)
+        public static void LancarTras(ArcadeKart k)
+        {
+            ArcadeKart atras = null;
+            if (ITMPista.Atual != null) { var cl = ITMPista.Atual.Classificacao(); int i = cl.IndexOf(k); if (i >= 0 && i + 1 < cl.Count) atras = cl[i + 1]; }
+            Lancar(k);
+            ITMNata ultima = null; foreach (var n in Object.FindObjectsByType<ITMNata>(FindObjectsSortMode.InstanceID)) if (n.dono == k && n.vida > 8.9f) ultima = n;
+            if (ultima == null) return;
+            ultima.alvo = atras; ultima.dir = -k.transform.forward;
+            ultima.transform.position = k.transform.position - k.transform.forward * 2.4f + Vector3.up * 0.7f;
+        }
+
+        // REMAKE (FORNADA do Mourão): nata para um alvo escolhido, a sair com um ângulo (graus) para os lados
+        public static void LancarPara(ArcadeKart k, ArcadeKart alvo, float angulo)
+        {
+            Lancar(k);
+            var ns = Object.FindObjectsByType<ITMNata>(FindObjectsSortMode.InstanceID);
+            ITMNata ultima = null; foreach (var n in ns) if (n.dono == k && n.vida > 8.9f) ultima = n;
+            if (ultima == null) return;
+            ultima.alvo = alvo; ultima.dir = Quaternion.Euler(0, angulo, 0) * k.transform.forward;
+            ultima.transform.position += ultima.dir * 0.8f;
+        }
+
         public static void Lancar(ArcadeKart k)
         {
+            if (ITMPowerups.ParaTras) { ITMPowerups.ParaTras = false; LancarTras(k); return; }
             ArcadeKart alvo = null;
             if (ITMPista.Atual != null)
             {

@@ -101,11 +101,15 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ BOLA
+        // REMAKE: o próximo lançamento sai PARA TRÁS (o jogador largou o item a carregar em "trás")
+        public static bool ParaTras;
+
         public static void Bola(ArcadeKart k)
         {
             var go = new GameObject("Bola");
             go.layer = 2;
-            Vector3 frente = k.transform.forward; frente.y = 0f; frente.Normalize();
+            bool tras = ParaTras; ParaTras = false;
+            Vector3 frente = k.transform.forward * (tras ? -1f : 1f); frente.y = 0f; frente.Normalize();
             Vector3 origem = k.transform.position + Vector3.up * 0.6f;
             float dist = 2.6f;
             RaycastHit hit;
@@ -123,8 +127,7 @@ namespace ITMJogo
             }
             var b = go.AddComponent<ITMBola>();
             b.dono = k;
-            var f = k.transform.forward; f.y = 0f;
-            b.dir = f.normalized;
+            b.dir = frente;
         }
 
         // ------------------------------------------------------------ MURO

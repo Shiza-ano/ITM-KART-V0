@@ -25,6 +25,7 @@ namespace ITMJogo
             2, 5, 4, 4, 2,      // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
             3, 5, 5, 3, 0,      // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
             3, 4, 3, 4,         // v0.9q Mei Vox, Rui Turbo, Mei Sakura (skin), Rui Retro (skin)
+            4, 3, 3, 3, 3,      // REMAKE: O Doutor, Prepúcio Lopez, Aurélio Supremo, Francisco Moedas, Yumi Hoshino (as skins 39–90 usam a da base)
         };
         // V2.1 MODO HISTÓRIA: a raridade passa a dizer quão longe estás na história (biomas Porto → Espectro); o boss de cada
         // bioma fica um nível acima. Exceções pedidas pelo Augusto: Espectro CELESTIAL, Dino LENDÁRIO, Magma MÍTICO.
@@ -38,6 +39,7 @@ namespace ITMJogo
             Raridade.SuperRaro, Raridade.Celestial, Raridade.SuperRaro, Raridade.SuperRaro, Raridade.Lendario,   // Hélder, Espectro, Cria do Rio (V2.1p: S. Raro, trocou com o Gavião), Guna do Porto, João o Limpo
             Raridade.Lendario, Raridade.Lendario, Raridade.Epico, Raridade.SuperRaro, Raridade.Raro,   // Mentelisa, Dragão Azul, Gavião (V2.1p: Épico), Coxinha, Paula (V2.1n: Atlântico)
             Raridade.Mitico, Raridade.Mitico, Raridade.Mitico, Raridade.Mitico,   // Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
+            Raridade.Epico, Raridade.Raro, Raridade.Mitico, Raridade.SuperRaro, Raridade.Epico,   // REMAKE: O Doutor, Prepúcio Lopez, Aurélio Supremo, Francisco Moedas, Yumi Hoshino
         };
 
         // ------------------------------------------------------------ PESO (v0.6.2, estilo Mario Kart Wii)
@@ -56,6 +58,7 @@ namespace ITMJogo
             Peso.Medio, Peso.Leve, Peso.Leve, Peso.Medio, Peso.Medio,          // Hélder, Espectro, Cria do Rio, Guna do Porto, João o Limpo
             Peso.Leve, Peso.Pesado, Peso.Leve, Peso.Leve, Peso.Leve,           // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
             Peso.Leve, Peso.Medio, Peso.Leve, Peso.Medio,                       // v0.9q Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
+            Peso.Medio, Peso.Leve, Peso.Medio, Peso.Medio, Peso.Leve,           // REMAKE: O Doutor, Prepúcio Lopez, Aurélio Supremo, Francisco Moedas, Yumi Hoshino
         };
         //                                         leve   médio  pesado
         public static readonly float[] PesoVelocidade = { 0.98f, 1f, 1.02f };   // v0.6.4: diferenças pequenas (velocidades comparáveis)
@@ -63,7 +66,7 @@ namespace ITMJogo
         public static readonly float[] PesoViragem = { 1.08f, 1f, 0.94f };
         public static readonly float[] PesoMassa = { 0.7f, 1f, 1.4f };        // nos choques entre karts
 
-        public static Peso PesoDe(int id) { return id >= 0 && id < pesos.Length ? pesos[id] : Peso.Medio; }
+        public static Peso PesoDe(int id) { id = ITMSkins.Base(id); return id >= 0 && id < pesos.Length ? pesos[id] : Peso.Medio; }
 
         public static string TextoPeso(int id)
         {
@@ -106,7 +109,7 @@ namespace ITMJogo
         public static string NomeRaridadeKart(string chave) { return NomesRaridade[(int)RaridadeKart(chave)]; }
         public static Color CorRaridadeKart(string chave) { return ITMUI.Hex(CoresRaridade[(int)RaridadeKart(chave)]); }
 
-        public static int Classe(int id) { return id >= 0 && id < classe.Length ? classe[id] : 3; }
+        public static int Classe(int id) { id = ITMSkins.Base(id); return id >= 0 && id < classe.Length ? classe[id] : 3; }
         // v0.9o: uma SKIN tem a raridade (e o preço e o poder) da personagem base
         public static Raridade RaridadeDe(int id) { id = ITMSkins.Base(id); return id >= 0 && id < raridade.Length ? raridade[id] : Raridade.Comum; }
         public static string NomeRaridade(int id) { return NomesRaridade[(int)RaridadeDe(id)]; }
@@ -167,17 +170,39 @@ namespace ITMJogo
     public static class ITMSkins
     {
         // a primeira de cada grupo é a base
+        // REMAKE (18/12/2026): o Guna do Porto passou a BASE; cada base tem até 2 skins novas (ids 39–90)
         static readonly int[][] Grupos =
         {
-            new[] { 0, 2 },     // V2.1n: Paulo · Mecha Paulo (como Dino · Mecha Dino; o Paulo Judo saiu e o id 1 é o Kuma)
-            new[] { 3, 4 },     // Paulo Animatronic · Paulo Golden Animatronic
-            new[] { 12, 19 },   // Santos · Santos Gym
-            new[] { 17, 24 },   // João o Sujo · João o Limpo
-            new[] { 8, 9 },     // Team Dino Guy · Team Magma Guy
-            new[] { 22, 23 },   // Cria do Rio · Guna do Porto
-            new[] { 5, 6 },     // v0.9p: Dino · Mecha Dino (os dois Lendários: a raridade não muda)
-            new[] { 30, 32 },   // v0.9q: Mei Vox · Mei Sakura
-            new[] { 31, 33 },   // v0.9q: Rui Turbo · Rui Retro
+            new[] { 0, 2, 39 },     // Paulo · Mecha Paulo · Paulo de Gala
+            new[] { 1, 44, 45 },    // Kuma · Kuma Sumo · Kuma Panda
+            new[] { 3, 4, 46 },     // Paulo Animatronic · Golden · Natal
+            new[] { 5, 6, 47 },     // Dino · Mecha Dino · Dino Fóssil
+            new[] { 8, 9, 40 },     // Team Dino Guy · Team Magma Guy · Team Espectro Guy
+            new[] { 10, 48, 49 },   // Mourão · Pasteleiro · Pai Natal
+            new[] { 11, 50, 51 },   // Jhonny B. · Finalista · Rockstar
+            new[] { 12, 19, 52 },   // Santos · Santos Gym · After Hours
+            new[] { 13, 53, 54 },   // Magma · Gelo · Diamante
+            new[] { 14, 55, 56 },   // .PNG Guy · .JPG · .GIF
+            new[] { 15, 57, 58 },   // MJC · Diretora · Bruxa
+            new[] { 16, 59, 60 },   // Francesinha · Vegetariana · no Prato
+            new[] { 17, 24, 61 },   // João o Sujo · João o Limpo · João Pirata
+            new[] { 18, 62, 63 },   // Vicente · Golfista · do Iate
+            new[] { 20, 64, 65 },   // Hélder · Surfista · Alpinista
+            new[] { 21, 66, 67 },   // Espectro · de Luz · Rubro
+            new[] { 22, 41, 68 },   // Cria do Rio · Copa · Carnaval
+            new[] { 23, 42, 43 },   // Guna do Porto · São João · Inverno
+            new[] { 25, 69, 70 },   // Mentelisa · Grito · Pop Art
+            new[] { 26, 71, 72 },   // Dragão Azul · Vermelho · Esqueleto
+            new[] { 27, 73, 74 },   // Gavião · Polícia · Ninja
+            new[] { 28, 75, 76 },   // Coxinha · Pastel de Bacalhau · Dourada
+            new[] { 29, 77, 78 },   // Paula · Graffiti · Basquetebolista
+            new[] { 30, 32, 79 },   // Mei Vox · Mei Sakura · Halloween
+            new[] { 31, 33, 80 },   // Rui Turbo · Rui Retro · Rali
+            new[] { 34, 81, 82 },   // O Doutor · de Bata · Praia
+            new[] { 35, 83, 84 },   // Prepúcio Lopez · Skater · Mariachi
+            new[] { 36, 85, 86 },   // Aurélio Supremo · Imperador · Sombrio
+            new[] { 37, 87, 88 },   // Francisco Moedas · Cripto · Natal
+            new[] { 38, 89, 90 },   // Yumi Hoshino · Inverno · Clube de Leitura
         };
 
         // v0.9p: personagens que saíram do jogo (o número fica, para não estragar escolhas e compras guardadas)
