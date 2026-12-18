@@ -223,56 +223,57 @@ namespace ITMJogo
 
         // DRIFT e SALTO em teclas separadas (antes era tudo no ESPAÇO: saltava sempre antes de derrapar)
         //  J1: SHIFT esquerdo = drift · ESPAÇO = salto / truque     J2: SHIFT direito = drift · CTRL direito = salto
+        // REMAKE: a tecla principal de cada ação vem das OPÇÕES > COMANDOS (ITMTeclas); os comandos e as teclas de reserva ficam
         public static bool BotaoDrift(int jogador = 1)
         {
             // V2: com 2 jogadores, cada um usa o seu comando (RB/LB = drift)
-            if (jogador == 2) return Input.GetKey(KeyCode.RightShift) || Input.GetKey(KeyCode.Joystick2Button5) || Input.GetKey(KeyCode.Joystick2Button4);
-            if (DoisJog) return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.Joystick1Button5) || Input.GetKey(KeyCode.Joystick1Button4);
-            bool b = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.JoystickButton5) || Input.GetKey(KeyCode.JoystickButton4);
-            if (!DoisJog) b = b || Input.GetKey(KeyCode.RightShift);
+            if (jogador == 2) return ITMTeclas.Tem(2, ITMTeclas.Acao.Drift) || Input.GetKey(KeyCode.Joystick2Button5) || Input.GetKey(KeyCode.Joystick2Button4);
+            if (DoisJog) return ITMTeclas.Tem(1, ITMTeclas.Acao.Drift) || Input.GetKey(KeyCode.Joystick1Button5) || Input.GetKey(KeyCode.Joystick1Button4);
+            bool b = ITMTeclas.Tem(1, ITMTeclas.Acao.Drift) || Input.GetKey(KeyCode.JoystickButton5) || Input.GetKey(KeyCode.JoystickButton4);
+            if (!DoisJog) b = b || ITMTeclas.Tem(2, ITMTeclas.Acao.Drift);
             return b;
         }
 
         public static bool BotaoSalto(int jogador = 1)
         {
-            if (jogador == 2) return Input.GetKeyDown(KeyCode.RightControl) || Input.GetKeyDown(KeyCode.Keypad0) || Input.GetKeyDown(KeyCode.Joystick2Button3);
-            if (DoisJog) return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Joystick1Button3);   // V2: Y = salto no comando
-            bool b = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0);
-            if (!DoisJog) b = b || Input.GetKeyDown(KeyCode.RightControl);
+            if (jogador == 2) return ITMTeclas.Carregou(2, ITMTeclas.Acao.Salto) || Input.GetKeyDown(KeyCode.Keypad0) || Input.GetKeyDown(KeyCode.Joystick2Button3);
+            if (DoisJog) return ITMTeclas.Carregou(1, ITMTeclas.Acao.Salto) || Input.GetKeyDown(KeyCode.Joystick1Button3);   // V2: Y = salto no comando
+            bool b = ITMTeclas.Carregou(1, ITMTeclas.Acao.Salto) || Input.GetKeyDown(KeyCode.JoystickButton0);
+            if (!DoisJog) b = b || ITMTeclas.Carregou(2, ITMTeclas.Acao.Salto);
             return b;
         }
 
         public static bool BotaoItem(int jogador = 1)
         {
-            if (jogador == 2) return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Joystick2Button1);
-            if (DoisJog) return Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.Joystick1Button1);   // V2: B = item
-            bool b = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton1);
-            if (!DoisJog) b = b || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
+            if (jogador == 2) return ITMTeclas.Carregou(2, ITMTeclas.Acao.Item) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Joystick2Button1);
+            if (DoisJog) return ITMTeclas.Carregou(1, ITMTeclas.Acao.Item) || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.Joystick1Button1);   // V2: B = item
+            bool b = ITMTeclas.Carregou(1, ITMTeclas.Acao.Item) || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton1);
+            if (!DoisJog) b = b || ITMTeclas.Carregou(2, ITMTeclas.Acao.Item) || Input.GetKeyDown(KeyCode.KeypadEnter);
             return b;
         }
 
         // REMAKE: o botão do item continua carregado (para SEGURAR o item atrás do kart) e "trás" (para o lançar para trás)
         public static bool ItemPremido(int jogador = 1)
         {
-            if (jogador == 2) return Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.Joystick2Button1);
-            if (DoisJog) return Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.Joystick1Button1);
-            return Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.JoystickButton1) || Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter);
+            if (jogador == 2) return ITMTeclas.Tem(2, ITMTeclas.Acao.Item) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.Joystick2Button1);
+            if (DoisJog) return ITMTeclas.Tem(1, ITMTeclas.Acao.Item) || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.Joystick1Button1);
+            return ITMTeclas.Tem(1, ITMTeclas.Acao.Item) || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.JoystickButton1) || ITMTeclas.Tem(2, ITMTeclas.Acao.Item) || Input.GetKey(KeyCode.KeypadEnter);
         }
         public static bool TrasPremido(int jogador = 1)
         {
-            if (jogador == 2) return Input.GetKey(KeyCode.DownArrow);
-            return Input.GetKey(KeyCode.S) || (!DoisJog && Input.GetKey(KeyCode.DownArrow)) || Input.GetAxisRaw("Vertical") < -0.6f;
+            if (jogador == 2) return ITMTeclas.Tem(2, ITMTeclas.Acao.Travar);
+            return ITMTeclas.Tem(1, ITMTeclas.Acao.Travar) || (!DoisJog && ITMTeclas.Tem(2, ITMTeclas.Acao.Travar)) || Input.GetAxisRaw("Vertical") < -0.6f;
         }
 
         public static bool BotaoAcelerar(int jogador)
         {
-            if (jogador == 2) return Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.Joystick2Button0);
-            if (DoisJog) return Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.Joystick1Button0);
-            return Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || Input.GetAxisRaw("Vertical") > 0.5f;
+            if (jogador == 2) return ITMTeclas.Tem(2, ITMTeclas.Acao.Acelerar) || Input.GetKey(KeyCode.Joystick2Button0);
+            if (DoisJog) return ITMTeclas.Tem(1, ITMTeclas.Acao.Acelerar) || Input.GetKey(KeyCode.Joystick1Button0);
+            return ITMTeclas.Tem(1, ITMTeclas.Acao.Acelerar) || ITMTeclas.Tem(2, ITMTeclas.Acao.Acelerar) || Input.GetAxisRaw("Vertical") > 0.5f;
         }
 
-        public static string TeclaItem(int jogador) { return jogador == 2 ? "ENTER" : "E"; }
-        public static string TeclaDrift(int jogador) { return jogador == 2 ? "SHIFT DIR." : "SHIFT"; }
+        public static string TeclaItem(int jogador) { return ITMTeclas.NomeDe(jogador, ITMTeclas.Acao.Item); }
+        public static string TeclaDrift(int jogador) { return ITMTeclas.NomeDe(jogador, ITMTeclas.Acao.Drift); }
         public static string TeclaSalto(int jogador) { return jogador == 2 ? "CTRL DIR." : "ESPAÇO"; }
 
         // ------------------------------------------------------------ estado

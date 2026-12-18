@@ -40,7 +40,7 @@ namespace ITMJogo
 
         void Update()
         {
-            bool tecla = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7);
+            bool tecla = !ITMComandosUI.Bloqueia && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7));
             if (!tecla) return;
             if (Pausado) Retomar();
             else if (!CorridaAcabou()) Pausar();
@@ -151,7 +151,9 @@ namespace ITMJogo
             ITMUI.Local((RectTransform)asb.transform, 0, -180, 760, 56);
             tAs = ITMUI.Txt(asb.transform, "T", "CONDUÇÃO ASSISTIDA:  " + (ITMAssistencia.Ligada ? "SIM" : "NÃO"), 32, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tAs.rectTransform);
             var f = ITMUI.Botao(p.transform, "Fechar", "Sprites/hexagono", ITMUI.Laranja, "FECHAR", 40, ITMUI.AzulEscuro, () => { ITMSons.Clique(); Destroy(fundo.gameObject); });
-            ITMUI.Local((RectTransform)f.transform, 0, -262, 320, 70);
+            ITMUI.Local((RectTransform)f.transform, 160, -262, 300, 70);
+            var bcom = ITMUI.Botao(p.transform, "Comandos", "Sprites/hexagono", ITMUI.AzulTurbo, "COMANDOS", 34, Color.white, () => { ITMSons.Clique(); ITMComandosUI.Abrir(); });   // REMAKE
+            ITMUI.Local((RectTransform)bcom.transform, -160, -262, 300, 70);
             atualizar();
         }
 

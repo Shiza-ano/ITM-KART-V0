@@ -148,7 +148,7 @@ namespace ITMJogo
         System.Action aoFechar;
         static ITMCarreiraUI inst; static int fechouFrame = -1;
         // os ecrãs de trás não reagem ao ESC enquanto a caderneta está aberta (nem no frame em que fecha)
-        public static bool Bloqueia { get { return inst != null || Time.frameCount == fechouFrame; } }
+        public static bool Bloqueia { get { return inst != null || Time.frameCount == fechouFrame || ITMComandosUI.Bloqueia; } }
         void Awake() { inst = this; }
         void OnDestroy() { if (inst == this) inst = null; fechouFrame = Time.frameCount; }
 

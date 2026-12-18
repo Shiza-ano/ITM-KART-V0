@@ -744,7 +744,10 @@ namespace ITMJogo
             tQual = Linha(qual.transform, 0, null); ITMUI.Local(tQual.rectTransform, 0, 0, 740, 60);
 
             var assist = ITMUI.Botao(p, "Assistida", "Sprites/painel", new Color(1, 1, 1, 0.08f), null, 0, Color.white, () => { ITMAssistencia.Ligada = !ITMAssistencia.Ligada; atualizar(); });
-            ITMUI.Local((RectTransform)assist.transform, 0, -125, 760, 90);
+            ITMUI.Local((RectTransform)assist.transform, 0, -110, 760, 80);
+            // REMAKE: mudar as teclas
+            var bcom = ITMUI.Botao(p, "Comandos", "Sprites/painel", ITMUI.AzulTurbo, "COMANDOS (MUDAR TECLAS)", 26, Color.white, () => { ITMSons.Clique(); ITMComandosUI.Abrir(); });
+            ITMUI.Local((RectTransform)bcom.transform, 0, -172, 560, 48);
             tAssist = Linha(assist.transform, 0, null);
             ITMUI.Local(tAssist.rectTransform, 0, 0, 740, 84);
 
