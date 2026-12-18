@@ -11,7 +11,7 @@ namespace ITMJogo
     //  antebraço x negativo: dobrar o cotovelo para a frente · z: dobrar para cima quando o braço está aberto
     //  perna  x negativo: levantar para a frente · canela x positivo: dobrar o joelho
     //  tronco x positivo: inclinar para a frente · cabeça x positivo: baixar
-    public class ITMEmote : MonoBehaviour
+    public partial class ITMEmote : MonoBehaviour
     {
         public const int Total = 15;
         public const int Triste = 99;
@@ -41,7 +41,7 @@ namespace ITMJogo
         public static string Nome(int i)
         {
             if (i == Triste) return "PAPEL CARTÃO...";
-            if (i >= BaseExclusivo && i < BaseExclusivo + NomesExclusivos.Length) return NomesExclusivos[i - BaseExclusivo];
+            if (i >= BaseExclusivo && i < BaseExclusivo + TotalExclusivos) return NomeExclusivo(i - BaseExclusivo);
             return i >= 0 && i < Nomes.Length ? Nomes[i] : "?";
         }
 
@@ -83,7 +83,7 @@ namespace ITMJogo
                 if (!tem) { b = r.bounds; tem = true; } else b.Encapsulate(r.bounds);
             }
             altura = tem ? b.size.y / Mathf.Max(0.0001f, raiz.lossyScale.y) : 1.6f;
-            if (emote >= BaseExclusivo && emote < BaseExclusivo + NomesExclusivos.Length)
+            if (emote >= BaseExclusivo && emote < BaseExclusivo + TotalExclusivos)
                 gameObject.AddComponent<ITMEmoteFX>().id = emote - BaseExclusivo;
             MedirCorpo();
         }
@@ -216,7 +216,7 @@ namespace ITMJogo
 
         static Pose Calcular(int e, float t)
         {
-            if (e >= BaseExclusivo && e < BaseExclusivo + NomesExclusivos.Length) return Exclusivo(e - BaseExclusivo, t);
+            if (e >= BaseExclusivo && e < BaseExclusivo + TotalExclusivos) return e - BaseExclusivo >= PrimeiroRK ? ExclusivoRK(e - BaseExclusivo, t) : Exclusivo(e - BaseExclusivo, t);
             var p = new Pose();
             switch (e)
             {

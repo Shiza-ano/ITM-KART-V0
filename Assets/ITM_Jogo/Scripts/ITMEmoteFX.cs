@@ -5,7 +5,7 @@ namespace ITMJogo
 {
     // Efeitos dos emotes exclusivos (chamas, bolhas, moscas, laser, moldura...), feitos com peças simples.
     // "id" = personagem dona do emote.
-    public class ITMEmoteFX : MonoBehaviour
+    public partial class ITMEmoteFX : MonoBehaviour
     {
         public int id;
 
@@ -269,6 +269,7 @@ namespace ITMJogo
                     break;
                 }
             }
+            if (id >= ITMEmote.PrimeiroRK) IniciarRK();   // REMAKE: emotes das bases e skins novas
         }
 
         void OnDestroy()
@@ -642,6 +643,7 @@ namespace ITMJogo
                     }
                 }
             }
+            if (id >= ITMEmote.PrimeiroRK) AtualizarRK();
             // peças a mexer
             foreach (var p in pecas)
             {
