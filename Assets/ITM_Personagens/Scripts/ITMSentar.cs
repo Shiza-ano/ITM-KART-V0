@@ -101,6 +101,9 @@ namespace ITMPersonagens
             l.pose = m.name.Length > corte ? m.name.Substring(corte) : "";
         }
 
+        // REMAKE: pilotos 10 % maiores dentro do kart (pedido do Augusto)
+        public const float EscalaRemake = 1.1f;
+
         // Cria e senta a personagem "id" no lugar medido.
         public static GameObject Sentar(Lugar l, int id, float ajuste = 1f)
         {
@@ -118,7 +121,7 @@ namespace ITMPersonagens
             tr.position = l.kart.TransformPoint(l.caixa.center);
             tr.localScale = Vector3.one;
             Bounds cb = LimitesLocal(go, l.kart);
-            float s = l.caixa.size.y / Mathf.Max(0.01f, cb.size.y) * ajuste;
+            float s = l.caixa.size.y / Mathf.Max(0.01f, cb.size.y) * ajuste * EscalaRemake;
             tr.localScale = Vector3.one * s;
             cb = LimitesLocal(go, l.kart);
             Vector3 off = new Vector3(l.caixa.center.x - cb.center.x, l.caixa.min.y - cb.min.y, l.caixa.center.z - cb.center.z);

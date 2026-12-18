@@ -110,6 +110,7 @@ namespace ITMPersonagens
         {
             const int nu = 32, nv = 20;
             var v = new List<Vector3>();
+            var uvs = new List<Vector2>();   // remake: UV (v = altura) para os degradês
             var tri = new List<int>();
             for (int j = 0; j <= nv; j++)
             {
@@ -119,6 +120,7 @@ namespace ITMPersonagens
                     float u = 2f * Mathf.PI * i / nu;
                     float cv = Mathf.Cos(a), sv = Mathf.Sin(a), cu = Mathf.Cos(u), su = Mathf.Sin(u);
                     v.Add(new Vector3(0.5f * Sg(cv, e) * Sg(cu, e), 0.5f * Sg(sv, e), 0.5f * Sg(cv, e) * Sg(su, e)));
+                    uvs.Add(new Vector2((float)i / nu, 0.5f + 0.5f * Sg(sv, e)));
                 }
             }
             int w = nu + 1;
@@ -129,7 +131,7 @@ namespace ITMPersonagens
                     tri.Add(a); tri.Add(c); tri.Add(b);
                     tri.Add(b); tri.Add(c); tri.Add(d);
                 }
-            return Finalizar("CaixaRedonda_" + e.ToString("0.##", CultureInfo.InvariantCulture), v, tri, null, true);
+            return Finalizar("CaixaRedonda_" + e.ToString("0.##", CultureInfo.InvariantCulture), v, tri, uvs, true);
         }
 
         static Mesh Cone()
@@ -260,7 +262,16 @@ namespace ITMPersonagens
                 m.SetColor("_EmissionColor", Hex(d.emissao) * d.emissaoI);
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
-            if (!string.IsNullOrEmpty(d.textura))
+            if (!string.IsNullOrEmpty(d.textura) && d.textura.StartsWith("grad:"))
+            {
+                // remake: degradê vertical (em baixo a cor do "grad:", em cima a cor do material)
+                var tex = Degrade(d.textura.Substring(5), d.cor);
+                if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+                if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", tex);
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
+                if (m.HasProperty("_Color")) m.SetColor("_Color", Color.white);
+            }
+            else if (!string.IsNullOrEmpty(d.textura))
             {
                 var tex = Resources.Load<Texture2D>("ITM_Decals/" + d.textura);
                 if (tex != null)
@@ -289,6 +300,25 @@ namespace ITMPersonagens
             }
             mats[chave] = m;
             return m;
+        }
+
+        // "grad:#baixo" ou "grad:#baixo:0.4" (0.4 = onde o degradê começa, de 0 a 1 de baixo para cima)
+        static Texture2D Degrade(string spec, string corTopo)
+        {
+            var partes = spec.Split(':');
+            Color baixo = Hex(partes[0]), cima = Hex(corTopo);
+            float ini = 0f;
+            if (partes.Length > 1) float.TryParse(partes[1], NumberStyles.Float, CultureInfo.InvariantCulture, out ini);
+            var t = new Texture2D(4, 64, TextureFormat.RGBA32, false) { name = "ITM_Grad", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < 64; y++)
+            {
+                float k = Mathf.Clamp01((y / 63f - ini) / Mathf.Max(0.05f, 1f - ini));
+                k = k * k * (3f - 2f * k);
+                var c = Color.Lerp(baixo, cima, k);
+                for (int x = 0; x < 4; x++) t.SetPixel(x, y, c);
+            }
+            t.Apply(false, true);
+            return t;
         }
 
         public static Color Hex(string s)

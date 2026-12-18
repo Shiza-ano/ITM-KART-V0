@@ -40,13 +40,16 @@ def lum(hexc):
 
 novos = {}   # materiais novos
 def escuro(mat, k=0.7):
-    if mat not in mats: return mat
+    src = mats.get(mat) or novos.get(mat)
+    if src is None: return mat
     nome = 'hd_' + mat + '_esc'
     if nome not in novos:
-        h = mats[mat]['cor'].lstrip('#'); r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+        base = src['cor']
+        if src.get('tex') and src['tex'].startswith('grad:'): base = src['tex'][5:].split(':')[0]   # degradê: usa a cor de baixo
+        h = base.lstrip('#'); r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
         hh, ll, ss = colorsys.rgb_to_hls(r, g, b)
         r, g, b = colorsys.hls_to_rgb(hh, max(0.05, ll * k), min(1, ss * 1.05))
-        novos[nome] = dict(cor='#%02x%02x%02x' % (int(r * 255), int(g * 255), int(b * 255)), liso=mats[mat]['liso'], metal=mats[mat]['metal'], em=None, emi=0, tex=None, rec=False)
+        novos[nome] = dict(cor='#%02x%02x%02x' % (int(r * 255), int(g * 255), int(b * 255)), liso=src['liso'], metal=src['metal'], em=None, emi=0, tex=None, rec=False)
     return nome
 novos['hd_bochecha'] = dict(cor='#ff7f86', liso=0.3, metal=0, em=None, emi=0, tex=None, rec=False)
 novos['hd_cinto'] = dict(cor='#3a2618', liso=0.45, metal=0, em=None, emi=0, tex=None, rec=False)
@@ -75,6 +78,24 @@ novos['hd_tampa_azul'] = _m('#2f6bea', 0.6, 0.3)
 novos['hd_sabonete'] = _m('#ff9ec4', 0.8, 0.0, '#ff9ec4', 0.15)
 novos['hd_pato'] = _m('#ffd23f', 0.75)
 novos['hd_bolha'] = _m('#bfefff', 0.95, 0.2, '#bfefff', 0.25)
+
+# ------------------------------------------------------------------ REMAKE (dez. 2026): personagens remodeladas
+# degradê vertical: tex = "grad:#cor_de_baixo[:início]" (em cima fica a cor do material). Ver ITMKit.Degrade.
+def _g(cor_cima, cor_baixo, liso=0.35, metal=0.0, ini=0.0, em=None, emi=0.0):
+    return dict(cor=cor_cima, liso=liso, metal=metal, em=em, emi=emi, tex='grad:%s%s' % (cor_baixo, (':%g' % ini) if ini else ''), rec=False)
+# Paulo
+novos['rk_paulo_tshirt'] = _g('#22cdb5', '#075a50', 0.32)
+novos['rk_paulo_tshirt_esc'] = _m('#08574e', 0.35)
+novos['rk_paulo_manga'] = _g('#2b2c35', '#101014', 0.38)
+novos['rk_paulo_cabelo'] = _g('#4a3426', '#0c0907', 0.45)
+novos['rk_paulo_caracol'] = _g('#4a3527', '#120d0a', 0.5)
+novos['rk_ganga'] = _g('#4a6cbd', '#16214a', 0.28)
+novos['rk_ganga_bolso'] = _m('#22356c', 0.3)
+novos['rk_costura_ouro'] = _m('#d7a43c', 0.45)
+novos['rk_sapatilha'] = _g('#ffffff', '#dfe3ea', 0.55)
+novos['rk_sola'] = _g('#2a2c33', '#15161a', 0.35)
+novos['rk_teal'] = _m('#17b39f', 0.55)
+novos['rk_rebite'] = _m('#d9b35a', 0.85, 0.8)
 
 
 def f(v): return ('%.4f' % v).rstrip('0').rstrip('.') + 'f' if v != 0 else '0f'
@@ -653,8 +674,50 @@ def _joao_limpo(gr, pa):
     return out
 
 
+def _paulo_rk(gr, pa):
+    """REMAKE Paulo: cabelo com mais caracóis à volta (também atrás), degradês, bolsos e rebites na ganga,
+    costuras laterais na t-shirt, sapatilhas com língua, calcanhar e risca verde-água"""
+    import math as _mm, random as _rr
+    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []
+    rnd = _rr.Random(5)
+    # caracóis a cobrir o cabelo todo (o original só os tinha à frente e em cima)
+    cx, cy, cz, rx, ry, rz = 0.0, 0.44, -0.07, 0.395, 0.335, 0.355
+    n = 0; t = 0
+    while n < 64 and t < 6000:
+        t += 1
+        u = rnd.uniform(0, 2 * _mm.pi); v = rnd.uniform(-0.35, 1.0)
+        th = _mm.acos(v); dx, dy, dz = _mm.sin(th) * _mm.cos(u), _mm.cos(th), _mm.sin(th) * _mm.sin(u)
+        if dz > 0.25 and dy < 0.55: continue          # testa e cara livres
+        if abs(dx) > 0.82 and dy < 0.15: continue      # orelhas livres
+        r = rnd.uniform(0.1, 0.135) * (1.1 if dy > 0.6 else 1.0)
+        out.append(_pp(C, 'RK_Caracol%d' % n, 'Esfera', (cx + dx * rx * 1.02, cy + dy * ry * 1.02, cz + dz * rz * 1.02), (0, 0, 0), (r, r * 0.78, r), 'rk_paulo_caracol'))
+        n += 1
+    # t-shirt: costuras laterais e uma dobra no ombro
+    for s_ in (-1, 1):
+        out.append(_pp(T, 'RK_CosturaLado', 'Cubo', (s_ * 0.233, 0.17, 0), (0, 0, 0), (0.012, 0.4, 0.03), 'rk_paulo_tshirt_esc'))
+        out.append(_pp(T, 'RK_CosturaOmbro', 'CaixaRedonda', (s_ * 0.17, 0.385, 0), (0, 0, 0), (0.14, 0.012, 0.26), 'rk_paulo_tshirt_esc', 0.4))
+    # ganga: bolsos de trás com costura dourada, rebites à frente, presilhas
+    for s_ in (-1, 1):
+        out.append(_pp('raiz', 'RK_BolsoTras', 'CaixaRedonda', (s_ * 0.1, 0.545, -0.147), (0, 0, 0), (0.13, 0.12, 0.018), 'rk_ganga_bolso', 0.35))
+        out.append(_pp('raiz', 'RK_BolsoTrasCost', 'CaixaRedonda', (s_ * 0.1, 0.598, -0.157), (0, 0, 0), (0.11, 0.01, 0.006), 'rk_costura_ouro', 0.5))
+        out.append(_pp('raiz', 'RK_BolsoFrente', 'CaixaRedonda', (s_ * 0.165, 0.6, 0.146), (0, 0, s_ * 50), (0.08, 0.01, 0.01), 'rk_ganga_bolso', 0.5))
+        out.append(_pp('raiz', 'RK_Rebite', 'Esfera', (s_ * 0.19, 0.62, 0.142), (0, 0, 0), (0.018, 0.018, 0.01), 'rk_rebite'))
+        out.append(_pp('raiz', 'RK_Presilha', 'CaixaRedonda', (s_ * 0.12, 0.655, 0.145), (0, 0, 0), (0.025, 0.06, 0.015), 'rk_ganga_bolso', 0.5))
+        out.append(_pp('raiz', 'RK_PresilhaT', 'CaixaRedonda', (s_ * 0.17, 0.655, -0.145), (0, 0, 0), (0.025, 0.06, 0.015), 'rk_ganga_bolso', 0.5))
+    # sapatilhas: língua, calcanhar verde-água e faixa na sola
+    for lado in ('CanelaE', 'CanelaD'):
+        g = m.get(lado)
+        if not g: continue
+        out.append(_pp(g, 'RK_Lingua', 'CaixaRedonda', (0, -0.13, 0.07), (-25, 0, 0), (0.12, 0.04, 0.1), 'rk_sapatilha', 0.5))
+        out.append(_pp(g, 'RK_Calcanhar', 'CaixaRedonda', (0, -0.18, -0.105), (0, 0, 0), (0.17, 0.09, 0.03), 'rk_teal', 0.45))
+        out.append(_pp(g, 'RK_FaixaSola', 'CaixaRedonda', (0, -0.229, 0.045), (0, 0, 0), (0.21, 0.012, 0.32), 'rk_teal', 0.3))
+    return out
+
+
 # V2.1p cores trocadas em peças das personagens base: cid -> [(nome da peça (regex), material antigo, material novo)]
 RECOR = {
+    0: [(r'.*', 'paulo_tshirt', 'rk_paulo_tshirt'), (r'.*', 'manga_preta', 'rk_paulo_manga'), (r'.*', 'paulo_cabelo', 'rk_paulo_cabelo'),
+        (r'.*', 'calca_ganga', 'rk_ganga'), (r'^Sapato', 'branco', 'rk_sapatilha'), (r'^Sola', 'sola_escura', 'rk_sola')],   # REMAKE Paulo
     12: [(r'^(Blusa|Peitoral)', 'blusa_preta', 'hd_tshirt')],
     20: [(r'.*', 'he_polo', 'hd_ski'), (r'.*', 'he_polo_gola', 'hd_ski_branco'), (r'.*', 'he_calca', 'hd_ski_calca'),
          (r'^(Braco|Antebraco)', 'he_pele', 'hd_ski'), (r'^Sapato', 'branco', 'hd_luva')],   # V2.1r: botas pretas
@@ -685,7 +748,7 @@ for _cid, _rx in REMOVER.items():
 
 
 EXTRA = {
-    0: _relogio('D'),                               # Paulo: relógio inteligente
+    0: juntar(_relogio('D'), _paulo_rk),           # Paulo: relógio inteligente + REMAKE
     7: _pulseira('D'),                              # Indian Pride
     8: _team_dino,                                  # v0.9u Team Dino Guy (remodel)
     9: _team_magma,                                 # v0.9u Team Magma Guy (remodel)
