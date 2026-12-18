@@ -19,25 +19,36 @@ namespace ITMJogo.Editor
         [System.Serializable] class DadosMapa { public float[] amostras; }
 
         // onde fica a câmara em cada mapa: fração da pista (0 = partida), metros para trás, altura
+        // REMAKE (18/12/2026): câmaras escolhidas vendo 6 sítios de cada mapa (fração da pista, metros para trás, altura)
         static readonly Dictionary<string, Vector3> Sitio = new Dictionary<string, Vector3>
         {
-            { "ITM_Favela", new Vector3(0.30f, 26f, 11f) },
-                        { "ITM_Pizzaria", new Vector3(0.10f, 22f, 9f) },
-            { "ITM_Arena", new Vector3(0.05f, 26f, 11f) },
-            { "ITM_Monaco", new Vector3(0.12f, 26f, 11f) },
-            { "ITM_Galactico", new Vector3(0.20f, 26f, 11f) },
-            { "ITM_Natal", new Vector3(0.90f, 26f, 11f) },
-            { "ITM_Canyon", new Vector3(0.68f, 30f, 13f) },
-            { "ITM_Espectro", new Vector3(0.05f, 24f, 10f) },
-            { "ITM_EspectroAB", new Vector3(0.012f, 26f, 11f) },
-            { "ITM_Batalha", new Vector3(0.05f, 24f, 10f) },
-            { "ITM_Mecha", new Vector3(0.12f, 22f, 9f) },
-            // v0.9p descidas remodeladas: cada foto num troço com cara do mapa (fração do traçado inteiro, com o regresso)
-            { "ITM_PortoAB", new Vector3(0.262f, 34f, 14f) },     // ponte de ferro
-            { "ITM_RioAB", new Vector3(0.30f, 26f, 10f) },        // V2.1: a estrada no meio da mata atlântica (ipês e favelas)
-            { "ITM_MonacoAB", new Vector3(0.12f, 34f, 15f) },     // viaduto de pedra
-            { "ITM_CanyonAB", new Vector3(0.07f, 26f, 9f) },      // fenda
-            { "ITM_Descida", new Vector3(0.085f, 26f, 9f) },      // floresta de criptomérias
+            { "ITM_25Marco", new Vector3(0.58f, 28f, 14f) },
+            { "ITM_Arena", new Vector3(0.08f, 28f, 14f) },
+            { "ITM_Autodestruicao", new Vector3(0.25f, 28f, 14f) },
+            { "ITM_BolsaCripto", new Vector3(0.75f, 28f, 14f) },
+            { "ITM_Canyon", new Vector3(0.75f, 28f, 14f) },
+            { "ITM_CanyonAB", new Vector3(0.42f, 28f, 14f) },
+            { "ITM_CavesGaia", new Vector3(0.58f, 28f, 14f) },
+            { "ITM_ClubeLiteratura", new Vector3(0.75f, 28f, 14f) },
+            { "ITM_Descida", new Vector3(0.08f, 28f, 14f) },
+            { "ITM_Evereste", new Vector3(0.08f, 28f, 14f) },
+            { "ITM_FugaAulas", new Vector3(0.42f, 28f, 14f) },
+            { "ITM_Galactico", new Vector3(0.75f, 28f, 14f) },
+            { "ITM_Hospital", new Vector3(0.58f, 28f, 14f) },
+            { "ITM_Liberdade", new Vector3(0.58f, 28f, 14f) },
+            { "ITM_Minhocao", new Vector3(0.08f, 28f, 14f) },
+            { "ITM_Monaco", new Vector3(0.75f, 28f, 14f) },
+            { "ITM_MonacoAB", new Vector3(0.58f, 28f, 14f) },
+            { "ITM_Natal", new Vector3(0.08f, 28f, 14f) },
+            { "ITM_NeoPorto", new Vector3(0.75f, 28f, 14f) },
+            { "ITM_Paulista", new Vector3(0.75f, 28f, 14f) },
+            { "ITM_Pizzaria", new Vector3(0.10f, 22f, 9f) },
+            { "ITM_Ponte25", new Vector3(0.92f, 28f, 14f) },
+            { "ITM_PortoAB", new Vector3(0.42f, 28f, 14f) },
+            { "ITM_Reentrada", new Vector3(0.25f, 28f, 14f) },
+            { "ITM_RioAB", new Vector3(0.25f, 28f, 14f) },
+            { "ITM_RioLava", new Vector3(0.42f, 28f, 14f) },
+            { "ITM_TemploAura", new Vector3(0.25f, 28f, 14f) },
         };
         static readonly Vector3 SitioAB = new Vector3(0.18f, 30f, 13f);
         // v0.9o: mapas com a câmara posta à mão (posição, ponto para onde olha): o Porto visto do alto do relvado do Jardim
@@ -61,8 +72,41 @@ namespace ITMJogo.Editor
         // v0.9u: os mapas remodelados (Rio, Rio A-B, Porto, Colégio, Canyon, Canyon A-B) e os de obstáculos novos
         static readonly Dictionary<string, string> FotosRefazer = new Dictionary<string, string>
         {
-            { "ITM_EspectroAB", "v09s" }, { "ITM_Favela", "v09u" }, { "ITM_RioAB", "v2b" }, { "ITM_Porto", "v09u" }, { "ITM_Colgaia", "v09u" },
-            { "ITM_Canyon", "v09u" }, { "ITM_CanyonAB", "v09u" }, { "ITM_Espectro", "v09u" }, { "ITM_Mecha", "v09u" },
+            // REMAKE: todos os mapas mudaram (texturas, preenchimento, mapas novos) — o 2b volta a tirar todas as fotos uma vez
+            { "ITM_25Marco", "rk1" },
+            { "ITM_Arena", "rk1" },
+            { "ITM_Autodestruicao", "rk1" },
+            { "ITM_Batalha", "rk1" },
+            { "ITM_BolsaCripto", "rk1" },
+            { "ITM_Canyon", "rk1" },
+            { "ITM_CanyonAB", "rk1" },
+            { "ITM_CavesGaia", "rk1" },
+            { "ITM_ClubeLiteratura", "rk1" },
+            { "ITM_Colgaia", "rk1" },
+            { "ITM_Descida", "rk1" },
+            { "ITM_Espectro", "rk1" },
+            { "ITM_EspectroAB", "rk1" },
+            { "ITM_Evereste", "rk1" },
+            { "ITM_Favela", "rk1" },
+            { "ITM_FugaAulas", "rk1" },
+            { "ITM_Galactico", "rk1" },
+            { "ITM_Hospital", "rk1" },
+            { "ITM_Liberdade", "rk1" },
+            { "ITM_Mecha", "rk1" },
+            { "ITM_Minhocao", "rk1" },
+            { "ITM_Monaco", "rk1" },
+            { "ITM_MonacoAB", "rk1" },
+            { "ITM_Natal", "rk1" },
+            { "ITM_NeoPorto", "rk1" },
+            { "ITM_Paulista", "rk1" },
+            { "ITM_Pizzaria", "rk1" },
+            { "ITM_Ponte25", "rk1" },
+            { "ITM_Porto", "rk1" },
+            { "ITM_PortoAB", "rk1" },
+            { "ITM_Reentrada", "rk1" },
+            { "ITM_RioAB", "rk1" },
+            { "ITM_RioLava", "rk1" },
+            { "ITM_TemploAura", "rk1" },
         };
         public static List<string> Pendentes()
         {
@@ -95,7 +139,6 @@ namespace ITMJogo.Editor
                 {
                     var m = lista[i];
                     if (string.IsNullOrEmpty(m.cena) || string.IsNullOrEmpty(m.foto)) continue;
-                    if (m.cena == "ITM_Colgaia") continue;   // a do Colégio já está boa (tirada à mão)
                     if (so != null && !so.Contains(m.cena)) continue;
                     string cena = ITMJogoMenu.PastaCenas + "/" + m.cena + ".unity";
                     string dados = ITMConstrutorMapa.PastaDados + "/" + m.cena + ".json";
