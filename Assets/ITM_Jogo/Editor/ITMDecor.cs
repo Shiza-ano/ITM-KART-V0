@@ -111,6 +111,12 @@ namespace ITMJogo.Editor
             {
                 t = AssetDatabase.LoadAssetAtPath<Texture2D>(tex.StartsWith("Assets/") ? tex : PastaTex + tex + ".png");
                 if (t != null) { m.SetTexture("_BaseMap", t); m.mainTexture = t; }
+                // REMAKE: texturas com normal map ao lado (<nome>_n.png) — estradas e chão dos materiais Poly Haven
+                if (t != null && !tex.StartsWith("Assets/"))
+                {
+                    var nm = AssetDatabase.LoadAssetAtPath<Texture2D>(PastaTex + tex + "_n.png");
+                    if (nm != null) { m.SetTexture("_BumpMap", nm); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 1f); }
+                }
             }
             Vector2 til = tiling ?? Vector2.one;
             m.SetTextureScale("_BaseMap", til);

@@ -27,6 +27,9 @@ namespace ITMJogo.Editor
         public float solInt = -1f, solAlt = 50f, solRumo = -30f, nevIni = -1f, nevFim = -1f, ceuExposicao = 1.3f;
         // interior: sem nuvens nem chão do Karting (escritório); vazio: sem chão nenhum (cidade das nuvens)
         public bool interior, vazio;
+        // REMAKE: céu HDRI ("kloofendal" de dia, "noga") e tamanho (m) de cada camada do terreno
+        public string ceuHdri;
+        public float[] camadasTam;
     }
     [Serializable]
     public class DadosMapa
@@ -55,6 +58,12 @@ namespace ITMJogo.Editor
         const string Tex = "Assets/ITM_Jogo/Favela/Texturas/";
         const int LayerChao = 9, LayerAmbiente = 10, LayerPista = 11, LayerIgnorar = 2, LayerCheckpointsIA = 14;
         public const int LANCIL = 1, PONTE = 2, SEM_MURO_E = 4, SEM_MURO_D = 8, TUNEL = 16, SEM_PILAR = 32, INTERIOR = 64, INTERIOR2 = 128;
+
+        // REMAKE: tamanho real (m) de cada textura Poly Haven no terreno
+        static readonly Dictionary<string, float> TamanhoRk = new Dictionary<string, float>
+        {
+            { "rk_rocha", 7f }, { "rk_areia", 10f }, { "rk_terra", 4f }, { "rk_calcada", 3f }, { "rk_betao", 4f }, { "rk_ladrilho", 3.7f }, { "rk_asfalto", 5f },
+        };
 
         public static List<string> MapasDisponiveis()
         {
@@ -216,6 +225,11 @@ namespace ITMJogo.Editor
                 if (tl == null) { tl = new TerrainLayer(); AssetDatabase.CreateAsset(tl, cam); }
                 tl.diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + texs[i] + ".png");
                 tl.tileSize = texs[i] == "calcada_ondas" ? new Vector2(10, 10) : new Vector2(12, 12);
+                // REMAKE: chão Poly Haven (rk_*): tamanho real da textura e normal map
+                float tamRk;
+                if (TamanhoRk.TryGetValue(texs[i], out tamRk)) tl.tileSize = new Vector2(tamRk, tamRk);
+                if (ex.camadasTam != null && ex.camadasTam.Length == 4 && ex.camadasTam[i] > 0f) tl.tileSize = new Vector2(ex.camadasTam[i], ex.camadasTam[i]);
+                tl.normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + texs[i] + "_n.png");
                 EditorUtility.SetDirty(tl);
                 camadas[i] = tl;
             }

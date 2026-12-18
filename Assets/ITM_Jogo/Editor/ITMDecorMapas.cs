@@ -178,6 +178,19 @@ namespace ITMJogo.Editor
                     DynamicGI.UpdateEnvironment();
                 }
             }
+            // REMAKE: céu HDRI do Poly Haven (também dá a luz ambiente e os reflexos, se o mapa não tiver ambiente próprio)
+            if (!string.IsNullOrEmpty(ex.ceuHdri))
+            {
+                var ceu = ITMRemake.ITMRemakeRecursos.Ceu(ex.ceuHdri);
+                if (ceu == null) { ITMRemake.ITMRemakeRecursos.Preparar(false); ceu = ITMRemake.ITMRemakeRecursos.Ceu(ex.ceuHdri); }
+                if (ceu != null)
+                {
+                    RenderSettings.skybox = ceu;
+                    if (string.IsNullOrEmpty(ex.ambiente)) { RenderSettings.ambientMode = AmbientMode.Skybox; RenderSettings.ambientIntensity = 1f; }
+                    RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+                    DynamicGI.UpdateEnvironment();
+                }
+            }
         }
     }
 }
