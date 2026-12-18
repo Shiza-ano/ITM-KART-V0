@@ -438,3 +438,12 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] Textos sobrepostos: sala (título/subtítulo/cartas/balão), valores das regras, dica 1–4 na corrida, prémio da missão dentro dos RESULTADOS.
 - [x] Cartão do início mostra a velocidade do teu kart quando VELOCIDADE IGUAL = NÃO.
 - [ ] Augusto: testar em casa e na escola; build V2.2; release no GitHub; atualizar o site (FAQ do online, link, tamanho, SHA-256).
+
+## Bloco 29 (18/12/2026): REMAKE (ramo `remake`) — mapas, condições, emotes, neve
+- [x] 34 mapas: 18 remodelados com texturas Poly Haven + 16 novos (9 de 3 voltas, 7 A-B); no menu e abertos.
+- [x] Condições da corrida (clima com aderência, hora, espelho) e VERSÃO NEVADA de todos os mapas (`ITMDecorNeve.cs` no 2b + `ITMNeveMapa.cs`).
+- [x] Reino do Espectro em 3 fases (`ITMEspectroFases.cs`); a música repete por agora (decisão do Augusto).
+- [x] Preenchimento sem zonas vazias: `Ferramentas/remake/preencher.py` (peças `rkp`; corre por cima dos JSON).
+- [x] 57 emotes exclusivos novos (ids 34–90): `ITMEmotesRK.cs` + `ITMEmoteFXRK.cs`; pré-visualização em `/home/claude/prev/emotes_rk.js`.
+- [x] Câmaras das fotos escolhidas mapa a mapa (`ITMFotosMapas.Sitio`); o 2b volta a tirar todas (versão "rk1").
+- [ ] O que falta no remake: `docs/REMAKE_POR_FAZER.md`.
