@@ -25,13 +25,20 @@ namespace ITMJogo
             new TacaAB { nome = "TAÇA PORTO", cena = "ITM_PortoAB", voltas = "ITM_Porto", boss = "FRANCESINHA", piloto = 16, raridade = 1, cor = "2F6BEA" },
             new TacaAB { nome = "TAÇA AÇORES", cena = "ITM_Descida", voltas = "ITM_Colgaia", boss = "DINO", piloto = 5, raridade = 2, cor = "7CC44A" },
             new TacaAB { nome = "TAÇA CANYON", cena = "ITM_CanyonAB", voltas = "ITM_Canyon", boss = "MAGMA", piloto = 13, raridade = 3, cor = "E8742A" },
+            // REMAKE (18/12/2026): 6 taças novas com as descidas novas (o Espectro continua a ser a última)
+            new TacaAB { nome = "TAÇA GAIA", cena = "ITM_FugaAulas", voltas = "ITM_CavesGaia", boss = "GUNA DO PORTO", piloto = 23, raridade = 1, cor = "2EE6A6" },
+            new TacaAB { nome = "TAÇA SÃO PAULO", cena = "ITM_Minhocao", voltas = "ITM_Paulista", boss = "O DOUTOR", piloto = 34, raridade = 2, cor = "FF5C7A" },
+            new TacaAB { nome = "TAÇA ORIENTE", cena = "ITM_TemploAura", voltas = "ITM_ClubeLiteratura", boss = "YUMI HOSHINO", piloto = 38, raridade = 2, cor = "FF9AD6" },
+            new TacaAB { nome = "TAÇA HIMALAIA", cena = "ITM_Evereste", voltas = "ITM_Liberdade", boss = "AURÉLIO SUPREMO", piloto = 36, raridade = 3, cor = "7FE7FF" },
+            new TacaAB { nome = "TAÇA FUTURO", cena = "ITM_Reentrada", voltas = "ITM_BolsaCripto", boss = "FRANCISCO MOEDAS", piloto = 37, raridade = 3, cor = "16C784" },
+            new TacaAB { nome = "TAÇA ALARME", cena = "ITM_Autodestruicao", voltas = "ITM_Hospital", boss = "PREPÚCIO LOPEZ", piloto = 35, raridade = 4, cor = "FF8A3A" },
             new TacaAB { nome = "TAÇA ESPECTRO", cena = "ITM_EspectroAB", voltas = "ITM_Espectro", boss = "ESPECTRO", piloto = 21, raridade = 4, cor = "B040FF" },   // v0.9q: era a Taça Mónaco
         };
         // ordem antiga (o progresso guardado era pelo número da taça; agora é pelo mapa)
         static readonly string[] OrdemAntiga = { "ITM_Descida", "ITM_RioAB", "ITM_PortoAB", "ITM_CanyonAB", "ITM_MonacoAB" };
 
         // dificuldade fixa de cada taça (0 FÁCIL · 1 NORMAL · 2 DIFÍCIL · 3 INSANO)
-        static readonly int[] dificuldade = { 1, 1, 2, 2, 3 };
+        static readonly int[] dificuldade = { 1, 1, 2, 2, 1, 2, 2, 2, 3, 3, 3 };   // REMAKE: + 6 taças novas
         public static int Dificuldade(int t) { return dificuldade[Mathf.Clamp(t, 0, dificuldade.Length - 1)]; }
 
         // v0.9o BOSS COM PERSONALIDADE: a frase do boss no início (no auge) e quando perde (ao estilo do AB Go)
@@ -41,6 +48,12 @@ namespace ITMJogo
             "AQUI NO PORTO QUEM MANDA É O MOLHO. NOITE DE SÃO JOÃO E VAIS SAIR DAQUI A ARDER!",
             "ESTAS CRATERAS SÃO DO TEMPO DOS DINOSSAUROS... E EU AINDA CÁ ESTOU!",
             "SENTES O CALOR, COWBOY? É O CANYON A DERRETER O TEU KART!",
+            "EM GAIA SOU EU QUE MANDO. OLHA O MARTELINHO, MOÇO!",
+            "TENHO CONSULTA MARCADA COM A TUA DERROTA. NÃO FALTES.",
+            "HOJE O POEMA É SOBRE TI... A VER-ME DE LONGE.",
+            "SENTES ISTO? É A AURA. NO CUME SÓ CABE UM.",
+            "INVESTI TUDO EM GANHAR-TE. O RISCO É ZERO.",
+            "O ALARME TOCOU E EU AINDA ESTOU A DANÇAR. APANHA-ME SE CONSEGUIRES!",
             "NINGUÉM ME VÊ PASSAR... SÓ ME VÊEM A CORTAR A META.",
         };
         public static readonly string[] FraseDerrota =
@@ -49,6 +62,12 @@ namespace ITMJogo
             "CARAGO! ATÉ O OVO ESTRELADO CAIU... ESTÁ BEM, JUNTO-ME A TI.",
             "RRRAWR... EXTINTO OUTRA VEZ. ESTÁ BEM, CORRO DO TEU LADO.",
             "ARREFECI... O TEU KART É MAIS QUENTE DO QUE EU.",
+            "CARAGO... ATÉ O MARTELO SE PARTIU. ESTÁ BEM, GANHASTE.",
+            "O DIAGNÓSTICO É CLARO: ÉS MAIS RÁPIDO DO QUE EU.",
+            "FICA PARA O PRÓXIMO CAPÍTULO... DESTA VEZ GANHASTE TU.",
+            "A MINHA AURA... FOI-SE. RESPEITO.",
+            "PERDI TUDO. ATÉ AS MOEDAS FALSAS.",
+            "AY, AY, AY... ESTA SALSA ACABOU MAL.",
             "IMPOSSÍVEL... VENCESTE A PRÓPRIA SOMBRA.",
         };
 
@@ -196,7 +215,10 @@ namespace ITMJogo
                 // v0.9o: o boss dá o kart da raridade seguinte (o que precisas para o boss a seguir)
                 if (e == 4)
                 {
-                    ITMGaragemTeste.Dar(ITMGaragemTeste.PremioBoss[Mathf.Clamp(TacaAtiva, 0, ITMGaragemTeste.PremioBoss.Length - 1)]);
+                    // REMAKE: as 4 primeiras e a última dão os karts de sempre; as 6 taças novas dão joias e moedas (karts ficam para depois)
+                    if (TacaAtiva < 4) ITMGaragemTeste.Dar(ITMGaragemTeste.PremioBoss[TacaAtiva]);
+                    else if (TacaAtiva == Lista.Length - 1) ITMGaragemTeste.Dar("coroa");
+                    else if (primeira) { ITMLoja.Ganhar(800); ITMGemas.Ganhar(ITMGemas.PorBoss, "boss de taça nova"); }
                     // V2.1m: o boss da taça JÁ NÃO dá o piloto — os personagens ganham-se só no MODO HISTÓRIA
                     // (antes dava para ter o Coxinha, a Francesinha, o Dino, o Magma e o Espectro sem tocar na história)
                 }
