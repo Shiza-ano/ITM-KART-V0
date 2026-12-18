@@ -446,4 +446,5 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] Preenchimento sem zonas vazias: `Ferramentas/remake/preencher.py` (peças `rkp`; corre por cima dos JSON).
 - [x] 57 emotes exclusivos novos (ids 34–90): `ITMEmotesRK.cs` + `ITMEmoteFXRK.cs`; pré-visualização em `/home/claude/prev/emotes_rk.js`.
 - [x] Câmaras das fotos escolhidas mapa a mapa (`ITMFotosMapas.Sitio`); o 2b volta a tirar todas (versão "rk1").
-- [ ] O que falta no remake: `docs/REMAKE_POR_FAZER.md`.
+- [x] Pilotos novos no jogo, 30 poderes únicos, itens melhorados, condução nova, interface RETA, taças novas.
+- [ ] O que falta no remake: `REMAKE/LEIA-ME.md` (secção "O que falta").

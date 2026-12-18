@@ -31,12 +31,13 @@ namespace ITMJogo
                     texto = Y + "W" + F + " acelera · " + Y + "S" + F + " trava (e faz marcha-atrás) · " + Y + "A" + F + " e " + Y + "D" + F + " viram\n<size=28>Também dá com as SETAS.</size>\n\n" +
                             "Cuidado com as pancadas: cada pancada forte arranca uma peça ao kart.\nÀ " + Y + "7.ª pancada o kart parte-se" + F + ": ficas 3 s parado e voltas inteiro ao último checkpoint." },
                 new Pagina { titulo = "DRIFT E MINI-TURBO", teclas = new[] { "SHIFT" },
-                    texto = Y + "Segura o SHIFT enquanto viras" + F + " para fazer DRIFT.\nQuanto mais tempo seguras, mais forte é o turbo quando largas:\n<color=#7FE7FF>CLARO</color>  ›  <color=#FF9F1C>FORTE</color>  ›  <color=#B26BFF>ULTRA</color>\n<size=26>(as 3 bolinhas por cima do velocímetro mostram o nível)</size>" },
+                    texto = Y + "Segura o SHIFT enquanto viras" + F + " para fazer DRIFT.\nQuanto mais tempo seguras, mais forte é o turbo quando largas:\n<color=#7FE7FF>CLARO</color>  ›  <color=#FF9F1C>FORTE</color>  ›  <color=#B26BFF>ULTRA</color>\n<size=26>(as 3 bolinhas por cima do velocímetro mostram o nível)</size>\n\n" +
+                            Y + "SALTO CARREGADO" + F + ": segura o SHIFT a andar a direito e larga — saltas e ganhas um turbo ao aterrar.\n<size=26>Bater de raspão numa parede faz-te deslizar por ela sem perder velocidade.</size>" },
                 new Pagina { titulo = "SALTOS E TRUQUES", teclas = new[] { "ESPAÇO" },
                     texto = "No ar (numa rampa ou num dos saltos grandes das descidas), carrega no " + Y + "ESPAÇO" + F + " para fazer um TRUQUE: ganhas um turbo ao aterrar.\n<size=28>No chão, o ESPAÇO dá um saltinho.</size>\n\n" +
                             "Primeira vez? Nas " + Y + "OPÇÕES" + F + " há a " + Y + "CONDUÇÃO ASSISTIDA" + F + ": acelera sozinho e não te deixa sair da estrada." },
                 new Pagina { titulo = "PODERES E OBSTÁCULOS", teclas = new[] { "E" },
-                    texto = "Cada piloto tem o seu " + Y + "PODER" + F + ", mais forte quanto mais rara for a carta (os melhores são dos Lendários e Celestiais).\nA caixa em cima enche-se: o primeiro chega aos 18 s e o seguinte quase um minuto depois. Usa-o com " + Y + "E" + F + ".\n\n" +
+                    texto = "Cada piloto tem o seu " + Y + "PODER" + F + ", mais forte quanto mais rara for a carta (os melhores são dos Lendários e Celestiais).\nA caixa em cima enche-se: o primeiro chega aos 18 s e o seguinte quase um minuto depois. Usa-o com " + Y + "E" + F + ".\n<size=26>Itens das caixas: segura o E para levar a nata, a bola ou o óleo ATRÁS do kart (protege-te) e larga a carregar em S para os atirar para trás.</size>\n\n" +
                             "Cada mapa tem os seus obstáculos (esmagadores, bombas, comboios, postes) e caixas de " + Y + "TNT" + F + " que rebentam." },
                 new Pagina { titulo = "MODOS DE JOGO", teclas = new string[0],
                     texto = Y + "CORRIDA A-B" + F + " · descer a montanha até à meta, contra 4 bots\n" + Y + "3 VOLTAS" + F + " · circuitos de cerca de 1 km\n" +

@@ -2,6 +2,7 @@
 
 Jogo de karts escolar (curso de ITM do Colégio de Gaia). Dono: Augusto.
 **Ramos**: `main` = V1 (Unity 2022.3, URP 14) · `v2-unity6` = V2 (Unity 6.3 = 6000.3.29f1, URP 17). Ver `V2/LEIA-ME.md`.
+`remake` = o REMAKE (Unity 6.3): guia, decisões e o que falta em `REMAKE/LEIA-ME.md` (substitui a antiga bíblia).
 `online` = V2.2 com o modo JOGAR COM AMIGOS (Netcode for GameObjects 2.11.2 + Multiplayer Services 2.5.0; ver `ONLINE_LEIA-ME.md`;
 scripts em `Scripts/Online/`; stubs em `Ferramentas/compilacao/NetcodeStub.cs`). Tudo o que mexe no jogo normal está atrás de `ITMOnline.EmCorrida`.
 Na V2: usar `linearVelocity`, `FindFirstObjectByType`/`FindObjectsByType`, `PhysicsMaterial`; os bots são o `KartAgent` novo (sem ML-Agents).
