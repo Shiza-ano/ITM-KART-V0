@@ -15,7 +15,7 @@ namespace ITMJogo
     //  2. pódio no mapa com os 3 primeiros e o teu piloto a fazer um emote;
     //  3. conforme o modo: classificação da TAÇA (e troféu no fim), resultado da SÉRIE, ou
     //     (no CONTRA-RELÓGIO) o tempo, a medalha e os recordes.
-    public class ITMFimCorrida : MonoBehaviour
+    public partial class ITMFimCorrida : MonoBehaviour
     {
         public ITMPista pista;
         bool acabou;
@@ -34,12 +34,13 @@ namespace ITMJogo
         void Start()
         {
             foreach (var g in FindObjectsByType<GameFlowManager>(FindObjectsSortMode.InstanceID)) g.victorySound = null;
+            if (!ITMOnline.EmCorrida) ITMReplay.Iniciar(pista);   // REMAKE: grava a corrida para a REPETIÇÃO
         }
 
         void Update()
         {
             if (!acabou && pista != null && pista.JogadorTerminou) StartCoroutine(Fim());
-            if (camPodio != null && podio != null)
+            if (camPodio != null && podio != null && !camLivre)
             {
                 angCam += Time.deltaTime;
                 float a = Mathf.Sin(angCam * 0.35f) * 28f;
@@ -74,7 +75,10 @@ namespace ITMJogo
 
             if (pos == 1) { var ap = ITMAnimPiloto.De(kartJ); if (ap != null) ap.Tocar(ITMAnimPiloto.Tipo.Vencer, 4f); }   // v0.9o
             if (kartJ != null && !ITMModo.ContraRelogio) ITMFogosMeta.Lancar(kartJ.transform, melhor);   // v0.9p fogos na meta
-            yield return new WaitForSeconds(0.6f);
+            if (ITMReplay.Atual != null) ITMReplay.Atual.PararDaquiA(4f);
+            // REMAKE: câmara lenta na meta (fora do online)
+            if (!ITMOnline.EmCorrida && kartJ != null) yield return StartCoroutine(CamaraMeta(kartJ, melhor));
+            else yield return new WaitForSeconds(0.6f);
             if (kartJ != null) kartJ.SetCanMove(false);
             if (kartJ2 != null) kartJ2.SetCanMove(false);
             Cursor.lockState = CursorLockMode.None;
@@ -195,10 +199,8 @@ namespace ITMJogo
                 yield return null;
             }
 
-            // ------------------------------------------------ pódio
             int idJ = Piloto(1);
             int emote = pos > 3 ? ITMEmote.Triste : ITMLoja.EmotePodio(idJ);
-            MontarPodio(classif, kartJ, pos, emote);
 
             // a medalha encolhe para o canto e aparecem os botões
             Vector2 p0 = grupo.anchoredPosition, p1 = new Vector2(215, -250);
@@ -216,6 +218,12 @@ namespace ITMJogo
                 escuro.color = new Color(0.03f, 0.04f, 0.15f, Mathf.Lerp(0.55f, 0f, u));
                 yield return null;
             }
+
+            // ------------------------------------------------ pódio — REMAKE: CERIMÓNIA (cada lugar é revelado com câmara e impacto)
+            MontarPodio(classif, kartJ, pos, emote);
+            titulo.gameObject.SetActive(false); sub.gameObject.SetActive(false); grupo.gameObject.SetActive(false);
+            yield return StartCoroutine(Cerimonia(classif, kartJ, pos));
+            titulo.gameObject.SetActive(true); sub.gameObject.SetActive(true); grupo.gameObject.SetActive(true);
 
             var tEmote = ITMUI.Txt(palco, "Emote", "EMOTE: " + ITMEmote.Nome(emote), 30, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tEmote.rectTransform, 960, 905, 1000, 44);
@@ -262,6 +270,7 @@ namespace ITMJogo
 
         void BotoesFim(string cena)
         {
+            BotaoRepeticao();
             if (ITMHistoria.Ativo)
             {
                 var r = ITMHistoria.Ultimo;
@@ -484,6 +493,7 @@ namespace ITMJogo
 
         void FimSerie(int pos, int pos2)
         {
+            BotaoRepeticao();
             int venc = pos < pos2 ? 1 : 2;
             ITMModo.SerieVitorias[venc]++;
             ITMModo.SerieCorrida++;
@@ -737,10 +747,27 @@ namespace ITMJogo
                 if (id < 0) continue;
                 int tipo = eJogador ? emote : eJ2 ? ITMLoja.EmotePodio(id) : Random.Range(0, ITMEmote.Total);
                 int variante = eJogador || eJ2 ? ITMVariantes.Escolhida(id) : ITMVariantes.Normal;
-                Personagem(id, degraus[r], tipo, eJogador, variante);
+                figuras[r] = Personagem(id, degraus[r], tipo, eJogador, variante);
             }
-            // em 4.º (ou pior): fica no chão ao lado do pódio, triste
-            if (pos > 3) Personagem(Piloto(1), new Vector3(5.4f, 0f, 1.2f), emote, true, ITMVariantes.Escolhida(Piloto(1)));
+            degrausP = degraus;
+            // REMAKE: do 4.º ao 8.º ficam no chão, dos dois lados do pódio, com o lugar por cima (o jogador fica com o emote triste)
+            outros.Clear();
+            var lugares = new List<int>();
+            for (int r = 3; r < Mathf.Min(8, classif.Count); r++) lugares.Add(r);
+            if (pos > 8 && pos <= classif.Count) lugares[lugares.Count - 1] = pos - 1;   // o jogador aparece sempre
+            foreach (int r in lugares)
+            {
+                var k = classif[r];
+                bool eJogador = k == kartJ, eJ2 = kartJ2 != null && k == kartJ2;
+                int id = eJogador ? Piloto(1) : eJ2 ? Piloto(2) : IdDoPiloto(k);
+                if (id < 0) continue;
+                int ord = lugares.IndexOf(r), lado = ord % 2 == 0 ? 1 : -1, fila = ord / 2;
+                var lp = new Vector3(lado * (5.6f + fila * 1.5f), 0f, 1.2f + fila * 0.9f);
+                var f = Personagem(id, lp, eJogador ? emote : Random.Range(0, ITMEmote.Total), eJogador, eJogador || eJ2 ? ITMVariantes.Escolhida(id) : ITMVariantes.Normal);
+                if (f == null) continue;
+                Numero3D(f, (r + 1) + ".º", eJogador || eJ2);
+                outros.Add(f);
+            }
 
             // confetis 3D por cima do pódio
             if (pos <= 3) Confetis3D(podio.TransformPoint(new Vector3(0, 7f, 0)));
@@ -763,10 +790,10 @@ namespace ITMJogo
             if (id >= 0) return id; int r = Random.Range(5, ITMElenco.Total); return ITMSkins.Removido(r) ? 5 : r;
         }
 
-        void Personagem(int id, Vector3 local, int tipo, bool jogador, int variante)
+        Transform Personagem(int id, Vector3 local, int tipo, bool jogador, int variante)
         {
             var go = ITMElenco.Criar(id);
-            if (go == null) return;
+            if (go == null) return null;
             var rig = go.GetComponent<ITMRig>();
             if (rig != null && rig.sentado) rig.Sentar(false);
             var t = go.transform;
@@ -783,6 +810,7 @@ namespace ITMJogo
             t.localPosition = local - new Vector3(c.x, base_, c.z) + new Vector3(0, 0, 0);
             ITMVariantes.Aplicar(go, variante, id);
             go.AddComponent<ITMEmote>().emote = tipo;
+            return t;
         }
 
         static Bounds Limites(GameObject go)
