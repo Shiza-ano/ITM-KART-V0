@@ -440,6 +440,7 @@ namespace UnityEngine
     public static class SystemInfo { public static string processorType { get { return ""; } } public static string graphicsDeviceName { get { return ""; } } }
     public static class Physics
     {
+        public static bool CheckBox(Vector3 center, Vector3 halfExtents, Quaternion orientation, int layerMask, QueryTriggerInteraction q) { return false; }
         public static Vector3 gravity { get; set; }
         public static bool reuseCollisionCallbacks { get; set; }
         public const int DefaultRaycastLayers = -5;

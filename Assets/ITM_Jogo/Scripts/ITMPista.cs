@@ -106,6 +106,7 @@ namespace ITMJogo
                 if (!c.remoto) ITMConducao.Aplicar(k, c.bot);   // o kart de um amigo não é conduzido aqui
             }
             CriarHud();
+            ITMPublico.Montar(this);   // REMAKE: público animado junto à meta
             ITMDesempenho.Ligar(gameObject);
             var humanos = new List<ArcadeKart>();
             if (jogador != null) humanos.Add(jogador.kart);
