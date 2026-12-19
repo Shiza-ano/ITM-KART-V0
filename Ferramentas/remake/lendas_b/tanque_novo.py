@@ -14,7 +14,6 @@ def k_tanque(M, P):
         for k in range(28):                                    # elos (por cima e por baixo, só na parte reta da cinta)
             y = -84 + k * 5.8
             P(caixa((x, y, 31.4), (20, 3.6, 1.6), 0.5, seg=1), M['METAL'])
-            P(caixa((x, y, 0.8), (20, 3.6, 1.6), 0.5, seg=1), M['METAL'])
         for k in range(6):                                     # rodas de estrada com tampão dourado
             y = -66 + k * 26
             r = cil((s * 51.2, y, 13), 9.5, 4, rot=(0, 90, 0), v=32); bevel(r, 1.2, 2, 40); P(r, M['PRETO'])
@@ -38,18 +37,28 @@ def k_tanque(M, P):
     boole(c, cubo((0, 108, 46), (100, 60, 40), rot=(-30, 0, 0)), 'DIFFERENCE')
     boole(c, cubo((0, -112, 46), (100, 40, 40), rot=(24, 0, 0)), 'DIFFERENCE')
     P(c, pele, 35)
+    # peças coladas à superfície do casco (raios contra o casco), para nada ficar a voar
+    mi = c.matrix_world.inverted()
+    def raio(o, d):
+        ok, p, n, i = c.ray_cast(mi @ Vector(o), (mi.to_3x3() @ Vector(d)).normalized())
+        return (c.matrix_world @ p) if ok else None
+    def topo(x, y): h = raio((x, y, 200), (0, 0, -1)); return h.z if h else 41
+    def frente(x, z): h = raio((x, 300, z), (0, -1, 0)); return h.y if h else 92
+    def tras(x, z): h = raio((x, -300, z), (0, 1, 0)); return h.y if h else -100
     for k in range(7): P(caixa((0, -58 - k * 5, 41.4), (40, 2.2, 1), 0.4, seg=1), esc)          # grelha do motor
     for k in range(2):                                                                     # blindagem reativa na frente
         for j in range(4):
-            P(caixa((-21 + j * 14, 78 - k * 10, 40.5 - k * 0 + (1 - k) * -4), (12, 8, 3), 0.8, seg=1, rot=(-30, 0, 0)), pele)
-    P(caixa((0, 97, 22), (56, 4, 10), 1, seg=2), esc)                                     # para-choques
+            xx, yy = -21 + j * 14, 78 - k * 10; P(caixa((xx, yy, topo(xx, yy) + 1.2), (12, 8, 3), 0.8, seg=1, rot=(-30, 0, 0)), pele)
+    yb = frente(0, 24) + 1.6; P(caixa((0, yb, 24), (56, 4, 10), 1, seg=2), esc)              # para-choques
     for s in (1, -1):
-        P(toro((s * 20, 100, 18), 3, 1, rot=(90, 0, 0), seg=16, mseg=6), M['METAL'])        # ganchos de reboque
-        g = cil((s * 24, 92, 40), 5, 4, rot=(-90, 0, 0), v=24); P(g, M['LUZ'])              # faróis com grade
-        for k in range(3): P(cubo((s * 24, 94.5, 37 + k * 3), (11, 0.6, 0.6)), M['PRETO'])
-        P(cil((s * 26, -100, 36), 3.2, 3, rot=(90, 0, 0), v=16), M['FAROLIN'])
-        e = cil((s * 14, -104, 40), 3.6, 10, rot=(90, 0, 0), v=20); P(e, M['METAL'])        # escapes
-        P(cil((s * 14, -109.5, 40), 2.4, 1.2, rot=(90, 0, 0), v=16), M['PRETO'])
+        P(toro((s * 20, yb + 2.6, 22), 3, 1, rot=(90, 0, 0), seg=16, mseg=6), M['METAL'])        # ganchos de reboque
+        yf = frente(s * 24, 33)
+        g = cil((s * 24, yf + 1, 33), 4.4, 4, rot=(-90, 0, 0), v=24); P(g, M['LUZ'])          # faróis com grade
+        for k in range(3): P(cubo((s * 24, yf + 3.3, 30.5 + k * 2.6), (10, 0.6, 0.6)), M['PRETO'])
+        P(cil((s * 26, tras(s * 26, 30) - 0.6, 30), 3.2, 3, rot=(90, 0, 0), v=16), M['FAROLIN'])
+        ye = tras(s * 14, 27)
+        e = cil((s * 14, ye - 2, 27), 3.6, 10, rot=(90, 0, 0), v=20); P(e, M['METAL'])          # escapes
+        P(cil((s * 14, ye - 7.5, 27), 2.4, 1.2, rot=(90, 0, 0), v=16), M['PRETO'])
         for k in range(2): P(caixa((s * 29, -30 + k * 24, 44.5), (10, 20, 6), 1, seg=2), esc)   # caixas de arrumação
     # camuflado
     for (x, y, r) in ((16, 40, 8), (-22, 14, 10), (20, -46, 9), (-16, -84, 7), (4, 64, 6), (-6, -20, 5)):
@@ -69,8 +78,8 @@ def k_tanque(M, P):
     # escotilha aberta com a COROA a flutuar por cima
     P(cil((-8, -20, 56.6), 8, 1.4, v=32), esc)
     tampa = cil((-8, -31, 62), 8, 1.4, v=32, rot=(-70, 0, 0)); P(tampa, pele)
-    coroa(M, P, (-8, -20, 70), 7.5, 8, ouro)
-    P(toro((-8, -20, 67), 10, 0.5, seg=40, mseg=6), M['NEON'])                           # aura da coroa
+    coroa(M, P, (-8, -20, 57.4), 7.5, 8, ouro)
+    P(toro((-8, -20, 57.6), 8.2, 0.6, seg=40, mseg=6), M['NEON'])                         # aro de néon da escotilha
     for (x, y) in ((12, -4), (14, -26)): P(caixa((x, y, 57), (5, 5, 4), 0.8, seg=1), M['VIDRO'])   # periscópios
     for s in (1, -1):
         for k in range(3): P(cil((s * 24, -2 + k * 6, 55), 2, 8, rot=(-30, s * 50, 0), v=12), esc)   # lança-fumos
@@ -85,6 +94,5 @@ def k_tanque(M, P):
     me.from_pydata(vs, [], fs); b = bpy.data.objects.new('band', me); bpy.context.collection.objects.link(b)
     md = b.modifiers.new('s', 'SOLIDIFY'); md.thickness = 0.6; aplicar(b); P(b, M['DET'])
     # néon por baixo + nitro
-    P(caixa((0, -4, 3), (60, 170, 1), 0.4, seg=1), M['NEON'])
-    for s in (1, -1): P(cil((s * 34, -80, 46), 4, 18, rot=(90, 0, 0), v=20), M['METAL']); P(cil((s * 34, -90, 46), 4.2, 2, rot=(90, 0, 0), v=20), M['NEON'])
+    for s in (1, -1): zn = topo(s * 26, -72) + 4; P(cil((s * 26, -72, zn), 4, 18, rot=(90, 0, 0), v=20), M['METAL']); P(cil((s * 26, -81.5, zn), 4.2, 2, rot=(90, 0, 0), v=20), M['NEON'])
     

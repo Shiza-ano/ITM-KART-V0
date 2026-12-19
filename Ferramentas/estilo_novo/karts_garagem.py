@@ -1573,9 +1573,14 @@ LENDAS.update(_V21.BASES); LENDA5.update(_V21.LENDAS21); PINTURAS.update(_V21.PI
 import lendas_v21s as _L21s
 _L21s.registar(globals())
 LENDA5.update({k: getattr(_L21s, f) for k, f in _L21s.LENDAS_V21S.items()})
+# REMAKE (19/12/2026): o Tanque LENDA antigo passa a nível 4 e o LENDA é o novo (tanque_lenda_b.py)
+import tanque_lenda_b as _TB
+_TB.registar(globals())
+_TANQUE_LENDA_ANTIGO = LENDA5.get('tanque', LENDAS['tanque'])   # o LENDA de antes, que agora é o nível 4
+LENDA5['tanque'] = _TB.k_tanque_lenda_b
 
 CONSTR = dict(itm=lambda N, M, P: k_itm(N, M, P), coroa=lambda N, M, P: k_itm(N, M, P, True), furia=k_furia, tacho=k_tacho,
-              foguete=k_foguete, jdm=k_jdm, hotdog=k_hotdog, fusca=k_fusca, bolha=k_bolha, chuveiro=k_chuveiro, tanque=k_tanque, pesadelo=k_pesadelo)
+              foguete=k_foguete, jdm=k_jdm, hotdog=k_hotdog, fusca=k_fusca, bolha=k_bolha, chuveiro=k_chuveiro, tanque=lambda N, M, P: _TANQUE_LENDA_ANTIGO(M, P) if N == 4 else k_tanque(N, M, P), pesadelo=k_pesadelo)
 
 def ligar_soltos(pecas, M, N):
     """v0.9f: nos níveis montados há peças a voar (para-choques, capô, coroas...). Junta as peças que se tocam (< 1 cm),

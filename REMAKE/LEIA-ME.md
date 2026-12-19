@@ -119,6 +119,7 @@ vez de simular pneus. A velocidade divide-se em **frente**, **lado** e **cima** 
 | Mudar teclas | `Karting/.../Inputs/ITMTeclas.cs`, `ITMComandosUI.cs` | Opções > COMANDOS (menu e pausa), por jogador; se a tecla já estiver usada, as duas trocam. |
 | Repetição | `ITMReplay.cs` | grava 20×/s; câmaras AUTO/PERSEGUIÇÃO/TV/HELICÓPTERO/RODA; botão «VER REPETIÇÃO» no fim. Só karts (sem itens/efeitos). |
 | Fim épico | `ITMFimCorridaEpico.cs` (parte do `ITMFimCorrida`) | câmara lenta na meta (30 % durante 1,6 s), cerimónia lugar a lugar no pódio, do 4.º ao 8.º dos lados. ESPAÇO/clique salta. |
+| Tanque LENDA novo | `Ferramentas/estilo_novo/tanque_lenda_b.py` (ligado em `karts_garagem.py`) | O Augusto escolheu: o LENDA antigo passou a **nível 4** (`kg_tanque_4` = o `kg_tanque_5` de antes, igual byte a byte) e o novo é o **LENDA** (23 412 triângulos). Nos outros 23 karts ficaram os LENDA antigos. O Blender corre aqui como pacote de Python (`pip install --break-system-packages bpy`). |
 | Público animado | `ITMPublico.cs` | 2 bancadas junto à meta em 16 mapas, só onde há espaço; não aparece nos gráficos BAIXO. |
 | Cores antigas | 22 scripts | 109 linhas de UI com cores antigas (verde, azul, laranja) passadas para a paleta RETA. |
 

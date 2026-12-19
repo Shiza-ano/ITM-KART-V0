@@ -172,10 +172,7 @@ namespace ITMJogo
                 case "diligencia":
                     for (int s = -1; s <= 1; s += 2) P(PrimitiveType.Cylinder, raiz, frente + u * (H * 0.4f) + d * (W * 0.42f * s), new Vector3(0.14f, 0.12f, 0.14f), new Color(1f, 0.75f, 0.3f), camada, true);
                     break;
-                case "tanque":
-                    P(PrimitiveType.Cylinder, raiz, tras + u * (H * 0.5f + 0.5f) + d * (W * 0.3f), new Vector3(0.03f, 0.6f, 0.03f), preto, camada);
-                    P(PrimitiveType.Cube, raiz, tras + u * (H * 0.5f + 0.95f) + d * (W * 0.3f + 0.15f), new Vector3(0.3f, 0.18f, 0.02f), ouro, camada);
-                    break;
+                // "tanque": o LENDA novo (tanque_lenda_b.py) já traz antena, bandeira e coroa no próprio modelo
                 case "colegio":
                     P(PrimitiveType.Cylinder, raiz, tras + u * (H * 0.5f + 0.4f), new Vector3(0.03f, 0.5f, 0.03f), branco, camada);
                     P(PrimitiveType.Cube, raiz, tras + u * (H * 0.5f + 0.75f) + d * 0.18f, new Vector3(0.36f, 0.22f, 0.02f), new Color(0.18f, 0.9f, 0.65f), camada);
