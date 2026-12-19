@@ -451,7 +451,7 @@ namespace ITMJogo
                 PlayerPrefs.SetInt(pre + "OK" + i, 1);
                 ITMLoja.Ganhar(premio);
                 var d = new Desafio { tipo = t, meta = meta, param = param };
-                ITMAvisos.Mostrar(pre == "ITM_DesS_" ? "DESAFIO SEMANAL FEITO!" : "DESAFIO DO DIA FEITO!", Texto(d) + "  ·  +" + premio + " moedas", ITMUI.Hex("3CB44B"));
+                ITMAvisos.Mostrar(pre == "ITM_DesS_" ? "DESAFIO SEMANAL FEITO!" : "DESAFIO DO DIA FEITO!", Texto(d) + "  ·  +" + premio + " moedas", ITMUI.Laranja);
             }
         }
 

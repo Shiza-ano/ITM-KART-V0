@@ -73,7 +73,7 @@ def cabeca(i):
 def render(pg, q, w, h, out):
     pg.set_viewport_size({'width': w, 'height': h})
     pg.goto('http://localhost:8765/prev/ver.html?q=' + urllib.parse.quote(json.dumps(q)))
-    pg.wait_for_function('window.done===true', timeout=60000)
+    pg.wait_for_function('window.done===true', timeout=int(os.environ.get('ITM_TIMEOUT', '60000')))
     pg.screenshot(path=out, omit_background=True)
 
 

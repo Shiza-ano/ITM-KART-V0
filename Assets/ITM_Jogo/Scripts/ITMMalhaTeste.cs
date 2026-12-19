@@ -28,10 +28,10 @@ namespace ITMJogo
                 case "corda": return ITMUI.Hex("c9a46a");
                 case "relva": return ITMUI.Hex("7cc44a");
                 case "flor_r": return ITMUI.Hex("ff5a6a");
-                case "flor_a": return ITMUI.Hex("ffd23f");
+                case "flor_a": return ITMUI.Amarelo;
                 case "pano": return ITMUI.Hex("f4f0e6");
                 case "azul": return ITMUI.Hex("3a7be0");
-                case "preto": return ITMUI.Hex("1A1D33");
+                case "preto": return ITMUI.AzulEscuro;
                 case "terra": return ITMUI.Hex("c08a52");
             }
             return Color.magenta;

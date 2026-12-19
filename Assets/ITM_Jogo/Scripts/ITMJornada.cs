@@ -269,7 +269,7 @@ namespace ITMJogo
             g.transform.rotation = Quaternion.Euler(45f, 0f, 45f);
             marca = g.transform;
             int pid = ITMPista.PilotoDe(Kart);
-            ITMAvisos.Mostrar("RIVAL: " + Nome.ToUpperInvariant(), "acaba à frente dele: +" + Premio + " moedas", ITMUI.Hex("E63946"));
+            ITMAvisos.Mostrar("RIVAL: " + Nome.ToUpperInvariant(), "acaba à frente dele: +" + Premio + " moedas", ITMUI.Vermelho);
         }
 
         public static string Nome { get { int id = Kart != null ? ITMPista.PilotoDe(Kart) : -1; return id >= 0 ? ITMElenco.Nomes[id] : "Rival"; } }
@@ -382,7 +382,7 @@ namespace ITMJogo
                 ScreenCapture.CaptureScreenshot(f, 2);
                 ITMSons.Compra();
                 ITMProgresso.Somar("fotos");
-                ITMAvisos.Mostrar("FOTO GUARDADA!", "Imagens / ITM Kart", ITMUI.Hex("2F6BEA"));
+                ITMAvisos.Mostrar("FOTO GUARDADA!", "Imagens / ITM Kart", ITMUI.Azul);
             }
             catch (Exception e) { Debug.LogWarning("ITM foto: " + e.Message); }
         }

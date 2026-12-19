@@ -139,7 +139,7 @@ namespace ITMJogo
             var p = ITMUI.Img(palco, "Equipas", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.9f));
             ITMUI.PosC(p.rectTransform, cx, cy, 460, 150);
             int eq = Equipa;
-            ITMUI.Contorno(p, eq == 0 ? ITMUI.Hex("FFD23F") : ITMUI.Hex(CoresEquipa[eq]), 4f);
+            ITMUI.Contorno(p, eq == 0 ? ITMUI.Amarelo : ITMUI.Hex(CoresEquipa[eq]), 4f);
             var t = ITMUI.Txt(p.transform, "T", "EVENTO DE EQUIPAS · DINO vs MAGMA", 24, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.Local(t.rectTransform, 0, 46, 430, 36); ITMUI.Contorno(t, ITMUI.AzulEscuro, 2f);
             if (eq == 0)

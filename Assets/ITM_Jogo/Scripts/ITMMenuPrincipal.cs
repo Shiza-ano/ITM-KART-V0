@@ -71,9 +71,9 @@ namespace ITMJogo
                 tb.rectTransform.offsetMin = new Vector2(20, grande ? 34 : 6); tb.rectTransform.offsetMax = new Vector2(-20, grande ? -4 : -6);
                 if (grande)
                 {
-                    ITMUI.Contorno(tb, ITMUI.Hex("17621a"), 4f);
+                    ITMUI.Contorno(tb, ITMUI.AzulEscuro, 4f);
                     var st = ITMUI.Txt(b.transform, "Sub", subs[i], 22, Color.white, TextAnchor.MiddleCenter);
-                    ITMUI.Local(st.rectTransform, 0, -36, 480, 28); ITMUI.UmaLinha(st, 22, 14); ITMUI.Contorno(st, ITMUI.Hex("17621a"), 2f);
+                    ITMUI.Local(st.rectTransform, 0, -36, 480, 28); ITMUI.UmaLinha(st, 22, 14); ITMUI.Contorno(st, ITMUI.AzulEscuro, 2f);
                 }
                 else ITMUI.Contorno(tb, new Color(1f, 1f, 1f, 0.35f), 1.5f);
                 hex[i] = (RectTransform)b.transform;
@@ -92,7 +92,7 @@ namespace ITMJogo
             var pc = ITMUI.Botao(palco, "Pesadelo", "Sprites/painel", ITMPesadelo.Aberto ? ITMUI.Hex("5a0c16") : ITMUI.Hex("3a3440"), "", 0, Color.white, AbrirPesadelo);
             cartaoPesadelo = (RectTransform)pc.transform; ITMUI.PosC(cartaoPesadelo, 1708, 470, 320, 150); Ancorar(cartaoPesadelo, 1f, 1f);
             ITMUI.Contorno(pc.GetComponent<Image>(), ITMPesadelo.Aberto ? ITMUI.Hex("ff2a3a") : ITMUI.Hex("6a6470"), 4f);
-            var tp1 = ITMUI.Txt(pc.transform, "T", "MODO PESADELO", 40, ITMPesadelo.Aberto ? ITMUI.Hex("ff4a5a") : ITMUI.Hex("9a94a0"), TextAnchor.MiddleCenter);
+            var tp1 = ITMUI.Txt(pc.transform, "T", "MODO PESADELO", 40, ITMPesadelo.Aberto ? ITMUI.Vermelho : ITMUI.Hex("9a94a0"), TextAnchor.MiddleCenter);
             ITMUI.Local(tp1.rectTransform, 0, 22, 300, 54); ITMUI.UmaLinha(tp1, 40, 18); ITMUI.Contorno(tp1, Color.black, 3f);
             var tp2 = ITMUI.Txt(pc.transform, "S", ITMPesadelo.Aberto ? "foge da pizzaria... se conseguires" : "corre 10 vezes para abrir", 22, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter);
             ITMUI.Local(tp2.rectTransform, 0, -30, 300, 30); ITMUI.UmaLinha(tp2, 22, 12);
@@ -147,11 +147,11 @@ namespace ITMJogo
             // V2.1r: as JOIAS também à vista no menu (ao lado das moedas)
             var cartJ = ITMUI.Img(palco, "CarteiraJoias", "Sprites/pilula", ITMUI.Hex("1E2240"));
             ITMUI.PosC(cartJ.rectTransform, 1185, 62, 190, 66); Ancorar(cartJ.rectTransform, 1f, 1f);
-            ITMUI.Contorno(cartJ, ITMUI.Hex("3FE0D0"), 2f); ITMUI.Sombra(cartJ, new Color(0f, 0f, 0.1f, 0.55f), 4f);
+            ITMUI.Contorno(cartJ, ITMUI.LaranjaClaro, 2f); ITMUI.Sombra(cartJ, new Color(0f, 0f, 0.1f, 0.55f), 4f);
             cartJ.pixelsPerUnitMultiplier = 128f / 66f;
             var icJ = ITMUI.Img(cartJ.transform, "Joia", "Sprites/joia", Color.white); icJ.preserveAspect = true;
             ITMUI.Local(icJ.rectTransform, -58, 0, 52, 52);
-            var tJ = ITMUI.Txt(cartJ.transform, "Valor", "x " + ITMGemas.Joias, 36, ITMUI.Hex("3FE0D0"), TextAnchor.MiddleLeft);
+            var tJ = ITMUI.Txt(cartJ.transform, "Valor", "x " + ITMGemas.Joias, 36, ITMUI.LaranjaClaro, TextAnchor.MiddleLeft);
             ITMUI.Local(tJ.rectTransform, 25, 0, 120, 60);
 
 
@@ -179,7 +179,7 @@ namespace ITMJogo
 
         // ------------------------------------------------------------ v0.9o JOGAR JÁ
         // ------------------------------------------------------------ V2 IDENTIDADE VISUAL (botões e painéis iguais em todo o menu)
-        static readonly Color CorJogar = ITMUI.Hex("38c43a"), CorSecundario = ITMUI.Hex("ffc72c"), CorJogarJa = ITMUI.Hex("2aa8e8");
+        static readonly Color CorJogar = ITMUI.Laranja, CorSecundario = ITMUI.Amarelo, CorJogarJa = ITMUI.Azul;
         static readonly Color CorPainel = new Color(0.071f, 0.078f, 0.165f, 0.9f);
 
         // botão "3D" de jogo mobile: lábio escuro por baixo (sombra da própria imagem), contorno azul-noite, brilho
@@ -272,9 +272,9 @@ namespace ITMJogo
             int g = ITMJornada.GomosGratis;
             int porFazer = 0; foreach (var d in ITMDesafios.DoDia()) if (!d.feito) porFazer++;
             if (false) Chip(0, "MAPA DA SEMANA ×2", ITMJornada.NomeMapaSemana + " · pódios " + Mathf.Min(ps, ITMJornada.MetaSemana) + "/" + ITMJornada.MetaSemana + (ps >= ITMJornada.MetaSemana ? " ✔" : ""), ITMUI.Amarelo, "Sprites/icone_modo_voltas");
-            if (false) Chip(1, "1.ª VITÓRIA DO DIA", ITMJornada.VitoriaDoDiaPorGanhar ? "+" + ITMJornada.BonusVitoriaDia + " moedas por ganhar" : "feita ✔", ITMJornada.VitoriaDoDiaPorGanhar ? ITMUI.Laranja : ITMUI.Hex("3CB44B"), "Sprites/medalha");
+            if (false) Chip(1, "1.ª VITÓRIA DO DIA", ITMJornada.VitoriaDoDiaPorGanhar ? "+" + ITMJornada.BonusVitoriaDia + " moedas por ganhar" : "feita ✔", ITMJornada.VitoriaDoDiaPorGanhar ? ITMUI.Laranja : ITMUI.Laranja, "Sprites/medalha");
             if (false) Chip(2, g > 0 ? g + " MELHORIA" + (g > 1 ? "S" : "") + " GRÁTIS" : "MELHORIA GRÁTIS", g > 0 ? "abre na garagem" : "faltam " + ITMJornada.KmParaGomo.ToString("0") + " km", ITMUI.Hex("7CE07A"), "Sprites/brilho");
-            if (false) Chip(1, "DESAFIOS DE HOJE", porFazer > 0 ? porFazer + " por fazer" : "todos feitos ✔", porFazer > 0 ? Color.white : ITMUI.Hex("3CB44B"), "Sprites/icone_modo_taca");
+            if (false) Chip(1, "DESAFIOS DE HOJE", porFazer > 0 ? porFazer + " por fazer" : "todos feitos ✔", porFazer > 0 ? Color.white : ITMUI.Laranja, "Sprites/icone_modo_taca");
         }
 
         void Chip(int i, string titulo, string sub, Color cor, string icone)
@@ -320,7 +320,7 @@ namespace ITMJogo
             fr.anchorMin = new Vector2(0f, 0f); fr.anchorMax = new Vector2(1f, 0f);
             fr.sizeDelta = new Vector2(-128f, fr.sizeDelta.y); fr.anchoredPosition = new Vector2(0f, fr.anchoredPosition.y);
             f.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
-            ITMUI.Contorno(f.GetComponent<Image>(), ITMUI.Hex("FFC93C"), 3f);
+            ITMUI.Contorno(f.GetComponent<Image>(), ITMUI.Amarelo, 3f);
             // V2.1: o PASSE saiu (os testers não o queriam). A faixa de baixo mostra a VOLTA AO MUNDO ITM: os 6 biomas do
             // modo história com as estrelas de cada um; carregar abre o modo história.
             var t1 = ITMUI.Txt(f.transform, "T", "VOLTA AO MUNDO ITM", 26, ITMUI.Amarelo, TextAnchor.MiddleLeft);
@@ -539,7 +539,7 @@ namespace ITMJogo
             var carta = ITMUI.Img(c.transform, "Carta", ITMVariantes.Carta(premio, 0), aberta ? Color.white : new Color(0.3f, 0.3f, 0.3f));
             ITMUI.Local(carta.rectTransform, -170, 0, 160, 195);
             carta.preserveAspect = true;
-            var tt = ITMUI.Txt(c.transform, "T", titulo, 44, noite == 1 ? ITMUI.Hex("FF5A5A") : ITMUI.Amarelo, TextAnchor.MiddleLeft);
+            var tt = ITMUI.Txt(c.transform, "T", titulo, 44, noite == 1 ? ITMUI.Vermelho : ITMUI.Amarelo, TextAnchor.MiddleLeft);
             ITMUI.Local(tt.rectTransform, 80, 110, 330, 56);
             ITMUI.UmaLinha(tt, 44, 20);
             ITMUI.Contorno(tt, Color.black, 2);
@@ -564,20 +564,20 @@ namespace ITMJogo
             var dia = ITMDesafios.DoDia();
             for (int i = 0; i < dia.Count; i++) LinhaDesafio(p, dia[i], 300 - i * 118, false);
             var b = ITMUI.Txt(p, "Bonus", ITMDesafios.BonusRecebido ? "BÓNUS DOS 3 DESAFIOS: RECEBIDO!" : "faz os 3 de hoje: bónus de +" + ITMDesafios.PremioBonus + " moedas",
-                              28, ITMDesafios.BonusRecebido ? ITMUI.Hex("3CB44B") : ITMUI.Amarelo, TextAnchor.MiddleCenter);
+                              28, ITMDesafios.BonusRecebido ? ITMUI.Laranja : ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.Local(b.rectTransform, 0, -20, 1100, 40);
             ITMUI.Contorno(b, ITMUI.AzulEscuro, 2);
             LinhaDesafio(p, ITMDesafios.DaSemana(), -100, true);
             // v0.9o: desafio de amigo no contra-relógio (código copiado)
-            var bc = ITMUI.Botao(p, "ColarCodigo", "Sprites/hexagono", ITMUI.Hex("2F6BEA"), "COLAR CÓDIGO DE UM AMIGO", 26, Color.white, () => { var msg = ITMDesafioAmigo.Colar().Split('\n'); ITMAvisos.Mostrar(msg[0], msg.Length > 1 ? msg[1].Replace("<size=32>", "").Replace("<size=30>", "").Replace("</size>", "") : "", ITMUI.Hex("2F6BEA")); });
+            var bc = ITMUI.Botao(p, "ColarCodigo", "Sprites/hexagono", ITMUI.Azul, "COLAR CÓDIGO DE UM AMIGO", 26, Color.white, () => { var msg = ITMDesafioAmigo.Colar().Split('\n'); ITMAvisos.Mostrar(msg[0], msg.Length > 1 ? msg[1].Replace("<size=32>", "").Replace("<size=30>", "").Replace("</size>", "") : "", ITMUI.Azul); });
             ITMUI.Local((RectTransform)bc.transform, 465, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bc), 26, 12);
             var brec = ITMUI.Botao(p, "Recordes", "Sprites/hexagono", ITMUI.Amarelo, "RANKING DO CONTRA-RELÓGIO", 24, ITMUI.AzulEscuro, ITMRecordesEcra.Abrir);   // v0.9p
             ITMUI.Local((RectTransform)brec.transform, -465, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(brec), 24, 12);
             // V2.1r: os 4 botões numa fila a y -250 (antes estavam à altura do VOLTAR e tapavam-se)
             // V2.1l: missões das personagens e evento da semana
-            var bmis = ITMUI.Botao(p, "Missoes", "Sprites/hexagono", ITMUI.Hex("3FE0D0"), "CADERNETA · MISSÕES " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 24, ITMUI.AzulEscuro, ITMMissoes.Abrir);
+            var bmis = ITMUI.Botao(p, "Missoes", "Sprites/hexagono", ITMUI.LaranjaClaro, "CADERNETA · MISSÕES " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 24, ITMUI.AzulEscuro, ITMMissoes.Abrir);
             ITMUI.Local((RectTransform)bmis.transform, -155, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bmis), 24, 12);
-            var bev = ITMUI.Botao(p, "Evento", "Sprites/hexagono", ITMUI.Hex("FF7A1A"), "EVENTO: " + ITMEventoSemana.Atual.nome + (ITMEventoSemana.Feito ? " (FEITO)" : ""), 24, Color.white, ITMEventoSemana.AbrirJanela);
+            var bev = ITMUI.Botao(p, "Evento", "Sprites/hexagono", ITMUI.AzulTurbo, "EVENTO: " + ITMEventoSemana.Atual.nome + (ITMEventoSemana.Feito ? " (FEITO)" : ""), 24, Color.white, ITMEventoSemana.AbrirJanela);
             ITMUI.Local((RectTransform)bev.transform, 155, -250, 290, 70); ITMUI.UmaLinha(ITMUI.TextoDe(bev), 24, 12);
             var r = ITMUI.Txt(p, "Renova", "novos desafios daqui a " + ITMDesafios.TempoAteAmanha() + " · sem castigos se faltares um dia", 24, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Local(r.rectTransform, 0, -182, 1100, 36);
@@ -760,10 +760,10 @@ namespace ITMJogo
             });
             ITMUI.Local((RectTransform)repor.transform, 0, -230, 560, 56);
             // V2.1r: cópia da conta inteira num ficheiro do PC
-            var bg = ITMUI.Botao(p, "GuardarConta", "Sprites/painel", ITMUI.Hex("2F6BEA"), "GUARDAR CÓPIA DA CONTA", 24, Color.white, () =>
+            var bg = ITMUI.Botao(p, "GuardarConta", "Sprites/painel", ITMUI.Azul, "GUARDAR CÓPIA DA CONTA", 24, Color.white, () =>
             { if (ITMContaLocal.Guardar(ITMContaLocal.FicheiroCopia)) { ITMSons.Compra(); Avisar("CONTA GUARDADA NO PC"); } else { ITMSons.Erro(); Avisar("NÃO DEU PARA GUARDAR"); } });
             ITMUI.Local((RectTransform)bg.transform, -200, -300, 380, 56);
-            var bcar = ITMUI.Botao(p, "CarregarConta", "Sprites/painel", ITMUI.Hex("2F6BEA"), "CARREGAR CÓPIA DA CONTA", 24, Color.white, () =>
+            var bcar = ITMUI.Botao(p, "CarregarConta", "Sprites/painel", ITMUI.Azul, "CARREGAR CÓPIA DA CONTA", 24, Color.white, () =>
             { if (ITMContaLocal.Carregar(ITMContaLocal.FicheiroCopia)) { ITMSons.Compra(); SceneManager.LoadScene(Cena); } else { ITMSons.Erro(); Avisar("AINDA NÃO HÁ CÓPIA GUARDADA"); } });
             ITMUI.Local((RectTransform)bcar.transform, 200, -300, 380, 56);
 

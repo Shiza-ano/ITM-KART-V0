@@ -250,10 +250,10 @@ namespace ITMJogo
             bool especial = !tem && ITMDesbloqueios.Especial(id);
             if (especial) { var tEsp = L("<color=#C9A6FF>ESPECIAL: " + ITMDesbloqueios.Texto(id) + "</color>", 22, Color.white, 52); tEsp.resizeTextForBestFit = true; tEsp.resizeTextMinSize = 13; tEsp.resizeTextMaxSize = 22; }   // V2.1r: cabe em 2 linhas
             string tPrincipal = tem ? (escolhido == id ? "ESCOLHIDO ✔" : "ESCOLHER") : especial ? "MODO HISTÓRIA" : !ITMSkins.EBase(id) ? "SKIN · " + ITMGemas.PrecoSkin(id) + " JOIAS" : "COMPRAR " + ITMLoja.PrecoDoPiloto(id);
-            var bp = ITMUI.Botao(ficha, "Principal", "Sprites/hexagono", tem ? ITMUI.Hex("3cc43a") : ITMUI.Amarelo, tPrincipal, 32, tem ? Color.white : ITMUI.AzulEscuro, Selecionar);
+            var bp = ITMUI.Botao(ficha, "Principal", "Sprites/hexagono", tem ? ITMUI.Laranja : ITMUI.Amarelo, tPrincipal, 32, tem ? ITMUI.AzulEscuro : ITMUI.AzulEscuro, Selecionar);
             var bpr = (RectTransform)bp.transform; bpr.anchorMin = bpr.anchorMax = new Vector2(0.5f, 0); bpr.pivot = new Vector2(0.5f, 0);
             bpr.sizeDelta = new Vector2(300, 80); bpr.anchoredPosition = new Vector2(-95, 22);
-            var bv = ITMUI.Botao(ficha, "Versao", "Sprites/hexagono", ITMUI.Hex("2F6BEA"), "VERSÃO ›", 26, Color.white, TrocarVersao);
+            var bv = ITMUI.Botao(ficha, "Versao", "Sprites/hexagono", ITMUI.Azul, "VERSÃO ›", 26, Color.white, TrocarVersao);
             var bvr = (RectTransform)bv.transform; bvr.anchorMin = bvr.anchorMax = new Vector2(0.5f, 0); bvr.pivot = new Vector2(0.5f, 0);
             bvr.sizeDelta = new Vector2(180, 80); bvr.anchoredPosition = new Vector2(150, 22);
             var be = ITMUI.Botao(palco, "VerEmote", "Sprites/hexagono", ITMUI.Hex("B060FF"), "VER EMOTE", 26, Color.white, () => PorPiloto(Id, exOk ? ex : -2));

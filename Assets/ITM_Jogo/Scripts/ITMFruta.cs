@@ -203,8 +203,8 @@ namespace ITMJogo
             var palco = ITMUI.NovoCanvas("UI Fruta", 30, out cv);
             var c = ITMUI.Img(palco, "Caixa", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.8f));
             caixa = c.rectTransform; ITMUI.PosC(caixa, 1700, 170, 330, 80);
-            var ic = ITMUI.Img(caixa, "Melancia", "Sprites/circulo", ITMUI.Hex("2e8b3a")); ITMUI.Local(ic.rectTransform, -120, 0, 62, 62);
-            var pol = ITMUI.Img(ic.transform, "Polpa", "Sprites/circulo", ITMUI.Hex("ff4a5a")); ITMUI.Local(pol.rectTransform, 0, 0, 48, 48);
+            var ic = ITMUI.Img(caixa, "Melancia", "Sprites/circulo", ITMUI.Laranja); ITMUI.Local(ic.rectTransform, -120, 0, 62, 62);
+            var pol = ITMUI.Img(ic.transform, "Polpa", "Sprites/circulo", ITMUI.Vermelho); ITMUI.Local(pol.rectTransform, 0, 0, 48, 48);
             tCombo = ITMUI.Txt(palco, "Combo", "", 54, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(tCombo.rectTransform, 1700, 260, 520, 70); ITMUI.Contorno(tCombo, ITMUI.AzulEscuro, 4f);
             tCont = ITMUI.Txt(caixa, "N", "", 44, Color.white, TextAnchor.MiddleLeft);
@@ -219,7 +219,7 @@ namespace ITMJogo
             // V2.1j: barra de progresso no topo (como no AB Go) com as marcas das 3 estrelas e os PONTOS à direita
             var bf = ITMUI.Img(palco, "Barra", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.85f)); barra = bf.rectTransform;
             ITMUI.PosC(barra, 960, 46, 900, 34); ITMUI.Contorno(bf, ITMUI.AzulEscuro, 3f);
-            var bc = ITMUI.Img(barra, "Cheia", "Sprites/pilula", ITMUI.Hex("ff4a5a")); barraCheia = bc.rectTransform;
+            var bc = ITMUI.Img(barra, "Cheia", "Sprites/pilula", ITMUI.Vermelho); barraCheia = bc.rectTransform;
             barraCheia.anchorMin = new Vector2(0, 0); barraCheia.anchorMax = new Vector2(0, 1); barraCheia.pivot = new Vector2(0, 0.5f);
             barraCheia.anchoredPosition = new Vector2(4, 0); barraCheia.sizeDelta = new Vector2(0, -8);
             foreach (float f in new[] { 0.22f, 0.4f, 0.6f })

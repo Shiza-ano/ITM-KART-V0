@@ -31,7 +31,7 @@ namespace ITMJogo
                 ITMFantasma.Criar(ITMContraRelogio.CarregarFantasma(cena));
                 string amigo;   // v0.9o: fantasma partilhado de um amigo (Documentos/ITM Kart/Fantasmas)
                 var ga = ITMContraRelogio.CarregarAmigo(cena, ITMProgresso.Nome(1), out amigo);
-                if (ga != null) { ITMFantasma.Criar(ga, true); ITMAvisos.Mostrar("FANTASMA DE " + amigo, "o fantasma cor de laranja fez " + ITMProgresso.Tempo(ga.tempo), ITMUI.Hex("FF8A1F")); }
+                if (ga != null) { ITMFantasma.Criar(ga, true); ITMAvisos.Mostrar("FANTASMA DE " + amigo, "o fantasma cor de laranja fez " + ITMProgresso.Tempo(ga.tempo), ITMUI.AzulTurbo); }
                 grav = pista.KartJogador.gameObject.AddComponent<ITMGravador>();
                 grav.kart = pista.KartJogador;
                 grav.gravacao.kart = ITMGaragemTeste.ChaveFantasma();   // v0.9o: kart da garagem (id, nível, dourado)
@@ -158,7 +158,7 @@ namespace ITMJogo
             if (!ITMProgresso.Flag("dica_v065"))
             {
                 ITMProgresso.Marcar("dica_v065");
-                ITMAvisos.Mostrar("ARRANQUE COM LUZES", "As luzes acendem a vermelho com um ritmo diferente em cada corrida. Acelera quando ficarem VERDES: antes, o motor explode", ITMUI.Hex("7FE7FF"));
+                ITMAvisos.Mostrar("ARRANQUE COM LUZES", "As luzes acendem a vermelho com um ritmo diferente em cada corrida. Acelera quando ficarem VERDES: antes, o motor explode", ITMUI.LaranjaClaro);
             }
             ArranqueBots();
             for (int j = 1; j <= 2; j++) if (res[j] == -1) AplicarArranque(j, -1);
@@ -376,9 +376,9 @@ namespace ITMJogo
             var p = ITMUI.Img(palco, "ContraRelogio", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.9f));
             ITMUI.PosC(p.rectTransform, 1330, 560, 820, 640);
             p.pixelsPerUnitMultiplier = 1.5f;
-            var mold = ITMUI.Img(p.transform, "Moldura", "Sprites/moldura", ITMUI.Hex("7FE7FF"));
+            var mold = ITMUI.Img(p.transform, "Moldura", "Sprites/moldura", ITMUI.LaranjaClaro);
             ITMUI.Encher(mold.rectTransform);
-            var tt = ITMUI.Txt(p.transform, "T", "CONTRA-RELÓGIO", 54, ITMUI.Hex("7FE7FF"), TextAnchor.MiddleCenter);
+            var tt = ITMUI.Txt(p.transform, "T", "CONTRA-RELÓGIO", 54, ITMUI.LaranjaClaro, TextAnchor.MiddleCenter);
             ITMUI.Local(tt.rectTransform, 0, 250, 760, 70);
             ITMUI.Contorno(tt, ITMUI.AzulEscuro, 3);
             var recs = ITMContraRelogio.Recordes(cena);

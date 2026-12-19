@@ -55,18 +55,25 @@ def fundo(cor, nome, seed):
     return bg
 
 
-def foto(pg, i):
+def foto(st, i):
+    pg = st['pg']
     b = base_de(i); cor = rgb(CORES_RAR[RAR[b]])
     # experimenta 4 momentos do emote e fica com a pose mais aberta (mais larga para a altura = mais ação)
     melhor, fig = -1, None
-    for t in ([MOMENTO[b]] if b in MOMENTO else (0.45, 1.1, 1.7, 2.4)):
+    for t in ([MOMENTO[b]] if b in MOMENTO else (1.1, 1.8)):
         q = dict(items=[dict(id=i, ry=-34, e=100 + b, t=t)], el=-9, fov=34, alpha=True)
-        render(pg, q, 900, 1100, '/tmp/fot_fig.png')
+        try: render(pg, q, 640, 780, '/tmp/fot_fig.png')
+        except Exception as ex:
+            # o emote encravou a página: página nova e desiste do emote (fica a pose normal)
+            print('  falhou t=%s (%s)' % (t, str(ex)[:60]), flush=True)
+            pg.close(); pg = st['pg'] = st['br'].new_page(); break
         f0 = Image.open('/tmp/fot_fig.png').convert('RGBA'); bb = f0.getbbox()
         if not bb: continue
-        v = (bb[2] - bb[0]) / max(1, bb[3] - bb[1]) + (0.15 if bb[3] < 1000 else 0)   # + salto (pés no ar)
+        v = (bb[2] - bb[0]) / max(1, bb[3] - bb[1]) + (0.15 if bb[3] < 710 else 0)   # + salto (pés no ar)
         if v > melhor: melhor, fig = v, f0.crop(bb)
-    if fig is None: return None
+    if fig is None:   # o emote não deu: pose normal
+        render(pg, dict(items=[dict(id=i, ry=-34)], el=-9, fov=34, alpha=True), 640, 780, '/tmp/fot_fig.png')
+        fig = Image.open('/tmp/fot_fig.png').convert('RGBA'); fig = fig.crop(fig.getbbox())
     fig = fig.rotate(-5, resample=Image.BICUBIC, expand=True)
     k = min(560 / fig.width, 600 / fig.height); fig = fig.resize((max(1, int(fig.width * k)), max(1, int(fig.height * k))), Image.LANCZOS)
     bg = fundo(cor, NOMES[b], i * 31 + 7)
@@ -97,7 +104,10 @@ if __name__ == '__main__':
     ids = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else [i for i in range(len(NOMES)) if i not in REMOVIDOS]
     with sync_playwright() as p:
         br = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
-        pg = br.new_page()
+        st = dict(br=br, pg=br.new_page())
         for i in ids:
-            print(foto(pg, i), flush=True)
+            try: print(foto(st, i), flush=True)
+            except Exception as ex:
+                print('FALHOU', i, str(ex)[:80], flush=True)
+                st['pg'].close(); st['pg'] = br.new_page()
         br.close()

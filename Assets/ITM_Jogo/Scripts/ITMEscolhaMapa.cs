@@ -117,7 +117,7 @@ namespace ITMJogo
             var lm = ITMUI.Txt(palco, "RotuloModo", "MODO DE JOGO", 26, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(lm.rectTransform, CX, 44, 500, 34);
             ITMUI.Sombra(lm, new Color(0, 0, 0, 0.5f), 2f);
-            var pm = ITMUI.Img(palco, "PilulaModo", "Sprites/pilula", ITMUI.Hex("0B0C1C"));
+            var pm = ITMUI.Img(palco, "PilulaModo", "Sprites/pilula", ITMUI.AzulEscuro);
             pilulaModo = pm.rectTransform; ITMUI.PosC(pilulaModo, CX, 106, 640, 82);
             ITMUI.Contorno(pm, new Color(1f, 1f, 1f, 0.18f), 3f);
             pilulaCor = ITMUI.Img(pilulaModo, "Cor", "Sprites/pilula", ITMUI.Vermelho);
@@ -134,7 +134,7 @@ namespace ITMJogo
             caixaDif = ITMUI.Novo(palco, "Dificuldade"); ITMUI.PosC(caixaDif, 1660, 96, 420, 110);
             var ld = ITMUI.Txt(caixaDif, "Rotulo", "DIFICULDADE", 22, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.Local(ld.rectTransform, 0, 36, 400, 30); ITMUI.Sombra(ld, new Color(0, 0, 0, 0.5f), 2f);
-            var pd = ITMUI.Img(caixaDif, "Pilula", "Sprites/pilula", ITMUI.Hex("0B0C1C"));
+            var pd = ITMUI.Img(caixaDif, "Pilula", "Sprites/pilula", ITMUI.AzulEscuro);
             ITMUI.Local(pd.rectTransform, 0, -12, 380, 64); ITMUI.Contorno(pd, new Color(1, 1, 1, 0.18f), 3f);
             tDif = ITMUI.Txt(pd.transform, "T", "", 30, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tDif.rectTransform);
             ITMUI.Contorno(tDif, ITMUI.AzulEscuro, 2f);
@@ -152,7 +152,7 @@ namespace ITMJogo
             for (int c = 0; c < 3; c++)
             {
                 int cc = c;
-                var pc = ITMUI.Img(palco, "Cond" + c, "Sprites/pilula", ITMUI.Hex("0B0C1C"));
+                var pc = ITMUI.Img(palco, "Cond" + c, "Sprites/pilula", ITMUI.AzulEscuro);
                 ITMUI.PosC(pc.rectTransform, 470, 52 + c * 56, 400, 48); ITMUI.Contorno(pc, new Color(1, 1, 1, 0.18f), 2f);
                 var rot = ITMUI.Txt(pc.transform, "R", rotulos[c], 18, ITMUI.Amarelo, TextAnchor.MiddleLeft);
                 ITMUI.Local(rot.rectTransform, -96, 0, 140, 40);
@@ -218,9 +218,9 @@ namespace ITMJogo
             fita = ITMUI.Novo(vis, "Fita"); ITMUI.Local(fita, 0, 0, 10, 10);
 
             // ---- JOGAR
-            var bj = ITMUI.Botao(palco, "Jogar", "Sprites/hexagono", ITMUI.Hex("3cc43a"), "JOGAR", 60, Color.white, Jogar);
+            var bj = ITMUI.Botao(palco, "Jogar", "Sprites/hexagono", ITMUI.Laranja, "JOGAR", 60, ITMUI.AzulEscuro, Jogar);
             jogar = bj.GetComponent<RectTransform>(); ITMUI.PosC(jogar, 1680, 990, 400, 122);
-            ITMUI.Contorno(ITMUI.TextoDe(bj), ITMUI.Hex("1d6a1c"), 4f);
+            ITMUI.Contorno(ITMUI.TextoDe(bj), ITMUI.AzulEscuro, 4f);
 
             // v0.9o: MAPA AO CALHAS (roda pelos mapas e para num ao acaso)
             var bc = ITMUI.Botao(palco, "AoCalhas", "Sprites/hexagono", ITMUI.Hex("B060FF"), "AO CALHAS", 32, Color.white, () => { if (!aRodar) StartCoroutine(AoCalhas()); });

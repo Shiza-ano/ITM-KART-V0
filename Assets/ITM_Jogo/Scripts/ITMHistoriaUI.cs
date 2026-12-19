@@ -104,7 +104,7 @@ namespace ITMJogo
             Limpar();
             ITMEstiloUI.Fundo(palco.parent, ITMUI.Amarelo);
             ITMEstiloUI.Titulo(palco, "COMO QUERES JOGAR?", 960, 64, 64);
-            var j = ITMUI.Txt(palco, "Joias", ITMGemas.Joias + " JOIAS   ·   " + ITMLoja.Moedas.ToString("#,0").Replace(",", " ") + " MOEDAS", 28, ITMUI.Hex("7FFFF0"), TextAnchor.MiddleCenter);
+            var j = ITMUI.Txt(palco, "Joias", ITMGemas.Joias + " JOIAS   ·   " + ITMLoja.Moedas.ToString("#,0").Replace(",", " ") + " MOEDAS", 28, ITMUI.LaranjaClaro, TextAnchor.MiddleCenter);
             ITMUI.PosC(j.rectTransform, 960, 122, 900, 36); ITMUI.Contorno(j, ITMUI.AzulEscuro, 3f);
 
             int total = ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12, mapas = 0, nm = 0;
@@ -117,15 +117,15 @@ namespace ITMJogo
             };
             Cartao(530, "MODO HISTÓRIA", "6 biomas · 24 pistas\nganha personagens, karts e joias",
                    "★ " + ITMHistoria.EstrelasTotal() + " / " + total + "    ·    PERSONAGENS " + ITMSkins.Tens + " / " + ITMSkins.Ativos,
-                   ITMUI.Hex("2F6BEA"), true, () => { ITMSons.Clique(); MostrarMundo(); });
+                   ITMUI.Azul, true, () => { ITMSons.Clique(); MostrarMundo(); });
             Cartao(1390, "FREE PLAY", "qualquer mapa, modo e kart que já abriste\n(também a 2 jogadores)",
-                   "MAPAS ABERTOS " + mapas + " / " + nm, ITMUI.Hex("3cc43a"), false, irFree);
+                   "MAPAS ABERTOS " + mapas + " / " + nm, ITMUI.Laranja, false, irFree);
 
             Botao(palco, "Voltar", ITMUI.Laranja, "◀ MENU", 34, ITMUI.AzulEscuro, 170, 1010, 240, 90, () => SceneManager.LoadScene(ITMMenuPrincipal.Cena));
-            Botao(palco, "Missoes", ITMUI.Hex("3FE0D0"), "MISSÕES  " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 28, ITMUI.AzulEscuro, 1340, 1010, 340, 84, ITMMissoes.Abrir);
+            Botao(palco, "Missoes", ITMUI.LaranjaClaro, "MISSÕES  " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 28, ITMUI.AzulEscuro, 1340, 1010, 340, 84, ITMMissoes.Abrir);
             // V2.2: modo online com amigos (2 a 5 jogadores)
             Botao(palco, "Online", ITMUI.Hex("B040FF"), "JOGAR COM AMIGOS (ONLINE)", 30, Color.white, 735, 1010, 560, 84, ITMOnlineUI.AbrirMenu);
-            Botao(palco, "Evento", ITMUI.Hex("FF7A1A"), ITMEventoSemana.Feito ? "EVENTO · FEITO" : "EVENTO DA SEMANA", 28, Color.white, 1720, 1010, 340, 84, ITMEventoSemana.AbrirJanela);
+            Botao(palco, "Evento", ITMUI.AzulTurbo, ITMEventoSemana.Feito ? "EVENTO · FEITO" : "EVENTO DA SEMANA", 28, Color.white, 1720, 1010, 340, 84, ITMEventoSemana.AbrirJanela);
             Aviso();
         }
 
@@ -218,7 +218,7 @@ namespace ITMJogo
             ITMUI.PosC(sub.rectTransform, 960, 128, 1400, 40); ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3f);
             for (int i = 0; i < ITMHistoria.Biomas.Length; i++) CartaoBioma(i, 210 + i * 300, 520);
             Botao(palco, "Voltar", ITMUI.Laranja, "◀ VOLTAR", 34, ITMUI.AzulEscuro, 170, 990, 240, 96, () => { ITMSons.Clique(); MostrarEscolha(); });
-            var fp = Botao(palco, "FreePlay", ITMUI.Hex("3cc43a"), "FREE PLAY", 52, Color.white, 960, 980, 520, 120, () =>
+            var fp = Botao(palco, "FreePlay", ITMUI.Laranja, "FREE PLAY", 52, Color.white, 960, 980, 520, 120, () =>
             {
                 ITMSons.Clique();
                 var a = freePlay; Destroy(palco.parent.gameObject);
@@ -266,7 +266,7 @@ namespace ITMJogo
             }
             else if (ITMHistoria.BiomaFeito(i))
             {
-                var ok = ITMUI.Img(raiz, "Feito", "Sprites/circulo", ITMUI.Hex("3cc43a")); ITMUI.Local(ok.rectTransform, 110, 300, 64, 64); ITMUI.Contorno(ok, ITMUI.AzulEscuro, 4f); ok.raycastTarget = false;
+                var ok = ITMUI.Img(raiz, "Feito", "Sprites/circulo", ITMUI.Laranja); ITMUI.Local(ok.rectTransform, 110, 300, 64, 64); ITMUI.Contorno(ok, ITMUI.AzulEscuro, 4f); ok.raycastTarget = false;
                 var tk = ITMUI.Txt(ok.transform, "T", "OK", 26, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tk.rectTransform); tk.raycastTarget = false;
             }
             else pulsar.Add(raiz);
@@ -337,13 +337,13 @@ namespace ITMJogo
             for (int q = 0; q < ITMHistoria.NPistas; q++)
             {
                 bool feita = ITMHistoria.PistaFeita(b, q), ab = ITMHistoria.PistaAberta(b, q);
-                var d = ITMUI.Img(palco, "Ponto" + q, "Sprites/circulo", q == p ? ITMUI.Amarelo : feita ? ITMUI.Hex("3cc43a") : ab ? Color.white : ITMUI.Hex("4a4d60"));
+                var d = ITMUI.Img(palco, "Ponto" + q, "Sprites/circulo", q == p ? ITMUI.Amarelo : feita ? ITMUI.Laranja : ab ? Color.white : ITMUI.Hex("4a4d60"));
                 ITMUI.PosC(d.rectTransform, 960 + (q - 1.5f) * 46, 158, q == p ? 30 : 22, q == p ? 30 : 22); ITMUI.Contorno(d, ITMUI.AzulEscuro, 3f);
             }
             int ec = ITMHistoria.EstrelasPista(b, p);
             var tEst = ITMUI.Txt(palco, "EstPista", "<color=#FFD23F>★ " + ec + "</color> / 12", 30, Color.white, TextAnchor.MiddleLeft);
             ITMUI.PosC(tEst.rectTransform, 1660, 52, 300, 44); ITMUI.Contorno(tEst, ITMUI.AzulEscuro, 3f);
-            var tJ = ITMUI.Txt(palco, "Joias", ITMGemas.Joias + " JOIAS · " + ITMLoja.Moedas + " MOEDAS", 22, ITMUI.Hex("7FFFF0"), TextAnchor.MiddleLeft);
+            var tJ = ITMUI.Txt(palco, "Joias", ITMGemas.Joias + " JOIAS · " + ITMLoja.Moedas + " MOEDAS", 22, ITMUI.LaranjaClaro, TextAnchor.MiddleLeft);
             ITMUI.PosC(tJ.rectTransform, 1660, 92, 400, 30); ITMUI.Contorno(tJ, ITMUI.AzulEscuro, 2f);
 
             if (!aberta)
@@ -370,7 +370,7 @@ namespace ITMJogo
                 // V2.1r: com o rival/boss FECHADO (cadeado) o botão GO! nem aparece
                 if (!(e == ITMHistoria.EventoDesbloqueio && !ITMHistoria.DesbloqueioAberto(b, p)))
                 {
-                    var go = Botao(palco, "GO", ITMUI.Hex("FF7A1A"), "GO!", 70, Color.white, 1700, 960, 300, 140, Ir);
+                    var go = Botao(palco, "GO", ITMUI.AzulTurbo, "GO!", 70, Color.white, 1700, 960, 300, 140, Ir);
                     pulsar.Add((RectTransform)go.transform);
                 }
                 string kartNome = KartNome();
@@ -425,7 +425,7 @@ namespace ITMJogo
             int rondas = ITMHistoria.Rondas(b, p);
             for (int k = 0; k < 3; k++)
             {
-                var r = ITMUI.Img(raiz, "Ronda" + k, "Sprites/circulo", k < rondas ? ITMUI.Hex("3cc43a") : ITMUI.Hex("2a2f6a")); ITMUI.Local(r.rectTransform, (k - 1) * 70, -268, 54, 54); ITMUI.Contorno(r, ITMUI.AzulEscuro, 3f); r.raycastTarget = false;
+                var r = ITMUI.Img(raiz, "Ronda" + k, "Sprites/circulo", k < rondas ? ITMUI.Laranja : ITMUI.Linha); ITMUI.Local(r.rectTransform, (k - 1) * 70, -268, 54, 54); ITMUI.Contorno(r, ITMUI.AzulEscuro, 3f); r.raycastTarget = false;
                 var tr = ITMUI.Txt(r.transform, "T", (k + 1).ToString(), 26, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tr.rectTransform); tr.raycastTarget = false;
             }
             if (!ITMHistoria.DesbloqueioAberto(b, p))

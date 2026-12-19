@@ -109,26 +109,34 @@ vez de simular pneus. A velocidade divide-se em **frente**, **lado** e **cima** 
   com faixas de estrada na diagonal. Peças: `Ferramentas/remake/ui_rk.py`.
 - Os nomes das cores no código (`Laranja`, `Azul`...) ficaram para não mexer em ~430 linhas; as cores são as novas.
 
+## Bloco de 18–19/12/2026 (pedido das 19:45)
+| O quê | Onde | Notas |
+|---|---|---|
+| Karts LENDA com peças próprias + traço de condução | `ITMLendaRK.cs` | coroa a flutuar (Trono/Coroa), asas (Dragão), anéis (Nave), vela (Rabelo), aileron (JDM/Fórmula)…; néon por baixo, rasto e chamas nos escapes. Traços: ex. Tanque guarda 100 % nas paredes de raspão e empurra +40 %; JDM carrega o mini-turbo 25 % mais depressa; Nave vira no ar 100 % (normal 35 %). Só no nível LENDA e fora do online. O texto do traço aparece na garagem. |
+| CADERNETA (conquistas + missões) | `ITMCarreira.cs` (dados + ecrã), `ITMMissoes.cs`, `ITMConquistas.cs` | 18 categorias × 5 medalhas (BRONZE→LENDA); 41 feitos (10 novos, 31–40); missões por personagem BASE, 5 cada (PODER e MESTRE novas), título «FÃ N.º 1 DE …». Botão no menu, separador no perfil. |
+| Títulos com raridade | `ITMProgresso.RaridadeTitulo` | COMUM / RARO / ÉPICO / LENDÁRIO / MÍTICO, com placa da cor. |
+| Cartão de batalha | `ITMCartaoBatalha.cs`, fotos em `Resources/ITM_UI/Fotos` (`Ferramentas/remake/fotos_rk.py`) | foto de ação do piloto (emote exclusivo, câmara de baixo), placa do nome, placa do título, nível de carreira. Usado na apresentação e no perfil. |
+| Mudar teclas | `Karting/.../Inputs/ITMTeclas.cs`, `ITMComandosUI.cs` | Opções > COMANDOS (menu e pausa), por jogador; se a tecla já estiver usada, as duas trocam. |
+| Repetição | `ITMReplay.cs` | grava 20×/s; câmaras AUTO/PERSEGUIÇÃO/TV/HELICÓPTERO/RODA; botão «VER REPETIÇÃO» no fim. Só karts (sem itens/efeitos). |
+| Fim épico | `ITMFimCorridaEpico.cs` (parte do `ITMFimCorrida`) | câmara lenta na meta (30 % durante 1,6 s), cerimónia lugar a lugar no pódio, do 4.º ao 8.º dos lados. ESPAÇO/clique salta. |
+| Público animado | `ITMPublico.cs` | 2 bancadas junto à meta em 16 mapas, só onde há espaço; não aparece nos gráficos BAIXO. |
+| Cores antigas | 22 scripts | 109 linhas de UI com cores antigas (verde, azul, laranja) passadas para a paleta RETA. |
+
 ## Decisões em vigor
 - Karts: não mexer por agora. Online, comandos de ADMIN e modo apresentação: ficam.
 - Progressão (história do Dino vs Magma com cutscenes, bosses): conversar antes de fazer.
+- Sem atalhos, sem momento postal, sem modo daltónico (por agora).
 - O ramo `recursos` do ITM-KART-REMAKE só se apaga depois de o Augusto confirmar no Unity (perguntar antes).
 
 ## O que falta (por ordem sugerida)
 1. Testar no Unity e afinar a condução nova (números da tabela acima).
-2. Esquema de cada ecrã (posições): a interface já tem as cores, letras, formas e ícones novos, mas a arrumação dos
-   ecrãs ainda é a antiga.
-3. Atalhos novos nas pistas (ver ideia em baixo), vozes das bases novas, música própria dos mapas novos.
+2. Esquema dos ecrãs antigos (menu, garagem, história, seleção, loja): cores e formas já são novas, a arrumação ainda é a
+   antiga (o menu segue a maquete do Augusto — perguntar antes de mexer). Ecrãs já com esquema novo: caderneta, comandos,
+   perfil, repetição, fim de corrida.
+3. Vozes das bases novas, música própria dos mapas novos.
 4. Progressão e cutscenes (conversa marcada).
 5. Karts (ideias em baixo).
 
 ## Ideias por decidir
-- **Atalhos**: em vez de os desenhar à mão, gerar "cordas" entre dois pontos da pista onde a distância em linha reta é
-  ≥ 35 % mais curta do que pela estrada, sem nada no meio (o `preencher.py` já sabe onde há espaço). Cada atalho fica com
-  um risco (terra = −25 % vel., ou rampa que exige salto carregado) e um prémio (caixa de item no fim).
-- **Público animado**: barato se forem planos com várias "pessoas" pintadas que saltam (shader de vértice) só nas bancadas
-  perto da meta; vale a pena nos mapas de cidade e nos estádios.
-- **Momento postal**: um sítio por volta em que a câmara alarga 0,5 s e aparece o nome do sítio real (ex. "PONTE LUIZ I")
-  com um carimbo — dá identidade às pistas sem atrapalhar.
-- **Karts**: os LENDA valem a pena melhorar visualmente (peças próprias por kart, não só pintura) e dar-lhes um "traço" de
-  condução (ex. Tanque: não perde velocidade a bater em paredes; JDM: mini-turbo roxo mais cedo).
+- **Karts novos**: o Augusto tem uma ideia para depois.
+- **Modo fotografia** e **hub/loja em mundo aberto**: ver a conversa de 19/12 (por decidir).

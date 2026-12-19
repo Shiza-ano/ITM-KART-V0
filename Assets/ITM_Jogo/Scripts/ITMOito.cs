@@ -30,7 +30,7 @@ namespace ITMJogo
                 var recs = ITMContraRelogio.Recordes(m.cena);
                 var linha = ITMUI.Img(palco, "L" + i, "Sprites/pilula", new Color(1, 1, 1, i % 2 == 0 ? 0.07f : 0.03f));
                 ITMUI.PosC(linha.rectTransform, x, y + 20, 880, 52);
-                var n = ITMUI.Txt(linha.transform, "N", m.nome, 24, m.ab ? ITMUI.Hex("7FE7FF") : Color.white, TextAnchor.MiddleLeft);
+                var n = ITMUI.Txt(linha.transform, "N", m.nome, 24, m.ab ? ITMUI.LaranjaClaro : Color.white, TextAnchor.MiddleLeft);
                 ITMUI.Local(n.rectTransform, -200, 0, 440, 44);
                 string tempos = "";
                 for (int k = 0; k < 3; k++)
@@ -129,7 +129,7 @@ namespace ITMJogo
                 if (!pontos.TryGetValue(k, out r))
                 {
                     bool eu = k == pista.KartJogador;
-                    var im = ITMUI.Img(caixa, eu ? "Eu" : "Bot", "Sprites/circulo", eu ? ITMUI.Amarelo : ITMUI.Hex("FF5A5A"));
+                    var im = ITMUI.Img(caixa, eu ? "Eu" : "Bot", "Sprites/circulo", eu ? ITMUI.Amarelo : ITMUI.Vermelho);
                     ITMUI.Contorno(im, ITMUI.AzulEscuro, 2f);
                     r = im.rectTransform; r.sizeDelta = eu ? new Vector2(18, 18) : new Vector2(12, 12);
                     pontos[k] = r;

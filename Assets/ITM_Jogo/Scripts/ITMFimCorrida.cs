@@ -246,7 +246,7 @@ namespace ITMJogo
         // ------------------------------------------------------------ V2.1: resultado no MODO HISTÓRIA
         void FaixaHistoria(ITMHistoria.Resultado r)
         {
-            var f = ITMUI.Img(palco, "FaixaHistoria", "Sprites/pilula", r.passou ? ITMUI.Hex("3cc43a") : ITMUI.Vermelho);
+            var f = ITMUI.Img(palco, "FaixaHistoria", "Sprites/pilula", r.passou ? ITMUI.Laranja : ITMUI.Vermelho);
             ITMUI.PosC(f.rectTransform, 960, 46, 1300, 72);
             ITMUI.Sombra(f, new Color(0, 0, 0, 0.4f), 5f);
             string est = ITMHistoria.E == ITMHistoria.EventoDesbloqueio ? "" : ITMHistoriaCorrida.Estrelas(r.estrelas) + "  ";
@@ -443,7 +443,7 @@ namespace ITMJogo
                 ITMUI.Local(linha.rectTransform, 0, y, 540, 58);
                 linha.pixelsPerUnitMultiplier = 128f / 58f;
                 ITMUI.Contorno(linha, ITMUI.AzulEscuro, 3f);
-                var med = ITMUI.Img(linha.rectTransform, "Lugar", "Sprites/circulo", i < 3 ? ITMUI.Hex(corLugar[i]) : ITMUI.Hex("3A4170"));
+                var med = ITMUI.Img(linha.rectTransform, "Lugar", "Sprites/circulo", i < 3 ? ITMUI.Hex(corLugar[i]) : ITMUI.Linha);
                 ITMUI.Local(med.rectTransform, -238, 0, 50, 50); ITMUI.Contorno(med, ITMUI.AzulEscuro, 3f);
                 var tl = ITMUI.Txt(med.rectTransform, "N", (i + 1).ToString(), 30, i < 3 ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Encher(tl.rectTransform);
@@ -498,7 +498,7 @@ namespace ITMJogo
             ITMModo.SerieVitorias[venc]++;
             ITMModo.SerieCorrida++;
             ITMRivalidade.Corrida(venc);
-            var cor = ITMUI.Hex("7FE7FF");
+            var cor = ITMUI.LaranjaClaro;
             bool acabou = ITMModo.SerieAcabou;
             var p = Painel(acabou ? "FIM DA SÉRIE" : "SÉRIE · MELHOR DE " + ITMModo.SerieMelhorDe, 1560, 470, 620, 520, cor);
             string s = "<size=64>" + ITMModo.SerieVitorias[1] + "  -  " + ITMModo.SerieVitorias[2] + "</size>\n" +
@@ -549,7 +549,7 @@ namespace ITMJogo
             };
             ITMConquistas.FimCorrida(r);
             ITMDesafios.FimCorrida(r); ITMGemas.VerDesafiosDoDia(); ITMMissoes.FimCorrida(r); ITMEventoSemana.FimCorrida(r);   // V2.1: 1 joia por dia com os 3 desafios feitos
-            ITMAvisos.Mostrar("DESAFIA UM AMIGO", ITMDesafioAmigo.Fim(cena, tempo, ITMProgresso.Nome(1)), ITMUI.Hex("2F6BEA"));
+            ITMAvisos.Mostrar("DESAFIA UM AMIGO", ITMDesafioAmigo.Fim(cena, tempo, ITMProgresso.Nome(1)), ITMUI.Azul);
             string jr = ITMJornada.FimCorrida(r, moedas);
             if (jr.Length > 0) ITMAvisos.Mostrar("JORNADA", jr, ITMUI.Hex("B060FF"));
             PlayerPrefs.Save();
@@ -561,7 +561,7 @@ namespace ITMJogo
             var tTempo = ITMUI.Txt(palco, "Tempo", ITMProgresso.Tempo(tempo), 150, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(tTempo.rectTransform, 700, 300, 900, 180);
             ITMUI.Contorno(tTempo, ITMUI.AzulEscuro, 6);
-            var disco = ITMUI.Img(palco, "Medalha", "Sprites/medalha", medalha > 0 ? corM : ITMUI.Hex("6B7486"));
+            var disco = ITMUI.Img(palco, "Medalha", "Sprites/medalha", medalha > 0 ? corM : ITMUI.Linha);
             ITMUI.PosC(disco.rectTransform, 700, 560, 260, 260);
             var tm = ITMUI.Txt(disco.transform, "T", medalha > 0 ? ITMContraRelogio.NomesMedalha[medalha] : "SEM\nMEDALHA", medalha == 4 ? 70 : 46, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
             ITMUI.Encher(tm.rectTransform);
@@ -572,7 +572,7 @@ namespace ITMJogo
             ITMUI.PosC(info.rectTransform, 700, 780, 1200, 90);
             ITMUI.Contorno(info, ITMUI.AzulEscuro, 3);
 
-            var p = Painel("RECORDES · " + ITMMapas.Lista[ITMMapas.Indice(cena)].nome, 1500, 430, 680, 560, ITMUI.Hex("7FE7FF"));
+            var p = Painel("RECORDES · " + ITMMapas.Lista[ITMMapas.Indice(cena)].nome, 1500, 430, 680, 560, ITMUI.LaranjaClaro);
             var recs = ITMContraRelogio.Recordes(cena);
             string s = "";
             for (int i = 0; i < recs.Count; i++)

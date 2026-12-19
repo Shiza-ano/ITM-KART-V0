@@ -71,7 +71,7 @@ namespace ITMJogo
 
             // a bolinha azul que dá voltas ao anel
             pivoPonto = ITMUI.PosC(ITMUI.Novo(palcoFundo, "Rodar"), CX, CY, 1, 1);
-            var ponto = ITMUI.Img(pivoPonto, "Ponto", "Sprites/circulo", ITMUI.Hex("2F6BEA"));
+            var ponto = ITMUI.Img(pivoPonto, "Ponto", "Sprites/circulo", ITMUI.Azul);
             ITMUI.Local(ponto.rectTransform, 0, RAIO, 24, 24);
             for (int i = 1; i <= 3; i++)
             {

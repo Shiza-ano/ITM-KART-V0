@@ -74,13 +74,13 @@ namespace ITMJogo
                 if (feito)
                 {
                     var ok = ITMUI.Txt(c.transform, "Ok", "✔", 70, Color.white, TextAnchor.MiddleCenter);
-                    ITMUI.Local(ok.rectTransform, 0, 10, 120, 100); ITMUI.Contorno(ok, ITMUI.Hex("1d6a1c"), 4f);
+                    ITMUI.Local(ok.rectTransform, 0, 10, 120, 100); ITMUI.Contorno(ok, ITMUI.AzulEscuro, 4f);
                 }
                 if (hoje) c.gameObject.AddComponent<ITMPulsar>();
             }
 
             bool disp = Disponivel;
-            receber = ITMUI.Botao(palco, "Receber", "Sprites/hexagono", disp ? ITMUI.Hex("3cc43a") : ITMUI.Hex("6b7486"),
+            receber = ITMUI.Botao(palco, "Receber", "Sprites/hexagono", disp ? ITMUI.Laranja : ITMUI.Linha,
                                   disp ? "RECEBER " + Premios[dia] : "VOLTA AMANHÃ", 44, Color.white, Receber);
             ITMUI.PosC((RectTransform)receber.transform, 960, 770, 440, 110);
             tBotao = ITMUI.TextoDe(receber);

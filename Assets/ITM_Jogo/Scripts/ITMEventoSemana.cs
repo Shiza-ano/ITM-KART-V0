@@ -106,7 +106,7 @@ namespace ITMJogo
             var foto = ITMUI.Img(p.transform, "Foto", mi >= 0 ? ITMMapas.Lista[mi].foto : null, Color.white); ITMUI.Local(foto.rectTransform, -250, 10, 400, 225); foto.preserveAspect = true;
             var tx = ITMUI.Txt(p.transform, "Tx", ev.texto + "\n\n<color=#FFD23F>PRÉMIO: " + PremioJoias + " JOIAS + " + PremioMoedas + " MOEDAS</color>\n<size=22>" + (Feito ? "<color=#3CC43A>JÁ GANHASTE O PRÉMIO DESTA SEMANA</color>" : "1 vez por semana") + " · novo evento daqui a " + DiasAteAoProximo + " dia(s)</size>", 28, Color.white, TextAnchor.MiddleLeft);
             ITMUI.Local(tx.rectTransform, 220, 10, 500, 260);
-            var go = ITMUI.Botao(p.transform, "Jogar", "Sprites/hexagono", ITMUI.Hex("3cc43a"), "JOGAR", 44, Color.white, () => { Object.Destroy(cv.gameObject); Jogar(); });
+            var go = ITMUI.Botao(p.transform, "Jogar", "Sprites/hexagono", ITMUI.Laranja, "JOGAR", 44, ITMUI.AzulEscuro, () => { Object.Destroy(cv.gameObject); Jogar(); });
             ITMUI.Local((RectTransform)go.transform, 180, -230, 320, 90);
             var f = ITMUI.Botao(p.transform, "Fechar", "Sprites/hexagono", ITMUI.Laranja, "FECHAR", 34, ITMUI.AzulEscuro, () => Object.Destroy(cv.gameObject));
             ITMUI.Local((RectTransform)f.transform, -180, -230, 300, 80);

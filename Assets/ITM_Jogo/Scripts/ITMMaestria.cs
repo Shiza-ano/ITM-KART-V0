@@ -90,7 +90,7 @@ namespace ITMJogo
                 PlayerPrefs.SetInt("ITM_MaeN_" + id, n);
                 string m = ITMElenco.Nomes[id].ToUpperInvariant() + " · MAESTRIA " + n + ": " + Recompensas[n];
                 msgs.Add(m);
-                ITMAvisos.Mostrar("MAESTRIA NÍVEL " + n + "!", ITMElenco.Nomes[id] + ": " + Recompensas[n], n == 5 ? ITMUI.Amarelo : ITMUI.Hex("7FE7FF"));
+                ITMAvisos.Mostrar("MAESTRIA NÍVEL " + n + "!", ITMElenco.Nomes[id] + ": " + Recompensas[n], n == 5 ? ITMUI.Amarelo : ITMUI.LaranjaClaro);
             }
             PlayerPrefs.Save();
             return msgs;

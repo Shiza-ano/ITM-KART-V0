@@ -47,7 +47,7 @@ namespace ITMJogo
             if (!sim) { PlayerPrefs.SetInt("ITM_Piloto", ITMLoja.PilotoGratis); }
             PlayerPrefs.Save();
             ITMSons.Compra();
-            ITMAvisos.Mostrar(sim ? "ADMIN: TUDO LIBERADO" : "ADMIN: TUDO BLOQUEADO", "a maestria e a fama ficaram como estavam", sim ? ITMUI.Hex("3CC43A") : ITMUI.Vermelho);
+            ITMAvisos.Mostrar(sim ? "ADMIN: TUDO LIBERADO" : "ADMIN: TUDO BLOQUEADO", "a maestria e a fama ficaram como estavam", sim ? ITMUI.Laranja : ITMUI.Vermelho);
         }
 
         // V2.1j CTRL+SHIFT+ALT+H: abre/fecha TODOS os biomas, pistas e mapas do free play (qualquer ecrã)
@@ -555,7 +555,7 @@ namespace ITMJogo
             for (int k = 0; k < ITMGaragemTeste.Total; k++) ITMGaragemTeste.AdmNivel(ITMGaragemTeste.IdKart(k), true);
             ITMProgresso.DesbloquearTitulo("a:1");
             PlayerPrefs.Save();
-            ITMAvisos.Mostrar("MODO APRESENTAÇÃO: TUDO LIBERADO", "CTRL+SHIFT+ALT+A outra vez = voltar à tua conta", ITMUI.Hex("3CC43A"));
+            ITMAvisos.Mostrar("MODO APRESENTAÇÃO: TUDO LIBERADO", "CTRL+SHIFT+ALT+A outra vez = voltar à tua conta", ITMUI.Laranja);
             UnityEngine.SceneManagement.SceneManager.LoadScene(ITMMenuPrincipal.Cena);
         }
     }

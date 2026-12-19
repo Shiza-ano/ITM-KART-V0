@@ -310,7 +310,7 @@ namespace ITMJogo
                 {
                     Texto(c, "NÍVEL " + n, 30, ITMUI.Amarelo, TextAnchor.MiddleLeft, 58, 26, 150, 40);
                     Texto(c, ITMMaestria.XP(id) + "/" + ITMMaestria.XPNivel[n + 1] + " XP", 18, Color.white, TextAnchor.MiddleLeft, 58, -10, 150, 28);
-                    Barra(c, 0, -82, 250, ITMMaestria.Progresso(id), ITMUI.Hex("7FE7FF"));
+                    Barra(c, 0, -82, 250, ITMMaestria.Progresso(id), ITMUI.LaranjaClaro);
                     Texto(c, "próx.: " + ITMMaestria.Recompensas[n + 1], 17, Color.white, TextAnchor.MiddleCenter, 0, -104, 270, 26);
                 }
                 else

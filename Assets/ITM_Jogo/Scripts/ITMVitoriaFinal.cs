@@ -75,7 +75,7 @@ namespace ITMJogo
             var tn = ITMUI.Txt(caixa.transform, "T", "<color=#FFD23F>★ " + ITMHistoria.EstrelasTotal() + " / " + total + "</color>     ·     PERSONAGENS " + ITMSkins.Tens + " / " + ITMSkins.Ativos +
                                "     ·     KARTS " + karts + " / " + ITMGaragemTeste.Total, 36, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(tn.rectTransform); ITMUI.UmaLinha(tn, 36, 18);
-            var dica = ITMUI.Txt(palco, "Dica", ITMHistoria.EstrelasTotal() < total ? "Ainda há estrelas por apanhar: volta aos biomas para o 100 %!" : "100 %! Ninguém te para.", 28, ITMUI.Hex("7FFFF0"), TextAnchor.MiddleCenter);
+            var dica = ITMUI.Txt(palco, "Dica", ITMHistoria.EstrelasTotal() < total ? "Ainda há estrelas por apanhar: volta aos biomas para o 100 %!" : "100 %! Ninguém te para.", 28, ITMUI.LaranjaClaro, TextAnchor.MiddleCenter);
             ITMUI.PosC(dica.rectTransform, 960, 885, 1500, 40); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 3f);
             yield return new WaitForSecondsRealtime(0.4f);
             // 4) botões
@@ -156,9 +156,9 @@ namespace ITMJogo
             ITMUI.Encher(escuro.rectTransform); escuro.raycastTarget = true; escuro.rectTransform.SetAsFirstSibling();
             var t = ITMUI.Txt(palco, "Titulo", "COMO JOGAR", 84, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(t.rectTransform, 960, 110, 1400, 110); ITMUI.Contorno(t, ITMUI.AzulEscuro, 5f);
-            Cartao(palco, 360, "CONDUZIR", ITMUI.Hex("2F6BEA"), new[] { "W", "A", "S", "D" }, true,
+            Cartao(palco, 360, "CONDUZIR", ITMUI.Azul, new[] { "W", "A", "S", "D" }, true,
                    "<color=#FFD23F>W</color> acelera · <color=#FFD23F>S</color> trava\n<color=#FFD23F>A</color> e <color=#FFD23F>D</color> viram\n<size=24>(também dá com as SETAS)</size>");
-            Cartao(palco, 960, "DRIFT E TURBO", ITMUI.Hex("FF7A1A"), new[] { "SHIFT", "ESPAÇO" }, false,
+            Cartao(palco, 960, "DRIFT E TURBO", ITMUI.AzulTurbo, new[] { "SHIFT", "ESPAÇO" }, false,
                    "Segura <color=#FFD23F>SHIFT</color> a virar e larga:\nTURBO! (azul › laranja › roxo)\n<color=#FFD23F>ESPAÇO</color> no ar = TRUQUE");
             Cartao(palco, 1560, "ITENS E PODER", ITMUI.Hex("B040FF"), new[] { "E", "R", "ESC" }, false,
                    "Passa pelas caixas e usa o item com <color=#FFD23F>E</color>\n(o PODER do piloto também)\n<color=#FFD23F>R</color> volta à pista · <color=#FFD23F>ESC</color> pausa");

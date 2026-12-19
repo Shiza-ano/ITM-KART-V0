@@ -509,7 +509,7 @@ namespace ITMJogo
             ITMUI.PosC(cartJ.rectTransform, 560, 92, 280, 64);   // ao lado das moedas (por baixo tapava o cartão)
             var joia = ITMUI.Img(palco, "Joia", "Sprites/joia", Color.white); joia.preserveAspect = true;
             ITMUI.PosC(joia.rectTransform, 435, 92, 76, 76);
-            tJoias = ITMUI.Txt(cartJ.transform, "Valor", "", 36, ITMUI.Hex("3FE0D0"), TextAnchor.MiddleLeft);
+            tJoias = ITMUI.Txt(cartJ.transform, "Valor", "", 36, ITMUI.LaranjaClaro, TextAnchor.MiddleLeft);
             ITMUI.Local(tJoias.rectTransform, 40, 0, 200, 56);
 
             // cartão branco com as 4 melhorias
@@ -536,9 +536,9 @@ namespace ITMJogo
                     seg.rectTransform.localRotation = Quaternion.Euler(0, 0, -10f);
                     barras[s].Add(seg);
                 }
-                var b = ITMUI.Botao(tabua.transform, "Mais" + s, "Sprites/hexagono", ITMUI.Hex("3cc43a"), "+", 60, Color.white, () => Carregar(ss));
+                var b = ITMUI.Botao(tabua.transform, "Mais" + s, "Sprites/hexagono", ITMUI.Laranja, "+", 60, ITMUI.AzulEscuro, () => Carregar(ss));
                 botoesMais.Add((RectTransform)b.transform);
-                var tb = b.GetComponentInChildren<Text>(); ITMUI.Contorno(tb, ITMUI.Hex("1d6a1c"), 3f);
+                var tb = b.GetComponentInChildren<Text>(); ITMUI.Contorno(tb, ITMUI.AzulEscuro, 3f);
                 textosMais.Add(tb);
             }
             tNota = ITMUI.Txt(tabua.transform, "Nota", "", 20, ITMUI.Hex("6a6a70"), TextAnchor.MiddleCenter);
@@ -548,7 +548,7 @@ namespace ITMJogo
             // placa em escudo com o nome (aba laranja) e o nível de poder
             var placa = ITMUI.Img(palco, "Placa", "Sprites/garagem_escudo", Color.white);
             ITMUI.PosC(placa.rectTransform, 1180, 140, 470, 200);
-            var aba = ITMUI.Img(palco, "Aba", "Sprites/painel", ITMUI.Hex("ff8a1f"));
+            var aba = ITMUI.Img(palco, "Aba", "Sprites/painel", ITMUI.AzulTurbo);
             ITMUI.PosC(aba.rectTransform, 1180, 74, 420, 74);
             ITMUI.Sombra(aba, ITMUI.Hex("b8500a"), 5f);
             tNome = ITMUI.Txt(aba.transform, "Nome", "", 38, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tNome.rectTransform);
@@ -587,7 +587,7 @@ namespace ITMJogo
             // v0.9o: 2 jogadores — etiqueta grande a dizer de quem é a vez
             if (ITMMultijogador.Ativo && AoJogar != null)
             {
-                var eti = ITMUI.Img(palco, "VezJogador", "Sprites/pilula", Jogador == 2 ? ITMUI.Hex("2F6BEA") : ITMUI.Hex("E63946"));
+                var eti = ITMUI.Img(palco, "VezJogador", "Sprites/pilula", Jogador == 2 ? ITMUI.Azul : ITMUI.Vermelho);
                 ITMUI.PosC(eti.rectTransform, 640, 150, 380, 64);
                 var te = ITMUI.Txt(eti.rectTransform, "T", "JOGADOR " + Jogador + (Jogador == 2 ? " · SETAS" : " · WASD"), 40, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Encher(te.rectTransform); ITMUI.Contorno(te, ITMUI.AzulEscuro, 3f);
@@ -604,9 +604,9 @@ namespace ITMJogo
             });
             if (modoJogo)
             {
-                var jogar = ITMUI.Botao(palco, "Jogar", "Sprites/hexagono", ITMUI.Hex("3cc43a"), "JOGAR", 44, Color.white, Jogar);
+                var jogar = ITMUI.Botao(palco, "Jogar", "Sprites/hexagono", ITMUI.Laranja, "JOGAR", 44, ITMUI.AzulEscuro, Jogar);
                 ITMUI.PosC((RectTransform)jogar.transform, 1730, 860, 300, 110);
-                ITMUI.Contorno(jogar.GetComponentInChildren<Text>(), ITMUI.Hex("1d6a1c"), 3f);
+                ITMUI.Contorno(jogar.GetComponentInChildren<Text>(), ITMUI.AzulEscuro, 3f);
             }
             ITMUI.PosC((RectTransform)voltar.transform, 170, 990, 230, 100);
             var seta = ITMUI.Img(voltar.transform, "Seta", "Sprites/icone_voltar", Color.white); seta.preserveAspect = true;
@@ -697,7 +697,7 @@ namespace ITMJogo
                 var cano = Forma(PrimitiveType.Cylinder, t, new Vector3(0, c.x, -5.85f), new Vector3(c.y * 2f, 15f, c.y * 2f), ITMUI.Hex(c.z > 0 ? "a35a32" : "8d939c"), 0.008f);
                 cano.transform.localRotation = Quaternion.Euler(0, 0, 90f);
             }
-            var val = Forma(PrimitiveType.Cylinder, t, new Vector3(1.4f, 2.45f, -5.68f), new Vector3(0.26f, 0.02f, 0.26f), ITMUI.Hex("d02a2a"), 0.008f);
+            var val = Forma(PrimitiveType.Cylinder, t, new Vector3(1.4f, 2.45f, -5.68f), new Vector3(0.26f, 0.02f, 0.26f), ITMUI.Vermelho, 0.008f);
             val.transform.localRotation = Quaternion.Euler(90f, 0, 0);
 
             // bancada com morsa e o painel de ferramentas por cima (à direita, atrás do Paulo)
@@ -735,7 +735,7 @@ namespace ITMJogo
             // candeeiros pendurados (fio a subir para o teto, que fica fora do ecrã) com luz pontual
             foreach (var x in new[] { -2.2f, 1.6f })
             {
-                Forma(PrimitiveType.Cylinder, t, new Vector3(x, 3.5f, -4.4f), new Vector3(0.02f, 1.1f, 0.02f), ITMUI.Hex("1A1D33"), 0f);
+                Forma(PrimitiveType.Cylinder, t, new Vector3(x, 3.5f, -4.4f), new Vector3(0.02f, 1.1f, 0.02f), ITMUI.AzulEscuro, 0f);
                 Forma(PrimitiveType.Sphere, t, new Vector3(x, 2.4f, -4.4f), new Vector3(0.7f, 0.32f, 0.7f), ITMUI.Hex("2f5a3a"), 0.008f);
                 Brilho(t, PrimitiveType.Sphere, new Vector3(x, 2.3f, -4.4f), new Vector3(0.36f, 0.2f, 0.36f), "fff2c0", 1.2f);
                 var lp = new GameObject("Candeeiro"); lp.transform.SetParent(t, false); lp.transform.localPosition = new Vector3(x, 2.1f, -4.2f);
@@ -1092,7 +1092,7 @@ namespace ITMJogo
         System.Collections.IEnumerator ElevadorSubir()
         {
             buraco = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, 0.138f, 0), new Vector3(2.7f, 0.002f, 2.7f), ITMUI.Hex("0c0d12"));
-            baseOuro = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, -1.5f, 0), new Vector3(2.5f, 0.04f, 2.5f), ITMUI.Hex("ffc21f"));
+            baseOuro = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, -1.5f, 0), new Vector3(2.5f, 0.04f, 2.5f), ITMUI.Amarelo);
             kartRaiz.localPosition = new Vector3(0, -1.4f, 0);
             float t = 0f;
             while (t < 0.35f) { t += Time.unscaledDeltaTime; yield return null; }   // um instante com o buraco aberto
@@ -1138,7 +1138,7 @@ namespace ITMJogo
                 yield return null;
             }
             PorKart(false);
-            baseOuro = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, -1.5f, 0), new Vector3(2.5f, 0.04f, 2.5f), ITMUI.Hex("ffc21f"));
+            baseOuro = ITMPowerups.Peca(PrimitiveType.Cylinder, prato, new Vector3(0, -1.5f, 0), new Vector3(2.5f, 0.04f, 2.5f), ITMUI.Amarelo);
             t = 0f;
             while (t < 0.85f)   // sobe com a base dourada e dá um saltinho no fim
             {
@@ -1492,14 +1492,14 @@ namespace ITMJogo
                 int v = valores[atual, s];
                 total += v;
                 for (int k = 0; k < Segmentos; k++)
-                    barras[s][k].color = k < v ? (v == Segmentos ? ITMUI.Hex("ffb000") : ITMUI.Hex("ffc21f"))
+                    barras[s][k].color = k < v ? (v == Segmentos ? ITMUI.Hex("ffb000") : ITMUI.Amarelo)
                                        : (s == selecionada && k == v) ? ITMUI.Hex("4fd14a") : ITMUI.Hex("b3a88c");
                 // botão: pequeno "+" · escolhido = largo com o preço · coluna cheia = MÁX cinzento
                 float y = 240 - s * 158;
                 var rt = botoesMais[s]; var im = rt.GetComponent<Image>(); var t = textosMais[s];
                 if (v >= Segmentos) { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Hex("9a9aa0"); t.text = "MÁX"; t.fontSize = 28; }
-                else if (s == selecionada) { ITMUI.Local(rt, 300, y - 6, 250, 112); im.color = ITMUI.Hex("3cc43a"); bool gr = ITMJornada.GomosGratis > 0; t.text = gr ? "GRÁTIS" : Preco(s).ToString(); t.fontSize = gr ? 44 : 58; }
-                else { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Hex("3cc43a"); t.text = "+"; t.fontSize = 60; }
+                else if (s == selecionada) { ITMUI.Local(rt, 300, y - 6, 250, 112); im.color = ITMUI.Laranja; bool gr = ITMJornada.GomosGratis > 0; t.text = gr ? "GRÁTIS" : Preco(s).ToString(); t.fontSize = gr ? 44 : 58; }
+                else { ITMUI.Local(rt, 262, y - 6, 108, 98); im.color = ITMUI.Laranja; t.text = "+"; t.fontSize = 60; }
             }
             tNome.text = Karts[atual].nome;
             if (tCor != null) tCor.text = Karts[atual].cor == null ? (dourado[atual] ? "DOURADO" : "COR") : (dourado[atual] ? "NORMAL" : DouradoAberto(atual) ? "DOURADO" : nivel < 5 ? "DOURADO (L5)" : "DOURADO " + ITMGemas.Preco(Raridade(atual)) + " JOIAS");

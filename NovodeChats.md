@@ -448,3 +448,10 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - [x] Câmaras das fotos escolhidas mapa a mapa (`ITMFotosMapas.Sitio`); o 2b volta a tirar todas (versão "rk1").
 - [x] Pilotos novos no jogo, 30 poderes únicos, itens melhorados, condução nova, interface RETA, taças novas.
 - [ ] O que falta no remake: `REMAKE/LEIA-ME.md` (secção "O que falta").
+
+## Bloco 30 (19/12/2026): REMAKE — LENDA, caderneta, cartões, teclas, repetição, fim épico, público
+- Feito (ver tabela em `REMAKE/LEIA-ME.md`): karts LENDA com peças + traço; CADERNETA (carreira 18×5, 41 feitos, missões
+  5 por base); títulos com raridade; cartão de batalha com foto de ação; mudar teclas; repetição; fim de corrida épico;
+  público animado; 109 cores antigas da UI trocadas.
+- Por decidir com o Augusto: esquema dos ecrãs antigos (menu é maquete dele), modo fotografia, hub/loja em mundo aberto,
+  história/cutscenes.
