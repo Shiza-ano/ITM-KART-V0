@@ -455,3 +455,6 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
   público animado; 109 cores antigas da UI trocadas.
 - Por decidir com o Augusto: esquema dos ecrãs antigos (menu é maquete dele), modo fotografia, hub/loja em mundo aberto,
   história/cutscenes.
+
+## Bloco 31 (20/12/2026): feedback do teste no Unity
+- 67 prints + vídeo do pódio e todos os comentários em `REMAKE/feedback_2026-12-20/LEIA-ME.md`. Só guardado: NÃO começar sem o Augusto dizer.
