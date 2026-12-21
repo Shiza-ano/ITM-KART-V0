@@ -64,9 +64,11 @@ namespace ITMJogo
         static Material MatFumo()
         {
             if (matFumo != null) return matFumo;
-            var sh = Shader.Find("Sprites/Default");
-            if (sh == null) sh = Shader.Find("Universal Render Pipeline/Unlit");
+            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (sh == null) sh = Shader.Find("Sprites/Default");
             matFumo = new Material(sh) { name = "ITM_Fumo" };
+            matFumo.mainTexture = ITMTransparencia.TexFumo(); if (matFumo.HasProperty("_BaseMap")) matFumo.SetTexture("_BaseMap", matFumo.mainTexture);
+            ITMTransparencia.Por(matFumo);
             return matFumo;
         }
 
@@ -74,7 +76,7 @@ namespace ITMJogo
         {
             foreach (var p in puffs) if (!p.t.gameObject.activeSelf) return p;
             if (puffs.Count >= 24) return null;
-            var g = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var g = GameObject.CreatePrimitive(PrimitiveType.Quad);
             g.name = "ITM_Fumo";
             Destroy(g.GetComponent<Collider>());
             var r = g.GetComponent<Renderer>();
@@ -151,6 +153,7 @@ namespace ITMJogo
                     p.t.gameObject.SetActive(true);
                 }
             }
+            var cp = Camera.main;
             foreach (var p in puffs)
             {
                 if (!p.t.gameObject.activeSelf) continue;
@@ -159,7 +162,8 @@ namespace ITMJogo
                 if (k >= 1f) { p.t.gameObject.SetActive(false); continue; }
                 p.t.position += p.vel * dt;
                 p.vel *= 1f - dt * 2f;
-                p.t.localScale = Vector3.one * Mathf.Lerp(p.t0, p.t1, k);
+                p.t.localScale = Vector3.one * Mathf.Lerp(p.t0, p.t1, k) * 1.7f;
+                if (cp != null) p.t.rotation = cp.transform.rotation;
                 var c = p.cor; c.a *= 1f - k;
                 Cor(p.r, c, "_Color");
             }

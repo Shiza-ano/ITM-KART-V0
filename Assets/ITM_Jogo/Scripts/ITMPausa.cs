@@ -115,7 +115,7 @@ namespace ITMJogo
         // V2.1r OPÇÕES NA PAUSA: música, efeitos, vozes e gráficos. Clicar fora do painel também fecha.
         void AbrirOpcoes(RectTransform palco)
         {
-            var fundo = ITMUI.Img(palco, "OpcoesFundo", null, new Color(0f, 0f, 0.05f, 0.6f)); ITMUI.Encher(fundo.rectTransform);
+            var fundo = ITMUI.Img(palco, "OpcoesFundo", null, new Color(0f, 0f, 0.05f, 0.97f)); ITMUI.Encher(fundo.rectTransform);
             fundo.raycastTarget = true;
             var fb = fundo.gameObject.AddComponent<Button>(); fb.transition = Selectable.Transition.None;
             fb.onClick.AddListener(() => { ITMSons.Clique(); Destroy(fundo.gameObject); });

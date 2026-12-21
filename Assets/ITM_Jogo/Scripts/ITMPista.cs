@@ -352,6 +352,13 @@ namespace ITMJogo
         {
             if (Time.time < limparHudT) return;   // V2.1: a corrida toda (aos 26 s o "Current:" voltava a aparecer)
             limparHudT = Time.time + (Time.timeSinceLevelLoad < 20f ? 1f : 3f);
+            // 21/12: o painel "COMPLETA AS 3 VOLTAS! 0/3" do Karting (riscado e meio tapado) repetia o "VOLTA 1/3": sai
+            foreach (var ob in FindObjectsByType<ObjectiveHUDManger>(FindObjectsSortMode.None))
+                if (ob.objectivePanel != null)
+                {
+                    var cg = ob.objectivePanel.GetComponent<CanvasGroup>(); if (cg == null) cg = ob.objectivePanel.gameObject.AddComponent<CanvasGroup>();
+                    cg.alpha = 0f; cg.blocksRaycasts = false;
+                }
             foreach (var tx in FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None))
             {
                 if (tx == null) continue;

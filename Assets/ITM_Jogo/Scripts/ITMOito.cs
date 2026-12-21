@@ -229,12 +229,13 @@ namespace ITMJogo
             float altSol = sol != null ? Vector3.Angle(sol.transform.forward, Vector3.down) : 40f;   // 0 = sol a pique
             bool noite = lumFog < 0.2f || (sol != null && sol.intensity < 0.7f);
             bool tarde = !noite && (altSol > 62f || (sol != null && sol.color.r > sol.color.b * 1.35f));
+            if (noite && sol != null && sol.intensity < 0.85f) sol.intensity = 0.85f;   // luar
             var bl = perfil.Add<UnityEngine.Rendering.Universal.Bloom>(true);
             if (bl != null) { bl.threshold.Override(noite ? 0.85f : 1.1f); bl.intensity.Override(noite ? 0.8f : 0.35f); bl.scatter.Override(0.6f); }
             var tm = perfil.Add<UnityEngine.Rendering.Universal.Tonemapping>(true);
             if (tm != null) tm.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.Neutral);
             var ca = perfil.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
-            if (ca != null) { ca.contrast.Override(noite ? 10f : 8f); ca.saturation.Override(noite ? 8f : 14f); ca.postExposure.Override(noite ? 0.3f : tarde ? 0.12f : 0.18f); }
+            if (ca != null) { ca.contrast.Override(noite ? 10f : 8f); ca.saturation.Override(noite ? 8f : 14f); ca.postExposure.Override(noite ? 0.62f : tarde ? 0.12f : 0.18f); }
             var wb = perfil.Add<UnityEngine.Rendering.Universal.WhiteBalance>(true);
             if (wb != null) { wb.temperature.Override(noite ? -10f : tarde ? 12f : 3f); wb.tint.Override(noite ? 4f : 0f); }
             var lgg = perfil.Add<UnityEngine.Rendering.Universal.LiftGammaGain>(true);
@@ -258,7 +259,7 @@ namespace ITMJogo
             if (RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Flat)
             {
                 var a = RenderSettings.ambientLight; float lum = a.r * 0.3f + a.g * 0.59f + a.b * 0.11f;
-                float min = noite ? 0.22f : 0.38f;
+                float min = noite ? 0.36f : 0.38f;   // 21/12: 0,22 -> 0,36 (no Rio A-B não se viam as casas)
                 if (lum < min && lum > 0.001f) RenderSettings.ambientLight = a * (min / lum);
             }
         }

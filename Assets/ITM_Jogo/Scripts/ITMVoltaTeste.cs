@@ -81,8 +81,8 @@ namespace ITMJogo
             if (kart == null) { Escrever("== " + nome + "  SEM KART DO JOGADOR"); yield break; }
             float arranque = Time.realtimeSinceStartup - t0;
             int n = pista.pontos.Length; idx = pista.MaisProximo(kart.transform.position, -1, out dist);
-            int total = pista.fimIdx > 0 ? pista.fimIdx - idx - 2 : n; if (total < 20) total = n;
-            var notas = new List<string>(); conduzir = true; encravado = 0f;
+            int idx0 = idx; int total = pista.fimIdx > 0 ? pista.fimIdx - idx - 2 : n; if (total < 20) total = n;
+            maxLotes = maxTri = 0; var notas = new List<string>(); conduzir = true; encravado = 0f;
             float feito = 0f, tMax = Time.time + (pista.fimIdx > 0 ? 330f : 200f), fpsMin = 999f, somaT = 0f, fora = 0f, ini = Time.time; int quadros = 0, lentos = 0, foto = 0, resgates = 0;
             float proxResg = 0f; int ultimoPreso = -999;
             while (feito < total && Time.time < tMax && kart != null && pista != null)
@@ -90,7 +90,8 @@ namespace ITMJogo
                 yield return null;
                 int novo = pista.MaisProximo(kart.transform.position, idx, out dist); if (dist > 30f) novo = pista.MaisProximo(kart.transform.position, -1, out dist);
                 int dif = novo - idx; if (dif > n / 2) dif -= n; else if (dif < -n / 2) dif += n;
-                if (Mathf.Abs(dif) < 60) feito += dif; idx = novo;
+                if (pista.fimIdx > 0) feito = Mathf.Max(feito, novo - idx0); else if (Mathf.Abs(dif) < 60) feito += dif; idx = novo;
+                if (pista.fimIdx > 0 && (pista.JogadorTerminou || novo >= pista.fimIdx - 3)) { feito = total; break; }
                 float dt = Time.unscaledDeltaTime;
                 if (Time.time - ini > 3f) { quadros++; somaT += dt; if (dt > 0.05f) lentos++; fpsMin = Mathf.Min(fpsMin, 1f / Mathf.Max(0.0001f, dt)); }
                 if (dist > pista.larguras[idx] + 1.5f) { fora += dt; if (fora > 1f && notas.Count < 12) { notas.Add("fora da estrada na amostra " + idx + " " + N(kart.transform.position)); fora = -6f; } } else if (fora > 0f) fora = 0f;
@@ -107,13 +108,22 @@ namespace ITMJogo
                     kart.transform.SetPositionAndRotation(p + Vector3.up * 0.8f, Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward));
                     resgates++; encravado = 0f; proxResg = Time.time + 3f;
                 }
-                if (feito >= (foto + 0.35f) * total / l.fotos && foto < l.fotos) { foto++; yield return Foto(nome + "_" + foto.ToString("00")); }
+                if (feito >= (foto + 0.35f) * total / l.fotos && foto < l.fotos) { foto++; Contas(); yield return Foto(nome + "_" + foto.ToString("00")); }
             }
             conduzir = false;
             Escrever("== " + nome + "  " + (feito >= total ? "volta completa" : "NÃO ACABOU (" + N(100f * feito / total) + " %)") + " em " + N(Time.time - ini) + " s · carregou+partida " + N(arranque) + " s · fps médio " + N(quadros / Mathf.Max(0.01f, somaT)) +
-                     " · fps pior " + N(fpsMin) + " · quadros > 50 ms: " + lentos + " · resgates " + resgates + (Camera.main == null ? " · SEM MainCamera" : ""));
+                     " · fps pior " + N(fpsMin) + " · quadros > 50 ms: " + lentos + " · resgates " + resgates + " · até " + maxLotes + " lotes e " + N(maxTri / 1e6f) + " M triângulos" + (Camera.main == null ? " · SEM MainCamera" : ""));
             foreach (var s in notas) Escrever("   - " + s);
             foreach (var s in erros) Escrever("   ! " + s);
+        }
+
+        // lotes e triângulos do Editor (janela Stats), por reflexão para o jogo não depender do UnityEditor
+        int maxLotes, maxTri; static System.Type st;
+        void Contas()
+        {
+            if (st == null) st = System.Type.GetType("UnityEditor.UnityStats, UnityEditor") ?? System.Type.GetType("UnityEditor.UnityStats, UnityEditor.CoreModule");
+            if (st == null) return;
+            try { maxLotes = Mathf.Max(maxLotes, System.Convert.ToInt32(st.GetProperty("batches").GetValue(null, null))); maxTri = Mathf.Max(maxTri, System.Convert.ToInt32(st.GetProperty("triangles").GetValue(null, null))); } catch { }
         }
 
         IEnumerator Foto(string nome)

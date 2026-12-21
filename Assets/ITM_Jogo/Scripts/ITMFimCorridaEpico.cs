@@ -203,7 +203,7 @@ namespace ITMJogo
             matPart = new Material(shd);
             matPart.mainTexture = tx;
             if (matPart.HasProperty("_BaseMap")) matPart.SetTexture("_BaseMap", tx);
-            if (matPart.HasProperty("_Surface")) { matPart.SetFloat("_Surface", 1f); matPart.SetFloat("_Blend", 2f); matPart.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); matPart.renderQueue = 3000; }
+            ITMTransparencia.Por(matPart);
             return matPart;
         }
 

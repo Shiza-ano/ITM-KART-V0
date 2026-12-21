@@ -166,9 +166,9 @@ namespace ITMJogo
                     if (sky != null && sky.HasProperty("_Tint")) sky.SetColor("_Tint", new Color(1f, 0.7f, 0.55f));
                     break;
                 case ITMCondicoes.Hora.Noite:
-                    if (sol) { sol.color = new Color(0.55f, 0.65f, 1f); sol.intensity = 0.28f; sol.transform.rotation = Quaternion.Euler(35, 40, 0); }
+                    if (sol) { sol.color = new Color(0.55f, 0.65f, 1f); sol.intensity = 0.7f; sol.transform.rotation = Quaternion.Euler(35, 40, 0); }
                     RenderSettings.ambientMode = AmbientMode.Flat;
-                    RenderSettings.ambientLight = new Color(0.12f, 0.14f, 0.24f);
+                    RenderSettings.ambientLight = new Color(0.27f, 0.31f, 0.48f);   // 21/12: noite de luar (antes não se via o cenário)
                     RenderSettings.fogColor = new Color(0.05f, 0.06f, 0.12f);
                     if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.12f);
                     FarolDosKarts();
@@ -198,13 +198,13 @@ namespace ITMJogo
             switch (c)
             {
                 case ITMCondicoes.Clima.Chuva:
-                    chuva = Particulas("ITM_Chuva", new Color(0.75f, 0.82f, 0.95f, 0.55f), 2600, 26f, new Vector3(0.03f, 1.1f, 0.03f), true);
+                    chuva = Particulas("ITM_Chuva", new Color(0.82f, 0.88f, 0.97f, 0.42f), 3200, 26f, new Vector3(0.03f, 1.1f, 0.03f), true);
                     Molhado(0.72f, 0.82f);
                     PorPocas(14);
                     Nevoeiro(ITMCondicoes.HoraAtual == ITMCondicoes.Hora.Noite ? new Color(0.07f, 0.08f, 0.13f) : new Color(0.55f, 0.6f, 0.68f), 40f, 420f);
                     break;
                 case ITMCondicoes.Clima.Neve:
-                    neve = Particulas("ITM_Neve", new Color(1f, 1f, 1f, 0.9f), 1400, 3.2f, new Vector3(0.12f, 0.12f, 0.12f), false);
+                    neve = Particulas("ITM_Neve", new Color(1f, 1f, 1f, 0.95f), 3000, 3.4f, new Vector3(0.16f, 0.12f, 0.12f), false);
                     Molhado(0.35f, 1.15f);
                     ITMNeveMapa.Aplicar();   // REMAKE: o mapa inteiro fica com neve
                     Nevoeiro(ITMCondicoes.HoraAtual == ITMCondicoes.Hora.Noite ? new Color(0.12f, 0.14f, 0.2f) : new Color(0.82f, 0.86f, 0.92f), 30f, 320f);
@@ -262,11 +262,11 @@ namespace ITMJogo
             mat.color = cor;
             r.sharedMaterial = mat;
             r.renderMode = riscos ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
-            if (riscos) { r.velocityScale = 0.045f; r.lengthScale = 1.2f; }
+            if (riscos) { r.velocityScale = 0.05f; r.lengthScale = 2f; r.maxParticleSize = 0.35f; } else r.maxParticleSize = 0.03f;   // perto da câmara não tapam o ecrã
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             var main = ps.main;
             main.maxParticles = max; main.startLifetime = riscos ? 1.2f : 7f; main.startSpeed = 0f;
-            main.startSize = riscos ? new ParticleSystem.MinMaxCurve(0.09f, 0.14f) : new ParticleSystem.MinMaxCurve(tam.x * 0.6f, tam.x * 1.5f);
+            main.startSize = riscos ? new ParticleSystem.MinMaxCurve(0.022f, 0.04f) : new ParticleSystem.MinMaxCurve(tam.x * 0.6f, tam.x * 1.5f);
             main.startColor = cor; main.simulationSpace = ParticleSystemSimulationSpace.World; main.gravityModifier = 0f;
             main.prewarm = false;
             var em = ps.emission; em.rateOverTime = max / main.startLifetime.constant;
@@ -313,18 +313,24 @@ namespace ITMJogo
                     cands.Add(mf.transform.TransformPoint((v[k] + v[k + 1]) * 0.5f));
             }
             if (cands.Count < 10) return;
+            // 21/12: poças de recorte irregular e transparentes, coladas à inclinação da estrada (eram elipses pretas opacas)
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-            mat.color = new Color(0.12f, 0.14f, 0.18f);
+            mat.mainTexture = ITMTransparencia.TexPoca(); if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", mat.mainTexture);
+            mat.color = new Color(0.20f, 0.25f, 0.32f, 0.62f); if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", mat.color);
+            ITMTransparencia.Por(mat);
             if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.95f);
             for (int i = 0; i < n; i++)
             {
                 var p = cands[(int)((i + 0.5f) / n * cands.Count + Random.Range(-3, 4) + cands.Count) % cands.Count];
                 p += new Vector3(Random.Range(-2.5f, 2.5f), 0.03f, Random.Range(-2.5f, 2.5f));
-                var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                var g = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 g.name = "ITM_Poca";
                 Destroy(g.GetComponent<Collider>());
+                RaycastHit hp; Vector3 nn = Vector3.up;
+                if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out hp, 5f, ~(1 << 2), QueryTriggerInteraction.Ignore)) { nn = hp.normal; p = hp.point + nn * 0.03f; }
                 g.transform.position = p;
-                g.transform.localScale = new Vector3(Random.Range(2.6f, 4.2f), 0.01f, Random.Range(2.2f, 3.6f));
+                g.transform.rotation = Quaternion.LookRotation(-nn, Quaternion.Euler(0, Random.Range(0f, 360f), 0) * Vector3.forward);
+                g.transform.localScale = new Vector3(Random.Range(3f, 4.8f), Random.Range(2.4f, 3.8f), 1f);
                 g.GetComponent<MeshRenderer>().sharedMaterial = mat;
                 pocas.Add(p);
             }

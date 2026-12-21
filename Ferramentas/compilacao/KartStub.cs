@@ -27,3 +27,6 @@ namespace KartGame.Track   // V2.1s
 {
     public class TimeDisplay : UnityEngine.MonoBehaviour { public UnityEngine.MonoBehaviour bestLapText, currentLapText, finishedLapsParent; }
 }
+
+public class UITable : UnityEngine.MonoBehaviour { }
+public class ObjectiveHUDManger : UnityEngine.MonoBehaviour { public UITable objectivePanel; }

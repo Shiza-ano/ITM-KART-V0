@@ -180,7 +180,7 @@ namespace ITMJogo
                 }
                 l.num.text = (i + 1) + ".º";
                 l.fundo.color = eu ? new Color(1f, 0.62f, 0.11f, 0.9f) : new Color(0.071f, 0.078f, 0.165f, 0.75f);
-                l.num.color = eu ? ITMUI.AzulEscuro : Color.white;
+                l.num.color = Color.white;   // 21/12: azul-escuro com contorno azul-escuro não se lia
                 l.rt.localScale = Vector3.one * (eu ? 1.08f : 1f);
             }
         }
@@ -337,7 +337,8 @@ namespace ITMJogo
         void MontarItem()
         {
             caixaItem = ITMUI.Img(raiz, "Item", "Sprites/painel", new Color(0.071f, 0.078f, 0.165f, 0.7f));
-            var r = Canto(caixaItem.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(130, 130));
+            var r = Canto(caixaItem.rectTransform, new Vector2(0.5f, 1), new Vector2(0, pista != null && pista.fimIdx > 0 ? -84 : -24), new Vector2(130, 130));
+            // 21/12: nas A-B desce 60 px para a barra de progresso (com as caras) não lhe passar por cima
             var mold = ITMUI.Img(r, "Moldura", "Sprites/moldura", ITMUI.Laranja);
             ITMUI.Encher(mold.rectTransform);
             // v0.9n: a caixa enche-se (de baixo para cima) enquanto o poder único recarrega
