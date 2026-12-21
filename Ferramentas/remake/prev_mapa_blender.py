@@ -293,6 +293,8 @@ def main():
     d = json.load(open(os.path.join(MAPAS, nome + '.json')))
     A = np.array(d['amostras'], float).reshape(-1, 4); P = A[:, :3]; Wd = A[:, 3]; N = len(P)
     cam = P[idx % N]; alvo = P[(idx + frente) % N]
+    if os.environ.get('CAM'):   # câmara à mão: CAM="x,y,z" ALVO="x,y,z" (coordenadas do Unity)
+        cam = np.array([float(v) for v in os.environ['CAM'].split(',')]); alvo = np.array([float(v) for v in os.environ['ALVO'].split(',')]); alt = 0.0
     centro = (cam + alvo) / 2
     bpy.ops.wm.read_factory_settings(use_empty=True)
     L = Lote(); rnd = random.Random(5)
@@ -335,7 +337,7 @@ def main():
     L.criar(lambda nm: material(nm, *MATDEF[nm][:2], **MATDEF[nm][2]))
     # câmara atrás do kart, a olhar para a frente da pista
     sc = bpy.context.scene
-    cb = para_blender(np.array([cam + [0, alt, 0]]))[0]; ab = para_blender(np.array([alvo + [0, 1.5, 0]]))[0]
+    cb = para_blender(np.array([cam + [0, alt, 0]]))[0]; ab = para_blender(np.array([alvo + [0, 0 if os.environ.get('CAM') else 1.5, 0]]))[0]
     camd = bpy.data.cameras.new('cam'); camd.lens = 22; camd.clip_end = 2000
     co = bpy.data.objects.new('cam', camd); sc.collection.objects.link(co); co.location = cb
     dv = ab - cb; co.rotation_mode = 'XYZ'

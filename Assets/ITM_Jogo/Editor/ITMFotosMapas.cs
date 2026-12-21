@@ -3,6 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace ITMJogo.Editor
 {
@@ -65,6 +66,10 @@ namespace ITMJogo.Editor
             { "ITM_Colgaia", new[] { new Vector3(-10f, 42f, -165f), new Vector3(-12f, 6f, -40f) } },
             // v0.9u: o morro da favela com as bandeirinhas, as pipas e o Cristo ao fundo
             { "ITM_Favela", new[] { new Vector3(-70f, 42f, -70f), new Vector3(-30f, 38f, 200f) } },
+            // 21/12 (feedback: "foto do Mónaco com a câmara num sítio péssimo", "foto do Rio A-B estragada"):
+            // Mónaco visto do mar, por cima do porto com os iates e a cidade atrás; Rio A-B a descer a rua da favela
+            { "ITM_Monaco", new[] { new Vector3(40f, 38f, -175f), new Vector3(0f, 10f, -20f) } },
+            { "ITM_RioAB", new[] { new Vector3(218.1f, 305.2f, 299.6f), new Vector3(358.1f, 271.6f, 299.6f) } },
             // V2.1: a câmara à mão do Rio A-B (praia/Pão de Açúcar) dava uma foto com o chão cor-de-rosa e montes pretos: saiu
         };
 
@@ -94,7 +99,7 @@ namespace ITMJogo.Editor
             { "ITM_Liberdade", "rk1" },
             { "ITM_Mecha", "rk1" },
             { "ITM_Minhocao", "rk1" },
-            { "ITM_Monaco", "rk1" },
+            { "ITM_Monaco", "rk2" },
             { "ITM_MonacoAB", "rk1" },
             { "ITM_Natal", "rk1" },
             { "ITM_NeoPorto", "rk1" },
@@ -104,7 +109,7 @@ namespace ITMJogo.Editor
             { "ITM_Porto", "rk1" },
             { "ITM_PortoAB", "rk1" },
             { "ITM_Reentrada", "rk1" },
-            { "ITM_RioAB", "rk1" },
+            { "ITM_RioAB", "rk2" },
             { "ITM_RioLava", "rk1" },
             { "ITM_TemploAura", "rk1" },
         };
@@ -153,6 +158,7 @@ namespace ITMJogo.Editor
                     if (!Sitio.TryGetValue(m.cena, out s)) s = m.ab ? SitioAB : new Vector3(0.1f, 26f, 11f);
                     string ficheiro = PastaFotos + m.foto.Substring(m.foto.LastIndexOf('/') + 1) + ".png";
                     Vector3[] mao;
+                    CenaFoto = m.cena;
                     bool ok = Manual.TryGetValue(m.cena, out mao) ? Foto(mao[0], mao[1], ficheiro) : Foto(d.amostras, s, ficheiro);
                     if (ok) feitas.Add(m.nome);
                 }
@@ -213,7 +219,25 @@ namespace ITMJogo.Editor
             return Foto(atras + Vector3.up * sitio.z, Vector3.Lerp(aqui, frente, 0.6f) + Vector3.up * 1.5f, ficheiro);
         }
 
+        // 21/12: mapas de noite cuja foto saía quase preta — durante a foto a luz ambiente sobe (o mapa não muda)
+        static readonly HashSet<string> FotoClara = new HashSet<string> { "ITM_RioAB", "ITM_Monaco" };
+        public static string CenaFoto;
+
         static bool Foto(Vector3 pos, Vector3 alvo, string ficheiro)
+        {
+            var ambAntes = RenderSettings.ambientLight; var modoAntes = RenderSettings.ambientMode; float nevAntes = RenderSettings.fogDensity; bool fogAntes = RenderSettings.fog;
+            bool clara = CenaFoto != null && FotoClara.Contains(CenaFoto);
+            if (clara)
+            {
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.62f, 0.66f, 0.8f);
+                RenderSettings.fog = false;
+            }
+            try { return FotoDentro(pos, alvo, ficheiro); }
+            finally { if (clara) { RenderSettings.ambientLight = ambAntes; RenderSettings.ambientMode = modoAntes; RenderSettings.fog = fogAntes; RenderSettings.fogDensity = nevAntes; } }
+        }
+
+        static bool FotoDentro(Vector3 pos, Vector3 alvo, string ficheiro)
         {
 
             var go = new GameObject("ITM Camara Foto");
