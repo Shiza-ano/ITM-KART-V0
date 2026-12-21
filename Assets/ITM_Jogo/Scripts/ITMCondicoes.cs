@@ -201,13 +201,13 @@ namespace ITMJogo
                     chuva = Particulas("ITM_Chuva", new Color(0.75f, 0.82f, 0.95f, 0.55f), 2600, 26f, new Vector3(0.03f, 1.1f, 0.03f), true);
                     Molhado(0.72f, 0.82f);
                     PorPocas(14);
-                    Nevoeiro(new Color(0.55f, 0.6f, 0.68f), 40f, 420f);
+                    Nevoeiro(ITMCondicoes.HoraAtual == ITMCondicoes.Hora.Noite ? new Color(0.07f, 0.08f, 0.13f) : new Color(0.55f, 0.6f, 0.68f), 40f, 420f);
                     break;
                 case ITMCondicoes.Clima.Neve:
                     neve = Particulas("ITM_Neve", new Color(1f, 1f, 1f, 0.9f), 1400, 3.2f, new Vector3(0.12f, 0.12f, 0.12f), false);
                     Molhado(0.35f, 1.15f);
                     ITMNeveMapa.Aplicar();   // REMAKE: o mapa inteiro fica com neve
-                    Nevoeiro(new Color(0.82f, 0.86f, 0.92f), 30f, 320f);
+                    Nevoeiro(ITMCondicoes.HoraAtual == ITMCondicoes.Hora.Noite ? new Color(0.12f, 0.14f, 0.2f) : new Color(0.82f, 0.86f, 0.92f), 30f, 320f);
                     break;
                 case ITMCondicoes.Clima.Nevoeiro:
                     Nevoeiro(new Color(0.7f, 0.72f, 0.76f), 6f, 46f);
@@ -251,7 +251,7 @@ namespace ITMJogo
         ParticleSystem Particulas(string nome, Color cor, int max, float vel, Vector3 tam, bool riscos)
         {
             var g = new GameObject(nome);
-            if (cam != null) { g.transform.SetParent(cam.transform, false); g.transform.localPosition = new Vector3(0, riscos ? 16f : 12f, riscos ? 14f : 18f); }
+            if (cam != null) g.transform.position = cam.transform.position + Vector3.up * 14f;
             var ps = g.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var r = g.GetComponent<ParticleSystemRenderer>();
@@ -266,7 +266,7 @@ namespace ITMJogo
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             var main = ps.main;
             main.maxParticles = max; main.startLifetime = riscos ? 1.2f : 7f; main.startSpeed = 0f;
-            main.startSize = riscos ? new ParticleSystem.MinMaxCurve(0.04f, 0.07f) : new ParticleSystem.MinMaxCurve(tam.x * 0.6f, tam.x * 1.5f);
+            main.startSize = riscos ? new ParticleSystem.MinMaxCurve(0.09f, 0.14f) : new ParticleSystem.MinMaxCurve(tam.x * 0.6f, tam.x * 1.5f);
             main.startColor = cor; main.simulationSpace = ParticleSystemSimulationSpace.World; main.gravityModifier = 0f;
             main.prewarm = false;
             var em = ps.emission; em.rateOverTime = max / main.startLifetime.constant;
@@ -370,13 +370,14 @@ namespace ITMJogo
 
         void LateUpdate()
         {
-            // a chuva e a neve seguem a câmara (a câmara pode mudar no início da corrida)
-            if (Camera.main != null && Camera.main != cam && (chuva != null || neve != null))
-            {
-                cam = Camera.main;
-                foreach (var ps in new[] { chuva, neve })
-                    if (ps != null) { ps.transform.SetParent(cam.transform, false); ps.transform.localPosition = new Vector3(0, 14f, 10f); }
-            }
+            // a chuva e a neve seguem a câmara SEM serem filhas dela: a câmara da apresentação do início é destruída e
+            // levava a chuva com ela (era por isso que nunca chovia). Só a posição e o rumo (yaw), nunca a inclinação.
+            var c = Camera.main;
+            if (c == null) return;
+            cam = c;
+            var fr = c.transform.forward; fr.y = 0f; if (fr.sqrMagnitude < 0.01f) fr = Vector3.forward; fr.Normalize();
+            if (chuva != null) { chuva.transform.position = c.transform.position + Vector3.up * 16f + fr * 14f; chuva.transform.rotation = Quaternion.LookRotation(fr); }
+            if (neve != null) { neve.transform.position = c.transform.position + Vector3.up * 12f + fr * 18f; neve.transform.rotation = Quaternion.LookRotation(fr); }
         }
     }
 
