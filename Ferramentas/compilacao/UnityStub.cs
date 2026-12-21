@@ -733,10 +733,13 @@ namespace UnityEngine
         public static void DrawWireCube(Vector3 a, Vector3 s) { }
         public static void DrawRay(Vector3 a, Vector3 b) { }
     }
+    public enum LogType { Error, Assert, Warning, Log, Exception }
     public static class Application
     {
         public static bool isPlaying { get { return true; } }
         public static event System.Action quitting;
+        public delegate void LogCallback(string c, string s, LogType t);
+        public static event LogCallback logMessageReceived;
         public static string companyName { get { return ""; } }
         public static string productName { get { return ""; } }
         public static bool isEditor { get { return false; } }
@@ -948,6 +951,7 @@ namespace UnityEngine
         public void Apply(bool m, bool r) { }
         public bool LoadImage(byte[] d) { return true; }
         public byte[] EncodeToPNG() { return null; }
+        public byte[] EncodeToJPG(int q) { return null; }
         public void ReadPixels(Rect r, int x, int y) { }
         public bool isReadable { get { return true; } }
     }
@@ -1176,7 +1180,7 @@ namespace UnityEngine
     public enum LightShadows { None, Hard, Soft }
     public enum LightRenderMode { Auto, ForcePixel, ForceVertex }
     public class GUIUtility { public static string systemCopyBuffer { get; set; } }
-    public static class ScreenCapture { public static void CaptureScreenshot(string f, int superSize = 1) { } }
+    public static class ScreenCapture { public static void CaptureScreenshot(string f, int superSize = 1) { } public static Texture2D CaptureScreenshotAsTexture(int superSize = 1) { return null; } }
     public class Light : Behaviour
     {
         public LightmapBakeType lightmapBakeType { get; set; }
