@@ -197,7 +197,7 @@ namespace ITMJogo.Editor
                 case "g_cil": m = malhaCilindro; mtx = TRS(p + Vector3.up * s.y * 0.5f, r, new Vector3(s.x, s.y * 0.5f, s.z)); break;
                 case "g_esf": m = malhaEsfera; mtx = TRS(p + Vector3.up * s.y * 0.5f, r, s); break;
                 // 21/12: rocha facetada (low-poly) em vez do "ovo deitado" — 8 feitios, escolhidos pela posição
-                case "g_rocha": m = RochaMalha(Mathf.Abs(Mathf.RoundToInt(o.x * 7f + o.z * 13f)) % 8); mtx = TRS(p + Vector3.up * s.y * 0.42f, r, s); break;
+                case "g_rocha": m = RochaMalha(Mathf.Abs(Mathf.RoundToInt(o.x * 7f + o.z * 13f)) % 8); mtx = TRS(p + Vector3.up * s.y * 0.16f, r, s); break;   // base achatada a -0,175 → assenta em p
                 // altura negativa = virado para baixo (rodar 180 graus em vez de escala negativa, que estraga as faces ao juntar malhas)
                 case "g_cone": m = Cone(); mtx = s.y < 0 ? TRS(p, r * Quaternion.Euler(180, 0, 0), new Vector3(s.x, -s.y, s.z)) : TRS(p, r, s); break;
                 case "g_pir": m = Piramide(); mtx = s.y < 0 ? TRS(p, r * Quaternion.Euler(180, 0, 0), new Vector3(s.x, -s.y, s.z)) : TRS(p, r, s); break;

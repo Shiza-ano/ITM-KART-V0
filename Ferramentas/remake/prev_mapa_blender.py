@@ -292,7 +292,7 @@ def generico(L, o):
     elif tipo in ('g_cone', 'g_pir'):
         if s[1] < 0: L.cone(m, p, R0 @ rot_unity(180), (s[0], -s[1], s[2]), pir=tipo == 'g_pir')
         else: L.cone(m, p, R0, s, pir=tipo == 'g_pir')
-    elif tipo == 'g_rocha': L.malha_rocha(m, p + [0, s[1] * 0.42, 0], R0, s, int(abs(round(o['p'][0] * 7 + o['p'][2] * 13))) % 8)
+    elif tipo == 'g_rocha': L.malha_rocha(m, p + [0, s[1] * 0.16, 0], R0, s, int(abs(round(o['p'][0] * 7 + o['p'][2] * 13))) % 8)
     elif tipo == 'g_cilh': L.cil(m, p + [0, s[1] / 2, 0], R0 @ rot_unity(90), (s[0], s[2] / 2, s[1]))
 
 
