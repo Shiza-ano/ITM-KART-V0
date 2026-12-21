@@ -255,7 +255,7 @@ namespace ITMJogo
             var ps = g.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var r = g.GetComponent<ParticleSystemRenderer>();
-            var mat = new Material(ITMFimCorridaEpico.MatParticula());
+            var mat = new Material(ITMFimCorrida.MatParticula());
             if (riscos) mat.mainTexture = TexRisco();
             if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", mat.mainTexture);
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", cor);

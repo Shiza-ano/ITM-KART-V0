@@ -1388,7 +1388,7 @@ namespace UnityEngine
         public struct SizeOverLifetimeModule { public bool enabled { get; set; } public MinMaxCurve size { get; set; } }
         public struct RotationOverLifetimeModule { public bool enabled { get; set; } public MinMaxCurve z { get; set; } }
         public struct VelocityOverLifetimeModule { public bool enabled { get; set; } public MinMaxCurve x { get; set; } public MinMaxCurve y { get; set; } public MinMaxCurve z { get; set; } public ParticleSystemSimulationSpace space { get; set; } }
-        public struct NoiseModule { public bool enabled { get; set; } public MinMaxCurve strength { get; set; } public float frequency { get; set; } }
+        public struct NoiseModule { public bool enabled { get; set; } public MinMaxCurve strength { get; set; } public float frequency { get; set; } public MinMaxCurve scrollSpeed { get; set; } }
         public struct TrailModule { public bool enabled { get; set; } }
     }
     public enum ParticleSystemCurveMode { Constant, Curve, TwoCurves, TwoConstants }
