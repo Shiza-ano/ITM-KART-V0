@@ -16,9 +16,10 @@ namespace ITMJogo
     //  em QUALQUER ecrã (ITMJornada):   Z  zera o jogo   C  +10 000 moedas
     //  (apagados na V2.1p: M, K, N, F, U, B, H — o que faziam está no painel J)
     // Não aparecem em lado nenhum do jogo.
+    // 21/12: CTRL+SHIFT+ALT+F numa corrida = ACABAR A CORRIDA já (o jogador ganha em 1.º; para testar mapas sem as 3 voltas).
     public static class ITMAdmin
     {
-        static bool Combo()
+        public static bool Combo()
         {
             return (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
                 && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))

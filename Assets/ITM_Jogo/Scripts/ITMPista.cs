@@ -365,6 +365,14 @@ namespace ITMJogo
         {
             LimparHudKarting();
             if (pontos == null || pontos.Length < 2) return;
+            // 21/12 ADMIN: CTRL+SHIFT+ALT+F acaba a corrida já, com o jogador em 1.º (para testar os mapas depressa)
+            if (Comecou && jogador != null && jogador.voltas < voltas && !ITMOnline.EmCorrida && ITMAdmin.Combo() && Input.GetKeyDown(KeyCode.F))
+            {
+                while (jogador.temposVolta.Count < voltas) { jogador.temposVolta.Add(Mathf.Max(1f, TempoCorrida - jogador.inicioVolta)); jogador.inicioVolta = TempoCorrida; }
+                jogador.voltas = voltas; jogador.tempoFim = TempoCorrida;
+                if (jogador2 != null && jogador2.voltas < voltas) { jogador2.voltas = voltas; jogador2.tempoFim = TempoCorrida + 1f; }
+                ITMAvisos.Mostrar("ADMIN: CORRIDA ACABADA", "CTRL+SHIFT+ALT+F", ITMUI.Amarelo);
+            }
             int n = pontos.Length;
             // as verificações (preso, contramão, fora da pista) só contam depois do PARTIR!
             float t = Comecou ? Time.time - inicio + 4f : 0f;
