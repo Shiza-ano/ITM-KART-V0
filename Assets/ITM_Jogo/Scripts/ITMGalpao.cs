@@ -443,6 +443,9 @@ namespace ITMJogo
                 return;
             }
             pontos.RemoveAll(q => q.tipo == "deco" && q.idx == System.Array.IndexOf(ITMGalpao.Decos, d));
+            // 21/12 (noite): as decorações compradas também se USAM (E): jukebox/DJ mudam a música, sofá para sentar,
+            // frigorífico, troféus, arcade e pódio têm reação
+            if (System.Array.IndexOf(Usaveis, d.id) >= 0) { pontos.RemoveAll(q => q.tipo == "usar" && q.idx == System.Array.IndexOf(ITMGalpao.Decos, d)); pontos.Add(new Ponto { p = g.position, tipo = "usar", idx = System.Array.IndexOf(ITMGalpao.Decos, d), t = g }); }
             switch (d.id)
             {
                 case "luzes":
@@ -692,6 +695,16 @@ namespace ITMJogo
             if (Input.GetKeyDown(KeyCode.L)) { AbrirLoja(); return; }
             if (Input.GetKeyDown(KeyCode.C)) { AbrirPersonalizar(); return; }
             yawCam += Input.GetAxis("Mouse X") * 2.4f; pitchCam = Mathf.Clamp(pitchCam - Input.GetAxis("Mouse Y") * 1.6f, -5f, 50f);
+            if (sentado)
+            {
+                if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.S)) { sentado = false; cc.enabled = false; jogador.position += (modelo != null ? modelo.forward : Vector3.forward) * 1.2f; cc.enabled = true; }
+                if (rig != null) { if (rig.pernaE) rig.pernaE.localRotation = Quaternion.Euler(-80f, 0, 0); if (rig.pernaD) rig.pernaD.localRotation = Quaternion.Euler(-80f, 0, 0); }
+                var alvoS = jogador.position + Vector3.up * 1.1f;
+                camT.position = CamDentro(alvoS, alvoS + Quaternion.Euler(pitchCam, yawCam, 0) * new Vector3(0, 0.6f, -5.2f)); camT.LookAt(alvoS);
+                txtPrompt.text = "<size=28>E: LEVANTAR</size>"; Atualizar();
+                yawCam += Input.GetAxis("Mouse X") * 2.4f; pitchCam = Mathf.Clamp(pitchCam - Input.GetAxis("Mouse Y") * 1.6f, -5f, 50f);
+                return;
+            }
             var ent = new Vector3((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0), 0f, (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0));
             var rot = Quaternion.Euler(0, yawCam, 0);
             var mov = rot * ent.normalized * (Input.GetKey(KeyCode.LeftShift) ? 6.5f : 3.8f);
@@ -707,10 +720,22 @@ namespace ITMJogo
                 if (rig.bracoE) rig.bracoE.localRotation = Quaternion.Euler(-a * 0.8f, 0, -8f); if (rig.bracoD) rig.bracoD.localRotation = Quaternion.Euler(a * 0.8f, 0, 8f);
             }
             var alvo = jogador.position + Vector3.up * 1.3f;
-            camT.position = alvo + Quaternion.Euler(pitchCam, yawCam, 0) * new Vector3(0, 0.6f, -5.2f);
+            camT.position = CamDentro(alvo, alvo + Quaternion.Euler(pitchCam, yawCam, 0) * new Vector3(0, 0.6f, -5.2f));
             camT.LookAt(alvo);
             Interagir();
             Atualizar();
+        }
+
+        // 21/12 (noite): a câmara deixava de ver o galpão ao encostar a uma parede (ia para fora). Fica sempre dentro
+        // do armazém e chega-se ao jogador se houver alguma coisa (móvel, kart) no meio.
+        Vector3 CamDentro(Vector3 alvo, Vector3 quer)
+        {
+            var dir = quer - alvo; float dist = dir.magnitude;
+            RaycastHit h;
+            if (dist > 0.01f && Physics.SphereCast(alvo, 0.25f, dir / dist, out h, dist, ~0, QueryTriggerInteraction.Ignore) && h.transform != jogador && !h.transform.IsChildOf(jogador))
+                quer = alvo + dir / dist * Mathf.Max(0.8f, h.distance - 0.1f);
+            quer.x = Mathf.Clamp(quer.x, -L + 0.6f, L - 0.6f); quer.z = Mathf.Clamp(quer.z, -P + 0.6f, P - 0.6f); quer.y = Mathf.Clamp(quer.y, 0.5f, ALT - 0.5f);
+            return quer;
         }
 
         void Interagir()
@@ -763,7 +788,56 @@ namespace ITMJogo
                     }
                 }
             }
-            txtPrompt.text = texto;
+            else if (melhor.tipo == "usar")
+            {
+                var d = ITMGalpao.Decos[melhor.idx];
+                texto = "<color=#FFC23D>" + d.nome + "</color>\n<size=28>E: " + AcaoDe(d.id) + "</size>";
+                if (Input.GetKeyDown(KeyCode.E)) Usar(d.id, melhor.t);
+            }
+            txtPrompt.text = sentado ? "<size=28>E: LEVANTAR</size>" : texto;
+        }
+
+        static readonly string[] Usaveis = { "jukebox", "dj", "sofa", "frigo", "trofeus", "arcade", "podio", "pingue", "bilhar" };
+        static string AcaoDe(string id)
+        {
+            switch (id)
+            {
+                case "jukebox": case "dj": return "MUDAR A MÚSICA";
+                case "sofa": return "SENTAR";
+                case "frigo": return "TIRAR UMA BEBIDA";
+                case "trofeus": return "VER AS TAÇAS";
+                case "arcade": return "JOGAR";
+                case "podio": return "SUBIR AO PÓDIO";
+                default: return "JOGAR UMA PARTIDA";
+            }
+        }
+        bool sentado; int faixa;
+        static readonly string[] Faixas = { "geral_todos_1", "geral_todos_3", "geral_voltas_1", "geral_voltas_2", "geral_ab_1", "mapa_rio_1", "mapa_canyon_1", "mapa_arena", "mapa_mecha_1" };
+        void Usar(string id, Transform t)
+        {
+            switch (id)
+            {
+                case "jukebox": case "dj":
+                    faixa = (faixa + 1) % Faixas.Length;
+                    var clip = ITMMusica.Clip(Faixas[faixa]);
+                    if (clip != null && som != null) { som.clip = clip; som.loop = true; som.volume = 0.55f; som.Play(); }
+                    ITMSons.Clique(); Aviso("<size=40>♪ " + Faixas[faixa].Replace("_", " ").ToUpperInvariant() + "</size>", 1.8f);
+                    break;
+                case "sofa":
+                    sentado = true; if (t != null) { cc.enabled = false; jogador.position = t.position + Vector3.up * 0.1f; cc.enabled = true; if (modelo != null) modelo.rotation = t.rotation * Quaternion.Euler(0, 180f, 0); }
+                    break;
+                case "frigo": ITMSons.Compra(); Aviso("<size=40>GLUP GLUP... +100% DE ENERGIA</size>", 1.6f); break;
+                case "trofeus": Aviso("<size=40>TAÇAS NA ESTANTE: " + ContarTacas() + "</size>", 2f); break;
+                case "arcade": ITMSons.Fanfarra(); Aviso("<size=40>NOVO RECORDE NO ARCADE:  " + Random.Range(12000, 99999) + "</size>", 2f); break;
+                case "podio": if (t != null) { cc.enabled = false; jogador.position = t.position + Vector3.up * 1.2f; cc.enabled = true; } ITMSons.Fanfarra(); Aviso("CAMPEÃO DO GALPÃO!", 2f); break;
+                default: ITMSons.Clique(); Aviso(Random.value < 0.5f ? "<size=40>GANHASTE A PARTIDA!</size>" : "<size=40>PERDESTE... MAIS UMA?</size>", 1.6f); break;
+            }
+        }
+        static int ContarTacas()
+        {
+            int n = 0;
+            for (int t = 0; t < ITMTacasAB.Lista.Length; t++) for (int e = 0; e < 3; e++) if (ITMTacasAB.Feito(t, e)) n++;
+            return n;
         }
 
         void Recarregar() { var p = jogador.position; ITMGalpao.Comecar(); }
