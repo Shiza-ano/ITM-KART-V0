@@ -36,26 +36,31 @@ namespace ITMJogo
         Transform Copo() { var g = Grupo("Copo"); P(g, PrimitiveType.Cylinder, V(0, 0.03f, 0), V(0.012f, 0.03f, 0.012f), C(0xeef6ff, 0.7f)); P(g, PrimitiveType.Cylinder, V(0, 0.1f, 0), V(0.035f, 0.05f, 0.035f), C(0xf3d36b, 0.75f)); return g; }
         Transform Garrafa() { var g = Grupo("Garrafa"); P(g, PrimitiveType.Cylinder, V(0, -0.07f, 0), V(0.05f, 0.07f, 0.05f), C(0x1f5a2a)); P(g, PrimitiveType.Cylinder, V(0, -0.17f, 0), V(0.022f, 0.04f, 0.022f), C(0x1f5a2a)); P(g, PrimitiveType.Cylinder, V(0, -0.21f, 0), V(0.026f, 0.015f, 0.026f), C(0xe3b341)); P(g, PrimitiveType.Cube, V(0, -0.07f, 0.026f), V(0.04f, 0.04f, 0.004f), C(0xf2ecd8)); return g; }
         Transform Moeda() { var g = Grupo("Moeda"); P(g, PrimitiveType.Cylinder, V(0, 0.04f, 0), V(0.07f, 0.006f, 0.07f), C(0xf2c230), 90); P(g, PrimitiveType.Cylinder, V(0, 0.04f, 0.004f), V(0.05f, 0.002f, 0.05f), C(0xffe27a), 90); return g; }
-        Transform Livro(uint capa) { var g = Grupo("Livro"); P(g, PrimitiveType.Cube, V(0, 0.08f, 0.02f), V(0.15f, 0.19f, 0.035f), C(capa), -20); P(g, PrimitiveType.Cube, V(0.004f, 0.08f, 0.02f), V(0.14f, 0.18f, 0.039f), C(0xf7f1e1), -20); P(g, PrimitiveType.Cube, V(0, 0.11f, 0.04f), V(0.08f, 0.02f, 0.002f), C(0xe8c34a), -20); return g; }
+        Transform Livro(uint capa) { var g = Grupo("Livro"); P(g, PrimitiveType.Cube, V(0, 0.05f, 0.1f), V(0.12f, 0.15f, 0.03f), C(capa), -20); P(g, PrimitiveType.Cube, V(0.004f, 0.05f, 0.1f), V(0.11f, 0.14f, 0.034f), C(0xf7f1e1), -20); P(g, PrimitiveType.Cube, V(0, 0.075f, 0.118f), V(0.065f, 0.018f, 0.002f), C(0xe8c34a), -20); return g; }   // 21/12: mais pequeno e à frente da mão (entrava na cabeça)
         Transform Martelo() { var g = Grupo("Martelo"); P(g, PrimitiveType.Cylinder, V(0, -0.11f, 0), V(0.022f, 0.11f, 0.022f), C(0xffd21f)); P(g, PrimitiveType.Cylinder, V(0, -0.25f, 0), V(0.075f, 0.065f, 0.075f), C(0xe8262c), 0, 0, 90); P(g, PrimitiveType.Cylinder, V(0.07f, -0.25f, 0), V(0.077f, 0.012f, 0.077f), C(0x1d6fe0), 0, 0, 90); P(g, PrimitiveType.Cylinder, V(-0.07f, -0.25f, 0), V(0.077f, 0.012f, 0.077f), C(0x1d6fe0), 0, 0, 90); return g; }
-        Transform Guitarra(uint corpo, uint braco)
+        // 21/12: guitarra mais baixa (à cintura) e com o braço quase na horizontal — antes subia a 52° e atravessava a cara.
+        // esc: 1 = elétrica do Jhonny, 0,85 = viola do mariachi
+        Transform Guitarra(uint corpo, uint braco, float esc = 1f)
         {
             var g = Grupo("Guitarra");
-            P(g, PrimitiveType.Sphere, V(0.03f, 0.47f, 0.2f), V(0.26f, 0.3f, 0.08f), C(corpo));
-            P(g, PrimitiveType.Sphere, V(-0.03f, 0.58f, 0.2f), V(0.19f, 0.2f, 0.075f), C(corpo));
-            P(g, PrimitiveType.Cylinder, V(0.01f, 0.5f, 0.245f), V(0.07f, 0.004f, 0.07f), C(0x111111), 90);
-            P(g, PrimitiveType.Cube, V(-0.19f, 0.71f, 0.22f), V(0.05f, 0.42f, 0.03f), C(braco), 0, 0, 52);
-            P(g, PrimitiveType.Cube, V(-0.37f, 0.86f, 0.22f), V(0.07f, 0.11f, 0.03f), C(0x222222), 0, 0, 52);
-            for (int k = 0; k < 4; k++) P(g, PrimitiveType.Cube, V(-0.12f - 0.05f * k, 0.66f + 0.04f * k, 0.24f), V(0.004f, 0.3f, 0.002f), C(0xdddddd), 0, 0, 52);
+            Vector3 piv = V(0f, 0.4f, 0.24f);
+            System.Func<float, float, float, Vector3> Q = (x, y, z) => piv + (V(x, y, z) - piv) * esc;
+            System.Func<float, float, float, Vector3> E = (x, y, z) => V(x, y, z) * esc;
+            P(g, PrimitiveType.Sphere, Q(0.05f, 0.36f, 0.25f), E(0.22f, 0.24f, 0.07f), C(corpo));
+            P(g, PrimitiveType.Sphere, Q(0.0f, 0.45f, 0.25f), E(0.16f, 0.16f, 0.065f), C(corpo));
+            P(g, PrimitiveType.Cylinder, Q(0.02f, 0.39f, 0.288f), E(0.06f, 0.004f, 0.06f), C(0x111111), 90);
+            P(g, PrimitiveType.Cube, Q(-0.2f, 0.46f, 0.265f), E(0.045f, 0.34f, 0.028f), C(braco), 0, 0, 70);
+            P(g, PrimitiveType.Cube, Q(-0.385f, 0.527f, 0.265f), E(0.06f, 0.09f, 0.028f), C(0x222222), 0, 0, 70);
+            for (int k = 0; k < 4; k++) P(g, PrimitiveType.Cube, Q(-0.17f, 0.445f + 0.008f * k, 0.282f), E(0.003f, 0.3f, 0.002f), C(0xdddddd), 0, 0, 70);
             return g;
         }
-        Transform Espada() { var g = Grupo("Espada"); P(g, PrimitiveType.Cylinder, V(0, 0.02f, 0), V(0.025f, 0.05f, 0.025f), C(0x5a3a1c)); P(g, PrimitiveType.Cube, V(0, -0.05f, 0), V(0.14f, 0.025f, 0.035f), C(0xd6a93a)); P(g, PrimitiveType.Cube, V(0, -0.29f, 0), V(0.04f, 0.45f, 0.012f), C(0xd8dde3)); return g; }
+        Transform Espada() { var g = Grupo("Espada"); P(g, PrimitiveType.Cylinder, V(0, 0.02f, 0), V(0.025f, 0.05f, 0.025f), C(0x5a3a1c)); P(g, PrimitiveType.Cube, V(0, -0.05f, 0), V(0.14f, 0.025f, 0.035f), C(0xd6a93a)); P(g, PrimitiveType.Cube, V(0, -0.22f, 0), V(0.035f, 0.32f, 0.012f), C(0xd8dde3)); return g; }
         Transform Luneta() { var g = Grupo("Luneta"); P(g, PrimitiveType.Cylinder, V(0, -0.05f, 0), V(0.035f, 0.07f, 0.035f), C(0xb8862b)); P(g, PrimitiveType.Cylinder, V(0, -0.14f, 0), V(0.045f, 0.05f, 0.045f), C(0x3a2414)); P(g, PrimitiveType.Cylinder, V(0, -0.2f, 0), V(0.05f, 0.012f, 0.05f), C(0xd6a93a)); return g; }
         Transform Taco() { var g = Grupo("Taco"); P(g, PrimitiveType.Cylinder, V(0, 0.02f, 0), V(0.026f, 0.06f, 0.026f), C(0x111111)); P(g, PrimitiveType.Cylinder, V(0, -0.3f, 0), V(0.012f, 0.32f, 0.012f), C(0xcfd4d8)); P(g, PrimitiveType.Cube, V(0.03f, -0.63f, 0), V(0.09f, 0.035f, 0.045f), C(0x9aa2a8)); return g; }
         Transform Bandeira(uint a, uint b) { var g = Grupo("Bandeira"); P(g, PrimitiveType.Cylinder, V(0, -0.35f, 0), V(0.015f, 0.42f, 0.015f), C(0xdedede)); P(g, PrimitiveType.Cube, V(0.13f, -0.66f, 0), V(0.24f, 0.08f, 0.01f), C(a)); P(g, PrimitiveType.Cube, V(0.13f, -0.58f, 0), V(0.24f, 0.08f, 0.01f), C(b)); return g; }
         Transform Spray(uint cor) { var g = Grupo("Spray"); P(g, PrimitiveType.Cylinder, V(0, -0.05f, 0), V(0.05f, 0.075f, 0.05f), C(cor)); P(g, PrimitiveType.Cylinder, V(0, -0.13f, 0), V(0.035f, 0.012f, 0.035f), C(0xeeeeee)); P(g, PrimitiveType.Cube, V(0, -0.15f, 0.012f), V(0.012f, 0.012f, 0.02f), C(0x222222)); return g; }
         Transform Abobora() { var g = Grupo("Abobora"); P(g, PrimitiveType.Sphere, V(0, -0.06f, 0.05f), V(0.22f, 0.17f, 0.22f), C(0xf07a12)); P(g, PrimitiveType.Cylinder, V(0, 0.03f, 0.05f), V(0.17f, 0.005f, 0.17f), C(0x231208)); P(g, PrimitiveType.Cube, V(-0.05f, -0.04f, 0.16f), V(0.04f, 0.04f, 0.01f), C(0x1a0d05), 0, 0, 45); P(g, PrimitiveType.Cube, V(0.05f, -0.04f, 0.16f), V(0.04f, 0.04f, 0.01f), C(0x1a0d05), 0, 0, 45); P(g, PrimitiveType.Cube, V(0, -0.1f, 0.16f), V(0.1f, 0.02f, 0.01f), C(0x1a0d05)); return g; }
-        Transform Bambu() { var g = Grupo("Bambu"); P(g, PrimitiveType.Cylinder, V(0, -0.1f, 0), V(0.035f, 0.2f, 0.035f), C(0x7cb342)); for (int k = 0; k < 3; k++) P(g, PrimitiveType.Cylinder, V(0, 0.02f - 0.1f * k, 0), V(0.04f, 0.008f, 0.04f), C(0x4e7d23)); P(g, PrimitiveType.Sphere, V(0.05f, -0.28f, 0), V(0.1f, 0.02f, 0.04f), C(0x5aa02c), 0, 0, 30); return g; }
+        Transform Bambu() { var g = Grupo("Bambu"); P(g, PrimitiveType.Cylinder, V(0, -0.06f, 0), V(0.03f, 0.13f, 0.03f), C(0x7cb342)); for (int k = 0; k < 3; k++) P(g, PrimitiveType.Cylinder, V(0, 0.02f - 0.07f * k, 0), V(0.035f, 0.008f, 0.035f), C(0x4e7d23)); P(g, PrimitiveType.Sphere, V(0.04f, -0.18f, 0), V(0.08f, 0.02f, 0.035f), C(0x5aa02c), 0, 0, 30); return g; }
         Transform Sino() { var g = Grupo("Sino"); P(g, PrimitiveType.Sphere, V(0, -0.05f, 0), V(0.08f, 0.09f, 0.08f), C(0xf0c23a)); P(g, PrimitiveType.Cylinder, V(0, -0.09f, 0), V(0.095f, 0.01f, 0.095f), C(0xd9a520)); P(g, PrimitiveType.Sphere, V(0, 0.01f, 0), V(0.05f, 0.03f, 0.03f), C(0xc8102e)); return g; }
         Transform Tabuleiro()
         {
@@ -82,7 +87,7 @@ namespace ITMJogo
             P(g, PrimitiveType.Sphere, V(0.03f, 0.56f, 0.24f), V(0.06f, 0.04f, 0.03f), C(fita), 0, 0, -30);
             return g;
         }
-        Transform Saco() { var g = Grupo("Saco"); P(g, PrimitiveType.Sphere, V(0.14f, 0.78f, -0.2f), V(0.32f, 0.36f, 0.28f), C(0xb3121d)); P(g, PrimitiveType.Cylinder, V(0.1f, 0.96f, -0.14f), V(0.06f, 0.03f, 0.06f), C(0xd9a520)); return g; }
+        Transform Saco() { var g = Grupo("Saco"); P(g, PrimitiveType.Sphere, V(0.16f, 0.5f, -0.24f), V(0.22f, 0.26f, 0.19f), C(0xb3121d)); P(g, PrimitiveType.Cylinder, V(0.14f, 0.64f, -0.2f), V(0.05f, 0.025f, 0.05f), C(0xd9a520)); return g; }   // 21/12: às costas, do tamanho do tronco (era maior que a cabeça)
         Transform Volante() { var g = Grupo("Volante"); P(g, PrimitiveType.Cylinder, V(0, 0.55f, 0.32f), V(0.28f, 0.015f, 0.28f), C(0x1b1b1b), 70); P(g, PrimitiveType.Cylinder, V(0, 0.55f, 0.32f), V(0.1f, 0.03f, 0.1f), C(0xe33b2e), 70); return g; }
         Transform Prancha(bool skate)
         {
@@ -130,9 +135,9 @@ namespace ITMJogo
                 case 53:
                     for (int k = 0; k < 10; k++)
                     {
-                        float a = k * 0.628f, r = 0.55f + 0.12f * (k % 2);
+                        float a = k * 0.628f, r = 0.6f + 0.1f * (k % 2);   // 21/12: lascas menores (eram metade da altura da personagem)
                         var g = Grupo("Gelo" + k); g.localPosition = V(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r) * h;
-                        P(g, PrimitiveType.Cube, V(0, 0.25f, 0), V(0.12f, 0.5f, 0.12f), C(0xa8e4ff, 0.8f), 12 * Mathf.Sin(a), a * 57f, 12 * Mathf.Cos(a) + 45 * (k % 2));
+                        P(g, PrimitiveType.Cube, V(0, 0.13f, 0), V(0.06f, 0.26f, 0.06f), C(0xa8e4ff, 0.8f), 12 * Mathf.Sin(a), a * 57f, 12 * Mathf.Cos(a) + 45 * (k % 2));
                         pecasRK.Add(g);
                     }
                     break;
@@ -199,11 +204,11 @@ namespace ITMJogo
                 case 77: Prop(Spray(0xff3fa4), 0, true, 0, 1); break;
                 case 78: espRK = P(Grupo("Basket"), PrimitiveType.Sphere, Vector3.zero, V(0.14f, 0.14f, 0.14f), C(0xe8701e)); Parte(espRK, PrimitiveType.Cylinder, Vector3.zero, V(1.02f, 0.04f, 1.02f), C(0x1a1a1a)); Parte(espRK, PrimitiveType.Cylinder, Vector3.zero, V(1.02f, 0.04f, 1.02f), C(0x1a1a1a)).localRotation = Quaternion.Euler(90, 0, 0); break;
                 case 79: Prop(Abobora(), 1, false, 0); break;
-                case 80: Prop(Volante(), 2, false, 0, 1); break;
+                // 80: sem volante (21/12) — o Rali roda um volante imaginário
                 case 81: Prop(Bloco(), 1, false, 1); Prop(Caneta(), 0, true, 1); Prop(Bloco(), 0, false, 2); break;
                 case 82: Prop(Coco(), 0, false, 1); break;
                 case 83: espRK = Prancha(true); Prop(espRK, 2, false); break;
-                case 84: Prop(Guitarra(0xc98a3c, 0x5a3416), 2, false, 0, 1); break;
+                case 84: Prop(Guitarra(0xc98a3c, 0x5a3416, 0.85f), 2, false, 0, 1); break;
                 case 87: Prop(Telemovel(), 1, true, 0, 1); break;
                 case 88: Prop(Prenda(0xc8102e, 0xf2c230), 2, false, 0, 1, 3); break;
                 case 89: espRK = BolaNeve(); break;

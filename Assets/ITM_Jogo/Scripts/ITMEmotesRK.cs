@@ -419,7 +419,7 @@ namespace ITMJogo
                     else { Gira(ref p, u); p.bE = V(-10, 0, -90); p.bD = V(-10, 0, 90); p.salto = 0.05f * Sino(u); }
                     break;
                 case 80: // SALTO NO RALI
-                    if (i == 0) { int q = Mathf.FloorToInt(t * 10f); float v = 40 * S(t * 3f); p.bE = V(-75, 0, -8); p.aE = V(-45, 0, v); p.bD = V(-75, 0, 8); p.aD = V(-45, 0, v); Agachar(ref p, 0.4f); p.salto += 0.03f * Ruido(q, 3); p.tr.z = 8 * Ruido(q, 4); }
+                    if (i == 0) { int q = Mathf.FloorToInt(t * 10f); float v = 40 * S(t * 3f); p.bE = V(-75, 0, -8); p.aE = V(-45, 0, v); p.bD = V(-75, 0, 8); p.aD = V(-45, 0, v); p.tr.z = 8 * Ruido(q, 4); p.pE = V(0, 0, -10); p.pD = V(0, 0, 10); }   // 21/12: de pé, a rodar um volante imaginário (agachado sem kart parecia a voar)
                     else if (i == 1) { p.bE = V(-75, 0, -8); p.aE = V(-45, 0, 0); p.bD = V(-75, 0, 8); p.aD = V(-45, 0, 0); p.salto = 0.45f * Sino(u); p.pE = p.pD = V(-40, 0, 0); p.cE = p.cD = V(60, 0, 0); p.raiz = V(-10 * Sino(u), 0, 0); }
                     else { if (u < 0.5f) { Boca(ref p, true); p.bD.z = 40; p.aD.z = 30 * S(t * 18f); } else { p.bD = V(-60, 0, 20); p.aD = V(0, 0, 90); } Agachar(ref p, 0.3f * (1f - Ss(u * 3f))); }
                     break;
