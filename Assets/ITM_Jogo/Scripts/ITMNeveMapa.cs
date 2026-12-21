@@ -26,6 +26,7 @@ namespace ITMJogo
         static void Gelo(MeshRenderer r)
         {
             var m = r.material;
+            if (m.shader != null && m.shader.name.Contains("SimpleWater")) { var lit = Shader.Find("Universal Render Pipeline/Lit"); if (lit != null) m.shader = lit; }   // gelo é sólido
             var c = new Color(0.78f, 0.9f, 1f);
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
             m.color = c;

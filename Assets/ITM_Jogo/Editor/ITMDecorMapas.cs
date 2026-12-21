@@ -186,6 +186,28 @@ namespace ITMJogo.Editor
         {
             var agua = verde ? Mat("LagoaVerde", new Color(0.32f, 0.7f, 0.45f), "agua", 0.95f, new Color(0.03f, 0.14f, 0.08f), new Vector2(o.sx / 20f, o.sz / 20f))
                              : Mat("Mar", new Color(0.3f, 0.62f, 0.9f), "agua", 0.95f, new Color(0.03f, 0.1f, 0.18f), new Vector2(o.sx / 20f, o.sz / 20f));
+            // 21/12 (noite): água a sério — shader "Simple stylized water" (URP) do pacote do Augusto: transparente, mais clara
+            // na margem e escura no fundo, ondinhas e espuma na costa. Se o shader faltar, fica a água antiga.
+            var sw = Shader.Find("Custom/SimpleWaterURP");
+            if (sw != null)
+            {
+                string nm = verde ? "LagoaEstilizada" : "MarEstilizado";
+                var caminho = "Assets/ITM_Jogo/Mapas/Gerado/Materiais/" + nm + ".mat";
+                var ma = AssetDatabase.LoadAssetAtPath<Material>(caminho);
+                if (ma == null) { ma = new Material(sw); AssetDatabase.CreateAsset(ma, caminho); } else ma.shader = sw;
+                ma.SetFloat("_WaveStrength", 0f);
+                ma.SetColor("_ShallowColor", verde ? new Color(0.45f, 0.85f, 0.6f, 0.45f) : new Color(0.35f, 0.85f, 0.85f, 0.45f));
+                ma.SetColor("_DeepColor", verde ? new Color(0.05f, 0.3f, 0.15f, 0.95f) : new Color(0.02f, 0.2f, 0.4f, 0.95f));
+                ma.SetFloat("_WaterDepth", 4f);
+                var nmTex = AssetDatabase.LoadAssetAtPath<Texture2D>(PastaTex + "agua_ondas.png");
+                if (nmTex != null) ma.SetTexture("_NormalMap", nmTex);
+                ma.SetFloat("_NormalTiling", 0.08f); ma.SetFloat("_NormalStrength", 0.6f); ma.SetFloat("_NormalSpeed", 0.15f);
+                var esp = AssetDatabase.LoadAssetAtPath<Texture2D>(PastaTex + "agua.png");
+                if (esp != null) ma.SetTexture("_FoamNoiseTex", esp);
+                ma.SetFloat("_FoamTiling", 0.2f); ma.SetFloat("_FoamDistance", 0.6f);
+                EditorUtility.SetDirty(ma);
+                agua = ma;
+            }
             var g = Prim(PrimitiveType.Cube, pai, "Mar", new Vector3(o.x, o.y, o.z), new Vector3(0, o.yaw, 0), new Vector3(o.sx, 0.2f, o.sz), agua);
             g.AddComponent<ITMCascata>().velocidade = new Vector2(0.01f, 0.03f);
         }
