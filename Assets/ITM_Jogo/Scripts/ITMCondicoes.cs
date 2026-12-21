@@ -245,27 +245,58 @@ namespace ITMJogo
             }
         }
 
+        // 21/12 (noite): a chuva e a neve não apareciam — o Unity recusa velocidades com modos diferentes em x/y/z
+        // ("Particle Velocity curves must all be in the same mode", 999+ erros). Agora os 3 eixos usam dois valores,
+        // o material é transparente (antes era opaco) e a neve usa a partícula redonda e suave do fim de corrida.
         ParticleSystem Particulas(string nome, Color cor, int max, float vel, Vector3 tam, bool riscos)
         {
             var g = new GameObject(nome);
-            if (cam != null) { g.transform.SetParent(cam.transform, false); g.transform.localPosition = new Vector3(0, 14f, 10f); }
+            if (cam != null) { g.transform.SetParent(cam.transform, false); g.transform.localPosition = new Vector3(0, riscos ? 16f : 12f, riscos ? 14f : 18f); }
             var ps = g.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var r = g.GetComponent<ParticleSystemRenderer>();
-            r.material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default"));
-            r.material.color = cor;
+            var mat = new Material(ITMFimCorridaEpico.MatParticula());
+            if (riscos) mat.mainTexture = TexRisco();
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", mat.mainTexture);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", cor);
+            mat.color = cor;
+            r.sharedMaterial = mat;
             r.renderMode = riscos ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
-            if (riscos) { r.velocityScale = 0.06f; r.lengthScale = 2f; }
+            if (riscos) { r.velocityScale = 0.045f; r.lengthScale = 1.2f; }
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             var main = ps.main;
-            main.maxParticles = max; main.startLifetime = riscos ? 1.1f : 6f; main.startSpeed = 0f;
-            main.startSize = riscos ? 0.05f : tam.x;
+            main.maxParticles = max; main.startLifetime = riscos ? 1.2f : 7f; main.startSpeed = 0f;
+            main.startSize = riscos ? new ParticleSystem.MinMaxCurve(0.04f, 0.07f) : new ParticleSystem.MinMaxCurve(tam.x * 0.6f, tam.x * 1.5f);
             main.startColor = cor; main.simulationSpace = ParticleSystemSimulationSpace.World; main.gravityModifier = 0f;
+            main.prewarm = false;
             var em = ps.emission; em.rateOverTime = max / main.startLifetime.constant;
-            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(60f, 1f, 60f);
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = riscos ? new Vector3(55f, 1f, 55f) : new Vector3(70f, 1f, 70f);
             var v = ps.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
-            v.x = new ParticleSystem.MinMaxCurve(riscos ? -1f : -0.8f, riscos ? 1f : 0.8f);
-            v.y = new ParticleSystem.MinMaxCurve(-vel); v.z = new ParticleSystem.MinMaxCurve(riscos ? -1f : -0.8f, riscos ? 1f : 0.8f);
+            float lado = riscos ? 1f : 0.8f;
+            v.x = new ParticleSystem.MinMaxCurve(-lado, lado);
+            v.y = new ParticleSystem.MinMaxCurve(-vel * 1.1f, -vel * 0.9f);
+            v.z = new ParticleSystem.MinMaxCurve(-lado, lado);
+            if (!riscos)
+            {
+                var nz = ps.noise; nz.enabled = true; nz.strength = 0.6f; nz.frequency = 0.35f; nz.scrollSpeed = 0.3f;
+                var rot = ps.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-1f, 1f);
+            }
             ps.Play();
             return ps;
+        }
+
+        static Texture2D texRisco;
+        static Texture2D TexRisco()   // gota de chuva: fina, mais forte no meio, a desvanecer nas pontas
+        {
+            if (texRisco != null) return texRisco;
+            const int w = 8, h = 64; texRisco = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+            {
+                float dx = 1f - Mathf.Abs((x + 0.5f) / w * 2f - 1f), dy = Mathf.Sin((y + 0.5f) / h * Mathf.PI);
+                texRisco.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(dx * dx * dy)));
+            }
+            texRisco.Apply();
+            return texRisco;
         }
 
         // poças: pontos ao calhas no meio da estrada; passar por cima tira 10 km/h (2,8 m/s) uma vez por poça
