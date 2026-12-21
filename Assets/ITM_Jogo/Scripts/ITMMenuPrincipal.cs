@@ -21,8 +21,7 @@ namespace ITMJogo
         Button primeiro;
         readonly RectTransform[] hex = new RectTransform[NHex];
         const int NHex = 4;
-        RectTransform cartaoPesadelo;
-        public static bool PedirPesadelo;   // V2: o comando de ADM pede para abrir o painel do Modo Pesadelo
+        GameObject lojaMenu;
         readonly RectTransform[] pilulas = new RectTransform[4];
 
         void Start()
@@ -88,19 +87,24 @@ namespace ITMJogo
             var peq = palco.Find("Equipas") as RectTransform;
             if (peq != null) { EstiloPainel(peq.GetComponent<Image>()); Ancorar(peq, 1f, 1f); peq.anchoredPosition += new Vector2(-46f, 0f); }   // V2.1: dentro da margem
 
-            // MODO PESADELO: cartão especial (vermelho-escuro, a pulsar; cinzento e com cadeado enquanto está fechado)
-            var pc = ITMUI.Botao(palco, "Pesadelo", "Sprites/painel", ITMPesadelo.Aberto ? ITMUI.Hex("5a0c16") : ITMUI.Hex("3a3440"), "", 0, Color.white, AbrirPesadelo);
-            cartaoPesadelo = (RectTransform)pc.transform; ITMUI.PosC(cartaoPesadelo, 1708, 470, 320, 150); Ancorar(cartaoPesadelo, 1f, 1f);
-            ITMUI.Contorno(pc.GetComponent<Image>(), ITMPesadelo.Aberto ? ITMUI.Hex("ff2a3a") : ITMUI.Hex("6a6470"), 4f);
-            var tp1 = ITMUI.Txt(pc.transform, "T", "MODO PESADELO", 40, ITMPesadelo.Aberto ? ITMUI.Vermelho : ITMUI.Hex("9a94a0"), TextAnchor.MiddleCenter);
-            ITMUI.Local(tp1.rectTransform, 0, 22, 300, 54); ITMUI.UmaLinha(tp1, 40, 18); ITMUI.Contorno(tp1, Color.black, 3f);
-            var tp2 = ITMUI.Txt(pc.transform, "S", ITMPesadelo.Aberto ? "foge da pizzaria... se conseguires" : "corre 10 vezes para abrir", 22, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter);
-            ITMUI.Local(tp2.rectTransform, 0, -30, 300, 30); ITMUI.UmaLinha(tp2, 22, 12);
-            pc.gameObject.SetActive(false);   // V2: o cartão NUNCA aparece; o modo abre-se só com o comando de ADM (CTRL+SHIFT+ALT+P)
-            if (!ITMPesadelo.Aberto)
+            // 21/12: GALPÃO e LOJA (o Modo Pesadelo saiu do jogo; o galpão reaproveita a ideia da cena feita por código)
+            string[] nx = { "GALPÃO", "LOJA" };
+            for (int i = 0; i < 2; i++)
             {
-                var cad = ITMUI.Img(pc.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
-                ITMUI.Local(cad.rectTransform, -170, 24, 44, 44);
+                int k = i;
+                var b = ITMUI.Botao(palco, "Botao_" + nx[i], "Sprites/painel", i == 0 ? ITMUI.Azul : ITMUI.Laranja, nx[i], 40, i == 0 ? Color.white : ITMUI.AzulEscuro, () =>
+                {
+                    ITMSons.Passar();
+                    if (k == 0) { ITMGalpao.Comecar(); return; }
+                    if (lojaMenu != null) return;
+                    lojaMenu = ITMLojaUI.Abrir(palco, () => { if (lojaMenu != null) Destroy(lojaMenu); lojaMenu = null; });
+                });
+                ITMUI.PosC((RectTransform)b.transform, 254 + i * 214, 891, 205, 76);
+                Estilo3D(b, i == 0 ? ITMUI.Azul : ITMUI.Laranja, 6f);
+                ITMUI.Contorno(ITMUI.TextoDe(b), new Color(1f, 1f, 1f, 0.35f), 1.5f);
+                var st = ITMUI.Txt(b.transform, "Sub", i == 0 ? Mathf.RoundToInt(ITMGalpao.Completo() * 100f) + "% completo" : "decoração · pilotos · karts", 16, i == 0 ? ITMUI.AzulCeu : ITMUI.AzulEscuro, TextAnchor.MiddleCenter);
+                ITMUI.Local(st.rectTransform, 0, -26, 190, 20); ITMUI.UmaLinha(st, 16, 10);
+                ITMUI.TextoDe(b).rectTransform.offsetMin = new Vector2(10, 18);
             }
 
             string[] icones = { "icone_opcoes", "icone_controlos", "icone_creditos", "icone_sair" };
@@ -168,7 +172,7 @@ namespace ITMJogo
             }
 
             ITMModo.Terminar();
-            ITMPesadelo.Ativo = false;
+            ITMGalpao.Ativo = false;
             ITMDesbloqueios.Verificar();
             StartCoroutine(Entrada());
             // primeira vez: pergunta UMA vez se quer ver o tutorial (depois fica no botão TUTORIAL)
@@ -395,10 +399,8 @@ namespace ITMJogo
 
         void Update()
         {
-            if (PedirPesadelo) { PedirPesadelo = false; if (ITMPesadelo.Aberto) AbrirPesadelo(); }
             // logo a "respirar"
             if (logo != null) logo.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 2.2f) * 0.025f);
-            if (cartaoPesadelo != null && ITMPesadelo.Aberto) cartaoPesadelo.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 3f) * 0.025f);
 
             if (avisoT > 0f)
             {
@@ -508,52 +510,6 @@ namespace ITMJogo
             var cj = ITMComoJogar.Abrir();
             painelAtual = (RectTransform)cj.transform;
             cj.aoFechar = AoFecharEcra;
-        }
-
-        // ------------------------------------------------------------ modo pesadelo
-        void AbrirPesadelo()
-        {
-            if (!ITMPesadelo.Aberto)
-            {
-                ITMSons.Erro();
-                Avisar("MODO PESADELO: " + ITMPesadelo.ComoAbrir.ToUpper());
-                return;
-            }
-            var p = NovoPainel("MODO PESADELO", 800);
-            p.sizeDelta = new Vector2(1300, 800);
-            p.GetComponent<Image>().color = ITMUI.Hex("2A0E16");
-            var t = ITMUI.Txt(p, "Texto", "", 30, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.Local(t.rectTransform, 0, 215, 1150, 130);
-            ITMUI.Caber(t, "Ficaste preso na pizzaria abandonada. Encontra as 4 peças do teu kart, monta-o na oficina e FOGE antes das 6 da manhã.\n<size=24>Só cabem 2 peças nos bolsos · Q (ou clique direito) = FLASH que atordoa o Paulo · a 1.ª fuga dá o <color=#FF2A4A>KART PESADELO</color> " +
-                (ITMLoja.KartDesbloqueado(ITMPesadelo.ChaveKart) ? "<color=#7CFF8A>(já é teu ✔)</color>" : "") + "</size>", 30, 16);
-            Noite(p, 1, -300, "NOITE NORMAL", "o Paulo Animatronic anda à tua procura", 3, true);
-            Noite(p, 2, 300, "6.ª NOITE", "o Paulo Golden e o Animatronic... mais rápidos", 4, ITMPesadelo.SextaAberta);
-        }
-
-        void Noite(RectTransform p, int noite, float x, string titulo, string sub, int premio, bool aberta)
-        {
-            bool feita = ITMProgresso.Flag(noite == 1 ? "pesadelo_1" : "pesadelo_2");
-            var c = ITMUI.Img(p, "Noite" + noite, "Sprites/painel", aberta ? (noite == 1 ? ITMUI.Hex("5A1420") : ITMUI.Hex("6B5210")) : ITMUI.Hex("333038"));
-            ITMUI.Local(c.rectTransform, x, -40, 540, 330);
-            c.pixelsPerUnitMultiplier = 2f;
-            var carta = ITMUI.Img(c.transform, "Carta", ITMVariantes.Carta(premio, 0), aberta ? Color.white : new Color(0.3f, 0.3f, 0.3f));
-            ITMUI.Local(carta.rectTransform, -170, 0, 160, 195);
-            carta.preserveAspect = true;
-            var tt = ITMUI.Txt(c.transform, "T", titulo, 44, noite == 1 ? ITMUI.Vermelho : ITMUI.Amarelo, TextAnchor.MiddleLeft);
-            ITMUI.Local(tt.rectTransform, 80, 110, 330, 56);
-            ITMUI.UmaLinha(tt, 44, 20);
-            ITMUI.Contorno(tt, Color.black, 2);
-            var ts = ITMUI.Txt(c.transform, "S", "", 24, Color.white, TextAnchor.UpperLeft);
-            ITMUI.Local(ts.rectTransform, 80, 10, 330, 130);
-            ITMUI.Caber(ts, sub + "\n<color=#FFD23F>prémio: " + ITMPersonagens.ITMElenco.Nomes[premio].ToUpper() + "</color>" +
-                (feita ? "\n<color=#7CFF8A>FUGISTE ✔</color>" : !aberta ? "\n<color=#FF8080>foge primeiro na noite normal</color>" : ""), 24, 12);
-            var b = ITMUI.Botao(c.transform, "Jogar", "Sprites/hexagono", aberta ? ITMUI.Laranja : ITMUI.Hex("555060"), aberta ? "JOGAR" : "FECHADA", 34, ITMUI.AzulEscuro, () =>
-            {
-                if (!aberta) { ITMSons.Erro(); return; }
-                ITMPesadelo.Comecar(noite);
-            });
-            ITMUI.Local((RectTransform)b.transform, 80, -115, 300, 70);
-            b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 70f;
         }
 
         // ------------------------------------------------------------ desafios do dia e da semana

@@ -22,7 +22,7 @@ namespace ITMJogo
         {
             ITMKartsNaCorrida.AoCarregar(cena);
             ITMCorrecoesMapa.AoCarregar(cena);
-            ITMPesadelo.AoCarregar(cena);
+            ITMGalpao.AoCarregar(cena);
             if (cena.name == "IntroMenu" && Application.CanStreamedLevelBeLoaded(ITMMenuPrincipal.Cena))
                 SceneManager.LoadScene(ITMMenuPrincipal.Cena);
         }

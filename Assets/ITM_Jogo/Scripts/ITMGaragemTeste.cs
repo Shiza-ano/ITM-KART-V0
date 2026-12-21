@@ -887,6 +887,49 @@ namespace ITMJogo
             if (festa) { pulo = 1f; Confetis(); }
         }
 
+        // 21/12: kart parado para mostrar fora da garagem (o GALPÃO): o mesmo que o PorKart, com o nível dado e sem dourado
+        public static void Vitrine(Transform raiz, int kart, int nivel)
+        {
+            var k = Karts[Mathf.Clamp(kart, 0, Karts.Length - 1)];
+            nivel = Mathf.Clamp(nivel, 1, 5);
+            System.Func<string, Material> cor = k.cor == null ? ITMEstiloNovo.CoresPaleta(new[] { ITMEstiloNovo.Pinturas[0][0], ITMEstiloNovo.Pinturas[0][1], ITMEstiloNovo.Pinturas[0][2], ITMEstiloNovo.Pinturas[0][3], ITMEstiloNovo.Pinturas[0][4], "40e0ff" }, false) : ITMEstiloNovo.CoresPaleta(k.cor, false);
+            if (nivel == 5) { var b0 = cor; cor = n => n == "jante" ? ITMEstiloNovo.Toon(ITMUI.Hex("f0b93a"), null, 0f, 0.008f, 0.9f) : b0(n); }
+            var corRodas = cor;
+            bool lendaIA = k.ia && nivel == 5;
+            if (nivel == 5 && k.id != "tanque" && k.id != "chuveiro") { var c0 = cor; var r0 = corRodas; cor = n => ITMEstiloNovo.SemLinha(c0(n)); corRodas = n => ITMEstiloNovo.SemLinha(r0(n)); }
+            if (lendaIA) cor = ComTexturaIA(k, false, cor);
+            var modelo = ITMEstiloNovo.Por(raiz, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, 0);
+            if (modelo != null && k.id == "broca" && nivel == 5) BrocaQueGira(raiz, cor, 0);
+            if (modelo != null && nivel == 5) ITMLendaRK.Visual(raiz, k.id, CorLenda(k, 0), CorLenda(k, 5), 0);
+            if (modelo == null) ITMEstiloNovo.Por(raiz, "kart_itm", cor, 0);
+            if (lendaIA && k.pivosIA != null)
+            {
+                for (int r = 0; r < 2; r++)
+                    foreach (float sx in new[] { 1f, -1f })
+                    {
+                        var pv = k.pivosIA; int i = r * 5;
+                        var go = ITMEstiloNovo.Por(raiz, "roda_" + k.rodaIA + "_" + (r == 0 ? "f" : "t"), corRodas, 0);
+                        if (go == null) continue;
+                        go.transform.localPosition = new Vector3(sx * pv[i], pv[i + 1], pv[i + 2]);
+                        float kr = pv[i + 3] / (k.rodaIA == "velha" ? 0.86f : k.rodaIA == "media" ? 0.9f : 0.93f);
+                        go.transform.localScale = new Vector3(sx * pv[i + 4], kr, kr);
+                    }
+                return;
+            }
+            string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
+            if (string.IsNullOrEmpty(roda)) return;
+            float escRoda = nivel == 5 && !k.ia ? 1.2f : 1f;
+            raiz.localPosition += new Vector3(0, (escRoda - 1f) * 0.165f * EscalaKart, 0);
+            foreach (var rr in new[] { new Vector4(40.4f, 13.35f, 58.6f, 1), new Vector4(40.35f, 15.9f, -68.1f, 0) })
+                foreach (float sx in new[] { 1f, -1f })
+                {
+                    var go = ITMEstiloNovo.Por(raiz, "roda_" + roda + "_" + (rr.w > 0 ? "f" : "t"), corRodas, 0);
+                    if (go == null) continue;
+                    go.transform.localPosition = new Vector3(sx * rr.x, rr.y, rr.z);
+                    go.transform.localScale = new Vector3(sx < 0 ? -escRoda : escRoda, escRoda, escRoda);
+                }
+        }
+
         // v0.9r: a broca do Broca LENDA é uma peça à parte (kg_broca_5_broca, eixo à frente) que roda sem parar
         static void BrocaQueGira(Transform pai, System.Func<string, Material> cor, int camada)
         {

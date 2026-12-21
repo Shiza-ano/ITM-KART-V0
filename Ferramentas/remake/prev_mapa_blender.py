@@ -355,6 +355,9 @@ def main():
         if t_ == 'casa': casa(L, o, rnd)
         elif t_ == 'poste_gato': poste(L, o)
         elif t_.startswith('g_') and not t_.startswith('g_kr') and not t_.startswith('g_luz'): generico(L, o)
+        elif t_.startswith('painel:'):
+            tex = t_[7:]; R0 = rot_unity(0, o['r'], 0); pp = np.array(p, float)
+            L.cubo(M('Painel_' + tex, (1, 1, 1), tex), pp + R0 @ np.array([0, o['s'][1] / 2, 0.05]), R0, (o['s'][0], o['s'][1], 0.02))
         elif t_ == 'palmeira': palmeira(L, o, rnd)
         elif t_ == 'arvore': arvore(L, o)
         elif t_ == 'candeeiro': L.cil(M('Ferro', (0.16, 0.16, 0.18)), np.array(p) + [0, 3, 0], np.eye(3), (0.15, 3, 0.15), 6)

@@ -237,7 +237,7 @@ namespace ITMJogo
             get
             {
                 var p = ITMPista.Atual;
-                return p != null && ITMModo.Atual == ITMModo.Modo.Corrida && !ITMMultijogador.Ativo && !ITMTacasAB.EmBoss && !ITMPesadelo.Ativo;
+                return p != null && ITMModo.Atual == ITMModo.Modo.Corrida && !ITMMultijogador.Ativo && !ITMTacasAB.EmBoss && !ITMGalpao.Ativo;
             }
         }
 

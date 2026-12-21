@@ -10,7 +10,7 @@ namespace ITMJogo
     //  só no MENU PRINCIPAL:
     //   J  PAINEL DE ADMIN COMPLETO (personagens e skins, versões, karts e nível, pintura, emotes, exclusivos, XP/fama,
     //      história, mapas, taças, GERAL = moedas, joias, abrir/fechar tudo; extras)
-    //   T  título « ADMIN SUPREMO DO ITM » no jogador 1   L  abrir/fechar todos os karts   P  Modo Pesadelo
+    //   T  título « ADMIN SUPREMO DO ITM » no jogador 1   L  abrir/fechar todos os karts   P  galpão completo (toda a decoração)
     //   V  ver o ecrã da VITÓRIA FINAL (o que aparece ao vencer o Espectro)
     //   D  REMAKE: troca entre a condução nova e a antiga (para comparar)
     //  em QUALQUER ecrã (ITMJornada):   Z  zera o jogo   C  +10 000 moedas
@@ -111,12 +111,11 @@ namespace ITMJogo
             // V2.1j: o CTRL+SHIFT+ALT+H passou para o ITMJornada (funciona em qualquer ecrã; aqui no menu disparava 2 vezes e anulava-se)
             if (Input.GetKeyDown(KeyCode.P))
             {
-                // v0.9o: o MODO PESADELO só aparece no menu com este comando (volta ao carregar outra vez)
-                bool on = !ITMProgresso.Flag("adm_pesadelo");
-                if (on) ITMProgresso.Marcar("adm_pesadelo"); else ITMProgresso.Desmarcar("adm_pesadelo");
+                // 21/12: o Modo Pesadelo saiu; o P passou a ser o GALPÃO COMPLETO (toda a decoração do galpão, para testar)
+                bool on = !ITMProgresso.Flag("adm_galpao");
+                if (on) ITMProgresso.Marcar("adm_galpao"); else ITMProgresso.Desmarcar("adm_galpao");
                 PlayerPrefs.Save();
-                ITMMenuPrincipal.PedirPesadelo = on;   // V2: abre logo o painel (o cartão já não aparece no menu)
-                ITMAvisos.Mostrar(on ? "MODO PESADELO LIGADO" : "MODO PESADELO DESLIGADO", on ? "No menu principal abre-se logo o painel do Modo Pesadelo (o cartão não aparece no menu)." : "O Modo Pesadelo voltou a ficar fechado.", ITMUI.Amarelo);
+                ITMAvisos.Mostrar(on ? "GALPÃO COMPLETO" : "GALPÃO NORMAL", on ? "Toda a decoração do galpão fica tua (CTRL+SHIFT+ALT+P outra vez para voltar)." : "A decoração volta a ser só a comprada.", ITMUI.Amarelo);
                 return null;
             }
             return null;
@@ -142,7 +141,7 @@ namespace ITMJogo
         // EXTRAS: flags do modo pesadelo, condições especiais e o tutorial ("@tut" = a pergunta do 1.º arranque)
         static readonly string[,] Extras =
         {
-            { "MODO PESADELO no menu (só por ADM; atalho CTRL+SHIFT+ALT+P)", "adm_pesadelo" },
+            { "GALPÃO COMPLETO: toda a decoração (atalho CTRL+SHIFT+ALT+P)", "adm_galpao" },
             { "6.ª NOITE aberta", "adm_sexta" },
             { "JOÃO O LIMPO: ganhou com o Sujo no Chuveiro", "limpo_ok" },
             { "TUTORIAL já perguntado (bloquear = volta a perguntar)", "@tut" },

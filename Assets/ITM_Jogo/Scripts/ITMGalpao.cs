@@ -1,0 +1,640 @@
+using System.Collections;
+using System.Collections.Generic;
+using ITMPersonagens;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace ITMJogo
+{
+    // 21/12/2026 — O GALPÃO (protótipo). Substitui o Modo Pesadelo (que saiu; reaproveita a ideia de construir uma cena
+    // inteira por código, os blocos, as luzes e os sons feitos por código).
+    // É o armazém do jogador, visto na 3.ª pessoa com o piloto escolhido:
+    //  · ao fundo, uma baia por kart (os que tens, no nível em que estão; os outros tapados com uma lona e um "?");
+    //  · à direita, a bancada dos pilotos: os que tens em cima do pedestal, os outros em silhueta preta;
+    //  · no resto, 18 sítios de decoração que se compram (sofá com TV, arcade, jukebox, bilhar, dino insuflável...).
+    //    Um galpão novo está quase vazio (pó, caixas, uma lâmpada); um galpão completo tem tudo.
+    // E = interagir (comprar, escolher piloto/kart) · L = LOJA · ESC = voltar ao menu.
+    public static class ITMGalpao
+    {
+        public static bool Ativo;
+        static int contador;
+
+        public class Deco { public string id, nome, desc; public int preco; public Deco(string i, string n, int p, string d) { id = i; nome = n; preco = p; desc = d; } }
+        public static readonly Deco[] Decos =
+        {
+            new Deco("luzes", "CANDEEIROS INDUSTRIAIS", 300, "luz a sério no galpão (adeus lâmpada a piscar)"),
+            new Deco("plantas", "PLANTAS", 250, "verde nos cantos"),
+            new Deco("cafe", "MÁQUINA DE CAFÉ", 350, "para as noites de afinação"),
+            new Deco("tapete", "TAPETE AXADREZADO", 400, "a meta no meio da sala"),
+            new Deco("posters", "PAREDE DE POSTERS", 450, "os pilotos e as pistas na parede"),
+            new Deco("bandeiras", "BANDEIRAS DINO vs MAGMA", 500, "escolhe o teu lado"),
+            new Deco("frigo", "FRIGORÍFICO DE BEBIDAS", 600, "com luz e tudo"),
+            new Deco("bancada", "BANCADA DE FERRAMENTAS", 700, "chaves, painel e macaco hidráulico"),
+            new Deco("pingue", "MESA DE PINGUE-PONGUE", 800, "intervalo entre corridas"),
+            new Deco("neon", "NÉON ITM KART", 900, "o logo a brilhar por cima dos karts"),
+            new Deco("trofeus", "ESTANTE DE TROFÉUS", 1000, "as taças que já ganhaste"),
+            new Deco("jukebox", "JUKEBOX", 1100, "a banda sonora do ITM"),
+            new Deco("sofa", "SOFÁ, TV E CONSOLA", 1200, "o canto do jogo"),
+            new Deco("bilhar", "MESA DE BILHAR", 1400, "para os pilotos descansarem"),
+            new Deco("arcade", "MÁQUINA DE ARCADE ITM", 1500, "o ITM Kart dentro do ITM Kart"),
+            new Deco("podio", "PÓDIO DOS CAMPEÕES", 1800, "1.º, 2.º e 3.º com holofotes"),
+            new Deco("pista", "MINI PISTA DE SLOT CARS", 2000, "uma pista de brinquedo a rodar"),
+            new Deco("dino", "DINO INSUFLÁVEL GIGANTE", 2500, "a mascote do curso, com 6 m"),
+        };
+
+        public static bool Tem(string id) { return ITMProgresso.Flag("adm_galpao") || PlayerPrefs.GetInt("ITM_Deco_" + id, 0) == 1; }
+        public static bool Comprar(Deco d)
+        {
+            if (Tem(d.id)) return false;
+            if (!ITMLoja.Gastar(d.preco)) return false;
+            PlayerPrefs.SetInt("ITM_Deco_" + d.id, 1); PlayerPrefs.Save();
+            return true;
+        }
+
+        // percentagem do galpão: decoração + pilotos base + karts
+        public static float Completo()
+        {
+            int tem = 0, tot = 0;
+            foreach (var d in Decos) { tot++; if (Tem(d.id)) tem++; }
+            foreach (int id in ITMClasses.OrdemBases) { tot++; if (ITMLoja.PilotoDesbloqueado(id)) tem++; }
+            for (int k = 0; k < ITMGaragemTeste.Total; k++) { tot++; if (ITMGaragemTeste.Aberto(k)) tem++; }
+            return tot > 0 ? tem / (float)tot : 0f;
+        }
+
+        public static void Comecar()
+        {
+            Ativo = true;
+            Time.timeScale = 1f; AudioListener.pause = false;
+            foreach (var m in Object.FindObjectsByType<ITMMusicaMenu>(FindObjectsSortMode.InstanceID)) Object.Destroy(m.gameObject);
+            var antigas = new List<Scene>();
+            for (int i = 0; i < SceneManager.sceneCount; i++) antigas.Add(SceneManager.GetSceneAt(i));
+            var nova = SceneManager.CreateScene("ITM_Galpao_" + (++contador));
+            SceneManager.SetActiveScene(nova);
+            new GameObject("ITM_Galpao").AddComponent<ITMGalpaoJogo>();
+            foreach (var s in antigas) if (s.isLoaded && s != nova) SceneManager.UnloadSceneAsync(s);
+        }
+
+        public static void Sair()
+        {
+            Ativo = false; Time.timeScale = 1f;
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+            SceneManager.LoadScene(ITMMenuPrincipal.Cena);
+        }
+
+        public static void AoCarregar(Scene cena) { Ativo = false; }
+    }
+
+    public class ITMGalpaoJogo : MonoBehaviour
+    {
+        // galpão de 44 x 30 m: x -22..22, z -15..15; o portão é em z = +15
+        const float L = 22f, P = 15f, ALT = 9f;
+        Transform raiz, jogador, modelo, camT;
+        Camera camara;
+        CharacterController cc;
+        ITMRig rig;
+        float yawCam = 180f, pitchCam = 14f, vy, passo;
+        RectTransform palco;
+        Text txtMoedas, txtPct, txtAviso, txtPrompt;
+        Image barraPct;
+        float avisoT;
+        bool lojaAberta;
+        GameObject loja;
+        AudioSource som;
+
+        class Ponto { public Vector3 p; public string tipo; public int idx; public Transform t; }
+        readonly List<Ponto> pontos = new List<Ponto>();
+        readonly Dictionary<string, Transform> decoT = new Dictionary<string, Transform>();
+
+        // onde fica cada decoração (centro no chão, rumo)
+        static readonly Dictionary<string, Vector4> Sitio = new Dictionary<string, Vector4>
+        {
+            { "luzes", new Vector4(0f, 0f, 0f, 0f) }, { "neon", new Vector4(0f, 0f, -14.6f, 0f) },
+            { "tapete", new Vector4(-3f, 0f, 1f, 0f) }, { "sofa", new Vector4(-3f, 0f, 4.5f, 180f) },
+            { "arcade", new Vector4(-9f, 0f, -6.5f, 0f) }, { "jukebox", new Vector4(-6.5f, 0f, -6.5f, 0f) },
+            { "pingue", new Vector4(5f, 0f, -3f, 90f) }, { "frigo", new Vector4(-21f, 0f, 8f, 90f) },
+            { "cafe", new Vector4(-21f, 0f, 10.5f, 90f) }, { "bancada", new Vector4(-21f, 0f, -2f, 90f) },
+            { "trofeus", new Vector4(-21f, 0f, 3.5f, 90f) }, { "posters", new Vector4(-21.8f, 0f, -7.5f, 90f) },
+            { "bandeiras", new Vector4(9.5f, 0f, 12.5f, 180f) }, { "plantas", new Vector4(0f, 0f, 0f, 0f) },
+            { "bilhar", new Vector4(5f, 0f, 5f, 0f) }, { "podio", new Vector4(-12f, 0f, 9f, 180f) },
+            { "pista", new Vector4(-12.5f, 0f, 1.5f, 0f) }, { "dino", new Vector4(-17f, 0f, -9.5f, 45f) },
+        };
+
+        IEnumerator Start()
+        {
+            for (int i = 0; i < 120 && SceneManager.sceneCount > 1; i++) yield return null;
+            Ambiente();
+            raiz = new GameObject("Galpao").transform;
+            Estrutura();
+            Karts();
+            Pilotos();
+            foreach (var d in ITMGalpao.Decos) PorDeco(d);
+            Jogador();
+            UI();
+            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+            Aviso(ITMGalpao.Completo() < 0.1f ? "O TEU GALPÃO ESTÁ VAZIO...\n<size=30>compra decoração, pilotos e karts para o encher</size>" : "BEM-VINDO AO TEU GALPÃO", 4f);
+        }
+
+        // ------------------------------------------------------------ materiais e peças
+        static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
+        static Material Mat(string nome, Color c, float brilho = 0f, float suave = 0.25f, float metal = 0f)
+        {
+            Material m;
+            if (mats.TryGetValue(nome, out m) && m != null) return m;
+            var sh = Shader.Find("Universal Render Pipeline/Lit"); if (sh == null) sh = Shader.Find("Standard");
+            m = new Material(sh) { name = "Galpao_" + nome, color = c };
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", suave);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
+            if (brilho > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * brilho); }
+            mats[nome] = m; return m;
+        }
+        static Material M(string hex, float brilho = 0f, float suave = 0.25f, float metal = 0f) { return Mat(hex + "_" + brilho + "_" + suave + "_" + metal, ITMUI.Hex(hex), brilho, suave, metal); }
+
+        static Transform B(Transform pai, PrimitiveType t, Vector3 pos, Vector3 esc, Material m, bool col = false, float ry = 0f, float rx = 0f, float rz = 0f)
+        {
+            var g = GameObject.CreatePrimitive(t);
+            if (!col) { var c = g.GetComponent<Collider>(); if (c != null) Destroy(c); }
+            g.transform.SetParent(pai, false);
+            g.transform.localPosition = pos; g.transform.localRotation = Quaternion.Euler(rx, ry, rz); g.transform.localScale = esc;
+            g.GetComponent<Renderer>().sharedMaterial = m;
+            return g.transform;
+        }
+        static Transform Cubo(Transform pai, Vector3 pos, Vector3 esc, Material m, bool col = false, float ry = 0f) { return B(pai, PrimitiveType.Cube, pos, esc, m, col, ry); }
+        static Transform Grupo(Transform pai, string nome, Vector4 s)
+        {
+            var g = new GameObject(nome).transform; g.SetParent(pai, false);
+            g.localPosition = new Vector3(s.x, s.y, s.z); g.localRotation = Quaternion.Euler(0f, s.w, 0f); return g;
+        }
+        static Light Luz(Transform pai, Vector3 pos, Color cor, float alcance, float intensidade, LightType tipo = LightType.Point)
+        {
+            var l = new GameObject("Luz").AddComponent<Light>();
+            l.transform.SetParent(pai, false); l.transform.localPosition = pos;
+            l.type = tipo; l.color = cor; l.range = alcance; l.intensity = intensidade; l.shadows = LightShadows.None;
+            return l;
+        }
+
+        void Ambiente()
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            bool luzes = ITMGalpao.Tem("luzes");
+            RenderSettings.ambientLight = luzes ? new Color(0.42f, 0.44f, 0.5f) : new Color(0.2f, 0.2f, 0.24f);
+            RenderSettings.fog = false;
+            RenderSettings.skybox = null;
+        }
+
+        // ------------------------------------------------------------ o armazém
+        void Estrutura()
+        {
+            var chao = M("8a8a86", 0f, 0.35f); var parede = M("4a5468", 0f, 0.3f, 0.3f); var parede2 = M("3e4758", 0f, 0.3f, 0.3f);
+            var aco = M("2a2e36", 0f, 0.5f, 0.7f); var amarelo = M("ffc23d");
+            Cubo(raiz, new Vector3(0, -0.25f, 0), new Vector3(2 * L, 0.5f, 2 * P), chao, true);
+            // paredes de chapa ondulada (faixas alternadas)
+            for (int k = 0; k < 44; k++)
+            {
+                float x = -L + 0.5f + k;
+                Cubo(raiz, new Vector3(x, ALT / 2, -P), new Vector3(1f, ALT, 0.3f), k % 2 == 0 ? parede : parede2, true);
+                if (Mathf.Abs(x) > 4f) Cubo(raiz, new Vector3(x, ALT / 2, P), new Vector3(1f, ALT, 0.3f), k % 2 == 0 ? parede : parede2, true);
+            }
+            for (int k = 0; k < 30; k++)
+            {
+                float z = -P + 0.5f + k;
+                Cubo(raiz, new Vector3(-L, ALT / 2, z), new Vector3(0.3f, ALT, 1f), k % 2 == 0 ? parede : parede2, true);
+                Cubo(raiz, new Vector3(L, ALT / 2, z), new Vector3(0.3f, ALT, 1f), k % 2 == 0 ? parede : parede2, true);
+            }
+            // portão de enrolar (fechado em baixo, com riscas de aviso) e o teto com asnas e claraboias
+            Cubo(raiz, new Vector3(0, 2.6f, P), new Vector3(8f, 5.2f, 0.2f), M("6a7080", 0f, 0.4f, 0.5f), true);
+            for (int k = 0; k < 8; k++) Cubo(raiz, new Vector3(-3.5f + k, 0.25f, P - 0.12f), new Vector3(0.5f, 0.5f, 0.05f), k % 2 == 0 ? amarelo : M("1a1a1e"));
+            Cubo(raiz, new Vector3(0, 7f, P), new Vector3(8f, 4f, 0.3f), parede, true);
+            Cubo(raiz, new Vector3(0, ALT + 0.15f, 0), new Vector3(2 * L, 0.3f, 2 * P), M("2e3440"));
+            for (int k = 0; k < 7; k++)
+            {
+                float x = -L + 3f + k * 6.3f;
+                Cubo(raiz, new Vector3(x, ALT - 0.4f, 0), new Vector3(0.35f, 0.5f, 2 * P), aco);
+                Cubo(raiz, new Vector3(x, ALT - 0.05f, 0), new Vector3(2.4f, 0.1f, 2 * P - 6f), M("c8e0ff", 0.6f));   // claraboia
+            }
+            // linhas amarelas no chão (corredores)
+            Cubo(raiz, new Vector3(0, 0.01f, -9.5f), new Vector3(2 * L - 2f, 0.02f, 0.15f), amarelo);
+            Cubo(raiz, new Vector3(14.5f, 0.01f, 0), new Vector3(0.15f, 0.02f, 2 * P - 2f), amarelo);
+            var sol = Luz(raiz, new Vector3(0, 30, 0), new Color(1f, 0.97f, 0.9f), 100f, 0.6f, LightType.Directional);
+            sol.transform.rotation = Quaternion.Euler(70f, 30f, 0f); sol.shadows = LightShadows.Soft;
+            if (!ITMGalpao.Tem("luzes"))
+            {
+                // galpão novo: uma lâmpada só, caixas e pó
+                B(raiz, PrimitiveType.Cylinder, new Vector3(0, 6.5f, 0), new Vector3(0.02f, 2.5f, 0.02f), M("111111"));
+                B(raiz, PrimitiveType.Sphere, new Vector3(0, 4f, 0), new Vector3(0.3f, 0.35f, 0.3f), M("fff0c0", 2f));
+                Luz(raiz, new Vector3(0, 3.8f, 0), new Color(1f, 0.88f, 0.6f), 18f, 2.2f).gameObject.AddComponent<ITMGalpaoPisca>();
+                var cart = M("a87a4a");
+                var r = new System.Random(3);
+                for (int k = 0; k < 14; k++)
+                {
+                    float x = (float)(r.NextDouble() * 30 - 15), z = (float)(r.NextDouble() * 18 - 8), s = 0.6f + (float)r.NextDouble() * 0.6f;
+                    Cubo(raiz, new Vector3(x, s / 2, z), new Vector3(s, s, s), cart, true, (float)r.NextDouble() * 90f);
+                }
+            }
+        }
+
+        // ------------------------------------------------------------ karts (parede do fundo)
+        void Karts()
+        {
+            int n = ITMGaragemTeste.Total; float passo = Mathf.Min(2.8f, (2 * L - 4f) / Mathf.Max(1, n));
+            for (int k = 0; k < n; k++)
+            {
+                float x = -L + 2f + passo * (k + 0.5f);
+                var baia = new GameObject("Baia_" + k).transform; baia.SetParent(raiz, false); baia.localPosition = new Vector3(x, 0, -12.6f);
+                Cubo(baia, new Vector3(0, 0.02f, 0), new Vector3(passo - 0.2f, 0.04f, 3.6f), M("2a2e36", 0f, 0.6f));
+                Cubo(baia, new Vector3(-passo / 2 + 0.1f, 0.03f, 0), new Vector3(0.08f, 0.05f, 3.6f), M("ffc23d"));
+                bool tem = ITMGaragemTeste.Aberto(k);
+                if (tem)
+                {
+                    int[] g; bool ouro; ITMGaragemTeste.ProgressoDe(k, out g, out ouro);
+                    int nivel = ITMGaragemTeste.SoLenda(k) ? 5 : ITMGaragemTeste.NivelDeGomos(g[0] + g[1] + g[2] + g[3]);
+                    var v = new GameObject("Kart").transform; v.SetParent(baia, false); v.localPosition = new Vector3(0, 0.14f, 0);
+                    v.localScale = Vector3.one * 0.01f * ITMGaragemTeste.EscalaKart * Mathf.Min(1f, passo / 2.8f);
+                    ITMGaragemTeste.Vitrine(v, k, nivel);
+                    Luz(baia, new Vector3(0, 3.2f, 0.8f), new Color(1f, 0.95f, 0.85f), 4.5f, 1.4f, LightType.Spot).transform.localRotation = Quaternion.Euler(80f, 0, 0);
+                }
+                else
+                {
+                    var lona = M("5a6070", 0f, 0.15f);
+                    B(baia, PrimitiveType.Sphere, new Vector3(0, 0.45f, 0), new Vector3(1.5f, 0.9f, 2.3f), lona);
+                    B(baia, PrimitiveType.Cube, new Vector3(0, 1.3f, 0), new Vector3(0.4f, 0.4f, 0.4f), M("ffc23d", 1.2f), false, 45f).gameObject.AddComponent<ITMGirar>().grausPorSegundo = 60f;
+                }
+                pontos.Add(new Ponto { p = baia.position + new Vector3(0, 0, 1.6f), tipo = "kart", idx = k, t = baia });
+            }
+        }
+
+        // ------------------------------------------------------------ pilotos (bancada à direita)
+        void Pilotos()
+        {
+            var ids = ITMClasses.OrdemBases;
+            int porFila = Mathf.CeilToInt(ids.Length / 2f);
+            var degrau = M("3a4256", 0f, 0.4f); var preto = M("08080a", 0f, 0.6f);
+            for (int f = 0; f < 2; f++)
+                Cubo(raiz, new Vector3(19.5f - f * 1.6f + 0.8f, 0.35f + f * 0.7f - 0.35f, 0), new Vector3(1.6f, 0.7f + f * 0.7f, 2 * P - 2f), degrau, true);
+            float passo = (2 * P - 4f) / porFila;
+            for (int i = 0; i < ids.Length; i++)
+            {
+                int id = ids[i], fila = i / porFila, k = i % porFila;
+                float x = fila == 0 ? 18f : 20.3f, y = fila == 0 ? 0.7f : 1.4f, z = -P + 2f + passo * (k + 0.5f);
+                var ped = new GameObject("Piloto_" + id).transform; ped.SetParent(raiz, false); ped.localPosition = new Vector3(x, y, z);
+                ped.localRotation = Quaternion.Euler(0, -90f, 0);
+                bool tem = ITMLoja.PilotoDesbloqueado(id);
+                B(ped, PrimitiveType.Cylinder, new Vector3(0, 0.08f, 0), new Vector3(0.9f, 0.08f, 0.9f), tem ? M("ffc23d", 0.3f, 0.6f, 0.6f) : M("2a2e36"));
+                GameObject p = null;
+                try { p = ITMElenco.Criar(id); } catch { }
+                if (p != null)
+                {
+                    p.transform.SetParent(ped, false);
+                    Ajustar(p.transform, 1.35f);
+                    p.transform.localPosition += Vector3.up * 0.16f;
+                    if (!tem) foreach (var r in p.GetComponentsInChildren<Renderer>()) { var ms = r.sharedMaterials; for (int q = 0; q < ms.Length; q++) ms[q] = preto; r.sharedMaterials = ms; }
+                    else p.AddComponent<ITMGalpaoRespira>();
+                }
+                pontos.Add(new Ponto { p = ped.position + new Vector3(-1.3f, 0, 0), tipo = "piloto", idx = id, t = ped });
+            }
+        }
+
+        static void Ajustar(Transform t, float altura)
+        {
+            var rs = t.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) return;
+            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            float e = altura / Mathf.Max(0.05f, b.size.y);
+            t.localScale *= e;
+            b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            t.position += new Vector3(t.parent.position.x - b.center.x, t.parent.position.y - b.min.y, t.parent.position.z - b.center.z);
+        }
+
+        // ------------------------------------------------------------ decoração
+        void PorDeco(ITMGalpao.Deco d)
+        {
+            Transform velho; if (decoT.TryGetValue(d.id, out velho) && velho != null) Destroy(velho.gameObject);
+            var s = Sitio[d.id];
+            var g = Grupo(raiz, "Deco_" + d.id, s); decoT[d.id] = g;
+            if (!ITMGalpao.Tem(d.id))
+            {
+                if (d.id == "luzes" || d.id == "plantas") { pontos.Add(new Ponto { p = d.id == "luzes" ? new Vector3(0, 0, 2f) : new Vector3(13f, 0, 13f), tipo = "deco", idx = System.Array.IndexOf(ITMGalpao.Decos, d), t = g }); if (d.id == "plantas") Contorno(Grupo(raiz, "Deco_plantas_sitio", new Vector4(13f, 0, 13f, 0)), 1.6f, 1.6f); return; }
+                Contorno(g, 2.2f, 1.8f);
+                pontos.Add(new Ponto { p = g.position, tipo = "deco", idx = System.Array.IndexOf(ITMGalpao.Decos, d), t = g });
+                return;
+            }
+            pontos.RemoveAll(q => q.tipo == "deco" && q.idx == System.Array.IndexOf(ITMGalpao.Decos, d));
+            switch (d.id)
+            {
+                case "luzes":
+                    for (int x = -2; x <= 2; x++)
+                        for (int z = -1; z <= 1; z++)
+                        {
+                            var p = new Vector3(x * 8f, ALT - 1.6f, z * 8f);
+                            B(g, PrimitiveType.Cylinder, p + Vector3.up * 0.9f, new Vector3(0.03f, 0.9f, 0.03f), M("111111"));
+                            B(g, PrimitiveType.Cylinder, p, new Vector3(1.2f, 0.25f, 1.2f), M("2a2e36", 0f, 0.5f, 0.6f));
+                            B(g, PrimitiveType.Cylinder, p - Vector3.up * 0.26f, new Vector3(0.9f, 0.02f, 0.9f), M("fff4d8", 2.5f));
+                            Luz(g, p - Vector3.up * 0.6f, new Color(1f, 0.96f, 0.86f), 14f, 1.8f);
+                        }
+                    break;
+                case "neon":
+                    Cubo(g, new Vector3(0, 6.2f, 0.2f), new Vector3(14f, 2.6f, 0.15f), M("0a1430"));
+                    var lg = ITMUI.Spr("logo_itm_kart");
+                    if (lg != null) { var q = B(g, PrimitiveType.Quad, new Vector3(0, 6.2f, 0.3f), new Vector3(9f, 4.2f, 1f), Mat("neon_logo", Color.white, 1.4f), false, 180f); var mm = new Material(q.GetComponent<Renderer>().sharedMaterial); mm.mainTexture = lg.texture; if (mm.HasProperty("_BaseMap")) mm.SetTexture("_BaseMap", lg.texture); mm.SetTexture("_EmissionMap", lg.texture); mm.SetColor("_EmissionColor", Color.white * 1.2f); q.GetComponent<Renderer>().material = mm; }
+                    Cubo(g, new Vector3(0, 4.85f, 0.3f), new Vector3(14f, 0.12f, 0.1f), M("2563eb", 3f));
+                    Cubo(g, new Vector3(0, 7.55f, 0.3f), new Vector3(14f, 0.12f, 0.1f), M("ff8a2b", 3f));
+                    Luz(g, new Vector3(0, 6.2f, 2f), new Color(0.4f, 0.6f, 1f), 12f, 2f);
+                    break;
+                case "tapete":
+                    for (int i = 0; i < 8; i++) for (int j = 0; j < 6; j++)
+                        Cubo(g, new Vector3(-3.5f + i, 0.015f, -2.5f + j), new Vector3(1f, 0.02f, 1f), (i + j) % 2 == 0 ? M("f2f2f2") : M("16161a"));
+                    break;
+                case "sofa":
+                    var sofa = M("c8202a", 0f, 0.2f);
+                    Cubo(g, new Vector3(0, 0.3f, 0), new Vector3(3.4f, 0.6f, 1.1f), sofa, true);
+                    Cubo(g, new Vector3(0, 0.85f, 0.45f), new Vector3(3.4f, 0.9f, 0.25f), sofa);
+                    Cubo(g, new Vector3(-1.65f, 0.6f, 0), new Vector3(0.25f, 0.55f, 1.1f), sofa); Cubo(g, new Vector3(1.65f, 0.6f, 0), new Vector3(0.25f, 0.55f, 1.1f), sofa);
+                    Cubo(g, new Vector3(0, 0.25f, -2.6f), new Vector3(2.6f, 0.5f, 0.6f), M("2a2e36"), true);
+                    Cubo(g, new Vector3(0, 1.35f, -2.65f), new Vector3(2.8f, 1.6f, 0.08f), M("0a0a0e", 0f, 0.8f));
+                    Cubo(g, new Vector3(0, 1.35f, -2.6f), new Vector3(2.6f, 1.45f, 0.02f), M("2563eb", 1.6f));
+                    Cubo(g, new Vector3(0.6f, 0.56f, -2.6f), new Vector3(0.6f, 0.12f, 0.4f), M("f2f2f2"));
+                    break;
+                case "arcade":
+                    Cubo(g, new Vector3(0, 0.9f, 0), new Vector3(1f, 1.8f, 0.9f), M("2563eb"), true);
+                    Cubo(g, new Vector3(0, 1.45f, 0.42f), new Vector3(0.8f, 0.6f, 0.05f), M("40ff9a", 1.8f));
+                    Cubo(g, new Vector3(0, 1.95f, 0.38f), new Vector3(1f, 0.3f, 0.2f), M("ffc23d", 1.5f));
+                    Cubo(g, new Vector3(0, 0.95f, 0.55f), new Vector3(0.9f, 0.1f, 0.4f), M("16161a"));
+                    B(g, PrimitiveType.Sphere, new Vector3(-0.2f, 1.05f, 0.55f), Vector3.one * 0.1f, M("ff2a3a", 0.8f));
+                    break;
+                case "jukebox":
+                    Cubo(g, new Vector3(0, 0.8f, 0), new Vector3(1.1f, 1.6f, 0.7f), M("7a1424", 0f, 0.6f), true);
+                    B(g, PrimitiveType.Cylinder, new Vector3(0, 1.6f, 0), new Vector3(1.1f, 0.35f, 0.7f), M("ffc23d", 1.6f), false, 0, 90f);
+                    Cubo(g, new Vector3(0, 0.9f, 0.36f), new Vector3(0.7f, 0.5f, 0.02f), M("ff8a2b", 1.8f));
+                    break;
+                case "pingue":
+                    Cubo(g, new Vector3(0, 0.76f, 0), new Vector3(1.5f, 0.05f, 2.7f), M("1f6e3a", 0f, 0.4f), true);
+                    Cubo(g, new Vector3(0, 0.88f, 0), new Vector3(1.6f, 0.15f, 0.02f), M("f2f2f2"));
+                    for (int i = 0; i < 4; i++) Cubo(g, new Vector3((i % 2 - 0.5f) * 1.3f, 0.37f, (i / 2 - 0.5f) * 2.4f), new Vector3(0.06f, 0.74f, 0.06f), M("16161a"));
+                    break;
+                case "frigo":
+                    Cubo(g, new Vector3(0, 1f, 0), new Vector3(1.2f, 2f, 0.8f), M("e8e8ec", 0f, 0.6f), true);
+                    Cubo(g, new Vector3(0, 1.1f, 0.41f), new Vector3(1f, 1.6f, 0.02f), M("9ad8ff", 1.2f));
+                    for (int i = 0; i < 4; i++) for (int j = 0; j < 5; j++) B(g, PrimitiveType.Cylinder, new Vector3(-0.36f + j * 0.18f, 0.55f + i * 0.4f, 0.3f), new Vector3(0.08f, 0.1f, 0.08f), j % 2 == 0 ? M("ff2a3a") : M("40c070"));
+                    break;
+                case "cafe":
+                    Cubo(g, new Vector3(0, 0.45f, 0), new Vector3(1f, 0.9f, 0.6f), M("2a2e36"), true);
+                    Cubo(g, new Vector3(0, 1.15f, 0), new Vector3(0.6f, 0.5f, 0.45f), M("c0c4cc", 0f, 0.7f, 0.8f));
+                    B(g, PrimitiveType.Cylinder, new Vector3(0.25f, 0.97f, 0.15f), new Vector3(0.1f, 0.06f, 0.1f), M("f2f2f2"));
+                    break;
+                case "bancada":
+                    Cubo(g, new Vector3(0, 0.9f, 0), new Vector3(3.6f, 0.1f, 0.9f), M("8a5a30"), true);
+                    for (int i = 0; i < 4; i++) Cubo(g, new Vector3((i % 2 - 0.5f) * 3.3f, 0.45f, (i / 2 - 0.5f) * 0.7f), new Vector3(0.1f, 0.9f, 0.1f), M("2a2e36"));
+                    Cubo(g, new Vector3(0, 2.1f, 0.42f), new Vector3(3.6f, 1.8f, 0.05f), M("3a4050"));
+                    for (int i = 0; i < 9; i++) Cubo(g, new Vector3(-1.5f + i * 0.38f, 1.9f + (i % 3) * 0.35f, 0.38f), new Vector3(0.06f, 0.45f, 0.04f), i % 2 == 0 ? M("c0c4cc", 0f, 0.7f, 0.8f) : M("ff2a3a"));
+                    Cubo(g, new Vector3(0, 0.25f, -1f), new Vector3(0.8f, 0.5f, 0.5f), M("ff2a3a"));
+                    break;
+                case "trofeus":
+                    Cubo(g, new Vector3(0, 1.4f, 0.1f), new Vector3(2.4f, 2.8f, 0.5f), M("5a3a22"), true);
+                    int tacas = Mathf.Clamp(ITMProgresso.Contador("vitorias"), 3, 12);
+                    for (int i = 0; i < tacas; i++)
+                    {
+                        var p = new Vector3(-0.9f + (i % 4) * 0.6f, 0.6f + (i / 4) * 0.8f, -0.1f);
+                        B(g, PrimitiveType.Cylinder, p, new Vector3(0.2f, 0.06f, 0.2f), M("f0b93a", 0.4f, 0.8f, 0.9f));
+                        B(g, PrimitiveType.Sphere, p + Vector3.up * 0.25f, new Vector3(0.28f, 0.32f, 0.28f), M("f0b93a", 0.4f, 0.8f, 0.9f));
+                    }
+                    break;
+                case "posters":
+                    string[] cs = { "2563eb", "ff8a2b", "ffc23d", "40c070", "b04aff", "ff2a3a" };
+                    for (int i = 0; i < 6; i++) Cubo(g, new Vector3(-2.5f + i, 2.2f + (i % 2) * 0.4f, 0f), new Vector3(0.85f, 1.2f, 0.03f), M(cs[i], 0.25f));
+                    break;
+                case "bandeiras":
+                    for (int i = 0; i < 2; i++)
+                    {
+                        B(g, PrimitiveType.Cylinder, new Vector3(-1.5f + i * 3f, 2f, 0), new Vector3(0.08f, 2f, 0.08f), M("c0c4cc", 0f, 0.7f, 0.8f));
+                        Cubo(g, new Vector3(-0.9f + i * 3f, 3.3f, 0), new Vector3(1.2f, 0.8f, 0.03f), i == 0 ? M("2563eb", 0.3f) : M("d8304a", 0.3f));
+                    }
+                    break;
+                case "plantas":
+                    foreach (var c in new[] { new Vector3(13f, 0, 13f), new Vector3(-20.5f, 0, 13.5f), new Vector3(13f, 0, -10f), new Vector3(-20.5f, 0, -13.5f) })
+                    {
+                        B(g, PrimitiveType.Cylinder, c + Vector3.up * 0.3f, new Vector3(0.6f, 0.3f, 0.6f), M("a85a30"));
+                        B(g, PrimitiveType.Sphere, c + Vector3.up * 1.1f, new Vector3(1.1f, 1.2f, 1.1f), M("3a9a3a"));
+                    }
+                    break;
+                case "bilhar":
+                    Cubo(g, new Vector3(0, 0.75f, 0), new Vector3(1.6f, 0.15f, 2.8f), M("1f7a3a", 0f, 0.1f), true);
+                    Cubo(g, new Vector3(0, 0.68f, 0), new Vector3(1.8f, 0.2f, 3f), M("5a3a22"));
+                    for (int i = 0; i < 4; i++) Cubo(g, new Vector3((i % 2 - 0.5f) * 1.5f, 0.3f, (i / 2 - 0.5f) * 2.6f), new Vector3(0.18f, 0.6f, 0.18f), M("5a3a22"));
+                    for (int i = 0; i < 6; i++) B(g, PrimitiveType.Sphere, new Vector3(-0.3f + (i % 3) * 0.12f, 0.87f, -0.6f + (i / 3) * 0.12f), Vector3.one * 0.1f, M(new[] { "ffc23d", "2563eb", "ff2a3a", "b04aff", "ff8a2b", "16161a" }[i], 0f, 0.8f));
+                    break;
+                case "podio":
+                    var pd = M("e8e8ec", 0f, 0.5f);
+                    Cubo(g, new Vector3(0, 0.6f, 0), new Vector3(1.6f, 1.2f, 1.4f), pd, true); Cubo(g, new Vector3(-1.6f, 0.4f, 0), new Vector3(1.6f, 0.8f, 1.4f), pd, true); Cubo(g, new Vector3(1.6f, 0.25f, 0), new Vector3(1.6f, 0.5f, 1.4f), pd, true);
+                    Cubo(g, new Vector3(0, 0.6f, -0.71f), new Vector3(0.5f, 0.5f, 0.02f), M("f0b93a", 0.6f)); Cubo(g, new Vector3(-1.6f, 0.4f, -0.71f), new Vector3(0.5f, 0.5f, 0.02f), M("c9d6f2", 0.4f)); Cubo(g, new Vector3(1.6f, 0.25f, -0.71f), new Vector3(0.4f, 0.4f, 0.02f), M("c88a4a", 0.4f));
+                    Luz(g, new Vector3(0, 5f, -1f), new Color(1f, 0.9f, 0.6f), 9f, 2.5f, LightType.Spot).transform.localRotation = Quaternion.Euler(70f, 0, 0);
+                    break;
+                case "pista":
+                    Cubo(g, new Vector3(0, 0.45f, 0), new Vector3(4.2f, 0.9f, 2.6f), M("3a4256"), true);
+                    Cubo(g, new Vector3(0, 0.91f, 0), new Vector3(4f, 0.02f, 2.4f), M("3a9a3a"));
+                    var carro = new GameObject("Carrinho").transform; carro.SetParent(g, false); carro.localPosition = new Vector3(0, 0.95f, 0);
+                    for (int i = 0; i < 24; i++) { float a = i * Mathf.PI * 2f / 24f; Cubo(g, new Vector3(Mathf.Cos(a) * 1.6f, 0.93f, Mathf.Sin(a) * 0.9f), new Vector3(0.45f, 0.02f, 0.45f), M("2a2a2e")); }
+                    var c1 = Cubo(carro, new Vector3(1.6f, 0.06f, 0), new Vector3(0.25f, 0.1f, 0.12f), M("ff2a3a", 0.3f)); var c2 = Cubo(carro, new Vector3(-1.6f, 0.06f, 0), new Vector3(0.25f, 0.1f, 0.12f), M("2563eb", 0.3f));
+                    carro.gameObject.AddComponent<ITMGalpaoOval>();
+                    break;
+                case "dino":
+                    var verde = M("3aa85a", 0f, 0.6f);
+                    B(g, PrimitiveType.Sphere, new Vector3(0, 2.2f, 0), new Vector3(2.6f, 3f, 2.4f), verde);
+                    B(g, PrimitiveType.Sphere, new Vector3(0, 4.4f, 0.9f), new Vector3(1.8f, 1.6f, 2.2f), verde);
+                    B(g, PrimitiveType.Sphere, new Vector3(0.45f, 4.8f, 1.8f), Vector3.one * 0.35f, M("f2f2f2")); B(g, PrimitiveType.Sphere, new Vector3(-0.45f, 4.8f, 1.8f), Vector3.one * 0.35f, M("f2f2f2"));
+                    B(g, PrimitiveType.Sphere, new Vector3(0.45f, 4.82f, 1.95f), Vector3.one * 0.16f, M("16161a")); B(g, PrimitiveType.Sphere, new Vector3(-0.45f, 4.82f, 1.95f), Vector3.one * 0.16f, M("16161a"));
+                    for (int i = 0; i < 5; i++) B(g, PrimitiveType.Sphere, new Vector3(0, 1.6f + i * 0.4f, -1.2f - i * 0.5f), Vector3.one * (1.1f - i * 0.15f), verde);
+                    for (int i = 0; i < 5; i++) B(g, PrimitiveType.Cube, new Vector3(0, 3.6f - i * 0.5f, -0.9f - i * 0.3f), new Vector3(0.1f, 0.5f, 0.5f), M("ffc23d"), false, 0, 45f);
+                    g.gameObject.AddComponent<ITMGalpaoRespira>();
+                    break;
+            }
+        }
+
+        // marca no chão de um sítio ainda vazio (com o "?" a rodar por cima)
+        void Contorno(Transform g, float w, float d)
+        {
+            var b = M("f2f2f2", 0.4f);
+            Cubo(g, new Vector3(0, 0.02f, -d / 2), new Vector3(w, 0.02f, 0.06f), b); Cubo(g, new Vector3(0, 0.02f, d / 2), new Vector3(w, 0.02f, 0.06f), b);
+            Cubo(g, new Vector3(-w / 2, 0.02f, 0), new Vector3(0.06f, 0.02f, d), b); Cubo(g, new Vector3(w / 2, 0.02f, 0), new Vector3(0.06f, 0.02f, d), b);
+            B(g, PrimitiveType.Cube, new Vector3(0, 1.2f, 0), Vector3.one * 0.35f, M("ffc23d", 1.2f), false, 45f).gameObject.AddComponent<ITMGirar>().grausPorSegundo = 60f;
+        }
+
+        // ------------------------------------------------------------ jogador (3.ª pessoa)
+        void Jogador()
+        {
+            jogador = new GameObject("Jogador").transform;
+            jogador.position = new Vector3(0, 0.1f, 11f);
+            cc = jogador.gameObject.AddComponent<CharacterController>();
+            cc.height = 1.6f; cc.radius = 0.35f; cc.center = new Vector3(0, 0.8f, 0);
+            int id = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+            GameObject p = null;
+            try { p = ITMElenco.Criar(id); } catch { }
+            if (p != null)
+            {
+                modelo = new GameObject("Modelo").transform; modelo.SetParent(jogador, false);
+                p.transform.SetParent(modelo, false); Ajustar(p.transform, 1.5f);
+                rig = p.GetComponent<ITMRig>();
+            }
+            var gc = new GameObject("Camara"); camT = gc.transform;
+            camara = gc.AddComponent<Camera>();
+            camara.clearFlags = CameraClearFlags.SolidColor; camara.backgroundColor = new Color(0.1f, 0.12f, 0.18f);
+            camara.nearClipPlane = 0.1f; camara.farClipPlane = 150f; camara.fieldOfView = 62f;
+            gc.AddComponent<AudioListener>(); gc.tag = "MainCamera";
+            som = gc.AddComponent<AudioSource>(); som.playOnAwake = false;
+        }
+
+        // ------------------------------------------------------------ interface
+        void UI()
+        {
+            Canvas cv; palco = ITMUI.NovoCanvas("UI Galpao", 20, out cv);
+            var caixa = ITMUI.Img(palco, "Caixa", "Sprites/painel", new Color(0.04f, 0.08f, 0.19f, 0.9f));
+            ITMUI.PosC(caixa.rectTransform, 260, 92, 460, 140); ITMUI.Contorno(caixa, ITMUI.Laranja, 3f);
+            var t = ITMUI.Txt(caixa.transform, "T", "O MEU GALPÃO", 40, ITMUI.Laranja, TextAnchor.MiddleLeft); ITMUI.Local(t.rectTransform, 0, 38, 420, 50); t.font = ITMUI.FonteTitulo;
+            var fundoB = ITMUI.Img(caixa.transform, "BarraF", null, new Color(0, 0, 0, 0.5f)); ITMUI.Local(fundoB.rectTransform, -40, -6, 340, 22);
+            barraPct = ITMUI.Img(fundoB.transform, "Barra", null, ITMUI.Laranja); barraPct.rectTransform.anchorMin = Vector2.zero; barraPct.rectTransform.anchorMax = new Vector2(0, 1); barraPct.rectTransform.offsetMin = barraPct.rectTransform.offsetMax = Vector2.zero; barraPct.rectTransform.pivot = new Vector2(0, 0.5f);
+            txtPct = ITMUI.Txt(caixa.transform, "Pct", "", 26, Color.white, TextAnchor.MiddleRight); ITMUI.Local(txtPct.rectTransform, 170, -6, 100, 30);
+            txtMoedas = ITMUI.Txt(caixa.transform, "Moedas", "", 28, ITMUI.Amarelo, TextAnchor.MiddleLeft); ITMUI.Local(txtMoedas.rectTransform, 0, -44, 420, 34);
+            var dicas = ITMUI.Txt(palco, "Dicas", "WASD andar · RATO olhar · E interagir · L loja · ESC menu", 24, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
+            ITMUI.PosC(dicas.rectTransform, 960, 1050, 1200, 36); ITMUI.Contorno(dicas, Color.black, 2f);
+            txtPrompt = ITMUI.Txt(palco, "Prompt", "", 34, Color.white, TextAnchor.MiddleCenter); ITMUI.PosC(txtPrompt.rectTransform, 960, 900, 1400, 110); ITMUI.Contorno(txtPrompt, ITMUI.AzulEscuro, 3f);
+            txtAviso = ITMUI.Txt(palco, "Aviso", "", 54, ITMUI.Laranja, TextAnchor.MiddleCenter); ITMUI.PosC(txtAviso.rectTransform, 960, 300, 1500, 180); ITMUI.Contorno(txtAviso, ITMUI.AzulEscuro, 4f); txtAviso.font = ITMUI.FonteTitulo;
+            Atualizar();
+        }
+
+        void Atualizar()
+        {
+            float c = ITMGalpao.Completo();
+            if (barraPct != null) barraPct.rectTransform.anchorMax = new Vector2(c, 1);
+            if (txtPct != null) txtPct.text = Mathf.RoundToInt(c * 100f) + "%";
+            if (txtMoedas != null) txtMoedas.text = ITMLoja.Moedas + " moedas";
+        }
+
+        void Aviso(string s, float d) { if (txtAviso != null) { txtAviso.text = s; avisoT = d; } }
+
+        // ------------------------------------------------------------ cada fotograma
+        void Update()
+        {
+            if (jogador == null) return;
+            float dt = Time.deltaTime;
+            if (avisoT > 0f) { avisoT -= dt; if (avisoT <= 0f && txtAviso != null) txtAviso.text = ""; }
+            if (lojaAberta) { if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.L)) FecharLoja(); return; }
+            if (Input.GetKeyDown(KeyCode.Escape)) { ITMGalpao.Sair(); return; }
+            if (Input.GetKeyDown(KeyCode.L)) { AbrirLoja(); return; }
+            yawCam += Input.GetAxis("Mouse X") * 2.4f; pitchCam = Mathf.Clamp(pitchCam - Input.GetAxis("Mouse Y") * 1.6f, -5f, 50f);
+            var ent = new Vector3((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0), 0f, (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0));
+            var rot = Quaternion.Euler(0, yawCam, 0);
+            var mov = rot * ent.normalized * (Input.GetKey(KeyCode.LeftShift) ? 6.5f : 3.8f);
+            if (cc.isGrounded && vy < 0f) vy = -2f; vy -= 20f * dt;
+            cc.Move((mov + Vector3.up * vy) * dt);
+            bool anda = ent.sqrMagnitude > 0.01f;
+            if (anda && modelo != null) modelo.rotation = Quaternion.Slerp(modelo.rotation, Quaternion.LookRotation(new Vector3(mov.x, 0, mov.z)), 12f * dt);
+            passo = anda ? passo + dt * 9f : Mathf.MoveTowards(passo, Mathf.Round(passo / Mathf.PI) * Mathf.PI, dt * 6f);
+            if (rig != null)
+            {
+                float a = Mathf.Sin(passo) * (anda ? 32f : 0f);
+                if (rig.pernaE) rig.pernaE.localRotation = Quaternion.Euler(a, 0, 0); if (rig.pernaD) rig.pernaD.localRotation = Quaternion.Euler(-a, 0, 0);
+                if (rig.bracoE) rig.bracoE.localRotation = Quaternion.Euler(-a * 0.8f, 0, -8f); if (rig.bracoD) rig.bracoD.localRotation = Quaternion.Euler(a * 0.8f, 0, 8f);
+            }
+            var alvo = jogador.position + Vector3.up * 1.3f;
+            camT.position = alvo + Quaternion.Euler(pitchCam, yawCam, 0) * new Vector3(0, 0.6f, -5.2f);
+            camT.LookAt(alvo);
+            Interagir();
+            Atualizar();
+        }
+
+        void Interagir()
+        {
+            Ponto melhor = null; float dm = 2.8f;
+            foreach (var q in pontos)
+            {
+                float d = Vector2.Distance(new Vector2(q.p.x, q.p.z), new Vector2(jogador.position.x, jogador.position.z));
+                if (d < dm) { dm = d; melhor = q; }
+            }
+            if (melhor == null) { txtPrompt.text = ""; return; }
+            string texto = "";
+            if (melhor.tipo == "deco")
+            {
+                var d = ITMGalpao.Decos[melhor.idx];
+                texto = "<color=#FFC23D>" + d.nome + "</color>  ·  " + d.preco + " moedas\n<size=24>" + d.desc + "</size>\n<size=28>E: COMPRAR</size>";
+                if (Input.GetKeyDown(KeyCode.E))
+                {
+                    if (ITMGalpao.Comprar(d)) { ITMSons.Compra(); ITMSons.Fanfarra(); PorDeco(d); if (d.id == "luzes") Ambiente(); Aviso("NOVO NO GALPÃO!\n<size=34>" + d.nome + "</size>", 2.5f); }
+                    else { ITMSons.Erro(); Aviso("<size=40>FALTAM " + Mathf.Max(0, d.preco - ITMLoja.Moedas) + " MOEDAS</size>", 1.6f); }
+                }
+            }
+            else if (melhor.tipo == "kart")
+            {
+                int k = melhor.idx;
+                if (ITMGaragemTeste.Aberto(k))
+                {
+                    texto = "<color=#FFC23D>" + ITMGaragemTeste.NomeKart(k) + "</color>\n<size=28>E: CORRER COM ESTE KART</size>";
+                    if (Input.GetKeyDown(KeyCode.E)) { ITMGaragemTeste.GuardarKartAtual(k); ITMSons.Passar(); Aviso("KART ESCOLHIDO\n<size=34>" + ITMGaragemTeste.NomeKart(k) + "</size>", 1.8f); }
+                }
+                else texto = "<color=#9AA6C0>KART POR DESCOBRIR</color>\n<size=26>" + ITMGaragemTeste.OndeSeGanha(k) + "</size>";
+            }
+            else if (melhor.tipo == "piloto")
+            {
+                int id = melhor.idx;
+                if (ITMLoja.PilotoDesbloqueado(id))
+                {
+                    texto = "<color=#FFC23D>" + ITMElenco.Nomes[id].ToUpperInvariant() + "</color>\n<size=28>E: ESCOLHER ESTE PILOTO</size>";
+                    if (Input.GetKeyDown(KeyCode.E)) { PlayerPrefs.SetInt("ITM_Piloto", id); PlayerPrefs.Save(); ITMSons.Passar(); Aviso("PILOTO ESCOLHIDO\n<size=34>" + ITMElenco.Nomes[id] + "</size>", 1.8f); }
+                }
+                else
+                {
+                    int pr = ITMLoja.PrecoDoPiloto(id);
+                    texto = "<color=#9AA6C0>???</color>  ·  " + pr + " moedas\n<size=28>E: COMPRAR</size>";
+                    if (Input.GetKeyDown(KeyCode.E))
+                    {
+                        if (ITMLoja.ComprarPiloto(id)) { ITMSons.Fanfarra(); Aviso("NOVO PILOTO!\n<size=34>" + ITMElenco.Nomes[id] + "</size>", 2.5f); Recarregar(); }
+                        else { ITMSons.Erro(); Aviso("<size=40>AINDA NÃO DÁ PARA COMPRAR</size>", 1.6f); }
+                    }
+                }
+            }
+            txtPrompt.text = texto;
+        }
+
+        void Recarregar() { var p = jogador.position; ITMGalpao.Comecar(); }
+
+        // ------------------------------------------------------------ loja dentro do galpão
+        void AbrirLoja()
+        {
+            lojaAberta = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+            loja = ITMLojaUI.Abrir(palco, () => FecharLoja(), d => { PorDeco(d); if (d.id == "luzes") Ambiente(); });
+        }
+        void FecharLoja()
+        {
+            lojaAberta = false; if (loja != null) Destroy(loja); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+        }
+
+        void OnDestroy() { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+    }
+
+    // a lâmpada do galpão vazio a tremeluzir
+    public class ITMGalpaoPisca : MonoBehaviour
+    {
+        Light l; float b;
+        void Start() { l = GetComponent<Light>(); b = l.intensity; }
+        void Update() { l.intensity = b * (Random.value < 0.03f ? 0.25f : 1f); }
+    }
+    // pilotos e dino a "respirar"
+    public class ITMGalpaoRespira : MonoBehaviour
+    {
+        Vector3 e; float f;
+        void Start() { e = transform.localScale; f = Random.value * 6f; }
+        void Update() { float s = 1f + Mathf.Sin(Time.time * 2f + f) * 0.015f; transform.localScale = new Vector3(e.x, e.y * s, e.z); }
+    }
+    // os dois carrinhos da mini pista às voltas na oval
+    public class ITMGalpaoOval : MonoBehaviour
+    {
+        void Update()
+        {
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                float a = Time.time * (1.6f + i * 0.25f) + i * Mathf.PI;
+                var c = transform.GetChild(i);
+                c.localPosition = new Vector3(Mathf.Cos(a) * 1.6f, 0.06f, Mathf.Sin(a) * 0.9f);
+                c.localRotation = Quaternion.LookRotation(new Vector3(-Mathf.Sin(a) * 1.6f, 0, Mathf.Cos(a) * 0.9f));
+            }
+        }
+    }
+}
