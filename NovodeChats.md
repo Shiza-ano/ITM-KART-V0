@@ -486,3 +486,13 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
   (correr o script e enviar `ITM_Espectro.json`/`ITM_EspectroAB.json`).
 - História: `REMAKE/HISTORIA_IDEIAS.md` (o Espectro é multiversal e entrou no jogo; 5 atos). 3 perguntas por responder.
 - No PC do Augusto: 2b de 9 mapas feito pelo Claude (computer use) a 21/12.
+
+## Bloco 34 (21/12/2026, noite): o Claude no PC do Augusto — recursos dos zips, testes a jogar, correções
+- Ver `REMAKE/TESTE_2026-12-21.md` (o que foi testado, o que se corrigiu, recursos usados e por usar).
+- Recursos dos zips: casas reais na Favela/Rio A-B (`favela_real.py`), chão real (Outdoor Ground Textures), torres de vigia +
+  caixotes no Canyon, prédios no Minhocão (`props_mapas.py`), relevo com heightmaps do Terrain Sample (`relevo_montanhas.py`,
+  7 mapas; original guardado em `Ferramentas/remake/relevo_original/`), neve real, água com o shader Simple stylized water.
+- Conversores: `props_reais.py` (fbx/obj dos zips), `props_blend.py` (.blend), Editor `ITM > Remake > Exportar modelos dos
+  pacotes (.bytes)` (malhas .asset da Asset Store: palmeiras, coníferas, plantas).
+- ADMIN CTRL+SHIFT+ALT+F acaba a corrida. O 2b ficou muito mais rápido (malhas gravadas num lote).
+- Verificação local: `apt-get install dotnet-sdk-8.0` (sem ele o compilar.sh não apanha erros — foi o que deixou passar um erro).
