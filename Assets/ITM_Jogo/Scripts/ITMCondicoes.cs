@@ -358,6 +358,10 @@ namespace ITMJogo
         public static void Criar(ITMCondicoes.Hora h)
         {
             var velho = GameObject.Find("ITM_Ceu"); if (velho != null) Destroy(velho);
+            // mapas com céu próprio (espaço, dimensão do Espectro, grutas e templo): a cúpula não entra
+            string cena = SceneManager.GetActiveScene().name;
+            foreach (var n in new[] { "Espectro", "Galactico", "Reentrada", "Autodestruicao", "CavesGaia", "TemploAura" })
+                if (cena.Contains(n)) return;
             Color topo, meio, horiz; bool estrelas = h == ITMCondicoes.Hora.Noite, nuvens = h == ITMCondicoes.Hora.Dia;
             switch (h)
             {

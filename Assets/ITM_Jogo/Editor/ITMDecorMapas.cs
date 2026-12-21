@@ -40,6 +40,8 @@ namespace ITMJogo.Editor
                     case "rocha": Rocha(raiz, o); break;
                     case "cascata": Cascata(raiz, o); break;
                     case "grafite": Grafite(raiz, o); break;
+                    case "fio": Fio(casas, o); break;               // 21/12: fio elétrico a cair entre dois pontos (p -> s)
+                    case "poste_gato": PosteGato(casas, o); break;  // 21/12: poste de betão com os "gatos" de luz
                     default: ObjetoTema(raiz, estatico, o, tema); break;
                 }
             }
@@ -51,6 +53,41 @@ namespace ITMJogo.Editor
             if (ignorados > 0) Debug.Log("ITM: " + nomeMapa + " - " + ignorados + " peças de cenário tiradas por estarem no meio da pista");
             // o dirigível dá a volta ao mapa todo
             foreach (var d in raiz.GetComponentsInChildren<ITMDirigivel>()) d.raio = 150f;
+        }
+
+        // 21/12: fio elétrico com barriga (catenária aproximada por 8 segmentos), de (x,y,z) até (sx,sy,sz)
+        static void Fio(Juntador j, O o)
+        {
+            var a = new Vector3(o.x, o.y, o.z); var b = new Vector3(o.sx, o.sy, o.sz);
+            float d = Vector3.Distance(a, b), barriga = Mathf.Clamp(d * 0.08f, 0.2f, 1.6f);
+            var m = Mat("FioEletrico", new Color(0.06f, 0.06f, 0.07f), null, 0.2f);
+            Vector3 ant = a;
+            for (int k = 1; k <= 8; k++)
+            {
+                float t = k / 8f;
+                var q = Vector3.Lerp(a, b, t) + Vector3.down * barriga * 4f * t * (1f - t);
+                var dir = q - ant; float l = dir.magnitude;
+                if (l > 0.01f) j.Add(malhaCubo, Matrix4x4.TRS((ant + q) * 0.5f, Quaternion.LookRotation(dir), new Vector3(0.045f, 0.045f, l + 0.02f)), m);
+                ant = q;
+            }
+        }
+
+        static void PosteGato(Juntador j, O o)
+        {
+            var rot = Yaw(o.yaw); var p0 = new Vector3(o.x, o.y, o.z);
+            var bet = Mat("PosteBetao", new Color(0.6f, 0.6f, 0.58f), "betao", 0.05f);
+            var preto = Mat("FioEletrico", new Color(0.06f, 0.06f, 0.07f), null, 0.2f);
+            j.Add(malhaCilindro, Matrix4x4.TRS(p0 + Vector3.up * 4.5f, Quaternion.identity, new Vector3(0.32f, 4.5f, 0.32f)), bet);
+            j.Add(malhaCubo, Matrix4x4.TRS(p0 + Vector3.up * 8.3f, rot, new Vector3(2.4f, 0.16f, 0.16f)), bet);
+            j.Add(malhaCilindro, Matrix4x4.TRS(p0 + rot * new Vector3(0.45f, 7.2f, 0.3f), Quaternion.identity, new Vector3(0.6f, 0.5f, 0.6f)), Mat("Transformador", new Color(0.42f, 0.45f, 0.43f), null, 0.3f, null, null, false, 0.5f));
+            // novelo de "gatos": rolos de fio pendurados à volta do poste
+            for (int k = 0; k < 7; k++)
+            {
+                float a = k * 0.9f, y = 6.0f + (k % 3) * 0.35f;
+                j.Add(malhaEsfera, Matrix4x4.TRS(p0 + new Vector3(Mathf.Cos(a) * 0.32f, y, Mathf.Sin(a) * 0.32f), Quaternion.Euler(0, k * 40, 0), new Vector3(0.5f, 0.28f, 0.42f)), preto);
+            }
+            for (int k = 0; k < 3; k++)
+                j.Add(malhaCubo, Matrix4x4.TRS(p0 + rot * new Vector3(-0.9f + k * 0.9f, 8.42f, 0), Quaternion.identity, new Vector3(0.1f, 0.12f, 0.1f)), Mat("Isolador", new Color(0.85f, 0.85f, 0.8f), null, 0.5f));
         }
 
         // objetos próprios de cada tema (Colgaia, Porto, Pizzaria) — ver ITMDecorTemas.cs

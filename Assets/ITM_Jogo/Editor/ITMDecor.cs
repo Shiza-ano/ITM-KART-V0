@@ -299,6 +299,120 @@ namespace ITMJogo.Editor
                 var c = CoresCasas[(o.cor + 3) % CoresCasas.Length];
                 j.Add(malhaCubo, Matrix4x4.TRS(basePos + rot * new Vector3(0, o.sy * 0.55f, -o.sz * 0.5f - 0.5f), rot * Quaternion.Euler(-15, 0, 0), new Vector3(o.sx * 0.7f, 0.12f, 1.1f)), Mat("Toldo_" + ((o.cor + 3) % 8), c * 0.85f, null, 0.2f));
             }
+            CasaAlma(j, o, rot, basePos, cimaOff, cx, cz, topo, cimaOff != Vector3.zero || cx != o.sx);
+        }
+
+        // 21/12 (feedback: "favela bem feita mas sem alma"): cada casa ganha vida própria — rodapé pintado, mureta na laje
+        // com plantas e cadeiras de plástico, escada exterior de betão, ar condicionado, varanda com grade no 2.º andar,
+        // telhado de fibrocimento, birosca com toldo e placa no rés-do-chão e janelas com grade de ferro.
+        static void CasaAlma(Juntador j, O o, Quaternion rot, Vector3 basePos, Vector3 cimaOff, float cx, float cz, float topo, bool segundo)
+        {
+            var ferro = Mat("Grade", new Color(0.16f, 0.16f, 0.18f), null, 0.3f, null, null, false, 0.5f);
+            var betao = Mat("BetaoCasa", new Color(0.58f, 0.57f, 0.55f), "betao", 0.05f);
+            var tijolo = Mat("Favela_Bloco", Color.white, "favela_bloco", 0.05f);
+            float lajeY = o.sy + 0.25f;
+            System.Func<Vector3, Vector3> L = v => basePos + rot * v;
+            // rodapé pintado (barra de outra cor até 0,8 m)
+            if (rnd.NextDouble() < 0.35)
+            {
+                var c = CoresCasas[(o.cor + 5) % CoresCasas.Length] * 0.8f; c.a = 1f;
+                j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(0, 0.4f, 0)), rot, new Vector3(o.sx + 0.04f, 0.8f, o.sz + 0.04f)), Mat("Rodape_" + ((o.cor + 5) % 8), c, null, 0.15f));
+            }
+            // mureta à volta da laje de baixo (com uma abertura do lado da escada)
+            bool mureta = rnd.NextDouble() < 0.45;
+            if (mureta)
+            {
+                var m = rnd.NextDouble() < 0.5 ? tijolo : betao;
+                float hx = (o.sx + 0.3f) * 0.5f, hz = (o.sz + 0.3f) * 0.5f, y = lajeY + 0.35f;
+                j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(0, y, -hz)), rot, new Vector3(o.sx + 0.3f, 0.7f, 0.15f)), m);
+                j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(0, y, hz)), rot, new Vector3(o.sx + 0.3f, 0.7f, 0.15f)), m);
+                j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(-hx, y, -hz * 0.35f)), rot, new Vector3(0.15f, 0.7f, hz * 1.3f)), m);
+                j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(hx, y, 0)), rot, new Vector3(0.15f, 0.7f, o.sz + 0.3f)), m);
+            }
+            // vida na laje: vasos com plantas e cadeiras de plástico
+            if (rnd.NextDouble() < (segundo ? 0.25 : 0.45))
+            {
+                var verde = Mat("PlantaLaje", new Color(0.24f, 0.62f, 0.22f), null, 0.1f);
+                var vaso = Mat("VasoBarro", new Color(0.72f, 0.36f, 0.2f), null, 0.1f);
+                int n = 1 + rnd.Next(3);
+                for (int k = 0; k < n; k++)
+                {
+                    var v = new Vector3((o.sx * 0.5f - 0.5f) * (k % 2 == 0 ? 1 : -1), lajeY, -o.sz * 0.5f + 0.5f + k * 0.7f);
+                    j.Add(malhaCilindro, Matrix4x4.TRS(L(v + Vector3.up * 0.22f), rot, new Vector3(0.4f, 0.22f, 0.4f)), vaso);
+                    j.Add(malhaEsfera, Matrix4x4.TRS(L(v + Vector3.up * 0.75f), rot, new Vector3(0.75f, 0.7f, 0.75f)), verde);
+                }
+                if (!segundo && rnd.NextDouble() < 0.6)
+                {
+                    var plast = Mat("CadeiraPlastico", new Color(0.95f, 0.95f, 0.93f), null, 0.4f);
+                    for (int k = 0; k < 2; k++)
+                    {
+                        var v = new Vector3(-0.5f + k * 1.1f, lajeY, 0.2f);
+                        j.Add(malhaCubo, Matrix4x4.TRS(L(v + Vector3.up * 0.45f), rot, new Vector3(0.5f, 0.08f, 0.5f)), plast);
+                        j.Add(malhaCubo, Matrix4x4.TRS(L(v + new Vector3(0, 0.75f, 0.22f)), rot, new Vector3(0.5f, 0.55f, 0.06f)), plast);
+                        for (int q = 0; q < 4; q++) j.Add(malhaCubo, Matrix4x4.TRS(L(v + new Vector3((q % 2 - 0.5f) * 0.42f, 0.22f, (q / 2 - 0.5f) * 0.42f)), rot, new Vector3(0.05f, 0.45f, 0.05f)), plast);
+                    }
+                    j.Add(malhaCilindro, Matrix4x4.TRS(L(new Vector3(0.05f, lajeY + 0.35f, -0.5f)), rot, new Vector3(0.7f, 0.35f, 0.7f)), Mat("MesaVermelha", new Color(0.8f, 0.14f, 0.12f), null, 0.4f));
+                }
+            }
+            // escada exterior de betão encostada à parede lateral (sobe até à laje)
+            if (rnd.NextDouble() < 0.22 && o.sz > 3.2f)
+            {
+                int degraus = Mathf.Max(5, Mathf.RoundToInt(lajeY / 0.32f));
+                float passo = (o.sz - 0.6f) / degraus;
+                for (int k = 0; k < degraus; k++)
+                {
+                    float y = (k + 1) * lajeY / degraus;
+                    j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(-o.sx * 0.5f - 0.55f, y * 0.5f, -o.sz * 0.5f + 0.3f + passo * (k + 0.5f))), rot, new Vector3(1.0f, y, passo)), betao);
+                }
+                for (int k = 0; k <= 3; k++)
+                    j.Add(malhaCilindro, Matrix4x4.TRS(L(new Vector3(-o.sx * 0.5f - 1.02f, lajeY * k / 3f + 0.5f, -o.sz * 0.5f + 0.3f + (o.sz - 0.6f) * k / 3f)), Quaternion.identity, new Vector3(0.05f, 0.5f, 0.05f)), ferro);
+                float ang = Mathf.Atan2(lajeY, o.sz - 0.6f) * Mathf.Rad2Deg;
+                j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(-o.sx * 0.5f - 1.02f, lajeY * 0.5f + 1f, 0)), rot * Quaternion.Euler(-ang, 0, 0), new Vector3(0.06f, 0.06f, Mathf.Sqrt(lajeY * lajeY + (o.sz - 0.6f) * (o.sz - 0.6f)))), ferro);
+            }
+            // ar condicionado na parede lateral
+            if (rnd.NextDouble() < 0.28)
+            {
+                float lado = rnd.NextDouble() < 0.5 ? 1f : -1f;
+                var ac = new Vector3(lado * (o.sx * 0.5f + 0.2f), o.sy * R(0.55f, 0.8f), R(-o.sz * 0.25f, o.sz * 0.25f));
+                j.Add(malhaCubo, Matrix4x4.TRS(L(ac), rot, new Vector3(0.4f, 0.55f, 0.85f)), Mat("ArCondicionado", new Color(0.92f, 0.92f, 0.9f), null, 0.3f));
+                j.Add(malhaCubo, Matrix4x4.TRS(L(ac + new Vector3(lado * 0.21f, 0, 0)), rot, new Vector3(0.02f, 0.4f, 0.6f)), ferro);
+            }
+            // janelas com grade de ferro na frente (2 janelas, ao alto)
+            if (rnd.NextDouble() < 0.5 && o.sx > 3.4f)
+                for (int w = -1; w <= 1; w += 2)
+                {
+                    var c0 = new Vector3(w * o.sx * 0.25f, o.sy * 0.62f, -o.sz * 0.5f - 0.06f);
+                    j.Add(malhaCubo, Matrix4x4.TRS(L(c0 + new Vector3(0, -0.52f, -0.06f)), rot, new Vector3(1.1f, 0.08f, 0.22f)), betao);
+                    for (int b = 0; b < 5; b++) j.Add(malhaCubo, Matrix4x4.TRS(L(c0 + new Vector3(-0.44f + b * 0.22f, 0, 0)), rot, new Vector3(0.04f, 1.0f, 0.04f)), ferro);
+                    j.Add(malhaCubo, Matrix4x4.TRS(L(c0 + new Vector3(0, 0.5f, 0)), rot, new Vector3(1.0f, 0.05f, 0.05f)), ferro);
+                    j.Add(malhaCubo, Matrix4x4.TRS(L(c0 + new Vector3(0, -0.48f, 0)), rot, new Vector3(1.0f, 0.05f, 0.05f)), ferro);
+                }
+            // varanda com grade no 2.º andar
+            if (segundo && rnd.NextDouble() < 0.35)
+            {
+                var c0 = cimaOff + rot * new Vector3(0, 0, -cz * 0.5f - 0.6f);
+                j.Add(malhaCubo, Matrix4x4.TRS(basePos + c0 + Vector3.up * (lajeY + 0.06f), rot, new Vector3(cx * 0.8f, 0.12f, 1.2f)), betao);
+                int n = Mathf.RoundToInt(cx * 0.8f / 0.25f);
+                for (int b = 0; b <= n; b++) j.Add(malhaCubo, Matrix4x4.TRS(basePos + c0 + rot * new Vector3(-cx * 0.4f + b * 0.25f, 0, -0.55f) + Vector3.up * (lajeY + 0.55f), rot, new Vector3(0.04f, 0.9f, 0.04f)), ferro);
+                j.Add(malhaCubo, Matrix4x4.TRS(basePos + c0 + rot * new Vector3(0, 0, -0.55f) + Vector3.up * (lajeY + 1.0f), rot, new Vector3(cx * 0.8f, 0.06f, 0.06f)), ferro);
+            }
+            // telhado de fibrocimento inclinado no topo (em vez da laje lisa)
+            if (rnd.NextDouble() < 0.12)
+            {
+                var telha = Mat("Fibrocimento", new Color(0.72f, 0.7f, 0.64f), null, 0.1f);
+                j.Add(malhaCubo, Matrix4x4.TRS(basePos + cimaOff + Vector3.up * (topo + 0.38f), rot * Quaternion.Euler(6, 0, 0), new Vector3(cx + 0.2f, 0.05f, cz + 0.2f)), telha);
+                for (int k = 0; k < 4; k++) j.Add(malhaCilindro, Matrix4x4.TRS(basePos + cimaOff + rot * new Vector3((k % 2 - 0.5f) * (cx - 0.3f), 0, (k / 2 - 0.5f) * (cz - 0.3f)) + Vector3.up * (topo + 0.25f + (k / 2 == 0 ? 0.3f : -0.2f)), Quaternion.identity, new Vector3(0.1f, 0.3f, 0.1f)), betao);
+            }
+            // birosca: porta de enrolar aberta, balcão, toldo listrado e placa
+            if (rnd.NextDouble() < 0.07 && o.sx > 3.5f)
+            {
+                var c = CoresCasas[(o.cor + 2) % CoresCasas.Length];
+                j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(0, 1.0f, -o.sz * 0.5f - 0.02f)), rot, new Vector3(o.sx * 0.6f, 2.0f, 0.04f)), Mat("BiroscaInterior", new Color(0.12f, 0.1f, 0.09f), null, 0.05f));
+                j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(0, 0.55f, -o.sz * 0.5f - 0.35f)), rot, new Vector3(o.sx * 0.6f, 1.1f, 0.6f)), Mat("Balcao_" + ((o.cor + 2) % 8), c, null, 0.2f));
+                for (int k = 0; k < 6; k++)
+                    j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(-o.sx * 0.35f + (k + 0.5f) * o.sx * 0.7f / 6f, 2.5f, -o.sz * 0.5f - 0.8f)), rot * Quaternion.Euler(-20, 0, 0), new Vector3(o.sx * 0.7f / 6f, 0.08f, 1.6f)), k % 2 == 0 ? Mat("ToldoBranco", new Color(0.96f, 0.96f, 0.94f), null, 0.2f) : Mat("Toldo_" + ((o.cor + 2) % 8), c, null, 0.2f));
+                j.Add(malhaCubo, Matrix4x4.TRS(L(new Vector3(0, 3.0f, -o.sz * 0.5f - 0.08f)), rot, new Vector3(o.sx * 0.55f, 0.6f, 0.1f)), Mat("PlacaBirosca", new Color(0.98f, 0.86f, 0.2f), null, 0.2f));
+            }
         }
 
         static void Monte(Transform pai, O o)
