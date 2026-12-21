@@ -136,7 +136,9 @@ namespace ITMJogo.Editor
             {
                 string mn = d.materiais[i];
                 Material mat;
-                if (mn.StartsWith("t_")) mat = Mat("KR_" + mn, Color.white, "Assets/ITM_Jogo/Resources/ITM_Teste/kr_" + mn + ".png", 0.15f);
+                // 21/12 (noite): "ta_" = textura com transparência recortada (folhas das árvores e palmeiras dos pacotes)
+                if (mn.StartsWith("ta_")) mat = Mat("KR_" + mn, Color.white, "Assets/ITM_Jogo/Resources/ITM_Teste/kr_" + mn + ".png", 0.1f, null, null, true);
+                else if (mn.StartsWith("t_")) mat = Mat("KR_" + mn, Color.white, "Assets/ITM_Jogo/Resources/ITM_Teste/kr_" + mn + ".png", 0.15f);
                 else
                 {
                     int c = 0xcccccc;

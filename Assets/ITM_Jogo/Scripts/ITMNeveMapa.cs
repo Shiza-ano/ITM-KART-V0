@@ -42,17 +42,39 @@ namespace ITMJogo
             for (int i = 0; i < antigas.Length; i++)
             {
                 var a = antigas[i]; if (a == null) continue;
+                // 21/12 (noite): pedido do Augusto — com NEVE o chão todo passa a ser NEVE de verdade (tipo Lapónia), não a relva
+                // pintada de branco. As 4 camadas ficam com a mesma textura de neve (com um tom ligeiramente diferente cada).
+                float tom = 1f - i * 0.025f;
                 var l = new TerrainLayer
                 {
-                    diffuseTexture = a.diffuseTexture, normalMapTexture = a.normalMapTexture, tileSize = a.tileSize, tileOffset = a.tileOffset,
-                    smoothness = 0.3f, metallic = 0f,
-                    // branco com um bocadinho da textura por baixo (pedras, raízes, carreiros)
-                    diffuseRemapMin = new Vector4(0.78f, 0.81f, 0.86f, 0f), diffuseRemapMax = new Vector4(1f, 1f, 1.02f, 1f),
+                    diffuseTexture = TexNeve(), normalMapTexture = null, tileSize = new Vector2(6f, 6f), tileOffset = a.tileOffset,
+                    smoothness = 0.35f, metallic = 0f,
+                    diffuseRemapMin = Vector4.zero, diffuseRemapMax = new Vector4(tom, tom, 1f, 1f),
                 };
                 novas[i] = l;
             }
             td.terrainLayers = novas;
             t.terrainData = td;
+        }
+
+        static Texture2D texNeve;
+        static Texture2D TexNeve()   // neve: branco-azulado com montinhos e brilhos (256 px, repete sem costura)
+        {
+            if (texNeve != null) return texNeve;
+            const int n = 256; texNeve = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, name = "ITM_Neve" };
+            var rnd = new System.Random(11);
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float u = x / (float)n * Mathf.PI * 2f, v = y / (float)n * Mathf.PI * 2f;
+                // ruído "periódico" (sem costura): somas de senos com fases fixas
+                float r = 0.5f + 0.18f * Mathf.Sin(u * 3 + Mathf.Sin(v * 2) * 1.3f) * Mathf.Cos(v * 4 + 0.7f) + 0.12f * Mathf.Sin(u * 9 + v * 7) + 0.06f * Mathf.Sin(u * 23 - v * 17);
+                float b = 0.86f + r * 0.14f;
+                var c = new Color(b * 0.97f, b * 0.985f, Mathf.Min(1f, b * 1.03f), 1f);
+                if (rnd.NextDouble() < 0.004) c = new Color(1f, 1f, 1f, 1f);   // brilhos
+                texNeve.SetPixel(x, y, c);
+            }
+            texNeve.Apply(true);
+            return texNeve;
         }
 
         static void MontesNaBerma()
