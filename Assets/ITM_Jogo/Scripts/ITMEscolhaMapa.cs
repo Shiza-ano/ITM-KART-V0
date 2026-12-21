@@ -146,14 +146,14 @@ namespace ITMJogo
                 var si = ITMUI.Img(b.transform, "Seta", s2 < 0 ? "Sprites/seta_esq" : "Sprites/seta_dir", ITMUI.AzulEscuro); si.preserveAspect = true;
                 ITMUI.Local(si.rectTransform, 0, 0, 28, 28);
             }
-            // REMAKE: CONDIÇÕES (clima com aderência, hora do dia, espelho) — canto de cima à esquerda
+            // REMAKE: CONDIÇÕES (clima com aderência, hora do dia, espelho) — à esquerda, por baixo do botão de voltar
             tCond = new Text[3];
             string[] rotulos = { "CLIMA", "HORA", "ESPELHO" };
             for (int c = 0; c < 3; c++)
             {
                 int cc = c;
                 var pc = ITMUI.Img(palco, "Cond" + c, "Sprites/pilula", ITMUI.AzulEscuro);
-                ITMUI.PosC(pc.rectTransform, 470, 52 + c * 56, 400, 48); ITMUI.Contorno(pc, new Color(1, 1, 1, 0.18f), 2f);
+                ITMUI.PosC(pc.rectTransform, 250, 168 + c * 54, 400, 46); ITMUI.Contorno(pc, new Color(1, 1, 1, 0.18f), 2f);   // 21/12: por baixo do botão de voltar (não tapa o modo de jogo)
                 var rot = ITMUI.Txt(pc.transform, "R", rotulos[c], 18, ITMUI.Amarelo, TextAnchor.MiddleLeft);
                 ITMUI.Local(rot.rectTransform, -96, 0, 140, 40);
                 tCond[c] = ITMUI.Txt(pc.transform, "T", "", 22, Color.white, TextAnchor.MiddleCenter);
@@ -223,7 +223,7 @@ namespace ITMJogo
             ITMUI.Contorno(ITMUI.TextoDe(bj), ITMUI.AzulEscuro, 4f);
 
             // v0.9o: MAPA AO CALHAS (roda pelos mapas e para num ao acaso)
-            var bc = ITMUI.Botao(palco, "AoCalhas", "Sprites/hexagono", ITMUI.Hex("B060FF"), "AO CALHAS", 32, Color.white, () => { if (!aRodar) StartCoroutine(AoCalhas()); });
+            var bc = ITMUI.Botao(palco, "AoCalhas", "Sprites/hexagono", ITMUI.Azul, "AO CALHAS", 32, Color.white, () => { if (!aRodar) StartCoroutine(AoCalhas()); });
             ITMUI.PosC(bc.GetComponent<RectTransform>(), 1680, 880, 300, 76);
             ITMUI.Contorno(ITMUI.TextoDe(bc), ITMUI.AzulEscuro, 3f);
 

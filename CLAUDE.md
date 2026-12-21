@@ -28,7 +28,7 @@ e **6. Tirar fotos dos mapas** (se mudou cenário de um mapa com foto).
 - v0.9v: banda sonora, efeitos e vozes já estão no jogo (`ITMMusica`, `ITMSons`, `ITMVozes`; ver `Ferramentas/sons/`).
   O som do motor e o online continuam para o fim.
 - O estilo "Paulo suave" foi rejeitado — não voltar a ele.
-- Semáforo: o das corridas A-B fica como está; só o de 3 voltas foi acelerado (luzes 0,45–0,85 s).
+- Semáforo (21/12): o MESMO em todos os mapas e modos — 0,7 s por luz, cartões 4,4 s.
 - Super Saco e modo Eliminação foram removidos de vez (o valor do enum `SuperSaco` fica, para não estragar saves).
 - Manter TODOS os comandos de ADMIN (`ITMAdmin.cs`).
 - O Canyon é faroeste: sem props de circuito do Kenney (boxes, torres de faixas).

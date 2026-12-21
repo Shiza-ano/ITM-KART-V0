@@ -44,6 +44,7 @@ namespace ITMJogo
         Corredor jogador, jogador2;   // jogador2 só no multijogador local (ecrã dividido)
         float fimPrimeiro = -1f;
         Text tPosicao, tMoedas, tMensagem, tAjuda, tAvisoPista;
+        Image faixaAviso;
         const float TempoAviso = 3f;
         float mensagemT, ajudaT = 7f;
         bool guiada;
@@ -107,6 +108,7 @@ namespace ITMJogo
             }
             CriarHud();
             ITMPublico.Montar(this);   // REMAKE: público animado junto à meta
+            if (fimIdx > 0) ITMBarreirasAB.Criar(this, pontos, larguras, fimIdx);   // 21/12: pneus + parede invisível antes da partida e depois da meta
             ITMDesempenho.Ligar(gameObject);
             var humanos = new List<ArcadeKart>();
             if (jogador != null) humanos.Add(jogador.kart);
@@ -516,10 +518,11 @@ namespace ITMJogo
                 if (tv > 0.4f)
                 {
                     string o = jogador.viradoT >= jogador.contramaoT ? "KART VIRADO!" : "CONTRAMÃO!";
-                    tAvisoPista.text = o + "\n<size=40>A voltar à pista em " + Mathf.CeilToInt(TempoAviso - tv) + "...</size>";
-                    tAvisoPista.color = new Color(1f, 1f, 1f, 0.75f + Mathf.Sin(Time.time * 12f) * 0.25f);
+                    tAvisoPista.text = o + "\n<size=38>A voltar à pista em " + Mathf.CeilToInt(TempoAviso - tv) + "...</size>";
+                    faixaAviso.gameObject.SetActive(true);
+                    faixaAviso.rectTransform.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(Time.time * 10f));
                 }
-                else tAvisoPista.text = "";
+                else { tAvisoPista.text = ""; if (faixaAviso.gameObject.activeSelf) faixaAviso.gameObject.SetActive(false); }
             }
 
             AtualizarHud();
@@ -711,9 +714,20 @@ namespace ITMJogo
             ITMUI.PosC(tMensagem.rectTransform, 960, 300, 1400, 120);
             ITMUI.Contorno(tMensagem, ITMUI.AzulEscuro, 5);
 
-            tAvisoPista = ITMUI.Txt(palco, "AvisoPista", "", 80, ITMUI.Vermelho, TextAnchor.MiddleCenter);
-            ITMUI.PosC(tAvisoPista.rectTransform, 960, 460, 1400, 220);
-            ITMUI.Contorno(tAvisoPista, Color.white, 4);
+            // 21/12: aviso de CONTRAMÃO legível — faixa vermelha com riscas e texto branco grosso com contorno escuro
+            faixaAviso = ITMUI.Img(palco, "FaixaAviso", "Sprites/painel", new Color(0.85f, 0.08f, 0.12f, 0.92f));
+            ITMUI.PosC(faixaAviso.rectTransform, 960, 450, 1100, 190);
+            ITMUI.Contorno(faixaAviso, ITMUI.Amarelo, 6f);
+            for (int k = 0; k < 2; k++)
+            {
+                var r = ITMUI.Img(faixaAviso.transform, "Riscas" + k, null, ITMUI.Amarelo);
+                ITMUI.Local(r.rectTransform, 0, k == 0 ? 82 : -82, 1080, 12);
+            }
+            faixaAviso.gameObject.SetActive(false);
+            tAvisoPista = ITMUI.Txt(faixaAviso.transform, "AvisoPista", "", 86, Color.white, TextAnchor.MiddleCenter);
+            tAvisoPista.font = ITMUI.FonteTitulo;
+            ITMUI.Local(tAvisoPista.rectTransform, 0, 0, 1060, 180);
+            ITMUI.Contorno(tAvisoPista, ITMUI.AzulEscuro, 6);
 
             tAjuda = ITMUI.Txt(raiz, "Ajuda", "R = voltar à pista", 26, Color.white, TextAnchor.LowerLeft);
             var ar = tAjuda.rectTransform;
@@ -793,6 +807,44 @@ namespace ITMJogo
             if (pontos == null) return;
             Gizmos.color = Color.yellow;
             for (int i = 0; i < pontos.Length; i++) Gizmos.DrawLine(pontos[i] + Vector3.up, pontos[(i + 1) % pontos.Length] + Vector3.up);
+        }
+    }
+
+    // 21/12: nas A-B não se pode fugir para trás da grelha nem continuar depois da meta pela estrada fora:
+    // uma fila de pneus (visível) com uma parede invisível de 6 m de altura, 8 m atrás do último kart da grelha
+    // e 30 m depois da meta.
+    public static class ITMBarreirasAB
+    {
+        public static void Criar(ITMPista p, Vector3[] pontos, float[] larguras, int fimIdx)
+        {
+            if (pontos == null || pontos.Length < 4) return;
+            Vector3 d0 = pontos[1] - pontos[0]; d0.y = 0; d0.Normalize();
+            float atras = 0f;
+            foreach (var k in Object.FindObjectsByType<KartGame.KartSystems.ArcadeKart>(FindObjectsSortMode.None))
+                atras = Mathf.Min(atras, Vector3.Dot(k.transform.position - pontos[0], d0));
+            float w0 = larguras != null && larguras.Length > 0 ? larguras[0] : 12f;
+            Muro(pontos[0] + d0 * (atras - 8f), d0, w0 * 2.2f + 6f);
+            int f = Mathf.Clamp(fimIdx, 1, pontos.Length - 1);
+            Vector3 d1 = pontos[f] - pontos[f - 1]; d1.y = 0; d1.Normalize();
+            float w1 = larguras != null && larguras.Length > f ? larguras[f] : 12f;
+            Muro(pontos[f] + d1 * 30f, -d1, w1 * 2.2f + 6f);
+        }
+
+        static void Muro(Vector3 c, Vector3 frente, float largura)
+        {
+            RaycastHit hit;
+            if (Physics.Raycast(c + Vector3.up * 20f, Vector3.down, out hit, 60f, ~0, QueryTriggerInteraction.Ignore)) c.y = hit.point.y;
+            var g = new GameObject("ITM_BarreiraAB");
+            g.transform.position = c; g.transform.rotation = Quaternion.LookRotation(frente, Vector3.up);
+            var col = g.AddComponent<BoxCollider>(); col.size = new Vector3(largura, 6f, 1.2f); col.center = new Vector3(0, 3f, 0);
+            int n = Mathf.CeilToInt(largura / 0.9f);
+            for (int i = 0; i < n; i++)
+                for (int a = 0; a < 3; a++)
+                {
+                    var pn = ITMPowerups.Peca(PrimitiveType.Cylinder, g.transform, new Vector3(-largura / 2f + 0.45f + i * 0.9f, 0.18f + a * 0.34f, 0), new Vector3(0.85f, 0.17f, 0.85f),
+                                             (i + a) % 2 == 0 ? new Color(0.08f, 0.08f, 0.09f) : new Color(0.85f, 0.1f, 0.12f), false);
+                    Object.Destroy(pn.GetComponent<Collider>());
+                }
         }
     }
 }

@@ -95,21 +95,16 @@ namespace ITMJogo
             float H = b.size.y;
             Vector3 baixo = b.center - u * (H * 0.5f - 0.06f), topo = b.center + u * (H * 0.5f), tras = b.center - f * (L * 0.5f), frente = b.center + f * (L * 0.5f);
 
-            // ---- néon por baixo, luz e rasto
-            P(PrimitiveType.Cube, raiz, baixo, new Vector3(W * 0.85f, 0.03f, L * 0.8f), new Color(c2.r, c2.g, c2.b, 0.85f), camada, true);
-            var lg = new GameObject("NeonLuz"); lg.transform.SetParent(raiz, false); lg.transform.position = baixo; lg.layer = camada;
-            var luz = lg.AddComponent<Light>(); luz.type = LightType.Point; luz.color = c2; luz.range = L * 1.2f; luz.intensity = 2.5f;
+            // ---- 21/12: sem néon por baixo, sem luz e sem rasto (pintavam o chão da garagem e faziam "lençóis" de cor nas corridas);
+            //      ficam só as chamas pequenas nos escapes, que crescem com a velocidade
+            W = Mathf.Min(W, 1.6f); L = Mathf.Min(L, 2.4f); H = Mathf.Min(H, 1.6f);
             var fx = raiz.gameObject.AddComponent<ITMLendaFX>();
             fx.cor = c2;
             for (int s = -1; s <= 1; s += 2)
             {
-                var ch = P(PrimitiveType.Sphere, raiz, tras + d * (W * 0.22f * s) + u * (H * 0.25f), new Vector3(0.22f, 0.22f, 0.5f), new Color(1f, 0.6f, 0.15f, 0.9f), camada, true);
+                var ch = P(PrimitiveType.Sphere, raiz, tras + d * (W * 0.22f * s) + u * (H * 0.25f), new Vector3(0.12f, 0.12f, 0.28f), new Color(1f, 0.6f, 0.15f, 0.9f), camada, true);
                 fx.chamas.Add(ch.transform);
             }
-            var tr = new GameObject("Rasto"); tr.transform.SetParent(raiz, false); tr.transform.position = tras + u * (H * 0.2f); tr.layer = camada;
-            var trail = tr.AddComponent<TrailRenderer>(); trail.time = 0.35f; trail.startWidth = W * 0.5f; trail.endWidth = 0f;
-            trail.material = new Material(Shader.Find("Sprites/Default")); trail.startColor = new Color(c2.r, c2.g, c2.b, 0.55f); trail.endColor = new Color(c2.r, c2.g, c2.b, 0f);
-            fx.rasto = trail;
 
             // ---- a peça própria de cada kart
             Color ouro = new Color(1f, 0.8f, 0.25f), branco = new Color(0.96f, 0.96f, 0.98f), preto = new Color(0.08f, 0.08f, 0.1f);

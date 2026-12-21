@@ -150,6 +150,7 @@ namespace ITMJogo
         void AplicarHora(ITMCondicoes.Hora h)
         {
             if (h == ITMCondicoes.Hora.DoMapa) return;
+            ITMCeu.Criar(h);   // 21/12: o CÉU muda todo (cúpula nova de dia, pôr do sol ou noite com estrelas e lua), não só o brilho
             var sol = Sol();
             var sky = RenderSettings.skybox;
             switch (h)
@@ -345,6 +346,96 @@ namespace ITMJogo
                 foreach (var ps in new[] { chuva, neve })
                     if (ps != null) { ps.transform.SetParent(cam.transform, false); ps.transform.localPosition = new Vector3(0, 14f, 10f); }
             }
+        }
+    }
+
+    // 21/12: CÉU POR HORA — uma cúpula gigante (raio 900 m) que segue a câmara, com o gradiente do céu pintado numa textura:
+    //   DIA azul-claro com nuvens · PÔR DO SOL laranja/rosa com o sol grande no horizonte · NOITE azul-escuro com estrelas e lua.
+    // Substitui o skybox do mapa e o nevoeiro fica com a cor do horizonte (o cenário ao longe "funde" com o céu).
+    public class ITMCeu : MonoBehaviour
+    {
+        Transform cam;
+        public static void Criar(ITMCondicoes.Hora h)
+        {
+            var velho = GameObject.Find("ITM_Ceu"); if (velho != null) Destroy(velho);
+            Color topo, meio, horiz; bool estrelas = h == ITMCondicoes.Hora.Noite, nuvens = h == ITMCondicoes.Hora.Dia;
+            switch (h)
+            {
+                case ITMCondicoes.Hora.PorDoSol: topo = new Color(0.18f, 0.2f, 0.48f); meio = new Color(0.86f, 0.42f, 0.46f); horiz = new Color(1f, 0.64f, 0.32f); break;
+                case ITMCondicoes.Hora.Noite: topo = new Color(0.01f, 0.02f, 0.07f); meio = new Color(0.04f, 0.06f, 0.16f); horiz = new Color(0.1f, 0.13f, 0.28f); break;
+                default: topo = new Color(0.16f, 0.45f, 0.92f); meio = new Color(0.42f, 0.7f, 1f); horiz = new Color(0.8f, 0.9f, 1f); break;
+            }
+            // textura: v=0 em baixo, v=1 em cima (UV da esfera do Unity)
+            const int W = 512, H = 256;
+            var tx = new Texture2D(W, H, TextureFormat.RGBA32, false); tx.wrapMode = TextureWrapMode.Clamp;
+            var px = new Color[W * H]; var rnd = new System.Random(7);
+            for (int y = 0; y < H; y++)
+            {
+                float v = y / (float)(H - 1);                 // 0,5 = horizonte
+                float alt = Mathf.Clamp01((v - 0.5f) * 2f);
+                Color c = v < 0.5f ? horiz * 0.85f : (alt < 0.25f ? Color.Lerp(horiz, meio, alt / 0.25f) : Color.Lerp(meio, topo, Mathf.Pow((alt - 0.25f) / 0.75f, 0.8f)));
+                c.a = 1f;
+                for (int x = 0; x < W; x++) px[y * W + x] = c;
+            }
+            if (estrelas)
+                for (int k = 0; k < 900; k++)
+                {
+                    int x = rnd.Next(W), y = H / 2 + 8 + rnd.Next(H / 2 - 8); float b = 0.5f + (float)rnd.NextDouble() * 0.5f;
+                    px[y * W + x] = new Color(b, b, Mathf.Min(1f, b + 0.1f), 1f);
+                }
+            tx.SetPixels(px); tx.Apply();
+
+            var raiz = new GameObject("ITM_Ceu");
+            var ceu = raiz.AddComponent<ITMCeu>();
+            var esf = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(esf.GetComponent<Collider>());
+            esf.name = "Cupula"; esf.transform.SetParent(raiz.transform, false); esf.transform.localScale = Vector3.one * 1800f;
+            var mf = esf.GetComponent<MeshFilter>(); var m = Instantiate(mf.sharedMesh);
+            var tri = m.triangles; for (int i = 0; i < tri.Length; i += 3) { int t0 = tri[i]; tri[i] = tri[i + 1]; tri[i + 1] = t0; } m.triangles = tri;   // virada para dentro
+            mf.sharedMesh = m;
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default"));
+            mat.mainTexture = tx; if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tx);
+            mat.renderQueue = 1000;
+            var r = esf.GetComponent<Renderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+
+            // sol / lua
+            Color cs = h == ITMCondicoes.Hora.Noite ? new Color(0.92f, 0.94f, 1f) : h == ITMCondicoes.Hora.PorDoSol ? new Color(1f, 0.55f, 0.25f) : new Color(1f, 0.97f, 0.8f);
+            var sol = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(sol.GetComponent<Collider>());
+            sol.name = "SolLua"; sol.transform.SetParent(raiz.transform, false);
+            var dir = h == ITMCondicoes.Hora.PorDoSol ? Quaternion.Euler(-6, 110, 0) * Vector3.forward : h == ITMCondicoes.Hora.Noite ? Quaternion.Euler(-35, -140, 0) * Vector3.forward : Quaternion.Euler(-50, 150, 0) * Vector3.forward;
+            sol.transform.localPosition = dir * 820f; sol.transform.localScale = Vector3.one * (h == ITMCondicoes.Hora.PorDoSol ? 110f : 70f);
+            var ms = new Material(mat.shader); ms.color = cs; if (ms.HasProperty("_BaseColor")) ms.SetColor("_BaseColor", cs); ms.renderQueue = 1001;
+            var rs = sol.GetComponent<Renderer>(); rs.sharedMaterial = ms; rs.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            // nuvens de dia: tufos brancos achatados à volta
+            if (nuvens)
+            {
+                var mn = new Material(mat.shader); var cn = new Color(1f, 1f, 1f); mn.color = cn; if (mn.HasProperty("_BaseColor")) mn.SetColor("_BaseColor", cn); mn.renderQueue = 1002;
+                for (int k = 0; k < 14; k++)
+                {
+                    float a = k / 14f * 360f + (float)rnd.NextDouble() * 15f, el = 8f + (float)rnd.NextDouble() * 18f;
+                    var centro = Quaternion.Euler(-el, a, 0) * Vector3.forward * 700f;
+                    for (int j = 0; j < 4; j++)
+                    {
+                        var n = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(n.GetComponent<Collider>());
+                        n.transform.SetParent(raiz.transform, false);
+                        n.transform.localPosition = centro + Quaternion.Euler(0, a, 0) * new Vector3((j - 1.5f) * 34f, (float)rnd.NextDouble() * 12f, 0);
+                        n.transform.localScale = new Vector3(70f + (float)rnd.NextDouble() * 40f, 26f + (float)rnd.NextDouble() * 14f, 40f);
+                        n.transform.localRotation = Quaternion.Euler(0, a, 0);
+                        var rn = n.GetComponent<Renderer>(); rn.sharedMaterial = mn; rn.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    }
+                }
+            }
+
+            RenderSettings.skybox = null;
+            RenderSettings.fog = true; RenderSettings.fogColor = horiz;
+            if (RenderSettings.fogMode == FogMode.Linear) RenderSettings.fogEndDistance = Mathf.Max(RenderSettings.fogEndDistance, 450f);
+            foreach (var c in Camera.allCameras) { c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = horiz; c.farClipPlane = Mathf.Max(c.farClipPlane, 1000f); }
+        }
+
+        void LateUpdate()
+        {
+            if (cam == null) { var c = Camera.main; if (c == null) return; cam = c.transform; }
+            transform.position = cam.position;
         }
     }
 }

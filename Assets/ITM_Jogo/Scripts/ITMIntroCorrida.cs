@@ -60,7 +60,7 @@ namespace ITMJogo
             float t = 0f;
             // v0.9u: nas A-B fica como sempre foi (4,8 s); nas 3 voltas um pouco mais curto (4 s)
             bool ab = ITMMapas.EAB(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-            float durCartoes = ab ? 4.8f : 4.0f;
+            float durCartoes = 4.4f;   // 21/12: igual em todos os modos
             while (t < durCartoes)
             {
                 t += Time.deltaTime;
@@ -86,8 +86,8 @@ namespace ITMJogo
             //  - acelerar ANTES do verde  = o motor EXPLODE (fica parado 1,5 s depois da partida);
             //  - acelerar logo no verde    = TURBO DE ARRANQUE (janela depende de t: t 0,5 s -> 70 ms · t 1,1 s -> 118 ms);
             //  - acelerar tarde            = arranque normal.
-            float passo = ab ? Random.Range(0.5f, 1.1f) : Random.Range(0.45f, 0.85f);
-            if (ITMOnline.EmCorrida) passo = ab ? Mathf.Lerp(0.5f, 1.1f, ITMOnline.Passo01) : Mathf.Lerp(0.45f, 0.85f, ITMOnline.Passo01);   // V2.2: o mesmo ritmo em todos os PCs   // v0.9u: A-B como sempre (0,5-1,1 s por luz); 3 voltas 0,45-0,85 s (nem lento nem rápido demais)
+            // 21/12: o MESMO ritmo em todos os mapas e modos (3 voltas e A-B): 0,7 s por luz, verde 3,5 s depois da 1.ª
+            float passo = 0.7f;
             janela = Mathf.Clamp(0.08f * passo + 0.03f, 0.06f, 0.12f);   // v0.6.6: era 0,28-0,49 s (largo demais); agora 70-118 ms
             var num = ITMUI.Txt(palco, "Contagem", "", 200, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(num.rectTransform, 960, 470, 1400, 300);
@@ -117,7 +117,7 @@ namespace ITMJogo
             var res = new int[] { -9, -9, -9 };          // -9 = ainda não decidido
             var queimou = new bool[3];
             // meio segundo para largarem o acelerador antes da primeira luz (não conta)
-            yield return new WaitForSeconds(ab ? 0.5f : 0.4f);
+            yield return new WaitForSeconds(0.5f);
             float t0 = Time.time;
             int acesas = 0;
             while (true)
@@ -158,7 +158,7 @@ namespace ITMJogo
             if (!ITMProgresso.Flag("dica_v065"))
             {
                 ITMProgresso.Marcar("dica_v065");
-                ITMAvisos.Mostrar("ARRANQUE COM LUZES", "As luzes acendem a vermelho com um ritmo diferente em cada corrida. Acelera quando ficarem VERDES: antes, o motor explode", ITMUI.LaranjaClaro);
+                ITMAvisos.Mostrar("ARRANQUE COM LUZES", "As 5 luzes acendem a vermelho, uma a cada 0,7 s. Acelera quando ficarem VERDES: antes, o motor explode", ITMUI.LaranjaClaro);
             }
             ArranqueBots();
             for (int j = 1; j <= 2; j++) if (res[j] == -1) AplicarArranque(j, -1);
@@ -363,7 +363,8 @@ namespace ITMJogo
                 var carta = ITMUI.Img(g, "Bot", cartas[i] ?? (id >= 0 ? "Cartas/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id] : null), id >= 0 ? Color.white : ITMUI.Azul);
                 ITMUI.Local(carta.rectTransform, x, y + 14, w, h);
                 ITMUI.Sombra(carta, new Color(0, 0, 0, 0.5f), 5);
-                var nome = ITMUI.Txt(g, "Nome", nomes[i] ?? (id >= 0 ? ITMElenco.Nomes[id].ToUpperInvariant() : "BOT"), colunas == 1 ? 18 : 22, Color.white, TextAnchor.MiddleCenter);
+                if (nomes[i] == null) continue;   // 21/12: os bots já têm o nome na carta; o nome por baixo é só para jogadores (online)
+                var nome = ITMUI.Txt(g, "Nome", nomes[i], colunas == 1 ? 18 : 22, Color.white, TextAnchor.MiddleCenter);
                 ITMUI.Local(nome.rectTransform, x, y + 14 - h * 0.5f - 18, w + 18, 30);
                 nome.resizeTextForBestFit = true; nome.resizeTextMinSize = 10; nome.resizeTextMaxSize = colunas == 1 ? 18 : 22;
                 ITMUI.Contorno(nome, ITMUI.AzulEscuro, 2);

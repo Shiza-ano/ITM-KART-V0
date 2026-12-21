@@ -90,7 +90,7 @@ namespace ITMJogo
                 while (caidos < outros.Count && t > 0.2f + caidos * 0.18f) { if (outros[caidos] != null) StartCoroutine(Cair(outros[caidos], 0.25f, false)); caidos++; }
                 yield return null;
             }
-            for (; caidos < outros.Count; caidos++) if (outros[caidos] != null) outros[caidos].gameObject.SetActive(true);
+            for (; caidos < outros.Count; caidos++) if (outros[caidos] != null) StartCoroutine(Cair(outros[caidos], 0f, false));
 
             // 2) 3.º, 2.º e 1.º
             for (int r = 2; r >= 0; r--)
@@ -116,8 +116,8 @@ namespace ITMJogo
                     if (cartao != null) Destroy(cartao.gameObject);
                 }
             }
-            foreach (var f in figuras) if (f != null) f.gameObject.SetActive(true);
-            foreach (var f in outros) if (f != null) f.gameObject.SetActive(true);
+            foreach (var f in figuras) if (f != null && !f.gameObject.activeSelf) StartCoroutine(Cair(f, 0f, false));
+            foreach (var f in outros) if (f != null && !f.gameObject.activeSelf) StartCoroutine(Cair(f, 0f, false));
 
             // 3) abre o plano e volta a rodar; colunas de fogo nos postes de 2 em 2 s
             camPodio.fieldOfView = 42f;
@@ -127,11 +127,17 @@ namespace ITMJogo
 
         IEnumerator Cair(Transform f, float dur, bool grande)
         {
-            f.gameObject.SetActive(true);
+            // 21/12: o emote guarda a posição de partida no Start (quando a personagem é ligada); se a personagem fosse ligada
+            // já no ar, ficava lá em cima para sempre (era o bug do pódio vazio). O emote só liga quando ela aterra.
+            var em = f.GetComponent<ITMEmote>();
+            if (em != null) em.enabled = false;
             Vector3 fim = f.localPosition, ini = fim + Vector3.up * (grande ? 7f : 5f);
+            f.localPosition = ini;
+            f.gameObject.SetActive(true);
             float t = 0f;
             while (t < dur) { t += Time.deltaTime; float u = Mathf.Clamp01(t / dur); f.localPosition = Vector3.Lerp(ini, fim, u * u); yield return null; }
             f.localPosition = fim;
+            if (em != null) em.enabled = true;
             if (dur > 0f) { ITMSons.Impacto(); Poeira(f.position, grande ? 1.4f : 0.8f); }
             // "esmaga" ao aterrar
             Vector3 e0 = f.localScale; t = 0f;
@@ -167,7 +173,7 @@ namespace ITMJogo
             var main = ps.main; main.duration = 0.4f; main.loop = false;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(5f * forca, 9f * forca);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.3f);
             main.gravityModifier = -0.2f;
             var g = new Gradient();
             g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.95f, 0.5f), 0f), new GradientColorKey(new Color(1f, 0.45f, 0.1f), 0.5f), new GradientColorKey(new Color(0.6f, 0.1f, 0.05f), 1f) },
@@ -177,8 +183,28 @@ namespace ITMJogo
             var em = ps.emission; em.rateOverTime = 0f; em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)(50 * forca)) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 8f; sh.radius = 0.25f;
             go.transform.rotation = Quaternion.Euler(-90, 0, 0);
-            var r = go.GetComponent<ParticleSystemRenderer>(); var shd = Shader.Find("Sprites/Default"); if (shd != null) r.sharedMaterial = new Material(shd);
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = MatParticula();
             ps.Play(); Destroy(go, 2f);
+        }
+
+        // partícula redonda e suave (antes eram quadrados grandes)
+        static Material matPart;
+        internal static Material MatParticula()
+        {
+            if (matPart != null) return matPart;
+            const int n = 64; var tx = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n / 2f, n / 2f)) / (n / 2f);
+                tx.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(1f - d) * Mathf.Clamp01(1f - d)));
+            }
+            tx.Apply();
+            var shd = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
+            matPart = new Material(shd);
+            matPart.mainTexture = tx;
+            if (matPart.HasProperty("_BaseMap")) matPart.SetTexture("_BaseMap", tx);
+            if (matPart.HasProperty("_Surface")) { matPart.SetFloat("_Surface", 1f); matPart.SetFloat("_Blend", 2f); matPart.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); matPart.renderQueue = 3000; }
+            return matPart;
         }
 
         static void Poeira(Vector3 p, float tam)
@@ -187,12 +213,12 @@ namespace ITMJogo
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main; main.duration = 0.3f; main.loop = false; main.startLifetime = 0.6f;
-            main.startSpeed = new ParticleSystem.MinMaxCurve(2f * tam, 4f * tam); main.startSize = new ParticleSystem.MinMaxCurve(0.3f * tam, 0.6f * tam);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(2f * tam, 4f * tam); main.startSize = new ParticleSystem.MinMaxCurve(0.15f * tam, 0.3f * tam);
             main.startColor = new Color(1f, 1f, 1f, 0.7f);
             var em = ps.emission; em.rateOverTime = 0f; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 24) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = 0.4f * tam;
             go.transform.rotation = Quaternion.Euler(-90, 0, 0);
-            var r = go.GetComponent<ParticleSystemRenderer>(); var shd = Shader.Find("Sprites/Default"); if (shd != null) r.sharedMaterial = new Material(shd);
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = MatParticula();
             ps.Play(); Destroy(go, 1.5f);
         }
 
