@@ -507,3 +507,14 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - TAREFA B (por fazer, no fim): refazer do zero os karts LENDA, também com comparação 5.5 / 5.6 e aprovação antes de entrar.
 - Depois de aprovado: dividir pelas articulações do ITMRig, versões prata/ouro/possuído/equipas, sentar no kart, emotes.
 - ORDEM: primeiro testar os mapas a jogar e corrigir, depois o 2b final com todos, depois A e B.
+
+## 36. Noite de 21 para 22/12 (Opus 5.6) — ESTADO (atualizado 23h50)
+**Causas encontradas**: a câmara das corridas não era "MainCamera" (sem pós-processamento, sem chuva visível); "kloofendal" ≠ nome do ficheiro
+(15 mapas sem céu fotográfico); as malhas em cache eram destruídas ao abrir outra cena (mapas do 2b sem adereços).
+**Feito**: `ceus.py` (23 céus de mapas + 5 das horas/chuva), `fachadas.py` + `predios_novos.py` (5480 `g_predio`), `luz_pinheiros.py` (luz, pinheiros),
+plantas dos pacotes (`plantas_pacotes/`, ficheiros `kr_*pk_*` SÓ no PC do Augusto: licença; no .gitignore), paleta única das cores lisas, `ITMTransparencia`,
+manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoConstrutor = 10`.
+**A correr**: 2b com todos os mapas (Unity). **A seguir**: pull (calçadão novo obriga a refazer a Favela), piloto de testes em tudo (plano.txt), ver fotos, corrigir.
+**Tarefa A** (personagens 5.5 vs 5.6): `personagens_56/refaz.py <id>` esculpe, `cena.py <id>` faz a imagem de comparação. NADA entra no jogo sem o Augusto aprovar.
+**Tarefa B**: karts LENDA de raiz — por começar.
+**Quota**: há uma mensagem agendada para a 01h41 para retomar; se acabar outra vez, espera pelo Augusto.
