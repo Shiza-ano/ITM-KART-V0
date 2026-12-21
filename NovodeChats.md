@@ -496,3 +496,14 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
   pacotes (.bytes)` (malhas .asset da Asset Store: palmeiras, coníferas, plantas).
 - ADMIN CTRL+SHIFT+ALT+F acaba a corrida. O 2b ficou muito mais rápido (malhas gravadas num lote).
 - Verificação local: `apt-get install dotnet-sdk-8.0` (sem ele o compilar.sh não apanha erros — foi o que deixou passar um erro).
+
+## Bloco 35 (21/12/2026, 22:20): personagens remodeladas (Opus 5.6) — estilo APROVADO pelo Augusto
+- **Paulo "junção" aprovado**: cabeça redonda, orelhas, olhos, sobrancelhas, boca, bigode e barba do ORIGINAL; cabelo, roupa,
+  braços, mãos, acessórios, calças e sapatilhas esculpidos de novo. Estudo em `Ferramentas/remake/estudo_personagens/`
+  (`junto.py` = malhas por SDF + marching cubes; `cena2.py` = comparação no Blender com o modelo do jogo, lido do
+  `ITMElencoHD.cs`; os caminhos usam `/home/claude/paulo56/`). NADA disto está no jogo.
+- TAREFA A (por fazer): remodelar as 30 bases + 60 skins mantendo do original SÓ cabeça, olhos e boca. Entregar um ZIP com a
+  comparação 5.5 / 5.6 de cada personagem e das suas 2 skins. Só entra no jogo o que o Augusto aprovar.
+- TAREFA B (por fazer, no fim): refazer do zero os karts LENDA, também com comparação 5.5 / 5.6 e aprovação antes de entrar.
+- Depois de aprovado: dividir pelas articulações do ITMRig, versões prata/ouro/possuído/equipas, sentar no kart, emotes.
+- ORDEM: primeiro testar os mapas a jogar e corrigir, depois o 2b final com todos, depois A e B.
