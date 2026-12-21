@@ -569,7 +569,7 @@ def _santos(gr, pa):
         a = -1 + k * 0.25
         out.append(_pp(T, 'HD_EloPrata%d' % k, 'Esfera', (a * 0.1, 0.37 - (1 - a * a) * 0.1, 0.198 + (1 - a * a) * 0.008), (0, 0, 0), (0.026, 0.026, 0.018), 'hd_prata'))
     out.append(_pp(T, 'HD_Medalha', 'CaixaRedonda', (0, 0.255, 0.205), (0, 0, 45), (0.055, 0.055, 0.015), 'hd_prata', 0.3))
-    out.append(_pp(C, 'HD_Brinco', 'Esfera', (0.362, 0.25, 0.01), (0, 0, 0), (0.032, 0.032, 0.03), 'hd_prata'))
+    # 21/12: sem brinco (pedido do Augusto)
     for s_ in (-1, 1):
         for k in range(3):
             out.append(_pp(T, 'HD_Tacha', 'Esfera', (s_ * (0.12 + k * 0.04), 0.33 + k * 0.015, 0.175 - k * 0.012), (0, 0, 0), (0.018, 0.018, 0.012), 'hd_prata'))
@@ -975,17 +975,19 @@ for cid in sorted(chars):
         corpo.append(l)
     if cid in RK_TIRAR:
         corpo = [l for l in corpo if not (PARTE.search(l) and re.match(RK_TIRAR[cid], PARTE.search(l).group(2)))]
-    if cid in RK_TROCA:
+    def _troca(linhas):
+        if cid not in RK_TROCA: return linhas
         _c2 = []
-        for l in corpo:
+        for l in linhas:
             mm_ = PARTE.search(l)
             if mm_:
                 for rx_n, rx_m, novo in RK_TROCA[cid]:
                     if re.match(rx_n, mm_.group(2)) and re.fullmatch(rx_m, mm_.group(5)):
                         l = l.replace('"%s", ' % mm_.group(5), '"%s", ' % novo); break
             _c2.append(l)
-        corpo = _c2
-    corpo = corpo + detalhes_auto(cid, corpo)
+        return _c2
+    corpo = _troca(corpo)
+    corpo = corpo + _troca(detalhes_auto(cid, corpo))   # 21/12: a troca também apanha os detalhes HD automáticos
     corpo = [rk_auto(l) for l in corpo]
     soltas = pecas_soltas(corpo)
     if soltas: print('  AVISO %s: peças soltas -> %s' % (ch['nome'], ', '.join(soltas)))
