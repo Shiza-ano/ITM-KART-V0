@@ -285,7 +285,8 @@ def poste(L, o):
 def generico(L, o):
     t = o['t']; tipo, _, tex = t.partition(':'); p = np.array(o['p'], float); s = o['s']; R0 = rot_unity(0, o['r'], 0)
     c = cor_int(o.get('c', 0xffffff))
-    m = M('G_%s_%06x' % (tex or 'liso', o.get('c', 0xffffff) & 0xffffff), c if not tex else (1, 1, 1), tex or None)
+    brilha = (o.get('c', 0) >> 24) & 1
+    m = M('G_%s_%06x_%d' % (tex or 'liso', o.get('c', 0xffffff) & 0xffffff, brilha), c if not tex else (1, 1, 1), tex or None, **({'emis': c} if brilha else {}))
     if tipo == 'g_caixa': L.cubo(m, p + [0, s[1] / 2, 0], R0, s, (max(1, s[0] / 4), max(1, s[1] / 4)) if tex else (1, 1))
     elif tipo == 'g_cil': L.cil(m, p + [0, s[1] / 2, 0], R0, (s[0], s[1] / 2, s[2]))
     elif tipo == 'g_esf': L.esfera(m, p + [0, s[1] / 2, 0], R0, s)
@@ -350,11 +351,15 @@ def main():
         if o['t'] == 'fio':
             if math.hypot(o['s'][0] - centro[0], o['s'][2] - centro[2]) > raio and far: continue
             fio(L, o['p'], o['s']); continue
-        if far: continue
+        if far and o['t'] != 'espectro_gigante' and max(abs(v) for v in o['s']) < 20: continue
         t_ = o['t']
         if t_ == 'casa': casa(L, o, rnd)
         elif t_ == 'poste_gato': poste(L, o)
         elif t_.startswith('g_') and not t_.startswith('g_kr') and not t_.startswith('g_luz'): generico(L, o)
+        elif t_ == 'espectro_gigante':
+            h = o['s'][1]; pp = np.array(p, float); R0 = rot_unity(0, o['r'], 0); mm = M('EspManto', (0.09, 0.03, 0.16)); oo = M('EspOlho', (1, 0.2, 1), emis=(1, 0.3, 1))
+            L.esfera(mm, pp + [0, h * 0.35, 0], R0, (h * 0.38, h * 0.72, h * 0.22)); L.esfera(mm, pp + [0, h * 0.8, 0], R0, (h * 0.24, h * 0.27, h * 0.24))
+            for sx in (-1, 1): L.esfera(oo, pp + R0 @ np.array([sx * h * 0.045, h * 0.81, h * 0.115]), R0, (h * 0.05, h * 0.022, h * 0.02))
         elif t_.startswith('painel:'):
             tex = t_[7:]; R0 = rot_unity(0, o['r'], 0); pp = np.array(p, float)
             L.cubo(M('Painel_' + tex, (1, 1, 1), tex), pp + R0 @ np.array([0, o['s'][1] / 2, 0.05]), R0, (o['s'][0], o['s'][1], 0.02))
@@ -380,6 +385,8 @@ def main():
     nt.links.new(sky.outputs['Fac'], ramp.inputs['Fac'])
     ramp.color_ramp.elements[0].color = (0.8, 0.9, 1, 1); ramp.color_ramp.elements[1].color = (0.16, 0.45, 0.92, 1)
     nt.links.new(ramp.outputs['Color'], nt.nodes['Background'].inputs['Color']); nt.nodes['Background'].inputs['Strength'].default_value = 1.0
+    if os.environ.get('NOITE'):
+        ramp.color_ramp.elements[0].color = (0.25, 0.08, 0.35, 1); ramp.color_ramp.elements[1].color = (0.03, 0.01, 0.07, 1); sol.energy = 0.6; sol.color = (0.75, 0.6, 1)
     sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.cycles.device = 'CPU'
     sc.render.resolution_x, sc.render.resolution_y = 1280, 720
     sc.view_settings.view_transform = 'Standard'

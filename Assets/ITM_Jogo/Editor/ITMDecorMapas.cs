@@ -40,6 +40,7 @@ namespace ITMJogo.Editor
                     case "rocha": Rocha(raiz, o); break;
                     case "cascata": Cascata(raiz, o); break;
                     case "grafite": Grafite(raiz, o); break;
+                    case "espectro_gigante": EspectroGigante(raiz, o); break;   // 21/12: o Espectro gigante no céu, a olhar para o jogador
                     case "fio": Fio(casas, o); break;               // 21/12: fio elétrico a cair entre dois pontos (p -> s)
                     case "poste_gato": PosteGato(casas, o); break;  // 21/12: poste de betão com os "gatos" de luz
                     default: ObjetoTema(raiz, estatico, o, tema); break;
@@ -53,6 +54,37 @@ namespace ITMJogo.Editor
             if (ignorados > 0) Debug.Log("ITM: " + nomeMapa + " - " + ignorados + " peças de cenário tiradas por estarem no meio da pista");
             // o dirigível dá a volta ao mapa todo
             foreach (var d in raiz.GetComponentsInChildren<ITMDirigivel>()) d.raio = 150f;
+        }
+
+        // 21/12: ESPECTRO GIGANTE — silhueta encapuzada de s.y metros, no céu, com os olhos magenta que seguem a câmara
+        // (ITMEspectroOlha). Não é juntado: é um objeto à parte para a cabeça poder rodar.
+        static void EspectroGigante(Transform raiz, O o)
+        {
+            float h = Mathf.Max(20f, o.sy);
+            var g = Grupo(raiz, "EspectroGigante", o.x, o.y, o.z, o.yaw);
+            var manto = Mat("EspectroManto", new Color(0.09f, 0.03f, 0.16f), null, 0.1f, new Color(0.12f, 0.03f, 0.22f));
+            var negro = Mat("EspectroNegro", new Color(0.02f, 0.01f, 0.04f), null, 0.05f);
+            var olho = Mat("EspectroOlho", new Color(1f, 0.2f, 1f), null, 0.5f, new Color(4f, 0.6f, 4f));
+            System.Func<Transform, PrimitiveType, Vector3, Vector3, Material, Transform> P = (pai, t, pos, esc, m) =>
+            {
+                var go = GameObject.CreatePrimitive(t); Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.transform.SetParent(pai, false); go.transform.localPosition = pos; go.transform.localScale = esc;
+                go.GetComponent<Renderer>().sharedMaterial = m; go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                return go.transform;
+            };
+            P(g, PrimitiveType.Capsule, new Vector3(0, h * 0.35f, 0), new Vector3(h * 0.38f, h * 0.36f, h * 0.22f), manto);
+            P(g, PrimitiveType.Sphere, new Vector3(-h * 0.24f, h * 0.55f, 0), new Vector3(h * 0.2f, h * 0.14f, h * 0.18f), manto);
+            P(g, PrimitiveType.Sphere, new Vector3(h * 0.24f, h * 0.55f, 0), new Vector3(h * 0.2f, h * 0.14f, h * 0.18f), manto);
+            var cab = new GameObject("Cabeca").transform; cab.SetParent(g, false); cab.localPosition = new Vector3(0, h * 0.8f, 0);
+            P(cab, PrimitiveType.Sphere, Vector3.zero, new Vector3(h * 0.24f, h * 0.27f, h * 0.24f), manto);
+            P(cab, PrimitiveType.Sphere, new Vector3(0, -h * 0.01f, h * 0.05f), new Vector3(h * 0.17f, h * 0.2f, h * 0.15f), negro);
+            P(cab, PrimitiveType.Sphere, new Vector3(h * 0.045f, h * 0.01f, h * 0.115f), new Vector3(h * 0.05f, h * 0.022f, h * 0.02f), olho);
+            P(cab, PrimitiveType.Sphere, new Vector3(-h * 0.045f, h * 0.01f, h * 0.115f), new Vector3(h * 0.05f, h * 0.022f, h * 0.02f), olho);
+            var bico = P(cab, PrimitiveType.Capsule, new Vector3(0, h * 0.13f, -h * 0.06f), new Vector3(h * 0.08f, h * 0.1f, h * 0.08f), manto);
+            bico.localRotation = Quaternion.Euler(-35f, 0, 0);
+            var luz = new GameObject("LuzOlhos").AddComponent<Light>(); luz.transform.SetParent(cab, false); luz.transform.localPosition = new Vector3(0, 0, h * 0.2f);
+            luz.type = LightType.Point; luz.color = new Color(1f, 0.3f, 1f); luz.range = h * 0.8f; luz.intensity = 3f; luz.shadows = LightShadows.None;
+            cab.gameObject.AddComponent<ITMEspectroOlha>();
         }
 
         // 21/12: fio elétrico com barriga (catenária aproximada por 8 segmentos), de (x,y,z) até (sx,sy,sz)
