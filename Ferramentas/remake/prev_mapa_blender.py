@@ -10,7 +10,7 @@ import numpy as np
 import bpy
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-MAPAS = os.path.join(RAIZ, 'Assets', 'ITM_Jogo', 'Editor', 'Mapas')
+MAPAS = os.environ.get('MAPAS_DIR') or os.path.join(RAIZ, 'Assets', 'ITM_Jogo', 'Editor', 'Mapas')
 TEX = os.path.join(RAIZ, 'Assets', 'ITM_Jogo', 'Favela', 'Texturas')
 CORES_FAVELA = [(0.93, 0.36, 0.58), (0.99, 0.82, 0.25), (0.25, 0.80, 0.80), (0.98, 0.56, 0.20), (0.60, 0.86, 0.25), (0.60, 0.38, 0.82),
                 (0.88, 0.26, 0.24), (0.30, 0.50, 0.92)]
@@ -88,6 +88,29 @@ class Lote:
         fs = [[k, (k + 1) % seg, seg] for k in range(seg)] + [list(range(seg))[::-1]]
         v = (R @ (np.array(vs) * np.array(esc)).T).T + np.array(base)
         s._add(mat, para_blender(v), fs, [(0, 0)] * len(vs))
+
+    def malha_rocha(s, mat, centro, R, esc, v):
+        t = (1 + 5 ** 0.5) / 2
+        vs = [(-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t), (0, 1, -t), (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1)]
+        vs = [np.array(x, float) for x in vs]
+        f = [0,11,5, 0,5,1, 0,1,7, 0,7,10, 0,10,11, 1,5,9, 5,11,4, 11,10,2, 10,7,6, 7,1,8, 3,9,4, 3,4,2, 3,2,6, 3,6,8, 3,8,9, 4,9,5, 2,4,11, 6,2,10, 8,6,7, 9,8,1]
+        meio = {}; tri = []
+        def Mm(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in meio: vs.append((vs[a] + vs[b]) / 2); meio[k] = len(vs) - 1
+            return meio[k]
+        for i in range(0, len(f), 3):
+            a, b, c = f[i:i + 3]; ab, bc, ca = Mm(a, b), Mm(b, c), Mm(c, a)
+            tri += [[a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]]
+        r = random.Random(1000 + v * 77); ex, ez = 0.85 + r.random() * 0.35, 0.85 + r.random() * 0.35
+        out = []
+        for q in vs:
+            q = q / np.linalg.norm(q) * (0.82 + r.random() * 0.3); q[0] *= ex; q[2] *= ez
+            if q[1] < -0.35: q[1] = -0.35 - (q[1] + 0.35) * 0.15
+            if q[1] > 0.55 and v % 3 == 0: q[1] = 0.55 + (q[1] - 0.55) * 0.3
+            out.append(q * 0.5)
+        V = (R @ (np.array(out) * np.array(esc)).T).T + np.array(centro)
+        s._add(mat, para_blender(V), tri, [(0, 0)] * len(V))
 
     def malha(s, mat, verts_unity, faces, uvs):
         s._add(mat, para_blender(np.array(verts_unity)), faces, uvs)
@@ -269,6 +292,7 @@ def generico(L, o):
     elif tipo in ('g_cone', 'g_pir'):
         if s[1] < 0: L.cone(m, p, R0 @ rot_unity(180), (s[0], -s[1], s[2]), pir=tipo == 'g_pir')
         else: L.cone(m, p, R0, s, pir=tipo == 'g_pir')
+    elif tipo == 'g_rocha': L.malha_rocha(m, p + [0, s[1] * 0.42, 0], R0, s, int(abs(round(o['p'][0] * 7 + o['p'][2] * 13))) % 8)
     elif tipo == 'g_cilh': L.cil(m, p + [0, s[1] / 2, 0], R0 @ rot_unity(90), (s[0], s[2] / 2, s[1]))
 
 
