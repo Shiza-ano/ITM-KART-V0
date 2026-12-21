@@ -218,7 +218,7 @@ namespace ITMJogo
             ITMUI.PosC(sub.rectTransform, 960, 128, 1400, 40); ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3f);
             for (int i = 0; i < ITMHistoria.Biomas.Length; i++) CartaoBioma(i, 210 + i * 300, 520);
             Botao(palco, "Voltar", ITMUI.Laranja, "◀ VOLTAR", 34, ITMUI.AzulEscuro, 170, 990, 240, 96, () => { ITMSons.Clique(); MostrarEscolha(); });
-            var fp = Botao(palco, "FreePlay", ITMUI.Laranja, "FREE PLAY", 52, Color.white, 960, 980, 520, 120, () =>
+            var fp = Botao(palco, "FreePlay", ITMUI.Laranja, "FREE PLAY", 52, ITMUI.AzulEscuro, 960, 980, 520, 120, () =>
             {
                 ITMSons.Clique();
                 var a = freePlay; Destroy(palco.parent.gameObject);

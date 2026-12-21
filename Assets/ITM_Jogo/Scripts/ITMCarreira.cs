@@ -16,7 +16,7 @@ namespace ITMJogo
     public static class ITMCarreira
     {
         public static readonly string[] Medalhas = { "BRONZE", "PRATA", "OURO", "PLATINA", "LENDA" };
-        public static readonly string[] CoresMedalha = { "CD7F32", "C9CCF2", "FFE14D", "7CF5CF", "FF5C7A" };
+        public static readonly string[] CoresMedalha = { "CD7F32", "C9CCF2", "FFE14D", "5BC0FF", "FF8A2B" };
         public static readonly int[] MoedasMedalha = { 100, 250, 500, 1000, 2500 };
         public static readonly int[] JoiasMedalha = { 0, 0, 2, 5, 15 };
 
@@ -345,7 +345,7 @@ namespace ITMJogo
             var pod = ITMPoderes.De(id);
             T(k, "PODER: <color=#FFE14D>" + pod.nome + "</color>\n<size=20>" + pod.desc + "</size>", 26, ITMUI.AzulCeu, TextAnchor.UpperLeft, 110, 200, 600, 110);
             bool todas = ITMMissoes.FeitasDe(id) == ITMMissoes.PorPiloto;
-            T(k, (todas ? "<color=#2EE6A6>TÍTULO GANHO: </color>" : "prémio final: título ") + "«" + ITMMissoes.TituloFa(id) + "»", 22, todas ? ITMUI.Branco : ITMUI.AzulCeu, TextAnchor.MiddleLeft, 110, 120, 600, 34);
+            T(k, (todas ? "<color=#FFC23D>TÍTULO GANHO: </color>" : "prémio final: título ") + "«" + ITMMissoes.TituloFa(id) + "»", 22, todas ? ITMUI.Branco : ITMUI.AzulCeu, TextAnchor.MiddleLeft, 110, 120, 600, 34);
             if (!tem) T(k, "Ainda não tens esta personagem: ganha-a no MODO HISTÓRIA para fazer as missões dela.", 24, ITMUI.Vermelho, TextAnchor.MiddleCenter, 0, 60, 820, 60);
             for (int m = 0; m < ITMMissoes.PorPiloto; m++)
             {

@@ -593,7 +593,7 @@ namespace ITMJogo
         // ------------------------------------------------------------ confetis no ecrã
         IEnumerator Confetis(int n)
         {
-            string[] cores = { "FFD23F", "2EE6A6", "2F6BEA", "E63946", "FFFFFF", "40CCCC", "ED5C94" };
+            string[] cores = { "FFD23F", "FF8A2B", "2F6BEA", "E63946", "FFFFFF", "40CCCC", "ED5C94" };
             var lista = new List<RectTransform>();
             var vel = new List<Vector3>();
             for (int i = 0; i < n; i++)

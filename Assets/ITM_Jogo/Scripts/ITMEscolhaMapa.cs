@@ -437,7 +437,7 @@ namespace ITMJogo
             tCond[2].text = ITMCondicoes.EspelhoEscolhido ? "<color=#FFD23F>LIGADO</color>" : "DESLIGADO";
         }
 
-        static readonly string[] CoresDif = { "7CC44A", "FFD23F", "2EE6A6", "E63946" };
+        static readonly string[] CoresDif = { "7CC44A", "FFD23F", "FF8A2B", "E63946" };
         void MudarDif(int d)
         {
             ITMTacasAB.EventoAtivo = -1;

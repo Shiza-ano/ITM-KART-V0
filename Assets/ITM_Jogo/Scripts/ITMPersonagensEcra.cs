@@ -86,7 +86,7 @@ namespace ITMJogo
         void Montar(Canvas cv)
         {
             palco = (RectTransform)cv.transform.Find("Palco");
-            ITMEstiloUI.Fundo(cv.transform, ITMUI.Hex("B060FF"));
+            ITMEstiloUI.Fundo(cv.transform, ITMUI.Azul);
             grupo = cv.gameObject.AddComponent<CanvasGroup>(); grupo.alpha = 0f;   // v0.9o: entra com transição
             ITMEstiloUI.Titulo(palco, "PERSONAGENS", 960, 62, 64).color = ITMUI.Amarelo;
             ordem = ITMClasses.OrdemBases;   // v0.9o: só as 24 bases (as skins trocam-se no botão SKIN)
@@ -95,7 +95,7 @@ namespace ITMJogo
             pagina = sel / PorPagina;
 
             // grelha de cartas: 5 colunas x 3 linhas por página (2 páginas), com setas por baixo
-            ITMEstiloUI.Painel(palco, 40, 120, 800, 950, ITMUI.Hex("B060FF"));
+            ITMEstiloUI.Painel(palco, 40, 120, 800, 950, ITMUI.Azul);
             for (int i = 0; i < ordem.Length; i++)
             {
                 int k = i, id = ordem[i], j = i % PorPagina;
@@ -256,7 +256,7 @@ namespace ITMJogo
             var bv = ITMUI.Botao(ficha, "Versao", "Sprites/hexagono", ITMUI.Azul, "VERSÃO ›", 26, Color.white, TrocarVersao);
             var bvr = (RectTransform)bv.transform; bvr.anchorMin = bvr.anchorMax = new Vector2(0.5f, 0); bvr.pivot = new Vector2(0.5f, 0);
             bvr.sizeDelta = new Vector2(180, 80); bvr.anchoredPosition = new Vector2(150, 22);
-            var be = ITMUI.Botao(palco, "VerEmote", "Sprites/hexagono", ITMUI.Hex("B060FF"), "VER EMOTE", 26, Color.white, () => PorPiloto(Id, exOk ? ex : -2));
+            var be = ITMUI.Botao(palco, "VerEmote", "Sprites/hexagono", ITMUI.Azul, "VER EMOTE", 26, Color.white, () => PorPiloto(Id, exOk ? ex : -2));
             ITMUI.PosC((RectTransform)be.transform, 1105, 935, 240, 70);
             if (btEmote != null) Destroy(btEmote);
             btEmote = be.gameObject;

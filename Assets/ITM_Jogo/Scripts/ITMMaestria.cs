@@ -103,7 +103,7 @@ namespace ITMJogo
     public static class ITMFama
     {
         public static readonly string[] Nomes = { "", "FAMOSO", "ESTRELA", "ÍDOLO", "LENDA", "MITO", "IMORTAL" };
-        public static readonly string[] Cores = { "FFFFFF", "3CB44B", "2F9BFF", "B26BFF", "2EE6A6", "FF3B3B", "FFFFFF" };
+        public static readonly string[] Cores = { "FFFFFF", "3CB44B", "2F9BFF", "B26BFF", "FFC23D", "FF3B3B", "FFFFFF" };
         public static readonly int[] XPFama = { 0, 500, 1200, 2200, 3500, 5000, 7000 };
         public static readonly int[] Premio = { 0, 200, 300, 400, 500, 750, 1000 };
         public const int Max = 6;

@@ -14,7 +14,7 @@ namespace ITMJogo
             if (texXadrez != null) return texXadrez;
             const int n = 32;
             texXadrez = new Texture2D(n, n, TextureFormat.RGBA32, false);
-            var a = new Color(0.071f, 0.078f, 0.165f, 1f); var b = new Color(0.115f, 0.13f, 0.25f, 1f);
+            var a = new Color(0.047f, 0.098f, 0.231f, 1f); var b = new Color(0.075f, 0.15f, 0.34f, 1f);   // 21/12: azul
             var px = new Color[n * n];
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) px[y * n + x] = ((x + y) % n) < n / 4 ? b : a;
             texXadrez.SetPixels(px);
@@ -26,7 +26,7 @@ namespace ITMJogo
         public static RectTransform Fundo(Transform canvas, Color cor)
         {
             var f = ITMUI.Novo(canvas, "FundoNovo"); ITMUI.Encher(f); f.SetAsFirstSibling();
-            var im = f.gameObject.AddComponent<Image>(); im.color = ITMUI.Hex("12142A"); im.raycastTarget = true;
+            var im = f.gameObject.AddComponent<Image>(); im.color = ITMUI.Hex("0A1638"); im.raycastTarget = true;
             var xr = ITMUI.Novo(f, "Xadrez"); xr.anchorMin = xr.anchorMax = new Vector2(0.5f, 0.5f); xr.sizeDelta = new Vector2(3200, 3200);
             xr.localRotation = Quaternion.Euler(0, 0, 14f);
             var raw = xr.gameObject.AddComponent<RawImage>(); raw.texture = Xadrez(); raw.raycastTarget = false;
@@ -35,7 +35,7 @@ namespace ITMJogo
             // faixa da cor do ecrã inclinada (a "estrada") com uma risca branca tracejada e uma 2.ª faixa fina coral
             var faixa = ITMUI.Img(f, "Faixa", null, new Color(cor.r, cor.g, cor.b, 0.9f));
             ITMUI.Local(faixa.rectTransform, 0, 455, 3200, 150); faixa.rectTransform.localRotation = Quaternion.Euler(0, 0, -6f);
-            var fina = ITMUI.Img(f, "FaixaFina", null, new Color(1f, 0.36f, 0.48f, 0.85f));
+            var fina = ITMUI.Img(f, "FaixaFina", null, new Color(1f, 0.54f, 0.17f, 0.85f));
             ITMUI.Local(fina.rectTransform, 0, -470, 3200, 26); fina.rectTransform.localRotation = Quaternion.Euler(0, 0, -6f);
             return f;
         }

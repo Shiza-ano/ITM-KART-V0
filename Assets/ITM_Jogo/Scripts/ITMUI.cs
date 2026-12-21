@@ -12,18 +12,18 @@ namespace ITMJogo
     {
         // REMAKE (18/12/2026) PALETA "RETA" (interface nova): azul-noite de asfalto, menta de bandeira verde (ação principal),
         // coral de sinal (destaques e avisos), amarelo de faixa (seleção). Os NOMES ficam (há ~430 usos no jogo); as cores mudam.
-        public static readonly Color Laranja = Hex("2EE6A6");       // Menta: botões principais (era o laranja turbo)
-        public static readonly Color LaranjaClaro = Hex("7CF5CF");
-        public static readonly Color LaranjaSombra = Hex("12142A"); // sombra dura dos botões (azul-noite)
-        public static readonly Color Azul = Hex("232842");          // Painel
-        public static readonly Color AzulEscuro = Hex("12142A");    // Noite: texto dos botões, contornos
-        public static readonly Color AzulTurbo = Hex("FF5C7A");     // Coral: destaques
-        public static readonly Color AzulCeu = Hex("C9CCF2");       // texto secundário
-        public static readonly Color Amarelo = Hex("FFE14D");       // Faixa: seleção e avisos
+        public static readonly Color Laranja = Hex("FFC23D");       // 21/12: AMARELO ITM — botões principais e acento (texto escuro por cima)
+        public static readonly Color LaranjaClaro = Hex("FFE08A");
+        public static readonly Color LaranjaSombra = Hex("0A1430"); // sombra dura dos botões (azul-noite)
+        public static readonly Color Azul = Hex("2563EB");          // 21/12: AZUL principal (botões secundários, faixas)
+        public static readonly Color AzulEscuro = Hex("0A1430");    // Noite: texto dos botões, contornos
+        public static readonly Color AzulTurbo = Hex("FF8A2B");     // 21/12: LARANJA de apoio (destaques)
+        public static readonly Color AzulCeu = Hex("BFD3FF");       // texto secundário
+        public static readonly Color Amarelo = Hex("FFD84A");       // seleção, números e avisos
         public static readonly Color Vermelho = Hex("FF4D5E");      // bloqueado / alertas
         public static readonly Color Branco = Hex("F2F3FF");
-        public static readonly Color Painel = Hex("1E2240");        // REMAKE: fundo dos painéis
-        public static readonly Color Linha = Hex("3B4175");         // REMAKE: contornos finos e separadores
+        public static readonly Color Painel = Hex("12224F");        // REMAKE: fundo dos painéis
+        public static readonly Color Linha = Hex("2F4C8F");         // REMAKE: contornos finos e separadores
 
         public static Color Hex(string h)
         {

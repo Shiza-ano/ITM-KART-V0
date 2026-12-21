@@ -18,7 +18,7 @@ namespace ITMJogo
             "ITM_Monaco", "ITM_MonacoAB", "ITM_Arena", "ITM_Colgaia", "ITM_Porto", "ITM_PortoAB", "ITM_NeoPorto", "ITM_Paulista",
             "ITM_Minhocao", "ITM_Favela", "ITM_RioAB", "ITM_Canyon", "ITM_CanyonAB", "ITM_Natal", "ITM_Liberdade", "ITM_FugaAulas",
         };
-        static readonly string[] Camisolas = { "2EE6A6", "FF5C7A", "FFE14D", "3C7BFF", "F2F3FF", "B040FF", "FF8A3D", "1E2240" };
+        static readonly string[] Camisolas = { "2563EB", "FF8A2B", "FFE14D", "3C7BFF", "F2F3FF", "B040FF", "FF8A3D", "1E2240" };
         static readonly string[] Peles = { "F1C7A1", "D9A273", "A66E45", "6E4429" };
 
         class Pessoa { public Transform corpo, bE, bD; public Vector3 base_; public float fase, salto; }
@@ -89,7 +89,7 @@ namespace ITMJogo
                 }
             }
             // faixa "ITM KART" atrás
-            Peca(PrimitiveType.Cube, raiz, new Vector3(0, 3.6f, -3.0f), new Vector3(9.6f, 0.9f, 0.1f), M("2EE6A6"), true);
+            Peca(PrimitiveType.Cube, raiz, new Vector3(0, 3.6f, -3.0f), new Vector3(9.6f, 0.9f, 0.1f), M("2563EB"), true);
         }
 
         static Transform Braco(Transform corpo, float x, Material m)
