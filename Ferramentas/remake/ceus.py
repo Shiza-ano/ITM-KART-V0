@@ -81,6 +81,16 @@ N=dict(estrelas=2600,nuv=.32); T={
  'RioLava':dict(topo='280a10',meio='7a2418',hor='ff9a40',chao='6a2010',sol=1,solCor='ffa050',nuv=.65,nuvL='ff9050',nuvS='34101a',seed=45),
  'TemploAura':dict(topo='4a7ad0',meio='a8b8e0',hor='ffe0a8',chao='d8b480',sol=1,solCor='ffe8b0',nuv=.5,nuvL='fff4dc',nuvS='b098b0',seed=47),
 }
+# céus das CONDIÇÕES (hora do dia e chuva escolhidas pelo jogador): python3 ceus.py HORAS -> Resources/ITM_Teste/ceu_*.png
+HORAS=dict(
+ dia=dict(topo='1f5cc0',meio='62a4ea',hor='d8ecfb',chao='b8ccd8',sol=(50,-30),solCor='fff6dc',nuv=.5,nuvL='ffffff',nuvS='94aacb',seed=61),
+ tarde=dict(topo='2e3a86',meio='a0609a',hor='ffa050',chao='a06048',sol=(9,-70),solCor='ffb060',solTam=3.2,nuv=.52,nuvL='ffc890',nuvS='70406e',seed=63),
+ noite=dict(topo='0a1440',meio='1c3070',hor='44589c',chao='18204a',lua=(35,230,5),nuvL='6478b4',nuvS='121c46',seed=65,**N),
+ chuva=dict(topo='4c5868',meio='76828f',hor='a8b2bc',chao='7c868f',nuv=1.15,nuvL='b4bec8',nuvS='566272',seed=67,altN=1.3),
+ chuvanoite=dict(topo='0c1222',meio='182238',hor='2c3a58',chao='141a2c',nuv=1.1,nuvL='38465f',nuvS='0c1220',seed=69,altN=1.3))
+if __name__=='__main__' and sys.argv[1:]==['HORAS']:
+    for m,k in HORAS.items(): ceu(m,**k); os.replace(f'{R}/Assets/Textures/Ceus/ceu_{m}.png',f'{R}/Assets/ITM_Jogo/Resources/ITM_Teste/ceu_{m}.png')
+    cv2.imwrite('/tmp/horas.jpg',np.vstack([cv2.resize(cv2.imread(f'{R}/Assets/ITM_Jogo/Resources/ITM_Teste/ceu_{m}.png')[:640],(1024,320)) for m in HORAS])); sys.exit()
 if __name__=='__main__':
     q=sys.argv[1:] or list(T); mini=[]
     for m in q:

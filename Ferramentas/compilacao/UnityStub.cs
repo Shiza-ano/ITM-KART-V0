@@ -1044,7 +1044,7 @@ namespace UnityEngine
     public class MeshFilter : Component { public Mesh sharedMesh { get; set; } public Mesh mesh { get; set; } }
     public class Renderer : Component
     {
-        public bool enabled { get; set; }
+        public bool enabled { get; set; } public bool forceRenderingOff { get; set; }
         public Material sharedMaterial { get; set; }
         public Material[] sharedMaterials { get; set; }
         public Material material { get; set; }

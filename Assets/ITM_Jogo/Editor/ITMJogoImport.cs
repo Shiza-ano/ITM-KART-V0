@@ -35,7 +35,7 @@ namespace ITMJogo.Editor
                     ti.spriteBorder = b;
                 }
             }
-            else if (p.Contains("/Textures/Ceus/ceu_"))
+            else if (p.Contains("/Textures/Ceus/ceu_") || p.Contains("/ITM_Teste/ceu_"))
             {
                 ti.mipmapEnabled = false; ti.maxTextureSize = 2048; ti.npotScale = TextureImporterNPOTScale.None;
                 ti.wrapModeU = TextureWrapMode.Repeat; ti.wrapModeV = TextureWrapMode.Clamp;

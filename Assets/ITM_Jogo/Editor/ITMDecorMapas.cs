@@ -34,6 +34,8 @@ namespace ITMJogo.Editor
                         else Palmeira(raiz, o);
                         break;
                     case "arco": Arco(raiz, o); break;
+                    case "passeio":   // p = (amostra inicial, amostra final, lado ±1), s = (distância à berma, largura, -)
+                        estatico.Add(ITMConstrutorMapa.Passeio(Mathf.RoundToInt(o.x), Mathf.RoundToInt(o.y), o.z, o.sx, o.sy), Matrix4x4.identity, Mat("Calcadao", Color.white, "calcada_copacabana", 0.2f)); break;
                     case "mar": Mar(raiz, o); break;
                     case "mar_verde": Mar(raiz, o, true); break;   // v0.9o: a Lagoa Verde das Sete Cidades
                     case "dirigivel": Dirigivel(raiz, o); break;

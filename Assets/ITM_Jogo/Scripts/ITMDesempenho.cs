@@ -93,6 +93,29 @@ namespace ITMJogo
             new System.Collections.Generic.Dictionary<KartGame.KartSystems.ArcadeKart, bool>();
         readonly System.Collections.Generic.Dictionary<Renderer, ShadowCastingMode> sombraOriginal =
             new System.Collections.Generic.Dictionary<Renderer, ShadowCastingMode>();
+        // 21/12 (noite): metade dos ~4000 lotes por imagem eram as peças pequeninas dos 5 karts (parafusos, botões, dedos), cada
+        // uma desenhada também para as sombras. Peças com menos de 22 cm não fazem sombra; ao longe nem se desenham.
+        class PecaK { public Renderer r; public float t; }
+        readonly System.Collections.Generic.Dictionary<KartGame.KartSystems.ArcadeKart, PecaK[]> miudas = new System.Collections.Generic.Dictionary<KartGame.KartSystems.ArcadeKart, PecaK[]>();
+        void Pequenas(KartGame.KartSystems.ArcadeKart k, Vector3 cam, bool refazer)
+        {
+            PecaK[] ps;
+            if (refazer || !miudas.TryGetValue(k, out ps))
+            {
+                var l = new System.Collections.Generic.List<PecaK>();
+                foreach (var r in k.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var b = r.bounds.size; float t = Mathf.Max(b.x, Mathf.Max(b.y, b.z)); if (t > 0.45f || t <= 0f) continue;
+                    if (t < 0.22f) r.shadowCastingMode = ShadowCastingMode.Off;
+                    l.Add(new PecaK { r = r, t = t });
+                }
+                miudas[k] = ps = l.ToArray();
+            }
+            float d = (k.transform.position - cam).magnitude;
+            float corte = d < 14f ? 0f : d < 30f ? 0.09f : d < 55f ? 0.2f : 0.45f;   // a 30 m uma peça de 9 cm tem 2 píxeis
+            foreach (var p in ps) if (p.r != null) { bool fora = p.t < corte; if (p.r.forceRenderingOff != fora) p.r.forceRenderingOff = fora; }
+        }
+
         float sombrasT, refazerT;
         void SombrasKarts()
         {
@@ -103,6 +126,7 @@ namespace ITMJogo
             if (refazer) { refazerT = Time.unscaledTime + 3f; pecasKart.Clear(); sombraKart.Clear(); }
             foreach (var k in FindObjectsByType<KartGame.KartSystems.ArcadeKart>(FindObjectsSortMode.None))
             {
+                if (k != null) Pequenas(k, cam.transform.position, refazer);
                 if (k == null || ITMPista.EJogador(k)) continue;
                 Renderer[] rs;
                 if (!pecasKart.TryGetValue(k, out rs)) { rs = k.GetComponentsInChildren<Renderer>(true); pecasKart[k] = rs; }

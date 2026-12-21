@@ -202,6 +202,7 @@ namespace ITMJogo
                     Molhado(0.72f, 0.82f);
                     PorPocas(14);
                     Nevoeiro(ITMCondicoes.HoraAtual == ITMCondicoes.Hora.Noite ? new Color(0.07f, 0.08f, 0.13f) : new Color(0.55f, 0.6f, 0.68f), 40f, 420f);
+                    { var sl = Sol(); ITMCeu.Chuva(ITMCondicoes.HoraAtual == ITMCondicoes.Hora.Noite || (sl != null && sl.intensity < 1.2f)); if (sl != null && sl.intensity > 1.3f) { sl.intensity *= 0.6f; sl.color = Color.Lerp(sl.color, new Color(0.8f, 0.86f, 0.95f), 0.7f); } }
                     break;
                 case ITMCondicoes.Clima.Neve:
                     neve = Particulas("ITM_Neve", new Color(1f, 1f, 1f, 0.95f), 3000, 3.4f, new Vector3(0.16f, 0.12f, 0.12f), false);
@@ -393,6 +394,24 @@ namespace ITMJogo
     public class ITMCeu : MonoBehaviour
     {
         Transform cam;
+        public static bool Pintado(string nome, Color horizonte)
+        {
+            var t = Resources.Load<Texture2D>("ITM_Teste/ceu_" + nome); var sh = Shader.Find("Skybox/Panoramic");
+            if (t == null || sh == null) return false;
+            var m = new Material(sh) { name = "ITM_CeuHora" }; m.SetTexture("_MainTex", t); m.SetFloat("_Mapping", 1f); m.SetFloat("_ImageType", 0f); m.SetFloat("_Exposure", 1f);
+            RenderSettings.skybox = m; RenderSettings.fog = true; RenderSettings.fogColor = horizonte;
+            foreach (var c in Camera.allCameras) if (c.targetTexture == null) c.clearFlags = CameraClearFlags.Skybox;
+            foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (tr != null && tr.name == "Clouds") tr.gameObject.SetActive(false);
+            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) foreach (var r in l.GetComponentsInChildren<Renderer>()) r.enabled = false;   // o sol-bola do Karting
+            return true;
+        }
+        // chuva: céu tapado (nos mapas com céu próprio fica o deles)
+        public static void Chuva(bool noite)
+        {
+            string cena = SceneManager.GetActiveScene().name;
+            foreach (var n in new[] { "Espectro", "Galactico", "Reentrada", "Autodestruicao", "CavesGaia", "TemploAura", "Pizzaria", "Mecha", "NeoPorto" }) if (cena.Contains(n)) return;
+            Pintado(noite ? "chuvanoite" : "chuva", RenderSettings.fogColor);
+        }
         public static void Criar(ITMCondicoes.Hora h)
         {
             var velho = GameObject.Find("ITM_Ceu"); if (velho != null) Destroy(velho);
@@ -400,6 +419,9 @@ namespace ITMJogo
             string cena = SceneManager.GetActiveScene().name;
             foreach (var n in new[] { "Espectro", "Galactico", "Reentrada", "Autodestruicao", "CavesGaia", "TemploAura" })
                 if (cena.Contains(n)) return;
+            // 21/12 (noite): céus pintados a sério (Ferramentas/remake/ceus.py HORAS); a cúpula antiga fica só se faltarem
+            if (Pintado(h == ITMCondicoes.Hora.PorDoSol ? "tarde" : h == ITMCondicoes.Hora.Noite ? "noite" : "dia",
+                        h == ITMCondicoes.Hora.PorDoSol ? new Color(0.98f, 0.66f, 0.42f) : h == ITMCondicoes.Hora.Noite ? new Color(0.2f, 0.26f, 0.46f) : new Color(0.8f, 0.9f, 0.98f))) return;
             Color topo, meio, horiz; bool estrelas = h == ITMCondicoes.Hora.Noite, nuvens = h == ITMCondicoes.Hora.Dia;
             switch (h)
             {

@@ -87,6 +87,30 @@ namespace ITMJogo.Editor
         static DadosMapa d;
         public static string NomeMapa = "";   // mapa em construção (para o céu pintado)
         static ExtraMapa ex;
+        // 21/12: passeio contínuo que acompanha a estrada (o calçadão era feito de caixas de 6 m em degraus)
+        public static Mesh Passeio(int i0, int i1, float lado, float ini, float larg)
+        {
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>(); float ac = 0f; int m = i1 >= i0 ? i1 - i0 : i1 + N - i0;
+            for (int k = 0; k <= m; k++)
+            {
+                int i = (i0 + k) % N; if (k > 0) ac += Vector3.Distance(P[i], P[(i + N - 1) % N]);
+                float a = W[i] + ini, y = P[i].y - 0.05f; var d = Dir[i] * lado; int b = v.Count;
+                var p0 = new Vector3(P[i].x, y, P[i].z) + d * a; var p1 = p0 + d * larg;
+                v.Add(p0 + Vector3.down * 1.2f); v.Add(p0); v.Add(p1); v.Add(p1 + Vector3.down * 2.5f);
+                uv.Add(new Vector2(ac / 6f, -0.2f)); uv.Add(new Vector2(ac / 6f, 0f)); uv.Add(new Vector2(ac / 6f, larg / 6f)); uv.Add(new Vector2(ac / 6f, larg / 6f + 0.4f));
+                if (k == 0) continue;
+                for (int q = 0; q < 3; q++)
+                {
+                    int A = b - 4 + q, B = b - 3 + q, C = b + 1 + q, D = b + q;
+                    if (lado > 0f) t.AddRange(new[] { A, D, B, B, D, C }); else t.AddRange(new[] { A, B, D, B, C, D });
+                }
+            }
+            var me = new Mesh { name = "ITM_Passeio", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; me.SetVertices(v); me.SetUVs(0, uv); me.SetTriangles(t, 0); me.RecalculateNormals();
+            // a face de cima tem de olhar para cima
+            if (me.normals[me.normals.Length / 2 - me.normals.Length / 2 % 4 + 1].y < 0f) { t.Reverse(); me.SetTriangles(t, 0); me.RecalculateNormals(); }
+            me.RecalculateTangents(); me.RecalculateBounds(); return me;
+        }
+
         static Vector3[] P;
         static float[] W;
         static Vector3[] Dir, Frente, DirB;   // DirB = "direita" já inclinada (curvas inclinadas, v0.9q)
