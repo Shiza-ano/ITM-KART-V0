@@ -77,3 +77,6 @@ Os mapas devem voltar a ter mais ou menos o mesmo tamanho, e cada traçado tem d
 ## Recursos
 - Zip `PROPS.3D.zip` (release PROPS do GitHub) e packs da Asset Store do vídeo: quando houver acesso à pasta `Assets` (Claude para computador, **+ > Add folder**), guardar lá os zips para não se perderem.
 - Packs a usar: Terrain Tools + Sample Asset Pack, Nature Starter Kit 2, Conifers [BOTD], Coconut Palm Tree Pack, Outdoor Ground Textures, Rocky Hills, água (One Click Add Water) e chuva/neve (Rainy Weather FX, Weather FX Free).
+
+## Decisões (21/12/2026)
+- Cores da interface: sai o ciano. O AZUL volta a ser a cor principal, com um AMARELO (o do ITM) bem escolhido para harmonizar; laranja/verde como apoio.
