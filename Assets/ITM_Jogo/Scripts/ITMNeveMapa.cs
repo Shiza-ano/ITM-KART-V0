@@ -47,7 +47,7 @@ namespace ITMJogo
                 float tom = 1f - i * 0.025f;
                 var l = new TerrainLayer
                 {
-                    diffuseTexture = TexNeve(), normalMapTexture = null, tileSize = new Vector2(6f, 6f), tileOffset = a.tileOffset,
+                    diffuseTexture = TexNeve(), normalMapTexture = null, tileSize = new Vector2(8f, 8f), tileOffset = a.tileOffset,
                     smoothness = 0.35f, metallic = 0f,
                     diffuseRemapMin = Vector4.zero, diffuseRemapMax = new Vector4(tom, tom, 1f, 1f),
                 };
@@ -60,6 +60,9 @@ namespace ITMJogo
         static Texture2D texNeve;
         static Texture2D TexNeve()   // neve: branco-azulado com montinhos e brilhos (256 px, repete sem costura)
         {
+            if (texNeve != null) return texNeve;
+            // 21/12: neve verdadeira do pacote Terrain Sample do Augusto (se faltar, faz-se uma por código)
+            texNeve = Resources.Load<Texture2D>("ITM_Teste/neve_real");
             if (texNeve != null) return texNeve;
             const int n = 256; texNeve = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, name = "ITM_Neve" };
             var rnd = new System.Random(11);

@@ -64,7 +64,7 @@ namespace ITMJogo.Editor
         {
             { "rk_rocha", 7f }, { "rk_areia", 10f }, { "rk_terra", 4f }, { "rk_calcada", 3f }, { "rk_betao", 4f }, { "rk_ladrilho", 3.7f }, { "rk_asfalto", 5f },
             // 21/12: chão real do pacote "Outdoor Ground Textures" do Augusto (substituiu as texturas lisas feitas por código)
-            { "relva", 7f }, { "terra", 5f }, { "areia", 8f }, { "lama", 5f }, { "relva_escura", 7f }, { "areia_deserto", 9f },
+            { "relva", 7f }, { "terra", 5f }, { "areia", 8f }, { "lama", 5f }, { "relva_escura", 7f }, { "areia_deserto", 9f }, { "neve", 8f },
         };
 
         public static List<string> MapasDisponiveis()
