@@ -59,7 +59,15 @@ def torres(nome, passo_m=70):
     for i in range(passo // 2, m.N - 10, passo):
         for lat in (9, 12, 15):
             x, z = m.lado(i, lado * lat)
-            if m.livre(x, z, 3.5): m.por('cy_torre_vigia', x, z, 1.0, 3.5, i); break
+            if m.livre(x, z, 3.5):
+                m.por('cy_torre_vigia', x, z, 1.0, 3.5, i)
+                # caixotes e um barril (bobine) ao pé da torre
+                rnd = random.Random(i)
+                for k, pc in enumerate(['wb_caixa', 'wb_caixa_longa', 'wb_caixote', 'wb_caixa']):
+                    a = rnd.uniform(0, 6.28); r = rnd.uniform(3.8, 5.5)
+                    cx, cz = x + math.cos(a) * r, z + math.sin(a) * r
+                    if m.livre(cx, cz, 0.9): m.por(pc, cx, cz, rnd.uniform(0.9, 1.2), 0.9, i)
+                break
         lado = -lado
     m.gravar()
 
