@@ -138,6 +138,10 @@ vez de simular pneus. A velocidade divide-se em **frente**, **lado** e **cima** 
 4. Progressão e cutscenes (conversa marcada).
 5. Karts (ideias em baixo).
 
+## 21/12/2026 — feedback de 20/12
+Ver `NovodeChats.md` Bloco 32 (o que foi feito, scripts dos mapas e o que falta). Prints e comentários em
+`REMAKE/feedback_2026-12-20/LEIA-ME.md`.
+
 ## Ideias por decidir
 - **Karts novos**: o Augusto tem uma ideia para depois.
 - **Modo fotografia** e **hub/loja em mundo aberto**: ver a conversa de 19/12 (por decidir).

@@ -458,3 +458,20 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 
 ## Bloco 31 (20/12/2026): feedback do teste no Unity
 - 67 prints + vídeo do pódio e todos os comentários em `REMAKE/feedback_2026-12-20/LEIA-ME.md`. Só guardado: NÃO começar sem o Augusto dizer.
+
+## Bloco 32 (21/12/2026): feedback de 20/12 trabalhado (sessão longa, o Augusto fora)
+- Cores: azul principal, amarelo ITM nos botões, laranja de apoio (sai o ciano). Semáforo igual em todo o lado (0,7 s/luz).
+- Corridas: pódio corrigido (figuras ficavam no ar), partículas redondas, karts LENDA sem néon/luz/rasto, céu por hora
+  (`ITMCeu`, fora do espaço/Espectro/grutas), barreiras de pneus + parede invisível no início/fim das A-B, aviso de
+  CONTRAMÃO novo, caras novas na barra, bots sem nome duplo, condições da seleção de mapas arrumadas, MAESTRIA nova.
+- Personagens (`personagens_remake.py`): chinelos do Cria, Copa, gorro do Guna, boné do capitão, prancha, skate, Santos
+  Gym sem toalha, Jhonny sem "top", Aurélio influencer, Rui Rali branco/azul, After Hours de fato, Santos sem brinco,
+  Coxinha Brigadeiro, Team Espectro Guy, Paulo Nightmare, Francisco Cripto; emotes com adereços à escala. Cartas/fotos refeitas.
+- Mapas (scripts por cima do JSON em `Ferramentas/remake/`): `canyon_rochas.py` (marca cr), `evereste_dia.py` (ev),
+  `minhocao_predios.py` (mp), `reentrada_guerra.py` (gw), `bolsa_grafico.py` (bc), `favela_alma.py` (fa).
+  Peças novas no construtor: `g_rocha` (rocha facetada), `fio`, `poste_gato`, `CasaAlma` (vida em todas as casas).
+- **Favela/Rio A-B: o JSON com os fios NÃO foi enviado** — à espera do OK do Augusto às prints (correr `favela_alma.py` e enviar).
+- Pré-visualização sem Unity: `Ferramentas/remake/prev_mapa_blender.py` (Blender por pip; antes/depois com MAPAS_DIR).
+- Pacotes da Asset Store e o PROPS.3D.zip copiados para `Assets/_Recursos` no PC (fora do git). Falta importá-los no Unity.
+- Falta: Fuga do Colégio nova, Espectro "supervilão", Lisboa/Belém, Clube na sala gigante, Porto 2077, Mecha em ruínas,
+  Consultório num hospital, Liberdade, Açores, Lapónia, Dino vs Magma, traçados menos redondos.
