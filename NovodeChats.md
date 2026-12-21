@@ -470,8 +470,19 @@ e atualiza o estado (`[ ]` por fazer, `[x]` feito, `[~]` feito em parte; ver a n
 - Mapas (scripts por cima do JSON em `Ferramentas/remake/`): `canyon_rochas.py` (marca cr), `evereste_dia.py` (ev),
   `minhocao_predios.py` (mp), `reentrada_guerra.py` (gw), `bolsa_grafico.py` (bc), `favela_alma.py` (fa).
   Peças novas no construtor: `g_rocha` (rocha facetada), `fio`, `poste_gato`, `CasaAlma` (vida em todas as casas).
-- **Favela/Rio A-B: o JSON com os fios NÃO foi enviado** — à espera do OK do Augusto às prints (correr `favela_alma.py` e enviar).
+- Favela/Rio A-B: JSON com postes e fios já enviado (o Augusto vê no jogo e comenta).
 - Pré-visualização sem Unity: `Ferramentas/remake/prev_mapa_blender.py` (Blender por pip; antes/depois com MAPAS_DIR).
 - Pacotes da Asset Store e o PROPS.3D.zip copiados para `Assets/_Recursos` no PC (fora do git). Falta importá-los no Unity.
-- Falta: Fuga do Colégio nova, Espectro "supervilão", Lisboa/Belém, Clube na sala gigante, Porto 2077, Mecha em ruínas,
+- Falta: Lisboa/Belém, Clube na sala gigante, Porto 2077, Mecha em ruínas,
   Consultório num hospital, Liberdade, Açores, Lapónia, Dino vs Magma, traçados menos redondos.
+
+## Bloco 33 (21/12/2026, tarde): Galpão vivo, ExpoColgaia, Espectro supervilão, história
+- Menu: GALPÃO e LOJA (o Pesadelo saiu; ADM P liga `adm_galpao`). Galpão (`ITMGalpao.cs`): 8 decorações novas, tecla C
+  para personalizar (parede, chão, néon, nome), e os pilotos comprados andam livres (`ITMGalpaoNPC`: sentam-se, jogam,
+  dançam, festejam). O holograma do Espectro olha sempre para a câmara.
+- Fuga do Colégio → **ExpoColgaia** (`Ferramentas/remake/expocolgaia.py`).
+- Espectro supervilão: `Ferramentas/remake/espectro_vilao.py` (marca `ev2`) + peça `espectro_gigante` (`ITMDecorMapas`,
+  a cabeça segue a câmara com `ITMEspectroOlha`). **O JSON ainda NÃO foi enviado** — à espera do OK às prints
+  (correr o script e enviar `ITM_Espectro.json`/`ITM_EspectroAB.json`).
+- História: `REMAKE/HISTORIA_IDEIAS.md` (o Espectro é multiversal e entrou no jogo; 5 atos). 3 perguntas por responder.
+- No PC do Augusto: 2b de 9 mapas feito pelo Claude (computer use) a 21/12.

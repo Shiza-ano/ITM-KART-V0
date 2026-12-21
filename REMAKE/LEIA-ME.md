@@ -142,6 +142,9 @@ vez de simular pneus. A velocidade divide-se em **frente**, **lado** e **cima** 
 Ver `NovodeChats.md` Bloco 32 (o que foi feito, scripts dos mapas e o que falta). Prints e comentários em
 `REMAKE/feedback_2026-12-20/LEIA-ME.md`.
 
+## 21/12/2026 (tarde)
+Galpão vivo, ExpoColgaia, Espectro supervilão e história: `NovodeChats.md` Bloco 33 e `REMAKE/HISTORIA_IDEIAS.md`.
+
 ## Ideias por decidir
 - **Karts novos**: o Augusto tem uma ideia para depois.
 - **Modo fotografia** e **hub/loja em mundo aberto**: ver a conversa de 19/12 (por decidir).
