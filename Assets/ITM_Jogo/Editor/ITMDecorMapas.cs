@@ -85,6 +85,8 @@ namespace ITMJogo.Editor
             var luz = new GameObject("LuzOlhos").AddComponent<Light>(); luz.transform.SetParent(cab, false); luz.transform.localPosition = new Vector3(0, 0, h * 0.2f);
             luz.type = LightType.Point; luz.color = new Color(1f, 0.3f, 1f); luz.range = h * 0.8f; luz.intensity = 3f; luz.shadows = LightShadows.None;
             cab.gameObject.AddComponent<ITMEspectroOlha>();
+            // 21/12 (noite): em jogo troca esta silhueta pelo MODELO VERDADEIRO do Espectro, a andar e a olhar para o jogador
+            var eg = g.gameObject.AddComponent<ITMJogo.ITMEspectroGigante>(); eg.altura = h; eg.raio = Mathf.Clamp(h * 0.08f, 15f, 25f);
         }
 
         // 21/12: fio elétrico com barriga (catenária aproximada por 8 segmentos), de (x,y,z) até (sx,sy,sz)

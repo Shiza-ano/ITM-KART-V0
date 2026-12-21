@@ -201,6 +201,62 @@ namespace ITMJogo
             if (brilho > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * brilho); }
             mats[nome] = m; return m;
         }
+        // 21/12 (noite): personagem verdadeira do elenco como estátua / holograma / boneco (altura em m; mat = null mantém as cores)
+        Transform Figura(Transform pai, int id, float altura, Vector3 pos, Material mat)
+        {
+            GameObject m = null;
+            try { m = ITMElenco.Criar(id); } catch { m = null; }
+            if (m == null) return null;
+            foreach (var c in m.GetComponentsInChildren<Collider>()) Destroy(c);
+            var b = new Bounds(m.transform.position, Vector3.zero); bool tem = false;
+            foreach (var r in m.GetComponentsInChildren<Renderer>())
+            {
+                if (!tem) { b = r.bounds; tem = true; } else b.Encapsulate(r.bounds);
+                if (mat != null) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = mat; r.sharedMaterials = ms; }
+            }
+            var raizF = new GameObject("Figura_" + id).transform; raizF.SetParent(pai, false); raizF.localPosition = pos;
+            m.transform.SetParent(raizF, false);
+            m.transform.localPosition = new Vector3(0f, -(b.min.y - m.transform.position.y), 0f);
+            raizF.localScale = Vector3.one * (altura / Mathf.Max(0.3f, b.size.y));
+            var rg = m.GetComponent<ITMRig>(); if (rg != null) rg.enabled = false;
+            return raizF;
+        }
+
+        static Material Pedra(string hex, Color brasa)
+        {
+            Material m;
+            if (mats.TryGetValue("pedra_" + hex, out m) && m != null) return m;
+            const int n = 128; var tx = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat };
+            var c = ITMUI.Hex(hex);
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float v = Mathf.PerlinNoise(x * 0.09f, y * 0.09f) * 0.6f + Mathf.PerlinNoise(x * 0.31f + 7f, y * 0.31f) * 0.4f;
+                float fenda = Mathf.Abs(Mathf.PerlinNoise(x * 0.05f + 3f, y * 0.05f) - 0.5f) < 0.025f ? 1f : 0f;   // fendas de lava
+                var p = c * (0.7f + v * 0.6f); p.a = 1f;
+                tx.SetPixel(x, y, Color.Lerp(p, brasa, fenda));
+            }
+            tx.Apply();
+            m = Mat("pedra_" + hex, Color.white, 0f, 0.1f);
+            m.mainTexture = tx; if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tx);
+            m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", brasa * 0.35f); if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", tx);
+            mats["pedra_" + hex] = m; return m;
+        }
+
+        static Material Holograma()
+        {
+            Material m;
+            if (mats.TryGetValue("holograma", out m) && m != null) return m;
+            m = Mat("holograma", new Color(0.7f, 0.3f, 1f, 0.45f), 1.6f, 0.9f);
+            if (m.HasProperty("_Surface"))
+            {
+                m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+                m.SetInt("_ZWrite", 0); m.renderQueue = 3000;
+            }
+            var c = new Color(0.7f, 0.3f, 1f, 0.45f); m.color = c; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            mats["holograma"] = m; return m;
+        }
         static Material M(string hex, float brilho = 0f, float suave = 0.25f, float metal = 0f) { return Mat(hex + "_" + brilho + "_" + suave + "_" + metal, ITMUI.Hex(hex), brilho, suave, metal); }
 
         static Transform B(Transform pai, PrimitiveType t, Vector3 pos, Vector3 esc, Material m, bool col = false, float ry = 0f, float rx = 0f, float rz = 0f)
@@ -540,34 +596,25 @@ namespace ITMJogo
                     Cubo(g, new Vector3(0, 3.6f, 0.2f), new Vector3(1.8f, 0.4f, 0.05f), M("0a1430"));
                     break;
                 case "magma":
-                    var lava = M("3a1410", 0f, 0.2f); var brasa = M("ff5a1a", 2.5f);
+                    // 21/12 (noite): o MAGMA VERDADEIRO (modelo do elenco) com o corpo todo em pedra de lava
                     Cubo(g, new Vector3(0, 0.4f, 0), new Vector3(2.4f, 0.8f, 2.4f), M("2a2e36"), true);
-                    B(g, PrimitiveType.Sphere, new Vector3(0, 2.4f, 0), new Vector3(1.8f, 2.6f, 1.5f), lava);
-                    B(g, PrimitiveType.Sphere, new Vector3(0, 4f, 0.3f), new Vector3(1.3f, 1.2f, 1.3f), lava);
-                    for (int i = 0; i < 6; i++) Cubo(g, new Vector3(Mathf.Sin(i) * 0.8f, 1.6f + i * 0.4f, 0.65f), new Vector3(0.5f, 0.06f, 0.05f), brasa, false, i * 30f);
-                    B(g, PrimitiveType.Sphere, new Vector3(0.35f, 4.2f, 0.9f), Vector3.one * 0.25f, brasa); B(g, PrimitiveType.Sphere, new Vector3(-0.35f, 4.2f, 0.9f), Vector3.one * 0.25f, brasa);
+                    if (Figura(g, 13, 4.2f, new Vector3(0, 0.8f, 0), Pedra("3a3436", new Color(1f, 0.35f, 0.08f))) == null)
+                        B(g, PrimitiveType.Sphere, new Vector3(0, 2.4f, 0), new Vector3(1.8f, 2.6f, 1.5f), M("3a1410", 0f, 0.2f));
                     Luz(g, new Vector3(0, 2.5f, 2f), new Color(1f, 0.4f, 0.1f), 7f, 1.8f);
                     break;
                 case "espectro":
+                    // 21/12 (noite): o ESPECTRO VERDADEIRO em holograma roxo transparente, sempre a olhar para ti
                     var holo = M("b04aff", 2.2f, 0.9f);
                     B(g, PrimitiveType.Cylinder, new Vector3(0, 0.15f, 0), new Vector3(2.2f, 0.15f, 2.2f), M("16161a", 0f, 0.8f, 0.8f), true);
                     B(g, PrimitiveType.Cylinder, new Vector3(0, 0.31f, 0), new Vector3(1.9f, 0.01f, 1.9f), holo);
-                    var esp = new GameObject("Espectro").transform; esp.SetParent(g, false); esp.localPosition = new Vector3(0, 0.3f, 0);
-                    B(esp, PrimitiveType.Capsule, new Vector3(0, 1.8f, 0), new Vector3(1.1f, 1.4f, 0.8f), M("3a1060", 0.8f));
-                    B(esp, PrimitiveType.Sphere, new Vector3(0, 3.5f, 0), new Vector3(1f, 1.1f, 1f), M("1a0830", 0.4f));
-                    B(esp, PrimitiveType.Sphere, new Vector3(0.22f, 3.55f, 0.42f), new Vector3(0.22f, 0.1f, 0.1f), M("ff2aff", 4f)); B(esp, PrimitiveType.Sphere, new Vector3(-0.22f, 3.55f, 0.42f), new Vector3(0.22f, 0.1f, 0.1f), M("ff2aff", 4f));
-                    for (int i = 0; i < 5; i++) B(esp, PrimitiveType.Cube, new Vector3(Mathf.Cos(i * 1.256f) * 0.9f, 0.6f, Mathf.Sin(i * 1.256f) * 0.9f), new Vector3(0.25f, 1f, 0.25f), M("3a1060", 0.8f), false, i * 72f, 20f);
-                    esp.gameObject.AddComponent<ITMGalpaoOlhar>();
+                    var esp = Figura(g, 21, 3.6f, new Vector3(0, 0.35f, 0), Holograma());
+                    if (esp != null) { esp.gameObject.AddComponent<ITMGalpaoOlhar>(); esp.gameObject.AddComponent<ITMGalpaoRespira>(); }
                     Luz(g, new Vector3(0, 2f, 0), new Color(0.7f, 0.2f, 1f), 9f, 2.2f);
                     break;
                 case "dino":
-                    var verde = M("3aa85a", 0f, 0.6f);
-                    B(g, PrimitiveType.Sphere, new Vector3(0, 2.2f, 0), new Vector3(2.6f, 3f, 2.4f), verde);
-                    B(g, PrimitiveType.Sphere, new Vector3(0, 4.4f, 0.9f), new Vector3(1.8f, 1.6f, 2.2f), verde);
-                    B(g, PrimitiveType.Sphere, new Vector3(0.45f, 4.8f, 1.8f), Vector3.one * 0.35f, M("f2f2f2")); B(g, PrimitiveType.Sphere, new Vector3(-0.45f, 4.8f, 1.8f), Vector3.one * 0.35f, M("f2f2f2"));
-                    B(g, PrimitiveType.Sphere, new Vector3(0.45f, 4.82f, 1.95f), Vector3.one * 0.16f, M("16161a")); B(g, PrimitiveType.Sphere, new Vector3(-0.45f, 4.82f, 1.95f), Vector3.one * 0.16f, M("16161a"));
-                    for (int i = 0; i < 5; i++) B(g, PrimitiveType.Sphere, new Vector3(0, 1.6f + i * 0.4f, -1.2f - i * 0.5f), Vector3.one * (1.1f - i * 0.15f), verde);
-                    for (int i = 0; i < 5; i++) B(g, PrimitiveType.Cube, new Vector3(0, 3.6f - i * 0.5f, -0.9f - i * 0.3f), new Vector3(0.1f, 0.5f, 0.5f), M("ffc23d"), false, 0, 45f);
+                    // 21/12 (noite): o DINO VERDADEIRO, insuflável de 6 m (com as cores dele)
+                    if (Figura(g, 5, 6f, Vector3.zero, null) == null)
+                        B(g, PrimitiveType.Sphere, new Vector3(0, 2.2f, 0), new Vector3(2.6f, 3f, 2.4f), M("3aa85a", 0f, 0.6f));
                     g.gameObject.AddComponent<ITMGalpaoRespira>();
                     break;
             }
