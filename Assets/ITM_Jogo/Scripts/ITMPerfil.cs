@@ -285,48 +285,73 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ MAESTRIA
+        // 21/12: MAESTRIA nova — à esquerda a grelha das caras (com o nível num selo), à direita o detalhe da personagem
+        // escolhida: foto de ação, nível, barra de XP, o CAMINHO dos 5 níveis com o prémio de cada um e, no fim, a FAMA.
+        int maeSel = -1;
         void DesenharMaestria()
         {
-            const int cols = 6, porPag = 18;
+            const int cols = 6, porPag = 30;
             var ordem = ITMClasses.Ordem;
-            paginas = Mathf.CeilToInt(ordem.Length / (float)porPag);   // V2.1m: 33 (sem o Indian Pride)
+            paginas = Mathf.CeilToInt(ordem.Length / (float)porPag);
+            if (maeSel < 0 || System.Array.IndexOf(ordem, maeSel) < 0) maeSel = ordem[0];
+            var grelha = Caixa(20, 10, 820, 740, new Color(0.03f, 0.06f, 0.18f, 0.7f));
             for (int k = 0; k < porPag; k++)
             {
                 int o = pagina * porPag + k;
                 if (o >= ordem.Length) break;
                 int id = ordem[o];
                 int n = ITMMaestria.Nivel(id);
-                float x0 = 20 + (k % cols) * 293, y0 = 10 + (k / cols) * 250;
-                var c = Caixa(x0, y0, x0 + 280, y0 + 238, n >= 5 ? new Color(1f, 0.78f, 0.2f, 0.9f) : new Color(0.03f, 0.04f, 0.15f, 0.6f));
-                var carta = ITMUI.Img(c, "Carta", ITMVariantes.Carta(id, n >= 5 ? ITMVariantes.Ouro : ITMVariantes.Normal), Color.white);
-                if (carta.sprite == null) carta.sprite = ITMUI.Spr(ITMVariantes.Carta(id, 0));
-                if (n >= 5) ITMBrilhoCarta.Por(carta);   // v0.9p
-                if (!ITMLoja.PilotoDesbloqueado(id) && n == 0) carta.color = new Color(0.3f, 0.3f, 0.38f);   // V2.1m: ainda não a tens
-                ITMUI.Local(carta.rectTransform, -78, -2, 100, 122);
-                var tn = Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 24, Color.white, TextAnchor.MiddleCenter, 0, 94, 262, 34);
-                tn.horizontalOverflow = HorizontalWrapMode.Wrap;
-                tn.resizeTextForBestFit = true; tn.resizeTextMinSize = 12; tn.resizeTextMaxSize = 24;
-                if (n < ITMMaestria.NivelMax)
-                {
-                    Texto(c, "NÍVEL " + n, 30, ITMUI.Amarelo, TextAnchor.MiddleLeft, 58, 26, 150, 40);
-                    Texto(c, ITMMaestria.XP(id) + "/" + ITMMaestria.XPNivel[n + 1] + " XP", 18, Color.white, TextAnchor.MiddleLeft, 58, -10, 150, 28);
-                    Barra(c, 0, -82, 250, ITMMaestria.Progresso(id), ITMUI.LaranjaClaro);
-                    Texto(c, "próx.: " + ITMMaestria.Recompensas[n + 1], 17, Color.white, TextAnchor.MiddleCenter, 0, -104, 270, 26);
-                }
-                else
-                {
-                    // maestria máxima: mostra a FAMA
-                    int f = ITMFama.Nivel(id);
-                    var corF = f > 0 ? ITMUI.Hex(ITMFama.Cores[f]) : ITMUI.Amarelo;
-                    var tf = Texto(c, f > 0 ? ITMFama.Nomes[f] : "NÍVEL 5", 28, corF, TextAnchor.MiddleLeft, 58, 26, 150, 40);
-                    tf.resizeTextForBestFit = true; tf.resizeTextMinSize = 14; tf.resizeTextMaxSize = 28;
-                    ITMUI.Contorno(tf, ITMUI.AzulEscuro, 2);
-                    if (f >= ITMFama.Max) tf.gameObject.AddComponent<ITMArcoIris>();
-                    Texto(c, f < ITMFama.Max ? "fama " + ITMFama.XP(id) + "/" + ITMFama.XPFama[f + 1] : "FAMA MÁXIMA", 18, Color.white, TextAnchor.MiddleLeft, 58, -10, 150, 28);
-                    Barra(c, 0, -82, 250, ITMFama.Progresso(id), f < ITMFama.Max ? ITMUI.Hex(ITMFama.Cores[f + 1]) : ITMUI.Laranja);
-                    Texto(c, f < ITMFama.Max ? "próx.: título " + ITMFama.Nomes[f + 1] + " + " + ITMFama.Premio[f + 1] + " moedas" : "« " + ITMFama.TextoTitulo(id + "." + f) + " »", 17, Color.white, TextAnchor.MiddleCenter, 0, -104, 270, 26);
-                }
+                bool tem = ITMLoja.PilotoDesbloqueado(id);
+                float cx = -330 + (k % cols) * 132, cy = 300 - (k / cols) * 140;
+                Color corN = n >= 5 ? ITMUI.Laranja : n > 0 ? ITMUI.Azul : ITMUI.Linha;
+                var b = ITMUI.Botao(grelha, "M" + id, "Sprites/hexagono", id == maeSel ? ITMUI.Branco : corN, null, 0, Color.white, () => { maeSel = id; ITMSons.Passar(); Desenhar(); });
+                ITMUI.Local((RectTransform)b.transform, cx, cy, 118, 118);
+                var cara = ITMUI.Img(b.transform, "Cara", "Caras/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id], tem ? Color.white : new Color(0.25f, 0.27f, 0.4f));
+                cara.preserveAspect = true; cara.raycastTarget = false; ITMUI.Local(cara.rectTransform, 0, 6, 92, 92);
+                var selo = ITMUI.Img(b.transform, "Selo", "Sprites/circulo", ITMUI.AzulEscuro); selo.raycastTarget = false;
+                ITMUI.Local(selo.rectTransform, 40, -40, 40, 40); ITMUI.Contorno(selo, corN, 3f);
+                var tn = Texto(selo.transform, n.ToString(), 24, n >= 5 ? ITMUI.Laranja : Color.white, TextAnchor.MiddleCenter, 0, 0, 40, 40);
+                tn.font = ITMUI.FonteTitulo; tn.raycastTarget = false;
             }
+            DetalheMaestria(maeSel);
+        }
+
+        void DetalheMaestria(int id)
+        {
+            int n = ITMMaestria.Nivel(id);
+            var c = Caixa(840, 10, 1760, 740, new Color(0.03f, 0.06f, 0.18f, 0.85f));
+            var foto = ITMUI.Img(c, "Foto", ITMCartaoBatalha.Foto(id), Color.white);
+            if (foto.sprite == null) foto.sprite = ITMUI.Spr(ITMVariantes.Carta(id, 0));
+            foto.preserveAspect = true; ITMUI.Local(foto.rectTransform, -300, 60, 290, 368);
+            if (n >= 5) ITMBrilhoCarta.Por(foto);
+            var tNome = Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 44, Color.white, TextAnchor.MiddleLeft, 150, 316, 560, 60);
+            tNome.font = ITMUI.FonteTitulo; ITMUI.UmaLinha(tNome, 44, 18);
+            Texto(c, "MAESTRIA " + (n >= 5 ? "MÁXIMA" : "NÍVEL " + n) + "   ·   " + ITMMaestria.XP(id) + " XP", 26, n >= 5 ? ITMUI.Laranja : ITMUI.Amarelo, TextAnchor.MiddleLeft, 150, 266, 560, 36);
+            if (n < ITMMaestria.NivelMax)
+            {
+                Barra(c, 150, 232, 540, ITMMaestria.Progresso(id), ITMUI.Laranja);
+                Texto(c, "faltam " + (ITMMaestria.XPNivel[n + 1] - ITMMaestria.XP(id)) + " XP para o nível " + (n + 1) + " (ganha-se XP a correr com esta personagem)", 18, ITMUI.AzulCeu, TextAnchor.MiddleLeft, 150, 206, 560, 26);
+            }
+            // o caminho dos 5 níveis
+            for (int l = 1; l <= ITMMaestria.NivelMax; l++)
+            {
+                bool ok = n >= l, prox = n + 1 == l;
+                float y = 150 - (l - 1) * 74;
+                var linha = ITMUI.Img(c, "Nivel" + l, "Sprites/painel", ok ? new Color(1f, 0.76f, 0.24f, 0.22f) : prox ? new Color(0.15f, 0.39f, 0.92f, 0.35f) : new Color(0f, 0f, 0f, 0.3f));
+                ITMUI.Local(linha.rectTransform, 150, y, 560, 64); ITMUI.Contorno(linha, ok ? ITMUI.Laranja : prox ? ITMUI.Azul : ITMUI.Linha, 2f);
+                var hx = ITMUI.Img(linha.transform, "Hex", "Sprites/hexagono", ok ? ITMUI.Laranja : prox ? ITMUI.Azul : ITMUI.Linha);
+                ITMUI.Local(hx.rectTransform, -242, 0, 54, 54); hx.preserveAspect = true;
+                var tl = Texto(hx.transform, l.ToString(), 26, ok ? ITMUI.AzulEscuro : Color.white, TextAnchor.MiddleCenter, 0, 0, 54, 54); tl.font = ITMUI.FonteTitulo;
+                Texto(linha.transform, ITMMaestria.Recompensas[l], 22, Color.white, TextAnchor.MiddleLeft, 30, 10, 440, 30);
+                Texto(linha.transform, ok ? "GANHO" : ITMMaestria.XPNivel[l] + " XP", 18, ok ? ITMUI.Laranja : ITMUI.AzulCeu, TextAnchor.MiddleLeft, 30, -16, 440, 26);
+            }
+            // fama (depois do nível 5)
+            int f = ITMFama.Nivel(id);
+            string fama = n < 5 ? "Depois do nível 5 começa a FAMA: títulos raros e moedas."
+                        : f >= ITMFama.Max ? "FAMA MÁXIMA · « " + ITMFama.TextoTitulo(id + "." + f) + " »"
+                        : "FAMA " + (f > 0 ? ITMFama.Nomes[f] : "—") + " · " + ITMFama.XP(id) + "/" + ITMFama.XPFama[f + 1] + " · próximo título: " + ITMFama.Nomes[f + 1];
+            var tf = Texto(c, fama, 20, n >= 5 ? (f > 0 ? ITMUI.Hex(ITMFama.Cores[f]) : ITMUI.Amarelo) : ITMUI.AzulCeu, TextAnchor.MiddleCenter, 0, -330, 880, 40);
+            if (f >= ITMFama.Max) tf.gameObject.AddComponent<ITMArcoIris>();
         }
 
         // ------------------------------------------------------------ HISTÓRIA
