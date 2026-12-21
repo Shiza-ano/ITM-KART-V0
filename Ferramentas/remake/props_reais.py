@@ -13,6 +13,13 @@ MODELOS = {
     'fv_casa_laje':    ('favela-brasileira-2/source/ClasseBaixa02/ClasseBaixa02.fbx', 7.0, 0),
     'fv_casa_escada':  ('favela-house/source/house1/house1/house01a.fbx', 6.2, 0),
     'fv_birosca':      ('brazillian-market01/source/br_store1/br_store1/source/shop.fbx', 5.2, 180),
+    # Canyon (faroeste): torre de vigia de madeira (18-unity.rar -> Wooden watch tower_2.unitypackage)
+    'cy_torre_vigia':  ('pk_Wooden_watch_tower_2/out/Assets/Wooden watch tower/wooden watch tower2.fbx', 9.0, 0, 'Wood_Tower_Col.jpg'),
+    # cidade (Minhocão, Lisboa, Porto): prédios do Residential Buildings Set (81-unity-3d.zip)
+    'cd_predio_a':     ('pk_Residential_Buildings_Set/out/Assets/Residential Buildings Set/Residential Buildings 001.fbx', 0, 0, 'Materials/Wall_C.jpg'),
+    'cd_predio_b':     ('pk_Residential_Buildings_Set/out/Assets/Residential Buildings Set/Residential Buildings 003.fbx', 0, 0, 'Materials/Wall_C.jpg'),
+    'cd_predio_c':     ('pk_Residential_Buildings_Set/out/Assets/Residential Buildings Set/Residential Buildings 005.fbx', 0, 0, 'Materials/Wall_C.jpg'),
+    'cd_predio_d':     ('pk_Residential_Buildings_Set/out/Assets/Residential Buildings Set/Residential Buildings 007.fbx', 0, 0, 'Materials/Wall_C.jpg'),
 }
 if len(sys.argv) > 1 and '--' in sys.argv:
     so = sys.argv[sys.argv.index('--') + 1].split(',')
@@ -38,7 +45,8 @@ def base_color_img(m):
     return ims[0].image if ims else None
 
 info = {}
-for nome, (fich, alt, rz) in MODELOS.items():
+for nome, spec in MODELOS.items():
+    fich, alt, rz = spec[:3]; forcar = spec[3] if len(spec) > 3 else None
     bpy.ops.wm.read_factory_settings(use_empty=True)
     f = R + fich; pasta = os.path.dirname(os.path.dirname(os.path.dirname(f))) if 'source' in f else os.path.dirname(f)
     if f.lower().endswith('.fbx'): bpy.ops.import_scene.fbx(filepath=f)
@@ -48,6 +56,9 @@ for nome, (fich, alt, rz) in MODELOS.items():
         o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4)
         for sl in o.material_slots:
             m = sl.material; im = base_color_img(m)
+            if forcar:
+                tp = os.path.join(os.path.dirname(f), forcar)
+                im = bpy.data.images.load(tp, check_existing=True)
             if im is not None:
                 src = bpy.path.abspath(im.filepath)
                 if not os.path.exists(src): src = achar_img(pasta, im.filepath) or achar_img(R, im.filepath)
