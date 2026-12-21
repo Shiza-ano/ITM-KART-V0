@@ -41,6 +41,16 @@ namespace ITMJogo
             return g;
         }
 
+        // 21/12 (noite): partícula de verdade (mancha macia virada para a câmara) em vez de bolas e cubos de cor lisa
+        static Material matMancha;
+        public static GameObject Mancha(Vector3 pos, float tam, Color cor)
+        {
+            if (matMancha == null) matMancha = new Material(Shader.Find("Sprites/Default")) { name = "ITM_Mancha", renderQueue = 3100, mainTexture = ITMTransparencia.TexFumo() };
+            var g = Peca(PrimitiveType.Quad, null, pos, Vector3.one * tam, cor, true);
+            var r = g.GetComponent<Renderer>(); r.sharedMaterial = matMancha; r.receiveShadows = false;
+            g.AddComponent<ITMVirado>(); return g;
+        }
+
         public static void CorTransp(Renderer r, Color c)
         {
             var mpb = new MaterialPropertyBlock();

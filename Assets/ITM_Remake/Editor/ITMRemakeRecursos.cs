@@ -99,6 +99,7 @@ namespace ITMRemake
 
         public static Material Ceu(string nome)
         {
+            if (nome == "kloofendal") nome = CeuPrincipal;   // 21/12: os mapas pediam "kloofendal" e o ficheiro tem o nome completo — o céu nunca era posto
             return AssetDatabase.LoadAssetAtPath<Material>(PastaMatCeus + "/Ceu_" + nome + ".mat");
         }
 

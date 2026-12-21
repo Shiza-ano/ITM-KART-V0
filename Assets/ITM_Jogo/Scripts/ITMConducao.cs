@@ -377,6 +377,7 @@ namespace ITMJogo
             return tr;
         }
 
+        static Material matFaisca;
         ParticleSystem Particulas(string nome, Vector3 local, float tam, out ParticleSystem.MainModule main, out ParticleSystem.EmissionModule em)
         {
             var go = new GameObject(nome);
@@ -413,7 +414,8 @@ namespace ITMJogo
             var r = go.GetComponent<ParticleSystemRenderer>();
             // um só material para as partículas de todos os karts (antes criava 3 por kart)
             if (matParticulas == null) { var shd = Shader.Find("Sprites/Default"); if (shd != null) matParticulas = new Material(shd); }
-            if (matParticulas != null) r.sharedMaterial = matParticulas;
+            if (matFaisca == null && matParticulas != null) matFaisca = new Material(matParticulas) { mainTexture = ITMTransparencia.TexFumo() };   // 21/12: eram quadrados
+            if (matFaisca != null) r.sharedMaterial = matFaisca;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             ps.Play();
             return ps;

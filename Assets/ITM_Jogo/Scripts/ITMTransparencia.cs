@@ -5,6 +5,11 @@ namespace ITMJogo
 {
     // 21/12 (noite): materiais do URP feitos por código só ficam mesmo transparentes se se ligarem TAMBÉM os modos de mistura
     // e se desligar o ZWrite. Só com "_Surface = 1" saíam opacos: gotas de chuva em barras azuis, fumo em bolas brancas.
+    public class ITMVirado : MonoBehaviour
+    {
+        void LateUpdate() { var c = Camera.main; if (c != null) transform.rotation = c.transform.rotation; }
+    }
+
     public static class ITMTransparencia
     {
         public static Material Por(Material m, bool luz = false)

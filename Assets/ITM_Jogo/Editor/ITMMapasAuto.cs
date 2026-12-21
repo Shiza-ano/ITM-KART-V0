@@ -22,7 +22,7 @@ namespace ITMJogo.Editor
 
         // sobe este número quando o construtor muda de forma que obriga a recriar os mapas
         // (2: bermas, placas de turbo, ponte do Porto; 3: sem montanhas "Horizon", cenário fora da pista)
-        const string VersaoConstrutor = "8";   // V2: bordas que não se dobram nas curvas apertadas
+        const string VersaoConstrutor = "9";   // V2: bordas que não se dobram nas curvas apertadas
 
         static string Versao(string nome)
         {
@@ -72,6 +72,18 @@ namespace ITMJogo.Editor
             var menu = ITMJogoMenu.PastaCenas + "/" + ITMMenuPrincipal.Cena + ".unity";
             if (File.Exists(menu)) EditorSceneManager.OpenScene(menu);
             EditorUtility.DisplayDialog("ITM Kart", "Mapas criados:\n\n" + string.Join("\n", falta), "Bora!");
+        }
+
+        // 21/12: para experimentar uma mudança do construtor em 1 ou 2 mapas antes de refazer tudo (nomes em mapas.txt)
+        [MenuItem("ITM/Remake/Criar só os mapas do ficheiro mapas.txt", false, 60)]
+        static void MenuDoFicheiro()
+        {
+            string f = Application.dataPath + "/_Recursos/Extra~/teste/mapas.txt"; if (!File.Exists(f)) { Debug.LogWarning("ITM: falta " + f); return; }
+            var t0 = System.DateTime.Now; var feitos = new List<string>();
+            foreach (var l in File.ReadAllLines(f)) { string m = l.Trim(); if (m.Length > 4) { ITMConstrutorMapa.Construir(m); feitos.Add(m); } }
+            AtualizarBuild();
+            EditorSceneManager.OpenScene(ITMJogoMenu.PastaCenas + "/" + ITMMenuPrincipal.Cena + ".unity");
+            Debug.Log("ITM: mapas do ficheiro prontos em " + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s: " + string.Join(", ", feitos));
         }
 
         static void Verificar()

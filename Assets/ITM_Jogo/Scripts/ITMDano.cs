@@ -210,13 +210,8 @@ namespace ITMJogo
 
         static void Fumo(Vector3 p, Color c)
         {
-            var g = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(g.GetComponent<Collider>());
-            g.transform.position = p + Random.insideUnitSphere * 0.2f;
-            g.transform.localScale = Vector3.one * 0.18f;
-            g.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(c, null, 0.5f, 0f, 0f);   // com brilho: a sombra do toon fazia-o preto
-            g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var cs = g.AddComponent<ITMCrescerSumir>(); cs.ate = 0.55f; cs.dur = 0.7f; cs.subir = 0.8f;
+            c.a = 0.55f; var g = ITMPowerups.Mancha(p + Random.insideUnitSphere * 0.2f, 0.3f, c);
+            var cs = g.AddComponent<ITMCrescerSumir>(); cs.ate = 1.3f; cs.dur = 0.7f; cs.subir = 0.8f;
         }
     }
 

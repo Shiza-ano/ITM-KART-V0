@@ -151,6 +151,87 @@ namespace ITMJogo.Editor
                 Bloqueio(raiz, "Colisor_kr_" + nome, centro, r, new Vector3(Mathf.Max(0.3f, tam.x), tam.y, Mathf.Max(0.3f, tam.z)));
         }
 
+        // 21/12 (noite): PRÉDIO a sério: fachada com janelas, varandas e relevo (fp_<estilo>.png: 8 x 8 vãos de 3 x 3,3 m), lojas no
+        // rés do chão, platibanda e coisas no telhado. "g_predio:<estilo>_<opções>": n = noite (janelas acesas), l = lojas, t = já tem telhado.
+        static Material MatPredio(string estilo, Color cor, bool noite)
+        {
+            float q = estilo == "neon" ? 0f : estilo == "vidro" ? 0.3f : estilo == "lojas" ? 0f : 0.6f;
+            var c = Color.Lerp(Color.white, cor, q);
+            c = new Color(Mathf.Round(c.r * 6f) / 6f, Mathf.Round(c.g * 6f) / 6f, Mathf.Round(c.b * 6f) / 6f);
+            bool luz = noite || estilo == "neon";
+            string nome = "FP_" + estilo + "_" + ColorUtility.ToHtmlStringRGB(c) + (luz ? "_n" : "");
+            var m = Mat(nome, c, "fp_" + estilo, estilo == "vidro" ? 0.72f : 0.22f, luz ? (Color?)(Color.white * (estilo == "neon" ? 2.1f : 1.5f)) : null);
+            if (luz)
+            {
+                var e = AssetDatabase.LoadAssetAtPath<Texture2D>(PastaTex + "fp_" + estilo + "_e.png");
+                if (e != null) m.SetTexture("_EmissionMap", e);
+            }
+            return m;
+        }
+
+        static Mesh Parede(float w, float fundo, float y0, float y1, float u0, float u1W, float u1F, float v0, float v1)
+        {
+            // 4 paredes (frente, direita, trás, esquerda) com UV por parede
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            float a = w * 0.5f, b = fundo * 0.5f;
+            var cantos = new[] { new Vector3(a, 0, b), new Vector3(-a, 0, b), new Vector3(-a, 0, -b), new Vector3(a, 0, -b), new Vector3(a, 0, b) };
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 p = cantos[k], q = cantos[k + 1]; var nn = k == 0 ? Vector3.forward : k == 1 ? Vector3.left : k == 2 ? Vector3.back : Vector3.right;
+                float u1 = k % 2 == 0 ? u1W : u1F, du = u0 + k * 0.25f; int i = v.Count;
+                v.Add(p + Vector3.up * y0); v.Add(p + Vector3.up * y1); v.Add(q + Vector3.up * y1); v.Add(q + Vector3.up * y0);
+                for (int z = 0; z < 4; z++) n.Add(nn);
+                uv.Add(new Vector2(du, v0)); uv.Add(new Vector2(du, v1)); uv.Add(new Vector2(du + u1, v1)); uv.Add(new Vector2(du + u1, v0));
+                t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+            }
+            var m = new Mesh { name = "ITM_Parede" }; m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetTriangles(t, 0);
+            // confere a orientação: a frente tem de olhar para fora
+            if (Vector3.Dot(Vector3.Cross(v[1] - v[0], v[2] - v[0]), n[0]) < 0f) { t.Reverse(); m.SetTriangles(t, 0); }
+            m.RecalculateBounds(); m.RecalculateTangents(); return m;
+        }
+
+        static void Predio(Juntador j, Vector3 p, Quaternion r, Vector3 s, int cor, string desc, int sorte)
+        {
+            var partes = desc.Split('_'); string estilo = partes[0], op = partes.Length > 1 ? partes[1] : "";
+            bool noite = op.Contains("n"), lojas = op.Contains("l"), telhado = op.Contains("t");
+            var c = CorDe(cor); float y0 = 0f, h = s.y; var mtx = TRS(p, r, Vector3.one);
+            // o chão ali: as lojas assentam no passeio, não na base enterrada do prédio
+            var ter = Terrain.activeTerrain; float chao = 0f;
+            if (ter != null) chao = Mathf.Clamp(ter.SampleHeight(p) + ter.transform.position.y - p.y, 0f, h * 0.45f);
+            var liso = MatGenerico((cor & 0xFFFFFF), null);
+            int nW = Mathf.Max(1, Mathf.RoundToInt(s.x / 3f)), nF = Mathf.Max(1, Mathf.RoundToInt(s.z / 3f));
+            float u0 = (sorte % 8) / 8f, vb = (sorte / 8 % 8) / 8f;
+            if (lojas && h - chao > 12f)
+            {
+                if (chao > 0.3f) j.Add(Parede(s.x, s.z, 0f, chao, 0, 1, 1, 0, 1), mtx, liso);
+                float lv = (sorte & 1) * 0.5f;
+                j.Add(Parede(s.x + 0.24f, s.z + 0.24f, chao - 0.2f, chao + 4.4f, (sorte % 4) / 4f, Mathf.Max(1, Mathf.RoundToInt(s.x / 4f)) / 4f, Mathf.Max(1, Mathf.RoundToInt(s.z / 4f)) / 4f, lv + 0.002f, lv + 0.498f), mtx, MatPredio("lojas", c, noite));
+                j.Add(malhaCubo, mtx * Matrix4x4.TRS(new Vector3(0, chao + 4.5f, 0), Quaternion.identity, new Vector3(s.x + 0.9f, 0.28f, s.z + 0.9f)), MatGenerico(0x6E6A66, null));
+                y0 = chao + 4.4f;
+            }
+            else if (chao > 4f) { j.Add(Parede(s.x, s.z, 0f, chao - 1f, 0, 1, 1, 0, 1), mtx, liso); y0 = chao - 1f; }
+            int pisos = Mathf.Max(1, Mathf.RoundToInt((h - y0) / 3.3f));
+            j.Add(Parede(s.x, s.z, y0, h, u0, nW / 8f, nF / 8f, vb, vb + pisos / 8f), mtx, MatPredio(estilo, c, noite));
+            if (telhado) return;
+            // telhado: laje, platibanda e tralha
+            var laje = MatGenerico(estilo == "neon" ? 0x1C1E2A : 0x8A8782, null); var borda = MatGenerico(estilo == "neon" ? 0x34384C : (cor & 0xFFFFFF), null);
+            j.Add(malhaCubo, mtx * Matrix4x4.TRS(new Vector3(0, h - 0.1f, 0), Quaternion.identity, new Vector3(s.x, 0.2f, s.z)), laje);
+            for (int k = -1; k <= 1; k += 2)
+            {
+                j.Add(malhaCubo, mtx * Matrix4x4.TRS(new Vector3(0, h + 0.3f, k * (s.z * 0.5f)), Quaternion.identity, new Vector3(s.x + 0.6f, 1.3f, 0.5f)), borda);
+                j.Add(malhaCubo, mtx * Matrix4x4.TRS(new Vector3(k * (s.x * 0.5f), h + 0.3f, 0), Quaternion.identity, new Vector3(0.5f, 1.3f, s.z + 0.6f)), borda);
+            }
+            var rr = new System.Random(sorte); int n = 1 + sorte % 3;
+            for (int k = 0; k < n; k++)
+            {
+                float x = (float)(rr.NextDouble() - 0.5) * s.x * 0.6f, z = (float)(rr.NextDouble() - 0.5) * s.z * 0.6f; int tipo = rr.Next(3);
+                if (tipo == 0) { j.Add(malhaCubo, mtx * Matrix4x4.TRS(new Vector3(x, h + 1.4f, z), Quaternion.identity, new Vector3(3.2f, 2.8f, 3.6f)), laje); }
+                else if (tipo == 1) { j.Add(malhaCilindro, mtx * Matrix4x4.TRS(new Vector3(x, h + 2.2f, z), Quaternion.identity, new Vector3(2.6f, 1.3f, 2.6f)), MatGenerico(0x7A5A44, null)); j.Add(malhaCubo, mtx * Matrix4x4.TRS(new Vector3(x, h + 0.5f, z), Quaternion.identity, new Vector3(1.7f, 1f, 1.7f)), MatGenerico(0x3A3D42, null)); }
+                else { for (int q = 0; q < 2; q++) j.Add(malhaCubo, mtx * Matrix4x4.TRS(new Vector3(x + q * 1.9f, h + 0.65f, z), Quaternion.identity, new Vector3(1.4f, 1.2f, 1.4f)), MatGenerico(0xC4C8CC, null)); }
+            }
+            if (sorte % 5 == 0 && h > 35f) j.Add(malhaCilindro, mtx * Matrix4x4.TRS(new Vector3(0, h + 5f, 0), Quaternion.identity, new Vector3(0.25f, 5f, 0.25f)), MatGenerico(0xB03030, null));
+        }
+
         static bool ObjetoGenerico(Transform raiz, Juntador j, O o)
         {
             if (!o.t.StartsWith("g_")) return false;
@@ -185,6 +266,13 @@ namespace ITMJogo.Editor
                     if (tent >= 15) { ignorados++; return true; }
                 }
                 else { ignorados++; return true; }
+            }
+
+            if (tipo == "g_predio")
+            {
+                Predio(j, p, r, s, o.cor, tex ?? "escritorio", Sorte(o, 9973));
+                if ((o.cor & Colide) != 0) Bloqueio(raiz, "Colisor_g_predio", p + Vector3.up * s.y * 0.5f, r, s);
+                return true;
             }
 
             var mat = MatGenerico(o.cor, tex);

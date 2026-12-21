@@ -17,10 +17,24 @@ namespace ITMJogo
                 var n = cen.transform.Find("ITM_Neve");
                 if (n != null) n.gameObject.SetActive(true);
                 foreach (var r in cen.GetComponentsInChildren<MeshRenderer>())
-                    if (r.name == "Mar") Gelo(r);
+                    if (r.name == "Mar") Gelo(r); else FolhasComNeve(r);
             }
             foreach (var t in Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None)) TerrenoBranco(t);
             MontesNaBerma();
+        }
+
+        // 21/12: palmeiras, árvores e arbustos dos pacotes ganham folhas nevadas (textura kr_ta_pk_*_neve)
+        static readonly Dictionary<string, Material> folhas = new Dictionary<string, Material>();
+        static void FolhasComNeve(MeshRenderer r)
+        {
+            var m = r.sharedMaterial; if (m == null || !m.name.StartsWith("KR_ta_pk_") || m.name.Contains("neve")) return;
+            Material nv;
+            if (!folhas.TryGetValue(m.name, out nv) || nv == null)
+            {
+                var t = Resources.Load<Texture2D>("ITM_Teste/kr_" + m.name.Substring(3) + "_neve"); if (t == null) return;
+                nv = new Material(m) { mainTexture = t }; if (nv.HasProperty("_BaseMap")) nv.SetTexture("_BaseMap", t); folhas[m.name] = nv;
+            }
+            r.sharedMaterial = nv;
         }
 
         static void Gelo(MeshRenderer r)

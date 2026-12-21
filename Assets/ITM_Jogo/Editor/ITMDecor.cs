@@ -195,9 +195,40 @@ namespace ITMJogo.Editor
                 if (!porZona.TryGetValue(zona, out l)) porZona[zona] = l = new List<CombineInstance>();
                 l.Add(new CombineInstance { mesh = m, transform = mtx, subMeshIndex = sub });
             }
+            // 21/12 (noite, desempenho): cada cor lisa era um material e cada material x zona uma malha — a Favela chegava a 9896
+            // lotes por imagem. Agora as cores lisas ("G_RRGGBB") de cada zona vão todas numa malha só, a ler a cor de uma paleta.
+            static bool Lisa(Material m) { return m != null && m.name.Length == 8 && m.name.StartsWith("G_"); }
+            void JuntarLisas(string nome)
+            {
+                var lisas = new List<Material>(); foreach (var g in grupos) if (Lisa(g.Key)) lisas.Add(g.Key);
+                if (lisas.Count < 2) return;
+                const int N = 64;
+                var tx = new Texture2D(N, N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = nome + "_Paleta" };
+                var px = new Color32[N * N]; var zonas = new Dictionary<Vector2Int, List<CombineInstance>>();
+                for (int i = 0; i < lisas.Count && i < N * N; i++)
+                {
+                    px[i] = lisas[i].GetColor("_BaseColor"); px[i].a = 255;
+                    var uv0 = new Vector2((i % N + 0.5f) / N, (i / N + 0.5f) / N);
+                    foreach (var z in grupos[lisas[i]])
+                    {
+                        var m = new Mesh { indexFormat = IndexFormat.UInt32 }; m.CombineMeshes(z.Value.ToArray(), true, true);
+                        var uv = new Vector2[m.vertexCount]; for (int q = 0; q < uv.Length; q++) uv[q] = uv0; m.uv = uv; m.uv2 = null;
+                        List<CombineInstance> l; if (!zonas.TryGetValue(z.Key, out l)) zonas[z.Key] = l = new List<CombineInstance>();
+                        l.Add(new CombineInstance { mesh = m, transform = Matrix4x4.identity });
+                    }
+                    grupos.Remove(lisas[i]);
+                }
+                tx.SetPixels32(px); tx.Apply();
+                string ct = PastaGerado + "/Malhas/" + nome + "_Paleta.asset"; AssetDatabase.DeleteAsset(ct); AssetDatabase.CreateAsset(tx, ct);
+                string cm = PastaGerado + "/Malhas/" + nome + "_Paleta.mat"; AssetDatabase.DeleteAsset(cm);
+                var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Paleta" }; mat.SetTexture("_BaseMap", tx); mat.SetFloat("_Smoothness", 0.2f); mat.SetFloat("_Metallic", 0f);
+                AssetDatabase.CreateAsset(mat, cm); grupos[mat] = zonas;
+            }
+
             public void Criar(Transform pai, string nome)
             {
                 int k = 0;
+                JuntarLisas(nome);
                 // 21/12 (noite): o Unity fazia um "refresh" por cada malha gravada (milhares na Favela: o 2b demorava ~1 h).
                 // Agora grava tudo num só lote.
                 AssetDatabase.StartAssetEditing();

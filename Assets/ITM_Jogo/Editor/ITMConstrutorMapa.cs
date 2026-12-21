@@ -85,6 +85,7 @@ namespace ITMJogo.Editor
         }
 
         static DadosMapa d;
+        public static string NomeMapa = "";   // mapa em construção (para o céu pintado)
         static ExtraMapa ex;
         static Vector3[] P;
         static float[] W;
@@ -95,7 +96,7 @@ namespace ITMJogo.Editor
         {
             var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(PastaDados + "/" + nome + ".json");
             if (ta == null) { Debug.LogError("ITM: falta o mapa " + nome); return; }
-            d = JsonUtility.FromJson<DadosMapa>(ta.text);
+            d = JsonUtility.FromJson<DadosMapa>(ta.text); NomeMapa = nome;
             ex = string.IsNullOrEmpty(d.extra) ? new ExtraMapa() : JsonUtility.FromJson<ExtraMapa>(d.extra);
             N = d.amostras.Length / 4;
             P = new Vector3[N]; W = new float[N]; Dir = new Vector3[N]; Frente = new Vector3[N];

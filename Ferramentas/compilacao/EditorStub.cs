@@ -202,7 +202,7 @@ namespace UnityEditor
         public TextureImporterType textureType; public TextureImporterCompression textureCompression; public TextureImporterNPOTScale npotScale;
         public SpriteImportMode spriteImportMode; public float spritePixelsPerUnit; public Vector4 spriteBorder; public Vector2 spritePivot;
         public bool alphaIsTransparency; public bool mipmapEnabled; public bool isReadable; public bool sRGBTexture; public bool crunchedCompression;
-        public FilterMode filterMode; public TextureWrapMode wrapMode; public int maxTextureSize; public int anisoLevel; public int compressionQuality;
+        public FilterMode filterMode; public TextureWrapMode wrapMode, wrapModeU, wrapModeV; public bool mipMapsPreserveCoverage; public float alphaTestReferenceValue; public int maxTextureSize; public int anisoLevel; public int compressionQuality;
         public TextureImporterAlphaSource alphaSource; public TextureImporterMipFilter mipmapFilter;
         public void ReadTextureSettings(TextureImporterSettings s) { }
         public void SetTextureSettings(TextureImporterSettings s) { }

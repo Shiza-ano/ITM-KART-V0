@@ -795,16 +795,22 @@ namespace ITMJogo
                     if (Application.isEditor) Application.quitting += Repor;   // no Editor não estraga o asset do URP
                 }
                 urp.renderScale = Escala[n];
-                urp.shadowDistance = Sombras[n];
+                urp.shadowDistance = Sombras[n]; Cascatas(urp, n == 3 ? 4 : n == 0 ? 1 : 2);   // 21/12: 4 cascatas desenhavam o mapa 5 vezes por imagem
                 urp.msaaSampleCount = Msaa[n];
             }
             QualitySettings.lodBias = Lod[n];
         }
 
+        static void Cascatas(object urp, int n)
+        {
+            var p = urp.GetType().GetProperty("shadowCascadeCount");   // por reflexão: o "set" nem sempre é público
+            if (p != null && p.GetSetMethod(true) != null) p.GetSetMethod(true).Invoke(urp, new object[] { n });
+        }
+
         static void Repor()
         {
             var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
-            if (urp != null && guardado) { urp.renderScale = escala0; urp.shadowDistance = sombras0; urp.msaaSampleCount = msaa0; }
+            if (urp != null && guardado) { urp.renderScale = escala0; urp.shadowDistance = sombras0; Cascatas(urp, 4); urp.msaaSampleCount = msaa0; }
             QualitySettings.lodBias = lod0;
         }
     }

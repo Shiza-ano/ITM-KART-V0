@@ -81,7 +81,7 @@ namespace ITMJogo
             if (kart == null) { Escrever("== " + nome + "  SEM KART DO JOGADOR"); yield break; }
             float arranque = Time.realtimeSinceStartup - t0;
             int n = pista.pontos.Length; idx = pista.MaisProximo(kart.transform.position, -1, out dist);
-            int idx0 = idx; int total = pista.fimIdx > 0 ? pista.fimIdx - idx - 2 : n; if (total < 20) total = n;
+            int fim = pista.fimIdx, idx0 = fim > 0 && idx > fim + 60 ? idx - n : idx; int total = fim > 0 ? fim - idx0 - 2 : n;   // a grelha das A-B fica ANTES da amostra 0 (= fim da lista) if (total < 20) total = n;
             maxLotes = maxTri = 0; var notas = new List<string>(); conduzir = true; encravado = 0f;
             float feito = 0f, tMax = Time.time + (pista.fimIdx > 0 ? 330f : 200f), fpsMin = 999f, somaT = 0f, fora = 0f, ini = Time.time; int quadros = 0, lentos = 0, foto = 0, resgates = 0;
             float proxResg = 0f; int ultimoPreso = -999;
@@ -90,8 +90,8 @@ namespace ITMJogo
                 yield return null;
                 int novo = pista.MaisProximo(kart.transform.position, idx, out dist); if (dist > 30f) novo = pista.MaisProximo(kart.transform.position, -1, out dist);
                 int dif = novo - idx; if (dif > n / 2) dif -= n; else if (dif < -n / 2) dif += n;
-                if (pista.fimIdx > 0) feito = Mathf.Max(feito, novo - idx0); else if (Mathf.Abs(dif) < 60) feito += dif; idx = novo;
-                if (pista.fimIdx > 0 && (pista.JogadorTerminou || novo >= pista.fimIdx - 3)) { feito = total; break; }
+                int real = fim > 0 && novo > fim + 60 ? novo - n : novo; if (fim > 0) feito = Mathf.Max(feito, real - idx0); else if (Mathf.Abs(dif) < 60) feito += dif; idx = novo;
+                if (pista.fimIdx > 0 && (pista.JogadorTerminou || real >= fim - 3)) { feito = total; break; }
                 float dt = Time.unscaledDeltaTime;
                 if (Time.time - ini > 3f) { quadros++; somaT += dt; if (dt > 0.05f) lentos++; fpsMin = Mathf.Min(fpsMin, 1f / Mathf.Max(0.0001f, dt)); }
                 if (dist > pista.larguras[idx] + 1.5f) { fora += dt; if (fora > 1f && notas.Count < 12) { notas.Add("fora da estrada na amostra " + idx + " " + N(kart.transform.position)); fora = -6f; } } else if (fora > 0f) fora = 0f;

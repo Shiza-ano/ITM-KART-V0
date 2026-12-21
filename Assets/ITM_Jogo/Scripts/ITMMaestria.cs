@@ -524,7 +524,7 @@ namespace ITMJogo
             if (rasto.Count == 0)
                 for (int i = 0; i < 22; i++)
                 {
-                    var p = ITMPowerups.Peca(PrimitiveType.Sphere, null, Vector3.zero, Vector3.one * 0.1f, Color.Lerp(cor, Color.white, 0.6f), true);   // 21/12: faíscas pequenas e redondas (eram cubos grandes)
+                    var p = ITMPowerups.Mancha(Vector3.zero, 0.1f, Color.Lerp(cor, Color.white, 0.35f));   // 21/12: faíscas pequenas e redondas (eram cubos grandes)
                     p.name = "RastoDourado"; p.transform.rotation = Quaternion.Euler(45, 0, 45); p.SetActive(false);
                     rasto.Add(p.transform); vidaRasto.Add(0f);
                 }
@@ -546,8 +546,7 @@ namespace ITMJogo
                 var tr = rasto[i];
                 if (vidaRasto[i] <= 0f) { tr.gameObject.SetActive(false); continue; }
                 tr.position += Vector3.down * 0.6f * Time.deltaTime;
-                tr.localScale = Vector3.one * 0.11f * (vidaRasto[i] / 0.7f);
-                tr.Rotate(0, 360f * Time.deltaTime, 0, Space.World);
+                tr.localScale = Vector3.one * 0.26f * (vidaRasto[i] / 0.7f);
             }
         }
 

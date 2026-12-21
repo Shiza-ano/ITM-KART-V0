@@ -16,6 +16,7 @@ namespace ITMJogo.Editor
             switch (o.t)
             {
                 case "arvore": Arvore(j, o); return true;
+                case "pinheiro": Pinheiro(j, o); return true;
                 case "carro": Carro(j, o); return true;
                 case "banco": Banco(j, o); return true;
             }
@@ -110,10 +111,43 @@ namespace ITMJogo.Editor
         static Matrix4x4 TRS(Vector3 p, Quaternion r, Vector3 s) { return Matrix4x4.TRS(p, r, s); }
 
         // ------------------------------------------------------------ peças partilhadas
+        // 21/12 (noite): árvores, palmeiras e pinheiros dos pacotes da Asset Store do Augusto (kr_pk_*.bytes, só no PC dele por
+        // causa da licença — não estão no GitHub). Se faltarem, ficam as antigas feitas de formas simples.
+        static int Sorte(O o, int n) { return Mathf.Abs(Mathf.RoundToInt(o.x * 7.3f) * 31 + Mathf.RoundToInt(o.z * 5.1f) * 17) % n; }
+        static readonly System.Collections.Generic.Dictionary<string, bool> temPlanta = new System.Collections.Generic.Dictionary<string, bool>();
+        static bool Planta(Juntador j, O o, string nome, float altura, float larg = 1f)
+        {
+            bool tem;
+            if (!temPlanta.TryGetValue(nome, out tem)) temPlanta[nome] = tem = System.IO.File.Exists("Assets/ITM_Jogo/Resources/ITM_Teste/kr_" + nome + ".bytes");
+            if (!tem) return false;
+            var d = ITMEstiloNovo.Malha("kr_" + nome); if (d == null || d.malha == null) return false;
+            float k = Sorte(o, 101) / 100f, e = altura * (0.88f + 0.3f * k) / Mathf.Max(0.1f, d.malha.bounds.size.y);
+            var mtx = TRS(new Vector3(o.x, o.y - 0.08f, o.z), Yaw(o.yaw + k * 360f), new Vector3(e * larg, e, e * larg));
+            for (int i = 0; i < d.malha.subMeshCount && i < d.materiais.Length; i++)
+            {
+                string mn = d.materiais[i]; bool alfa = mn.StartsWith("ta_");
+                var m = Mat("KR_" + mn, Color.white, "Assets/ITM_Jogo/Resources/ITM_Teste/kr_" + mn + ".png", 0.08f, null, null, alfa);
+                if (alfa && m.GetFloat("_Cutoff") != 0.4f) { m.SetFloat("_Cutoff", 0.4f); m.SetFloat("_SpecularHighlights", 0f); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); UnityEditor.EditorUtility.SetDirty(m); }
+                j.Add(d.malha, mtx, m, i);
+            }
+            return true;
+        }
+
+        static void Pinheiro(Juntador j, O o)
+        {
+            // s = (largura, altura, -), cor = 1 com neve
+            string nv = o.cor == 1 ? "neve" : "";
+            if (Planta(j, o, "pk_pinho" + nv + (o.sy > 16f ? 3 : o.sy > 10f ? 2 : 1), o.sy, 1.35f)) return;
+            var p = new Vector3(o.x, o.y, o.z); float h = o.sy, l = Mathf.Max(o.sx, h * 0.45f);
+            j.Add(malhaCilindro, TRS(p + Vector3.up * h * 0.1f, Quaternion.identity, new Vector3(l * 0.14f, h * 0.1f, l * 0.14f)), MatGenerico(0x5A3A22, null));
+            for (int i = 0; i < 3; i++) j.Add(Cone(), TRS(p + Vector3.up * h * (0.36f + i * 0.24f), Quaternion.identity, new Vector3(l * (1f - i * 0.25f), h * 0.36f, l * (1f - i * 0.25f))), MatGenerico(o.cor == 1 ? 0xDCE8F2 : 0x2E5A2A, null));
+        }
+
         static void Arvore(Juntador j, O o)
         {
             var p = new Vector3(o.x, o.y, o.z);
             float s = o.sy;
+            if (Planta(j, o, "pk_tree0" + (1 + Sorte(o, 4)), 7.6f * s)) return;
             var tronco = Mat("Tronco", new Color(0.55f, 0.42f, 0.27f), null, 0.1f);
             int tom = rnd.Next(3);
             var folha = Mat("Copa_" + tom, new[] { new Color(0.24f, 0.52f, 0.2f), new Color(0.3f, 0.6f, 0.22f), new Color(0.2f, 0.45f, 0.24f) }[tom], null, 0.1f);

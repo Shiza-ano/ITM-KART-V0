@@ -513,7 +513,7 @@ namespace ITMJogo
         void Novo(int i, float f)
         {
             ang[i] = Random.Range(0f, 360f); fase[i] = f; vel[i] = Random.Range(1.6f, 2.6f);
-            riscos[i].rectTransform.sizeDelta = new Vector2(Random.Range(3f, 7f), Random.Range(90f, 220f));
+            riscos[i].rectTransform.sizeDelta = new Vector2(Random.Range(2f, 4f), Random.Range(110f, 260f));
         }
 
         void Update()
@@ -521,7 +521,7 @@ namespace ITMJogo
             var k = hud != null ? hud.KartDoHud : null;
             float v = k != null && k.Rigidbody != null ? k.Rigidbody.linearVelocity.magnitude : 0f;
             float turbo = ITMConducao.FovExtra[1] > 0.5f ? 0.6f : 0f;
-            float forca = Mathf.Clamp01(Mathf.InverseLerp(28f, 42f, v) + turbo);
+            float forca = Mathf.Clamp01(Mathf.InverseLerp(36f, 46f, v) * 0.6f + turbo);   // 21/12: a 115 km/h já parecia chuva; agora só acima de 130 e nos turbos
             if (ITMPausa.Pausado) forca = 0f;
             // parado ou devagar: desliga tudo (não mexe em nada no ecrã)
             if (forca < 0.01f) { apagado += Time.deltaTime; if (apagado > 0.6f) { if (pai.gameObject.activeSelf) pai.gameObject.SetActive(false); return; } }
@@ -535,7 +535,7 @@ namespace ITMJogo
                 var r = riscos[i].rectTransform;
                 r.anchoredPosition = new Vector2(Mathf.Cos(a) * dist, Mathf.Sin(a) * dist * 0.62f);
                 r.localRotation = Quaternion.Euler(0, 0, ang[i] + 90f);
-                float alfa = forca * Mathf.Sin(fase[i] * Mathf.PI) * (i < N * forca + 4 ? 0.55f : 0f);
+                float alfa = forca * Mathf.Sin(fase[i] * Mathf.PI) * (i < N * forca ? 0.32f : 0f);
                 riscos[i].color = new Color(1, 1, 1, alfa);
             }
         }

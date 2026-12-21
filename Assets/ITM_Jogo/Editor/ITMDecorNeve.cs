@@ -94,6 +94,7 @@ namespace ITMJogo.Editor
                     if (tapado) continue;
                 }
                 string nm = p.m.name;
+                if (nm.Contains("Cone") || nm.Contains("Pir") || nm.Contains("ITMNovo_kr_pk_")) continue;   // 21/12: ficavam discos de neve a flutuar por cima dos pinheiros
                 Mesh forma; Vector3 c, e;
                 float tLocal = EspNeve / escY;
                 if (nm.Contains("Esfera") || nm.Contains("Sphere"))

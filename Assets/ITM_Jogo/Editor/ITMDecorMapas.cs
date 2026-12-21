@@ -29,7 +29,10 @@ namespace ITMJogo.Editor
                     case "chevron": Chevron(raiz, o); break;
                     case "pneus": Pneus(raiz, o); break;
                     case "candeeiro": Candeeiro(raiz, o); break;
-                    case "palmeira": Palmeira(raiz, o); break;
+                    case "palmeira":
+                        if (Planta(estatico, o, "pk_palma" + (1 + Sorte(o, 6)), 10.5f * o.sy)) Bloqueio(raiz, "Colisor_palmeira", new Vector3(o.x, o.y + 1.5f, o.z), Quaternion.identity, new Vector3(0.7f, 3f, 0.7f));
+                        else Palmeira(raiz, o);
+                        break;
                     case "arco": Arco(raiz, o); break;
                     case "mar": Mar(raiz, o); break;
                     case "mar_verde": Mar(raiz, o, true); break;   // v0.9o: a Lagoa Verde das Sete Cidades
@@ -273,6 +276,18 @@ namespace ITMJogo.Editor
                     DynamicGI.UpdateEnvironment();
                 }
             }
+            // 21/12 (noite): céu PINTADO do mapa (Ferramentas/remake/ceus.py) ou fotografia; o sol e as nuvens do Karting saem
+            var pintado = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/Ceus/ceu_" + ITMConstrutorMapa.NomeMapa.Replace("ITM_", "") + ".png");
+            if (pintado != null)
+            {
+                string cm = "Assets/ITM_Jogo/Mapas/Gerado/Materiais/CeuPintado_" + ITMConstrutorMapa.NomeMapa + ".mat";
+                var mc = AssetDatabase.LoadAssetAtPath<Material>(cm); var shp = Shader.Find("Skybox/Panoramic");
+                if (mc == null) { mc = new Material(shp); AssetDatabase.CreateAsset(mc, cm); }
+                mc.shader = shp; mc.SetTexture("_MainTex", pintado); mc.SetFloat("_Mapping", 1f); mc.SetFloat("_ImageType", 0f); mc.SetFloat("_Exposure", 1f); mc.SetFloat("_Rotation", 0f);
+                EditorUtility.SetDirty(mc); RenderSettings.skybox = mc;
+                RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox; DynamicGI.UpdateEnvironment();
+                SemSolNemNuvens(sol); return;
+            }
             // REMAKE: céu HDRI do Poly Haven (também dá a luz ambiente e os reflexos, se o mapa não tiver ambiente próprio)
             if (!string.IsNullOrEmpty(ex.ceuHdri))
             {
@@ -284,8 +299,17 @@ namespace ITMJogo.Editor
                     if (string.IsNullOrEmpty(ex.ambiente)) { RenderSettings.ambientMode = AmbientMode.Skybox; RenderSettings.ambientIntensity = 1f; }
                     RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
                     DynamicGI.UpdateEnvironment();
+                    SemSolNemNuvens(sol);
                 }
             }
+        }
+
+        // o "sol" do Karting é uma bola lisa enorme presa à luz, e as nuvens são blocos: destoam de um céu a sério
+        static void SemSolNemNuvens(Light sol)
+        {
+            if (sol != null) foreach (var r in sol.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            var amb = GameObject.Find("Environment"); var nu = amb != null ? amb.transform.Find("Clouds") : null;
+            if (nu != null) nu.gameObject.SetActive(false);
         }
     }
 }

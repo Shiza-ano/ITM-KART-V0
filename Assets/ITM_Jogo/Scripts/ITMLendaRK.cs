@@ -230,10 +230,10 @@ namespace ITMJogo
             if (i < 0)
             {
                 if (part.Count >= 24) return;
-                var g = ITMPowerups.Peca(PrimitiveType.Sphere, null, p, Vector3.one * tam, c, true); g.layer = 2;
+                var g = ITMPowerups.Mancha(p, tam, c); g.layer = 2;
                 part.Add(g.transform); vidas.Add(0f); vels.Add(Vector3.zero); i = part.Count - 1;
             }
-            part[i].gameObject.SetActive(true); part[i].position = p; part[i].localScale = Vector3.one * tam;
+            part[i].gameObject.SetActive(true); part[i].position = p; part[i].localScale = Vector3.one * tam * 2f;
             var r = part[i].GetComponent<Renderer>(); if (r != null) ITMPowerups.CorTransp(r, c);
             vidas[i] = 0.6f; vels[i] = vel;
         }

@@ -259,7 +259,7 @@ namespace ITMJogo
             if (RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Flat)
             {
                 var a = RenderSettings.ambientLight; float lum = a.r * 0.3f + a.g * 0.59f + a.b * 0.11f;
-                float min = noite ? 0.36f : 0.38f;   // 21/12: 0,22 -> 0,36 (no Rio A-B não se viam as casas)
+                float min = noite ? 0.42f : tarde ? 0.46f : 0.4f;   // 21/12: 0,22 -> 0,36 (no Rio A-B não se viam as casas)
                 if (lum < min && lum > 0.001f) RenderSettings.ambientLight = a * (min / lum);
             }
         }
@@ -475,7 +475,7 @@ namespace ITMJogo
             var em = ps.emission; em.rateOverTime = 45f;
             var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = (modoBoss || seguir != null) ? new Vector3(90f, 90f, 2f) : new Vector3(340f, 340f, 2f);
             var r = go.GetComponent<ParticleSystemRenderer>();
-            var shd = Shader.Find("Sprites/Default"); if (shd != null && r != null) r.sharedMaterial = new Material(shd);
+            var shd = Shader.Find("Sprites/Default"); if (shd != null && r != null) r.sharedMaterial = new Material(shd) { mainTexture = ITMTransparencia.TexFumo() };
             if (r != null) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             ps.Play();
         }
