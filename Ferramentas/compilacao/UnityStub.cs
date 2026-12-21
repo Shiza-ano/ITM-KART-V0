@@ -951,6 +951,8 @@ namespace UnityEngine
         public void ReadPixels(Rect r, int x, int y) { }
         public bool isReadable { get { return true; } }
     }
+    public enum RenderTextureReadWrite { Default, Linear, sRGB }
+    public static class Graphics { public static void Blit(Texture a, RenderTexture b) { } }
     public enum RenderTextureFormat { ARGB32, Depth, ARGBHalf, Default = 7, DefaultHDR = 9 }
     public class RenderTexture : Texture
     {
@@ -964,6 +966,7 @@ namespace UnityEngine
         public void Release() { }
         public bool IsCreated() { return true; }
         public static RenderTexture GetTemporary(int w, int h, int d) { return null; }
+        public static RenderTexture GetTemporary(int w, int h, int d, RenderTextureFormat f, RenderTextureReadWrite rw) { return null; }
         public static void ReleaseTemporary(RenderTexture r) { }
     }
     public enum SpriteMeshType { FullRect, Tight }
