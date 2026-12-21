@@ -198,6 +198,10 @@ namespace ITMJogo.Editor
             public void Criar(Transform pai, string nome)
             {
                 int k = 0;
+                // 21/12 (noite): o Unity fazia um "refresh" por cada malha gravada (milhares na Favela: o 2b demorava ~1 h).
+                // Agora grava tudo num só lote.
+                AssetDatabase.StartAssetEditing();
+                try {
                 foreach (var porMat in grupos)
                 foreach (var kz in porMat.Value)
                 {
@@ -216,6 +220,7 @@ namespace ITMJogo.Editor
                     GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
                     k++;
                 }
+                } finally { AssetDatabase.StopAssetEditing(); }
             }
         }
 
