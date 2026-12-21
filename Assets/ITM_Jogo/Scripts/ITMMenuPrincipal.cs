@@ -147,7 +147,7 @@ namespace ITMJogo
             var icMoeda = ITMUI.Img(cart.transform, "Moeda", "Sprites/moeda", Color.white);
             ITMUI.Local(icMoeda.rectTransform, -62, 0, 54, 54); icMoeda.preserveAspect = true;
             tCarteira = ITMUI.Txt(cart.transform, "Valor", "x " + ITMLoja.Moedas, 36, ITMUI.Amarelo, TextAnchor.MiddleLeft);
-            ITMUI.Local(tCarteira.rectTransform, 30, 0, 130, 60);
+            ITMUI.Local(tCarteira.rectTransform, 30, 0, 130, 60); ITMUI.UmaLinha(tCarteira, 36, 16);   // 21/12: 9 algarismos partiam em duas linhas
             // V2.1r: as JOIAS também à vista no menu (ao lado das moedas)
             var cartJ = ITMUI.Img(palco, "CarteiraJoias", "Sprites/pilula", ITMUI.Hex("1E2240"));
             ITMUI.PosC(cartJ.rectTransform, 1185, 62, 190, 66); Ancorar(cartJ.rectTransform, 1f, 1f);
@@ -156,7 +156,7 @@ namespace ITMJogo
             var icJ = ITMUI.Img(cartJ.transform, "Joia", "Sprites/joia", Color.white); icJ.preserveAspect = true;
             ITMUI.Local(icJ.rectTransform, -58, 0, 52, 52);
             var tJ = ITMUI.Txt(cartJ.transform, "Valor", "x " + ITMGemas.Joias, 36, ITMUI.LaranjaClaro, TextAnchor.MiddleLeft);
-            ITMUI.Local(tJ.rectTransform, 25, 0, 120, 60);
+            ITMUI.Local(tJ.rectTransform, 25, 0, 120, 60); ITMUI.UmaLinha(tJ, 36, 16);
 
 
 
