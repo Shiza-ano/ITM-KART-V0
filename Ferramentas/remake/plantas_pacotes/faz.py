@@ -18,7 +18,7 @@ for n in('tree01','tree02','tree03','tree04','bush01','bush03','bush05'):
 # coníferas: LOD1, com e sem neve
 b=tifffile.imread(path('Assets/Forst/Conifers [BOTD]/Sources/Textures/BODT Conifer  Branches [Albedo] [Alpha].tif')); print(b.shape,b.dtype,[ (b[...,c].min(),b[...,c].max()) for c in range(b.shape[-1])])
 t=Image.open(path('Assets/Forst/Conifers [BOTD]/Sources/Textures/BODT Conifer Trunk [Albedo] [Smoothness].tif'))
-ram=viva(Image.fromarray(b[...,:4]),1.25,1.3); tex('ta_pk_pinho',ram,1024,True); tex('ta_pk_pinhoneve',neve(ram),1024,True); tex('t_pk_pinhocasca',viva(t,1.0,1.1),512,False)
+import cv2; b=b.copy(); al=cv2.dilate(b[...,3],np.ones((9,9),np.uint8)); cc=b[...,:3].astype(np.float32)*(b[...,3:4]>90); w=(b[...,3]>90).astype(np.float32); s1=cv2.blur(cc,(13,13)); s2=cv2.blur(w,(13,13)); novo=(w==0)&(s2>0); b[...,:3][novo]=(s1[novo]/s2[novo][:,None]).clip(0,255); b[...,3]=al; ram=viva(Image.fromarray(b[...,:4]),1.3,1.7); tex('ta_pk_pinho',ram,1024,True); tex('ta_pk_pinhoneve',neve(ram,.95),1024,True); tex('t_pk_pinhocasca',viva(t,1.0,1.1),512,False)
 for n,k in(('Small',1),('Medium',2),('Tall',3)):
     V,N,U,S=yaml(f'Assets/Forst/Conifers [BOTD]/Sources/Conifer {n}/SM Conifer {n} LOD1.asset')
     for suf in('','neve'): grava(f'pk_pinho{suf}{k}',*compacta(V,N,U,[('t_pk_pinhocasca',S[0]),('ta_pk_pinho'+suf,S[1])]))

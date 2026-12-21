@@ -113,6 +113,16 @@ namespace ITMJogo
             conduzir = false;
             Escrever("== " + nome + "  " + (feito >= total ? "volta completa" : "NÃO ACABOU (" + N(100f * feito / total) + " %)") + " em " + N(Time.time - ini) + " s · carregou+partida " + N(arranque) + " s · fps médio " + N(quadros / Mathf.Max(0.01f, somaT)) +
                      " · fps pior " + N(fpsMin) + " · quadros > 50 ms: " + lentos + " · resgates " + resgates + " · até " + maxLotes + " lotes e " + N(maxTri / 1e6f) + " M triângulos" + (Camera.main == null ? " · SEM MainCamera" : ""));
+            var cont = new Dictionary<string, int>(); int tot = 0;
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (!r.isVisible) continue; tot++;
+                var k = r.GetComponentInParent<ArcadeKart>(); string g = k != null ? "karts" : r.transform.root.name + (r.transform.root.name == "ITM_Cenario" && r.transform.parent != null ? "/" + r.transform.parent.name : "");
+                int q; cont.TryGetValue(g, out q); cont[g] = q + 1;
+            }
+            var ord = new List<KeyValuePair<string, int>>(cont); ord.Sort((a, b) => b.Value - a.Value); string top = "";
+            for (int i = 0; i < ord.Count && i < 7; i++) top += (i > 0 ? ", " : "") + ord[i].Key + " " + ord[i].Value;
+            Escrever("   peças à vista no fim: " + tot + " (" + top + ")");
             foreach (var s in notas) Escrever("   - " + s);
             foreach (var s in erros) Escrever("   ! " + s);
         }

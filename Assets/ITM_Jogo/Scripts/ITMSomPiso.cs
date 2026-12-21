@@ -95,18 +95,12 @@ namespace ITMJogo
 
         void Rasto()
         {
-            var g = GameObject.CreatePrimitive(raridade >= 2 && raridade < 4 ? PrimitiveType.Cube : PrimitiveType.Sphere);
-            Destroy(g.GetComponent<Collider>());
-            var t = kart.transform;
-            float lado = Random.value < 0.5f ? -0.7f : 0.7f;
-            g.transform.position = t.position - t.forward * 1.8f + t.right * lado + Vector3.up * 0.25f;
-            float esc = raridade == 4 ? 0.3f : raridade >= 2 ? 0.1f : 0.15f;
-            g.transform.localScale = Vector3.one * esc;
-            var r = g.GetComponent<Renderer>();
-            r.sharedMaterial = ITMEstiloNovo.Toon(CoresRasto[raridade], null, raridade >= 2 ? 1.6f : 0.5f, 0f, 0f);   // o fumo também "acende" um pouco (senão a sombra do toon fazia-o preto)
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // 21/12 (noite): mancha macia virada para a câmara (eram bolas e cubos opacos: pareciam berlindes brancos atrás do kart)
+            var t = kart.transform; float lado = Random.value < 0.5f ? -0.7f : 0.7f;
+            var cor = CoresRasto[raridade]; cor.a = raridade >= 2 ? 0.75f : 0.3f;
+            var g = ITMPowerups.Mancha(t.position - t.forward * 1.8f + t.right * lado + Vector3.up * 0.25f, raridade == 4 ? 0.3f : raridade >= 2 ? 0.22f : 0.3f, cor);
             var cs = g.AddComponent<ITMCrescerSumir>();
-            cs.ate = raridade == 4 ? 0.45f : raridade >= 2 ? 0.04f : 0.4f;
+            cs.ate = raridade == 4 ? 0.5f : raridade >= 2 ? 0.08f : 0.9f;
             cs.dur = raridade == 4 ? 0.35f : 0.5f;
             cs.subir = raridade >= 2 && raridade < 4 ? 2.5f : 0.6f;
         }

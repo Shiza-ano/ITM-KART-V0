@@ -296,7 +296,9 @@ namespace ITMJogo.Editor
                 if (ceu != null)
                 {
                     RenderSettings.skybox = ceu;
-                    if (string.IsNullOrEmpty(ex.ambiente)) { RenderSettings.ambientMode = AmbientMode.Skybox; RenderSettings.ambientIntensity = 1f; }
+                    // luz ambiente por 3 cores: a do céu ("Skybox") só existe depois de cozida e as sombras ficavam PRETAS
+                    if (string.IsNullOrEmpty(ex.ambiente)) { RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.88f); RenderSettings.ambientEquatorColor = new Color(0.56f, 0.56f, 0.56f); RenderSettings.ambientGroundColor = new Color(0.36f, 0.32f, 0.28f); RenderSettings.ambientIntensity = 1f; }
+                    if (sol != null && string.IsNullOrEmpty(ex.sol)) sol.color = new Color(1f, 0.95f, 0.86f);   // a luz do Karting é cor de laranja
                     RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
                     DynamicGI.UpdateEnvironment();
                     SemSolNemNuvens(sol);
@@ -308,8 +310,7 @@ namespace ITMJogo.Editor
         static void SemSolNemNuvens(Light sol)
         {
             if (sol != null) foreach (var r in sol.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
-            var amb = GameObject.Find("Environment"); var nu = amb != null ? amb.transform.Find("Clouds") : null;
-            if (nu != null) nu.gameObject.SetActive(false);
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (t != null && t.name == "Clouds") t.gameObject.SetActive(false);
         }
     }
 }

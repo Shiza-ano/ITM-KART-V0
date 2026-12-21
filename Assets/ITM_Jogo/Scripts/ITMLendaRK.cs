@@ -77,7 +77,7 @@ namespace ITMJogo
             g.transform.position = posMundo; g.transform.rotation = pai.rotation;
             var ls = pai.lossyScale; g.transform.localScale = new Vector3(esc.x / Mathf.Max(1e-4f, ls.x), esc.y / Mathf.Max(1e-4f, ls.y), esc.z / Mathf.Max(1e-4f, ls.z));
             g.layer = camada;
-            if (brilha) { var r = g.GetComponent<Renderer>(); if (r != null) { r.material.EnableKeyword("_EMISSION"); r.material.SetColor("_EmissionColor", cor * 2.2f); } }
+            if (brilha) { var r = g.GetComponent<Renderer>(); if (r != null) { r.material.EnableKeyword("_EMISSION"); r.material.SetColor("_EmissionColor", cor * 0.7f); } }
             return g;
         }
 

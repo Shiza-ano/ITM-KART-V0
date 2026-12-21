@@ -13,6 +13,8 @@ namespace ITMJogo
         {
             var r = GetComponent<Renderer>();
             if (r != null) mat = r.material;
+            // a água nova (SimpleWaterURP) já corre sozinha e não tem _MainTex: dava um erro vermelho por imagem
+            if (mat != null && !mat.HasProperty("_MainTex") && !mat.HasProperty("_BaseMap")) mat = null;
         }
 
         void Update()

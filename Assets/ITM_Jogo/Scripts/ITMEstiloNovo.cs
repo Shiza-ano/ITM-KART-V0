@@ -17,7 +17,7 @@ namespace ITMJogo
         public static Dados Malha(string nome)
         {
             Dados d;
-            if (cache.TryGetValue(nome, out d)) return d;
+            if (cache.TryGetValue(nome, out d) && (d == null || d.malha != null)) return d;   // 21/12: ao abrir outra cena no Editor as malhas eram destruídas e os mapas seguintes do 2b ficavam SEM adereços, casas e palmeiras
             d = null;
             var ta = Resources.Load<TextAsset>("ITM_Teste/" + nome);
             if (ta != null)
