@@ -230,7 +230,7 @@ namespace ITMJogo
         {
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             bool luzes = ITMGalpao.Tem("luzes");
-            RenderSettings.ambientLight = luzes ? new Color(0.42f, 0.44f, 0.5f) : new Color(0.2f, 0.2f, 0.24f);
+            RenderSettings.ambientLight = luzes ? new Color(0.58f, 0.6f, 0.66f) : new Color(0.34f, 0.34f, 0.4f);
             RenderSettings.fog = false;
             RenderSettings.skybox = null;
         }
@@ -269,7 +269,7 @@ namespace ITMJogo
             // linhas amarelas no chão (corredores)
             Cubo(raiz, new Vector3(0, 0.01f, -9.5f), new Vector3(2 * L - 2f, 0.02f, 0.15f), amarelo);
             Cubo(raiz, new Vector3(14.5f, 0.01f, 0), new Vector3(0.15f, 0.02f, 2 * P - 2f), amarelo);
-            var sol = Luz(raiz, new Vector3(0, 30, 0), new Color(1f, 0.97f, 0.9f), 100f, 0.6f, LightType.Directional);
+            var sol = Luz(raiz, new Vector3(0, 30, 0), new Color(1f, 0.97f, 0.9f), 100f, 1.05f, LightType.Directional);
             sol.transform.rotation = Quaternion.Euler(70f, 30f, 0f); sol.shadows = LightShadows.Soft;
             if (!ITMGalpao.Tem("luzes"))
             {
