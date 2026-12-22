@@ -15,7 +15,7 @@ namespace ITMJogo
             F(1, -3.1f, -2.6f, 168, 2.1f, 4), F(5, 3.2f, -2.8f, 194, 2.0f, 1), F(16, -0.6f, 0.9f, 176, 1.7f, 6), F(17, 0.85f, 1.0f, 186, 1.7f, 5),
             F(10, -4.4f, -1.0f, 162, 1.8f, 2), F(11, 4.4f, -1.2f, 198, 1.8f, 0), F(2, -5.8f, -2.8f, 160, 2.2f, 1), F(26, 5.9f, -3.0f, 200, 2.1f, 1),
             F(22, -2.9f, 0.7f, 166, 1.7f, 3), F(28, 3.0f, 0.8f, 194, 1.6f, 6), F(27, -7.4f, -1.4f, 155, 1.9f, 0), F(29, 7.4f, -1.5f, 205, 1.75f, 2),
-            F(18, -5.6f, 0.6f, 160, 1.7f, 5), F(38, 5.6f, 0.6f, 200, 1.65f, 6), F(20, -9.0f, -2.6f, 150, 1.8f, 1), F(25, 9.0f, -2.7f, 210, 1.85f, 0),
+            F(18, -2.1f, 2.0f, 170, 1.7f, 5), F(38, 2.2f, 2.0f, 190, 1.65f, 6), F(20, -9.0f, -2.6f, 150, 1.8f, 1), F(25, 9.0f, -2.7f, 210, 1.85f, 0),
         };
         static float[] F(float id, float x, float z, float rumo, float alt, float pose) { return new[] { id, x, z, rumo, alt, pose }; }
 
@@ -30,14 +30,14 @@ namespace ITMJogo
         {
             var cam = Camera.main; if (cam == null) { cam = new GameObject("Main Camera").AddComponent<Camera>(); cam.tag = "MainCamera"; }
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = ITMUI.Hex("081034"); cam.cullingMask = ~0; cam.orthographic = false;
-            cam.fieldOfView = 30f; cam.nearClipPlane = 0.3f; cam.farClipPlane = 200f;
-            cam.transform.position = new Vector3(0f, 2.2f, 17.5f); cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 0.045f, -1f));
+            cam.fieldOfView = 27f; cam.nearClipPlane = 0.3f; cam.farClipPlane = 200f;
+            cam.transform.position = new Vector3(0f, 2.9f, 17.5f); cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.075f, -1f));
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.40f, 0.45f, 0.66f); RenderSettings.fog = false;
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.InstanceID)) l.enabled = false;
             Sol(new Vector3(24f, 205f, 0f), new Color(1f, 0.93f, 0.82f), 1.5f, true);
             Sol(new Vector3(18f, 20f, 0f), new Color(0.35f, 0.6f, 1f), 0.9f, false);
             var ceu = Resources.Load<Texture2D>("ITM_UI/Fundos/menu_ceu");
-            if (ceu != null) ITMGalpaoMoveis.Imagem(transform, ceu, new Vector3(0f, 7.4f, -40f), 66f, 37f, 180f);
+            if (ceu != null) ITMGalpaoMoveis.Imagem(transform, ceu, new Vector3(0f, 1.5f, -40f), 66f, 37f, 180f);
             rocha = ITMKitModelo.Criar("gal_rocha_menu", transform);
             if (rocha != null) { rocha.localPosition = new Vector3(0f, -0.4f, 0f); var mc = rocha.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = rocha.GetComponent<MeshFilter>().sharedMesh; chao = mc; Physics.SyncTransforms(); }
             StartCoroutine(Montar());
@@ -57,7 +57,7 @@ namespace ITMJogo
 
         IEnumerator Montar()
         {
-            Kart("pesadelo", -7.0f, 4.1f, 52f); yield return null; Kart("jdm", 7.0f, 4.1f, -52f); yield return null;
+            Kart("pesadelo", -5.9f, 1.5f, 38f); yield return null; Kart("jdm", 5.9f, 1.5f, -38f); yield return null;
             foreach (var e in Elenco)
             {
                 GameObject p = null;

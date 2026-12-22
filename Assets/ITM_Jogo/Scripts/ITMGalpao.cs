@@ -299,7 +299,7 @@ namespace ITMJogo
         {
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             bool luzes = ITMGalpao.Tem("luzes");
-            RenderSettings.ambientLight = luzes ? new Color(0.86f, 0.87f, 0.92f) : new Color(0.34f, 0.34f, 0.4f);
+            RenderSettings.ambientLight = luzes ? new Color(1.12f, 1.12f, 1.16f) : new Color(0.62f, 0.62f, 0.70f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = CorCeu; RenderSettings.fogStartDistance = 70f; RenderSettings.fogEndDistance = 190f;
             RenderSettings.skybox = null;
         }
@@ -871,7 +871,7 @@ namespace ITMJogo
             barraPct = ITMUI.Img(fundoB.transform, "Barra", null, ITMUI.Laranja); barraPct.rectTransform.anchorMin = Vector2.zero; barraPct.rectTransform.anchorMax = new Vector2(0, 1); barraPct.rectTransform.offsetMin = barraPct.rectTransform.offsetMax = Vector2.zero; barraPct.rectTransform.pivot = new Vector2(0, 0.5f);
             txtPct = ITMUI.Txt(caixa.transform, "Pct", "", 26, Color.white, TextAnchor.MiddleRight); ITMUI.Local(txtPct.rectTransform, 170, -6, 100, 30);
             txtMoedas = ITMUI.Txt(caixa.transform, "Moedas", "", 28, ITMUI.Amarelo, TextAnchor.MiddleLeft); ITMUI.Local(txtMoedas.rectTransform, 0, -44, 420, 34);
-            var dicas = ITMUI.Txt(palco, "Dicas", "WASD andar · SHIFT correr · ESPAÇO saltar (2x) · E interagir / trocar de corpo · C personalizar · ESC menu", 24, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
+            var dicas = ITMUI.Txt(palco, "Dicas", "WASD andar · RATO ou SETAS olhar · SHIFT correr · ESPAÇO saltar (2x) · E interagir / trocar de corpo · C personalizar · ESC menu", 24, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
             ITMUI.PosC(dicas.rectTransform, 960, 1050, 1200, 36); ITMUI.Contorno(dicas, Color.black, 2f);
             txtPrompt = ITMUI.Txt(palco, "Prompt", "", 34, Color.white, TextAnchor.MiddleCenter); ITMUI.PosC(txtPrompt.rectTransform, 960, 900, 1400, 110); ITMUI.Contorno(txtPrompt, ITMUI.AzulEscuro, 3f);
             txtAviso = ITMUI.Txt(palco, "Aviso", "", 54, ITMUI.Laranja, TextAnchor.MiddleCenter); ITMUI.PosC(txtAviso.rectTransform, 960, 300, 1500, 180); ITMUI.Contorno(txtAviso, ITMUI.AzulEscuro, 4f); txtAviso.font = ITMUI.FonteTitulo;
@@ -901,6 +901,8 @@ namespace ITMJogo
             if (Input.GetKeyDown(KeyCode.L)) { AbrirLoja(); return; }
             if (Input.GetKeyDown(KeyCode.C)) { AbrirPersonalizar(); return; }
             yawCam += Input.GetAxis("Mouse X") * 2.4f; pitchCam = Mathf.Clamp(pitchCam - Input.GetAxis("Mouse Y") * 1.6f, -5f, 50f);
+            yawCam += ((Input.GetKey(KeyCode.RightArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f)) * 130f * dt;   // 22/12: as setas também rodam a câmara
+            pitchCam = Mathf.Clamp(pitchCam + ((Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.DownArrow) ? 1f : 0f)) * 60f * dt, -5f, 50f);
             if (sentado)
             {
                 if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.S)) { sentado = false; cc.enabled = false; jogador.position += (modelo != null ? modelo.forward : Vector3.forward) * 1.2f; cc.enabled = true; }

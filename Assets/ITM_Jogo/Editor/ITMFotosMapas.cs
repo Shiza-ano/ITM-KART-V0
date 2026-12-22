@@ -51,20 +51,13 @@ namespace ITMJogo.Editor
         // do Morro — a partida, a Serra do Pilar à direita, a ponte ao meio e a Ribeira do outro lado do rio
         static readonly Dictionary<string, Vector3[]> Manual = new Dictionary<string, Vector3[]>
         {
-            { "ITM_Porto", new[] { new Vector3(92f, 50f, -165f), new Vector3(8f, 22f, -18f) } },
             // v0.9q: os mapas novos vistos do sítio que os caracteriza
-            { "ITM_Batalha", new[] { new Vector3(-20f, 38f, -70f), new Vector3(-130f, 10f, 36f) } },        // terra de ninguém -> forte do Dino
-            { "ITM_Mecha", new[] { new Vector3(70f, 16f, -95f), new Vector3(0f, 14f, 8f) } },              // sala de planeamento (mesa e gigantes)
-            { "ITM_EspectroAB", new[] { new Vector3(-70f, 322f, 190f), new Vector3(-184f, 272f, 284f) } },   // v0.9s: a espiral da torre vista de fora
-            { "ITM_Espectro", new[] { new Vector3(30f, 30f, -95f), new Vector3(0f, 22f, 10f) } },          // cemitério, catedral e o espinho de cristal
             // v0.9u: o Colégio visto da Rua de Pádua Correia, por cima das casas: o complexo todo ligado (Setor D, torre, capela)
             { "ITM_Colgaia", new[] { new Vector3(-10f, 42f, -165f), new Vector3(-12f, 6f, -40f) } },
             // v0.9u: o morro da favela com as bandeirinhas, as pipas e o Cristo ao fundo
             { "ITM_Favela", new[] { new Vector3(-70f, 42f, -70f), new Vector3(-30f, 38f, 200f) } },
             // 21/12 (feedback: "foto do Mónaco com a câmara num sítio péssimo", "foto do Rio A-B estragada"):
             // Mónaco visto do mar, por cima do porto com os iates e a cidade atrás; Rio A-B a descer a rua da favela
-            { "ITM_Monaco", new[] { new Vector3(40f, 38f, -175f), new Vector3(0f, 10f, -20f) } },
-            { "ITM_RioAB", new[] { new Vector3(218.1f, 305.2f, 299.6f), new Vector3(358.1f, 271.6f, 299.6f) } },
             // V2.1: a câmara à mão do Rio A-B (praia/Pão de Açúcar) dava uma foto com o chão cor-de-rosa e montes pretos: saiu
         };
 
@@ -73,35 +66,35 @@ namespace ITMJogo.Editor
         static readonly Dictionary<string, string> FotosRefazer = new Dictionary<string, string>
         {
             // REMAKE: todos os mapas mudaram (texturas, preenchimento, mapas novos) — o 2b volta a tirar todas as fotos uma vez
-            { "ITM_25Marco", "rk1" },
-            { "ITM_Arena", "rk1" },
-            { "ITM_Autodestruicao", "rk1" },
-            { "ITM_Batalha", "rk1" },
-            { "ITM_BolsaCripto", "rk1" },
-            { "ITM_Canyon", "rk1" },
-            { "ITM_CanyonAB", "rk1" },
-            { "ITM_CavesGaia", "rk1" },
-            { "ITM_ClubeLiteratura", "rk1" },
-            { "ITM_Colgaia", "rk1" },
-            { "ITM_Descida", "rk1" },
-            { "ITM_Espectro", "rk1" },
-            { "ITM_EspectroAB", "rk1" },
-            { "ITM_Evereste", "rk1" },
-            { "ITM_Favela", "rk1" },
-            { "ITM_Galactico", "rk1" },
-            { "ITM_Hospital", "rk1" },
-            { "ITM_Liberdade", "rk1" },
-            { "ITM_Mecha", "rk1" },
-            { "ITM_Minhocao", "rk1" },
-            { "ITM_Monaco", "rk2" },
-            { "ITM_Natal", "rk1" },
-            { "ITM_Paulista", "rk1" },
-            { "ITM_Pizzaria", "rk1" },
-            { "ITM_Porto", "rk1" },
-            { "ITM_PortoAB", "rk1" },
-            { "ITM_Reentrada", "rk1" },
-            { "ITM_RioAB", "rk2" },
-            { "ITM_RioLava", "rk1" },
+            { "ITM_25Marco", "k56" },
+            { "ITM_Arena", "k56" },
+            { "ITM_Autodestruicao", "k56" },
+            { "ITM_Batalha", "k56" },
+            { "ITM_BolsaCripto", "k56" },
+            { "ITM_Canyon", "k56" },
+            { "ITM_CanyonAB", "k56" },
+            { "ITM_CavesGaia", "k56" },
+            { "ITM_ClubeLiteratura", "k56" },
+            { "ITM_Colgaia", "k56" },
+            { "ITM_Descida", "k56" },
+            { "ITM_Espectro", "k56" },
+            { "ITM_EspectroAB", "k56" },
+            { "ITM_Evereste", "k56" },
+            { "ITM_Favela", "k56" },
+            { "ITM_Galactico", "k56" },
+            { "ITM_Hospital", "k56" },
+            { "ITM_Liberdade", "k56" },
+            { "ITM_Mecha", "k56" },
+            { "ITM_Minhocao", "k56" },
+            { "ITM_Monaco", "k56" },
+            { "ITM_Natal", "k56" },
+            { "ITM_Paulista", "k56" },
+            { "ITM_Pizzaria", "k56" },
+            { "ITM_Porto", "k56" },
+            { "ITM_PortoAB", "k56" },
+            { "ITM_Reentrada", "k56" },
+            { "ITM_RioAB", "k56" },
+            { "ITM_RioLava", "k56" },
         };
         public static List<string> Pendentes()
         {

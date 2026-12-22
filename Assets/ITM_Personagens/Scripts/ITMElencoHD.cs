@@ -1409,13 +1409,13 @@ namespace ITMPersonagens
             ITMKit.Parte(g6, "HD_Relogio", Forma.Cilindro, 0f, -0.035f, 0f, 0f, 0f, 0f, 0.115f, 0.022f, 0.115f, "rk_auto_hd_relogio", 0f);
             ITMKit.Parte(g6, "HD_Ecra", Forma.CaixaRedonda, 0f, -0.035f, 0.056f, 0f, 0f, 0f, 0.05f, 0.04f, 0.012f, "hd_ecra", 0.4f);
             ITMKit.Parte(g0, "RK_Barriga", Forma.Esfera, 0f, 0.05f, 0.12f, 0f, 0f, 0f, 0.36f, 0.34f, 0.22f, "rk_auto_tshirt_preta", 0f);
-            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
-            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
-            return raiz.gameObject;
             ITMKit.Parte(g2, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.18f, -0.1101f, 0f, 0f, 0f, 0.1804f, 0.093f, 0.035f, "rk_acento_10", 0.45f);
             ITMKit.Parte(g2, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.237f, 0.045f, 0f, 0f, 0f, 0.2266f, 0.015f, 0.3366f, "rk_acento_10", 0.3f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.18f, -0.1101f, 0f, 0f, 0f, 0.1804f, 0.093f, 0.035f, "rk_acento_10", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.237f, 0.045f, 0f, 0f, 0f, 0.2266f, 0.015f, 0.3366f, "rk_acento_10", 0.3f);
+            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
+            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
+            return raiz.gameObject;
         }
 
         // 12. JhonnyB (+66 peças)
@@ -1548,13 +1548,13 @@ namespace ITMPersonagens
             ITMKit.Parte(g0, "RK_Franja2", Forma.Cilindro, 0.0964f, 0.045f, 0.178f, 0f, 0f, 0f, 0.012f, 0.022f, 0.012f, "rk_uni_bordo", 0f);
             ITMKit.Parte(g0, "RK_Franja3", Forma.Cilindro, 0.1205f, 0.045f, 0.178f, 0f, 0f, 0f, 0.012f, 0.022f, 0.012f, "rk_uni_bordo", 0f);
             ITMKit.Parte(g0, "RK_Brasao", Forma.CaixaRedonda, -0.075f, 0.2f, 0.198f, 4f, 0f, 4f, 0.045f, 0.05f, 0.008f, "rk_uni_ouro", 0.6f);
-            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
-            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
-            return raiz.gameObject;
             ITMKit.Parte(g2, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1882f, -0.1007f, 0f, 0f, 0f, 0.164f, 0.0806f, 0.035f, "rk_acento_11", 0.45f);
             ITMKit.Parte(g2, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2376f, 0.045f, 0f, 0f, 0f, 0.206f, 0.013f, 0.3162f, "rk_acento_11", 0.3f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1882f, -0.1007f, 0f, 0f, 0f, 0.164f, 0.0806f, 0.035f, "rk_acento_11", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2376f, 0.045f, 0f, 0f, 0f, 0.206f, 0.013f, 0.3162f, "rk_acento_11", 0.3f);
+            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
+            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
+            return raiz.gameObject;
         }
 
         // 13. Santos (+121 peças)
@@ -4305,13 +4305,13 @@ namespace ITMPersonagens
             ITMKit.Parte(g4, "RK_Lingua", Forma.CaixaRedonda, 0f, -0.125f, 0.06f, -25f, 0f, 0f, 0.13f, 0.045f, 0.11f, "rk_sapatilha", 0.5f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.18f, -0.118f, 0f, 0f, 0f, 0.19f, 0.1f, 0.035f, "rk_teal", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSola", Forma.CaixaRedonda, 0f, -0.236f, 0.045f, 0f, 0f, 0f, 0.245f, 0.014f, 0.355f, "rk_teal", 0.3f);
-            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
-            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
-            return raiz.gameObject;
             ITMKit.Parte(g2, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1862f, -0.1153f, 0f, 0f, 0f, 0.1886f, 0.0927f, 0.035f, "rk_acento_29", 0.45f);
             ITMKit.Parte(g2, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2431f, 0.045f, 0f, 0f, 0f, 0.2369f, 0.0149f, 0.3478f, "rk_acento_29", 0.3f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1862f, -0.1153f, 0f, 0f, 0f, 0.1886f, 0.0927f, 0.035f, "rk_acento_29", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2431f, 0.045f, 0f, 0f, 0f, 0.2369f, 0.0149f, 0.3478f, "rk_acento_29", 0.3f);
+            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
+            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
+            return raiz.gameObject;
         }
 
         // 31. MeiVox (+33 peças)
@@ -5625,13 +5625,13 @@ namespace ITMPersonagens
             ITMKit.Parte(g6, "RK_BotaoPunho", Forma.Esfera, 0.065f, -0.09f, 0.02f, 0f, 0f, 0f, 0.02f, 0.02f, 0.02f, "hd_ouro", 0f);
             ITMKit.Parte(g8, "RK_PunhoCamisa", Forma.Cilindro, 0f, -0.09f, 0f, 0f, 0f, 0f, 0.135f, 0.03f, 0.135f, "rk_gala_camisa", 0f);
             ITMKit.Parte(g8, "RK_BotaoPunho", Forma.Esfera, 0.065f, -0.09f, 0.02f, 0f, 0f, 0f, 0.02f, 0.02f, 0.02f, "hd_ouro", 0f);
-            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
-            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
-            return raiz.gameObject;
             ITMKit.Parte(g2, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1882f, -0.1007f, 0f, 0f, 0f, 0.164f, 0.0806f, 0.035f, "rk_acento_39", 0.45f);
             ITMKit.Parte(g2, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2376f, 0.045f, 0f, 0f, 0f, 0.206f, 0.013f, 0.3162f, "rk_acento_39", 0.3f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1882f, -0.1007f, 0f, 0f, 0f, 0.164f, 0.0806f, 0.035f, "rk_acento_39", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2376f, 0.045f, 0f, 0f, 0f, 0.206f, 0.013f, 0.3162f, "rk_acento_39", 0.3f);
+            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
+            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
+            return raiz.gameObject;
         }
 
         // 41. TeamEspectroGuy (+79 peças)
@@ -6689,13 +6689,13 @@ namespace ITMPersonagens
             ITMKit.Parte(g8, "RK_Nata", Forma.Cilindro, 0f, -0.17f, 0.12f, 0f, 0f, 0f, 0.2f, 0.07f, 0.2f, "rk_nata_massa", 0f);
             ITMKit.Parte(g8, "RK_NataCreme", Forma.Cilindro, 0f, -0.13f, 0.12f, 0f, 0f, 0f, 0.16f, 0.02f, 0.16f, "rk_nata_creme", 0f);
             ITMKit.Parte(g8, "RK_NataQueimado", Forma.Esfera, 0.02f, -0.118f, 0.13f, 0f, 0f, 0f, 0.05f, 0.01f, 0.04f, "rk_nata_queimado", 0f);
-            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
-            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
-            return raiz.gameObject;
             ITMKit.Parte(g2, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.18f, -0.1101f, 0f, 0f, 0f, 0.1804f, 0.093f, 0.035f, "rk_acento_48", 0.45f);
             ITMKit.Parte(g2, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.237f, 0.045f, 0f, 0f, 0f, 0.2266f, 0.015f, 0.3366f, "rk_acento_48", 0.3f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.18f, -0.1101f, 0f, 0f, 0f, 0.1804f, 0.093f, 0.035f, "rk_acento_48", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.237f, 0.045f, 0f, 0f, 0f, 0.2266f, 0.015f, 0.3366f, "rk_acento_48", 0.3f);
+            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
+            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
+            return raiz.gameObject;
         }
 
         // 50. MouraoPaiNatal (+35 peças)
@@ -6791,13 +6791,13 @@ namespace ITMPersonagens
             ITMKit.Parte(g0, "RK_PeloCasaco", Forma.CaixaRedonda, 0f, 0.15f, 0.175f, 0f, 0f, 0f, 0.07f, 0.48f, 0.03f, "rk_natal_branco", 0.4f);
             ITMKit.Parte(raiz, "RK_CintoNatal", Forma.CaixaRedonda, 0f, 0.64f, 0f, 0f, 0f, 0f, 0.52f, 0.07f, 0.38f, "rk_cinto_natal", 0.4f);
             ITMKit.Parte(raiz, "RK_FivelaNatal", Forma.CaixaRedonda, 0f, 0.64f, 0.19f, 0f, 0f, 0f, 0.1f, 0.08f, 0.02f, "hd_ouro", 0.3f);
-            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
-            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
-            return raiz.gameObject;
             ITMKit.Parte(g2, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.18f, -0.1101f, 0f, 0f, 0f, 0.1804f, 0.093f, 0.035f, "rk_acento_49", 0.45f);
             ITMKit.Parte(g2, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.237f, 0.045f, 0f, 0f, 0f, 0.2266f, 0.015f, 0.3366f, "rk_acento_49", 0.3f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.18f, -0.1101f, 0f, 0f, 0f, 0.1804f, 0.093f, 0.035f, "rk_acento_49", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.237f, 0.045f, 0f, 0f, 0f, 0.2266f, 0.015f, 0.3366f, "rk_acento_49", 0.3f);
+            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
+            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
+            return raiz.gameObject;
         }
 
         // 51. JhonnyFinalista (+75 peças)
@@ -6917,13 +6917,13 @@ namespace ITMPersonagens
             ITMKit.Parte(g0, "RK_Emblema1", Forma.Cilindro, -0.06f, 0.2f, -0.228f, 90f, 0f, 0f, 0.07f, 0.01f, 0.07f, "rk_uni_ouro", 0f);
             ITMKit.Parte(g0, "RK_Emblema2", Forma.Cilindro, -0.18f, 0.06f, -0.228f, 90f, 0f, 0f, 0.07f, 0.01f, 0.07f, "rk_copa_azul", 0f);
             ITMKit.Parte(g0, "RK_Emblema3", Forma.Cilindro, -0.06f, 0.06f, -0.228f, 90f, 0f, 0f, 0.07f, 0.01f, 0.07f, "rk_copa_verde", 0f);
-            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
-            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
-            return raiz.gameObject;
             ITMKit.Parte(g2, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1882f, -0.1007f, 0f, 0f, 0f, 0.164f, 0.0806f, 0.035f, "rk_acento_50", 0.45f);
             ITMKit.Parte(g2, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2376f, 0.045f, 0f, 0f, 0f, 0.206f, 0.013f, 0.3162f, "rk_acento_50", 0.3f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1882f, -0.1007f, 0f, 0f, 0f, 0.164f, 0.0806f, 0.035f, "rk_acento_50", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2376f, 0.045f, 0f, 0f, 0f, 0.206f, 0.013f, 0.3162f, "rk_acento_50", 0.3f);
+            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
+            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
+            return raiz.gameObject;
         }
 
         // 52. JhonnyRockstar (+81 peças)
@@ -7049,13 +7049,13 @@ namespace ITMPersonagens
             ITMKit.Parte(g0, "RK_Correia9", Forma.Esfera, -0.1345f, 0.3073f, 0.1892f, 0f, 0f, 0f, 0.025f, 0.025f, 0.015f, "rk_rock_couro", 0f);
             ITMKit.Parte(g0, "RK_Correia10", Forma.Esfera, -0.1673f, 0.3436f, 0.1944f, 0f, 0f, 0f, 0.025f, 0.025f, 0.015f, "rk_rock_couro", 0f);
             ITMKit.Parte(g0, "RK_Correia11", Forma.Esfera, -0.2f, 0.38f, 0.2f, 0f, 0f, 0f, 0.025f, 0.025f, 0.015f, "rk_rock_couro", 0f);
-            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
-            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
-            return raiz.gameObject;
             ITMKit.Parte(g2, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1882f, -0.1007f, 0f, 0f, 0f, 0.164f, 0.0806f, 0.035f, "rk_acento_51", 0.45f);
             ITMKit.Parte(g2, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2376f, 0.045f, 0f, 0f, 0f, 0.206f, 0.013f, 0.3162f, "rk_acento_51", 0.3f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1882f, -0.1007f, 0f, 0f, 0f, 0.164f, 0.0806f, 0.035f, "rk_acento_51", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2376f, 0.045f, 0f, 0f, 0f, 0.206f, 0.013f, 0.3162f, "rk_acento_51", 0.3f);
+            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
+            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
+            return raiz.gameObject;
         }
 
         // 53. SantosAfterHours (+134 peças)
@@ -10891,13 +10891,13 @@ namespace ITMPersonagens
             ITMKit.Parte(g0, "RK_Tinta0", Forma.Esfera, -0.12f, 0.25f, 0.17f, 0f, 0f, 0f, 0.08f, 0.05f, 0.02f, "rk_spray", 0f);
             ITMKit.Parte(g0, "RK_Tinta1", Forma.Esfera, 0.1f, 0.05f, 0.17f, 0f, 0f, 0f, 0.08f, 0.05f, 0.02f, "rk_neon_rosa", 0f);
             ITMKit.Parte(g0, "RK_Tinta2", Forma.Esfera, -0.05f, -0.02f, 0.17f, 0f, 0f, 0f, 0.08f, 0.05f, 0.02f, "rk_lantejoula", 0f);
-            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
-            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
-            return raiz.gameObject;
             ITMKit.Parte(g2, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1862f, -0.1153f, 0f, 0f, 0f, 0.1886f, 0.0927f, 0.035f, "rk_acento_77", 0.45f);
             ITMKit.Parte(g2, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2431f, 0.045f, 0f, 0f, 0f, 0.2369f, 0.0149f, 0.3478f, "rk_acento_77", 0.3f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1862f, -0.1153f, 0f, 0f, 0f, 0.1886f, 0.0927f, 0.035f, "rk_acento_77", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2431f, 0.045f, 0f, 0f, 0f, 0.2369f, 0.0149f, 0.3478f, "rk_acento_77", 0.3f);
+            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
+            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
+            return raiz.gameObject;
         }
 
         // 79. PaulaBasket (+65 peças)
@@ -11041,13 +11041,13 @@ namespace ITMPersonagens
             ITMKit.Parte(g0, "RK_Numero", Forma.CaixaRedonda, 0f, 0.15f, 0.17f, 0f, 0f, 0f, 0.12f, 0.16f, 0.01f, "rk_basket_risca", 0.3f);
             ITMKit.Parte(g6, "RK_Bola", Forma.Esfera, 0f, -0.22f, 0.12f, 0f, 0f, 0f, 0.24f, 0.24f, 0.24f, "rk_bola", 0f);
             ITMKit.Parte(g6, "RK_BolaRisca", Forma.Cilindro, 0f, -0.22f, 0.12f, 0f, 0f, 0f, 0.245f, 0.01f, 0.245f, "rk_preto_liso", 0f);
-            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
-            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
-            return raiz.gameObject;
             ITMKit.Parte(g2, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1862f, -0.1153f, 0f, 0f, 0f, 0.1886f, 0.0927f, 0.035f, "rk_acento_78", 0.45f);
             ITMKit.Parte(g2, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2431f, 0.045f, 0f, 0f, 0f, 0.2369f, 0.0149f, 0.3478f, "rk_acento_78", 0.3f);
             ITMKit.Parte(g4, "RK_Calcanhar", Forma.CaixaRedonda, 0f, -0.1862f, -0.1153f, 0f, 0f, 0f, 0.1886f, 0.0927f, 0.035f, "rk_acento_78", 0.45f);
             ITMKit.Parte(g4, "RK_FaixaSapato", Forma.CaixaRedonda, 0f, -0.2431f, 0.045f, 0f, 0f, 0f, 0.2369f, 0.0149f, 0.3478f, "rk_acento_78", 0.3f);
+            ITMKit.Rig(raiz, g1, g3, g5, g7, g9, null, -82f, -58f, false);
+            ITMKit.Articulacoes(raiz, g6, g8, g2, g4, g0);
+            return raiz.gameObject;
         }
 
         // 80. MeiHalloween (+36 peças)

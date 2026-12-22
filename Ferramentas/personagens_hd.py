@@ -1025,3 +1025,5 @@ if len(sys.argv) > 1:
         d['chars'][str(cid)]['parts'] = partes_finais   # REMAKE: a pré-visualização usa exatamente as peças do C#
     json.dump(d, open(sys.argv[1], 'w'))
     print('->', sys.argv[1])
+
+import subprocess as _s, sys as _y, os as _o; _s.run([_y.executable, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), 'arruma_elenco.py')])
