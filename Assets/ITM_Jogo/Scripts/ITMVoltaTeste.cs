@@ -113,6 +113,7 @@ namespace ITMJogo
             conduzir = false;
             Escrever("== " + nome + "  " + (feito >= total ? "volta completa" : "NÃO ACABOU (" + N(100f * feito / total) + " %)") + " em " + N(Time.time - ini) + " s · carregou+partida " + N(arranque) + " s · fps médio " + N(quadros / Mathf.Max(0.01f, somaT)) +
                      " · fps pior " + N(fpsMin) + " · quadros > 50 ms: " + lentos + " · resgates " + resgates + " · até " + maxLotes + " lotes e " + N(maxTri / 1e6f) + " M triângulos" + (Camera.main == null ? " · SEM MainCamera" : ""));
+            if (File.Exists(Pasta + "/sonda.txt")) yield return Sonda();
             var cont = new Dictionary<string, int>(); int tot = 0;
             foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
@@ -125,6 +126,37 @@ namespace ITMJogo
             Escrever("   peças à vista no fim: " + tot + " (" + top + ")");
             foreach (var s in notas) Escrever("   - " + s);
             foreach (var s in erros) Escrever("   ! " + s);
+        }
+
+        // 22/12 SONDA (se existir teste/sonda.txt): desliga uma coisa de cada vez durante 40 quadros e mede os milissegundos por quadro
+        IEnumerator Medir(string nome, System.Action liga, System.Action desliga)
+        {
+            if (liga != null) liga();
+            for (int i = 0; i < 12; i++) yield return null;
+            float t = 0f; for (int i = 0; i < 40; i++) { yield return null; t += Time.unscaledDeltaTime; }
+            if (desliga != null) desliga();
+            sonda += (sonda.Length > 0 ? " · " : "") + nome + " " + N(t / 40f * 1000f);
+        }
+        string sonda;
+        IEnumerator Sonda()
+        {
+            sonda = ""; var cam = Camera.main; if (cam == null) yield break;
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            var luzes = new List<Light>(); foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.enabled && l.type != LightType.Directional) luzes.Add(l);
+            var cen = GameObject.Find("ITM_Cenario"); var karts = new List<Renderer>(); foreach (var k in FindObjectsByType<ArcadeKart>(FindObjectsSortMode.None)) karts.AddRange(k.GetComponentsInChildren<Renderer>());
+            var telas = new List<Canvas>(); foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.enabled) telas.Add(c);
+            yield return Medir("normal", null, null);
+            float sd = urp.shadowDistance, rs = urp.renderScale; int ms = urp.msaaSampleCount; float ft = Time.fixedDeltaTime;
+            yield return Medir("sem sombras", () => urp.shadowDistance = 0f, () => urp.shadowDistance = sd);
+            yield return Medir("meia resolução", () => urp.renderScale = 0.5f, () => urp.renderScale = rs);
+            yield return Medir("sem MSAA", () => urp.msaaSampleCount = 1, () => urp.msaaSampleCount = ms);
+            yield return Medir("sem luzes (" + luzes.Count + ")", () => { foreach (var l in luzes) if (l) l.enabled = false; }, () => { foreach (var l in luzes) if (l) l.enabled = true; });
+            yield return Medir("sem cenário", () => { if (cen) cen.SetActive(false); }, () => { if (cen) cen.SetActive(true); });
+            yield return Medir("sem karts", () => { foreach (var r in karts) if (r) r.enabled = false; }, () => { foreach (var r in karts) if (r) r.enabled = true; });
+            yield return Medir("sem interface", () => { foreach (var c in telas) if (c) c.enabled = false; }, () => { foreach (var c in telas) if (c) c.enabled = true; });
+            yield return Medir("câmara vazia", () => cam.cullingMask = 0, () => cam.cullingMask = ~0);
+            yield return Medir("física parada", () => Time.fixedDeltaTime = 0.2f, () => Time.fixedDeltaTime = ft);
+            Escrever("   SONDA (ms por quadro): " + sonda);
         }
 
         // lotes e triângulos do Editor (janela Stats), por reflexão para o jogo não depender do UnityEditor
