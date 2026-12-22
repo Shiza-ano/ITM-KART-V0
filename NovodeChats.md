@@ -553,3 +553,8 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - **Galpão = centro do jogo**: `ITMGalpao.Origem`, `Patio()` (portas 0–5 biomas, 10 corrida livre, 11 amigos), `Trocar()` (troca de corpo), `Loja()`, banda, salto duplo, setas rodam a câmara.
 - **Poças/gelo**: `ITMCondicoes.PorPocas` (chuva 18 ou 48 nas A-B; neve 22 ou 60; −10 km/h e −45 % de aderência durante 0,8 s, menos nos karts LENDA).
 - Santos After Hours → **Santini Elegantini** (id 52).
+- **Fluidez**: sonda (`teste/sonda.txt`) → sombras 2048 no ALTO e SSAO depois da cena (`ITMGraficos.Aplicar`, `Default_PipelineAsset_ForwardRenderer`): Mónaco 24 → 38 fps, 25 de Março 21 → 34.
+- As malhas `Estrada N` são *static*: em jogo o MeshFilter vem junto e NÃO se lê; usar o MeshCollider.
+- `exporta.py` volta a chamar o `prep()` para declarar as cores novas (sem isso saem cinzentas #C0C0C0).
+- Ao testar no Editor, nunca deixar a caixa de pesquisa da Hierarchy em edição: prende o teclado e o jogo não recebe teclas.
+- Falta: cartas das versões (prata, ouro, possuído, equipas) para as skins 39 a 90 (usam a carta normal). Testes: `REMAKE/TESTE_2026-12-22.md`.

@@ -148,3 +148,6 @@ Galpão vivo, ExpoColgaia, Espectro supervilão e história: `NovodeChats.md` Bl
 ## Ideias por decidir
 - **Karts novos**: o Augusto tem uma ideia para depois.
 - **Modo fotografia** e **hub/loja em mundo aberto**: ver a conversa de 19/12 (por decidir).
+
+## 22/12/2026
+Kit 5.6 em tudo, menu e pausa novos, Galpão como centro do jogo: `NovodeChats.md` ponto 37. Testes e fluidez: `REMAKE/TESTE_2026-12-22.md`.
