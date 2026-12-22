@@ -215,12 +215,12 @@ namespace ITMJogo
                 if (!tem) { b = r.bounds; tem = true; } else b.Encapsulate(r.bounds);
                 if (mat != null) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = mat; r.sharedMaterials = ms; }
             }
-            // 22/12: as auras e as brasas entram na medida e deixavam o Magma a pairar. Todas as personagens são feitas com
+            // 22/12: as auras e as brasas não contam para a altura. Todas as personagens são feitas com
             // os pés em y = 0, por isso o chão é a origem delas e não a peça mais baixa.
             b.min = new Vector3(b.min.x, m.transform.position.y, b.min.z);
             var raizF = new GameObject("Figura_" + id).transform; raizF.SetParent(pai, false); raizF.localPosition = pos;
             m.transform.SetParent(raizF, false);
-            m.transform.localPosition = new Vector3(0f, -(b.min.y - m.transform.position.y), 0f);
+            m.transform.localPosition = Vector3.zero;   // (a conta antiga media já dentro do pedestal e subia 0,8 m × 2,5 = 2 m)
             raizF.localScale = Vector3.one * (altura / Mathf.Max(0.3f, b.size.y));
             var rg = m.GetComponent<ITMRig>(); if (rg != null) rg.enabled = false;
             return raizF;
