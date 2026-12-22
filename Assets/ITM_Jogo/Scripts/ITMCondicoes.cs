@@ -150,6 +150,8 @@ namespace ITMJogo
         void AplicarHora(ITMCondicoes.Hora h)
         {
             if (h == ITMCondicoes.Hora.DoMapa) return;
+            // 22/12: a Pizzaria é dentro de casa: a hora do dia não lhe mexe na luz (ficava tudo azul-escuro); à noite só acende os faróis
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.Contains("Pizzaria")) { if (h == ITMCondicoes.Hora.Noite) FarolDosKarts(); return; }
             ITMCeu.Criar(h);   // 21/12: o CÉU muda todo (cúpula nova de dia, pôr do sol ou noite com estrelas e lua), não só o brilho
             var sol = Sol();
             var sky = RenderSettings.skybox;
