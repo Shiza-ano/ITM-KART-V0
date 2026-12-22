@@ -27,6 +27,8 @@ namespace ITMPersonagens
         static readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
 
+        internal static int conta; internal static HashSet<int> ficam; internal static Dictionary<int, float[]> muda;
+
         public static void LimparCache() { meshes.Clear(); mats.Clear(); }
 
         public static Transform Raiz(string nome) { return new GameObject(nome).transform; }
@@ -43,6 +45,10 @@ namespace ITMPersonagens
         public static void Parte(Transform pai, string nome, Forma forma, float px, float py, float pz,
             float rx, float ry, float rz, float sx, float sy, float sz, string mat, float param)
         {
+            // 22/12: personagens 5.6 — só se criam as peças que ficam por cima da malha nova (ver ITMPele)
+            int k = conta++;
+            if (ficam != null && !ficam.Contains(k)) return;
+            float[] mu; if (muda != null && muda.TryGetValue(k, out mu)) { px = mu[0]; py = mu[1]; pz = mu[2]; sx = mu[3]; sy = mu[4]; sz = mu[5]; }
             var go = new GameObject(nome);
             var t = go.transform;
             t.SetParent(pai, false);

@@ -24,6 +24,13 @@ namespace ITMJogo
         static readonly Vector3 Origem = new Vector3(0f, -1000f, 0f);
 
         // os 12 karts: nome, modelo, pintura (corpo, detalhe, escuro, jantes, emblema, néon; null = pinturas do Kart ITM), rodas por nível
+        // 22/12: os LENDA 5.6 trazem as suas rodas (roda_l5_<kart>_f/_t); os que não têm rodas (trenó, tanque, broca, nave) ficam sem elas
+        static string RodaDe(KartG k, int nivel)
+        {
+            if (nivel == 5 && ITMEstiloNovo.Vivo("kg_" + k.id + "_5")) return Resources.Load<TextAsset>("ITM_Teste/roda_l5_" + k.id + "_f") != null ? "l5_" + k.id : "";
+            return k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
+        }
+
         class KartG
         {
             public string nome, id; public string[] cor; public string[] rodas; public bool soLenda, ia;
@@ -44,7 +51,7 @@ namespace ITMJogo
             new KartG("CHUVEIRO", "chuveiro", new[] { "2b6fd8", "ffc93c", "2a2c33", "e8b43a", "estrela", "40e0ff" }),
             new KartG("TRENÓ A JATO", "treno", new[] { "d81e2e", "f4f6f8", "4a0a10", "d8dde5", "estrela", "8fe8ff" }, "velha,media,gorda,gorda,"),
             new KartG("KART VULCÃO", "vulcao", new[] { "3a3a40", "ff5a1a", "1a1a1e", "2b2e36", "itm", "ff7a1a" }),
-            new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, "velha,,,,"),
+            new KartG("TANQUE", "tanque", new[] { "5a7a3a", "ffc93c", "2e3e22", "5a5f66", "estrela", "7fff5a" }, ",,,,"),
             new KartG("BANANA", "banana", new[] { "ffd21f", "7a3e1e", "5a3a10", "f0b93a", "itm", "ffd21f" }) { ia = true, pivosIA = new[] { 33.5f, 14.5f, 40.0f, 1.055f, 0.694f, 33.5f, 19.0f, -62.5f, 1.166f, 0.618f } },
             new KartG("TACO", "taco", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),
             new KartG("FUSCA DE CARNAVAL", "fusca", new[] { "ff4fd8", "ffd21f", "6a1060", "f0b93a", "estrela", "ff8af0" }),
@@ -841,7 +848,7 @@ namespace ITMJogo
             // v0.9e: karts da IA: níveis 1-4 feitos por nós peça a peça (como o Tanque e o Chuveiro, karts_garagem.py montagem);
             // o LENDA é o modelo 3D com a carroçaria em cores lisas ("cor_rrggbb") e as nossas peças, tudo pela paleta
             var corRodas = cor;
-            bool lendaIA = k.ia && nivel == 5;
+            bool lendaIA = k.ia && nivel == 5 && !ITMEstiloNovo.Vivo("kg_" + k.id + "_5");
             if (nivel == 5 && k.id != "tanque" && k.id != "chuveiro")
             {
                 // v0.9f: LENDA sem a linha preta (só para comparar; o Tanque e o Chuveiro ficam com ela)
@@ -869,9 +876,9 @@ namespace ITMJogo
                         go.transform.localScale = new Vector3(s * p[i + 4], kr, kr);
                     }
             }
-            string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
+            string roda = RodaDe(k, nivel);
             // v0.8f: o ITM Coroa LENDA tem rodas 20% maiores (ar de brinquedo); o kart sobe para as rodas tocarem no prato
-            float escRoda = nivel == 5 && !k.ia && !string.IsNullOrEmpty(roda) ? 1.2f : 1f;   // (no LENDA da IA as rodas vão nos pivôs medidos)      // v0.9: todos os LENDA com rodas grandes (os da IA já trazem as rodas)
+            float escRoda = nivel == 5 && !k.ia && !string.IsNullOrEmpty(roda) && !roda.StartsWith("l5_") ? 1.2f : 1f;   // (no LENDA da IA as rodas vão nos pivôs medidos)      // v0.9: todos os LENDA com rodas grandes (os da IA já trazem as rodas)
             alturaKart = 0.14f + (escRoda - 1f) * 0.165f * EscalaKart;
             kartRaiz.localPosition = new Vector3(0, alturaKart, 0);
             // pivôs das rodas (cm): frente z 58,6 · trás z -68,1 (o Tanque usa lagartas do nível 2 em diante)
@@ -895,7 +902,7 @@ namespace ITMJogo
             System.Func<string, Material> cor = k.cor == null ? ITMEstiloNovo.CoresPaleta(new[] { ITMEstiloNovo.Pinturas[0][0], ITMEstiloNovo.Pinturas[0][1], ITMEstiloNovo.Pinturas[0][2], ITMEstiloNovo.Pinturas[0][3], ITMEstiloNovo.Pinturas[0][4], "40e0ff" }, false) : ITMEstiloNovo.CoresPaleta(k.cor, false);
             if (nivel == 5) { var b0 = cor; cor = n => n == "jante" ? ITMEstiloNovo.Toon(ITMUI.Hex("f0b93a"), null, 0f, 0.008f, 0.9f) : b0(n); }
             var corRodas = cor;
-            bool lendaIA = k.ia && nivel == 5;
+            bool lendaIA = k.ia && nivel == 5 && !ITMEstiloNovo.Vivo("kg_" + k.id + "_5");
             if (nivel == 5 && k.id != "tanque" && k.id != "chuveiro") { var c0 = cor; var r0 = corRodas; cor = n => ITMEstiloNovo.SemLinha(c0(n)); corRodas = n => ITMEstiloNovo.SemLinha(r0(n)); }
             if (lendaIA) cor = ComTexturaIA(k, false, cor);
             var modelo = ITMEstiloNovo.Por(raiz, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, 0);
@@ -916,9 +923,9 @@ namespace ITMJogo
                     }
                 return;
             }
-            string roda = k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
+            string roda = RodaDe(k, nivel);
             if (string.IsNullOrEmpty(roda)) return;
-            float escRoda = nivel == 5 && !k.ia ? 1.2f : 1f;
+            float escRoda = nivel == 5 && !k.ia && !roda.StartsWith("l5_") ? 1.2f : 1f;
             raiz.localPosition += new Vector3(0, (escRoda - 1f) * 0.165f * EscalaKart, 0);
             foreach (var rr in new[] { new Vector4(40.4f, 13.35f, 58.6f, 1), new Vector4(40.35f, 15.9f, -68.1f, 0) })
                 foreach (float sx in new[] { 1f, -1f })
@@ -935,7 +942,7 @@ namespace ITMJogo
         {
             var b = ITMEstiloNovo.Por(pai, "kg_broca_5_broca", cor, camada);
             if (b == null) return;
-            b.transform.localPosition = new Vector3(0f, 30f, 58f);   // cm, no centro do anel de ouro
+            b.transform.localPosition = ITMEstiloNovo.Vivo("kg_broca_5") ? new Vector3(0f, 29f, 84f) : new Vector3(0f, 30f, 58f);   // cm, no centro do anel de ouro
             b.AddComponent<ITMGirar>().grausPorSegundo = 540f;
         }
 
@@ -1038,13 +1045,13 @@ namespace ITMJogo
                 cor = n => n == "jante" ? ITMEstiloNovo.Toon(ITMUI.Hex("f0b93a"), null, 0f, 0.008f, 0.9f) : b0(n);
             }
             if (nivel == 5 && k.id != "tanque" && k.id != "chuveiro") { var c0 = cor; cor = n => ITMEstiloNovo.SemLinha(c0(n)); }
-            bool lendaIA = k.ia && nivel == 5;
+            bool lendaIA = k.ia && nivel == 5 && !ITMEstiloNovo.Vivo("kg_" + k.id + "_5");
             if (lendaIA) cor = ComTexturaIA(k, ouro, cor);
             kit.localScale *= EscalaKart;     // a origem do kit é o chão: as rodas continuam a tocar no chão
             if (ITMEstiloNovo.Por(kit, lendaIA ? "kg_ia_" + k.id + "_5" : "kg_" + k.id + "_" + nivel, cor, camada) == null) return;
             if (k.id == "broca" && nivel == 5) BrocaQueGira(kit, cor, camada);
             if (nivel == 5) ITMLendaRK.Visual(kit, k.id, CorLenda(k, 0), CorLenda(k, 5), camada);   // REMAKE: peças próprias do LENDA
-            string roda = lendaIA ? k.rodaIA : k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
+            string roda = lendaIA ? k.rodaIA : RodaDe(k, nivel);
             if (string.IsNullOrEmpty(roda)) return;
             if (lendaIA && k.pivosIA != null)
             {

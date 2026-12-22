@@ -200,6 +200,8 @@ namespace ITMJogo
                 {
                     var m = ms[i];
                     if (m == null || m.renderQueue >= 3000) continue;
+                    if (m.HasProperty("_VerMistura") && !(imponente && id == 21))   // corpo 5.6
+                    { ITMPersonagens.ITMPele.Pintar(m, pal.escuro, pal.claro, 0.9f, pal.metal, v != ITMVariantes.Sombra, new Color(1f, 0.78f, 0.16f), v == ITMVariantes.EqDino ? 1f : 0f); if (base0 == null) base0 = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = pal.claro }; continue; }
                     bool bc = m.HasProperty("_BaseColor"), cc = m.HasProperty("_Color");
                     if (!bc && !cc) continue;
                     ITMPersonagens.ITMKit.DegradeParaCor(m);   // REMAKE: degradês

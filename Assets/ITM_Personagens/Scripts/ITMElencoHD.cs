@@ -7061,7 +7061,7 @@ namespace ITMPersonagens
         // 53. SantosAfterHours (+134 peças)
         static GameObject H52()
         {
-            var raiz = ITMKit.Raiz("Santos After Hours");
+            var raiz = ITMKit.Raiz("Santini Elegantini");
             var g0 = ITMKit.Grupo(raiz, "Tronco_66", 0f, 0.62f, 0f, 0f, 0f, 0f);
             var g1 = ITMKit.Grupo(raiz, "PernaE", -0.115f, 0.56f, 0f, 0f, 0f, 0f);
             var g2 = ITMKit.Grupo(g1, "CanelaE", 0f, -0.2737f, 0f, 0f, 0f, 0f);

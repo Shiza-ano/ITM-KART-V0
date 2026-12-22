@@ -343,7 +343,7 @@ namespace ITMJogo
                     break;
                 case 66: // JULGAMENTO DE LUZ
                     if (i == 0) { Levitar(ref p, t, 0.4f * Ss(u)); p.bE = V(-10, 0, -60 * Ss(u)); p.bD = V(-10, 0, 60 * Ss(u)); p.cab = V(-10, 0, 0); }
-                    else if (i == 1) { Levitar(ref p, t, 0.4f); p.bE = V(0, 0, -165); p.bD = V(0, 0, 165); p.aE = V(0, 0, -20); p.aD = V(0, 0, 20); p.cab = V(-30, 0, 0); }
+                    else if (i == 1) { Levitar(ref p, t, 0.4f); p.bE = V(-16, 0, -124); p.bD = V(-16, 0, 124); p.aE = V(0, 0, -6); p.aD = V(0, 0, 6); p.cab = V(-22, 0, 0); }   // 22/12: as mãos entravam na cabeça
                     else { Levitar(ref p, t, 0.4f * (1f - Ss(u * 1.5f))); p.bE = V(-10, 0, -95); p.bD = V(-10, 0, 95); p.tr.x = -15 * Sino(u * 1.5f); }
                     break;
                 case 67: // FÚRIA RUBRA

@@ -18,9 +18,9 @@ namespace ITMJogo
 
         static readonly string[] Nomes =
         {
-            "ACENAR", "67", "PASSINHO DO JAMAL", "MOONWALK", "RODOPIO",
-            "MACARENA", "RUNNING MAN", "FLEXÃO", "FLOSS", "DAB",
-            "ROBÔ", "GALINHA", "BATERIA NO AR", "VÉNIA", "GLITCH",
+            "CHEGUEI", "67", "PASSINHO DO JAMAL", "TOP ROCK", "MOINHO",
+            "VIRA DO MINHO", "SHUFFLE", "KRUMP", "VOGUE", "BOLA DE ESPELHOS",
+            "TUTTING", "ONDA ELÉTRICA", "CAPOEIRA", "SAPATEADO", "GLITCH",
         };
 
         // emotes exclusivos (maestria nível 4): um por personagem, número 100 + id da personagem
@@ -98,7 +98,7 @@ namespace ITMJogo
             Vector3 omb = raiz.InverseTransformPoint(rig.bracoD.position);
             float ombro = Mathf.Abs(omb.x), compBraco = Vector3.Distance(rig.bracoD.position, rig.antebracoD.position) * 2f / Mathf.Max(0.0001f, raiz.lossyScale.y);
             float yMin = rig.pernaD != null ? raiz.InverseTransformPoint(rig.pernaD.position).y : omb.y - compBraco;
-            float meia = 0f, fundo = 0f;
+            float meia = 0f, fundo = 0f; var pele = GetComponentInChildren<ITMPersonagens.ITMPele>(); if (pele != null) { meia = pele.meia; fundo = pele.fundo; }
             foreach (var mf in GetComponentsInChildren<MeshFilter>())
             {
                 var tr = mf.transform;
@@ -218,6 +218,7 @@ namespace ITMJogo
         {
             if (e >= BaseExclusivo && e < BaseExclusivo + TotalExclusivos) return e - BaseExclusivo >= PrimeiroRK ? ExclusivoRK(e - BaseExclusivo, t) : Exclusivo(e - BaseExclusivo, t);
             var p = new Pose();
+            if (Danca(e, t, ref p)) return p;   // 22/12: danças novas da loja (ITMDancas.cs)
             switch (e)
             {
                 case 0: // ACENAR

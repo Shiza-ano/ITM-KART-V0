@@ -1416,7 +1416,7 @@ def _after_hours(gr, pa):
     return out
 
 
-_skin(52, 12, 'SantosAfterHours', 'Santos After Hours', recor=[(r'.*', 'rk_st_couro', 'rk_ah_blazer'), (r'.*', 'rk_st_calca', 'rk_ah_calca'), (r'^Blusa$', '.*', 'rk_ah_camisa'), (r'.*', 'rk_st_bota', 'rk_gala_sapato')],
+_skin(52, 12, 'SantosAfterHours', 'Santini Elegantini', recor=[(r'.*', 'rk_st_couro', 'rk_ah_blazer'), (r'.*', 'rk_st_calca', 'rk_ah_calca'), (r'^Blusa$', '.*', 'rk_ah_camisa'), (r'.*', 'rk_st_bota', 'rk_gala_sapato')],
       troca=[(r'^RK_Forro', '.*', 'rk_ah_blazer'), (r'^RK_Cinto$', '.*', 'rk_preto_liso'), (r'^(HD_|RK_)', 'rk_auto_hd_rk_st_(couro|calca)_esc|hd_rk_st_(couro|calca)_esc', 'rk_ah_blazer')],
       tirar=r'^RK_(TachaOmbro|Joelho|Fio\d|CorrenteCarteira|TachaCinto|EstrelaTee|FioCurto|FioLongo|Pendente|Cruz|BolsoFecho|FechoBota|Salto)',
       extra=_after_hours)

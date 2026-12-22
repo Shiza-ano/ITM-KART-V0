@@ -81,6 +81,7 @@ namespace ITMJogo
             return g;
         }
 
+        public static bool Pecas = false;
         public static void Visual(Transform kit, string id, Color c1, Color c2, int camada)
         {
             if (kit == null) return;
@@ -100,6 +101,9 @@ namespace ITMJogo
             W = Mathf.Min(W, 1.6f); L = Mathf.Min(L, 2.4f); H = Mathf.Min(H, 1.6f);
             var fx = raiz.gameObject.AddComponent<ITMLendaFX>();
             fx.cor = c2;
+            // 22/12: as peças soltas (cubos a fazer de asas, anéis, velas, esferas a fazer de chama) flutuavam à volta dos karts: saíram.
+            // Os LENDA 5.6 já trazem tudo no modelo; aqui ficam só as faíscas dos escapes, que crescem com a velocidade.
+            if (!Pecas) return;
             for (int s = -1; s <= 1; s += 2)
             {
                 var ch = P(PrimitiveType.Sphere, raiz, tras + d * (W * 0.22f * s) + u * (H * 0.25f), new Vector3(0.12f, 0.12f, 0.28f), new Color(1f, 0.6f, 0.15f, 0.9f), camada, true);

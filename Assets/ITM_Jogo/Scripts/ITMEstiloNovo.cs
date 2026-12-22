@@ -30,6 +30,18 @@ namespace ITMJogo
             return d;
         }
 
+        // 22/12: modelo 5.6 (uma malha, cor em cada vértice, material "vivo")
+        public static bool Vivo(string nome) { if (Resources.Load<TextAsset>("ITM_Teste/" + nome) == null) return false; var d = Malha(nome); return d != null && d.materiais.Length > 0 && d.materiais[0] == "vivo"; }
+        static Material vivo, vivoOuro;
+        public static Material MatVivo(bool ouro)
+        {
+            var m = ouro ? vivoOuro : vivo; if (m != null) return m;
+            var sh = Resources.Load<Shader>("ITM_Shaders/ITM_Vivo"); if (sh == null) sh = Shader.Find("Universal Render Pipeline/Lit");
+            m = new Material(sh) { name = ouro ? "ITM_VivoOuro" : "ITM_VivoKart" };
+            if (ouro) { ITMPersonagens.ITMPele.Pintar(m, H("7a4c10"), H("ffd268"), 0.75f, 0.9f, false, Color.black, 0f); vivoOuro = m; } else vivo = m;
+            return m;
+        }
+
         static Dados Ler(byte[] b, string nome)
         {
             using (var r = new BinaryReader(new MemoryStream(b)))
@@ -170,6 +182,7 @@ namespace ITMJogo
             Color oiro = H("f0b93a"), oiroEsc = H("9a6a18");
             return nome =>
             {
+                if (nome == "vivo") return MatVivo(ouro);
                 // v0.9e: cores lisas das carroçarias dos karts da IA ("cor_rrggbb"); no dourado ficam ouro claro/escuro
                 if (nome.StartsWith("cor_") && nome.Length >= 10)
                 {

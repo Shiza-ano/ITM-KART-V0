@@ -372,6 +372,7 @@ namespace ITMJogo
         static void Pintar(Material m, Esquema e)
         {
             if (m.renderQueue >= 3000) return; // efeitos transparentes ficam como estão
+            if (ITMPersonagens.ITMPele.Pintar(m, e.escuro, e.claro, e.gama, e.metal, false, Color.black, 0f)) return;   // corpo 5.6
             bool baseCor = m.HasProperty("_BaseColor"), cor = m.HasProperty("_Color");
             if (!baseCor && !cor) return;      // v0.9o: shaders sem cor (contorno) — antes dava erro na consola
             ITMPersonagens.ITMKit.DegradeParaCor(m);   // REMAKE: degradês

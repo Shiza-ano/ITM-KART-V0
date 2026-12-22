@@ -1010,6 +1010,8 @@ namespace UnityEngine
     public class Mesh : Object
     {
         public Mesh() { }
+        public BoneWeight[] boneWeights { get; set; }
+        public Matrix4x4[] bindposes { get; set; }
         public bool isReadable { get { return true; } }
         public Vector3[] vertices { get; set; }
         public Vector3[] normals { get; set; }
@@ -1025,6 +1027,7 @@ namespace UnityEngine
         public Rendering.IndexFormat indexFormat { get; set; }
         public void SetVertices(List<Vector3> v) { }
         public void SetNormals(List<Vector3> v) { }
+        public void SetUVs(int c, System.Collections.Generic.List<Vector4> l) { }
         public void SetUVs(int c, List<Vector2> v) { }
         public void SetColors(List<Color> v) { }
         public void SetTriangles(List<int> t, int s) { }
@@ -1081,7 +1084,8 @@ namespace UnityEngine
         public MixedLightingMode mixedBakeMode { get; set; }
     }
     public enum MixedLightingMode { IndirectOnly = 0, Shadowmask = 2, Subtractive = 1 }
-    public class SkinnedMeshRenderer : Renderer { public Mesh sharedMesh { get; set; } public Transform[] bones { get; set; } public Transform rootBone { get; set; } public void BakeMesh(Mesh m) { } }
+    public struct BoneWeight { public int boneIndex0, boneIndex1, boneIndex2, boneIndex3; public float weight0, weight1, weight2, weight3; }
+    public class SkinnedMeshRenderer : Renderer { public Bounds localBounds { get; set; } public bool updateWhenOffscreen { get; set; } public Mesh sharedMesh { get; set; } public Transform[] bones { get; set; } public Transform rootBone { get; set; } public void BakeMesh(Mesh m) { } }
     public class SpriteRenderer : Renderer { public Sprite sprite { get; set; } public Color color { get; set; } public bool flipX { get; set; } }
     public class TrailRenderer : Renderer
     {
