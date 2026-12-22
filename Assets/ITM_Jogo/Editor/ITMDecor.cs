@@ -180,7 +180,7 @@ namespace ITMJogo.Editor
         {
             // v0.6.1: junta por material E por zona do mapa (quadrados de 80 m), para a câmara não desenhar
             // o mapa inteiro de uma vez (o Unity só corta o que está fora do ecrã por objeto).
-            const float Zona = 80f;
+            const float Zona = 130f;   // 22/12: era 80 (o dobro das malhas para desenhar)
             readonly Dictionary<Material, Dictionary<Vector2Int, List<CombineInstance>>> grupos = new Dictionary<Material, Dictionary<Vector2Int, List<CombineInstance>>>();
             public void Add(Mesh m, Matrix4x4 mtx, Material mat) { Add(m, mtx, mat, 0); }
             public bool semNeve;   // REMAKE: a própria camada de neve não ganha neve por cima

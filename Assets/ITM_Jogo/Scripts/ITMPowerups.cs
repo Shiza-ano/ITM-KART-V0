@@ -217,9 +217,20 @@ namespace ITMJogo
             p.dono = k; p.alvo = alvo;
         }
 
+        public static void Fogo(Vector3 p, float r)
+        {
+            for (int i = 0; i < 14; i++)
+            {
+                bool fumo = i >= 8; var c = fumo ? new Color(0.22f, 0.2f, 0.2f, 0.5f) : Color.Lerp(new Color(1f, 0.85f, 0.35f, 0.9f), new Color(1f, 0.35f, 0.08f, 0.85f), Random.value);
+                var g = Mancha(p + Random.insideUnitSphere * r * 0.6f + Vector3.up * r * 0.3f, r * 0.4f, c); var cs = g.AddComponent<ITMCrescerSumir>();
+                cs.ate = r * Random.Range(0.9f, 1.5f); cs.dur = fumo ? Random.Range(0.9f, 1.3f) : Random.Range(0.35f, 0.6f); cs.subir = fumo ? 2.2f : 1f;
+            }
+        }
+
         public static void Explosao(Vector3 p, float raio, ArcadeKart poupar, ArcadeKart alvo = null)
         {
-            var go = Peca(PrimitiveType.Sphere, null, p, Vector3.one, new Color(1f, 0.6f, 0.1f, 0.8f), true);
+            // 22/12: clarão macio + bolas de fogo e fumo (era uma bola amarela lisa que tapava o ecrã)
+            var go = Mancha(p, 1f, new Color(1f, 0.72f, 0.3f, 0.85f)); Fogo(p, raio * 0.45f);
             go.name = "Explosao";
             go.AddComponent<ITMExplosao>().raio = raio;
             foreach (var k in Karts())

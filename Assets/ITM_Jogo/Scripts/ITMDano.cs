@@ -201,11 +201,7 @@ namespace ITMJogo
 
         static void Bola(Vector3 p)
         {
-            var g = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(g.GetComponent<Collider>());
-            g.transform.position = p;
-            g.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(new Color(1f, 0.55f, 0.1f), null, 1.2f, 0f, 0f);
-            g.AddComponent<ITMCrescerSumir>().ate = 5f;
+            ITMPowerups.Fogo(p, 2.2f);
         }
 
         static void Fumo(Vector3 p, Color c)

@@ -312,7 +312,8 @@ namespace ITMJogo.Editor
         static void SemSolNemNuvens(Light sol)
         {
             if (sol != null) foreach (var r in sol.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
-            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (t != null && t.name == "Clouds") t.gameObject.SetActive(false);
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (t != null && t.name == "Clouds") Object.DestroyImmediate(t.gameObject);   // desligadas voltavam a aparecer (o MeshCombiner junta-as no arranque)
+            foreach (var mc in Object.FindObjectsByType<MeshCombiner>(FindObjectsSortMode.None)) { mc.combineParents.RemoveAll(g => g == null); EditorUtility.SetDirty(mc); }
         }
     }
 }
