@@ -540,3 +540,16 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - Novo no piloto de testes: 5.º número do `plano.txt` = modo (1 taça, 2 contra-relógio, 3 série, 4 fruta).
 - À ESPERA do Augusto: aprovar personagens (zip A) e karts LENDA (zip B); as 3 perguntas da história (`REMAKE/HISTORIA_IDEIAS.md`).
 - Próximo: juntar as peças dos karts (desempenho nas A-B); árvores verdes no fim do Rio de Lava destoam.
+
+## 37. 22/12, tarde (Opus 5.6) — KIT 5.6 em tudo
+**Pedidos**: 54 capturas + vídeo + 21 modelos do Sketchfab + referências LEGO Star Wars. 5 mapas apagados (Fuga às Aulas, Mónaco A-B, Neo-Porto, Ponte 25, Templo da Aura) → 29 mapas.
+- **Cenário** `Ferramentas/remake/kit56/`: `k56.py` (construtor de malhas), `faz.py` (todas as peças) e DEPOIS `poupa56.py` (tira traseiras e refaz as leves `_l`), `mapas56a/b.py` (29 mapas), `obst.py` (obstáculos
+  únicos `ob_<mapa>_<tipo>`), `galp56.py` (peças `gal_*` do galpão, garagem e menu). No mapa: `g_kr:<peça>` e `gigante:<id>`. `VersaoConstrutor = 13`.
+- **Personagens** `personagens_56/`: `refaz.py <ids>` → pickle, `exporta.py <ids>` → `Resources/ITM_Pers56/<id>.bytes` (malha com pele, ~15 mil triângulos), `ITMPele.cs`, shader `ITM_Vivo`. Todas menos 14, 21, 55, 56, 66, 67.
+  Depois de mudar o elenco: `Ferramentas/arruma_elenco.py` (corre sozinho no fim do `personagens_hd.py`).
+- **Karts** `lendas_56/exporta_k.py <kart>` → níveis 1 a 5 + rodas. `--prev x.jpg kart` faz a folha (um kart de cada vez: o Blender rebenta com muitos).
+- **Cartas, cabeças, retratos, fotos, ícones da loja**: ordem `estudio` (teste/ordem.txt) fotografa tudo no Unity para `teste/estudio/`; `Ferramentas/remake/retratos56.py PASTA` monta as imagens.
+- **Menu** `ITMMenuCena.cs` (elenco 3D nas rochas) + barra de ícones em `ITMMenuPrincipal.Itens`; **pausa** `ITMPausa.cs`; arte em `Ferramentas/remake/menu/arte_menu.py`.
+- **Galpão = centro do jogo**: `ITMGalpao.Origem`, `Patio()` (portas 0–5 biomas, 10 corrida livre, 11 amigos), `Trocar()` (troca de corpo), `Loja()`, banda, salto duplo, setas rodam a câmara.
+- **Poças/gelo**: `ITMCondicoes.PorPocas` (chuva 18 ou 48 nas A-B; neve 22 ou 60; −10 km/h e −45 % de aderência durante 0,8 s, menos nos karts LENDA).
+- Santos After Hours → **Santini Elegantini** (id 52).
