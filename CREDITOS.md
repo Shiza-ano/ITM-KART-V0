@@ -26,5 +26,8 @@ Modelos do Sketchfab usados nos mapas (reduzidos, com materiais adaptados ao est
 | [space ship 2](https://sketchfab.com/3d-models/space-ship-afca6ab74ff54a6fbe9165c31cfb1000) | [light_ua](https://sketchfab.com/light_ua) | CC-BY-4.0 |
 | [space station](https://sketchfab.com/3d-models/space-station-56b0fae709724f3cb97eb8f3b5b04efc) | [LittleWhiteElk](https://sketchfab.com/LittleWhiteElk) | CC-BY-4.0 |
 | [spaceship](https://sketchfab.com/3d-models/spaceship-c8d46e5baaf9484a82ef49b0b7cbc281) | [amaniza2010](https://sketchfab.com/amaniza2010) | CC-BY-4.0 |
+| [cherry blossom trees](https://sketchfab.com/search?q=cherry+blossom+trees+jagobo) | Jagobo | CC-BY-4.0 |
+| [low poly big old tree](https://sketchfab.com/search?q=low+poly+big+old+tree+iGauravRajput) | iGauravRajput | CC-BY-4.0 |
+| [fnaf pizzeria](https://sketchfab.com/search?q=fnaf+pizzeria+cesar_24) (só como referência da planta) | Cesar_24 | CC-BY-4.0 |
 
 **Atenção:** os que têm **NC** (Cristo Redentor, hand monster e Kuma heavy robot) só podem ser usados em projetos sem fins comerciais. Para vender o jogo, é preciso trocá-los.
