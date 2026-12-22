@@ -180,7 +180,7 @@ def dm_arvore(m):
     """árvore queimada com brasas"""
     r=m.r; c='f_k5_tabuas@3a2c28'
     def ramo(p,d,l,e,n):
-        q=A(p)+A(d)*l; m.tubo(c,[p,(A(p)+q)/2+A([r.uniform(-.2,.2)*l,0,r.uniform(-.2,.2)*l]),q],e,6,raios=[e,e*.8,e*.55])
+        q=A(p)+A(d)*l; m.tubo(c,[p,(A(p)+q)/2+A([r.uniform(-.2,.2)*l,0,r.uniform(-.2,.2)*l]),q],e,6 if n>1 else 4,raios=[e,e*.8,e*.55])
         if n==0: m.esf('e_ff7a2a',q,e*.9,6,4) if r.random()<.4 else None; return
         for _ in range(r.choice((2,3))): v=A(d)+A([r.uniform(-.8,.8),r.uniform(-.1,.5),r.uniform(-.8,.8)]); ramo(q,v/np.linalg.norm(v),l*r.uniform(.55,.78),e*.55,n-1)
     ramo(A([0,-.3,0]),A([.05,1,0]),3.4,.5,3)

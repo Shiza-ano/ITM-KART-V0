@@ -154,6 +154,10 @@ class Mod:
         W=(W-[0,W[:,1].min(),0])/A([2,max(1e-3,np.ptp(W[:,1])),2])*A(t,float)
         with s.em(c): s.tri(mat,[W[i] for f in F for i in f[::-1]] if np.cross(W[F[0][1]]-W[F[0][0]],W[F[0][2]]-W[F[0][0]])@(W[F[0][0]]-W.mean(0))<0 else [W[i] for f in F for i in f])
     # ---- paredes com vãos: aberturas (x,y,w,h) a contar do canto inferior esquerdo; olha para +z
+    # peças poupadas (22/12): só as faces que se veem da rua
+    def ripa(s,mat,c,t): x,y,z=c; w,h,d=t; z+=d/2; s.quad(mat,(x+w/2,y,z),(x+w/2,y+h,z),(x-w/2,y+h,z),(x-w/2,y,z))
+    def cxf(s,mat,c,t):   # caixa sem a face de trás
+        x,y,z=c; w,h,d=A(t,float)/2; h*=2; a,b=x-w,x+w; f,g=z+d,z-d; s.quad(mat,(b,y,f),(b,y+h,f),(a,y+h,f),(a,y,f)); s.quad(mat,(b,y,g),(b,y+h,g),(b,y+h,f),(b,y,f)); s.quad(mat,(a,y,f),(a,y+h,f),(a,y+h,g),(a,y,g)); s.quad(mat,(b,y+h,f),(b,y+h,g),(a,y+h,g),(a,y+h,f)); s.quad(mat,(b,y,g),(b,y,f),(a,y,f),(a,y,g))
     def parede(s,mat,w,h,vaos=(),esp=.25,aro=None,vidro='v_9fc4dc',cx=0,moldura=None,barras=(1,2),fundo=None,folhas=None):
         xs=sorted({0,w}|{v[0] for v in vaos}|{v[0]+v[2] for v in vaos}); ys=sorted({0,h}|{v[1] for v in vaos}|{v[1]+v[3] for v in vaos}); x0=-w/2
         for i in range(len(xs)-1):
@@ -171,25 +175,25 @@ class Mod:
             q='v_1c2a38' if tipo=='n' else vidro if tipo!='p' else None
             if tipo in('j','n','v','a'):
                 s.quad(q if tipo!='a' else 'e_ffd89a',(b,c,-e*.8),(b,d,-e*.8),(a,d,-e*.8),(a,c,-e*.8)); t=.07; z=-e*.62
-                for X in(a+t/2,b-t/2): s.cx(aro,(X,c,z),(t,d-c,.06))
-                for Y in(c,d-t): s.cx(aro,((a+b)/2,Y,z),(b-a,t,.06))
+                for X in(a+t/2,b-t/2): s.ripa(aro,(X,c,z),(t,d-c,.06))
+                for Y in(c,d-t): s.ripa(aro,((a+b)/2,Y,z),(b-a,t,.06))
                 nv,nh=barras
-                for i in range(1,nv+1): s.cx(aro,(a+(b-a)*i/(nv+1),c,z),(.045,d-c,.05))
-                for i in range(1,nh+1): s.cx(aro,((a+b)/2,c+(d-c)*i/(nh+1)-.02,z),(b-a,.04,.05))
+                for i in range(1,nv+1): s.ripa(aro,(a+(b-a)*i/(nv+1),c,z),(.045,d-c,.05))
+                for i in range(1,nh+1): s.ripa(aro,((a+b)/2,c+(d-c)*i/(nh+1)-.02,z),(b-a,.04,.05))
             elif tipo=='p':   # porta
                 pm=v[5] if len(v)>5 else 'c_2e5a3a'; s.cx(pm,((a+b)/2,c,-e*.8),(b-a,d-c,.08))
                 for sx in(-1,1):
-                    for sy,hh in((.12,.32),(.5,.4)): s.cx(pm,((a+b)/2+sx*(b-a)*.23,c+(d-c)*sy,-e*.8+.05),((b-a)*.34,(d-c)*hh,.05),b=.015)
-                s.esf('m_d8b45a',((a+b)/2+.06,c+1.0,-e*.8+.1),.05,8,6)
+                    for sy,hh in((.12,.32),(.5,.4)): s.cxf(pm,((a+b)/2+sx*(b-a)*.23,c+(d-c)*sy,-e*.8+.05),((b-a)*.34,(d-c)*hh,.05))
+                s.esf('m_d8b45a',((a+b)/2+.06,c+1.0,-e*.8+.1),.05,5,3)
             if moldura:
                 t=.17; o=.05
-                for X in(a-t/2,b+t/2): s.cx(moldura,(X,c-(0 if tipo=='p' else t),o*.4),(t,d-c+t+(0 if tipo=='p' else t),o*2))
-                s.cx(moldura,((a+b)/2,d,o*.6),(b-a+t*2.5,t*1.15,o*2.6))
-                if tipo!='p': s.cx(moldura,((a+b)/2,c-t,o*.8),(b-a+t*2.4,t*.8,o*3.4))
+                for X in(a-t/2,b+t/2): s.cxf(moldura,(X,c-(0 if tipo=='p' else t),o*.4),(t,d-c+t+(0 if tipo=='p' else t),o*2))
+                s.cxf(moldura,((a+b)/2,d,o*.6),(b-a+t*2.5,t*1.15,o*2.6))
+                if tipo!='p': s.cxf(moldura,((a+b)/2,c-t,o*.8),(b-a+t*2.4,t*.8,o*3.4))
             if folhas and tipo in('j','n'):   # portadas de madeira abertas
                 for sx,X in((-1,a),(1,b)):
-                    s.cx(folhas,(X+sx*(b-a)*.25+sx*(.17 if moldura else .02),c,.06),((b-a)*.46,d-c,.05),b=.01)
-                    for k in range(int((d-c)/.16)): s.cx(folhas,(X+sx*(b-a)*.25+sx*(.17 if moldura else .02),c+.08+k*.16,.09),((b-a)*.36,.06,.03),rx=25)
+                    s.cxf(folhas,(X+sx*(b-a)*.25+sx*(.17 if moldura else .02),c,.06),((b-a)*.46,d-c,.05))
+                    for k in range(int((d-c)/.24)): x_=X+sx*(b-a)*.25+sx*(.17 if moldura else .02); y_=c+.08+k*.24; h_=(b-a)*.18; s.quad(folhas,(x_+h_,y_,.12),(x_+h_,y_+.15,.09),(x_-h_,y_+.15,.09),(x_-h_,y_,.12))
     def predio(s,w,h,d,fn,cx=(0,0,0)):
         """4 paredes: fn(lado, largura) -> kwargs de parede(); lado 0 frente (+z), 1 direita (+x), 2 trás, 3 esquerda"""
         for l,(ry,off,L) in enumerate(((0,d/2,w),(90,w/2,d),(180,d/2,w),(270,w/2,d))):
@@ -219,11 +223,12 @@ class Mod:
             if r>0: s.tubo(mat,[(-r,alt,0),(r,alt,0)],.12,6)
     def gradeamento(s,mat,w,h=1.0,c=(0,0,0),ry=0,passo=.14):
         with s.em(c,ry):
-            s.cx(mat,(0,h-.05,0),(w,.05,.06)); s.cx(mat,(0,.08,0),(w,.04,.04)); n=max(2,int(w/passo))
-            for i in range(n+1): s.cx(mat,(-w/2+w*i/n,.08,0),(.025,h-.12,.025))
+            s.cx(mat,(0,h-.05,0),(w,.05,.06)); s.cx(mat,(0,.08,0),(w,.04,.04)); n=max(2,int(w/max(passo,.19)))
+            for i in range(n+1):   # varões: 2 faces (frente e trás)
+                x=-w/2+w*i/n; a,b=x-.016,x+.016; s.quad(mat,(b,.08,.012),(b,h-.04,.012),(a,h-.04,.012),(a,.08,.012)); s.quad(mat,(a,.08,-.012),(a,h-.04,-.012),(b,h-.04,-.012),(b,.08,-.012))
     def varanda(s,c,w,p=.8,ferro='c_23262b',laje='c_d8d2c6',ry=0,h=1.0):
         with s.em(c,ry):
-            s.cx(laje,(0,-.14,p/2),(w,.14,p),b=.03); s.gradeamento(ferro,w-.06,h,(0,0,p-.05)); s.gradeamento(ferro,p,h,(w/2-.05,0,p/2),90); s.gradeamento(ferro,p,h,(-w/2+.05,0,p/2),90)
+            s.cx(laje,(0,-.14,p/2),(w,.14,p)); s.gradeamento(ferro,w-.06,h,(0,0,p-.05)); s.gradeamento(ferro,p,h,(w/2-.05,0,p/2),90); s.gradeamento(ferro,p,h,(-w/2+.05,0,p/2),90)
             for x in(-w*.35,w*.35): s.prisma(laje,[(0,0),(p*.7,0),(0,-.45)],.14,(x,-.14,0),ry=-90)
     # ----
     def caixa_env(s): V=np.concatenate([np.concatenate(d[0]) for d in s.S.values()]); return V.min(0),V.max(0)

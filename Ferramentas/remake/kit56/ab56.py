@@ -55,4 +55,13 @@ def es_destroco(m):
 @mod
 def es_fogo(m):
     """chamas facetadas (labaredas) para destroços"""
-    for k,(x,z,h,r_) in enumerate(((0,0,3.4,.9),(.8,.3,2.3,.65),(-.7,.4,2.0,.6),(.1,-.7,1.7,.55))): m.torno('e_ff6a1a',[(r_*.7,-.2),(r_,h*.22),(r_*.6,h*.55),(.02,h)],(x,0,z),7,ry=k*40,liso=False); m.torno('e_ffd04a',[(r_*.45,0),(r_*.6,h*.2),(.02,h*.62)],(x*1.1,0,z*1.1+.32),6,ry=k*25,liso=False)
+    def lingua(x,z,h,q,cor,giro,n=7):   # labareda torcida que acaba em bico
+        A_=[]; N=8
+        for j in range(N+1):
+            t=j/N; ra=q*(math.sin(min(1,t*1.9+.25)*math.pi/2)*(1-t)**.8); a0=giro+t*1.6; cx_=x+.32*h*.3*math.sin(t*3.1+giro); cz_=z+.22*h*.3*math.sin(t*2.3+giro*1.7); A_.append([(cx_+ra*math.cos(a0+6.283*k/n)*(1+.18*(k%2)),t*h-.15,cz_+ra*math.sin(a0+6.283*k/n)*(1+.18*(k%2))) for k in range(n)])
+        for j in range(N):
+            for k in range(n): a,b,c,d=A_[j][k],A_[j][(k+1)%n],A_[j+1][(k+1)%n],A_[j+1][k]; m.quad(cor,a,d,c,b)
+    for k,(x,z,h,q) in enumerate(((0,0,3.6,.85),(.85,.25,2.2,.55),(-.8,.3,2.5,.6),(.15,-.75,1.8,.5),(.2,.8,1.5,.42))): lingua(x,z,h,q,'e_c2330c',k*1.3)
+    for k,(x,z,h,q) in enumerate(((.05,.42,2.5,.55),(.85,.62,1.5,.36),(-.75,.66,1.7,.4),(.1,-1.0,1.2,.33),(-.2,-.55,2.2,.5))): lingua(x,z,h,q,'e_ef7a12',k*1.3+.5,6)
+    for k,(x,z,h,q) in enumerate(((.05,.75,1.4,.32),(.8,.85,.8,.2),(-.7,.95,.9,.22),(-.2,-.95,1.2,.3))): lingua(x,z,h,q,'e_ffc94a',k*1.3+1,5)
+    for k in range(6): a=k*1.05; m.cx('c_2a1c16',(1.0*math.cos(a),-.05,1.0*math.sin(a)),(.9,.16,.2),-math.degrees(a)+20)

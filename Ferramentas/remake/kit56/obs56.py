@@ -93,7 +93,7 @@ def ac_igreja(m):
 @mod
 def ac_hortensia(m):
     r=m.r; [m.pedra('f_relva@5f9a4a',(x,-.2,0),(1.7,1.1,1.5),i,1,.4) for i,x in enumerate((-2.4,-.9,.7,2.2))]
-    for i in range(46): x=r.uniform(-3,3); a=r.uniform(-1.3,1.3); m.esf('c_'+r.choice(['5a7ad8','7a90e8','8a78d8','6a9ae0','b0b8f0']),(x,.45+.55*math.cos(a),.72*math.sin(a)),(.23,.19,.23),7,5)
+    for i in range(46): x=r.uniform(-3,3); a=r.uniform(-1.3,1.3); m.esf('c_'+r.choice(['5a7ad8','7a90e8','8a78d8','6a9ae0','b0b8f0']),(x,.45+.55*math.cos(a),.72*math.sin(a)),(.25,.2,.25),6,4)
 @mod
 def ev_tenda(m):
     r=m.r; c=r.choice(['f2a02a','e8502a','f2c83a']); n=8

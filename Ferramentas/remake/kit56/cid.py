@@ -198,7 +198,7 @@ def fw_arco(m):
     m.grelha('f_k5_rocha@e09a6a',f,34,16); [m.pedra('f_k5_rocha@d8946a',(s*(18+k*2),-.3,(-1)**k*4),(4,3,4),k*2+s+1,2) for s in(-1,1) for k in range(3)]
 @mod
 def fw_cacto(m):
-    def col(p,r): m.tubo('c_4f8a4a',p,r,9); [m.tubo('c_7ab06a',[(q[0]+r*math.cos(a),q[1],q[2]+r*math.sin(a)) for q in p],.025,4) for a in np.linspace(0,6.28,7)[:-1]]; m.esf('c_4f8a4a',p[-1],r,9,6)
+    def col(p,r): m.tubo('c_4f8a4a',p,r,8); [m.tubo('c_7ab06a',[(q[0]+r*math.cos(a),q[1],q[2]+r*math.sin(a)) for q in p],.025,3) for a in np.linspace(0,6.28,7)[:-1]]; m.esf('c_4f8a4a',p[-1],r,9,6)
     col([(0,-.2,0),(0,5,0)],.42); col([(.3,2,0),(1.3,2.1,0),(1.45,2.6,0),(1.45,4,0)],.26); col([(-.3,2.8,0),(-1.1,2.9,0),(-1.25,3.3,0),(-1.25,4.3,0)],.24); [m.esf('c_ff7ab0',(x,y,0),.14,6,5) for x,y in((0,5.45),(1.45,4.3),(-1.25,4.6))]
 @mod
 def fw_agua(m):
