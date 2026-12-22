@@ -104,7 +104,7 @@ def k_vulcao(s):
     c.data.materials.append(s.M['LAVA']); c.data.materials.append(s.M['ROCHA2']); c.data.materials.append(s.M['LAVA2'])
     for p in c.data.polygons:
         q = p.center; d, pt = noise.voronoi(V((q.x * .036, q.y * .03, q.z * .04))); r = d[1] - d[0]
-        p.material_index = 1 if r < .062 else ( 2 if (pt[0].x * 13.7) % 1 > .55 else 0)
+        p.material_index = 0 if len(p.vertices) > 4 else 1 if r < .062 else ( 2 if (pt[0].x * 13.7) % 1 > .55 else 0)
     s.corpo = s.p(c, None, 24); s.arcos(vivo=None); s.cockpit(borda='LAVA', larg=40); s.chassis()
     # cratera
     n = 40; VV = []; FF = []; R = random.Random(3); jit = [R.uniform(.88, 1.12) for _ in range(n)]
