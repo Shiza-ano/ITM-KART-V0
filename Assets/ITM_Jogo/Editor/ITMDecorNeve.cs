@@ -36,6 +36,26 @@ namespace ITMJogo.Editor
             return r;
         }
 
+        // só as faces viradas para cima (inclinação até ~50 graus) e com mais de 0,06 m2, um pouco levantadas
+        static readonly Dictionary<Mesh, Mesh> malhasNeve = new Dictionary<Mesh, Mesh>();
+        static Mesh MalhaNeve(Mesh m, float sobe)
+        {
+            Mesh r; if (malhasNeve.TryGetValue(m, out r)) return r;
+            var v = m.vertices; var nv = new List<Vector3>(); var uv = new List<Vector2>(); var tr = new List<int>();
+            for (int s = 0; s < m.subMeshCount; s++)
+            {
+                var t = m.GetTriangles(s);
+                for (int i = 0; i + 2 < t.Length; i += 3)
+                {
+                    Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]], x = Vector3.Cross(b - a, c - a); float dobro = x.magnitude;
+                    if (dobro < 0.12f || x.y / dobro < 0.64f) continue;
+                    foreach (var q in new[] { a, b, c }) { tr.Add(nv.Count); nv.Add(q + Vector3.up * sobe); uv.Add(new Vector2(q.x * 0.25f, q.z * 0.25f)); }
+                }
+            }
+            if (nv.Count > 0) { r = new Mesh { name = "Neve_" + m.name }; if (nv.Count > 65000) r.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32; r.SetVertices(nv); r.SetUVs(0, uv); r.SetTriangles(tr, 0); r.RecalculateNormals(); r.RecalculateBounds(); }
+            malhasNeve[m] = r; return r;
+        }
+
         static void CamadaNeve(Transform raiz, string nomeMapa, string tema)
         {
             // peças soltas (não juntas): palmeiras, candeeiros, estátuas, adereços Kenney...
@@ -68,7 +88,7 @@ namespace ITMJogo.Editor
             }
             var branco = Mat("NeveTopo", new Color(0.95f, 0.97f, 1f), "neve", 0.35f, new Color(0.05f, 0.06f, 0.08f), new Vector2(0.5f, 0.5f));
             var j = new Juntador { semNeve = true };
-            int n = 0;
+            int n = 0; var feitas = new HashSet<string>();
             for (int idx = 0; idx < pecasNeve.Count; idx++)
             {
                 var p = pecasNeve[idx];
@@ -95,8 +115,15 @@ namespace ITMJogo.Editor
                 }
                 string nm = p.m.name;
                 if (nm.Contains("Cone") || nm.Contains("Pir") || nm.Contains("ITMNovo_kr_pk_") || nm.StartsWith("ITM_Pico") || nm.StartsWith("ITM_Gelo")
-                    || nm.StartsWith("ITM_Rocha") || nm.StartsWith("ITM_Cristal") || nm.StartsWith("ITM_Fogo")) continue;   // 22/12: idem, chapas brancas a voar por cima das rochas
+                    || nm.Contains("ITMNovo_kr_ev_") || nm.Contains("ITMNovo_kr_nv_") || nm.StartsWith("ITM_Rocha") || nm.StartsWith("ITM_Cristal") || nm.StartsWith("ITM_Fogo")) continue;   // 22/12: idem, chapas brancas a voar por cima das rochas
 
+                if (nm.Contains("ITMNovo_"))
+                {
+                    // 22/12: nas peças do KIT a neve segue a forma (telhados, varandas, muros) em vez de uma chapa a voar por cima
+                    if (!feitas.Add(p.m.GetInstanceID() + "|" + pos.x.ToString("0.00") + "|" + pos.y.ToString("0.00") + "|" + pos.z.ToString("0.00"))) continue;
+                    var mn = MalhaNeve(p.m, EspNeve * 0.7f / escY); if (mn != null) { j.Add(mn, p.mtx, branco); n++; }
+                    continue;
+                }
                 Mesh forma; Vector3 c, e;
                 float tLocal = EspNeve / escY;
                 if (nm.Contains("Esfera") || nm.Contains("Sphere"))

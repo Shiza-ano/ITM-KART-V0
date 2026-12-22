@@ -35,7 +35,7 @@ def lb_lanterna(m):
 @mod
 def lb_loja(m):
     """loja japonesa com telhado de cauda, letreiros verticais e lanternas (10 m)"""
-    r=m.r; m.predio(10,8.2,9,lambda l,L:dict(mat='f_k5_reboco@f0e4cc',vaos=[(.6,.2,3.8,3,'a'),(5.6,.2,3.8,3,'a'),(1,4.8,2.2,2,'a'),(3.9,4.8,2.2,2,'a'),(6.8,4.8,2.2,2,'a')] if l==0 else [],esp=.25,moldura='f_k5_tabuas@5a3428',barras=(3,2)))
+    r=m.r; m.predio(10,8.2,9,lambda l,L:dict(mat='f_k5_reboco@f0e4cc',vaos=[(.6,.2,3.8,3,'a'),(5.6,.2,3.8,3,'a'),(1,4.8,2.2,2,'a'),(3.9,4.8,2.2,2,'a'),(6.8,4.8,2.2,2,'a')] if l==0 else [(L*.12,.9,1.6,1.5),(L*.42,.9,1.6,1.5),(L*.72,.9,1.6,1.5),(L*.12,4.9,1.8,1.8),(L*.42,4.9,1.8,1.8),(L*.72,4.9,1.8,1.8)],esp=.25,moldura='f_k5_tabuas@5a3428',barras=(3,2)))
     for y,e in((3.7,1.7),(8.2,1.4)):
         w,d=10+2*e,9+2*e; f=lambda u,v,s,y=y,e=e,w=w,d=d:(-w/2*(1-.0)+w*u,y+.1+(1.9 if y>5 else .9)*(1-v)**1.6+.5*abs(2*u-1)**4*v,s*(d/2*(.30+.70*v) if y>5 else (4.4+e*v)))
         for s in(1,-1): m.grelha('f_telha@5a6a7a',(lambda u,v,s=s:f(u if s>0 else 1-u,v,s)),14,5,uvk=(5,1)); m.grelha('c_5a3428',(lambda u,v,s=s:(lambda p:(p[0],p[1]-.18,p[2]))(f(1-u if s>0 else u,v,s))),14,5)

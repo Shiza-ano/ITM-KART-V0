@@ -283,7 +283,7 @@ def marco():
 def liberdade():
     """LIBERDADE: ruas do bairro japonês, torii no viaduto, jardim oriental com sakuras"""
     pts=[(-130,-130,4,8),(60,-130,4,8,20),(80,-90,6,7.2,16),(150,-90,9,7.4,20),(160,0,14,7.2,18),(100,20,16,7,15),(90,80,14,7.2,16),(150,100,10,7.4,18),(130,150,7,7.6,20),(0,150,4,7.6,20),(-20,90,3,7,16),(-70,80,3,7,16),(-90,140,3,7.4,18),(-190,130,3,7.6,24),(-190,40,4,7.2,18),(-130,20,5,7,15),(-120,-40,5,7,15),(-30,-50,6,7,15),(-26,10,5,7,15),(30,16,6,7,15),(36,-46,7,7,15),(10,-86,6,7,14),(-90,-84,5,7,16),(-190,-80,4,7.6,20)]
-    ex=dict(ceu='tarde',camadas=['relva','k5_mosaico_sp','k5_mosaico_sp','rk_betao'],camadasTam=[0,5,5,0],estrada='rk_estrada_asfalto',muro='barreira',muroCor='ffb0a0',sol='ff9a6a',solInt=2.0,solAlt=14,solRumo=-70,ambiente='9a7a8a',nevoeiroCor='e8a088',nevIni=150,nevFim=800,ceuTopo='5a4a8a',ceuChao='ffb080',ceuExposicao=1.1,curvas=1)
+    ex=dict(ceu='tarde',camadas=['relva','k5_mosaico_sp','k5_mosaico_sp','rk_betao'],camadasTam=[0,5,5,0],estrada='rk_estrada_asfalto',muro='barreira',muroCor='ffb0a0',sol='ffb890',solInt=2.0,solAlt=24,solRumo=-70,ambiente='b89aa4',nevoeiroCor='e8a088',nevIni=150,nevFim=800,ceuTopo='5a4a8a',ceuChao='ffb080',ceuExposicao=1.1,curvas=1)
     c=novo('ITM_Liberdade','liberdade',poli(pts,16),22,ex,lambda X,Z:4+4*np.exp(-((X-110)**2+Z**2)/90**2),None,margem=120); P=c.P
     for f in(.004,.2,.42,.62,.86): i=int(P.N*f); p=P.P[i]; c.kr('lb_torii',p[0],p[1]-.4,p[2],P.yaw[i],1.0,2,True)
     for i in range(0,P.N,8):
