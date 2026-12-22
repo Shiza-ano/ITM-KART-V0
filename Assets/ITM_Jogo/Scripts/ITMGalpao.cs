@@ -153,21 +153,22 @@ namespace ITMJogo
         readonly List<Ponto> pontos = new List<Ponto>();
         readonly Dictionary<string, Transform> decoT = new Dictionary<string, Transform>();
 
-        // onde fica cada decoração (centro no chão, rumo)
+        // onde fica cada decoração (centro no chão, rumo). 22/12: a estante, a bancada, os cacifos, o graffiti, o pódio, as pipocas e o DJ
+        // estavam virados para a parede (via-se só as costas e os pilotos iam para fora do galpão)
         static readonly Dictionary<string, Vector4> Sitio = new Dictionary<string, Vector4>
         {
             { "luzes", new Vector4(0f, 0f, 0f, 0f) }, { "neon", new Vector4(0f, 0f, -14.6f, 0f) },
             { "tapete", new Vector4(-3f, 0f, 1f, 0f) }, { "sofa", new Vector4(-3f, 0f, 4.5f, 180f) },
             { "arcade", new Vector4(-9f, 0f, -6.5f, 0f) }, { "jukebox", new Vector4(-6.5f, 0f, -6.5f, 0f) },
             { "pingue", new Vector4(5f, 0f, -3f, 90f) }, { "frigo", new Vector4(-21f, 0f, 8f, 90f) },
-            { "cafe", new Vector4(-21f, 0f, 10.5f, 90f) }, { "bancada", new Vector4(-21f, 0f, -2f, 90f) },
-            { "trofeus", new Vector4(-21f, 0f, 3.5f, 90f) }, { "posters", new Vector4(-21.8f, 0f, -7.5f, 90f) },
+            { "cafe", new Vector4(-21f, 0f, 10.5f, 90f) }, { "bancada", new Vector4(-21f, 0f, -2f, -90f) },
+            { "trofeus", new Vector4(-21.4f, 0f, 3.5f, -90f) }, { "posters", new Vector4(-21.8f, 0f, -7.5f, 90f) },
             { "bandeiras", new Vector4(9.5f, 0f, 12.5f, 180f) }, { "plantas", new Vector4(0f, 0f, 0f, 0f) },
-            { "bilhar", new Vector4(5f, 0f, 5f, 0f) }, { "podio", new Vector4(-12f, 0f, 9f, 180f) },
+            { "bilhar", new Vector4(5f, 0f, 5f, 0f) }, { "podio", new Vector4(-12f, 0f, 9.5f, 0f) },
             { "pista", new Vector4(-12.5f, 0f, 1.5f, 0f) }, { "dino", new Vector4(-17f, 0f, -9.5f, 45f) },
-            { "pipocas", new Vector4(-6.5f, 0f, 9.5f, 180f) }, { "cacifos", new Vector4(6f, 0f, 14.4f, 180f) },
-            { "graffiti", new Vector4(-12f, 0f, 14.75f, 180f) }, { "disco", new Vector4(9.5f, 0f, 5f, 0f) },
-            { "dj", new Vector4(11.5f, 0f, 9f, -90f) }, { "kartparede", new Vector4(-21.7f, 0f, -11.5f, 90f) },
+            { "pipocas", new Vector4(-6.5f, 0f, 9.5f, 0f) }, { "cacifos", new Vector4(8.2f, 0f, 14.5f, 0f) },
+            { "graffiti", new Vector4(-12f, 0f, 14.75f, 0f) }, { "disco", new Vector4(9.5f, 0f, 5f, 0f) },
+            { "dj", new Vector4(12.2f, 0f, 9f, 90f) }, { "kartparede", new Vector4(-21.7f, 0f, -11.5f, 90f) },
             { "magma", new Vector4(9.5f, 0f, -6.5f, 0f) }, { "espectro", new Vector4(0f, 0f, -6.5f, 0f) },
         };
 
@@ -319,7 +320,7 @@ namespace ITMJogo
             for (int k = 0; k < 7; k++)
             {
                 float x = -L + 3f + k * 6.3f;
-                Cubo(raiz, new Vector3(x, ALT - 0.4f, 0), new Vector3(0.35f, 0.5f, 2 * P), aco);
+                if (ITMGalpaoMoveis.Modelo(raiz, "asna", new Vector3(x, ALT - 1.15f, 0)) == null) Cubo(raiz, new Vector3(x, ALT - 0.4f, 0), new Vector3(0.35f, 0.5f, 2 * P), aco);
                 Cubo(raiz, new Vector3(x, ALT - 0.05f, 0), new Vector3(2.4f, 0.1f, 2 * P - 6f), M("c8e0ff", 0.6f));   // claraboia
             }
             // linhas amarelas no chão (corredores)
@@ -338,7 +339,8 @@ namespace ITMJogo
                 for (int k = 0; k < 14; k++)
                 {
                     float x = (float)(r.NextDouble() * 30 - 15), z = (float)(r.NextDouble() * 18 - 8), s = 0.6f + (float)r.NextDouble() * 0.6f;
-                    Cubo(raiz, new Vector3(x, s / 2, z), new Vector3(s, s, s), cart, true, (float)r.NextDouble() * 90f);
+                    var cx = Cubo(raiz, new Vector3(x, s / 2, z), new Vector3(s, s, s), cart, true, (float)r.NextDouble() * 90f);
+                    if (ITMGalpaoMoveis.Modelo(raiz, "caixote", new Vector3(x, 0, z), cx.localEulerAngles.y, s) != null) cx.GetComponent<Renderer>().enabled = false;
                 }
             }
         }
@@ -366,7 +368,8 @@ namespace ITMJogo
                 else
                 {
                     var lona = M("5a6070", 0f, 0.15f);
-                    B(baia, PrimitiveType.Sphere, new Vector3(0, 0.45f, 0), new Vector3(1.5f, 0.9f, 2.3f), lona);
+                    if (ITMGalpaoMoveis.Modelo(baia, "lona", new Vector3(0, 0.04f, 0), 0f, ITMGaragemTeste.EscalaKart * Mathf.Min(1f, passo / 2.8f)) == null)
+                        B(baia, PrimitiveType.Sphere, new Vector3(0, 0.45f, 0), new Vector3(1.5f, 0.9f, 2.3f), lona);
                     B(baia, PrimitiveType.Cube, new Vector3(0, 1.3f, 0), new Vector3(0.4f, 0.4f, 0.4f), M("ffc23d", 1.2f), false, 45f).gameObject.AddComponent<ITMGirar>().grausPorSegundo = 60f;
                 }
                 pontos.Add(new Ponto { p = baia.position + new Vector3(0, 0, 1.6f), tipo = "kart", idx = k, t = baia });
@@ -446,6 +449,7 @@ namespace ITMJogo
             // 21/12 (noite): as decorações compradas também se USAM (E): jukebox/DJ mudam a música, sofá para sentar,
             // frigorífico, troféus, arcade e pódio têm reação
             if (System.Array.IndexOf(Usaveis, d.id) >= 0) { pontos.RemoveAll(q => q.tipo == "usar" && q.idx == System.Array.IndexOf(ITMGalpao.Decos, d)); pontos.Add(new Ponto { p = g.position, tipo = "usar", idx = System.Array.IndexOf(ITMGalpao.Decos, d), t = g }); }
+            if (ITMGalpaoMoveis.Por(d.id, g, ALT)) return;   // 22/12: mobília modelada; o que vem a seguir é a versão antiga (se faltar o modelo)
             switch (d.id)
             {
                 case "luzes":
