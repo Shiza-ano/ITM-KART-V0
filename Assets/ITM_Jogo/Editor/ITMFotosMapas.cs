@@ -55,7 +55,7 @@ namespace ITMJogo.Editor
             // v0.9u: o Colégio visto da Rua de Pádua Correia, por cima das casas: o complexo todo ligado (Setor D, torre, capela)
             { "ITM_Colgaia", new[] { new Vector3(58f, 24f, 6f), new Vector3(-34f, 3f, -30f) } },   // 22/12: o pátio em U, com a escadaria e a ExpoColgaia
             { "ITM_Monaco", new[] { new Vector3(72f, 30f, -128f), new Vector3(-50f, 6f, 40f) } },
-            { "ITM_Pizzaria", new[] { new Vector3(44f, 8.6f, 44f), new Vector3(-26f, 1.5f, 98f) } },
+            { "ITM_Pizzaria", new[] { new Vector3(58f, 9.4f, 58f), new Vector3(-12f, 2.5f, 126f) } },
             { "ITM_CavesGaia", new[] { new Vector3(-196f, 17f, -126f), new Vector3(-40f, 3f, -90f) } },
             { "ITM_MechaEspectro", new[] { new Vector3(4f, 34f, -176f), new Vector3(0f, 24f, 0f) } },
             { "ITM_Batalha", new[] { new Vector3(66f, 26f, -112f), new Vector3(0f, 26f, -8f) } },

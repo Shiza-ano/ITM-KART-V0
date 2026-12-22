@@ -3,7 +3,7 @@ Materiais (nome da submalha): c_RRGGBB cor · e_RRGGBB luz · m_RRGGBB metal · 
 · t_<tex> textura kr_t_<tex>.png · ta_<tex> com transparência. Exporta Resources/ITM_Teste/kr_<nome>.bytes; no mapa: "g_kr:<nome>"."""
 import numpy as np, math, os, struct, random
 AQ=os.path.dirname(os.path.abspath(__file__)); PASTA=os.path.join(AQ,'../../../Assets/ITM_Jogo/Resources/ITM_Teste')
-TAM=dict(k5_tabuas=2.4,k5_reboco=4,k5_rocha=7,k5_pedra=5,k5_tijolo=2.6,k5_painel=6,k5_marmore=4,k5_terra=5,k5_vinil=4,telha=2.4,madeira=2.2,tabuas=2.4,betao=4,granito=2.4,azulejo=1.6,tijolo=2.4,rk_rocha=6,rk_betao=4,rk_calcada=3,rk_ladrilho=3.7,metal_chao=3,pedra_castelo=4,rocha_vulcanica=6,neve=6,gelo=5,rocha_vermelha=6,favela_bloco=2.4,areia=6,azulejo_balneario=2,muro_doce=3,relva=2.6,relva_campo=4,lava=6,terra=5,pedra_areia=4,mosaico_orgulho=2,rk_asfalto=5,xadrez=2,parede_pizzaria=6)
+TAM=dict(k5_tabuas=2.4,k5_reboco=4,k5_rocha=7,k5_pedra=5,k5_tijolo=2.6,k5_painel=6,k5_marmore=4,k5_terra=5,k5_vinil=4,telha=2.4,madeira=2.2,tabuas=2.4,betao=4,granito=2.4,azulejo=1.6,tijolo=2.4,rk_rocha=6,rk_betao=4,rk_calcada=3,rk_ladrilho=3.7,metal_chao=3,pedra_castelo=4,rocha_vulcanica=6,neve=6,gelo=5,rocha_vermelha=6,favela_bloco=2.4,areia=6,azulejo_balneario=2,muro_doce=3,relva=2.6,relva_campo=4,lava=6,terra=5,pedra_areia=4,mosaico_orgulho=2,rk_asfalto=5,xadrez=2,parede_pizzaria=6,alcatifa=12)
 A=np.array
 def R(rx=0,ry=0,rz=0):
     a,b,c=map(math.radians,(rx,ry,rz)); X=A([[1,0,0],[0,math.cos(a),-math.sin(a)],[0,math.sin(a),math.cos(a)]]); Y=A([[math.cos(b),0,math.sin(b)],[0,1,0],[-math.sin(b),0,math.cos(b)]]); Z=A([[math.cos(c),-math.sin(c),0],[math.sin(c),math.cos(c),0],[0,0,1]]); return Y@X@Z

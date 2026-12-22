@@ -251,9 +251,33 @@ def pz_wc(m):
     m.cx('c_f4c81e',(6.2,0,.7),(.7,.8,.05),rx=14); m.cx('c_f4c81e',(6.2,0,1.05),(.7,.8,.05),rx=-14)
 @mod
 def pz_tapete(m):
-    """alcatifa da sala de festas (150 x 88) com confetis"""
-    m.cx('c_3a2a6a',(0,0,0),(150,.03,88)); r=m.r
-    for _ in range(900): x,z=r.uniform(-73,73),r.uniform(-42,42); a=r.uniform(0,3.1); u,v=(r.uniform(.5,1.6),r.uniform(.2,.5)); c,s=math.cos(a),math.sin(a); m.quad('c_'+r.choice(['c8387a','2aa0b8','e8a83a','6a4ac8','5a3a9a','5a3a9a']),*[(x+p*c+q*s,.032+.00006*_,z-p*s+q*c) for p,q in((u,v),(u,-v),(-u,-v),(-u,v))])
+    """alcatifa da sala de festas (198 x 118), igual à da pista mas mais escura"""
+    m.cx('f_alcatifa@8a86a8',(0,0,0),(198,.03,118))
+@mod
+def pz_premios(m):
+    """BALCÃO DOS PRÉMIOS (14 x 4, frente +z): vitrina, peluches nas prateleiras e letreiro"""
+    m.cx('c_7a1a2a',(0,0,0),(14,1.0,1.6),b=.05); m.cx('v_a8d8f0',(0,1.0,0),(13.8,.5,1.5)); m.cx('m_d8b45a',(0,1.5,0),(14.1,.08,1.7)); m.cx('c_2a1c4a',(0,0,-1.9),(14,7,.2))
+    for k in range(3):
+        m.cx('f_k5_tabuas@8a5a34',(0,1.7+k*1.35,-1.4),(13.6,.1,.9))
+        for i in range(11):
+            x=-6.2+i*1.24; c='c_'+['8a5a34','f4c83a','e88a98','5aa84a','6a8ae0','c85ad0'][(i+k*2)%6]; m.esf(c,(x,2.1+k*1.35,-1.35),(.3,.34,.26),10,7); m.esf(c,(x,2.56+k*1.35,-1.32),(.24,.22,.22),10,7); [m.esf(c,(x+s*.18,2.74+k*1.35,-1.34),(.09,.09,.06),6,5) for s in(-1,1)]; [m.esf('c_1a1a1e',(x+s*.09,2.6+k*1.35,-1.1),.035,5,4) for s in(-1,1)]
+    m.cx('c_c8202e',(0,5.9,-1.6),(9,1.3,.3),b=.08); texto(m,'e_ffe08a','PRÉMIOS',(0,6.2,-1.42),.8); [m.cx('e_ffe08a',(-4.3+i*.717,5.78,-1.42),(.14,.14,.05)) for i in range(13)]
+    for i in range(6): m.cx('c_'+['f4c83a','3aa0e8','e84a6a'][i%3],(-5.8+i*2.3,1.08,.1),(.5,.3,.5),ry=i*20)
+@mod
+def pz_estante(m):
+    """ARRUMOS: estante metálica com caixas, baldes e esfregonas (10 x 3, frente +z)"""
+    for y in(.3,1.8,3.3): m.cx('m_6a6e76',(0,y,0),(10,.1,1.4))
+    for x in(-5,-1.7,1.7,5): m.cx('m_4a4e56',(x,0,0),(.12,5,1.4))
+    for y in(.4,1.9,3.4):
+        x=-4.6
+        while x<4.2: w=m.r.uniform(.7,1.4); h=m.r.uniform(.6,1.1); m.cx('c_'+m.r.choice(['b88a5a','a87a4a','c89a6a','8a6a4a']),(x+w/2,y,m.r.uniform(-.1,.1)),(w,h,m.r.uniform(.8,1.1)),ry=m.r.uniform(-6,6)); m.cx('c_e8dcc0',(x+w/2,y+h*.3,.56),(w*.4,h*.3,.02)); x+=w+.15
+    for x,c in((-3.4,'c8202e'),(-2.2,'2a6fdb')): m.torno('c_'+c,[(.3,0),(.42,.75),(.38,.72)],(x,0,1.4),12); m.cil('f_k5_tabuas@c89a5a',(x+.1,.2,1.3),.04,2.6,6,rz=-6); m.esf('c_e8e4d8',(x+.1,.3,1.3),(.24,.18,.24),8,5)
+@mod
+def pz_estrelas(m):
+    """fita de estrelas e cartazes para a parede dos corredores (16 m, frente +z)"""
+    for i in range(12): x,y=-7.4+i*1.35,5.2+.7*math.sin(i*1.9); s=.34+.14*(i%3); m.prisma('c_'+['f4d86a','f4f4f0','e84a6a'][i%3],[(math.sin(k*.628)*(s if k%2==0 else s*.42),math.cos(k*.628)*(s if k%2==0 else s*.42)) for k in range(10)],.05,(x,y,0))
+    for i,(x,c) in enumerate(((-5.4,'c8202e'),(-1.9,'2a6a5a'),(1.7,'e8a02a'),(5.2,'4a2a7a'))): m.cx('c_'+c,(x,1.7,0),(1.7,2.4,.05),rz=[3,-2,0,4][i]); m.esf('c_f4efe0',(x,3.0,.03),(.5,.52,.04),12,8); m.cx('c_f4efe0',(x,2.0,.04),(1.2,.14,.02)); m.cx('c_f4efe0',(x,1.8,.04),(.8,.1,.02))
+    for i in range(9): m.cx('c_e8e4d8',(m.r.uniform(-7,7),.02,m.r.uniform(.4,2.4)),(.3,.01,.42),ry=m.r.uniform(0,90))
 # ================================================= DINO vs MAGMA
 @mod
 def dm_forte(m):

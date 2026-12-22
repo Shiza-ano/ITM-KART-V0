@@ -145,68 +145,101 @@ def linha(c,x0,z0,x1,z1,h):
         i=j
     return port
 def pizzaria():
-    """PIZZARIA com a planta da FNAF 1: palco ao fundo, sala de festas, bastidores, enseada do pirata, dois corredores compridos, gabinete do segurança, cozinha, arrumos e casas de banho"""
-    H=11; pts=[(56,64,0,6.2,14),(-50,64,0,6.2,14),(-86,84,0,5.8,14),(-128,78,0,5.6,14),(-128,16,0,5.6,16),(-92,8,0,5.6,12),(-46,-8,0,5.6,16),(-44,-104,0,5.6,16),(44,-104,0,5.6,16),(46,-56,0,5.6,12),(78,-34,0,5.6,14),(134,-40,0,5.6,14),(132,34,0,5.6,16),(92,22,0,5.6,12),(62,4,0,5.8,14),(-16,4,0,5.8,16),(-34,30,0,5.8,14),(-8,36,0,5.8,12),(70,34,0,5.8,14),(76,60,0,6,12)]
-    c=novo('ITM_Pizzaria','pizzaria',poli(pts,14,6),4,{"ceu":"interior","area":[-152,-126,304],"curvas":1},None); P=c.P; c.oc=[]; F=lambda n,x,z,ry=0,e=1,y=0,col=1:c.kr(n,x,y,z,ry,e,col,True)
-    def lote(n,x,z,ry=0,e=1,col=1):
-        ok=c.por(n,x,z,ry,e,col,folga=.9,y=0); print('NAO COUBE',n,x,z) if not ok else 0; return ok
-    c.m.add('edificio',(0,0,-7),0,(304,H,238))
-    port=[]
-    for q in((-80,-12,-80,112),(80,-12,80,112),(-80,-12,80,-12),(-152,46,-80,46),(-152,-12,-80,-12),(80,-12,152,-12),(-58,-126,-58,-12),(-30,-90,-30,-12),(30,-90,30,-12),(58,-126,58,-12),(-30,-90,30,-90),(58,-76,152,-76),(-104,-60,-58,-60),(-104,-60,-104,-12)): port.append(linha(c,*q,H))
-    # portas blindadas do gabinete: uma de cada lado, por cima da pista
-    kf=lambda x,z:int(P.arvore.query((x,z))[1])
-    for x in(-26,26): k=kf(x,-104); p=P.P[k]; F('pz_porta',p[0],p[2],float(P.yaw[k]),.86,0,0)
-    lote('pz_seguranca',0,-122.4,0) ; lote('pz_show',0,104,180) if not c.cabe('pz_show',0,104,180,1,.9) or True else 0
-    c.m.add('g_kr:pz_tapete',(0,0,28),0,(1,1,9),0)
-    lote('pz_enseada',-147,18,90,.9); lote('pz_oficina',-108,108.5,180); lote('pz_oficina',-149,100,90,.8) if False else 0
-    lote('pz_cozinha',104,-73.5,0); lote('pz_cozinha',104,-14.6,180); lote('pz_wc',149.8,16,-90); lote('pz_wc',149.8,-0+38,-90); lote('pz_wc',104,-9.4,0)
-    # as salas laterais cheias, encostado às paredes (o meio é da pista)
-    for x in(88,104,120,136): c.por('pz_cozinha',x,-73.4,0,1,1,folga=.9,y=0); c.por('pz_cozinha',x,-14.7,180,1,1,folga=.9,y=0)
-    for x in(-140,-127.6,-115.2,-102.8,-90): c.por('pz_oficina',x,108.4,180,1,1,folga=.9,y=0)
-    for z in(100,87.6,58): c.por('pz_oficina',-149.2,z,90,1,1,folga=.9,y=0)
-    for z in(50,37,24,11,-2): c.por('pz_wc',149.9,z,-90,1,1,folga=.9,y=0)
-    for x in(88,101,114,127,140): c.por('pz_wc',x,-10.0,0,1,1,folga=.9,y=0)
-    for x,z in((-146,40),(-140,42),(-146,-2),(-138,-6),(-104,-6),(-88,38),(-94,42),(-104,34),(-110,40)): c.por('ga_pipas',x,z,x*7,.9,1,folga=1,y=0)
-    for x in(-56,56):
-        for z in range(-120,-14,5): c.m.add('arcade',(x,0,z),90 if x<0 else -90,(1,1,1),c.r.randrange(6)) if P.arvore.query((x,z))[0]>P.W[0]+2.4 and livre(c,dict(p=(x,0,z)),.6) and (z//5)%2 else 0
-    for z in(-78,-66,-46,-30,-20):
-        for x in(94,108,122,138): c.por('pz_festa',x,z,90,1,1,folga=1.4,y=0) if P.arvore.query((x,z))[0]>13 else 0
-    # mesas compridas da sala (como na planta: 3 filas), balões, fliperamas encostados às paredes
-    for z in(49,20,-4):
-        for x in range(-66,75,10): c.por('pz_festa',x,z,90,1,1,folga=1.0,y=0)
-    for x in range(-70,71,9): c.por('pz_festa',x,78,0,1,1,folga=1.2,y=0)
-    for x in(-76.5,76.5):
-        for z in range(-6,92,3): 
-            if P.arvore.query((x,z))[0]>P.W[kf(x,z)]+2.2 and livre(c,dict(p=(x,0,z)),1.0): c.m.add('arcade',(x,0,z),90 if x<0 else -90,(1,1,1),c.r.randrange(6)); zona(c,x-1,z-1,x+1,z+1)
-    # arrumos e parede dos corredores com cartazes, sala vazia do meio com caixotes
-    for _ in range(70): x,z=c.r.choice([(c.r.uniform(-102,-61),c.r.uniform(-57,-15)),(c.r.uniform(-27,27),c.r.uniform(-86,-16))]); c.m.add('caixote',(x,0,z),c.r.uniform(0,90),(1.6,)*3,0) if P.arvore.query((x,z))[0]>9 and livre(c,dict(p=(x,0,z)),1.2) else 0; zona(c,x-1.2,z-1.2,x+1.2,z+1.2)
-    k=0
-    for x,ry in((-57.5,90),(-30.5,-90),(30.5,90),(57.5,-90)):
-        for z in(-30,-58,-86): 
-            if P.arvore.query((x,z))[0]>P.W[0]+1: F('pz_placa%d'%(k%8),x,z,ry,.62,3.6,0)
-            k+=1
-    # luzes: quentes na sala, frias e a piscar para o verde nos corredores
-    for x in(-60,-20,20,60):
-        for z in(12,46,80): c.m.add('luz_teto',(x,H-1.2,z),0,(1,1,1),0)
-    for x,z,cor,al,it in((-44,-30,'9ac0a8',26,1.5),(-44,-62,'8ab0a0',24,1.1),(-44,-96,'9ac0a8',24,1.4),(44,-30,'9ac0a8',26,1.5),(44,-62,'8ab0a0',24,1.1),(44,-96,'9ac0a8',24,1.4),(0,-104,'ffe0a0',26,2.0),(-118,24,'9a6aff',34,2.4),(-116,78,'ffb87a',32,1.8),(104,-44,'fff0d0',36,2.2),(116,16,'c8f0ff',34,1.9),(0,96,'ff9ad0',34,2.6),(0,28,'ffd8a0',40,1.6),(-46,40,'8ac8ff',34,1.6),(48,40,'ffd84a',34,1.6)): c.m.add('g_luz',(x,7.6,z),0,(al*1.25,it*2.1,1),int(cor,16))
-    for x in(-9,0,9): c.m.add('g_luz',(x,6.5,96),0,(20,3.2,1),0xffe0b0)
-    gente(c,['gt_pe0','gt_pe1'],16,(-70,-8,70,86),y=0)
-    jogo(c,chevrons=True,dirigivel=False,rampas=((.86,4.6),)); k=kf(-44,-58); c.m.add('esmagador',(P.P[k,0],6.1,P.P[k,2]),P.yaw[k],(P.W[k],4,0)); k=kf(100,-38); c.m.add('bola_gigante',P.ponto(k),P.yaw[k],(3.2,3.8,4.6),9478); c.gravar()
+    """PIZZARIA v3 (22/12, 22h): 404 x 330 m e 13 salas, com a planta da FNAF 1. A pista é toda de alcatifa roxa.
+    palco + sala de festas · bastidores · enseada do pirata · arrumos · corredor oeste · gabinete · corredor este · sala de jogos · cozinha · corredor das casas de banho · 2 casas de banho · sala das máquinas (no meio, vê-se dos corredores)"""
+    H=12; W=6.2
+    pts=[(72,100),(-74,100),(-112,120),(-166,112),(-168,26),(-128,2),(-124,-62),(-50,-66),(-50,-145),(48,-146),(100,-136),(168,-148),(166,-66),(112,-52),(120,12),(176,28),(178,114),(125,122),(124,62),(76,34),(-70,22),(-78,60),(76,62)]
+    pts=[(x,z,0,W,14) for x,z in pts]
+    c=novo('ITM_Pizzaria','pizzaria',poli(pts,14,6),4,{"ceu":"interior","area":[-202,-180,404],"curvas":1,"estrada":"alcatifa","muroCor":"c8b8e8"},None); P=c.P; c.oc=[]; F=lambda n,x,z,ry=0,e=1,y=0,col=1:c.kr(n,x,y,z,ry,e,col,True); dist=lambda x,z:P.arvore.query((x,z))[0]; kf=lambda x,z:int(P.arvore.query((x,z))[1])
+    c.m.add('edificio',(0,0,-15),0,(404,H,330))
+    for q in((-100,0,-100,150),(100,-10,100,150),(-100,0,-70,0),(-30,0,30,0),(70,0,100,0),(-202,60,-100,60),(-202,-20,-100,-20),(-160,-100,-160,-20),(-160,-100,-70,-100),(-70,-180,-70,-100),(-70,-100,-70,0),(-30,-180,-30,-110),(-30,-110,-30,0),(30,-180,30,-110),(30,-110,30,0),(-30,-110,30,-110),(70,-180,70,-100),(70,-100,70,0),(70,-100,202,-100),(70,-10,202,-10),(150,-10,150,150),(150,70,202,70),(-100,120,-52,120),(52,120,100,120)): linha(c,*q,H)
+    T=lambda n,x,z,ry=0,e=1,f=.9:c.por(n,x,z,ry,e,1,folga=f,y=0) or print('NAO COUBE',n,x,z)
+    # palco e sala de festas
+    F('pz_show',0,135.5,180,1.5); zona(c,-22,126,22,146); c.m.add('g_kr:pz_tapete',(0,0,60),0,(1,1,9),0)
+    for x in(-34,-43,34,43): c.m.add('g_kr:pz_estrelas',(x,2,119.4),180,(1,1,1),0) if abs(x)>50 else 0
+    for x in(-62,-46,46,62): T('pz_festa',x,113,90) 
+    for z in(80.5,42,8):   # mesas compridas em grupos, como na planta (3 filas)
+        for x in range(-90,95,9): c.por('pz_festa',x,z,90,1,1,folga=1.3,y=0)
+    for x in(-95,95):
+        for z in range(4,118,4): 
+            if dist(x,z)>W+3 and livre(c,dict(p=(x,0,z)),1.0): c.m.add('arcade',(x+(-3 if x<0 else 3),0,z),90 if x<0 else -90,(1,1,1),c.r.randrange(6)); zona(c,x-4,z-1,x+4,z+1)
+    # bastidores (cabeças suplentes a toda a volta)
+    for x in(-190,-177,-164,-151,-138,-125,-112): c.por('pz_oficina',x,146.5,180,1,1,folga=.9,y=0)
+    for z in(137,124,111,98,85,72): c.por('pz_oficina',-198.4,z,90,1,1,folga=.9,y=0); c.por('pz_oficina',-103.4,z,-90,1,1,folga=.9,y=0)
+    for x,z in((-138,84),(-126,92),(-140,98)): c.por('pz_oficina',x,z,20,1,1,folga=1.2,y=0)
+    # enseada do pirata
+    T('pz_enseada',-196,20,90,1.35); T('pz_enseada',-114,34,-90,1.0); [c.por('caixote' if False else 'ga_pipas',x,z,x*7,.9,1,folga=1,y=0) for x,z in((-196,50),(-188,54),(-150,54),(-140,50),(-196,-12),(-186,-14),(-150,-14),(-110,50),(-108,14),(-146,30),(-140,38),(-148,10))]
+    # arrumos
+    for x in(-150,-139,-105,-94,-83): c.por('pz_estante',x,-97.4,0,1,1,folga=.9,y=0); c.por('pz_estante',x,-22.6,180,1,1,folga=.9,y=0)
+    for z in(-90,-79,-68,-57,-46,-35): c.por('pz_estante',-157.4,z,90,1,1,folga=.9,y=0)
+    for z in(-30,-42,-86): c.por('pz_estante',-73.4,z,-90,1,1,folga=.9,y=0)
+    for _ in range(40): x,z=c.r.uniform(-152,-78),c.r.uniform(-94,-26); c.m.add('caixote',(x,0,z),c.r.uniform(0,90),(1.6,)*3,0) if dist(x,z)>9.5 and livre(c,dict(p=(x,0,z)),1.3) else 0; zona(c,x-1.2,z-1.2,x+1.2,z+1.2)
+    # corredores: estrelas, desenhos e cartazes nas paredes; luzes frias
+    for x,ry in((-69.4,90),(-30.6,-90),(30.6,90),(69.4,-90)):
+        for z in range(-168,-4,18):
+            if dist(x,z)>W+1.2: F('pz_estrelas',x,z,ry,1,.2,0)
+    for x in(-34,34,-66,66):
+        for z in range(-170,-10,7): c.m.add('arcade',(x,0,z),90 if x in(34,-66) else -90,(1,1,1),c.r.randrange(6)) if dist(x,z)>W+3 and livre(c,dict(p=(x,0,z)),1) and c.r.random()<.4 else 0
+    # gabinete do segurança: portas blindadas dos dois lados
+    for x in(-30,30): k=kf(x,-146); p=P.P[k]; F('pz_porta',p[0],p[2],float(P.yaw[k]),.9,0,0)
+    T('pz_seguranca',0,-170,0,1.5); [c.por('pz_estante',x,-113.4,180,1,1,folga=.9,y=0) for x in(-20,20)]; F('pz_estrelas',0,-111,180,1,2,0)
+    # sala das máquinas, no meio: vê-se pelas portas
+    for _ in range(26): x,z=c.r.uniform(-26,26),c.r.uniform(-104,-6); c.m.add('caixote',(x,0,z),c.r.uniform(0,90),(1.8,)*3,0)
+    # sala de jogos
+    T('pz_premios',84,-176,0,1.2); T('pz_premios',196,-120,-90,1.2); c.m.add('piscina_bolas',(120,0,-116),0,(26,1.6,14),0); zona(c,106,-124,134,-108); c.m.add('piscina_bolas',(134,0,-169),0,(22,1.6,12),0); zona(c,122,-176,146,-162)
+    for z in(-103.5,-176.5):
+        for x in range(76,200,4): c.m.add('arcade',(x,0,z),180 if z>-150 else 0,(1,1,1),c.r.randrange(6)) if dist(x,z)>W+2.6 and livre(c,dict(p=(x,0,z)),1.2) else 0
+    for z in range(-170,-106,4): c.m.add('arcade',(198,0,z),-90,(1,1,1),c.r.randrange(6)) if dist(198,z)>W+2.6 and livre(c,dict(p=(198,0,z)),1.2) else 0
+    # cozinha
+    for x in(82,99,137,154,171,188): c.por('pz_cozinha',x,-13.6,180,1,1,folga=.9,y=0); c.por('pz_cozinha',x,-96.4,0,1,1,folga=.9,y=0)
+    for z in(-84,-67,-50,-33): c.por('pz_cozinha',198.4,z,-90,1,1,folga=.9,y=0); c.por('pz_cozinha',73.6,z,90,1,1,folga=.9,y=0)
+    for x,z in((140,-34),(140,-84),(158,-36),(92,-78),(116,-80)): c.por('pz_cozinha',x,z,0,.9,1,folga=1.5,y=0)
+    # casas de banho
+    for x in(158,171,184,196): c.por('pz_wc',x,-7.6,0,1,1,folga=.9,y=0); c.por('pz_wc',x,67.6,180,1,1,folga=.9,y=0); c.por('pz_wc',x,72.6,0,1,1,folga=.9,y=0); c.por('pz_wc',x,146.6,180,1,1,folga=.9,y=0)
+    for z in(4,17,30,43,56,82,95,108,121,134): c.por('pz_wc',198.6,z,-90,1,1,folga=.9,y=0); c.por('pz_wc',153.0,z,90,1,1,folga=.9,y=0)
+    for x,ry in((100.6,90),(149.4,-90)):
+        for z in range(4,146,18):
+            if dist(x,z)>W+1.2: F('pz_estrelas',x,z,ry,1,.2,0)
+    for z in(30,44,86,98): c.por('pz_festa',142,z,0,1,1,folga=1.2,y=0)
+    # luzes: quentes na sala, frias nos corredores, uma cor por sala
+    for x in(-75,-25,25,75):
+        for z in(20,60,104): c.m.add('luz_teto',(x,H-1.2,z),0,(1,1,1),0)
+    for x,z,cor,al,it in((-50,-30,'9ac0a8',30,1.4),(-50,-74,'9ac0a8',30,1.5),(-50,-118,'8ab0a0',28,1.2),(-50,-150,'9ac0a8',30,1.5),(50,-40,'9ac0a8',30,1.3),(50,-96,'8ab0a0',28,1.2),(50,-148,'9ac0a8',30,1.5),(0,-146,'ffe0a0',36,2.2),(0,-60,'ff8a5a',40,1.3),(-150,20,'9a6aff',50,2.6),(-120,34,'5a8aff',40,1.8),(-150,104,'ffb87a',52,2.1),(-118,130,'ffb87a',34,1.5),(-118,-60,'ffd8a0',50,1.8),(-90,-66,'ffd8a0',34,1.3),(110,-142,'ff6ad0',46,2.2),(166,-140,'5ad8ff',46,2.2),(110,-56,'fff0d0',44,2.2),(166,-56,'fff0d0',44,2.2),(124,30,'ffd8a0',36,1.7),(124,100,'ffd8a0',36,1.7),(176,30,'c8f0ff',44,2.0),(176,110,'c8f0ff',44,2.0),(0,116,'ff9ad0',46,2.8),(-60,90,'8ac8ff',44,1.7),(60,90,'ffd84a',44,1.7),(-60,40,'ff9ad0',44,1.6),(0,40,'ffd8a0',46,1.7),(60,30,'8ac8ff',44,1.6)): c.m.add('g_luz',(x,8.2,z),0,(al*1.2,it*2.1,1),int(cor,16))
+    for x in(-13,0,13): c.m.add('g_luz',(x,8.5,124),0,(28,3.4,1),0xffe0b0)
+    gente(c,['gt_pe0','gt_pe1'],22,(-92,6,92,116),y=0)
+    jogo(c,chevrons=True,dirigivel=False,rampas=((.9,4.6),)); k=kf(-50,-104); c.m.add('esmagador',(P.P[k,0],6.1,P.P[k,2]),P.yaw[k],(P.W[k],4,0)); k=kf(138,-60); c.m.add('bola_gigante',P.ponto(k),P.yaw[k],(3.2,3.8,4.6),9478); c.gravar()
+def inside(P,x,z):
+    """dentro do circuito?"""
+    A_=P.P[:,[0,2]]; B=np.roll(A_,-1,0); c=((A_[:,1]>z)!=(B[:,1]>z))&(x<(B[:,0]-A_[:,0])*(z-A_[:,1])/(B[:,1]-A_[:,1]+1e-9)+A_[:,0]); return c.sum()%2==1
 def arena():
-    """Neo Química Arena: topos norte/sul abertos e baixos, laterais com cobertura, fachada de LED; por fora a rua com lojas, sobrados, prédios e o metro"""
+    """Neo Química Arena como nas fotografias: cobertura branca em moldura, topos abertos e baixos, fachadas de placas brancas, painel de LED, parques de estacionamento, comboio e o bairro na encosta"""
     import mapas56a as A
     pts=[(-62,-46),(62,-46),(66,-8,0,6.6,12),(66,46),(14,46),(-4,16,0,6.4,14),(-30,16,0,6.4,14),(-46,46,0,6.6,14),(-66,46,0,7,16),(-66,118,0,7,22),(40,118,0,7.4,20),(62,146,0,7,20),(150,146,0,7,26),(150,20,0,7,24),(124,-20,0,6.8,20),(150,-60,0,6.8,20),(150,-128,0,7,26),(-20,-128,0,7.2,20),(-46,-104,0,7,18),(-120,-104,0,7,24),(-120,-46,0,7,20)]
     def cam(t): C_=np.zeros(t.H.shape+(4,)); d=(np.abs(t.X)<56)&(np.abs(t.Z)<37); C_[...,0]=d; C_[...,1]=(~d)&(np.abs(t.X)<98)&(np.abs(t.Z)<86); C_[...,2]=1-C_[...,0]-C_[...,1]; return C_
     LJ=['sp_loja%d'%i for i in range(6)]; FV=['fv_casa_laje','fv_casa_tijolo','fv_casa_escada']
-    c=novo('ITM_Arena','arena',poli(pts,16),11,dict(ceu='tarde',camadas=['relva_estadio','rk_betao','k5_mosaico_sp','rk_asfalto'],estrada='rk_estrada_asfalto',muro='muro_pb',camadasTam=[0,0,6,0],sol='ffc890',solInt=2.1,solAlt=24,solRumo=-55,ceuTopo='5a4a9a',ceuChao='ffb888',ceuExposicao=1.1,ambiente='9a8aa8',nevoeiroCor='e0b8b0',nevIni=200,nevFim=900,curvas=1),lambda X,Z:0*X+8*np.clip((np.hypot(X-10,Z-10)-190)/90,0,1),cam); P=c.P; c.oc=[]
+    c=novo('ITM_Arena','arena',poli(pts,16),11,dict(ceu='tarde',camadas=['relva_estadio','rk_betao','k5_mosaico_sp','rk_asfalto'],estrada='rk_estrada_asfalto',muro='muro_pb',camadasTam=[0,0,6,0],sol='ffc890',solInt=2.1,solAlt=24,solRumo=-55,ceuTopo='5a4a9a',ceuChao='ffb888',ceuExposicao=1.1,ambiente='9a8aa8',nevoeiroCor='e0b8b0',nevIni=200,nevFim=900,curvas=1),lambda X,Z:0*X+14*np.clip((np.hypot(X-10,Z-10)-200)/110,0,1)*np.clip((np.abs(Z-196)-14)/30,0,1),cam); P=c.P; c.oc=[]
     for x in range(-72,73,24): c.por('ar_bancada',x,-60,0,1,1,folga=2.0); c.por('ar_bancada',x,60,180,1,1,folga=2.0)
     for z in(-36,-12,12,36): c.por('ar_topo',-80,z,90,1,1,folga=2); c.por('ar_topo',80,z,-90,1,1,folga=2)
     print('led',c.por('ar_led',4,93.5,0,1,1,folga=2),c.por('ar_led',0,-93,180,.95,1,folga=2)); c.oc.append(((0,0),130,[(-98,-86),(98,-86),(98,86),(-98,86)]))
-    for x,ry in((-50,45),(50,-45)): c.kr('ar_telao',x*1.7,0,-88 if x>0 else 92,ry,1.1,1)
+    # moldura da cobertura por cima de tudo (a pista passa por baixo) e fachadas
+    c.kr('ar_cobertura',0,0,0,0,1,0,True); FA=lambda n,x,z,ry:(c.kr(n,x,0,z,ry,1,1,True),zona(c,x-23,z-3,x+23,z+3))
+    FA('ar_facha_tunel',-66,95,0); FA('ar_facha',70,95,0); FA('ar_facha',-70,-92.6,180); FA('ar_facha',66,-95,180)
+    c.kr('ar_telao',-101,0,12,90,.95,1,True); c.kr('ar_telao',101,0,0,-90,.95,1,True); zona(c,-104,-2,-98,26); zona(c,98,-14,104,14)
+    for x in range(-270,300,60): zona(c,x-30,186,x+30,206); c.kr('ar_comboio',x,c.y(x,196)-.1,196,0,1,0,True)
+    print('campo5',c.por('ar_campo5',-122,2,90,1,1,folga=2) or c.por('ar_campo5',-126,20,90,1,1,folga=2))
+    fora=1 if math.hypot(*np.subtract(c.lado(350,20),(0,0)))>math.hypot(*np.subtract(c.lado(350,-20),(0,0))) else -1
+    # estacionamento a toda a volta do estádio, do lado de dentro da pista
+    pk=0
+    for x in range(-150,151,25):
+        for z in range(-130,150,18):
+            if max(abs(x)-104,abs(z)-98)<8: continue
+            for dx,dz in((0,0),(6,0),(-6,0),(0,5),(0,-5)):
+                if inside(P,x+dx,z+dz) and c.por(c.r.choice(['ar_parque','ar_parque1']),x+dx,z+dz,0,1,1,folga=3.4): pk+=1; break
+    print('parques',pk)
     # rua a sério: lojas encostadas às duas margens, depois prédios e casas a subir
-    for l in(1,-1): c.rua(LJ,l,recuo=5.2,gap=.1,folga=3.4,prob=.96)
-    for l in(1,-1): c.rua(LJ+['sp_predio0','sp_predio1','sp_predio3']+FV,l,recuo=20,gap=1.5,folga=4,prob=.9)
-    c.enche(['sp_predio%d'%i for i in range(8)],70,34,150,alinha=True); c.enche(FV+LJ,150,26,170,alinha=True)
+    c.rua(['ar_parque','ar_parque1'],-fora,recuo=4,gap=1,folga=3.4,prob=.8); c.rua(LJ,fora,recuo=5.2,gap=.1,folga=3.4,prob=.9)
+    for l in(fora,): c.rua(LJ+['sp_predio0','sp_predio1','sp_predio3']+FV,l,recuo=20,gap=1.5,folga=4,prob=.9)
+    c.enche(['sp_predio%d'%i for i in range(8)],34,34,150,alinha=True); c.enche(FV+LJ,220,24,170,alinha=True)
     c.enche(['sp_metro','sp_banca'],10,1.4,5,alinha=True); c.enche(['sp_barraca'],18,1.2,5,alinha=True)
     for _ in range(46): i=c.r.randrange(P.N); x,z=c.lado(i,c.r.choice((-1,1))*(P.W[i]+c.r.uniform(2.6,4.6))); c.por(c.r.choice(['gt_pe0','gt_pe1','gt_pe2']),x,z,0,1,0,folga=1.0)
     c.enche(['av_ipe_am0','av_ipe_rx1','av_velha_verde'],22,2,40,(.7,1.0),1)
