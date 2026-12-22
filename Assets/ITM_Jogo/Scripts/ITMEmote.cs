@@ -20,7 +20,7 @@ namespace ITMJogo
         {
             "CHEGUEI", "67", "PASSINHO DO JAMAL", "TOP ROCK", "MOINHO",
             "VIRA DO MINHO", "SHUFFLE", "KRUMP", "VOGUE", "BOLA DE ESPELHOS",
-            "TUTTING", "ONDA ELÉTRICA", "CAPOEIRA", "SAPATEADO", "GLITCH",
+            "AMAPIANO", "ONDA ELÉTRICA", "CAPOEIRA", "JERSEY", "GLITCH",
         };
 
         // emotes exclusivos (maestria nível 4): um por personagem, número 100 + id da personagem
@@ -128,6 +128,8 @@ namespace ITMJogo
         void Update()
         {
             t += Time.deltaTime * velocidade;
+            if (!medido) MedirChao();
+            if (AplicarDanca(emote, t)) { SubirAoChao(); return; }   // danças da loja (ITMDancas.cs)
             var p = Calcular(emote, t);
             if (emote == 14)
             {
@@ -160,6 +162,7 @@ namespace ITMJogo
             float esc = raiz.localScale.y;
             raiz.localRotation = qRaiz * Quaternion.Euler(p.raiz);
             raiz.localPosition = pos0 + (Vector3.up * p.salto + p.desloc) * esc;
+            if (emote != 14 && emote != Triste) SubirAoChao();
         }
 
         // V2.1r MACARENA: 8 tempos de 0,42 s — braço direito à frente, o esquerdo, os dois a cruzar, mãos atrás da cabeça
@@ -218,7 +221,6 @@ namespace ITMJogo
         {
             if (e >= BaseExclusivo && e < BaseExclusivo + TotalExclusivos) return e - BaseExclusivo >= PrimeiroRK ? ExclusivoRK(e - BaseExclusivo, t) : Exclusivo(e - BaseExclusivo, t);
             var p = new Pose();
-            if (Danca(e, t, ref p)) return p;   // 22/12: danças novas da loja (ITMDancas.cs)
             switch (e)
             {
                 case 0: // ACENAR

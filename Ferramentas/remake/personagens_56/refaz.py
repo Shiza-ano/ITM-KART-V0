@@ -73,6 +73,7 @@ def prep(id,P,G):
     if id==74:
         for p in um('RK_FaixaNinja'): p['s']=np.array([.805,.10,.79])
         for p in um('RK_FaixaPonta'): p['T']=p['T']+np.array([0,0,-.05])
+    if id==19: um('Peito$')[0]['s']=np.array([.60,.301,.34])
     if id==52:   # SANTINI ELEGANTINI: fato preto de trespasse, colete de alfaiataria, camisa branca, gravata preta, mala verde, óculos escuros redondos
         tira('Fecho|RK_Forro|HD_Costura|RK_Vinco|HD_BainhaCalca|Cano|HD_Atacador|HD_Risca|HD_Biqueira|RK_BotaoColete|RK_ColeteV|Gola|Blusa|RK_Colete|RK_Gravata|RK_Colarinho|HD_Relogio|HD_Ecra|HD_Bainha|RK_Lenco|Fivela')
         fato=tinta('sn_fato','#1b1c21',.28); cal=tinta('sn_calca','#191a1f',.22); br=tinta('sn_camisa','#f6f5f0',.3); col=tinta('sn_colete','#101116',.4); gr=tinta('sn_gravata','#08080b',.6); sap=tinta('sn_sapato','#0c0c10',.85); ou=tinta('sn_ouro','#d8b050',.8,1); pr=tinta('sn_prata','#c8ccd4',.8,1); ve=tinta('sn_verde','#1f5a3c',.62); ve2=tinta('sn_verde2','#2c7450',.55); len_=tinta('sn_lente','#0a0b10',.95); lap=tinta('sn_lapela','#26272e',.55)
@@ -87,11 +88,6 @@ def prep(id,P,G):
         for y in(.72,.645,.57):
             for x in(-1,1): nova(P,'Tronco','BotaoF','Esfera',(x*.085,y,.182),(.030,.030,.016),ou)
         for s,g in((-1,'CanelaE'),(1,'CanelaD')): nova(P,g,'Bridao','CaixaRedonda',(s*.13,.128,.135),(.085,.014,.02),ou,(-20,9*s,0))
-        for x in(-1,1): nova(P,'Cabeca','OcAro','Cilindro',(x*.128,1.385,.345),(.200,.009,.200),pr,(86,x*13,0)); nova(P,'Cabeca','OcLente','Cilindro',(x*.128,1.385,.349),(.176,.010,.176),len_,(86,x*13,0)); nova(P,'Cabeca','OcHaste','CaixaRedonda',(x*.325,1.40,.16),(.016,.02,.36),pr,(0,x*-18,0))
-        nova(P,'Cabeca','OcPonte','CaixaRedonda',(0,1.40,.362),(.07,.014,.014),pr); T=np.array([.40,.30,.03])
-        nova(P,'AntebracoD','Mala','CaixaRedonda',T,(.12,.26,.36),ve,e=.2); nova(P,'AntebracoD','MalaAba','CaixaRedonda',T+[.012,.055,0],(.125,.15,.37),ve2,e=.2); nova(P,'AntebracoD','MalaFecho','CaixaRedonda',T+[.072,-.02,0],(.02,.05,.06),ou,e=.2)
-        for z in(-.1,.1): nova(P,'AntebracoD','MalaAlca','CaixaRedonda',T+[0,.165,z],(.022,.13,.022),ve,(-z*200,0,0))
-        nova(P,'AntebracoD','MalaAlcaT','CaixaRedonda',T+[0,.225,0],(.026,.026,.17),ve)
     return P
 KUMA=(1,44,45)
 def faz(id):
@@ -104,7 +100,7 @@ def faz(id):
     cm={}
     for p in cabg:
         if CAB.search(p['n']) and p['f']!='Quad' and not re.search('RK_Anel|Elastic|Fita|Laco|Gancho',p['n']): cm[p['m']]=cm.get(p['m'],0)+float(np.prod(p['s']))
-    mcab=max(cm,key=cm.get) if cm else None; humano=id not in(19,40) and (id in(22,41) or any(re.match('Sapato|Bota|Tenis|Sapatilha|Mojari',p['n']) for p in corpo)) and any(re.match('Mao',p['n']) for p in corpo) and any(p['g'].startswith('Tronco') and p['f']=='CaixaRedonda' and p['s'][0]>.4 for p in corpo)
+    mcab=max(cm,key=cm.get) if cm else None; humano=id not in(40,) and (id in(22,41) or any(re.match('Sapato|Bota|Tenis|Sapatilha|Mojari',p['n']) for p in corpo)) and any(re.match('Mao',p['n']) for p in corpo) and any(p['g'].startswith('Tronco') and p['f']=='CaixaRedonda' and p['s'][0]>.4 for p in corpo)
     cabeca=next((p for p in cabg if re.match('Cabeca',p['n'])),None)
     sob=lambda n:re.match(r'(Sobr|Pestana|HD_Pestana|Bigode|RK_Bigode|Barba|RK_Barba|Cavanhaque|RK_Cav|RK_Mosca|Iris|Olho|Pupila|Brilho|HD_Brilho|Orelha|Nariz|Focinho|Boca|Sorriso|Dente|Lingua)',n)
     for mm in cm:
@@ -167,9 +163,9 @@ def faz(id):
         mcox=max(coxa,key=lambda p:np.prod(p['s']))['m'] if coxa else mcal; mcan=max(can,key=lambda p:np.prod(p['s']))['m'] if can else mcox
         CURTO=False; larg=np.mean([p['s'][0] for p in can]) if can else .2; fol=np.clip(larg/.27,.62 if id in(23,42,43) else .90,1.18); kl=1+(kx-1)*.7
         def perna(p,s,r0,topo=.55):
-            x,y,z=p[...,0]/kl,p[...,1],p[...,2]/kl; X=x-s*(.108+.012*ss(.5,.1,y)); Z=z-.012*np.sin((y-.05)*8); th=np.arctan2(Z,X*s); fo=(fol if not CURTO else fol*1.12) if r0 is None else r0
+            x,y,z=p[...,0]/kl,p[...,1],p[...,2]/kl; X=x-s*(.114+.010*ss(.5,.1,y)); Z=z-.012*np.sin((y-.05)*8); th=np.arctan2(Z,X*s); fo=(fol if not CURTO else fol*1.12) if r0 is None else r0
             r=(.112+.014*ss(.35,.12,y)-.006*np.exp(-((y-.30)/.05)**2))*(fo+(1.02-fo)*ss(.3,.52,y)); pil=ss(.27,.13,y)*(1 if r0 is None else 0); r=r+pil*.0098*np.sin(y*118+1.3*np.sin(th+.6)+.7*np.sin(2*th))+.0035*np.sin(3*th+y*20)*(1-pil)*(r0 is None)
-            r=r+(.006*np.exp(-((y-.315-.03*np.cos(th))/.013)**2)*ss(0,-1,np.cos(th-1.57)) if r0 is None else 0); return np.maximum((np.hypot(X,Z)-r)*.85*kl,np.maximum(.080+.030*np.clip(np.sin(th),0,1)-y,y-topo))
+            r=r+(.006*np.exp(-((y-.315-.03*np.cos(th))/.013)**2)*ss(0,-1,np.cos(th-1.57)) if r0 is None else 0); d_=np.maximum((np.hypot(X,Z)-r)*.85*kl,np.maximum(.080+.030*np.clip(np.sin(th),0,1)-y,y-topo)); return smax(d_,((.021+.007*ss(.40,.12,y))*ss(.475,.43,y)-x*s)*kl,.022)   # 22/12: folga entre as pernas (3 a 4 cm): estavam coladas
         def anc(p): return rbox(p/np.array([kl,1,kl],'f4'),(0,.535,0),(.222,.095,.146),.085)
         c1b,c2b=cor2(mcal)
         def cg(v): y=v[:,1]; x=v[:,0]; c=c2b+(c1b-c2b)*np.clip(.35+.65*ss(.06,.4,y)+.2*ss(-.05,.1,v[:,2]),0,1)[:,None]; return np.where(((np.abs(np.abs(v[:,2])-.0075)<.0018)&(np.abs(x)>.17*kl)&(y<.5))[:,None],np.clip(c*1.3+.06,0,1),c)

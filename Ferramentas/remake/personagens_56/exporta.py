@@ -7,7 +7,8 @@ import refaz; from refaz import ss,sdf,PEsap,MAO; from k56 import Mod,R as Rot
 OUT=os.path.join(AQ,'../../../Assets/ITM_Personagens/Resources/ITM_Pers56/'); os.makedirs(OUT,exist_ok=True)
 #        liso metal emi
 MATS=dict(pele=(.42,0,0),luz=(.8,0,1),liso=(.68,0,0),cabelo=(.45,0,0),tecido=(.16,0,0),borracha=(.35,0,0),couro=(.48,0,0),metal=(.74,.9,0),ganga=(.14,0,0),pelo=(.3,0,0),ecra=(.9,0,.7))
-CAB={3,4,46}; ANTIGO={11,50,51,12}; CABVELHO={30,32,79}; NADA={21,66,67,14,55,56}; ARM={2,6}
+CAB={3,4,46}; ANTIGO={11,50,51,12,19}; PNOVA={12,19};   # PNOVA: tronco e braços antigos, pernas novas
+PERNAS=('Calca','Anca','Perna_','Sola','Sapato','Atacador'); CABVELHO={30,32,79}; NADA={21,66,67,14,55,56}; ARM={2,6}
 TOTAL=15000
 def suave(v,t):
     n=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]); N=np.zeros_like(v); [np.add.at(N,t[:,k],n) for k in range(3)]; return N/(np.linalg.norm(N,axis=1,keepdims=True)+1e-9)
@@ -23,7 +24,7 @@ def pesos(nm,v,d,G,crit):
     s='E' if x.mean()<0 else 'D'
     if nm in('Sola','Sapato','Atacador'): return {'Canela'+s:um}
     if nm=='Calca' or nm=='Anca' or nm.startswith('Perna_') or nm=='Saia':
-        hy=G['PernaE'][1][1]; ky=G['CanelaE'][1][1]; dr=ss(-.035,.035,x); l=ss(hy+.07,hy-.09,y); k=ss(ky+.055,ky-.055,y)
+        hy=G['PernaE'][1][1]; ky=G['CanelaE'][1][1]; dr=np.where(y<.44,(x>0)*1.,ss(-.035,.035,x)); l=ss(hy+.07,hy-.09,y); k=ss(ky+.055,ky-.055,y)
         if nm=='Saia': l=l*.55; k=k*0
         return {'raiz':1-l,'PernaE':l*(1-dr)*(1-k),'PernaD':l*dr*(1-k),'CanelaE':l*(1-dr)*k,'CanelaD':l*dr*k}
     if nm in('Mao','Manga','Antebraco','Braco'):
@@ -66,6 +67,15 @@ def armadura(id):
         def cau(m): [m.cx(am if k%2 else cz,(0,.555-.075*k,-.36-k*.20),(.22-.05*k,.05,.17-.02*k),b=.014,rx=-12) for k in range(3)]
         pl('Cauda',cau)
     return L
+def oculos():   # 22/12: os óculos da fotografia do Augusto: armação fina de metal escuro, retangular de cantos redondos, sem lente escura
+    m=Mod(5); f='m_2a2624'; L=[]
+    for s in(-1,1):
+        c=np.array([s*.133,1.385]); pt=[]
+        for k in range(28):
+            a=2*math.pi*k/28; ca,sa=math.cos(a),math.sin(a); e=.52; x=math.copysign(abs(ca)**e,ca)*.104; y=math.copysign(abs(sa)**e,sa)*(.078 if sa>0 else .083); x*=1.05 if y>0 else .95; X=c[0]+x; pt.append((X,c[1]+y,.375-.62*X*X-.006*abs(y)/.08))
+        m.tubo(f,pt+[pt[0]],.0062,6,fecho=False); m.tubo(f,[(s*.243,1.425,.338),(s*.300,1.425,.285),(s*.352,1.420,.15),(s*.372,1.405,.02),(s*.366,1.36,-.06)],.0062,6)
+        m.esf('m_c8ccd4',(s*.030,1.372,.372),.011,8,6)
+    m.tubo(f,[(-.034,1.408,.374),(-.012,1.420,.380),(.012,1.420,.380),(.034,1.408,.374)],.0062,6); return [('Cabeca',m)]
 def formas(p):   # peça nova (feita no prep) -> malha rígida
     from cena_formas import forma2
     V,F,h,sm=forma2(p['f'],p['e']); T=[]; [T.extend([(f[0],f[i],f[i+1]) for i in range(1,len(f)-1)]) for f in F]; T=np.array(T); V=np.asarray(V,float); W=(V*p['s'])@p['R'].T+p['T']; n=np.cross(W[T[:,1]]-W[T[:,0]],W[T[:,2]]-W[T[:,0]]); c=W.mean(0); mau=((W[T].mean(1)-c)*n).sum(1)<0; T[mau]=T[mau][:,::-1]
@@ -79,9 +89,10 @@ def exporta(id):
     n0=max(p.get('i0',p['i']) if not p.get('novo') else -1 for p in todas)+1; n0=max(n0,n_el)   # as peças juntas depois ao elenco contam (e ficam escondidas)
     if id in ARM: mal=[]; O={p['i']:p for p in todas}
     if id in CAB: mal=[m for m in mal if m['nome'].startswith('Cabelo')]
-    if id in ANTIGO: mal=[m for m in mal if m['nome'].startswith('Cabelo') or m['nome'] in('Sola','Sapato','Atacador','Mao')]
+    if id in ANTIGO: mal=[m for m in mal if m['nome'].startswith('Cabelo') or m['nome'] in('Sola','Sapato','Atacador','Mao') or (id in PNOVA and m['nome'].startswith(PERNAS))]
+    if id==19: mal=[m for m in mal if m['nome']!='Mao']
     if id in CABVELHO: mal=[m for m in mal if not m['nome'].startswith('Cabelo')]
-    pode=lambda p:(p['g']=='Cabeca' if id in CAB else (p['g']=='Cabeca' or PEsap.match(p['n']) or MAO.match(p['n'])) if id in ANTIGO else p['g']!='Cabeca' if id in CABVELHO else True)
+    pode=lambda p:(p['g']=='Cabeca' if id in CAB else (p['g']=='Cabeca' or PEsap.match(p['n']) or (MAO.match(p['n']) and id!=19) or (id in PNOVA and (re.match('Perna|Canela',p['g']) or p['n']=='Anca'))) if id in ANTIGO else p['g']!='Cabeca' if id in CABVELHO else True)
     fica=set(); novos=[]; sup=next((m['v'] for m in d['malhas'] if m['nome']=='Tronco'),None)
     ref=refaz.le(id)[1]
     for p in todas:
@@ -118,8 +129,8 @@ def exporta(id):
         crit=[p for p in todas if p['g']!='Cabeca' and p['f']!='Quad' and np.prod(np.abs(p['s']))>.0016 and min(p['s'])>.07 and m['nome']=='Corpo_'+p['m']]
         w=pesos(m['nome'],v,d,G,crit); w={k:x for k,x in w.items() if k in ix}; junta(v,t,suave(v,t),c,m['mat'],w)
     for p in novos: W,T=formas(p); junta(W,T,suave(W,T),np.tile(refaz.cor(p['m']),(len(W),1)),refaz.MATP(p['m']),{p['g']:np.ones(len(W))})
-    if id in ARM:
-        for g,md in armadura(id):
+    if id in ARM or id==52:
+        for g,md in (oculos() if id==52 else armadura(id)):
             for mat,(vv,nn,_) in md.S.items(): vv,nn=np.concatenate(vv),np.concatenate(nn); junta(vv,np.arange(len(vv)).reshape(-1,3),nn,np.tile(refaz.hx(mat[2:]),(len(vv),1)),'luz' if mat[0]=='e' else 'metal' if mat[0]=='m' else 'liso',{g:np.ones(len(vv))})
     if not V: return
     V,N,C,M,BI,BW,F=(np.concatenate(q) for q in(V,N,C,M,BI,BW,F)); K=np.concatenate([V.round(4),N.round(2),C.round(2),M,BI,BW.round(2)],1).astype('f4')+0.; _,i1,inv=np.unique(K.view(np.dtype((np.void,K.dtype.itemsize*K.shape[1]))).ravel(),return_index=True,return_inverse=True); F=inv.ravel()[F].astype('<i4'); V,N,C,M,BI,BW=(q[i1] for q in(V,N,C,M,BI,BW))

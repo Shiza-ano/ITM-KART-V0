@@ -28,7 +28,7 @@ namespace ITMJogo
 
         RectTransform raiz;
         // retratos
-        class Linha { public RectTransform rt; public Image foto, fundo; public Text num; public ArcadeKart kart; public int id = -2; }
+        class Linha { public RectTransform rt; public Image foto, fundo, circ; public Text num; public ArcadeKart kart; public int id = -2; }
         readonly List<Linha> linhas = new List<Linha>();
         float proxRetratos;
         // minimapa
@@ -157,10 +157,10 @@ namespace ITMJogo
                 ITMUI.Local(l.num.rectTransform, 50, 0, 90, 60);
                 ITMUI.Contorno(l.num, ITMUI.AzulEscuro, 2);
                 var circ = ITMUI.Img(l.rt, "Circulo", "Sprites/circulo", Color.white);
-                ITMUI.Local(circ.rectTransform, -60, 0, 58, 58);
-                circ.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-                l.foto = ITMUI.Img(circ.transform, "Foto", null, Color.white);
-                ITMUI.Local(l.foto.rectTransform, 0, -6, 120, 60);
+                ITMUI.Local(circ.rectTransform, -62, 0, 60, 60); l.circ = circ;
+                // 22/12 (noite): a fotografia (retangular) ficava descentrada com uma meia-lua branca; agora é a cabeça recortada, ao centro, sobre a cor da raridade
+                l.foto = ITMUI.Img(l.rt, "Foto", null, Color.white); l.foto.preserveAspect = true;
+                ITMUI.Local(l.foto.rectTransform, -62, 4, 68, 68);
                 linhas.Add(l);
             }
             for (int i = 0; i < linhas.Count; i++)
@@ -175,7 +175,8 @@ namespace ITMJogo
                 if (id != l.id)
                 {
                     l.id = id;
-                    l.foto.sprite = id >= 0 ? ITMUI.Spr("Retratos/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id]) : null;
+                    l.foto.sprite = id >= 0 ? ITMUI.Spr("Caras/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[id]) : null;
+                    if (l.circ != null) l.circ.color = id >= 0 ? Color.Lerp(ITMClasses.CorRaridade(id), Color.black, 0.18f) : ITMUI.Azul;
                     l.foto.color = id >= 0 ? Color.white : ITMUI.Azul;
                 }
                 l.num.text = (i + 1) + ".º";

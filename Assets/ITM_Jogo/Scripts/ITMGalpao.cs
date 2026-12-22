@@ -558,8 +558,8 @@ namespace ITMJogo
             if (ITMGalpaoMoveis.Modelo(pal, "palco", Vector3.zero) != null) { Colisor(pal, new Vector3(0, 0.3f, 0), new Vector3(8f, 0.6f, 4.6f)); Colisor(pal, new Vector3(0, 2.6f, -2.15f), new Vector3(8f, 4f, 0.2f)); }
             Figurante(pal, 51, new Vector3(1.6f, 0.61f, 0.95f), 0f, 1.65f, 7); Figurante(pal, 84, new Vector3(-1.9f, 0.61f, 0.8f), 12f, 1.6f, 6); Figurante(pal, 47, new Vector3(0f, 0.61f, -1.35f), 0f, 1.7f, 8);
             Luz(pal, new Vector3(-2f, 4.2f, 1f), new Color(1f, 0.4f, 0.5f), 8f, 2.2f).gameObject.AddComponent<ITMGalpaoCores>(); Luz(pal, new Vector3(2f, 4.2f, 1f), new Color(0.4f, 0.7f, 1f), 8f, 2.2f).gameObject.AddComponent<ITMGalpaoCores>();
-            var clip = ITMMusica.Clip("geral_todos_1");
-            if (clip != null) { var a = pal.gameObject.AddComponent<AudioSource>(); a.clip = clip; a.loop = true; a.spatialBlend = 1f; a.minDistance = 5f; a.maxDistance = 45f; a.rolloffMode = AudioRolloffMode.Linear; a.volume = 0.5f * ITMAudio.Musica; a.Play(); }
+            // 22/12 (noite): a banda tinha a SUA música em 3D (mudava de ouvido e de volume ao rodar a câmara) e a da jukebox tocava por cima.
+            // Agora há uma música só, igual nos dois ouvidos, que começa em TocarFaixa() e a jukebox/DJ trocam.
             // um kart de exposição no meio do pátio (o que estás a usar) e a rua: casas do Porto e árvores
             var ex = Grupo(g, "Expo", new Vector4(2f, 0f, 27.5f, 30f)); B(ex, PrimitiveType.Cylinder, new Vector3(0, 0.12f, 0), new Vector3(4.6f, 0.12f, 4.6f), M("12224f", 0f, 0.6f)); B(ex, PrimitiveType.Cylinder, new Vector3(0, 0.22f, 0), new Vector3(4.2f, 0.04f, 4.2f), M("ffc23d", 0.4f));
             Colisor(ex, new Vector3(0, 0.6f, 0), new Vector3(3f, 1.2f, 3.4f));
@@ -846,7 +846,7 @@ namespace ITMJogo
             camara.clearFlags = CameraClearFlags.SolidColor; camara.backgroundColor = CorCeu;
             camara.nearClipPlane = 0.1f; camara.farClipPlane = 320f; camara.fieldOfView = 62f;
             gc.AddComponent<AudioListener>(); gc.tag = "MainCamera";
-            som = gc.AddComponent<AudioSource>(); som.playOnAwake = false;
+            som = gc.AddComponent<AudioSource>(); som.playOnAwake = false; som.spatialBlend = 0f; som.dopplerLevel = 0f; som.loop = true; TocarFaixa();
         }
 
         // o boneco que anda no galpão (22/12: também muda logo quando escolhes outro piloto)
@@ -1044,6 +1044,12 @@ namespace ITMJogo
             }
         }
         bool sentado; int faixa;
+        void TocarFaixa()
+        {
+            var clip = ITMMusica.Clip(Faixas[faixa]); if (clip == null || som == null) return;
+            foreach (var a in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None)) if (a != som && a.isPlaying && a.loop) a.Stop();   // nunca duas músicas ao mesmo tempo
+            som.Stop(); som.clip = clip; som.volume = 0.5f * ITMAudio.Musica; som.Play();
+        }
         static readonly string[] Faixas = { "geral_todos_1", "geral_todos_3", "geral_voltas_1", "geral_voltas_2", "geral_ab_1", "mapa_rio_1", "mapa_canyon_1", "mapa_arena", "mapa_mecha_1" };
         void Usar(string id, Transform t)
         {
@@ -1051,8 +1057,7 @@ namespace ITMJogo
             {
                 case "jukebox": case "dj":
                     faixa = (faixa + 1) % Faixas.Length;
-                    var clip = ITMMusica.Clip(Faixas[faixa]);
-                    if (clip != null && som != null) { som.clip = clip; som.loop = true; som.volume = 0.55f; som.Play(); }
+                    TocarFaixa();
                     ITMSons.Clique(); Aviso("<size=40>♪ " + Faixas[faixa].Replace("_", " ").ToUpperInvariant() + "</size>", 1.8f);
                     break;
                 case "sofa":

@@ -75,7 +75,7 @@ namespace ITMJogo
             Sprite s;
             if (cache.TryGetValue(caminho, out s) && s != null) return s;
             // 21/12: as caras das personagens novas (34–90) só existem em Cabecas/Normal (eram quadrados brancos na barra A-B)
-            if (caminho.StartsWith("Caras/") && Resources.Load<Texture2D>("ITM_UI/" + caminho) == null)
+            if (caminho.StartsWith("Caras/") && Resources.Load<Texture2D>("ITM_UI/Cabecas/Normal/" + caminho.Substring(6)) != null)   // 22/12: sempre a cara do modelo novo
             {
                 s = Spr("Cabecas/Normal/" + caminho.Substring(6));
                 if (s != null) { cache[caminho] = s; return s; }
