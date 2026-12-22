@@ -582,7 +582,7 @@ namespace ITMJogo
                 ITMUI.Encher(tbBioma.rectTransform); ITMUI.Contorno(tbBioma, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(tbBioma, 34, 16);
             }
             var dica = ITMUI.Txt(palco, "Dica", "arrasta para rodar o kart · setas para trocar de kart", 26, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(dica.rectTransform, 1180, 905, 700, 40); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 2f);
+            ITMUI.PosC(dica.rectTransform, 960, 905, 620, 40); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 2f);
 
             // v0.9o: 2 jogadores — etiqueta grande a dizer de quem é a vez
             if (ITMMultijogador.Ativo && AoJogar != null)
@@ -606,7 +606,7 @@ namespace ITMJogo
             {
                 var jogar = ITMUI.Botao(palco, "Jogar", "Sprites/hexagono", ITMUI.Laranja, "JOGAR", 44, ITMUI.AzulEscuro, Jogar);
                 ITMUI.PosC((RectTransform)jogar.transform, 1730, 860, 300, 110);
-                ITMUI.Contorno(jogar.GetComponentInChildren<Text>(), ITMUI.AzulEscuro, 3f);
+                // 22/12: sem contorno (azul-escuro sobre azul-escuro virava um borrão)
             }
             ITMUI.PosC((RectTransform)voltar.transform, 170, 990, 230, 100);
             var seta = ITMUI.Img(voltar.transform, "Seta", "Sprites/icone_voltar", Color.white); seta.preserveAspect = true;

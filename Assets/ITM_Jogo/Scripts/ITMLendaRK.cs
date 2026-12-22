@@ -110,14 +110,8 @@ namespace ITMJogo
             Color ouro = new Color(1f, 0.8f, 0.25f), branco = new Color(0.96f, 0.96f, 0.98f), preto = new Color(0.08f, 0.08f, 0.1f);
             switch (id)
             {
-                case "trono": case "coroa":
-                {
-                    var cor = id == "trono" ? ouro : new Color(1f, 0.88f, 0.4f);
-                    var c = new GameObject("Coroa").transform; c.SetParent(raiz, false); c.position = topo + u * 0.55f; c.gameObject.layer = camada;
-                    P(PrimitiveType.Cylinder, c, c.position, new Vector3(0.7f, 0.12f, 0.7f), cor, camada, true);
-                    for (int k = 0; k < 5; k++) { float a = k * 72f * Mathf.Deg2Rad; P(PrimitiveType.Cube, c, c.position + (d * Mathf.Cos(a) + f * Mathf.Sin(a)) * 0.3f + u * 0.18f, new Vector3(0.12f, 0.28f, 0.12f), cor, camada, true); }
-                    fx.flutua = c; break;
-                }
+                // 22/12: a coroa a flutuar (1 cilindro + 5 cubos) lia-se como um tijolo amarelo no ar; os dois karts já têm coroa no modelo
+                case "trono": case "coroa": break;
                 case "dragao":
                     for (int s = -1; s <= 1; s += 2)
                     {

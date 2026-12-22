@@ -220,7 +220,6 @@ namespace ITMJogo
             // ---- JOGAR
             var bj = ITMUI.Botao(palco, "Jogar", "Sprites/hexagono", ITMUI.Laranja, "JOGAR", 60, ITMUI.AzulEscuro, Jogar);
             jogar = bj.GetComponent<RectTransform>(); ITMUI.PosC(jogar, 1680, 990, 400, 122);
-            ITMUI.Contorno(ITMUI.TextoDe(bj), ITMUI.AzulEscuro, 4f);
 
             // v0.9o: MAPA AO CALHAS (roda pelos mapas e para num ao acaso)
             var bc = ITMUI.Botao(palco, "AoCalhas", "Sprites/hexagono", ITMUI.Azul, "AO CALHAS", 32, Color.white, () => { if (!aRodar) StartCoroutine(AoCalhas()); });

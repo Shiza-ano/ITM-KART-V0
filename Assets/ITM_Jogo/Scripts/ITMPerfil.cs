@@ -239,7 +239,7 @@ namespace ITMJogo
         void Campo(Transform pai, string valor, float x, float y, System.Action<string> aoMudar)
         {
             var fundo = ITMUI.Img(pai, "Campo", "Sprites/pilula", Color.white);
-            ITMUI.Local(fundo.rectTransform, x + 60, y, 640, 64);
+            ITMUI.Local(fundo.rectTransform, x + 55, y, 470, 64);   // 22/12: tinha 640 e tapava o cartão
             fundo.pixelsPerUnitMultiplier = 2f;
             fundo.raycastTarget = true;
             var t = ITMUI.Txt(fundo.transform, "Texto", "", 34, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);

@@ -492,10 +492,12 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ v0.9o prémio diário
+        static bool diariaVista;
         IEnumerator MostrarDiaria()
         {
             yield return new WaitForSecondsRealtime(1.1f);
-            if (painelAtual != null || !ITMDiaria.Disponivel) yield break;
+            if (painelAtual != null || !ITMDiaria.Disponivel || diariaVista) yield break;
+            diariaVista = true;   // 22/12: aparece 1 vez por sessão (abria de novo sempre que se voltava ao menu)
             var d = ITMDiaria.Abrir();
             painelAtual = (RectTransform)d.transform;
             d.aoFechar = AoFecharEcra;
@@ -670,7 +672,7 @@ namespace ITMJogo
                 tVoz.text = "VOZES:  " + Mathf.RoundToInt(ITMAudio.Vozes * 100f) + "%";
                 tEcra.text = "ECRÃ INTEIRO:  " + (ITMGraficos.EcraInteiro ? "SIM" : "NÃO") + (Application.isEditor ? "  <size=22>(só no jogo exportado)</size>" : "");
                 tQual.text = "GRÁFICOS:  " + ITMGraficos.Nomes[ITMGraficos.Nivel] + "  <size=22>" + ITMGraficos.Detalhe() + "</size>";
-                tAssist.text = "CONDUÇÃO ASSISTIDA:  " + (ITMAssistencia.Ligada ? "SIM" : "NÃO") + "\n<size=22>(acelera sozinho e não sai da estrada)</size>";
+                tAssist.text = "CONDUÇÃO ASSISTIDA:  " + (ITMAssistencia.Ligada ? "SIM" : "NÃO") + "\n<size=20>(acelera sozinho)</size>";
             };
             System.Func<float, System.Action<float>, Text> linhaVol = (y, mudar) =>
             {
