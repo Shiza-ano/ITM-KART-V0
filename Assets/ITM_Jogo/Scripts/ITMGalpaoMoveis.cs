@@ -54,8 +54,31 @@ namespace ITMJogo
             ITMGaragemTeste.Vitrine(dentro, kart, 5);
         }
 
+        static void Novo(string id, Transform g)
+        {
+            ITMKitModelo.Criar("kr_gm_" + id, g); var b = ITMEstiloNovo.Malha("kr_gm_" + id).malha.bounds;
+            switch (id)
+            {
+                case "persa": case "quadros": break;
+                case "neonkart": Luz(g, new Vector3(0f, 0.6f, 1.2f), new Color(0.5f, 0.8f, 1f), 6f, 1.8f); break;
+                case "sofal": Caixa(g, 0f, 0f, 3.8f, 0.55f, 1.05f); Caixa(g, -1.3f, 1.45f, 1f, 0.55f, 2f); Caixa(g, 0.35f, 1.55f, 1.5f, 0.42f, 0.9f); break;
+                case "elevador": Caixa(g, -1.75f, 0f, 0.5f, 3.6f, 0.6f); Caixa(g, 1.75f, 0f, 0.5f, 3.6f, 0.6f); break;   // passa-se por baixo do kart
+                case "cozinha": Caixa(g, 0f, -1.25f, 5.1f, 2.1f, 0.7f); Caixa(g, 0f, 0.6f, 4.1f, 1f, 0.95f); Luz(g, new Vector3(0f, 1.8f, 0.7f), new Color(1f, 0.85f, 0.6f), 5f, 1.8f); break;
+                case "candeeiro": Caixa(g, 0f, 0f, 0.4f, 2f, 0.4f); Luz(g, new Vector3(1.2f, 1.6f, 0f), new Color(1f, 0.85f, 0.6f), 5f, 2f); break;
+                case "lareira": Caixa(g, 0f, 0f, 1.5f, 1.4f, 1.3f); Luz(g, new Vector3(0f, 0.7f, 0.9f), new Color(1f, 0.55f, 0.2f), 5f, 2.2f).gameObject.AddComponent<ITMGalpaoChama>(); break;
+                case "aquario": Caixa(g, 0f, 0f, 2.2f, 1.7f, 0.65f); Luz(g, new Vector3(0f, 1.3f, 0.8f), new Color(0.4f, 0.8f, 1f), 4f, 1.5f); break;
+                case "bomba": Caixa(g, 0f, 0f, 0.8f, 2f, 0.6f); Luz(g, new Vector3(0f, 1.95f, 0.5f), new Color(1f, 0.95f, 0.8f), 3f, 1.2f); break;
+                case "basquete": Caixa(g, 0f, -0.6f, 1.1f, 3f, 0.9f); break;
+                case "ecra":
+                    Caixa(g, 0f, 0f, 5.6f, 3.2f, 0.4f); if (Fotos.Length == 0) break;
+                    var im = Imagem(g, Fotos[0], new Vector3(0f, 1.85f, 0.05f), 4.45f, 2.52f, 180f, 1f); im.gameObject.AddComponent<ITMGalpaoEcra>(); Luz(g, new Vector3(0f, 1.8f, 1.4f), new Color(0.75f, 0.85f, 1f), 5f, 1.4f); break;
+                default: Caixa(g, b.center.x, b.center.z, b.size.x * 0.92f, b.size.y, b.size.z * 0.9f); break;
+            }
+        }
+
         public static bool Por(string id, Transform g, float alturaTeto)
         {
+            if (ITMEstiloNovo.Malha("kr_gm_" + id) != null) { Novo(id, g); return true; }   // 22/12 (noite): móveis do KIT 5.6
             switch (id)
             {
                 case "luzes":
@@ -200,4 +223,8 @@ namespace ITMJogo
             transform.localPosition = new Vector3(Mathf.Sin(t * 1.7f) * 0.25f, 0.80f + h, z);
         }
     }
+
+    // a chama da salamandra treme; o ecrã gigante passa as pistas (uma a cada 5 s)
+    public class ITMGalpaoChama : MonoBehaviour { Light l; float b; void Start() { l = GetComponent<Light>(); b = l.intensity; } void Update() { l.intensity = b * (0.8f + Mathf.PerlinNoise(Time.time * 6f, 0f) * 0.5f); } }
+    public class ITMGalpaoEcra : MonoBehaviour { int n = -1; void Update() { int k = (int)(Time.time / 5f); if (k == n || ITMGalpaoMoveis.Fotos.Length == 0) return; n = k; GetComponent<Renderer>().sharedMaterial.mainTexture = ITMGalpaoMoveis.Fotos[k % ITMGalpaoMoveis.Fotos.Length]; } }
 }

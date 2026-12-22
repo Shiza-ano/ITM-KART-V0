@@ -20,47 +20,66 @@ namespace ITMJogo
         public static bool Ativo;
         static int contador;
 
-        public class Deco { public string id, nome, desc; public int preco; public Deco(string i, string n, int p, string d) { id = i; nome = n; preco = p; desc = d; } }
+        // raio = espaço que ocupa no chão (m); grupo = 0 oficina, 1 sala, 2 jogos, 3 parede e luz, 4 estrelas
+        public class Deco { public string id, nome, desc; public int preco, grupo; public float raio; public bool novo; public Deco(string i, string n, int p, string d, int g = 1, float r = 1.4f, bool nv = false) { id = i; nome = n; preco = p; desc = d; grupo = g; raio = r; novo = nv; } }
+        public static readonly string[] Grupos = { "OFICINA", "SALA", "JOGOS", "PAREDE E LUZ", "ESTRELAS" };
         public static readonly Deco[] Decos =
         {
-            new Deco("luzes", "CANDEEIROS INDUSTRIAIS", 300, "luz a sério no galpão (adeus lâmpada a piscar)"),
-            new Deco("plantas", "PLANTAS", 250, "verde nos cantos"),
-            new Deco("cafe", "MÁQUINA DE CAFÉ", 350, "para as noites de afinação"),
-            new Deco("tapete", "TAPETE AXADREZADO", 400, "a meta no meio da sala"),
-            new Deco("posters", "PAREDE DE POSTERS", 450, "os pilotos e as pistas na parede"),
-            new Deco("bandeiras", "BANDEIRAS DINO vs MAGMA", 500, "escolhe o teu lado"),
-            new Deco("frigo", "FRIGORÍFICO DE BEBIDAS", 600, "com luz e tudo"),
-            new Deco("bancada", "BANCADA DE FERRAMENTAS", 700, "chaves, painel e macaco hidráulico"),
-            new Deco("pingue", "MESA DE PINGUE-PONGUE", 800, "intervalo entre corridas"),
-            new Deco("neon", "NÉON ITM KART", 900, "o logo a brilhar por cima dos karts"),
-            new Deco("trofeus", "ESTANTE DE TROFÉUS", 1000, "as taças que já ganhaste"),
-            new Deco("jukebox", "JUKEBOX", 1100, "a banda sonora do ITM"),
-            new Deco("sofa", "SOFÁ, TV E CONSOLA", 1200, "o canto do jogo"),
-            new Deco("bilhar", "MESA DE BILHAR", 1400, "para os pilotos descansarem"),
-            new Deco("arcade", "MÁQUINA DE ARCADE ITM", 1500, "o ITM Kart dentro do ITM Kart"),
-            new Deco("podio", "PÓDIO DOS CAMPEÕES", 1800, "1.º, 2.º e 3.º com holofotes"),
-            new Deco("pista", "MINI PISTA DE SLOT CARS", 2000, "uma pista de brinquedo a rodar"),
-            new Deco("dino", "DINO INSUFLÁVEL GIGANTE", 2500, "a mascote do curso, com 6 m"),
+            new Deco("luzes", "CANDEEIROS INDUSTRIAIS", 300, "luz a sério no galpão (adeus lâmpada a piscar)", 3, 1f),
+            new Deco("plantas", "PLANTAS", 250, "verde nos cantos", 1, 1f),
+            new Deco("cafe", "MÁQUINA DE CAFÉ", 350, "para as noites de afinação", 1, 0.8f),
+            new Deco("tapete", "TAPETE AXADREZADO", 400, "a meta no meio da sala", 1, 2.2f),
+            new Deco("posters", "PAREDE DE POSTERS", 450, "os pilotos e as pistas na parede", 3, 4f),
+            new Deco("bandeiras", "BANDEIRAS DINO vs MAGMA", 500, "escolhe o teu lado", 3, 2f),
+            new Deco("frigo", "FRIGORÍFICO DE BEBIDAS", 600, "com luz e tudo", 1, 0.8f),
+            new Deco("bancada", "BANCADA DE FERRAMENTAS", 700, "chaves, painel e macaco hidráulico", 0, 1.9f),
+            new Deco("pingue", "MESA DE PINGUE-PONGUE", 800, "intervalo entre corridas", 2, 1.8f),
+            new Deco("neon", "NÉON ITM KART", 900, "o logo a brilhar por cima dos karts", 3, 3f),
+            new Deco("trofeus", "ESTANTE DE TROFÉUS", 1000, "as taças que já ganhaste", 1, 1.5f),
+            new Deco("jukebox", "JUKEBOX", 1100, "a banda sonora do ITM", 2, 0.9f),
+            new Deco("sofa", "SOFÁ, TV E CONSOLA", 1200, "o canto do jogo", 1, 2.2f),
+            new Deco("bilhar", "MESA DE BILHAR", 1400, "para os pilotos descansarem", 2, 1.8f),
+            new Deco("arcade", "MÁQUINA DE ARCADE ITM", 1500, "o ITM Kart dentro do ITM Kart", 2, 0.9f),
+            new Deco("podio", "PÓDIO DOS CAMPEÕES", 1800, "1.º, 2.º e 3.º com holofotes", 4, 2.2f),
+            new Deco("pista", "MINI PISTA DE SLOT CARS", 2000, "uma pista de brinquedo a rodar", 2, 2.4f),
+            new Deco("dino", "DINO INSUFLÁVEL GIGANTE", 2500, "a mascote do curso, com 6 m", 4, 2.4f),
             // 21/12 (2.ª leva)
-            new Deco("pipocas", "MÁQUINA DE PIPOCAS", 300, "o cheiro do cinema"),
-            new Deco("cacifos", "CACIFOS DOS PILOTOS", 550, "um cacifo para cada um"),
-            new Deco("graffiti", "PAREDE DE GRAFFITI", 650, "ITM em letras gigantes"),
-            new Deco("disco", "BOLA DE ESPELHOS", 750, "a pista de dança do galpão"),
-            new Deco("dj", "MESA DE DJ", 1300, "os pilotos dançam à volta"),
-            new Deco("kartparede", "KART ANTIGO NA PAREDE", 1600, "o primeiro ITM Kart pendurado"),
-            new Deco("magma", "ESTÁTUA DO MAGMA", 2200, "o rival, em pedra de lava"),
-            new Deco("espectro", "HOLOGRAMA DO ESPECTRO", 3000, "ele está sempre a ver..."),
+            new Deco("pipocas", "MÁQUINA DE PIPOCAS", 300, "o cheiro do cinema", 1, 0.8f),
+            new Deco("cacifos", "CACIFOS DOS PILOTOS", 550, "um cacifo para cada um", 0, 3.2f),
+            new Deco("graffiti", "PAREDE DE GRAFFITI", 650, "ITM em letras gigantes", 3, 4f),
+            new Deco("disco", "BOLA DE ESPELHOS", 750, "a pista de dança do galpão", 2, 2f),
+            new Deco("dj", "MESA DE DJ", 1300, "os pilotos dançam à volta", 2, 2.3f),
+            new Deco("kartparede", "KART ANTIGO NA PAREDE", 1600, "o primeiro ITM Kart pendurado", 3, 2f),
+            new Deco("magma", "ESTÁTUA DO MAGMA", 2200, "o rival, em pedra de lava", 4, 1.6f),
+            new Deco("espectro", "HOLOGRAMA DO ESPECTRO", 3000, "ele está sempre a ver...", 4, 1.6f),
+            // 22/12 (noite): 23 móveis novos (malhas kr_gm_*, Ferramentas/remake/kit56/movel56.py)
+            new Deco("persa", "TAPETE PERSA", 350, "aquece qualquer canto", 1, 2.3f, true),
+            new Deco("vaso", "PLANTA GRANDE", 200, "num vaso branco, 2 m", 1, 0.7f, true),
+            new Deco("candeeiro", "CANDEEIRO DE ARCO", 300, "luz por cima do sofá", 1, 0.9f, true),
+            new Deco("poltronas", "DUAS POLTRONAS", 500, "de cabedal, com mesinha", 1, 1.4f, true),
+            new Deco("sofal", "SOFÁ DE CANTO EM CABEDAL", 1300, "cabem 5 e ainda sobra a chaise longue", 1, 2.3f, true),
+            new Deco("mesajantar", "MESA PARA SEIS", 900, "para o jantar da equipa", 1, 1.8f, true),
+            new Deco("lareira", "SALAMANDRA", 1000, "com lenha e chaminé até ao teto", 1, 1.1f, true),
+            new Deco("aquario", "AQUÁRIO", 1400, "9 peixes, nenhum sabe conduzir", 1, 1.2f, true),
+            new Deco("estante", "ESTANTE DE LIVROS", 700, "livros e plantas", 1, 1.2f, true),
+            new Deco("cozinha", "COZINHA COM BALCÃO", 2400, "balcão de pedra e 4 bancos", 1, 2.8f, true),
+            new Deco("elevador", "ELEVADOR DE KARTS", 2000, "um kart a 2 m do chão", 0, 2.2f, true),
+            new Deco("carrinho", "CARRINHO DE FERRAMENTAS", 450, "5 gavetas e um capacete em cima", 0, 0.8f, true),
+            new Deco("pneus", "PILHA DE PNEUS", 250, "10 pneus com risca branca", 0, 1.1f, true),
+            new Deco("bomba", "BOMBA DE GASOLINA ANTIGA", 1200, "com o globo aceso", 0, 0.7f, true),
+            new Deco("mota", "MOTA DE CROSS N.º 12", 2100, "só para a fotografia", 0, 1.2f, true),
+            new Deco("motor", "MOTOR V6 NO CAVALETE", 900, "escapes dourados", 0, 0.8f, true),
+            new Deco("basquete", "TABELA DE BASQUETE", 650, "cesto a 2,85 m", 2, 1.1f, true),
+            new Deco("matrecos", "MATRECOS", 900, "vermelhos contra azuis", 2, 1.1f, true),
+            new Deco("boxe", "SACO DE BOXE", 600, "com as luvas no chão", 2, 0.9f, true),
+            new Deco("simulador", "SIMULADOR DE 3 ECRÃS", 1900, "volante, pedais e banco de competição", 2, 1.4f, true),
+            new Deco("ecra", "ECRÃ GIGANTE", 1700, "4,6 m com as pistas a passar", 2, 2.6f, true),
+            new Deco("neonkart", "NÉON DO KART", 950, "3,8 m de luz na parede", 3, 2.0f, true),
+            new Deco("quadros", "TRÊS QUADROS", 400, "os karts em pintura simples", 3, 1.9f, true),
         };
 
-        // 21/12: personalização (tecla C no galpão)
-        public static readonly string[][] Paredes = { new[] { "6f84a6", "61759a" }, new[] { "5a2a30", "4a2228" }, new[] { "2a4a3a", "223e30" }, new[] { "e8e4da", "d8d2c6" }, new[] { "1a1a22", "121218" } };
-        public static readonly string[] NomesParedes = { "AÇO AZUL", "TIJOLO", "VERDE MILITAR", "BRANCO", "PRETO" };
-        public static readonly string[] Chaos = { "8a8a86", "5a3a22", "2a2e36", "d8d8d8" };
-        public static readonly string[] NomesChaos = { "BETÃO", "MADEIRA", "ASFALTO", "AZULEJO" };
-        public static readonly string[] Neons = { "2563eb", "ff8a2b", "b04aff", "40c070", "ff2a3a" };
-        public static string[] CorParede { get { return Paredes[Mathf.Clamp(PlayerPrefs.GetInt("ITM_Galpao_Parede", 0), 0, Paredes.Length - 1)]; } }
-        public static string CorChao { get { return Chaos[Mathf.Clamp(PlayerPrefs.GetInt("ITM_Galpao_Chao", 0), 0, Chaos.Length - 1)]; } }
-        public static string CorNeon { get { return Neons[Mathf.Clamp(PlayerPrefs.GetInt("ITM_Galpao_Neon", 0), 0, Neons.Length - 1)]; } }
+        // 22/12: as paredes, o chão, o teto... estão em ITMObras (tecla C)
+        public static string CorNeon { get { return ITMObras.Em(ITMObras.Neon).cor; } }
         public static string Nome { get { return PlayerPrefs.GetString("ITM_Galpao_Nome", ""); } }
 
         public static bool Tem(string id) { return ITMProgresso.Flag("adm_galpao") || PlayerPrefs.GetInt("ITM_Deco_" + id, 0) == 1; }
@@ -109,7 +128,7 @@ namespace ITMJogo
         public static void AoCarregar(Scene cena) { Ativo = false; }
     }
 
-    public class ITMGalpaoJogo : MonoBehaviour
+    public partial class ITMGalpaoJogo : MonoBehaviour
     {
         // galpão de 44 x 30 m: x -22..22, z -15..15; o portão é em z = +15
         const float L = 22f, P = 15f, ALT = 9f;
@@ -120,7 +139,7 @@ namespace ITMJogo
         static readonly Color CorCeu = new Color(0.53f, 0.74f, 0.93f); int saltos, idEu;
         float yawCam = 180f, pitchCam = 14f, vy, passo;
         RectTransform palco;
-        Text txtMoedas, txtPct, txtAviso, txtPrompt;
+        Text txtMoedas, txtPct, txtAviso, txtPrompt, txtNome;
         Image barraPct;
         float avisoT;
         bool lojaAberta;
@@ -153,6 +172,8 @@ namespace ITMJogo
             D("dj", new Vector3(0, 0, 0.9f), Vector3.back, 2);
             D("espectro", new Vector3(0, 0, 2.6f), Vector3.back, 0); D("magma", new Vector3(0, 0, 2.6f), Vector3.back, 0);
             D("pipocas", new Vector3(0, 0, -1f), Vector3.forward, 0);
+            for (int i = 0; i < 2; i++) D("sofal", new Vector3(-0.1f + i * 1.15f, 0, 0.1f), Vector3.forward, 1); D("poltronas", new Vector3(0.75f, 0, 0.05f), Vector3.forward, 1);
+            D("matrecos", new Vector3(0, 0, 1f), Vector3.back, 3); D("matrecos", new Vector3(0, 0, -1f), Vector3.forward, 3); D("basquete", new Vector3(0, 0, 3f), Vector3.back, 4); D("boxe", new Vector3(0, 0, 1f), Vector3.back, 3); D("cozinha", new Vector3(0, 0, 2.2f), Vector3.back, 0); D("ecra", new Vector3(0, 0, 3.4f), Vector3.back, 0); D("mota", new Vector3(1.4f, 0, 0), Vector3.left, 0); D("aquario", new Vector3(0, 0, 1.2f), Vector3.back, 0);
             destinos.Add(new Destino { p = new Vector3(-17f, 0, 9.9f), olhar = Vector3.forward, acao = 0 }); destinos.Add(new Destino { p = new Vector3(-15.2f, 0, 9.9f), olhar = Vector3.forward, acao = 0 });
             for (int i = 0; i < 6; i++) destinos.Add(new Destino { p = new Vector3(-14.5f + (i % 3) * 1.6f, 0, 27.5f + (i / 3) * 1.7f), olhar = Vector3.back, acao = 2 });   // a dançar em frente à banda
             for (int i = 0; i < 6; i++) destinos.Add(new Destino { p = new Vector3(Random.Range(-10f, 14f), 0, Random.Range(18f, 38f)), olhar = Random.onUnitSphere, acao = 0 });
@@ -193,8 +214,8 @@ namespace ITMJogo
             Destinos();
             Jogador();
             UI();
-            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; idEu = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
-            Aviso(ITMGalpao.Completo() < 0.1f ? "O TEU GALPÃO ESTÁ VAZIO...\n<size=30>compra decoração, pilotos e karts para o encher</size>" : "BEM-VINDO AO TEU GALPÃO", 4f);
+            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; bool volta = reabrir; Retomar(); idEu = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+            if (!volta) Aviso(ITMGalpao.Completo() < 0.1f ? "O TEU GALPÃO ESTÁ VAZIO...\n<size=30>compra decoração, pilotos e karts para o encher</size>" : "BEM-VINDO AO TEU GALPÃO", 4f);
         }
 
         // ------------------------------------------------------------ materiais e peças
@@ -300,70 +321,9 @@ namespace ITMJogo
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             bool luzes = ITMGalpao.Tem("luzes");
             RenderSettings.ambientLight = luzes ? new Color(0.98f, 0.98f, 1.03f) : new Color(0.62f, 0.62f, 0.70f);
+            var clima = ITMObras.Em(ITMObras.Luz).tipo; if (clima == "quente") RenderSettings.ambientLight *= new Color(1f, 0.86f, 0.70f); else if (clima == "noite") RenderSettings.ambientLight = new Color(0.24f, 0.24f, 0.38f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = CorCeu; RenderSettings.fogStartDistance = 70f; RenderSettings.fogEndDistance = 190f;
             RenderSettings.skybox = null;
-        }
-
-        // ------------------------------------------------------------ o armazém
-        void Estrutura()
-        {
-            var pc = ITMGalpao.CorParede; var cc = ITMGalpao.CorChao;
-            var chao = M(cc, 0f, 0.35f); var parede = M(pc[0], 0f, 0.3f, 0.3f); var parede2 = M(pc[1], 0f, 0.3f, 0.3f);
-            var aco = M("2a2e36", 0f, 0.5f, 0.7f); var amarelo = M("ffc23d");
-            Cubo(raiz, new Vector3(0, -0.25f, 0), new Vector3(2 * L, 0.5f, 2 * P), chao, true).GetComponent<Renderer>().enabled = false;
-            // 22/12: o chão eram 44 x 30 m numa peça só e o URP só dá 8 luzes por peça (por isso os 15 candeeiros quase não
-            // se viam). Agora são placas de betão de 4 m, cada uma apanha as luzes que tem por cima.
-            int nx = Mathf.CeilToInt(2 * L / 4f), nz = Mathf.CeilToInt(2 * P / 4f); float lx = 2 * L / nx, lz = 2 * P / nz;
-            var claro = Mat("chaoA_" + cc, Color.Lerp(ITMUI.Hex(cc), Color.white, 0.14f), 0f, 0.45f); var escuro = Mat("chaoB_" + cc, Color.Lerp(ITMUI.Hex(cc), Color.white, 0.10f), 0f, 0.4f);
-            Cubo(raiz, new Vector3(0, -0.06f, 0), new Vector3(2 * L, 0.1f, 2 * P), M("14161c"));   // juntas entre as placas
-            for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++)
-                Cubo(raiz, new Vector3(-L + lx * (i + 0.5f), -0.05f, -P + lz * (j + 0.5f)), new Vector3(lx - 0.05f, 0.1f, lz - 0.05f), (i * 7 + j * 3) % 5 < 2 ? escuro : claro);
-            // paredes de chapa ondulada (faixas alternadas)
-            for (int k = 0; k < 44; k++)
-            {
-                float x = -L + 0.5f + k;
-                Cubo(raiz, new Vector3(x, ALT / 2, -P), new Vector3(1f, ALT, 0.3f), k % 2 == 0 ? parede : parede2, true);
-                if (Mathf.Abs(x) > 4f) Cubo(raiz, new Vector3(x, ALT / 2, P), new Vector3(1f, ALT, 0.3f), k % 2 == 0 ? parede : parede2, true);
-            }
-            for (int k = 0; k < 30; k++)
-            {
-                float z = -P + 0.5f + k;
-                Cubo(raiz, new Vector3(-L, ALT / 2, z), new Vector3(0.3f, ALT, 1f), k % 2 == 0 ? parede : parede2, true);
-                Cubo(raiz, new Vector3(L, ALT / 2, z), new Vector3(0.3f, ALT, 1f), k % 2 == 0 ? parede : parede2, true);
-            }
-            // portão de enrolar, aberto para o pátio (22/12): o rolo em cima, 0,6 m de chapa à vista e as calhas dos lados
-            B(raiz, PrimitiveType.Cylinder, new Vector3(0, 5.25f, P - 0.35f), new Vector3(0.75f, 4.1f, 0.75f), M("6a7080", 0f, 0.4f, 0.5f)).localRotation = Quaternion.Euler(0, 0, 90f);
-            Cubo(raiz, new Vector3(0, 4.75f, P), new Vector3(8f, 0.7f, 0.12f), M("6a7080", 0f, 0.4f, 0.5f));
-            for (int k = 0; k < 8; k++) Cubo(raiz, new Vector3(-3.5f + k, 4.5f, P - 0.08f), new Vector3(0.5f, 0.2f, 0.05f), k % 2 == 0 ? amarelo : M("1a1a1e"));
-            for (int k = -1; k <= 1; k += 2) Cubo(raiz, new Vector3(k * 4f, 2.6f, P - 0.1f), new Vector3(0.18f, 5.2f, 0.3f), aco);
-            Cubo(raiz, new Vector3(0, 7f, P), new Vector3(8f, 4f, 0.3f), parede, true);
-            Cubo(raiz, new Vector3(0, ALT + 0.15f, 0), new Vector3(2 * L, 0.3f, 2 * P), M("2e3440"));
-            for (int k = 0; k < 7; k++)
-            {
-                float x = -L + 3f + k * 6.3f;
-                if (ITMGalpaoMoveis.Modelo(raiz, "asna", new Vector3(x, ALT - 1.15f, 0)) == null) Cubo(raiz, new Vector3(x, ALT - 0.4f, 0), new Vector3(0.35f, 0.5f, 2 * P), aco);
-                Cubo(raiz, new Vector3(x, ALT - 0.05f, 0), new Vector3(2.4f, 0.1f, 2 * P - 6f), M("c8e0ff", 0.6f));   // claraboia
-            }
-            // linhas amarelas no chão (corredores)
-            Cubo(raiz, new Vector3(0, 0.01f, -9.5f), new Vector3(2 * L - 2f, 0.02f, 0.15f), amarelo);
-            Cubo(raiz, new Vector3(14.5f, 0.01f, 0), new Vector3(0.15f, 0.02f, 2 * P - 2f), amarelo);
-            var sol = Luz(raiz, new Vector3(0, 30, 0), new Color(1f, 0.97f, 0.9f), 100f, 1.05f, LightType.Directional);
-            sol.transform.rotation = Quaternion.Euler(70f, 30f, 0f); sol.shadows = LightShadows.Soft;
-            if (!ITMGalpao.Tem("luzes"))
-            {
-                // galpão novo: uma lâmpada só, caixas e pó
-                B(raiz, PrimitiveType.Cylinder, new Vector3(0, 6.5f, 0), new Vector3(0.02f, 2.5f, 0.02f), M("111111"));
-                B(raiz, PrimitiveType.Sphere, new Vector3(0, 4f, 0), new Vector3(0.3f, 0.35f, 0.3f), M("fff0c0", 2f));
-                Luz(raiz, new Vector3(0, 3.8f, 0), new Color(1f, 0.88f, 0.6f), 18f, 2.2f).gameObject.AddComponent<ITMGalpaoPisca>();
-                var cart = M("a87a4a");
-                var r = new System.Random(3);
-                for (int k = 0; k < 14; k++)
-                {
-                    float x = (float)(r.NextDouble() * 30 - 15), z = (float)(r.NextDouble() * 18 - 8), s = 0.6f + (float)r.NextDouble() * 0.6f;
-                    var cx = Cubo(raiz, new Vector3(x, s / 2, z), new Vector3(s, s, s), cart, true, (float)r.NextDouble() * 90f);
-                    if (ITMGalpaoMoveis.Modelo(raiz, "caixote", new Vector3(x, 0, z), cx.localEulerAngles.y, s) != null) cx.GetComponent<Renderer>().enabled = false;
-                }
-            }
         }
 
         // ------------------------------------------------------------ karts (parede do fundo)
@@ -657,7 +617,10 @@ namespace ITMJogo
         void PorDeco(ITMGalpao.Deco d)
         {
             Transform velho; if (decoT.TryGetValue(d.id, out velho) && velho != null) Destroy(velho.gameObject);
-            var s = Sitio[d.id];
+            decoT.Remove(d.id);
+            if (ITMGalpao.Tem(d.id) && Guardado(d.id)) { pontos.RemoveAll(q => (q.tipo == "deco" || q.tipo == "usar") && q.idx == System.Array.IndexOf(ITMGalpao.Decos, d)); return; }   // nos arrumos
+            if (d.novo && !ITMGalpao.Tem(d.id)) return;   // os móveis novos só aparecem depois de comprados (sem marca no chão)
+            var s = SitioDe(d);
             var g = Grupo(raiz, "Deco_" + d.id, s); decoT[d.id] = g;
             if (!ITMGalpao.Tem(d.id))
             {
@@ -894,13 +857,13 @@ namespace ITMJogo
             Canvas cv; palco = ITMUI.NovoCanvas("UI Galpao", 20, out cv);
             var caixa = ITMUI.Img(palco, "Caixa", "Sprites/painel", new Color(0.05f, 0.10f, 0.24f, 1f));
             ITMUI.PosC(caixa.rectTransform, 260, 92, 460, 140); ITMUI.Contorno(caixa, ITMUI.Laranja, 3f);
-            var t = ITMUI.Txt(caixa.transform, "T", string.IsNullOrEmpty(ITMGalpao.Nome) ? "O MEU GALPÃO" : ITMGalpao.Nome.ToUpperInvariant(), 40, ITMUI.Laranja, TextAnchor.MiddleLeft); ITMUI.Local(t.rectTransform, 0, 38, 420, 50); t.font = ITMUI.FonteTitulo;
+            var t = txtNome = ITMUI.Txt(caixa.transform, "T", string.IsNullOrEmpty(ITMGalpao.Nome) ? "O MEU GALPÃO" : ITMGalpao.Nome.ToUpperInvariant(), 40, ITMUI.Laranja, TextAnchor.MiddleLeft); ITMUI.Local(t.rectTransform, 0, 38, 420, 50); t.font = ITMUI.FonteTitulo;
             var fundoB = ITMUI.Img(caixa.transform, "BarraF", null, new Color(0, 0, 0, 0.5f)); ITMUI.Local(fundoB.rectTransform, -40, -6, 340, 22);
             barraPct = ITMUI.Img(fundoB.transform, "Barra", null, ITMUI.Laranja); barraPct.rectTransform.anchorMin = Vector2.zero; barraPct.rectTransform.anchorMax = new Vector2(0, 1); barraPct.rectTransform.offsetMin = barraPct.rectTransform.offsetMax = Vector2.zero; barraPct.rectTransform.pivot = new Vector2(0, 0.5f);
             txtPct = ITMUI.Txt(caixa.transform, "Pct", "", 26, Color.white, TextAnchor.MiddleRight); ITMUI.Local(txtPct.rectTransform, 170, -6, 100, 30);
             txtMoedas = ITMUI.Txt(caixa.transform, "Moedas", "", 28, ITMUI.Amarelo, TextAnchor.MiddleLeft); ITMUI.Local(txtMoedas.rectTransform, 0, -44, 420, 34);
-            var dicas = ITMUI.Txt(palco, "Dicas", "WASD andar · RATO ou SETAS olhar · SHIFT correr · ESPAÇO saltar (2x) · E interagir / trocar de corpo · C personalizar · ESC menu", 24, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
-            ITMUI.PosC(dicas.rectTransform, 960, 1050, 1200, 36); ITMUI.Contorno(dicas, Color.black, 2f);
+            var dicas = ITMUI.Txt(palco, "Dicas", "WASD andar · RATO ou SETAS olhar · SHIFT correr · ESPAÇO saltar (2x) · E interagir / trocar de corpo · R arrumar móveis · C obras · L loja · ESC menu", 24, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
+            ITMUI.PosC(dicas.rectTransform, 960, 1050, 1700, 36); ITMUI.Contorno(dicas, Color.black, 2f);
             txtPrompt = ITMUI.Txt(palco, "Prompt", "", 34, Color.white, TextAnchor.MiddleCenter); ITMUI.PosC(txtPrompt.rectTransform, 960, 890, 1400, 170); txtPrompt.verticalOverflow = VerticalWrapMode.Overflow; ITMUI.Contorno(txtPrompt, ITMUI.AzulEscuro, 3f);
             txtAviso = ITMUI.Txt(palco, "Aviso", "", 54, ITMUI.Laranja, TextAnchor.MiddleCenter); ITMUI.PosC(txtAviso.rectTransform, 960, 300, 1500, 180); ITMUI.Contorno(txtAviso, ITMUI.AzulEscuro, 4f); txtAviso.font = ITMUI.FonteTitulo;
             Atualizar();
@@ -925,9 +888,10 @@ namespace ITMJogo
             if (lojaAberta) { if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.L)) FecharLoja(); return; }
             if (jogo != null) { Partida(dt); return; }
             if (emOnline) { if (GameObject.Find("UI Online Menu") != null) return; emOnline = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
-            if (Input.GetKeyDown(KeyCode.Escape)) { ITMGalpao.Sair(); return; }
-            if (Input.GetKeyDown(KeyCode.L)) { AbrirLoja(); return; }
-            if (Input.GetKeyDown(KeyCode.C)) { AbrirPersonalizar(); return; }
+            if (levoT == null && Input.GetKeyDown(KeyCode.Escape)) { ITMGalpao.Sair(); return; }
+            if (levoT == null && !sentado && Input.GetKeyDown(KeyCode.R)) { TentarPegar(); return; }
+            if (levoT == null && Input.GetKeyDown(KeyCode.L)) { AbrirLoja(); return; }
+            if (levoT == null && Input.GetKeyDown(KeyCode.C)) { AbrirPersonalizar(); return; }
             yawCam += Input.GetAxis("Mouse X") * 2.4f; pitchCam = Mathf.Clamp(pitchCam - Input.GetAxis("Mouse Y") * 1.6f, -5f, 50f);
             yawCam += ((Input.GetKey(KeyCode.RightArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f)) * 130f * dt;   // 22/12: as setas também rodam a câmara
             pitchCam = Mathf.Clamp(pitchCam + ((Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.DownArrow) ? 1f : 0f)) * 60f * dt, -5f, 50f);
@@ -960,7 +924,7 @@ namespace ITMJogo
             var alvo = jogador.position + Vector3.up * 1.3f;
             camT.position = CamDentro(alvo, alvo + Quaternion.Euler(pitchCam, yawCam, 0) * new Vector3(0, 0.6f, -5.2f));
             camT.LookAt(alvo);
-            Interagir();
+            if (!Arrumar(dt)) Interagir();
             Atualizar();
         }
 
@@ -988,6 +952,7 @@ namespace ITMJogo
             {
                 if (q.tipo == "piloto" && q.idx == idEu) continue;
                 if (q.movel && q.t != null) q.p = q.t.position;
+                if (Mathf.Abs(q.p.y - jogador.position.y) > 2.6f) continue;   // 22/12: estás no 1.º andar e isto está no rés do chão
                 float d = Vector2.Distance(new Vector2(q.p.x, q.p.z), new Vector2(jogador.position.x, jogador.position.z));
                 if (q.movel) d += 0.7f; else if (q.tipo == "loja" || q.tipo == "usar") d -= 1f;   // 22/12: um piloto a passear não rouba o E ao bilhar, ao sofá...
                 if (d < dm) { dm = d; melhor = q; }
@@ -1054,13 +1019,14 @@ namespace ITMJogo
             txtPrompt.text = sentado ? "<size=28>E: LEVANTAR</size>" : texto;
         }
 
-        static readonly string[] Usaveis = { "jukebox", "dj", "sofa", "frigo", "trofeus", "arcade", "podio", "pingue", "bilhar" };
+        static readonly string[] Usaveis = { "jukebox", "dj", "sofa", "sofal", "poltronas", "simulador", "matrecos", "basquete", "boxe", "frigo", "trofeus", "arcade", "podio", "pingue", "bilhar" };
         static string AcaoDe(string id)
         {
             switch (id)
             {
                 case "jukebox": case "dj": return "MUDAR A MÚSICA";
-                case "sofa": return "SENTAR";
+                case "sofa": case "sofal": case "poltronas": return "SENTAR";
+                case "boxe": return "DAR UM MURRO";
                 case "frigo": return "TIRAR UMA BEBIDA";
                 case "trofeus": return "VER AS TAÇAS";
                 case "arcade": return "JOGAR (3 NÍVEIS)";
@@ -1085,8 +1051,9 @@ namespace ITMJogo
                     TocarFaixa();
                     ITMSons.Clique(); Aviso("<size=40>♪ " + Faixas[faixa].Replace("_", " ").ToUpperInvariant() + "</size>", 1.8f);
                     break;
-                case "sofa":
-                    sentado = true; if (t != null) { cc.enabled = false; jogador.position = t.position + Vector3.up * 0.1f; cc.enabled = true; if (modelo != null) modelo.rotation = t.rotation * Quaternion.Euler(0, 180f, 0); }
+                case "boxe": ITMSons.Clique(); if (t != null) { var ab = t.gameObject.GetComponent<ITMGalpaoAbana>(); if (ab == null) ab = t.gameObject.AddComponent<ITMGalpaoAbana>(); ab.Bater(); } break;
+                case "sofa": case "sofal": case "poltronas":
+                    sentado = true; if (t != null) { cc.enabled = false; jogador.position = t.position + Vector3.up * 0.1f; cc.enabled = true; if (modelo != null) modelo.rotation = t.rotation * Quaternion.Euler(0, id == "sofa" ? 180f : 0f, 0); if (id == "poltronas") { cc.enabled = false; jogador.position = t.TransformPoint(new Vector3(-0.75f, 0.12f, 0f)); cc.enabled = true; } }
                     break;
                 case "frigo": ITMSons.Compra(); Aviso("<size=40>GLUP GLUP... +100% DE ENERGIA</size>", 1.6f); break;
                 case "trofeus": Aviso("<size=40>TAÇAS NA ESTANTE: " + ContarTacas() + "</size>", 2f); break;
@@ -1156,37 +1123,6 @@ namespace ITMJogo
             lojaAberta = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             loja = ITMLojaUI.Abrir(palco, () => FecharLoja(), d => { PorDeco(d); Destinos(); if (d.id == "luzes") Ambiente(); });
         }
-        // ------------------------------------------------------------ personalizar (tecla C)
-        void AbrirPersonalizar()
-        {
-            lojaAberta = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
-            var fundo = ITMUI.Img(palco, "Personalizar", null, new Color(0.02f, 0.04f, 0.1f, 0.92f)); ITMUI.Encher(fundo.rectTransform);
-            loja = fundo.gameObject;
-            var t = ITMUI.Txt(fundo.transform, "T", "PERSONALIZAR O GALPÃO", 70, ITMUI.Laranja, TextAnchor.MiddleCenter); ITMUI.PosC(t.rectTransform, 960, 110, 1400, 100); t.font = ITMUI.FonteTitulo;
-            System.Action<string, string[], string[], string, float> Linha = (titulo, cores, nomes, chave, y) =>
-            {
-                var tl = ITMUI.Txt(fundo.transform, "L" + chave, titulo, 36, Color.white, TextAnchor.MiddleRight); ITMUI.PosC(tl.rectTransform, 420, y, 380, 60);
-                for (int i = 0; i < cores.Length; i++)
-                {
-                    int k = i; bool sel = PlayerPrefs.GetInt(chave, 0) == i;
-                    var b = ITMUI.Botao(fundo.transform, chave + i, "Sprites/painel", ITMUI.Hex(cores[i]), nomes != null ? nomes[i] : "", 22, ITMUI.Hex(cores[i]).grayscale > 0.6f ? ITMUI.AzulEscuro : Color.white, () => { PlayerPrefs.SetInt(chave, k); PlayerPrefs.Save(); ITMSons.Passar(); ITMGalpao.Comecar(); });
-                    ITMUI.PosC((RectTransform)b.transform, 720 + i * 230, y, 210, 80); ITMUI.Contorno(b.GetComponent<Image>(), sel ? ITMUI.Laranja : ITMUI.Linha, sel ? 5f : 2f);
-                }
-            };
-            var cp = new string[ITMGalpao.Paredes.Length]; for (int i = 0; i < cp.Length; i++) cp[i] = ITMGalpao.Paredes[i][0];
-            Linha("PAREDES", cp, ITMGalpao.NomesParedes, "ITM_Galpao_Parede", 300);
-            Linha("CHÃO", ITMGalpao.Chaos, ITMGalpao.NomesChaos, "ITM_Galpao_Chao", 430);
-            Linha("NÉON", ITMGalpao.Neons, null, "ITM_Galpao_Neon", 560);
-            var tn = ITMUI.Txt(fundo.transform, "LNome", "NOME", 36, Color.white, TextAnchor.MiddleRight); ITMUI.PosC(tn.rectTransform, 420, 690, 380, 60);
-            var campoBg = ITMUI.Img(fundo.transform, "Campo", "Sprites/painel", ITMUI.Painel); ITMUI.PosC(campoBg.rectTransform, 1170, 690, 900, 80); ITMUI.Contorno(campoBg, ITMUI.Linha, 2f);
-            var tx = ITMUI.Txt(campoBg.transform, "Texto", "", 34, Color.white, TextAnchor.MiddleLeft); ITMUI.Local(tx.rectTransform, 0, 0, 860, 70); tx.supportRichText = false;
-            var campo = campoBg.gameObject.AddComponent<InputField>(); campo.textComponent = tx; campo.characterLimit = 24; campo.text = ITMGalpao.Nome;
-            var ph = ITMUI.Txt(campoBg.transform, "Ph", "ex.: GALPÃO DO AUGUSTO", 34, new Color(1, 1, 1, 0.35f), TextAnchor.MiddleLeft); ITMUI.Local(ph.rectTransform, 0, 0, 860, 70); campo.placeholder = ph;
-            campo.onEndEdit.AddListener(v => { PlayerPrefs.SetString("ITM_Galpao_Nome", v.Trim()); PlayerPrefs.Save(); });
-            var ok = ITMUI.Botao(fundo.transform, "Ok", "Sprites/painel", ITMUI.Laranja, "GUARDAR E VOLTAR", 34, ITMUI.AzulEscuro, () => { PlayerPrefs.SetString("ITM_Galpao_Nome", campo.text.Trim()); PlayerPrefs.Save(); ITMSons.Passar(); ITMGalpao.Comecar(); });
-            ITMUI.PosC((RectTransform)ok.transform, 960, 880, 460, 90);
-        }
-
         void FecharLoja()
         {
             lojaAberta = false; if (loja != null) Destroy(loja); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
@@ -1196,6 +1132,14 @@ namespace ITMJogo
     }
 
     // a lâmpada do galpão vazio a tremeluzir
+    // o saco de boxe abana 1,2 s quando leva um murro
+    public class ITMGalpaoAbana : MonoBehaviour
+    {
+        float t = 9f; Quaternion r0; bool pronto;
+        public void Bater() { if (!pronto) { r0 = transform.localRotation; pronto = true; } if (t > 1.2f) r0 = transform.localRotation; t = 0f; }
+        void Update() { if (t > 1.2f) return; t += Time.deltaTime; transform.localRotation = r0 * Quaternion.Euler(Mathf.Sin(t * 16f) * 9f * Mathf.Max(0f, 1f - t / 1.2f), 0f, 0f); }
+    }
+
     public class ITMGalpaoPisca : MonoBehaviour
     {
         Light l; float b;

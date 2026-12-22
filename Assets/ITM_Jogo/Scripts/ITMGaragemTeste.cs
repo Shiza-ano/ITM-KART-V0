@@ -234,7 +234,7 @@ namespace ITMJogo
         // Brasil 14/22/32/50, Espectro 26/40/56/86. A Coroa continua a só se ganhar.
         public static int PrecoJoias(int k)
         {
-            if (PrecoRaridade[Raridade(k)] < 0) return -1;
+            if (PrecoRaridade[Raridade(k)] < 0 || IdKart(k) == "coroa") return -1;   // 22/12: a Coroa tinha passado a vender-se por 86 joias (a raridade dela mudou); volta a só se ganhar
             int b, i; if (!BiomaDe(k, out b, out i)) return PrecoRaridade[Raridade(k)];
             int[] base_ = { 6, 10, 16, 26 }, passo = { 4, 6, 8, 12 };
             return base_[i] + passo[i] * b;
