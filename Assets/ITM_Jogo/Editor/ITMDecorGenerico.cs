@@ -172,7 +172,7 @@ namespace ITMJogo.Editor
                 int b0 = pv.Count;
                 for (int i = 0; i <= A; i++)
                 {
-                    float t = i / (float)A, rr = raio * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Min(1f, 0.30f + t * 0.70f)), 0.9f) * (1f - t * 0.25f);
+                    float t = i / (float)A, rr = raio * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Min(0.985f, 0.30f + t * 0.70f))), 0.9f) * (1f - t * 0.25f);
                     var c = new Vector3(Mathf.Cos(a0) * dist * (1f - t * 0.35f) + Mathf.Sin(t * 4.5f + fase) * 0.09f * t, t * alt, Mathf.Sin(a0) * dist * (1f - t * 0.35f) + Mathf.Cos(t * 4f + fase) * 0.09f * t);
                     for (int k = 0; k <= L; k++) { float a = k * Mathf.PI * 2f / L + t * 1.6f; pv.Add(c + new Vector3(Mathf.Cos(a) * rr, 0f, Mathf.Sin(a) * rr)); uv.Add(new Vector2(k / (float)L + q * 0.2f, Mathf.Clamp(t * (0.55f + 0.42f * alt), 0.01f, 0.98f))); }
                 }
@@ -394,6 +394,9 @@ namespace ITMJogo.Editor
                 l.shadows = LightShadows.None;
                 return true;
             }
+
+            // 22/12: os picos assentam em encostas: enterram-se para a base não ficar no ar do lado de baixo
+            if (tipo == "g_monte" || tipo == "g_montneve") { float enterra = Mathf.Max(s.x, s.z) * 0.38f; p.y -= enterra; s.y += enterra; }
 
             // nunca no meio da pista: lajes rasas descem para baixo do asfalto; peças grandes encolhem; o resto não se põe
             float yP;

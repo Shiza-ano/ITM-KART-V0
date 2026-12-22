@@ -276,6 +276,14 @@ namespace ITMJogo.Editor
                         for (int l = 0; l < 4; l++) { a[z, x, l] = c[k + l] / 255f; s += a[z, x, l]; }
                         if (s <= 0.001f) a[z, x, 0] = 1f; else for (int l = 0; l < 4; l++) a[z, x, l] /= s;
                     }
+                // 22/12: nas encostas a sério vê-se a rocha (só nos mapas com 'camadasTam', que têm a rocha na 3.ª camada)
+                if (ex.camadasTam != null && ex.camadasTam.Length == 4 && ex.camadasTam[2] > 0f)
+                    for (int z = 0; z < 256; z++)
+                        for (int x = 0; x < 256; x++)
+                        {
+                            float t = Mathf.InverseLerp(27f, 41f, td.GetSteepness(x / 255f, z / 255f) + Mathf.PerlinNoise(x * 0.11f, z * 0.11f) * 10f - 5f) * 0.92f;
+                            for (int l = 0; l < 4; l++) a[z, x, l] = a[z, x, l] * (1f - t) + (l == 2 ? t : 0f);
+                        }
                 td.SetAlphamaps(0, 0, a);
             }
             string cam0 = pasta + "/Terreno.asset";

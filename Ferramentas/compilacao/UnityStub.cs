@@ -1272,6 +1272,7 @@ namespace UnityEngine
         public void SetHeights(int x, int y, float[,] h) { }
         public float[,] GetHeights(int x, int y, int w, int h) { return new float[w, h]; }
         public void SetAlphamaps(int x, int y, float[,,] a) { }
+        public float GetSteepness(float x, float y) { return 0f; }
         public float GetHeight(int x, int y) { return 0f; }
     }
     public class Terrain : Behaviour

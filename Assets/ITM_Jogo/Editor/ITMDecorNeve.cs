@@ -94,7 +94,9 @@ namespace ITMJogo.Editor
                     if (tapado) continue;
                 }
                 string nm = p.m.name;
-                if (nm.Contains("Cone") || nm.Contains("Pir") || nm.Contains("ITMNovo_kr_pk_")) continue;   // 21/12: ficavam discos de neve a flutuar por cima dos pinheiros
+                if (nm.Contains("Cone") || nm.Contains("Pir") || nm.Contains("ITMNovo_kr_pk_") || nm.StartsWith("ITM_Pico") || nm.StartsWith("ITM_Gelo")
+                    || nm.StartsWith("ITM_Rocha") || nm.StartsWith("ITM_Cristal") || nm.StartsWith("ITM_Fogo")) continue;   // 22/12: idem, chapas brancas a voar por cima das rochas
+
                 Mesh forma; Vector3 c, e;
                 float tLocal = EspNeve / escY;
                 if (nm.Contains("Esfera") || nm.Contains("Sphere"))

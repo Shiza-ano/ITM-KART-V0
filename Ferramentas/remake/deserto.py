@@ -31,8 +31,8 @@ alt = .30 * g1 + .22 * g2 + .10 * g3 - .55 * tr + .16 * marcas + 1.4 * cv2.Gauss
 guarda('rk_estrada_deserto', mix(.42 + .12 * g1 + .07 * g2 - .26 * tr + .035 * marcas) + g3[..., None] * 5 + (p > .05)[..., None] * (56 * (p[..., None] - .8)), alt, .5, 'rk_estrada_terra')
 def ex(nome, f):
     c = R + '/Editor/Mapas/' + nome + '.json'; d = json.load(open(c)); s = isinstance(d['extra'], str); e = json.loads(d['extra']) if s else d['extra']; f(e); d['extra'] = json.dumps(e, ensure_ascii=False) if s else e; json.dump(d, open(c, 'w'), ensure_ascii=False, separators=(',', ':'))
-def canyon(e): e.update(estrada='rk_estrada_deserto', estradaCor='ffe6cc', camadas=['rk_deserto', 'rk_deserto', 'rk_rocha', 'rk_deserto'], camadasTam=[14, 9, 24, 11])
-ex('ITM_Canyon', canyon); ex('ITM_CanyonAB', lambda e: (canyon(e), e.update(solInt=2.3)))
+def canyon(e): e.update(estrada='rk_estrada_deserto', estradaCor='d8b498', camadas=['rk_deserto', 'rk_deserto', 'rk_rocha', 'rk_deserto'], camadasTam=[14, 9, 24, 11])
+ex('ITM_Canyon', canyon); ex('ITM_CanyonAB', lambda e: (canyon(e), e.update(solInt=2.3, estradaCor='c49a80')))
 def falesia(e): e['camadas'][2] = 'rk_rocha'; e['camadasTam'] = [0, 0, 20, 0]
 for m in ('ITM_Descida', 'ITM_MonacoAB', 'ITM_TemploAura'): ex(m, falesia)
 def ev(e): e['camadasTam'] = [0, 0, 22, 0]
