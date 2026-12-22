@@ -202,11 +202,12 @@ namespace ITMJogo
                 case ITMCondicoes.Clima.Chuva:
                     chuva = Particulas("ITM_Chuva", new Color(0.82f, 0.88f, 0.97f, 0.42f), 3200, 26f, new Vector3(0.03f, 1.1f, 0.03f), true);
                     Molhado(0.72f, 0.82f);
-                    PorPocas(14);
+                    PorPocas(Longo() ? 48 : 18, false);
                     Nevoeiro(ITMCondicoes.HoraAtual == ITMCondicoes.Hora.Noite ? new Color(0.07f, 0.08f, 0.13f) : new Color(0.55f, 0.6f, 0.68f), 40f, 420f);
                     { var sl = Sol(); ITMCeu.Chuva(ITMCondicoes.HoraAtual == ITMCondicoes.Hora.Noite || (sl != null && sl.intensity < 1.2f)); if (sl != null && sl.intensity > 1.3f) { sl.intensity *= 0.6f; sl.color = Color.Lerp(sl.color, new Color(0.8f, 0.86f, 0.95f), 0.7f); } }
                     break;
                 case ITMCondicoes.Clima.Neve:
+                    PorPocas(Longo() ? 60 : 22, true);   // 22/12: manchas de neve na estrada (pedido do Augusto)
                     neve = Particulas("ITM_Neve", new Color(1f, 1f, 1f, 0.95f), 3000, 3.4f, new Vector3(0.16f, 0.12f, 0.12f), false);
                     Molhado(0.35f, 1.15f);
                     ITMNeveMapa.Aplicar();   // REMAKE: o mapa inteiro fica com neve
@@ -303,7 +304,10 @@ namespace ITMJogo
         }
 
         // poças: pontos ao calhas no meio da estrada; passar por cima tira 10 km/h (2,8 m/s) uma vez por poça
-        void PorPocas(int n)
+        // 22/12: na chuva são poças, na neve são manchas de neve calcada; em cima delas o kart fica com menos 45 % de aderência
+        // durante 0,8 s (além dos 10 km/h). O Trenó, o Rabelo e a Coroa LENDA passam por cima sem perder nada.
+        static bool Longo() { string c = SceneManager.GetActiveScene().name; foreach (var m in ITMMapas.Lista) if (m.cena == c) return m.ab; return false; }
+        void PorPocas(int n, bool gelo)
         {
             var pista = GameObject.Find("ITM_Pista");
             if (pista == null) return;
@@ -319,9 +323,9 @@ namespace ITMJogo
             // 21/12: poças de recorte irregular e transparentes, coladas à inclinação da estrada (eram elipses pretas opacas)
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
             mat.mainTexture = ITMTransparencia.TexPoca(); if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", mat.mainTexture);
-            mat.color = new Color(0.20f, 0.25f, 0.32f, 0.62f); if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", mat.color);
+            mat.color = gelo ? new Color(0.95f, 0.98f, 1f, 0.93f) : new Color(0.20f, 0.25f, 0.32f, 0.62f); if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", mat.color);
             ITMTransparencia.Por(mat);
-            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.95f);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", gelo ? 0.35f : 0.95f);
             for (int i = 0; i < n; i++)
             {
                 var p = cands[(int)((i + 0.5f) / n * cands.Count + Random.Range(-3, 4) + cands.Count) % cands.Count];
@@ -333,8 +337,12 @@ namespace ITMJogo
                 if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out hp, 5f, ~(1 << 2), QueryTriggerInteraction.Ignore)) { nn = hp.normal; p = hp.point + nn * 0.03f; }
                 g.transform.position = p;
                 g.transform.rotation = Quaternion.LookRotation(-nn, Quaternion.Euler(0, Random.Range(0f, 360f), 0) * Vector3.forward);
-                g.transform.localScale = new Vector3(Random.Range(3f, 4.8f), Random.Range(2.4f, 3.8f), 1f);
+                g.transform.localScale = gelo ? new Vector3(Random.Range(4.5f, 7f), Random.Range(3.5f, 5.5f), 1f) : new Vector3(Random.Range(3.4f, 5.6f), Random.Range(2.8f, 4.4f), 1f);
                 g.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                if (gelo)   // segunda camada, mais pequena e alta: dá espessura à neve
+                {
+                    var g2 = Instantiate(g, g.transform.parent); g2.transform.position = p + nn * 0.05f; g2.transform.localScale *= 0.68f; g2.transform.Rotate(0, 0, 70f, Space.Self);
+                }
                 pocas.Add(p);
             }
         }
@@ -366,11 +374,13 @@ namespace ITMJogo
                     foreach (var p in pocas)
                     {
                         var d = rb.position - p; d.y = 0f;
-                        if (d.sqrMagnitude > 4.4f) continue;
+                        if (d.sqrMagnitude > (ITMCondicoes.Atual == ITMCondicoes.Clima.Neve ? 7f : 4.8f)) continue;
                         var vel = rb.linearVelocity;
                         float s = vel.magnitude;
                         if (s > 3f) rb.linearVelocity = vel * ((s - 2.8f) / s);
                         pocaT[rb] = Time.time;
+                        if (k.baseStats.Grip < 0.93f)   // quem tem um LENDA "sem clima" fica com a aderência inteira e não derrapa
+                            k.AddPowerup(new ArcadeKart.StatPowerup { PowerUpID = "ITM_Mancha", MaxTime = 0.8f, modifiers = new ArcadeKart.Stats { Grip = -0.45f * k.baseStats.Grip } });
                         break;
                     }
                 }

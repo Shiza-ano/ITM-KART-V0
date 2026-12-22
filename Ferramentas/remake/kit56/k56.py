@@ -135,7 +135,7 @@ class Mod:
                 for t in((0,1,2),(0,2,3)):
                     for k in t: V.append(G[q[k]]);N.append(NN[q[k]]);U.append((q[k][1]/nu*(uvk or (1,1))[0],q[k][0]/nv*(uvk or (1,1))[1]))
         s.tri(mat,V,N if liso else None,U if uvk else None)
-    def pedra(s,mat,c,t,sem=0,sub=2,ru=.28,achata=True):
+    def pedra(s,mat,c,t,sem=0,sub=2,ru=.28,achata=True,corte=.62):
         """rocha facetada: icosfera deformada (c = centro da base)"""
         ph=(1+5**.5)/2; v=[(-1,ph,0),(1,ph,0),(-1,-ph,0),(1,-ph,0),(0,-1,ph),(0,1,ph),(0,-1,-ph),(0,1,-ph),(ph,0,-1),(ph,0,1),(-ph,0,-1),(-ph,0,1)]; F=[(0,11,5),(0,5,1),(0,1,7),(0,7,10),(0,10,11),(1,5,9),(5,11,4),(11,10,2),(10,7,6),(7,1,8),(3,9,4),(3,4,2),(3,2,6),(3,6,8),(3,8,9),(4,9,5),(2,4,11),(6,2,10),(8,6,7),(9,8,1)]
         v=[A(x,float)/np.linalg.norm(x) for x in v]
@@ -148,7 +148,7 @@ class Mod:
             for a,b,c_ in F: x,y,z=me(a,b),me(b,c_),me(c_,a); G+=[(a,x,z),(b,y,x),(c_,z,y),(x,y,z)]
             F=G
         rg=np.random.default_rng(sem); W=A(v); q=np.ones(len(W))
-        for _ in range(9): d=rg.normal(size=3); d/=np.linalg.norm(d); k=W@d; q=np.where(k>.62,q*(.62/np.maximum(k,.62)),q)   # cortes planos
+        for _ in range(9): d=rg.normal(size=3); d/=np.linalg.norm(d); k=W@d; q=np.where(k>corte,q*(corte/np.maximum(k,corte)),q)   # cortes planos
         q*=1+ru*.35*np.sin(W@rg.normal(size=3)*4+rg.uniform(0,6))+rg.normal(0,ru*.09,len(W)); W=W*q[:,None]; 
         if achata: W[:,1]=np.maximum(W[:,1],-.45)
         W=(W-[0,W[:,1].min(),0])/A([2,max(1e-3,np.ptp(W[:,1])),2])*A(t,float)
