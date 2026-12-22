@@ -557,7 +557,7 @@ namespace ITMJogo
             }
         }
 
-        static bool guardado; static float escala0, sombras0; static int msaa0; static float lod0;
+        static bool guardado; static float escala0, sombras0; static int msaa0, mapa0; static float lod0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Arranque() { Aplicar(); }
@@ -571,13 +571,24 @@ namespace ITMJogo
                 if (!guardado)
                 {
                     guardado = true; escala0 = urp.renderScale; sombras0 = urp.shadowDistance; msaa0 = urp.msaaSampleCount; lod0 = QualitySettings.lodBias;
-                    if (Application.isEditor) Application.quitting += Repor;   // no Editor não estraga o asset do URP
+                    mapa0 = LerInt(urp, "mainLightShadowmapResolution"); if (Application.isEditor) Application.quitting += Repor;   // no Editor não estraga o asset do URP
                 }
                 urp.renderScale = Escala[n];
                 urp.shadowDistance = Sombras[n]; Cascatas(urp, n == 3 ? 4 : n == 0 ? 1 : 2);   // 21/12: 4 cascatas desenhavam o mapa 5 vezes por imagem
                 urp.msaaSampleCount = Msaa[n];
+                // 22/12 (sonda no Mónaco: 40 ms por imagem, 12 das sombras e 7,5 do SSAO): o mapa das sombras passa de 4096 para 2048
+                // (só o ULTRA fica com 4096) e o SSAO só fica no ALTO e no ULTRA
+                Por(urp, "mainLightShadowmapResolution", n == 3 ? 4096 : n == 0 ? 1024 : 2048);
+                foreach (var f in Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.ScriptableRendererFeature>()) if (f.name.StartsWith("SSAO")) f.SetActive(n >= 2);
             }
             QualitySettings.lodBias = Lod[n];
+        }
+
+        static int LerInt(object urp, string nome) { var p = urp.GetType().GetProperty(nome); return p != null ? (int)p.GetValue(urp, null) : 0; }
+        static void Por(object urp, string nome, int v)
+        {
+            var p = urp.GetType().GetProperty(nome); if (p == null || v <= 0) return; var s = p.GetSetMethod(true);
+            if (s != null) s.Invoke(urp, new object[] { v });
         }
 
         static void Cascatas(object urp, int n)
@@ -589,7 +600,8 @@ namespace ITMJogo
         static void Repor()
         {
             var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
-            if (urp != null && guardado) { urp.renderScale = escala0; urp.shadowDistance = sombras0; Cascatas(urp, 4); urp.msaaSampleCount = msaa0; }
+            if (urp != null && guardado) { urp.renderScale = escala0; urp.shadowDistance = sombras0; Cascatas(urp, 4); urp.msaaSampleCount = msaa0; Por(urp, "mainLightShadowmapResolution", mapa0); }
+            foreach (var f in Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.ScriptableRendererFeature>()) if (f.name.StartsWith("SSAO")) f.SetActive(true);
             QualitySettings.lodBias = lod0;
         }
     }
