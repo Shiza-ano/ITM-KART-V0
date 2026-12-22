@@ -620,7 +620,7 @@ namespace ITMJogo
         public void MostrarEscudo(Color cor)
         {
             if (bolha == null) bolha = CriarBolha();
-            var r = bolha.GetComponent<Renderer>(); if (r != null) r.sharedMaterial.color = cor;
+            var r = bolha.GetComponent<Renderer>(); if (r != null) { if (r.sharedMaterial.HasProperty("_Forca")) cor.a = 0.95f; r.sharedMaterial.color = cor; }
         }
 
         // REMAKE: PÁGINA EM BRANCO — perde o item (ou o poder, que volta a carregar desde o início)
@@ -641,10 +641,14 @@ namespace ITMJogo
             b.transform.SetParent(transform, false);
             b.transform.localPosition = new Vector3(0, 0.6f, 0);
             b.transform.localScale = new Vector3(2.4f, 2.0f, 2.8f);
-            var sh = Shader.Find("Sprites/Default");
+            // 22/12: era um disco azul liso; agora é uma bolha de vidro (forte no contorno, quase transparente ao centro)
+            var sh = Resources.Load<Shader>("ITM_Shaders/ITM_Bolha"); bool vidro = sh != null;
+            if (!vidro) sh = Shader.Find("Sprites/Default");
             var m = new Material(sh);
-            m.color = new Color(0.35f, 0.75f, 1f, 0.28f);
+            m.color = vidro ? new Color(0.35f, 0.80f, 1f, 0.95f) : new Color(0.35f, 0.75f, 1f, 0.28f);
+            if (vidro) { m.SetFloat("_Forca", 1.9f); m.SetFloat("_Iris", 0.18f); }
             b.GetComponent<Renderer>().sharedMaterial = m;
+            b.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return b;
         }
     }

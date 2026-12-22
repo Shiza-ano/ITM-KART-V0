@@ -38,7 +38,7 @@ namespace ITMJogo.Editor
             bool brilha = (c & Brilha) != 0, metal = (c & Metal) != 0;
             string nome = "G_" + (c & 0xFFFFFF).ToString("X6") + (brilha ? "_luz" : "") + (metal ? "_metal" : "") + (tex != null ? "_" + tex : "");
             return Mat(nome, tex != null ? Color.Lerp(Color.white, cor, 0.35f) : cor, tex, metal ? 0.75f : 0.2f,
-                brilha ? (Color?)(cor * 2.2f) : null, null, false, metal ? 0.7f : 0f);
+                brilha ? (Color?)(cor * 1.45f) : null, null, false, metal ? 0.7f : 0f);
         }
 
         static Material MatFaixa(int c)
