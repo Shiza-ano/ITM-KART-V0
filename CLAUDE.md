@@ -16,7 +16,7 @@ Tarefas e estado do trabalho a partir de 21/11/2026: `NovodeChats.md` (ler e atu
 - Se o código usar uma API do Unity que falte nos stubs, acrescentar só a assinatura (com o nome REAL do Unity) em
   `Ferramentas/compilacao/UnityStub.cs` (ou `KartStub.cs` / `EditorStub.cs`).
 
-REMAKE (22/12): tudo o que é novo está resumido no ponto 37 de `NovodeChats.md` (kit 5.6, personagens, karts, menu, galpão). Ler antes de mexer.
+REMAKE (22/12): tudo o que é novo está resumido nos pontos 37 e 38 de `NovodeChats.md` (kit 5.6, personagens, karts, menu, galpão). Ler antes de mexer.
 
 ## Fechar cada tarefa
 ```

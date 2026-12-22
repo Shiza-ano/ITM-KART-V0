@@ -558,3 +558,13 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - `exporta.py` volta a chamar o `prep()` para declarar as cores novas (sem isso saem cinzentas #C0C0C0).
 - Ao testar no Editor, nunca deixar a caixa de pesquisa da Hierarchy em edição: prende o teclado e o jogo não recebe teclas.
 - Falta: cartas das versões (prata, ouro, possuído, equipas) para as skins 39 a 90 (usam a carta normal). Testes: `REMAKE/TESTE_2026-12-22.md`.
+
+## 38. 22/12, noite (Opus 5.6) — feedback das 20:38 (17 capturas)
+- **Colégio de Gaia = o da RUA PÁDUA CORREIA (não é o Colégio NOVO de Gaia).** Mapa feito de raiz em `Ferramentas/remake/kit56/mapas23.py colgaia()` com peças de `colegio56.py` (fachada da rua, 166, mural, pátio em U, corpo com escadaria, `cg_tunel` = corredor do Setor D, capela, ExpoColgaia).
+- **Mapas refeitos** (`python3 mapas23.py <nome>`): colgaia, monaco (ordem real das curvas e porto a nascente), pizzaria (planta da FNAF 1; mascotes de desenho nosso), arena (topos abertos, LED, bairro com lojas), batalha (selva/forte do Dino contra terras do Magma, UM gigante de cada), gaia (Ribeira de Gaia), porto (por cima do mapa atual: Jardim do Morro e catenária), mechaespectro (NOVO: `ITM_MechaEspectro`). Peças em `pecas23.py`, gente em `gente56.py`, planta vista de cima: `planta56.py`.
+- **Regra de sítios**: cais, caves e rabelos = Gaia; ponte, metro e Jardim do Morro = Porto.
+- `prev56.py` mostrava tudo AO ESPELHO até às 21:00 (corrigido): textos e bandeiras têm de se ler bem na pré-visualização.
+- **Menu**: céu `Ferramentas/remake/ceu_menu.py`; `ITMMenuLuta` (Dino contra Magma, ciclo 9,2 s), `ITMMenuGigante` (Espectro), Paulo = pose 7.
+- **Galpão**: `Bairro()` = o que se vê à volta do pátio (`gx_fora`, `gx_canto`, casas, lojas, gente); uma música só.
+- **Danças**: 12 novas em `Ferramentas/remake/dancas/` → `dancas.bytes`; o chão é respeitado em todas (`SubirAoChao`).
+- Paulo ao estilo do Claude (só imagem, fora do jogo): `/home/claude/paulo/paulo.py`.
