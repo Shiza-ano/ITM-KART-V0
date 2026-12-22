@@ -1,6 +1,7 @@
 """Mapas refeitos com o feedback da noite de 22/12. python3 mapas23.py colgaia,monaco,..."""
 from mapa56 import *
 import subprocess
+INTERIOR,INTERIOR2=64,128
 PT=['pt_casa%d'%i for i in range(10)]; VILA=['g_vila1','g_vila2','g_vila3']; SP=['sp_predio%d'%i for i in range(8)]
 def zona(c,x0,z0,x1,z1): c.oc.append((((x0+x1)/2,(z0+z1)/2),math.hypot(x1-x0,z1-z0)/2,[(x0,z0),(x1,z0),(x1,z1),(x0,z1)]))
 def gente(c,ns,n,area,e=1.0,y=None,folga=1.0):
@@ -11,73 +12,79 @@ def gente(c,ns,n,area,e=1.0,y=None,folga=1.0):
     return k
 def tira_malhas(c,*pre): c.m.objs=[o for o in c.m.objs if not o['t'].startswith(pre)]
 def colgaia():
-    velho=json.loads(subprocess.check_output(['git','show','8e7d8d7f4:Assets/ITM_Jogo/Editor/Mapas/ITM_Colgaia.json'],cwd=AQ+'/../../..'))['objs']
-    c=C.abrir('ITM_Colgaia',JOGO|{'candeeiro','campo','pavilhao','pista_vermelha','cesto','placa_itm','pintura_chao'},3,lambda o:o['t'].startswith('painel') and o['t'][7:] not in('placa_internato','placa_setor_a','cartaz_escola')); P=c.P; F=lambda n,x,y,z,ry=0,e=1,col=0:c.kr(n,x,y,z,ry,e,col,True)
+    """COLÉGIO DE GAIA de raiz (22/12, 21:24), com a planta tirada das fotos: a Rua Pádua Correia com o bloco comprido e o 166, o portão ao
+    lado do mural, o pátio em U com a escadaria ao fundo, o corredor do Setor D por dentro da ala norte, pavilhão, campo e a volta por trás"""
+    pts=[(130,-100,0,7.6,22),(-82,-100,0,7.2,17),(-82,-58,0,6.6,17),(60,-58,0,6.8,18),(60,-9,0,6.6,18),(-24,-9,0,5.6,16),(-24,64,0,5.6,16),(-92,72,0,6.4,18),(-92,172,0,6.6,26),(96,172,0,7.4,30),(104,104,0,7.4,34),(152,58,0,7.4,26),(152,-100,0,7.6,24)]
+    base=lambda X,Z:np.clip((np.maximum(np.abs(X-30)-215,np.abs(Z-36)-215))/60,0,1)*7
+    def cam(t):
+        k=t.d-t.w; C_=np.zeros(t.H.shape+(4,)); em=lambda x0,z0,x1,z1:(t.X>=x0)&(t.X<=x1)&(t.Z>=z0)&(t.Z<=z1); C_[...,0]=1
+        for z in((-230,-126,260,-72),(-100,-74,96,10),(76,-100,100,-60)): C_[em(*z)]=(0,0,1,0)
+        for z in((-46,2,0,62),(-114,60,-68,150),(100,6,140,40)): C_[em(*z)]=(0,0,0,1)
+        p=k<2.2; C_[p]=C_[p]*.3+np.array([0,0,0,.7]); return C_
+    ex=dict(ceu='dia',camadas=['relva','rk_asfalto','rk_calcada','rk_betao'],muro='granito',sol='fff0d8',solInt=2.4,solAlt=42,solRumo=35,ceuTopo='5a9ae4',ceuChao='f4f2ea',nevoeiroCor='e4e6e4',nevIni=260,nevFim=950,estradaInterior='piso_escola',estradaInterior2='madeira',ambiente='b4b8b8',estrada='rk_estrada_asfalto',ceuHdri='kloofendal')
+    c=novo('ITM_Colgaia','colgaia',poli(pts,18),3,ex,base,cam,margem=130); P=c.P; c.oc=[]; F=lambda n,x,z,ry=0,e=1,col=0,y=0:c.kr(n,x,y,z,ry,e,col,True); kf=lambda x,z:int(P.arvore.query((x,z))[1])
     def lote(n,x,z,ry=0,e=1,col=1):
-        ok=c.por(n,x,z,ry,e,col,folga=1.4); print('NAO COUBE',n,x,z) if not ok else 0; return ok
-    # ---- corredor do Setor D: o edifício inteiro passa por cima da pista
-    ks=list(range(85,135,4)); 
-    for k in ks: p=P.P[k]; F('cg_tunel',p[0],p[1],p[2],float(P.yaw[k]))
-    for k,s in((82,-1),(137,1)): p=P.P[k]; F('cg_portal',p[0],p[1],p[2],float(P.yaw[k]))
-    zona(c,-78,-72,26,-49)
-    for n_,k in enumerate(range(85,135,2)):
+        ok=c.por(n,x,z,ry,e,col,folga=1.2,y=0); print('NAO COUBE',n,x,z) if not ok else 0; return ok
+    # ---- 1. RUA: passeio, gradeamento, bloco comprido com o 166 (à esquerda de quem o vê da rua), mural e portão
+    for i,x in enumerate((-38,-13.1,11.8,36.7,61.6)): lote('cg_rua166' if i==0 else 'cg_rua',x,-79.4,180)
+    lote('cg_mural',-57.5,-85.5,180); [c.por('cg_gradim',x,-89.6,0,1,0,folga=.4,y=0) for x in range(-60,72,8)]; lote('cg_portal',0,0) if False else 0
+    k=kf(-82,-80); p=P.P[k]; F('cg_gate',p[0],p[2],float(P.yaw[k]))
+    x=-196
+    while x<206:
+        n=c.r.choice(PT); lo,hi=tam(n); w=hi[0]-lo[0]; c.por(n,x+w/2,-113.5-hi[2],0,1,1,folga=1.5,y=0); x+=w+.05
+    for x in range(-188,200,17): c.m.add('carro',(x,0,-110.7),90,(1,1,1),c.r.randrange(6)) if c.r.random()<.55 and P.arvore.query((x,-110.7))[0]>9.2 else 0
+    c.por('cg_paragem',20,-110.6,0,1,0,folga=.8); 
+    # ---- 2. PÁTIO: ala norte, escadaria ao fundo da reta (nascente), alas do lado
+    for x in(-.4,24.5,49.4): lote('cg_ala',x,12.3,180)
+    lote('cg_ala',-47.6,12.3,180); lote('cg_ala',-72.6,12.3,180); lote('cg_corpo',82.5,-33.5,-90); lote('cg_ala',84.5,-57,-90); lote('cg_ala',84.5,-10,-90)
+    lote('cg_xadrez',34,-33.5); lote('cg_jogo',12,-24.5,0,1,0)
+    for x in(-52,-46.8,-41.6,-36.4,-31.2,-26,-20.8): lote('cg_tenda',x,-22.5,180); lote('cg_tenda',x,-45.5,0)
+    lote('gt_plateia',-6,-41,0); lote('gt_plateia',4,-41,0); lote('gt_plateia',14,-41,0)
+    for x,z in((-60,-33),(22,-45),(46,-24),(46,-45),(24,-21.5),(-12,-33)): c.por('cg_arvore',x,z,x*9,1.15,1,folga=1,y=0)
+    for x in(12,36,60): c.por('cg_vaso',x,3.2,0,.7,1,folga=.6,y=0)
+    for z in(-24.4,-42.6): c.por('cg_vaso',74.3,z,0,.8,1,folga=.6,y=0)
+    for x in(-48,-30,-10,18,40): lote('jm_candeeiro',x,-34 if x not in(-30,) else -30,0,1,0)
+    print('alunos',gente(c,['gt_escola0','gt_escola1','gt_escola0','gt_pe0'],34,(-62,-48,48,-19),y=0)); gente(c,['gt_escola0','gt_escola1'],8,(68,-24,78,-1),y=0)
+    # ---- 3. CORREDOR DO SETOR D: edifício inteiro por cima da pista, cacifos, portas, quadros de avisos
+    a,b=kf(-24,7.5),kf(-24,46); ks=list(range(a,b,4)); 
+    for k in ks: p=P.P[k]; F('cg_tunel',p[0],p[2],float(P.yaw[k]))
+    F('cg_portal',P.P[a-3][0],P.P[a-3][2],float(P.yaw[a-3])); F('cg_portal',P.P[ks[-1]+3][0],P.P[ks[-1]+3][2],float(P.yaw[ks[-1]+3])); zona(c,-35,0,-13,52)
+    for j,k in enumerate(range(a-1,ks[-1]+3,2)):
         for s in(-1,1):
-            q=P.ponto(k,s*(P.W[k]+2.02)); 
-            if not any(o['t'].startswith('painel') and math.hypot(o['p'][0]-q[0],o['p'][2]-q[2])<2.9 for o in c.m.objs): F('cg_cacifos',q[0],q[1],q[2],float(P.yaw[k])-90*s) 
-        if n_%5==2: c.luz(k,0,4.2,20,1.9,'fff0d8')
-    # ---- pátio em U (ExpoColgaia): ala nascente do corredor + corpo central com a escadaria + alas
-    F('cg_corpo',-52,0,-19,90,1,1); zona(c,-62,-32,-36,-7); lote('cg_ala',-56,-38.5,90,.9) if False else 0
-    # ala ao lado do corpo central (poente), virada para o pátio
-    
-    
-    # tendas em fila dupla e alunos
-    for x in range(-24,26,5): lote('cg_tenda',x,-42.5,0)
-    for x in range(-24,30,5): lote('cg_tenda',x,2.5,180)
-    lote('cg_canteiro',30,-20); lote('gt_plateia',-22,-19,-90); lote('gt_plateia',-14,-19,-90)
-    c.por('av_velha_verde',30,-20,0,.45,0,folga=1,ocupa=False,forca=True)
-    for o in c.m.objs:
-        if o['t'] in('cesto','pintura_chao'): x,z=o['p'][0],o['p'][2]; zona(c,x-1.5,z-1.5,x+1.5,z+1.5) if o['t']=='cesto' else 0
-    gente(c,['gt_escola0','gt_escola1','gt_pe0','gt_escola0'],26,(-32,-37,38,-2))
-    # ---- capela, adro da rua com árvores, muro e portão
-    lote('cg_capela',77,-54,-90); lote('cg_ala',74,-18,-90); lote('cg_rua166',-54.5,-88.2,180,.95); lote('cg_rua',-30.4,-88.2,180,.95); lote('cg_rua',-6.3,-88.2,180,.95); lote('cg_rua',17.8,-88.2,180,.95); lote('cg_mural',37,-95,180); lote('cg_mural',49.2,-95,180); [lote('cg_gradim',x,-99.2,0) for x in range(-62,54,8)]
-    # ---- Setor A por trás da galeria do 1.º andar, e colunata por baixo
-    for x in(-27,-1,25): lote('cg_ala',x,33.5,180,.96)
-    # ---- campo: bancada, balizas, vedação, público
-    ca=next(o for o in c.m.objs if o['t']=='campo'); cx,cz=ca['p'][0],ca['p'][2]; 
-    lote('cg_bancada',cx-10,cz-32.5,0) ; lote('cg_bancada',cx+12,cz-32.5,0)
-    zona(c,cx-50,cz-27,cx+50,cz+27)
-    F('cg_baliza',cx-46.5,.06,cz,-90,1); F('cg_baliza',cx+46.5,.06,cz,90,1)
-    for x in range(-48,49,6):
-        for z in(-28.5,28.5): lote('cg_grade',cx+x,cz+z,0) if abs(z)>0 and z>0 else 0
-    # ---- pavilhão e atletismo reservados, ginásio, piscina
-    for o in c.m.objs:
-        if o['t'] in('pavilhao','pista_vermelha'): x,z=o['p'][0],o['p'][2]; a,b=o['s'][0]/2+1,o['s'][2]/2+1; zona(c,x-a,z-b,x+a,z+b)
-    lote('cg_piscina',131,-46,90); lote('cg_ginasio',-127,62,90,1.1); lote('cg_ginasio',140,-2,-90,1); lote('cg_tras',150,82,-90,1); lote('cg_tras',-124,-34,90); lote('cg_tras',-124,-3,90); lote('cg_estatua',86,-76); [c.por('cg_barreira',160,z,-90,1,1) for z in range(-90,60,8)]
-    # ---- rua: casas de Gaia só do lado de fora do colégio
-    velhas=[o for o in velho if o['t']=='casa_porto']
-    x=-186
-    while x<186:
-        n=c.r.choice(PT); lo,hi=tam(n); w=hi[0]-lo[0]; c.por(n,x+w/2,-124-hi[2],0,1,1,folga=1.5); x+=w+.05
-    for i in range(P.N):   # muro só junto à rua
-        if i%4==0 and P.P[i,2]<-95:
-            for l in(1,-1):
-                x,z=c.lado(i,l*(P.W[i]+3.0)); 
-                if z>-103 and not(-104<x<54): c.por('cg_muro',x,z,P.yaw[i]+(-90 if l>0 else 90),1,1,folga=1.6)
-    c.enche(['cg_paragem'],3,1.2,4,area=(-150,-125,150,-116))
-    # vizinhança por fora do campus
-    c.enche(PT+VILA,130,26,130,alinha=True,area=(-230,-230,250,250),incl=.7) if False else 0
-    n=0
-    for _ in range(7000):
-        if n>=190: break
-        x,z=c.r.uniform(-225,230),c.r.uniform(-215,240)
-        if -150<x<170 and -118<z<146: continue
-        if c.por(c.r.choice(PT+VILA),x,z,math.degrees(math.atan2(10-x,10-z))//15*15,1,1,folga=5): n+=1
-    # jardins: árvores a sério, bancos, alunos sentados na relva
-    c.enche(['av_velha_verde','av_velha_verde','av_velha_dourada'],16,4,22,(.5,.7),1,area=(-108,-98,150,146)); c.enche(['g_oliveira'],10,3,18,(.8,1),0,area=(-108,-98,150,146))
-    for _ in range(26): i=c.r.randrange(P.N); x,z=c.lado(i,c.r.choice((-1,1))*(P.W[i]+c.r.uniform(3.2,8))); c.por(c.r.choice(['gt_chao0','gt_chao1','gt_escola1']),x,z,P.yaw[i]+c.r.choice((90,-90)),1,0,folga=1.6)
-    c.m.objs+=[o for o in velho if o['t'] in('arvore','carro','banco') and livre(c,o,2) and (o['t']!='carro' or o['p'][2]<-95)]
-    c.m.objs=[o for o in c.m.objs if not(o['t']=='arvore' and o['p'][1]<-1)]
-    c.gravar()
+            q=P.ponto(k,s*(P.W[k]+2.1)); yw=float(P.yaw[k])-90*s; t=(j+(s>0)*2)%4
+            if t in(0,2): F('cg_cacifos',q[0],q[2],yw)
+            elif t==1: q=P.ponto(k,s*(P.W[k]+2.34)); c.m.add('painel:'+('porta_sala' if j%3 else 'porta_lab'),(q[0],0,q[2]),yw,(1.4,2.7,.08),0x24543f)
+            else: q=P.ponto(k,s*(P.W[k]+2.34)); c.m.add('painel:quadro_avisos',(q[0],1.3,q[2]),yw,(2.4,1.5,.06),0x5a3a20)
+        if j%4==1: c.luz(k,0,4.2,20,2.0,'fff0d8')
+    for k in range(a-2,ks[-1]+3): P.flags[k]|=INTERIOR
+    # ---- 4. PAVILHÃO (a pista passa por dentro), balneários e ginásio
+    c.m.add('pavilhao',(-92,0,116),0,(36,10,56)); zona(c,-111,87,-73,145)
+    for k in range(kf(-92,90),kf(-92,142)): P.flags[k]|=INTERIOR2
+    lote('cg_tras',-128,60,90); lote('cg_ginasio',-132,112,90,1.05); lote('cg_piscina',-60,38,90,.9)
+    # ---- 5. CAMPO, bancadas, balizas, vedação, pista de atletismo
+    c.m.add('campo',(4,.04,122),90,(52,1,96)); zona(c,-47,94,55,150); F('cg_baliza',-42.5,122,-90,1,1,.06); F('cg_baliza',50.5,122,90,1,1,.06)
+    for x in(-24,-2,20): lote('cg_bancada',x,88.5,0)
+    for x in range(-45,58,6): c.por('cg_grade',x,152.5,0,1,1,folga=1,y=0)
+    for z in range(97,150,6): c.por('cg_grade',58.5,z,90,1,1,folga=1,y=0)
+    c.m.add('pista_vermelha',(70,.05,122),0,(10,1,60)); zona(c,64,91,76,153)
+    for _ in range(9): F('gt_pe1',c.r.uniform(-34,42),c.r.uniform(100,144),c.r.uniform(0,360))
+    # ---- 6. VOLTA POR TRÁS: bloco das traseiras, capela, barreira acústica da via rápida e bairro
+    lote('cg_tras',119,-34,90); lote('cg_tras',119,2,90); lote('cg_capela',116,-72,-90,.95); lote('cg_estatua',102,-86) ; lote('cg_tras',30,54,0); lote('cg_tras',62,54,0) or lote('cg_tras',60,52,0); 
+    for i in range(0,P.N,4):
+        p=P.P[i]
+        if p[0]>140 and -80<p[2]<50: x,z=c.lado(i,P.W[i]*1.0+4.6); x2,z2=c.lado(i,-P.W[i]-4.6); c.por('cg_barreira',x if x>p[0] else x2,p[2],-90,1,1,folga=2,y=0)
+    zona(c,-112,-75,100,20); n=0
+    for _ in range(9000):
+        if n>=230: break
+        x,z=c.r.uniform(-215,270),c.r.uniform(-205,275)
+        if -112<x<166 and -112<z<184: continue
+        n+=bool(c.por(c.r.choice(PT+VILA+['sp_predio1']),x,z,math.degrees(math.atan2(30-x,36-z))//15*15,1,1,folga=4))
+    # ---- jardins e alunos
+    c.oc.pop(-1-n) if False else 0
+    c.enche(['cg_arvore'],60,3,24,(1.0,1.5),1,area=(-112,20,150,180)); c.enche(['cg_arvore','av_velha_verde'],26,3,18,(.8,1.0),1,area=(-140,-90,175,190)); c.enche(['g_oliveira'],8,3,18,(.8,1),0,area=(90,-100,140,100))
+    for _ in range(60): i=c.r.randrange(P.N); x,z=c.lado(i,c.r.choice((-1,1))*(P.W[i]+c.r.uniform(2.6,6))); c.por(c.r.choice(['gt_escola0','gt_escola1','gt_chao0'] if z>-90 else ['gt_escola0','gt_pe0','gt_pe1']),x,z,P.yaw[i]+c.r.choice((90,-90)),1,0,folga=1.3)
+    for x,z,r in((-14,-28,90),(14,-28,-90)): c.m.add('cesto',(x,0,z),r,(1,1,1)) if False else 0
+    jogo(c,candeeiros=14,rampas=((.86,5),)); k=kf(100,130); c.m.add('bola_gigante',P.ponto(k),P.yaw[k],(3.6,4.4,4.6),COLIDE); c.gravar()
 def livre(c,o,r):
     x,z=o['p'][0],o['p'][2]; q=[(x-r,z-r),(x+r,z-r),(x+r,z+r),(x-r,z+r)]; return not any((x-a[0])**2+(z-a[1])**2<(R_+r*1.5)**2 and sat(q,k) for a,R_,k in c.oc)
 

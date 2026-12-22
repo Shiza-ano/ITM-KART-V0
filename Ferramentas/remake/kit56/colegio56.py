@@ -19,7 +19,7 @@ def rua_f(m,w,n,porta=False):
     p=w/n; V=[]
     for f in(1,2,3):
         for i in range(n):
-            if porta and i<2: V.append((p*i+.35,HP*f+1.25,p-.7,1.5)); continue
+            if porta and i>=n-2: V.append((p*i+.35,HP*f+1.25,p-.7,1.5)); continue
             for k in(0,1): V.append((p*i+.55+k*(p-1.1)/2+.12,HP*f+.55,(p-1.1)/2-.34 if p<4 else .85,2.45))
     m.parede('f_k5_reboco@b4c2b6',w,HP*4,V,.24,'c_9aa09c',vidro='v_4a5c66',barras=(0,2)); pilares(m,w,n,HP*4,PIL,.5,.2)
     for f in(1,2,3): m.cxf(BET,(0,HP*f-.2,.16),(w,.5,.62)); m.cxf(BET,(0,HP*f-.62,.06),(w,.42,.2))
@@ -29,7 +29,7 @@ def rua_f(m,w,n,porta=False):
         for k in range(int((p-.5)/.3)): m.cxf('c_b8c0b4',(x-(p-.5)/2+.15+k*.3,1.95,.08),(.03,1.1,.03))
         for k in range(1,4): m.cxf('c_b8c0b4',(x,1.95+k*.28,.08),(p-.55,.03,.03))
     if porta:
-        x=-w/2+p*1.5; m.cxf('c_1a1c20',(x,0,.1),(p-.7,2.95,.1)); m.cxf(PED,(x,2.95,.12),(p-.4,.25,.2))
+        x=w/2-p*1.5; m.cxf('c_1a1c20',(x,0,.1),(p-.7,2.95,.1)); m.cxf(PED,(x,2.95,.12),(p-.4,.25,.2))
         for k in range(12): m.cxf('c_1e3f8a',(x-(p-.8)/2+.1+k*(p-.9)/11,.05,.2),(.05,2.8,.05))
         for y in(.1,1.0,1.9,2.8): m.cxf('c_1e3f8a',(x,y,.2),(p-.8,.06,.05))
         texto(m,'c_f0ece0','166',(x-p*.62,2.2,.2),.34)
@@ -215,3 +215,37 @@ def cg_estatua(m):
     m.cx(GRA,(0,0,0),(2.6,.4,2.6),b=.06)
     for a in(0,60,120):
         with m.em((0,2.3,0),a,rx=90): m.toro('m_2f6bea',(0,0,0),1.7,.16,24,8)
+
+@mod
+def cg_xadrez(m):
+    """tabuleiro de xadrez gigante pintado no pátio, com peças de meio metro"""
+    for i in range(8):
+        for j in range(8): m.cx('c_f2f0ea' if (i+j)%2 else 'c_22242a',(-3.5+i,0,-3.5+j),(1,.04,1))
+    def peca(x,z,c,t):
+        h=[.55,.75,.95,1.1][t]; m.torno('c_'+c,[(.3,0),(.3,.1),(.16,.2),(.11,h*.6),(.2,h*.68),(.09,h*.76)],(x,.04,z),10); m.esf('c_'+c,(x,.04+h*.86,z),h*.17,8,6)
+        if t==3: m.cx('c_'+c,(x,.04+h,z),(.06,.24,.06)); m.cx('c_'+c,(x,.12+h,z),(.18,.06,.06))
+        if t==2: m.torno('c_'+c,[(.16,0),(.2,.16)],(x,h*.92,z),8)
+    for i in range(8): peca(-3.5+i,-3.5,'f8f6f0',[2,1,1,3,2,1,1,2][i]); peca(-3.5+i,3.5,'2a2c34',[2,1,1,3,2,1,1,2][i])
+    for x,z in((-3.5,-2.5),(-2.5,-1.5),(-.5,.5),(1.5,-2.5),(2.5,-.5)): peca(x,z,'f8f6f0',0)
+    for x,z in((-3.5,2.5),(-1.5,1.5),(.5,1.5),(1.5,2.5),(3.5,.5)): peca(x,z,'2a2c34',0)
+@mod
+def cg_jogo(m):
+    """jogo da macaca e caracol às cores pintados no chão (como na foto do pátio)"""
+    C=['e8483a','f2b41e','3aa0c8','5ab05a','e88ab0','8a5ac8']
+    for i in range(12): m.cx('c_'+C[i%6],(-6+i,0,0),(.92,.035,1.6)); m.cx('c_ffffff',(-6+i,.02,0),(.3,.03,.5))
+    for k in range(20): a=k*.55; r_=.5+k*.14; m.cx('c_'+C[k%6],(10+math.cos(a)*r_,0,math.sin(a)*r_),(.7,.035,.55),ry=-math.degrees(a))
+@mod
+def cg_vaso(m): m.torno('c_2a2c32',[(.42,0),(.6,.9),(.66,.95),(.5,.95)],n=14); m.torno('f_k5_pedra@3f7a3a',[(.2,.9),(.85,1.3),(.7,2.1),(.35,2.9),(0,3.3)],n=10)
+@mod
+def cg_arvore(m):
+    """plátano do pátio: tronco inclinado, copa larga em cachos"""
+    m.tubo('f_k5_tabuas@6a5444',[(0,-.2,0),(.1,1.6,.05),(.0,3.2,.1)],.2,8); [m.tubo('f_k5_tabuas@6a5444',[(0,2.6,.1),(math.cos(a)*1.3,4.1,math.sin(a)*1.3)],.1,5) for a in(0,1.6,3.1,4.7)]
+    for i in range(15): a=i*2.4; q=2.1*math.sqrt(i/15); m.pedra('c_'+m.r.choice(['4a7a38','5a8a40','3f6e34','6a9a48']),(math.cos(a)*q,4.5+m.r.uniform(-.3,.9)-q*.18,math.sin(a)*q),(1.25,.85,1.25),i+3,1)
+
+@mod
+def cg_gate(m):
+    """portão do colégio: dois pilares de granito, grade azul aberta e o nome por cima (a pista passa em z)"""
+    for s in(-1,1): m.cx(GRA,(s*9,0,0),(1.5,6.2,1.5),b=.08); m.cx(BET,(s*9,6.2,0),(1.9,.3,1.9),b=.05); m.esf('f_granito@e4e0d8',(s*9,6.95,0),.5,12,8); [m.cx('c_1e3f8a',(s*8.1,.1,.8+k*.34),(.07,3.4,.07)) for k in range(12)]; [m.cx('c_1e3f8a',(s*8.1,y,2.7),(.1,.1,4.0)) for y in(.2,1.8,3.4)]
+    m.cx('c_123a5c',(0,5.0,0),(16.6,1.3,.4),b=.06)
+    for ry in(0,180):
+        with m.em((0,0,0),ry): texto(m,'c_ffffff','COLÉGIO DE GAIA',(0,5.3,.23),.72)
