@@ -62,7 +62,7 @@ def meta_pasta(p):
         open(p + '.meta', 'w').write("fileFormatVersion: 2\nguid: %s\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n" % uuid.uuid5(uuid.NAMESPACE_URL, 'itm-rk/pasta/' + p).hex)
 
 
-ELENCO = json.load(open('/home/claude/prev/elenco.json'))
+ELENCO = json.load(open('/home/claude/prev/elenco.json')) if os.path.exists('/home/claude/prev/elenco.json') else dict(chars={})
 
 
 def cabeca(i):

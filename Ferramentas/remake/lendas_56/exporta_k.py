@@ -105,7 +105,7 @@ def faz(k,prev=None):
     macicas=[o for o in simples if np.ptp(pts(o),0).min()>3.2 and cheia(o)>.1]
     def escolhe(n_,lim,de=None): 
         cand=(simples if de is None else de)[:lim]; ids=[res.index(o) for o in corpo+mec+bv+cand]; sub=[res[i] for i in ids]; q=ligadas(sub,list(range(len(corpo+mec)))) if corpo+mec else set(range(len(sub))); return [sub[i] for i in range(len(corpo+mec+bv),len(sub)) if i in q][:n_]
-    e3=escolhe(max(2,len(ex)//14),max(6,len(ex)//8)); e4=escolhe(max(5,int(len(simples)*.22)),int(len(simples)*.34)+4); e1=[] if k in('kombi','eletrico','coroa','nave','trex') else escolhe(2,10,macicas) if corpo else (macicas or ex)[:3]
+    e3=escolhe(max(2,len(ex)//14),max(6,len(ex)//8)); e4=escolhe(max(5,int(len(simples)*.22)),int(len(simples)*.34)+4); e1=[] if k in('kombi','eletrico','coroa','nave','trex','colegio') else escolhe(2,10,macicas) if corpo else (macicas or ex)[:3]
     def monta(itens,limite):
         Q=[]; tt=sum(tot(O) for O,_ in itens) or 1; q=min(1,limite/tt); 
         for O,mu in itens:

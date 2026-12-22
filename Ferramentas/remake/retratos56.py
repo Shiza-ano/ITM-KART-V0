@@ -28,10 +28,14 @@ def render(pg, q, w, h, out):
         if q.get('fov') == 26:              # cabeça: do pescoço para cima
             y = int(im.height * (1 - PESC.get((i, v), .45))) + 14; a = im.split()[3]
             corte = Image.new('L', im.size, 0); corte.paste(255, (0, 0, im.width, y)); from PIL import ImageChops
-            im.putalpha(ImageChops.multiply(a, corte.filter(ImageFilter.GaussianBlur(3)))); im.save(out); return
+            im.putalpha(ImageChops.multiply(a, corte.filter(ImageFilter.GaussianBlur(3))))
+            if v:                           # só a cabeça: sem as faíscas soltas das versões
+                import numpy as np; from scipy import ndimage as nd; A = np.array(im); L, n = nd.label(A[..., 3] > 60)
+                if n > 1: m = nd.binary_dilation(L == 1 + np.argmax(nd.sum(np.ones_like(L), L, range(1, n + 1))), iterations=2); A[~m] = 0; im = Image.fromarray(A)
+            im.save(out); return
     bb = im.getbbox() or (0, 0) + im.size; im = im.crop(bb)
     if w == h:                              # retrato: a cabeça enche a faixa (metade de cima)
-        k = min(w * .92 / im.width, h * .98 / im.height); k = min(k, 1.0 * h / im.height)
+        k = min(w * .8 / im.width, h * .8 / im.height)
     else: k = min(w * .94 / im.width, h * .9 / im.height)
     im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS); o = Image.new('RGBA', (w, h), (0, 0, 0, 0)); o.paste(im, ((w - im.width) // 2, h - im.height - int(h * .04)), im); o.save(out)
 
