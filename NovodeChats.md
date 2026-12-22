@@ -526,3 +526,11 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - Sítios onde o piloto encravou 1 vez: Rio A-B (amostra 1593), Porto A-B (819 e 1676), Mónaco A-B (797).
 - Ordens ao Unity sem rato: escrever `atualizar`, `mapas` ou `volta` em `teste/ordem.txt`. O áudio do Unity está em MUTE a pedido dele (de noite).
 - Tarefa A: `refaz.py` feito para as 91; `cena.py` a fazer as imagens em `/home/claude/chars/img_<id>.jpg`; falta o zip.
+
+### 36c. Ponto às 03h30 de 22/12
+- 2.º 2b (versão 11) feito e testado: 34 voltas completas (tabela em `REMAKE/TESTE_2026-12-21.md`; Evereste passou de 78 resgates para 1).
+- Versão 12 (scripts `evereste_montes.py`, `arvores_fogo.py`, `deserto.py`, `clube_casas.py`, `faixa_itm.py`, `parede_pizzaria.py`; malhas `PicoMalha`, `GeloMalha`,
+  `CristalMalha`, `FogoMalha` em `ITMDecorGenerico.cs`; tipos novos `g_monte`, `g_montneve`, `g_gelo`, `g_fogo`).
+- **Tarefa A pronta**: zip com 30 folhas (base + 2 skins, 5.5 vs 5.6). **Tarefa B pronta**: 24 karts LENDA de raiz (`Ferramentas/remake/lendas_56/`, `cena_k.py novo|velho <kart>`),
+  zip com 24 folhas. AMBAS à espera da aprovação do Augusto; não há nada delas no jogo.
+- Depois de aprovar os karts: exportar com `exportar()` (blender_comum), pôr as cores novas em `ITMEstiloNovo` (materiais com nome novo), broca separada (`K.broca`), rodas novas.
