@@ -10,6 +10,7 @@ namespace ITMJogo
         static System.Func<string, Material> cores;
         static Material Cor(string nome)
         {
+            if (nome.Length > 2 && (nome[1] == '_' || nome.StartsWith("ta_"))) return ITMKitModelo.Mat(nome);   // peças do KIT 5.6
             if (cores == null) cores = ITMEstiloNovo.CoresPaleta(new[] { "2563eb", "ffc93c", "2a2e36", "d8dde5", "itm", "40e0ff" }, false);
             return cores(nome);
         }

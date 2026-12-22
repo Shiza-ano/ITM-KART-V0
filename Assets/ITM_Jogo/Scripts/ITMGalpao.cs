@@ -53,7 +53,7 @@ namespace ITMJogo
         };
 
         // 21/12: personalização (tecla C no galpão)
-        public static readonly string[][] Paredes = { new[] { "4a5468", "3e4758" }, new[] { "5a2a30", "4a2228" }, new[] { "2a4a3a", "223e30" }, new[] { "e8e4da", "d8d2c6" }, new[] { "1a1a22", "121218" } };
+        public static readonly string[][] Paredes = { new[] { "6f84a6", "61759a" }, new[] { "5a2a30", "4a2228" }, new[] { "2a4a3a", "223e30" }, new[] { "e8e4da", "d8d2c6" }, new[] { "1a1a22", "121218" } };
         public static readonly string[] NomesParedes = { "AÇO AZUL", "TIJOLO", "VERDE MILITAR", "BRANCO", "PRETO" };
         public static readonly string[] Chaos = { "8a8a86", "5a3a22", "2a2e36", "d8d8d8" };
         public static readonly string[] NomesChaos = { "BETÃO", "MADEIRA", "ASFALTO", "AZULEJO" };
@@ -299,7 +299,7 @@ namespace ITMJogo
         {
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             bool luzes = ITMGalpao.Tem("luzes");
-            RenderSettings.ambientLight = luzes ? new Color(1.12f, 1.12f, 1.16f) : new Color(0.62f, 0.62f, 0.70f);
+            RenderSettings.ambientLight = luzes ? new Color(0.98f, 0.98f, 1.03f) : new Color(0.62f, 0.62f, 0.70f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = CorCeu; RenderSettings.fogStartDistance = 70f; RenderSettings.fogEndDistance = 190f;
             RenderSettings.skybox = null;
         }
@@ -535,7 +535,7 @@ namespace ITMJogo
         void Patio()
         {
             var g = new GameObject("Patio").transform; g.SetParent(raiz, false);
-            var relva = M("6fae4e", 0f, 0.1f); var calc = M("b9b2a4", 0f, 0.2f); var calc2 = M("a8a193", 0f, 0.2f); var asf = M("4a4e58", 0f, 0.25f);
+            var relva = M("5f9a44", 0f, 0.1f); var calc = M("a39b8c", 0f, 0.2f); var calc2 = M("948c7d", 0f, 0.2f); var asf = M("4a4e58", 0f, 0.25f);
             Cubo(g, new Vector3(0, -0.3f, 60f), new Vector3(260f, 0.5f, 260f), relva);
             Colisor(g, new Vector3(0, -0.25f, 30f), new Vector3(60f, 0.5f, 34f));
             for (int i = 0; i < 11; i++) for (int j = 0; j < 8; j++) Cubo(g, new Vector3(-20f + i * 4f, -0.04f, 17f + j * 4f), new Vector3(3.96f, 0.08f, 3.96f), (i * 5 + j * 3) % 4 == 0 ? calc2 : calc);
@@ -583,7 +583,7 @@ namespace ITMJogo
                 if (at > aq) { m.mainTextureScale = new Vector2(aq / at, 1f); m.mainTextureOffset = new Vector2((1f - aq / at) / 2f, 0f); } else { m.mainTextureScale = new Vector2(1f, at / aq); m.mainTextureOffset = new Vector2(0f, (1f - at / aq) / 2f); }
             }
             var pl = Cubo(g, new Vector3(0, 6.75f, 0.15f), new Vector3(5.4f, 0.95f, 0.18f), M(ab ? "12224f" : "3a3f4c", 0f, 0.4f)); Cubo(g, new Vector3(0, 6.22f, 0.2f), new Vector3(5.4f, 0.1f, 0.2f), M(ab ? cor : "5a6070", ab ? 1.2f : 0f));
-            string n = hist ? ITMHistoria.Biomas[b].nome : NomePorta(b); Placa(g, n, new Vector3(0, 6.75f, 0.26f), n.Length > 14 ? 0.36f : 0.5f, ab ? "ffffff" : "9aa6c0", 180f);
+            string n = hist ? ITMHistoria.Biomas[b].nome : NomePorta(b); Placa(g, n, new Vector3(0, 6.75f, 0.26f), n.Length > 14 ? 0.5f : 0.7f, ab ? "ffffff" : "9aa6c0", 180f);
             if (hist) Placa(g, ab ? "★ " + ITMHistoria.EstrelasBioma(b) + " / 48" : "FECHADA", new Vector3(0, 0.75f, -0.05f), 0.34f, ab ? "ffd84a" : "ff6a6a", 180f);
             if (ab) Luz(g, new Vector3(0, 2.4f, 1.4f), ITMUI.Hex(cor), 6f, 2f);
             pontos.Add(new Ponto { p = g.TransformPoint(new Vector3(0, 0, 1.2f)), tipo = "porta", idx = b, t = g });
