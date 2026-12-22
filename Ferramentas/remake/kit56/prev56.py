@@ -49,7 +49,7 @@ def modelos(ns,out,cols=4,W=480,H=400):
         if me is None: continue
         poe(me,(0,0,0)); V=np.array([v.co for v in me.vertices]); lo,hi=V.min(0),V.max(0); c=(lo+hi)/2; r=np.linalg.norm(hi-lo)/2
         g=bpy.data.meshes.new('g'); g.from_pydata([(-99*r,-99*r,lo[2]-.01),(99*r,-99*r,lo[2]-.01),(99*r,99*r,lo[2]-.01),(-99*r,99*r,lo[2]-.01)],[],[(0,1,2,3)]); g.materials.append(material('c_8c9099')); bpy.context.scene.collection.objects.link(bpy.data.objects.new('g',g)); luz(os.environ.get('LUZ','dia'))
-        d=np.array([.62,.42,1.0]); d/=np.linalg.norm(d); cc=np.array([-c[0],c[2],c[1]]); camara(cc+d*r*float(os.environ.get('Z','2.5')),cc,38); sc=bpy.context.scene; sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.filepath='/tmp/_m.jpg'; bpy.ops.render.render(write_still=True); im=cv2.imread('/tmp/_m.jpg'); cv2.putText(im,n,(6,18),0,.55,(0,0,0),3); cv2.putText(im,n,(6,18),0,.55,(255,255,255),1); ims.append(im)
+        d=np.array([.62,.42,1.0]); d/=np.linalg.norm(d); cc=np.array([-c[0],c[2],c[1]]); camara(cc+d*r*float(os.environ.get('Z','2.5')),cc,38); sc=bpy.context.scene; sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.filepath='/tmp/_m.jpg'; bpy.ops.render.render(write_still=True); im=cv2.flip(cv2.imread('/tmp/_m.jpg'),1); cv2.putText(im,n,(6,18),0,.55,(0,0,0),3); cv2.putText(im,n,(6,18),0,.55,(255,255,255),1); ims.append(im)
     while len(ims)%cols: ims.append(np.zeros_like(ims[0]))
     cv2.imwrite(out,np.vstack([np.hstack(ims[i:i+cols]) for i in range(0,len(ims),cols)]),[1,88])
 def mapa(nome,idx,out,alt=5.0):
@@ -86,7 +86,7 @@ def mapa(nome,idx,out,alt=5.0):
         p=Q[k%N,:3]; a=Q[(k+9)%N,:3]; b=Q[(k-4)%N,:3]
         if os.environ.get('CIMA'): h=float(os.environ['CIMA']); c0=Q[:,:3].mean(0); camara(c0+[0,h,-h*.55],c0,28)
         else: camara(b+[0,alt,0],a+[0,2.2,0],19)
-        sc.render.filepath='/tmp/_p.jpg'; bpy.ops.render.render(write_still=True); im=cv2.imread('/tmp/_p.jpg'); cv2.putText(im,str(k),(8,28),0,.9,(0,255,255),2); ims.append(im)
+        sc.render.filepath='/tmp/_p.jpg'; bpy.ops.render.render(write_still=True); im=cv2.flip(cv2.imread('/tmp/_p.jpg'),1); cv2.putText(im,str(k),(8,28),0,.9,(0,255,255),2); ims.append(im)
         if os.environ.get('CIMA'): break
     c=2 if len(ims)>1 else 1
     while len(ims)%c: ims.append(np.zeros_like(ims[0]))

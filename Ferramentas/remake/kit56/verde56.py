@@ -4,7 +4,7 @@ def bandeira():
     m=Mod(3); m.cil('m_c8ccd2',(0,-.4,0),.06,6.2,8); m.esf('m_d8b050',(0,5.85,0),.12,10,6); f=lambda u,v:(.06+2.7*u,3.9+1.85*v-.10*u*u,.16*math.sin(u*7.5)*u)
     for sg in(1,-1):
         for i in range(9):
-            P=lambda a,b:np.array(f(a,b)); u0,u1=i/9,(i+1)/9; q=[P(u0,0),P(u1,0),P(u1,1),P(u0,1)]; n=np.cross(q[1]-q[0],q[3]-q[0]); n/=np.linalg.norm(n); n*=sg; uv=[(u0,0),(u1,0),(u1,1),(u0,1)] if sg>0 else [(1-u0,0),(1-u1,0),(1-u1,1),(1-u0,1)]
+            P=lambda a,b:np.array(f(a,b)); u0,u1=i/9,(i+1)/9; q=[P(u0,0),P(u1,0),P(u1,1),P(u0,1)]; n=np.cross(q[1]-q[0],q[3]-q[0]); n/=np.linalg.norm(n); n*=sg; uv=[(u0,0),(u1,0),(u1,1),(u0,1)] if sg<0 else [(1-u0,0),(1-u1,0),(1-u1,1),(1-u0,1)]
             q=[p+n*.004 for p in q]; o=(0,1,2,0,2,3) if sg>0 else (0,2,1,0,3,2); m.tri('t_br_bandeira',np.array([[q[k] for k in o[:3]],[q[k] for k in o[3:]]]),np.array([[n]*3]*2),np.array([[uv[k] for k in o[:3]],[uv[k] for k in o[3:]]]))
     print('br_bandeira',m.gravar('br_bandeira'))
 IPE=0x4a3426; FIG=0x5a4a3a; EMB=0xd8d4c8; BAN=0x6f8a3a
