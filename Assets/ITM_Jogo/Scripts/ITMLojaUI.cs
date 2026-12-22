@@ -25,8 +25,9 @@ namespace ITMJogo
 
         public static GameObject Abrir(Transform palco, System.Action fechar, System.Action<ITMGalpao.Deco> aoComprar = null)
         {
-            var raiz = ITMUI.Img(palco, "Loja", null, new Color(0.03f, 0.06f, 0.16f, 0.98f)); ITMUI.Encher(raiz.rectTransform); raiz.raycastTarget = true;
-            Desenhar(new Ctx { raiz = raiz.transform, fechar = fechar, aoComprar = aoComprar }); return raiz.gameObject;
+            var raiz = ITMUI.Img(palco, "Loja", null, new Color(0.03f, 0.06f, 0.16f, 0.98f)); ITMUI.Encher(raiz.rectTransform); raiz.rectTransform.offsetMin = new Vector2(-900f, -60f); raiz.rectTransform.offsetMax = new Vector2(900f, 60f); raiz.raycastTarget = true;
+            var meio = new GameObject("Meio", typeof(RectTransform)).GetComponent<RectTransform>(); meio.SetParent(raiz.transform, false); meio.anchorMin = meio.anchorMax = meio.pivot = new Vector2(0.5f, 0.5f); meio.sizeDelta = new Vector2(1920f, 1080f); meio.anchoredPosition = Vector2.zero;   // no menu o ecrã é mais largo do que 1920: a loja fica ao meio
+            Desenhar(new Ctx { raiz = meio, fechar = fechar, aoComprar = aoComprar }); return raiz.gameObject;
         }
 
         static string N(int n) { return n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(",", " "); }
@@ -100,7 +101,7 @@ namespace ITMJogo
         static void Desenhar(Ctx c)
         {
             for (int i = c.raiz.childCount - 1; i >= 0; i--) Object.Destroy(c.raiz.GetChild(i).gameObject);
-            var topo = ITMUI.Img(c.raiz, "Topo", null, ITMUI.Azul); ITMUI.PosC(topo.rectTransform, 960, 72, 2600, 150);
+            var topo = ITMUI.Img(c.raiz, "Topo", null, ITMUI.Azul); ITMUI.PosC(topo.rectTransform, 960, 72, 3600, 150);
             var t = ITMUI.Txt(c.raiz, "Titulo", "LOJA", 88, ITMUI.Laranja, TextAnchor.MiddleLeft); ITMUI.PosC(t.rectTransform, 290, 78, 440, 120); t.font = ITMUI.FonteTitulo; ITMUI.Contorno(t, ITMUI.AzulEscuro, 4f);
             Carteira(c.raiz, "moeda", N(ITMLoja.Moedas), 1170, 280, ITMUI.Amarelo); Carteira(c.raiz, "joia", N(ITMGemas.Joias), 1440, 220, ITMUI.AzulCeu);
             var fechar = ITMUI.Botao(c.raiz, "Fechar", "Sprites/painel", ITMUI.AzulEscuro, "VOLTAR", 34, Color.white, () => { ITMSons.Passar(); if (c.fechar != null) c.fechar(); }); ITMUI.PosC((RectTransform)fechar.transform, 1710, 80, 250, 76);
@@ -138,7 +139,7 @@ namespace ITMJogo
                 if (a.icone == null && a.letra != null) { var li = ITMUI.Txt(ic.transform, "L", a.letra, 60, ITMUI.AzulEscuro, TextAnchor.MiddleCenter); ITMUI.Local(li.rectTransform, 0, 0, 170, 90); }
             }
             var tn = ITMUI.Txt(cx.transform, "Nome", a.nome, 28, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tn.rectTransform, 0, -34, 394, 38); ITMUI.UmaLinha(tn, 28, 14);
-            var ts = ITMUI.Txt(cx.transform, "Sub", a.sub, 19, ITMUI.AzulCeu, TextAnchor.MiddleCenter); ITMUI.Local(ts.rectTransform, 0, -68, 394, 30); ITMUI.UmaLinha(ts, 19, 12);
+            var ts = ITMUI.Txt(cx.transform, "Sub", a.sub, 23, ITMUI.AzulCeu, TextAnchor.MiddleCenter); ITMUI.Local(ts.rectTransform, 0, -68, 394, 30); ITMUI.UmaLinha(ts, 23, 13);
             if (a.tem && a.id.StartsWith("emote"))
             {
                 int em = int.Parse(a.id.Substring(5)); bool eq = ITMLoja.EmoteEquipado == em; var be = ITMUI.Botao(cx.transform, "Equipar", "Sprites/painel", eq ? ITMUI.AzulEscuro : ITMUI.Azul, eq ? "EQUIPADO" : "EQUIPAR", 28, eq ? ITMUI.Laranja : Color.white, () => { ITMLoja.EmoteEquipado = em; ITMSons.Clique(); Desenhar(c); });

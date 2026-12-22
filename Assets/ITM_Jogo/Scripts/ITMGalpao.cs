@@ -1121,10 +1121,12 @@ namespace ITMJogo
         void AbrirLoja()
         {
             lojaAberta = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
-            loja = ITMLojaUI.Abrir(palco, () => FecharLoja(), d => { PorDeco(d); Destinos(); if (d.id == "luzes") Ambiente(); });
+            loja = ITMLojaUI.Abrir(palco, () => FecharLoja(), d => { PorDeco(d); Destinos(); if (d.id == "luzes") Ambiente(); if (d.novo) porColocar = d.id; });
         }
+        string porColocar;   // o último móvel comprado: ao fechar a loja ficas com ele nas mãos para o pores onde quiseres
         void FecharLoja()
         {
+            Transform nv; if (porColocar != null && decoT.TryGetValue(porColocar, out nv) && nv != null) { Pegar(porColocar, nv); Aviso("<size=36>ESCOLHE O SÍTIO</size>", 2f); } porColocar = null;
             lojaAberta = false; if (loja != null) Destroy(loja); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
         }
 

@@ -62,7 +62,7 @@ namespace ITMJogo
             if (dino != null && magma != null) { var lu = gameObject.AddComponent<ITMMenuLuta>(); lu.dino = dino; lu.magma = magma; lu.rd = rd; lu.rm = rm; }
             yield return null;
             // o Espectro gigante por trás da rocha (à direita do logótipo), a olhar para todos
-            var gig = Por(21, -9.6f, -24f, 22f, 17f, out var rg); if (gig != null) { gig.localPosition = new Vector3(-9.6f, -11.2f, -24f); var v = gig.gameObject.AddComponent<ITMMenuGigante>(); v.rig = rg; }
+            var gig = Por(21, -9.6f, -24f, 22f, 17f, out var rg); if (gig != null) { gig.localPosition = new Vector3(-9.6f, -8.6f, -24f); var v = gig.gameObject.AddComponent<ITMMenuGigante>(); v.rig = rg; }
             yield return null;
             foreach (var e in Elenco)
             {

@@ -323,7 +323,7 @@ namespace ITMJogo
         static readonly HashSet<string> Fixos = new HashSet<string> { "luzes", "plantas" };
         // peças de parede: encostam à parede mais perto; o número é o rumo da peça quando a frente dela é +z
         static readonly Dictionary<string, float> DeParede = new Dictionary<string, float> { { "neon", 0f }, { "posters", 0f }, { "graffiti", 180f }, { "kartparede", 0f }, { "quadros", 0f }, { "neonkart", 0f } };
-        static readonly Dictionary<string, Vector4> SitioMez = new Dictionary<string, Vector4> { { "dino", new Vector4(-16.6f, 0f, -3.4f, 60f) }, { "kartparede", new Vector4(15.5f, 0f, 14.7f, 180f) }, { "arcade", new Vector4(-6.4f, 0f, -6.2f, 0f) }, { "jukebox", new Vector4(-4f, 0f, -6.2f, 0f) } };
+        static readonly Dictionary<string, Vector4> SitioMez = new Dictionary<string, Vector4> { { "dino", new Vector4(-16.6f, 0f, -3.4f, 60f) }, { "kartparede", new Vector4(15.5f, 0f, 14.7f, 180f) }, { "posters", new Vector4(-21.8f, -0.6f, -2.6f, 90f) }, { "arcade", new Vector4(-6.4f, 0f, -6.2f, 0f) }, { "jukebox", new Vector4(-4f, 0f, -6.2f, 0f) } };
         // sítio de origem dos móveis novos (os que não couberem procuram um lugar livre)
         static readonly Dictionary<string, Vector4> SitioNovo = new Dictionary<string, Vector4>
         {
@@ -369,7 +369,7 @@ namespace ITMJogo
         {
             if (levoT == null) return false;
             float raio = 1.4f; var d = System.Array.Find(ITMGalpao.Decos, q => q.id == levo); if (d != null) raio = d.raio;
-            float offP; bool parede = DeParede.TryGetValue(levo, out offP); var f = Quaternion.Euler(0, yawCam, 0) * Vector3.forward; var alvo = jogador.position + f * (1.4f + raio);
+            float offP; bool parede = DeParede.TryGetValue(levo, out offP); var f = Quaternion.Euler(0, yawCam, 0) * Vector3.forward; var alvo = jogador.position + f * (2.3f + raio);
             if (Input.GetKeyDown(KeyCode.Q)) levoRumo -= 15f; if (Input.GetKeyDown(KeyCode.E)) levoRumo += 15f;
             alvo.x = Mathf.Clamp(Mathf.Round(alvo.x * 4f) / 4f, -L + 0.4f, L - 0.4f); alvo.z = Mathf.Round(alvo.z * 4f) / 4f; if (jogador.position.z < P) alvo.z = Mathf.Clamp(alvo.z, -P + 0.4f, P - 0.4f); else alvo.z = Mathf.Max(P + 0.6f, alvo.z);
             if (parede)
