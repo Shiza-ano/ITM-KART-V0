@@ -518,3 +518,11 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 **Tarefa A** (personagens 5.5 vs 5.6): `personagens_56/refaz.py <id>` esculpe, `cena.py <id>` faz a imagem de comparação. NADA entra no jogo sem o Augusto aprovar.
 **Tarefa B**: karts LENDA de raiz — por começar.
 **Quota**: há uma mensagem agendada para a 01h41 para retomar; se acabar outra vez, espera pelo Augusto.
+
+### 36b. Ponto às 01h10 de 22/12
+- 2b com os 34 mapas feito (versão 10) e o piloto de testes está a correr todos (`relatorio.txt` + fotos em `Assets/_Recursos/Extra~/teste`, folhas em `folhas/`).
+- Já vistos e bem: Favela, Rio A-B, Porto, Porto A-B, Colgaia, Canyon, Canyon A-B, Mónaco, Mónaco A-B, Natal, Batalha, Arena, Espectro, Espectro A-B.
+- Commit por puxar no PC: explosões novas, nuvens antigas apagadas a sério, zonas de 130 m (`VersaoConstrutor = 11` → **o 2.º 2b, que é o que o Augusto testa**).
+- Sítios onde o piloto encravou 1 vez: Rio A-B (amostra 1593), Porto A-B (819 e 1676), Mónaco A-B (797).
+- Ordens ao Unity sem rato: escrever `atualizar`, `mapas` ou `volta` em `teste/ordem.txt`. O áudio do Unity está em MUTE a pedido dele (de noite).
+- Tarefa A: `refaz.py` feito para as 91; `cena.py` a fazer as imagens em `/home/claude/chars/img_<id>.jpg`; falta o zip.

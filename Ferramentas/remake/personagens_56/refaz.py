@@ -52,7 +52,7 @@ def malha(nome,f,lo,hi,vox,corf,mat,tris=None):
     v,t,_,_=marching_cubes(d,0.0); v=(v*vox+lo).astype('f4'); SAI.append(dict(nome=nome,v=v,t=t.astype('i4'),c=np.clip(corf(v),0,1).astype('f4'),mat=mat,tris=tris)); return v
 MATP=lambda m:('metal' if DEF.get(m,{}).get('metal',0)>.45 else 'luz' if DEF.get(m,{}).get('emi',0)>.5 else 'liso' if DEF.get(m,{}).get('liso',0)>.55 else 'pele' if 'pele' in m else 'tecido')
 CAB=re.compile(r'(Cabelo|Franja|Mecha|Madeixa|Cacho|Onda|Caracol|Topete|Lateral|Nuca|Coque|Tranca|Tufo|Fiapo|Volume|Patilha|Rabo|Melena|Trufa|Fade|Degrade)',re.I)
-PEsap=re.compile(r'^(Sapato|Bota|Sola|Pe$|Pe_|PeE|PeD|HD_Biqueira|HD_Risca|HD_Atacador|RK_Calcanhar|RK_Faixa(Sola|Sapato)|RK_Lingua|RK_Salto|RK_RiscaTenis|Sapatilha|Tenis|Biqueira|Atacador|RK_Sola|RK_FechoBota)')
+PEsap=re.compile(r'^(Sapato|Bota|Sola|Pe$|Pe_|PeE|PeD|HD_Biqueira|HD_Risca|HD_Atacador|RK_Calcanhar|RK_Faixa(Sola|Sapato)|RK_Lingua|RK_Salto|RK_RiscaTenis|Sapatilha|Mojari|Bico|Tenis|Biqueira|Atacador|RK_Sola|RK_FechoBota)')
 MAO=re.compile(r'^(Mao|HD_Dedo|HD_Polegar|Dedo|Polegar|RK_Dedo|RK_Polegar)')
 def faz(id):
     global SAI; SAI=[]; nome,P,G=le(id); rng=np.random.default_rng(id+3); usado=set(); orig=[]
@@ -62,7 +62,7 @@ def faz(id):
     cm={}
     for p in cabg:
         if CAB.search(p['n']) and p['f']!='Quad' and not re.search('RK_Anel|Elastic|Fita|Laco|Gancho',p['n']): cm[p['m']]=cm.get(p['m'],0)+float(np.prod(p['s']))
-    mcab=max(cm,key=cm.get) if cm else None; humano=(id in(22,41) or any(re.match('Sapato|Bota|Tenis|Sapatilha',p['n']) for p in corpo)) and any(re.match('Mao',p['n']) for p in corpo) and any(p['g'].startswith('Tronco') and p['f']=='CaixaRedonda' and p['s'][0]>.4 for p in corpo)
+    mcab=max(cm,key=cm.get) if cm else None; humano=(id in(22,41) or any(re.match('Sapato|Bota|Tenis|Sapatilha|Mojari',p['n']) for p in corpo)) and any(re.match('Mao',p['n']) for p in corpo) and any(p['g'].startswith('Tronco') and p['f']=='CaixaRedonda' and p['s'][0]>.4 for p in corpo)
     cabeca=next((p for p in cabg if re.match('Cabeca',p['n'])),None)
     sob=lambda n:re.match(r'(Sobr|Pestana|HD_Pestana|Bigode|RK_Bigode|Barba|RK_Barba|Cavanhaque|RK_Cav|RK_Mosca|Iris|Olho|Pupila|Brilho|HD_Brilho|Orelha|Nariz|Focinho|Boca|Sorriso|Dente|Lingua)',n)
     for mm in cm:
@@ -90,7 +90,7 @@ def faz(id):
             return d+.0052*g*ss(-.03,.0,d)
         cb,ce=cor2(mm)
         def cf(v):
-            e=.0; h=(v[:,1]-lo[1])/(hi[1]-lo[1]); r=np.linalg.norm(v-ctr,axis=1); r=(r-r.min())/(np.ptp(r)+1e-6); dd=f(v+0.0); return (cb*.62)+(cb*1.22-cb*.62)*np.clip(.25+.75*r+.12*np.sin(v@np.array([90,60,70])),0,1)[:,None]
+            e=.0; h=(v[:,1]-lo[1])/(hi[1]-lo[1]); r=np.linalg.norm(v-ctr,axis=1); r=(r-r.min())/(np.ptp(r)+1e-6); dd=f(v+0.0); return (cb*.66)+(np.minimum(cb*1.22,cb+(1-cb)*.12)-cb*.66)*np.clip(.25+.75*r+.12*np.sin(v@np.array([90,60,70])),0,1)[:,None]
         # abre a cara: o cabelo nunca tapa mais do que já tapava (usa as peças originais)
         malha('Cabelo_'+mm,f,lo,hi,.0072,cf,'cabelo',16000); usado|={p['i'] for p in hs}
     # ------- corpo
@@ -112,7 +112,7 @@ def faz(id):
         for p in corpo:
             if p['g'].startswith('Tronco') and p['m']==mt and p is not tr and p['s'][0]>.4 and p['s'][1]>.2: usado.add(p['i'])
         # ------- pernas
-        lp=[p for p in corpo if re.match('Perna|Canela',p['g']) and p['f'] in('Capsula','CaixaRedonda','Cilindro') and p['s'][0]>.12 and p['s'][1]>.05 and not PEsap.match(p['n']) and not MAO.match(p['n'])]
+        pes=[]; lp=[p for p in corpo if re.match('Perna|Canela',p['g']) and p['f'] in('Capsula','CaixaRedonda','Cilindro') and p['s'][0]>.12 and p['s'][1]>.05 and not PEsap.match(p['n']) and not MAO.match(p['n'])]
         coxa=[p for p in lp if p['g'].startswith('Perna')]; can=[p for p in lp if p['g'].startswith('Canela')]
         anca=[p for p in corpo if p['g']=='raiz' and p['s'][0]>.36 and .1<p['s'][1]<.36 and p['f']=='CaixaRedonda']
         mcal=(max(anca,key=lambda p:np.prod(p['s'])) if anca else max(coxa,key=lambda p:np.prod(p['s'])))['m'] if (anca or coxa) else mt
@@ -126,7 +126,10 @@ def faz(id):
         def anc(p): return rbox(p/np.array([kl,1,kl],'f4'),(0,.535,0),(.222,.095,.146),.085)
         c1b,c2b=cor2(mcal)
         def cg(v): y=v[:,1]; x=v[:,0]; c=c2b+(c1b-c2b)*np.clip(.35+.65*ss(.06,.4,y)+.2*ss(-.05,.1,v[:,2]),0,1)[:,None]; return np.where(((np.abs(np.abs(v[:,2])-.0075)<.0018)&(np.abs(x)>.17*kl)&(y<.5))[:,None],np.clip(c*1.3+.06,0,1),c)
-        if saia and mcox!=mcal or not coxa and saia: pass
+        if saia and mcox!=mcal or not coxa and saia:
+            for mm_,y0,y1 in((mcox if coxa else mcan,.27,.6),(mcan,.06,.31)):
+                a_=cor(mm_); malha('Perna_'+mm_,lambda p,y0=y0,y1=y1:np.maximum(np.minimum(perna(p,1,.66),perna(p,-1,.66)),np.maximum(y0-p[...,1],p[...,1]-y1)),(-.33*kl,.05,-.2),(.33*kl,.62,.2),.0064,lambda v,a_=a_:np.tile(a_,(len(v),1)),MATP(mm_),4000)
+            usado|={p['i'] for p in lp if p['s'][0]<.24}
         else:
             curto=mcox!=mcan or not can
             def calca(p):
@@ -143,8 +146,8 @@ def faz(id):
         # ------- sapatos
         for s,gn in((-1,'CanelaE'),(1,'CanelaD')):
             sp=[p for p in corpo if p['g']==gn and PEsap.match(p['n'])]
-            if not any(re.match('Sapato|Bota|Tenis|Sapatilha',p['n']) for p in sp): continue
-            pega=lambda rx,df:next((cor(p['m']) for p in sp if re.match(rx,p['n'])),df); cu=pega('Sapato|Bota|Tenis|Sapatilha',hx('#dddddd')); cs=pega('Sola',cu*.4); cb_=pega('HD_Biqueira',cu*.85); cr=pega('HD_Risca|RK_RiscaTenis',cu*.7); ch=pega('RK_Calcanhar',cu*.8); cat=pega('HD_Atacador',np.array([.95,.95,.95])); cfx=pega('RK_Faixa',cr); temat=any('Atacador' in p['n'] for p in sp); bota=any(re.match('Bota',p['n']) for p in sp)
+            if not any(re.match('Sapato|Bota|Tenis|Sapatilha|Mojari',p['n']) for p in sp): continue
+            pega=lambda rx,df:next((cor(p['m']) for p in sp if re.match(rx,p['n'])),df); cu=pega('Sapato|Bota|Tenis|Sapatilha|Mojari',hx('#dddddd')); cs=pega('Sola',cu*.4); cb_=pega('HD_Biqueira',cu*.85); cr=pega('HD_Risca|RK_RiscaTenis',cu*.7); ch=pega('RK_Calcanhar',cu*.8); cat=pega('HD_Atacador',np.array([.95,.95,.95])); cfx=pega('RK_Faixa',cr); temat=any('Atacador' in p['n'] for p in sp); bota=any(re.match('Bota',p['n']) for p in sp)
             an=math.radians(9*s); ca,sa=math.cos(an),math.sin(an); O=np.array([s*.12*kl,0,.055],'f4'); inv=lambda p:np.stack([(p[...,0]-O[0])*ca-(p[...,2]-O[2])*sa,p[...,1],(p[...,0]-O[0])*sa+(p[...,2]-O[2])*ca],-1)
             def pl(q,g=0): x,y,z=q[...,0],q[...,1],q[...,2]; w=.088+.014*ss(-.02,.12,z); return np.hypot(x,z-np.clip(z,-.085,.125))-w-g
             def sola(p): q=inv(p); y,z=q[...,1],q[...,2]; top=.056+.016*ss(.14,.24,z)+.012*ss(-.08,-.17,z); return smax(pl(q,.010-.004*np.exp(-((y-.034)/.005)**2)),np.maximum(-y,y-top),.012)+.004*np.exp(-((np.mod(z+.2,.026)-.013)/.004)**2)*ss(.014,.006,y)
@@ -154,7 +157,7 @@ def faz(id):
                 d=smax(d,pl(q,-.002),.01); d=smax(d,.045-y,.004); bi=np.hypot(x,z-.045)-.112; d=d-.009*ss(-.003,.003,bi)*(z>.06)*ss(.115,.105,y); ris=np.abs((y-.075)-.42*(z+.01))-.014; d=d-.007*ss(.002,-.002,ris)*(np.abs(x)>.045)*ss(-.1,-.09,z)*ss(.075,.065,z); return d-.009*ss(.003,-.003,np.maximum(z+.115,.045-y))
             def cup(v):
                 q=inv(v); x,y,z=q.T; c=np.tile(cu,(len(v),1)); bi=np.hypot(x,z-.045)-.112; c=np.where(((bi>0)&(z>.06)&(y<.11))[:,None],cb_,c); ris=np.abs((y-.075)-.42*(z+.01))-.014; c=np.where(((ris<0)&(np.abs(x)>.045)&(z>-.095)&(z<.07))[:,None],cr,c); return np.where(((z<-.115)&(y<.125))[:,None],ch,c)
-            bb=((O[0]-.15,-.008,-.19),(O[0]+.15,.34 if bota else .22,.35)); ms=MATP(next(p['m'] for p in sp if re.match('Sapato|Bota|Tenis|Sapatilha',p['n'])))
+            bb=((O[0]-.15,-.008,-.19),(O[0]+.15,.34 if bota else .22,.35)); ms=MATP(next(p['m'] for p in sp if re.match('Sapato|Bota|Tenis|Sapatilha|Mojari',p['n'])))
             malha('Sola',sola,(bb[0][0],-.008,bb[0][2]),(bb[1][0],.1,bb[1][2]),.0056,lambda v:np.where(((v[:,1]>.029)&(v[:,1]<.039))[:,None],cfx,np.where((v[:,1]<.0155)[:,None],cs*.35,cs)),'borracha',3600); malha('Sapato',up,*bb,.0056,cup,'couro' if ms=='tecido' else ms,6000)
             if temat:
                 def lac(p):
@@ -165,8 +168,8 @@ def faz(id):
             usado|={p['i'] for p in sp}
         # ------- braços
         for s,ge,ga in((-1,'BracoE','AntebracoE'),(1,'BracoD','AntebracoD')):
-            bp=[p for p in corpo if p['g'] in(ge,ga)]; mao=[p for p in bp if MAO.match(p['n'])]; mm=next((p['m'] for p in mao if p['n'].startswith('Mao')),mao[0]['m'] if mao else mt)
-            gr=[p for p in bp if p['f'] in('Capsula','CaixaRedonda','Cilindro','Esfera') and min(p['s'][0],p['s'][2])>.115 and p not in mao]; cima=[p for p in gr if p['g']==ge]; baixo=[p for p in gr if p['g']==ga and p['l'][1]>-.12]
+            bp=[p for p in corpo if p['g'] in(ge,ga)]; mao=[p for p in bp if MAO.match(p['n'])]; mm=next((p['m'] for p in bp if re.match('Luva',p['n']) and min(p['s'])>.09),None) or next((p['m'] for p in mao if p['n'].startswith('Mao')),mao[0]['m'] if mao else mt); mao=mao+[p for p in bp if re.match('Luva',p['n']) and min(p['s'])>.09]
+            gr=[p for p in bp if p['f'] in('Capsula','CaixaRedonda','Cilindro','Esfera') and min(p['s'][0],p['s'][2])>.115 and all(p is not q for q in mao)]; cima=[p for p in gr if p['g']==ge]; baixo=[p for p in gr if p['g']==ga and p['l'][1]>-.12]
             vol=lambda p:np.prod(p['s'])*(2 if p['f']=='Capsula' else 1)*(3 if p['m']!=mm else 1); ext=max(cima,key=vol)['m'] if cima else mt; ant=max(baixo,key=vol)['m'] if baixo else ext; comp=ext==ant and ext!=mm
             a=math.radians(12*s); ca,sa=math.cos(a),math.sin(a); O=np.array([s*.262*kx,.95,0.],'f4'); inv=lambda p:np.stack([(p[...,0]-O[0])*ca+(p[...,1]-O[1])*sa,-(p[...,0]-O[0])*sa+(p[...,1]-O[1])*ca,p[...,2]],-1); w=np.clip((np.mean([p['s'][0] for p in cima])/.19 if cima else 1),.78,1.45); wa=np.clip((np.mean([p['s'][0] for p in baixo])/.15 if baixo else 1),.85,1.7); i=-s; ph=rng.uniform(0,6)
             def manga(p,fim):
@@ -206,6 +209,8 @@ def faz(id):
                 q=dict(p); q['T']=Rz@q_+np.array([sg*.262*kx,.95,0]); q['s']=s*(np.array([.95,1,.95]) if punho and s[0]>.1 else np.array([.8,.8,.8])); orig.append(q); usado.add(p['i']); continue
             if tron and p['f']!='Quad' and s[0]>.38 and s[2]>.22 and s[1]<.16:   # cinta, bainha, faixa: acompanha o corpo
                 a1=cor(p['m']); y0,y1=T[1]-s[1]/2,T[1]+s[1]/2; base=corp if T[1]>ybot+.0 else surf; malha(p['n'],lambda q,y0=y0,y1=y1,base=base:smax(base(q)-.011,np.maximum(y0-q[...,1],q[...,1]-y1),.008),(-.42*kx,y0-.03,-.28*kz),(.42*kx,y1+.03,.28*kz),.0062,lambda v,a1=a1:np.tile(a1,(len(v),1)),MATP(p['m']),3500); usado.add(p['i']); continue
+            if p['g'].startswith('Tronco') and (re.match('Colete|Casaco|Sobretudo|Blazer|Jaqueta|Gibao',p['n']) or 'casaco' in p['m']) and p['f']=='CaixaRedonda' and s[0]>.36 and s[1]>.25 and s[2]>.22 and abs(T[2])<.06:   # colete/casaco por cima, aberto à frente
+                a1,a2=cor2(p['m']); y0,y1=T[1]-s[1]/2,T[1]+s[1]/2+.04; malha(p['n'],lambda q,y0=y0,y1=y1:np.where((q[...,2]>0)&(np.abs(q[...,0])<.075+.05*ss(.8,1.0,q[...,1])),np.maximum(.02,np.abs(corp(q))),smax(surf(q)-.016 if y0<.5 else corp(q)-.016,np.maximum(y0-q[...,1],q[...,1]-y1),.012)),(-.45*kx,y0-.03,-.3*kz),(.45*kx,min(1.09,y1+.03),.3*kz),.0066,lambda v,a1=a1,a2=a2:a2+(a1-a2)*ss(.5,.86,v[:,1])[:,None],MATP(p['m']),9000); usado.add(p['i']); continue
             if tron and p['f'] in('CaixaRedonda','Cubo','Esfera','Capsula') and abs(T[2])<=.09 and s[2]>.2 and s[0]<tr['s'][0]-.04 and s[1]>.16 and T[1]>.6:   # camisa por dentro do casaco: só se vê à frente
                 p=dict(p); s=s.copy(); s[2]=.05; s[0]=min(s[0],.17); s[1]=min(s[1],.44); p['s']=s; T=np.array([T[0],T[1],.16]); p['T']=T; p['f']='CaixaRedonda'
             rot=p['R']; fino=int(np.argmin(s)); nz=abs(rot[2,fino]) if p['f']!='Quad' else 1
@@ -214,7 +219,7 @@ def faz(id):
                 a1,a2=cor2(p['m']); Tq=T.astype('f4'); Rq=rot.astype('f4'); esp=.006+min(.02,s[fino]*.25); base=corp if T[1]>.53 else surf
                 def pan(q,Tq=Tq,Rq=Rq,s=s,esp=esp,fr=fr,base=base): w=(q-Tq)@Rq; e=np.maximum(np.abs(w[...,0])-s[0]/2,np.abs(w[...,1])-s[1]/2); return np.where(q[...,2]*fr>.0,smax(np.abs(base(q))-esp,e,.006),.05)
                 m_=max(s[0],s[1])*.75+.02; z0,z1=(0,.3*kz) if fr>0 else(-.3*kz,0)
-                if malha(p['n'],pan,(T[0]-m_,T[1]-m_,z0),(T[0]+m_,T[1]+m_,z1),.0055 if m_>.06 else .0035,lambda v,a1=a1:np.tile(a1,(len(v),1)),MATP(p['m']),2500) is not None: usado.add(p['i']); continue
+                if malha(p['n'],pan,(T[0]-m_,T[1]-m_,z0),(T[0]+m_,T[1]+m_,z1),.0055 if m_>.06 else .0035,lambda v,a1=a1:np.tile(a1,(len(v),1)),MATP(p['m']),2500) is not None: usado.add(p['i']); p0=P[p['i']]; p0['pan']=(float(T[0]),float(T[1]),float(s[0]),float(s[1]),float(fr),float(esp)); continue
             if tron and fr:   # peça pequena: anda para a frente/trás com a superfície
                 ln=np.stack([np.full(400,T[0]),np.full(400,T[1]),fr*zs],-1).astype('f4'); n_=surf(ln) if T[1]<.53 else corp(ln); o_=orS(ln); 
                 if T[1]<.52 and abs(T[0])>.1: T=T*np.array([.8 if T[1]>.4 else fol,1,1]); ln[:,0]=T[0]; n_=surf(ln)
@@ -227,12 +232,12 @@ def faz(id):
             if p['f']!='Quad' and np.prod(np.abs(p['s']))>.0016 and min(p['s'])>.07: g.setdefault(p['m'],[]).append(p)
         for mm,ps in g.items():
             lo=np.min([p['T']-np.linalg.norm(p['s'])*.62*(1.4 if p['f'] in('Capsula','Cilindro') else 1) for p in ps],0)-.03; hi=np.max([p['T']+np.linalg.norm(p['s'])*.62*(1.4 if p['f'] in('Capsula','Cilindro') else 1) for p in ps],0)+.03
-            mec=DEF.get(mm,{}).get('metal',0)>.3 or 'mecha' in mm; k=.014 if mec else .055; am=0 if mec else .0016; a1,a2=cor2(mm)
+            mec=DEF.get(mm,{}).get('metal',0)>.3 or 'mecha' in mm; k=.014 if mec else .03 if id in(26,71,72) else .055; am=0 if mec else .0016; a1,a2=cor2(mm)
             roupa=re.search('gi|calc|tshirt|casaco|tecido|branco|preto|camis',mm) is not None; tipo='' if mec or roupa else 'pelo' if id in(1,44,45,27,73,74) else 'escama' if id in(5,26,71) else 'rocha' if id in(13,53,54) else ''
             def det(q):
                 x,y,z=q[...,0],q[...,1],q[...,2]; th=np.arctan2(x,z)
                 if tipo=='pelo': return .0045*np.sin(th*26+5*np.sin(y*13)+3*np.sin(z*31))*(.5+.5*np.sin(y*38+2.5*np.sin(th*7)))
-                if tipo=='escama': a_=y*62; b_=(x*np.sign(z+.001)+z)*48; return -.0042*np.abs(np.sin(b_*.5+np.where(np.floor(a_/np.pi)%2==0,0,np.pi/2)))*np.abs(np.sin(a_))
+                if tipo=='escama': a_=y*62; b_=(x*np.sign(z+.001)+z)*48; return -.0024*np.abs(np.sin(b_*.5+np.where(np.floor(a_/np.pi)%2==0,0,np.pi/2)))*np.abs(np.sin(a_))
                 if tipo=='rocha': n_=np.sin(x*19+2.2*np.sin(y*13+z*7))+np.sin(y*21+2*np.sin(z*17+x*9))+np.sin(z*18+2.4*np.sin(x*15+y*8)); return .010*np.exp(-(n_/.22)**2)-.004*np.tanh(n_*2)
                 return 0
             def f(q,ps=ps,k=k,am=am):

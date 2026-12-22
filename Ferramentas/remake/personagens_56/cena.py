@@ -72,14 +72,14 @@ def pecas(pai,ps,sup=None):
             from scipy.spatial import cKDTree
             tr=cKDTree(f[:,:2]); N=26; V=[];UV=[];F=[]
             for j in range(N+1):
-                for i in range(N+1): w=pos([(.5-i/N,-.5+j/N,0)])[0]; dd,ii=tr.query(w[:2],k=5); V.append((w[0],w[1],(f[ii,2]*fr).max()*fr+fr*.0045)); UV.append((i/N,j/N))
+                for i in range(N+1): w=pos([(.5-i/N,-.5+j/N,0)])[0]; dd,ii=tr.query(w[:2],k=5); V.append((w[0],w[1],(f[ii,2]*fr).max()*fr+fr*(.0045+max([q[5]+.004 for q in PAN if q[4]==fr and abs(w[0]-q[0])<q[2]/2+.02 and abs(w[1]-q[1])<q[3]/2+.02],default=0)))); UV.append((i/N,j/N))
             for j in range(N):
                 for i in range(N): a=j*(N+1)+i; F.append((a,a+1,a+N+2,a+N+1))
             quad(pai,p,V,F,UV); continue
         V,F,h,sm=forma2(p['f'],p['e']); d=refaz.DEF.get(p['m'],dict(liso=.3,metal=0,emi=0,tex='')); c1=refaz.cor(p['m']); C=np.tile(c1,(len(V),1))
         if d['tex'].startswith('grad:'): g=d['tex'].split(':'); ini=float(g[2]) if len(g)>2 else 0; k=np.clip((h-ini)/max(.05,1-ini),0,1); k=k*k*(3-2*k); C=hx(g[1])+(C-hx(g[1]))*k[:,None]
         objeto(p['n'],pos(V),F,C,material('A_'+p['m'],d['liso'],d['metal'],emi=d['emi']),pai,bool(sm))
-MATS=dict(pele=dict(liso=.5,sss=.12),luz=dict(liso=.8,emi=1.2),liso=dict(liso=.7),cabelo=dict(liso=.48),tecido=dict(liso=.18),borracha=dict(liso=.4),couro=dict(liso=.5),metal=dict(liso=.75,metal=1))
+MATS=dict(pele=dict(liso=.5,sss=.12),luz=dict(liso=.8,emi=1.2),liso=dict(liso=.7),cabelo=dict(liso=.48),tecido=dict(liso=.18),borracha=dict(liso=.4),couro=dict(liso=.5),metal=dict(liso=.75,metal=1),ganga=dict(liso=.14),pelo=dict(liso=.35),ecra=dict(liso=.9,emi=.7))
 # ---------------------------------------------------------------- estúdio
 def area(loc,alvo,tam,e,cor):
     l=bpy.data.lights.new('l','AREA'); l.size=tam; l.energy=e; l.color=cor; o=bpy.data.objects.new('l',l); sc.collection.objects.link(o); o.location=loc; o.rotation_euler=(Vector(alvo)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
@@ -99,7 +99,7 @@ from PIL import Image,ImageDraw,ImageFont
 ft=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
 for id in map(int,sys.argv[1:]):
     d=pickle.load(open(D+f'{id}.pkl','rb')); EA=bpy.data.objects.new('A',None); EN=bpy.data.objects.new('N',None); sc.collection.objects.link(EA); sc.collection.objects.link(EN)
-    pecas(EA,d['todas']); tris=0
+    PAN=[p['pan'] for p in d['todas'] if 'pan' in p]; pecas(EA,d['todas']); tris=0
     for m in d['malhas']: o=objeto(m['nome'],m['v'],m['t'],m['c'],material('N_'+m['mat'],**MATS[m['mat']]),EN,tris=m['tris']); tris+=sum(len(q.vertices)-2 for q in o.data.polygons)
     sup=next((m['v'] for m in d['malhas'] if m['nome']=='Tronco'),None); pecas(EN,d['orig'],sup); I=[]
     for E,O in((EA,EN),(EN,EA)):
