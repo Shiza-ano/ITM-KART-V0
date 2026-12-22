@@ -78,10 +78,20 @@ namespace ITMJogo
                 case Tipo.Bomba: FazerBomba(); break;
                 case Tipo.Comboio: FazerComboio(); break;
                 case Tipo.Poste: FazerPoste(); enabled = false; break;
-                case Tipo.TNT: FazerTNT(); break;
+                case Tipo.TNT: FazerTNT(); TrocarTNT(); break;
             }
             for (int i = 0; i < 2; i++) if (pecas[i] != null) pos0[i] = pecas[i].localPosition;
             Aviso(0f);
+        }
+
+        // 22/12: cada mapa tem os SEUS obstáculos modelados (Ferramentas/remake/kit56/obst.py): Resources/ITM_Teste/ob_<mapa>_<s|b|c|p|r|t>.bytes
+        // s = esmagador, b = o que cai, c = o que atravessa, p = fixo, r = bola gigante, t = explosivo. Se não houver modelo, fica o antigo.
+        public static bool Modelo(Transform pai, char peca, float escala = 1f, float yaw = 0f)
+        {
+            string n = "ob_" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.Replace("ITM_", "") + "_" + peca;
+            if (Resources.Load<TextAsset>("ITM_Teste/" + n) == null) return false;
+            var g = ITMKitModelo.Criar(n, pai); if (g == null) return false;
+            g.localScale = Vector3.one * escala; g.localRotation = Quaternion.Euler(0f, yaw, 0f); return true;
         }
 
         // ================================================================ construção
@@ -120,7 +130,7 @@ namespace ITMJogo
                 float x = (i == 0 ? -0.5f : 0.5f) * largura;
                 var cab = Vazio("Cabeca" + i, transform, new Vector3(x, alturaEsmagador, 0f));
                 pecas[i] = cab;
-                switch (estilo)
+                if (!Modelo(cab, 's', largura * 0.92f / 5.5f)) switch (estilo)
                 {
                     case 1: // medusa: chapéu cor-de-rosa e tentáculos
                         P(PrimitiveType.Sphere, cab, new Vector3(0, 1.1f, 0), new Vector3(w, 1.8f, 4.4f), new Color(1f, 0.45f, 0.8f));
@@ -201,7 +211,7 @@ namespace ITMJogo
             avisos = new Renderer[] { Marca(null, transform.position + Vector3.up * 0.05f, new Vector3(10f, 0.01f, 10f)) };
             var cai = Vazio("Cai", null, transform.position);
             pecas[0] = cai;
-            switch (estilo)
+            if (!Modelo(cai, 'b')) switch (estilo)
             {
                 case 1: // raio: coluna amarela que vem do céu
                     P(PrimitiveType.Cylinder, cai, new Vector3(0, 20f, 0), new Vector3(0.7f, 20f, 0.7f), new Color(1f, 0.95f, 0.3f));
@@ -317,7 +327,7 @@ namespace ITMJogo
             // o comboio (ou o carrinho) anda ao longo do x local, de um lado ao outro
             var tr = Vazio("Comboio", transform, new Vector3(-percursoComboio * 2f, 0, 0));
             pecas[0] = tr;
-            switch (estilo)
+            if (!Modelo(tr, 'c', 1f, 90f)) switch (estilo)
             {
                 case 1: // faroeste: locomotiva preta com chaminé e um vagão vermelho
                     P(PrimitiveType.Cylinder, tr, new Vector3(4.5f, 1.8f, 0), new Vector3(1.8f, 2.6f, 1.8f), new Color(0.12f, 0.12f, 0.13f), new Vector3(0, 0, 90));
@@ -436,7 +446,7 @@ namespace ITMJogo
         {
             Color a, b;
             float raio = 0.7f, alto = 2.4f;
-            switch (estilo)
+            if (!Modelo(transform, 'p')) switch (estilo)
             {
                 case 1: // pilha de pneus vermelhos e brancos
                     for (int i = 0; i < 4; i++)
@@ -553,6 +563,12 @@ namespace ITMJogo
         // ---------------------------------------------------------------- TNT
         Transform caixaTNT;
         float tntVoltaEm = -1f;
+        void TrocarTNT()
+        {
+            if (caixaTNT == null) return; var velhas = caixaTNT.GetComponentsInChildren<Renderer>();
+            if (Modelo(caixaTNT, 't')) foreach (var r in velhas) r.enabled = false;
+        }
+
         void FazerTNT()
         {
             caixaTNT = Vazio("TNT", transform, Vector3.zero);

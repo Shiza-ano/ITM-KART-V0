@@ -275,10 +275,10 @@ namespace ITMJogo.Editor
             float yP; bool forcar = o.sz == 9f;
             if (!forcar && ITMConstrutorMapa.InvadePista(new Vector3(centro.x, p.y, centro.z), o.yaw, tam.x, tam.z, p.y + b.min.y * e, p.y + b.max.y * e, out yP)) { ignorados++; return; }
             var mtx = TRS(p, r, Vector3.one * e);
-            for (int i = 0; i < d.malha.subMeshCount && i < d.materiais.Length; i++) j.Add(d.malha, mtx, MatKit(d.materiais[i]), i);
+            for (int i = 0; i < d.malha.subMeshCount && i < d.materiais.Length; i++) j.Add(d.malha, mtx, MatKit(d.materiais[i], SemSombra(nome)), i);
             if (o.sy == 2f)
             {
-                var g = new GameObject("Colisor_kr_" + nome); g.transform.SetParent(raiz, false); g.transform.position = p; g.transform.rotation = r; g.transform.localScale = Vector3.one * e; g.layer = LayerColisor;
+                var g = new GameObject("Colisor_kr_" + nome); g.transform.SetParent(raiz, false); g.transform.position = p; g.transform.rotation = r; g.transform.localScale = Vector3.one * e; g.layer = LayerAmbiente;
                 g.AddComponent<MeshCollider>().sharedMesh = MalhaColisor("kr_" + nome, d.malha);
             }
             else if ((o.cor & Colide) != 0)
@@ -290,7 +290,7 @@ namespace ITMJogo.Editor
         {
             string c = "Assets/ITM_Jogo/Mapas/Gerado/Colisores/" + nome + ".asset";
             var a = AssetDatabase.LoadAssetAtPath<Mesh>(c);
-            if (a != null && a.vertexCount == m.vertexCount && a.bounds == m.bounds) return a;
+            if (a != null && a.vertexCount == m.vertexCount && (a.bounds.size - m.bounds.size).sqrMagnitude < 0.0001f) return a;
             System.IO.Directory.CreateDirectory("Assets/ITM_Jogo/Mapas/Gerado/Colisores");
             var n = Object.Instantiate(m); n.name = nome;
             if (a != null) AssetDatabase.DeleteAsset(c);
@@ -298,6 +298,17 @@ namespace ITMJogo.Editor
         }
 
         // 22/12: materiais do KIT 5.6 (Ferramentas/remake/kit56): c_ cor · e_ luz · m_ metal · v_ vidro · f_<textura>[@cor] · t_/ta_ texturas dos pacotes · a_ anime (toon com contorno)
+        // paredes e tetos das salas não fazem sombra (senão o sol nunca entrava e ficava tudo às escuras)
+        static bool SemSombra(string n) { foreach (var q in new[] { "cl_teto", "cl_janela", "cl_quadro", "cl_parede", "cl_porta", "ho_teto", "ho_parede", "ho_janela", "ho_porta", "me_teto", "me_parede", "es_planeta" }) if (n == q) return true; return false; }
+
+        static Material MatKit(string mn, bool ss)
+        {
+            var m = MatKit(mn); if (!ss) return m;
+            string nome = (m.name.StartsWith("G_") ? "K5_c_" + m.name.Substring(2) : m.name) + "_ss", c = "Assets/ITM_Jogo/Mapas/Gerado/Materiais/" + nome + ".mat";
+            var k = AssetDatabase.LoadAssetAtPath<Material>(c); if (k != null) return k;
+            k = new Material(m) { name = nome }; System.IO.Directory.CreateDirectory("Assets/ITM_Jogo/Mapas/Gerado/Materiais"); AssetDatabase.CreateAsset(k, c); return k;
+        }
+
         static Material MatKit(string mn)
         {
             const string PR = "Assets/ITM_Jogo/Resources/ITM_Teste/kr_";
@@ -317,7 +328,7 @@ namespace ITMJogo.Editor
             if (mn.StartsWith("m_")) return Mat("K5_m_" + res, q, null, 0.62f, null, null, false, 0.7f);
             if (mn.StartsWith("v_")) return Mat("K5_v_" + res, q, null, 0.88f, null, null, false, 0.15f);
             if (mn.StartsWith("a_")) return MatAnime(res, q);
-            return Mat("K5_c_" + res, q, null, 0.18f);
+            return MatGenerico(c, null);   // "G_RRGGBB": as cores lisas de cada zona vão todas numa malha só (paleta)
         }
 
         static Material MatAnime(string nome, Color q)

@@ -27,6 +27,14 @@ namespace ITMJogo
             var sc = GetComponent<SphereCollider>();
             if (sc != null) raio = sc.radius * transform.lossyScale.x;
             ultimoX = Desvio(0f);
+            // 22/12: a bola própria do mapa (raio 1 no ficheiro ob_<mapa>_r)
+            if (visual != null)
+            {
+                var molde = new GameObject("BolaModelo").transform; molde.SetParent(visual, false);
+                float e = 1f; var mf = visual.GetComponent<MeshFilter>(); if (mf != null && mf.sharedMesh != null) e = mf.sharedMesh.bounds.extents.y;
+                if (ITMObstaculo.Modelo(molde, 'r', e)) { var rr = visual.GetComponent<Renderer>(); if (rr != null) rr.enabled = false; }
+                else Destroy(molde.gameObject);
+            }
         }
 
         float Desvio(float t)

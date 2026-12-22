@@ -246,7 +246,8 @@ namespace ITMJogo.Editor
                     var go = new GameObject(nome + "_" + kv.Key.name);
                     go.transform.SetParent(pai, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                    go.AddComponent<MeshRenderer>().sharedMaterial = kv.Key;
+                    var mrk = go.AddComponent<MeshRenderer>(); mrk.sharedMaterial = kv.Key;
+                    if (kv.Key.name.EndsWith("_ss")) mrk.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     // sem "BatchingStatic": já é uma malha junta (o static batching só duplicava a memória)
                     GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
                     k++;
