@@ -534,3 +534,9 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - **Tarefa A pronta**: zip com 30 folhas (base + 2 skins, 5.5 vs 5.6). **Tarefa B pronta**: 24 karts LENDA de raiz (`Ferramentas/remake/lendas_56/`, `cena_k.py novo|velho <kart>`),
   zip com 24 folhas. AMBAS à espera da aprovação do Augusto; não há nada delas no jogo.
 - Depois de aprovar os karts: exportar com `exportar()` (blender_comum), pôr as cores novas em `ITMEstiloNovo` (materiais com nome novo), broca separada (`K.broca`), rodas novas.
+
+### 36d. Ponto às 05h45 de 22/12
+- 2b final (versão 12) feito nos 34 mapas e testado; modos, menus e Galpão testados e corrigidos (lista no fim de `REMAKE/TESTE_2026-12-21.md`).
+- Novo no piloto de testes: 5.º número do `plano.txt` = modo (1 taça, 2 contra-relógio, 3 série, 4 fruta).
+- À ESPERA do Augusto: aprovar personagens (zip A) e karts LENDA (zip B); as 3 perguntas da história (`REMAKE/HISTORIA_IDEIAS.md`).
+- Próximo: juntar as peças dos karts (desempenho nas A-B); árvores verdes no fim do Rio de Lava destoam.
