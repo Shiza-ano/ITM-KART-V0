@@ -20,18 +20,26 @@ def favela():
     for x,z,n in((-60,-215,'g_iate'),(80,-230,'mc_iate1'),(-140,-240,'g_barco_vapor'),(20,-200,'mc_iate0')): c.kr(n,x,-1.2,z,c.r.uniform(0,360),1,0)
     c.gravar()
 def porto():
-    c=C.abrir('ITM_Porto',JOGO|{'ponte','se','torre_clerigos','mosteiro','arvore','palmeira','banco','candeeiro','carro'},2,lambda o:KEN(o) and o['t'][5:8] not in('pt_','g_v','g_a','g_b')); c.m.objs=[o for o in c.m.objs if o['t'] not in('arvore','carro')]; P=c.P
+    c=C.abrir('ITM_Porto',JOGO|{'ponte','se','torre_clerigos','mosteiro','arvore','palmeira','banco','candeeiro','carro'},2,lambda o:KEN(o) and o['t'][5:8] not in('pt_','g_v','g_a','g_b')); c.m.objs=[o for o in c.m.objs if o['t'] not in('arvore','carro')]; P=c.P; c.agua=.6
     for x,z,a,b in((0,0,48,90),(82,-73,34,30),(-150,190,12,12),(40,112,22,26)): c.oc.append(((x,z),math.hypot(a,b),[(x-a*.6,z-b*.6),(x+a*.6,z-b*.6),(x+a*.6,z+b*.6),(x-a*.6,z+b*.6)]))
     c.oc.pop(0)
     for l in(1,-1): c.rua(PT,l,recuo=2.6,gap=0,folga=1.6)
     # segunda e terceira filas a subir a encosta, e caves de Gaia na margem sul
     for l in(1,-1): c.rua(PT,l,recuo=17,gap=1.5,folga=3); c.rua(PT,l,recuo=32,gap=3,folga=3,prob=.8)
-    c.enche(['g_armazem'],10,3,60,area=(-230,-110,40,-46),alinha=True,ymin=1.2); c.enche(PT,150,14,120,alinha=False,ymin=1.5,incl=.5); c.enche(VILA,40,20,140,ymin=1.5,incl=.5)
+    c.enche(['g_armazem'],10,3,60,area=(-230,-110,40,-46),alinha=True,ymin=1.2); c.enche(PT,150,14,120,alinha=True,ymin=1.5,incl=.5); c.enche(VILA,40,20,140,alinha=True,ymin=1.5,incl=.5)
     for i,(x,z,r) in enumerate(((-205,-24,92),(-150,-28,-88),(-100,-24,-88),(-62,-26,-80),(62,30,88),(118,26,95),(-120,22,85),(-190,24,100),(170,-20,80))): c.kr('pt_rabelo',x,-.25,z,r,1.05,0)
     c.kr('g_barco_vapor',-165,-1.2,4,90,1,0); c.kr('g_barco_vapor',95,-1.2,-6,-88,1,0); [c.kr('g_barco_remos',x,-.1,z,x*7,1,0) for x,z in((-85,30),(30,-31),(-45,32),(140,32))]
     # metro em cima da ponte, ao lado da pista
     c.kr('pt_metro',-9.2,28.55,40,0,1,1,True); c.kr('pt_metro',-9.2,28.55,-46,180,1,1,True)
     c.enche(['g_oliveira'],16,4,40,(.8,1.1),0,ymin=1.5); c.m.objs+=[o for o in json.load(open(MAPAS+'ITM_Porto.json'))['objs'] if o['t'] in('arvore','carro') and livre(c,o,2.2)]; c.gravar()
+def arv(c,n,dmin,dmax,ymin=-99):
+    out=[]
+    for _ in range(n*20):
+        if len(out)>=n: break
+        i=c.r.randrange(c.P.N); x,z=c.lado(i,c.r.choice((-1,1))*(c.P.W[i]+c.r.uniform(dmin,dmax))); d,j=c.P.arvore.query((x,z))
+        if d<c.P.W[j]+dmin or c.y(x,z)<ymin or not livre(c,dict(p=(x,0,z)),1.6): continue
+        c.oc.append(((x,z),1.5,[(x-1,z-1),(x+1,z-1),(x+1,z+1),(x-1,z+1)])); out.append((x,z))
+    return out
 def livre(c,o,r):
     x,z=o['p'][0],o['p'][2]; q=[(x-r,z-r),(x+r,z-r),(x+r,z+r),(x-r,z+r)]; return not any((x-a[0])**2+(z-a[1])**2<(R_+r*1.5)**2 and sat(q,k) for a,R_,k in c.oc)
 def colgaia():
@@ -84,15 +92,17 @@ def arena():
     # relvado 105x68 centrado em (0,0); bancadas à volta; a pista dá a volta ao relvado por dentro, sai pelo túnel e anda na esplanada
     pts=[(-62,-46),(62,-46),(66,-8,0,6.6,12),(66,46),(14,46),(-4,16,0,6.4,14),(-30,16,0,6.4,14),(-46,46,0,6.6,14),(-66,46,0,7,16),(-66,118,0,7,22),(40,118,0,7.4,20),(62,146,0,7,20),(150,146,0,7,26),(150,20,0,7,24),(124,-20,0,6.8,20),(150,-60,0,6.8,20),(150,-128,0,7,26),(-20,-128,0,7.2,20),(-46,-104,0,7,18),(-120,-104,0,7,24),(-120,-46,0,7,20)]
     def cam(t): C_=np.zeros(t.H.shape+(4,)); d=(np.abs(t.X)<56)&(np.abs(t.Z)<37); C_[...,0]=d; C_[...,1]=(~d)&(np.abs(t.X)<84)&(np.abs(t.Z)<60); C_[...,2]=1-C_[...,0]-C_[...,1]; return C_
-    c=novo('ITM_Arena','arena',poli(pts,16),11,dict(ceu='tarde',camadas=['relva_estadio','rk_betao','rk_ladrilho','rk_asfalto'],estrada='rk_estrada_asfalto',muro='muro_pb',sol='ffc890',solInt=2.1,solAlt=24,solRumo=-55,ceuTopo='5a4a9a',ceuChao='ffb888',ceuExposicao=1.1,ambiente='9a8aa8',nevoeiroCor='e0b8b0',nevIni=200,nevFim=900,curvas=1),lambda X,Z:0*X,cam); P=c.P
+    c=novo('ITM_Arena','arena',poli(pts,16),11,dict(ceu='tarde',camadas=['relva_estadio','rk_betao','k5_mosaico_sp','rk_asfalto'],estrada='rk_estrada_asfalto',muro='muro_pb',camadasTam=[0,0,6,0],sol='ffc890',solInt=2.1,solAlt=24,solRumo=-55,ceuTopo='5a4a9a',ceuChao='ffb888',ceuExposicao=1.1,ambiente='9a8aa8',nevoeiroCor='e0b8b0',nevIni=200,nevFim=900,curvas=1),lambda X,Z:0*X,cam); P=c.P
     # bancadas: 4 lados; onde a pista passa fica o vão
     c.oc=[]; n=0
     for x in range(-72,73,24):
         n+=c.por('ar_bancada',x,-60,0,1,1,folga=2.0); n+=c.por('ar_bancada',x,60,180,1,1,folga=2.0)
     for z in(-36,-12,12,36): n+=c.por('ar_bancada',-80,z,90,1,1,folga=2); n+=c.por('ar_bancada',80,z,-90,1,1,folga=2)
     print('bancadas',n)
+    c.oc.append(((0,0),130,[(-88,-68),(88,-68),(88,68),(-88,68)]))
     for x,ry in((-50,45),(50,-45)): c.kr('ar_telao',x*1.7,0,-88 if x>0 else 92,ry if x<0 else ry,1.1,1)
     c.enche(['ar_fachada'],9,10,70,alinha=True); c.enche(['sp_predio0','sp_predio1','sp_predio3','sp_predio6'],36,30,130,alinha=True); c.enche(['sp_metro','sp_banca'],7,2.5,12,alinha=True); c.enche(['sp_barraca'],22,1.5,9,alinha=True)
+    for x,z in arv(c,60,2.5,40): c.add('arvore',x,0,z,c.r.uniform(0,360),(1,c.r.uniform(.8,1.3),1))
     c.m.add('campo',(0,.05,0),90,(66,1,104)); jogo(c,candeeiros=16,rampas=((.5,5),))
     for i,am in((.36,4.6),(.82,4.8)): p=P.ponto(int(P.N*i)); c.m.add('bola_gigante',p,P.yaw[int(P.N*i)],(3.8,4.6,4.6),COLIDE)
     k=int(P.N*.62); c.m.add('comboio',P.ponto(k),P.yaw[k],(P.W[k],11,.3)); [c.m.add('poste',P.ponto(int(P.N*f),l),P.yaw[int(P.N*f)]) for f,l in((.18,2.6),(.2,-2.6),(.72,0))]; c.gravar()
@@ -160,7 +170,7 @@ def espectro():
     for i in range(0,P.N,6):   # muralha com ameias dos dois lados nos troços altos
         for l in(1,-1):
             if .1<i/P.N<.62: x,z=c.lado(i,l*(P.W[i]+1.9)); c.kr('er_ponte',x,P.P[i,1]-.9,z,P.yaw[i]+(-90 if l>0 else 90),.98,0,True) if P.dist_pista(x,z)[0]>P.W[i]+1.2 else 0
-    c.enche(['er_estatua'],24,2.4,8,(.9,1.25)); c.enche(['er_torre1','er_torre2'],20,6,60,(.9,1.5),dy=-1,ymin=-2); c.enche(['er_lapide'],60,2.4,34,(.9,1.4),0,ymin=-2,area=(-260,-200,-60,200)); c.enche(['er_cristal'],44,3,60,(.6,1.7),ymin=-6,incl=1.4,dy=-.4); c.enche(['dm_arvore'],0,3,40); c.enche(['er_arvore'],60,3,60,(.8,1.7),0,ymin=-3)
+    c.enche(['er_estatua'],24,2.4,8,(.9,1.25)); c.enche(['er_torre1','er_torre2'],20,6,60,(.9,1.5),dy=-1,ymin=-2); c.enche(['er_lapide'],170,2.4,24,(.9,1.5),0,ymin=-2); c.enche(['er_cristal'],44,3,60,(.6,1.7),ymin=-6,incl=1.4,dy=-.4); c.enche(['dm_arvore'],0,3,40); c.enche(['er_arvore'],110,3,50,(.8,1.8),0,ymin=-3); c.enche(['er_torre1','er_torre2'],16,3,12,(.6,.9),dy=-1,ymin=-2)
     for k in range(18): a=k*.36+.1; R_=c.r.uniform(300,460); c.kr('er_ilha',R_*1.1*math.cos(a),c.r.uniform(-20,70),R_*math.sin(a),k*50,c.r.uniform(.9,2.4),0,True)
     for k in range(14): a=k*.45; R_=c.r.uniform(150,330); c.kr('er_corrente',R_*math.cos(a),c.r.uniform(40,60),R_*math.sin(a),k*40,1.6,0,True)
     c.kr('g_mao',-235,26,-60,90,1.6,0,True); c.kr('g_mao',215,46,30,-60,1.8,0,True); c.kr('g_mao',60,48,215,190,1.6,0,True)
@@ -181,7 +191,7 @@ def gaia():
     for i in range(0,P.N,1): 
         x,z=c.lado(i,-(P.W[i]+3.4)); 
         if i%7==0 and z<-100: c.por('ga_pipas',x,z,P.yaw[i],1,1,folga=1)
-    c.enche(['ga_esplanada'],12,1.6,10,area=(-215,-112,170,-60)); c.enche(PT+VILA,120,14,110,ymin=2,incl=.5); c.enche(['g_oliveira'],26,3,60,(.8,1.2),0,ymin=2)
+    c.enche(['ga_esplanada'],12,1.6,10,area=(-215,-112,170,-60)); c.enche(PT+VILA,120,14,110,alinha=True,ymin=2,incl=.5); c.enche(['g_oliveira'],26,3,60,(.8,1.2),0,ymin=2)
     # outra margem: o Porto em escada
     for k in range(3):
         for i in range(46): c.kr(c.r.choice(PT),-300+i*13.2+c.r.uniform(-1,1),-1+k*7,-300-k*15,0,1.15,0,True)
@@ -213,7 +223,7 @@ def clube():
     for i in range(i0,i1,5):
         y=P.P[i,1]
         if y<2.2: continue
-        k=y-1.0; c.kr('cl_pilar%d'%(i//5%3),P.P[i,0],0,P.P[i,2],P.yaw[i]+c.r.uniform(-7,7),1,0,True) if False else c.m.add('g_kr:cl_bloco%d'%(i//5%4),(P.P[i,0],y-1.15-17.0,P.P[i,2]),P.yaw[i]+c.r.uniform(-6,6),(1,1,9),0)
+        k=y-1.0; c.kr('cl_pilar%d'%(i//5%3),P.P[i,0],0,P.P[i,2],P.yaw[i]+c.r.uniform(-7,7),1,0,True) if False else c.m.add('g_kr:cl_bloco%d'%(i//5%4),(P.P[i,0],y-1.2-17.0-6.5*abs(P.P[(i+3)%P.N,1]-P.P[i-3,1])/12,P.P[i,2]),P.yaw[i]+c.r.uniform(-6,6),(1,1,9),0)
     c.enche(['cl_livros0','cl_livros1','cl_livros2'],26,1.5,30,(.8,1.2)); c.enche(['cl_lapis','cl_borracha'],30,1.2,26,(.8,1.2)); c.enche(['cl_livroaberto'],10,1.5,26,(.7,1)); c.enche(['cl_cupcake','cl_cha'],16,1.5,26,(.7,1.1)); c.enche(['cl_mochila'],9,2,30,(1,1.4))
     for i in range(0,P.N,26): c.luz(i,0,9,34,.7,'ffe8d0')
     c.m.add('gigante:38',(-46,0,103),180,(34,1,1),0); jogo(c,dirigivel=False,candeeiros=0,rampas=((.1,5),)); k=int(P.N*.2); c.m.add('bola_gigante',P.ponto(k),P.yaw[k],(3.4,4.6,4.4),COLIDE); k=int(P.N*.9); c.m.add('esmagador',P.ponto(k),P.yaw[k],(P.W[k],5,0)); k=int(P.N*.8); c.m.add('comboio',P.ponto(k),P.yaw[k],(P.W[k],9,.3)); c.gravar()
@@ -254,7 +264,7 @@ def paulista():
     ex=dict(ceu='tarde',camadas=['relva','k5_mosaico_sp','k5_mosaico_sp','rk_betao'],camadasTam=[0,5,5,0],estrada='rk_estrada_asfalto',muro='barreira',sol='a8b8ff',solInt=.7,solAlt=40,solRumo=-40,ambiente='5a6488',nevoeiroCor='1a2238',nevIni=140,nevFim=760,ceuTopo='0a1024',ceuChao='3a3058',ceuExposicao=.8,curvas=1)
     def dec(c,k):
         if k==0: c.por('sp_masp',-30,-86,0,1,2,folga=2); c.por('sp_masp',-30,-92,0,1,2,folga=2) if not c.oc else 0
-        else: c.enche(['sp_metro','sp_banca'],12,2,9,alinha=True)
+        else: c.enche(['sp_metro','sp_banca'],12,2,9,alinha=True); [c.add('arvore',x,c.y(x,z),z,0,(1,c.r.uniform(.8,1.2),1)) for x,z in arv(c,60,2,5)]
     c=cidade('ITM_Paulista','paulista',pts,20,ex,SPN,dec,16,True,.95,90,lambda X,Z:4-.045*np.clip(Z,-60,150)+0*X); P=c.P
     for i in range(0,P.N,20): c.luz(i,0,9,30,1.1,('ffe0a8','a8c8ff')[(i//20)%2])
     jogo(c,candeeiros=12,rampas=((.42,5),)); k=int(P.N*.3); c.m.add('bola_gigante',P.ponto(k),P.yaw[k],(3.6,4.6,4.6),COLIDE); k=int(P.N*.12); c.m.add('comboio',P.ponto(k),P.yaw[k],(P.W[k],11,.3)); k=int(P.N*.66); c.m.add('esmagador',P.ponto(k),P.yaw[k],(P.W[k],5,0)); c.gravar()

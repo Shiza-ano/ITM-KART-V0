@@ -141,7 +141,7 @@ namespace ITMJogo.Editor
                     EditorUtility.DisplayProgressBar("ITM Kart", "Foto de " + m.nome, i / (float)lista.Length);
                     EditorSceneManager.OpenScene(cena);
                     DynamicGI.UpdateEnvironment();   // luz ambiente do céu (sem isto o mapa saía escuro)
-                    ITMCapa.EsconderCorrida();       // v0.9o: sem os karts e bots da cena (são os modelos antigos), moedas e caixas
+                    ITMCapa.EsconderCorrida(); foreach (var gg in Object.FindObjectsByType<ITMGigante>(FindObjectsSortMode.None)) gg.Montar();      // v0.9o: sem os karts e bots da cena (são os modelos antigos), moedas e caixas
                     var d = JsonUtility.FromJson<DadosMapa>(File.ReadAllText(dados));
                     if (d == null || d.amostras == null || d.amostras.Length < 40) continue;
                     Vector3 s;

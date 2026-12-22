@@ -34,7 +34,7 @@ class TerJ:
 JOGO={'moeda','caixa','rampa','arco','chevron','bola_gigante','poste','tnt','bomba','esmagador','comboio','dirigivel','mar','mar_verde','malha'}
 class C:
     """cena: Mapa novo (m) ou mapa existente (C.abrir)"""
-    def __init__(s,m,seed=7): s.m=m; s.P=m.pista; s.r=random.Random(seed); s.oc=[]; s.d=None; s.fim=getattr(m,'fim',-1); s.n0=len(m.objs)
+    def __init__(s,m,seed=7): s.m=m; s.P=m.pista; s.r=random.Random(seed); s.oc=[]; s.d=None; s.agua=-999; s.fim=getattr(m,'fim',-1); s.n0=len(m.objs)
     @staticmethod
     def abrir(nome,manter=JOGO,seed=7,extra=None):
         d=json.load(open(MAPAS+nome+'.json')); m=Mapa(nome,d['tema'],PistaJ(d),seed); m.fim=d.get('fim',-1); m.objs=[o for o in d['objs'] if o['t'].split(':')[0] in manter or(callable(extra) and extra(o))]; m.ter=TerJ(nome,d['terreno']) if d['terreno']['tam']>0 else None; s=C(m,seed); s.d=d; s.ex=json.loads(d['extra']) if isinstance(d['extra'],str) else d['extra']; s.antes=len(d['objs']); return s
@@ -44,7 +44,10 @@ class C:
             s.d['objs']=s.m.objs; s.d['extra']=json.dumps(s.ex,ensure_ascii=False); s.d['flags']=[int(f) for f in s.P.flags]; s.d.pop('fr_tirados',None); json.dump(s.d,open(MAPAS+s.m.nome+'.json','w'),ensure_ascii=False)
         n=sum(o['t'].startswith('g_kr:') for o in s.m.objs); print(s.m.nome,'objs',len(s.m.objs),'kit',n,'tri ~%.1fM'%(sum(tris(o['t'][5:]) for o in s.m.objs if o['t'].startswith('g_kr:'))/1e6))
     def y(s,x,z): return s.m.chao(x,z)
-    def kr(s,n,x,y,z,ry=0,e=1,col=1,forca=False): s.m.add('g_kr:'+n,(x,y,z),ry%360,(e,2 if col==2 else 1,9 if forca else 1),COLIDE if col==1 else 0)
+    def kr(s,n,x,y,z,ry=0,e=1,col=1,forca=False):
+        if not n.endswith('_l') and os.path.exists(KR+'kr_'+n+'_l.bytes'):
+            lo,hi=tam(n); r=max(hi[0]-lo[0],hi[2]-lo[2])*e/2; d,i=s.P.arvore.query((x,z)); n+='_l' if d-s.P.W[i]-r>9 else ''
+        s.m.add('g_kr:'+n,(x,y,z),ry%360,(e,2 if col==2 else 1,9 if forca else 1),COLIDE if col==1 else 0)
     def cantos(s,n,x,z,ry,e,f=0):
         lo,hi=tam(n); a=math.radians(ry); c,k=math.cos(a),math.sin(a); return [(x+u*c+v*k,z-u*k+v*c) for u,v in((lo[0]*e-f,lo[2]*e-f),(hi[0]*e+f,lo[2]*e-f),(hi[0]*e+f,hi[2]*e+f),(lo[0]*e-f,hi[2]*e+f))]
     def cabe(s,n,x,z,ry,e=1,folga=1.2,sobre=-.15,pista=True):
@@ -63,6 +66,7 @@ class C:
         """põe se couber; assenta no ponto mais baixo dos cantos"""
         if not forca and not s.cabe(n,x,z,ry,e,folga): return False
         if forca: q=s.cantos(n,x,z,ry,e,-.15); s._u=(((q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2),math.dist(q[0],q[2])/2,q)
+        if s.agua>-900 and min(s.y(*q) for q in s._u[2])<s.agua+.5: return False
         if ocupa: s.oc.append(s._u)
         if y is None: y=min([s.y(*q) for q in s._u[2]]+[s.y(x,z)]) if assenta else s.y(x,z)
         s.kr(n,x,y+dy,z,ry,e,col,forca); return True
@@ -89,7 +93,7 @@ class C:
             if not ymin<=y<=ymax: continue
             if s.m.ter is not None and incl<9 and max(abs(s.y(x+2,z)-y),abs(s.y(x,z+2)-y))/2>incl: continue
             if s.m.ter is not None and not(s.m.ter.x0+6<x<s.m.ter.x0+s.m.ter.tam-6 and s.m.ter.z0+6<z<s.m.ter.z0+s.m.ter.tam-6): continue
-            nm=s.r.choice(ns); ry=P.yaw[i]+s.r.choice((0,90,180,270)) if alinha else s.r.uniform(0,360)
+            nm=s.r.choice(ns); ld=1 if (x-P.P[i,0])*P.D[i,0]+(z-P.P[i,2])*P.D[i,2]>0 else -1; ry=P.yaw[i]+(-90 if ld>0 else 90) if alinha else s.r.uniform(0,360)
             if s.por(nm,x,z,ry,s.r.uniform(*e),col,dy=dy,folga=folga): f+=1
         return f
     def luz(s,i,lat,alt,alc=26,inten=2.,cor='ffffff'): p=s.P.ponto(int(i),lat,alt); s.m.add('g_luz',p,0,(alc,inten,1),int(cor,16))
