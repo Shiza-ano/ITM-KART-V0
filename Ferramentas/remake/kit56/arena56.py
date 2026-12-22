@@ -40,12 +40,12 @@ def azulejo(m,x0,x1,y0,y1,z=0,inc=0):
 @mod
 def ar_facha(m):
     """fachada lateral (46 m x 27): placas brancas, canto inclinado, corpo azulado ao lado e ARENA em relevo"""
-    azulejo(m,-23,14,5.2,27,0,5); m.prisma('c_dfeaee',[(16,1),(23,1),(23,26),(21.2,26)],1.4,(0,0,-1.6)); m.cx('c_1a1c20',(0,0,-2.4),(46,26,2)); m.cx(B_,(-4,4.6,.6),(38,.7,3.4)); m.cx('c_cfe2ea',(-13,0,-.4),(20,4.6,1)); m.cx('c_2a3038',(8,0,-.8),(20,4.4,.6)); [m.cx(B2,(x,0,1.6),(.7,4.6,.7)) for x in(-22,-14,-6,2,10,18)]
+    azulejo(m,-23,14,5.2,27,0,5); m.prisma('c_dfeaee',[(16,1),(23,1),(23,26),(21.2,26)],1.4,(0,0,-1.6)); m.cx('c_dcdfe0',(0,0,-2.4),(46,26,2)); m.cx(B_,(-4,4.6,.6),(38,.7,3.4)); m.cx('c_cfe2ea',(-13,0,-.4),(20,4.6,1)); m.cx('c_2a3038',(8,0,-.8),(20,4.4,.6)); [m.cx(B2,(x,0,1.6),(.7,4.6,.7)) for x in(-22,-14,-6,2,10,18)]
     texto(m,'c_24262a','ARENA',(-3,17,.12),3.6,.3); m.toro('c_24262a',(-14.5,18.8,.15),1.9,.28,24,6,rx=90); m.prisma('c_24262a',[(math.sin(k*1.2566)*.95,math.cos(k*1.2566)*.95) for k in range(5)],.25,(-14.5,18.8,.1)); [m.tubo('c_24262a',[(-14.5+math.sin(a)*.9,18.8+math.cos(a)*.9,.15),(-14.5+math.sin(a)*1.8,18.8+math.cos(a)*1.8,.15)],.13,5) for a in np.arange(0,6.28,1.2566)]
 @mod
 def ar_facha_tunel(m):
     """a mesma fachada com o túnel por onde passa a pista (vão 19 x 10)"""
-    azulejo(m,-23,23,10.4,27,0,0); [azulejo(m,a,b,0,10.4,0) for a,b in((-23,-9.6),(9.6,23))]; m.cx('c_1a1c20',(0,10.4,-2.4),(46,16,2)); m.cx('c_f2b41e',(0,9.9,.3),(20.4,.6,2.2)); [m.cx('c_1c1c20',(-9+i*2,9.88,.33),(1,.64,2.2)) for i in range(10)]; [m.cx('e_fff4d8',(s*9.9,2+k*2.2,.4),(.25,1.2,.5)) for s in(-1,1) for k in range(4)]; texto(m,'c_24262a','ARENA',(0,17,.12),3.6,.3)
+    azulejo(m,-23,23,10.4,27,0,0); [azulejo(m,a,b,0,10.4,0) for a,b in((-23,-9.6),(9.6,23))]; m.cx('c_dcdfe0',(0,10.4,-2.4),(46,16,2)); m.cx('c_f2b41e',(0,9.9,.3),(20.4,.6,2.2)); [m.cx('c_1c1c20',(-9+i*2,9.88,.33),(1,.64,2.2)) for i in range(10)]; [m.cx('e_fff4d8',(s*9.9,2+k*2.2,.4),(.25,1.2,.5)) for s in(-1,1) for k in range(4)]; texto(m,'c_24262a','ARENA',(0,17,.12),3.6,.3)
 @mod
 def ar_parque(m): _parque(m)
 def _parque(m):
