@@ -96,6 +96,9 @@ def faz(id):
     # ------- corpo
     if humano:
         TR=[p for p in corpo if p['g'].startswith('Tronco') and p['f']=='CaixaRedonda' and p['s'][0]>.4 and p['s'][1]>.3]; tr=max(TR,key=lambda p:np.prod(p['s'])); mt=tr['m']
+        anc0=[p['m'] for p in corpo if p['g']=='raiz' and p['s'][0]>.36 and p['s'][1]>.1]; br0=[p['m'] for p in corpo if p['g'].startswith('Braco') and p['f']=='Capsula']
+        cas=next((m for m in br0 if m in anc0 and m!=mt and 'pele' not in m),None); camisa=mt if cas else None   # casaco aberto por cima da camisola
+        if cas: mt=cas
         kx=np.clip(tr['s'][0]/.535,.84,1.6); kz=np.clip(tr['s'][2]/.335,.88,1.7); cy=.765
         amp=1.0; rs=rng.uniform(-.02,.02,40)
         def corp(p):
@@ -111,6 +114,7 @@ def faz(id):
         malha('Tronco',tee,(-.4*kx,ybot-.03,-.26*kz),(.4*kx,1.08,.26*kz),.0062,ct,MATP(mt),13000); usado.add(tr['i'])
         for p in corpo:
             if p['g'].startswith('Tronco') and p['m']==mt and p is not tr and p['s'][0]>.4 and p['s'][1]>.2: usado.add(p['i'])
+        if camisa: malha('Camisa',lambda q:np.where(q[...,2]>0,smax(np.abs(corp(q))-.007,np.maximum(np.abs(q[...,0])-.07-.05*ss(.8,1.0,q[...,1]),np.maximum(ybot+.02-q[...,1],q[...,1]-1.0)),.006),.05),(-.16,ybot-.02,0),(.16,1.05,.3*kz),.0055,lambda v:np.tile(cor(camisa),(len(v),1)),MATP(camisa),3000)
         # ------- pernas
         pes=[]; lp=[p for p in corpo if re.match('Perna|Canela',p['g']) and p['f'] in('Capsula','CaixaRedonda','Cilindro') and p['s'][0]>.12 and p['s'][1]>.05 and not PEsap.match(p['n']) and not MAO.match(p['n'])]
         coxa=[p for p in lp if p['g'].startswith('Perna')]; can=[p for p in lp if p['g'].startswith('Canela')]
@@ -211,7 +215,7 @@ def faz(id):
                 a1=cor(p['m']); y0,y1=T[1]-s[1]/2,T[1]+s[1]/2; base=corp if T[1]>ybot+.0 else surf; malha(p['n'],lambda q,y0=y0,y1=y1,base=base:smax(base(q)-.011,np.maximum(y0-q[...,1],q[...,1]-y1),.008),(-.42*kx,y0-.03,-.28*kz),(.42*kx,y1+.03,.28*kz),.0062,lambda v,a1=a1:np.tile(a1,(len(v),1)),MATP(p['m']),3500); usado.add(p['i']); continue
             if p['g'].startswith('Tronco') and (re.match('Colete|Casaco|Sobretudo|Blazer|Jaqueta|Gibao',p['n']) or 'casaco' in p['m']) and p['f']=='CaixaRedonda' and s[0]>.36 and s[1]>.25 and s[2]>.22 and abs(T[2])<.06:   # colete/casaco por cima, aberto à frente
                 a1,a2=cor2(p['m']); y0,y1=T[1]-s[1]/2,T[1]+s[1]/2+.04; malha(p['n'],lambda q,y0=y0,y1=y1:np.where((q[...,2]>0)&(np.abs(q[...,0])<.075+.05*ss(.8,1.0,q[...,1])),np.maximum(.02,np.abs(corp(q))),smax(surf(q)-.016 if y0<.5 else corp(q)-.016,np.maximum(y0-q[...,1],q[...,1]-y1),.012)),(-.45*kx,y0-.03,-.3*kz),(.45*kx,min(1.09,y1+.03),.3*kz),.0066,lambda v,a1=a1,a2=a2:a2+(a1-a2)*ss(.5,.86,v[:,1])[:,None],MATP(p['m']),9000); usado.add(p['i']); continue
-            if tron and p['f'] in('CaixaRedonda','Cubo','Esfera','Capsula') and abs(T[2])<=.09 and s[2]>.2 and s[0]<tr['s'][0]-.04 and s[1]>.16 and T[1]>.6:   # camisa por dentro do casaco: só se vê à frente
+            if tron and p['f'] in('CaixaRedonda','Cubo','Esfera','Capsula') and abs(T[2])<=.09 and s[2]>.2 and s[0]<tr['s'][0]-.01 and s[1]>.16 and T[1]>.6:   # camisa por dentro do casaco: só se vê à frente
                 p=dict(p); s=s.copy(); s[2]=.05; s[0]=min(s[0],.17); s[1]=min(s[1],.44); p['s']=s; T=np.array([T[0],T[1],.16]); p['T']=T; p['f']='CaixaRedonda'
             rot=p['R']; fino=int(np.argmin(s)); nz=abs(rot[2,fino]) if p['f']!='Quad' else 1
             fr=np.sign(T[2]) if abs(T[2])>.09 else 0

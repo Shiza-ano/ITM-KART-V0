@@ -101,10 +101,14 @@ namespace ITMJogo
             return g;
         }
 
+        static Material matAlvo;
         Renderer Marca(Transform pai, Vector3 pos, Vector3 esc)
         {
-            var g = ITMPowerups.Peca(PrimitiveType.Cylinder, pai, pos, esc, new Color(1f, 0.15f, 0.1f, 0.5f), true);
-            return g.GetComponent<Renderer>();
+            // 22/12: alvo pintado no chão (anel + riscas, vê-se a estrada por baixo) em vez de um disco vermelho opaco
+            var g = ITMPowerups.Peca(PrimitiveType.Quad, pai, pos + Vector3.up * 0.04f, new Vector3(esc.x, esc.z, 1f), new Color(1f, 0.15f, 0.1f, 0.5f), true);
+            g.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            if (matAlvo == null) matAlvo = new Material(Shader.Find("Sprites/Default")) { name = "ITM_Alvo", renderQueue = 3050, mainTexture = ITMTransparencia.TexAlvo() };
+            var rr = g.GetComponent<Renderer>(); rr.sharedMaterial = matAlvo; return rr;
         }
 
         void FazerEsmagador()

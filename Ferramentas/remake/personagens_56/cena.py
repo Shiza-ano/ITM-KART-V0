@@ -72,7 +72,7 @@ def pecas(pai,ps,sup=None):
             from scipy.spatial import cKDTree
             tr=cKDTree(f[:,:2]); N=26; V=[];UV=[];F=[]
             for j in range(N+1):
-                for i in range(N+1): w=pos([(.5-i/N,-.5+j/N,0)])[0]; dd,ii=tr.query(w[:2],k=5); V.append((w[0],w[1],(f[ii,2]*fr).max()*fr+fr*(.0045+max([q[5]+.004 for q in PAN if q[4]==fr and abs(w[0]-q[0])<q[2]/2+.02 and abs(w[1]-q[1])<q[3]/2+.02],default=0)))); UV.append((i/N,j/N))
+                for i in range(N+1): w=pos([(.5-i/N,-.5+j/N,0)])[0]; dd,ii=tr.query(w[:2],k=5); zo=max([q['T'][2]*fr+q['s'][2]/2+.004 for q in FR if q['T'][2]*fr>0 and abs(w[0]-q['T'][0])<q['s'][0]/2 and abs(w[1]-q['T'][1])<q['s'][1]/2],default=-9); V.append((w[0],w[1],max(zo,(f[ii,2]*fr).max())*fr+fr*(.0045+max([q[5]+.004 for q in PAN if q[4]==fr and abs(w[0]-q[0])<q[2]/2+.02 and abs(w[1]-q[1])<q[3]/2+.02],default=0)))); UV.append((i/N,j/N))
             for j in range(N):
                 for i in range(N): a=j*(N+1)+i; F.append((a,a+1,a+N+2,a+N+1))
             quad(pai,p,V,F,UV); continue
@@ -99,7 +99,7 @@ from PIL import Image,ImageDraw,ImageFont
 ft=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
 for id in map(int,sys.argv[1:]):
     d=pickle.load(open(D+f'{id}.pkl','rb')); EA=bpy.data.objects.new('A',None); EN=bpy.data.objects.new('N',None); sc.collection.objects.link(EA); sc.collection.objects.link(EN)
-    PAN=[p['pan'] for p in d['todas'] if 'pan' in p]; pecas(EA,d['todas']); tris=0
+    FR=[p for p in d['orig'] if p['f']!='Quad' and p['g'].startswith('Tronco') and p['s'][0]*p['s'][1]>.004]; PAN=[p['pan'] for p in d['todas'] if 'pan' in p]; pecas(EA,d['todas']); tris=0
     for m in d['malhas']: o=objeto(m['nome'],m['v'],m['t'],m['c'],material('N_'+m['mat'],**MATS[m['mat']]),EN,tris=m['tris']); tris+=sum(len(q.vertices)-2 for q in o.data.polygons)
     sup=next((m['v'] for m in d['malhas'] if m['nome']=='Tronco'),None); pecas(EN,d['orig'],sup); I=[]
     for E,O in((EA,EN),(EN,EA)):

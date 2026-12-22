@@ -40,6 +40,20 @@ namespace ITMJogo
             }
             fumo.Apply(true); return fumo;
         }
+        static Texture2D alvo;
+        public static Texture2D TexAlvo()
+        {
+            if (alvo != null) return alvo;
+            const int n = 256; alvo = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "ITM_AlvoTex", anisoLevel = 4 };
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f, d = Mathf.Sqrt(u * u + v * v);
+                float anel = Mathf.Clamp01((0.98f - d) / 0.02f) * Mathf.Clamp01((d - 0.86f) / 0.02f), dentro = d < 0.8f ? (Mathf.Repeat((u + v) * 4f, 1f) < 0.5f ? 0.42f : 0.16f) : 0f;
+                alvo.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Max(anel, dentro)));
+            }
+            alvo.Apply(true); return alvo;
+        }
+
         public static Texture2D TexPoca()
         {
             if (poca != null) return poca;
