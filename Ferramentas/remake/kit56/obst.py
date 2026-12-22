@@ -49,7 +49,7 @@ def _(m):
 @ob('RioAB','p')
 def _(m):
     """pilha de grades de cerveja com colunas de som em cima"""
-    [m.cx('c_c8281a' if k%2 else 'c_f2b41e',(0,k*.42,0),(1.1,.4,.9),k*7,b=.05) for k in range(3)]; m.cx('c_1c1c22',(0,1.26,0),(.95,1.0,.7),b=.05); [m.cil('c_4a4a52',(0,y,.36),r,.05,16,rx=90) for y,r in((1.55,.27),(2.02,.16))]
+    [m.cx('c_c8281a' if k%2 else 'c_f2b41e',(0,k*.42,0),(1.1,.4,.9),k*7,b=.05) for k in range(3)]; m.cx('c_1c1c22',(0,1.26,0),(.95,1.0,.7),b=.05); [(m.cil('c_5a5a64',(0,y,.33),r,.07,16,rx=90),m.cil('m_9aa0a8',(0,y,.38),r*.42,.05,12,rx=90),m.cil('c_5a5a64',(0,y,-.40),r,.07,16,rx=90),m.cil('m_9aa0a8',(0,y,-.43),r*.42,.05,12,rx=90)) for y,r in((1.62,.30),(2.05,.17))]
 @ob('RioAB','t')
 def _(m): barril(m,'f_k5_reboco@2a7a3a','c_ffd23f')
 # ---------------------------------------------------------------- Porto / Gaia
