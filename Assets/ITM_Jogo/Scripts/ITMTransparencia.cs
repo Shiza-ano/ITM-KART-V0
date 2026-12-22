@@ -40,6 +40,27 @@ namespace ITMJogo
             }
             fumo.Apply(true); return fumo;
         }
+        // 22/12: nuvem de fumo de desenho animado (7 bolas com luz por cima e sombra por baixo) — o power-up FUMO era uma mancha cinzenta lisa
+        static Texture2D nuvem;
+        public static Texture2D TexNuvem()
+        {
+            if (nuvem != null) return nuvem;
+            const int n = 192; nuvem = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "ITM_NuvemTex" };
+            var b = new[] { new Vector3(0f, -0.05f, 0.52f), new Vector3(-0.42f, -0.18f, 0.38f), new Vector3(0.44f, -0.16f, 0.36f), new Vector3(-0.24f, 0.32f, 0.36f), new Vector3(0.26f, 0.34f, 0.33f), new Vector3(0.02f, 0.52f, 0.28f), new Vector3(0.05f, -0.46f, 0.34f) };
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f, alto = -1f, luz = 0f, dentro = 0f;
+                foreach (var c in b)
+                {
+                    float dx = u - c.x, dy = v - c.y, q = c.z * c.z - dx * dx - dy * dy; dentro = Mathf.Max(dentro, Mathf.Clamp01((c.z - Mathf.Sqrt(dx * dx + dy * dy)) / 0.05f));
+                    if (q <= 0f) continue; float h = Mathf.Sqrt(q); if (h + c.z * 0.4f < alto) continue;
+                    alto = h + c.z * 0.4f; luz = (dy * 0.75f - dx * 0.35f + h * 0.55f) / c.z;
+                }
+                float t = Mathf.Clamp01(0.52f + 0.48f * luz); t = Mathf.Lerp(t, Mathf.Floor(t * 4f + 0.5f) / 4f, 0.45f);
+                nuvem.SetPixel(x, y, new Color(Mathf.Lerp(0.42f, 1f, t), Mathf.Lerp(0.43f, 1f, t), Mathf.Lerp(0.52f, 1f, t), dentro));
+            }
+            nuvem.Apply(true); return nuvem;
+        }
         static Texture2D alvo;
         public static Texture2D TexAlvo()
         {

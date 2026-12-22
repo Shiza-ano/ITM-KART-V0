@@ -182,8 +182,11 @@ namespace ITMJogo
             for (int i = 0; i < 16; i++)
             {
                 Vector3 d = new Vector3(Random.Range(-3.6f, 3.6f), Random.Range(-0.6f, 1.6f), Random.Range(-2.4f, 2.4f));
-                var s = Peca(PrimitiveType.Sphere, go.transform, d, Vector3.one * Random.Range(2.4f, 3.6f), new Color(0.42f, 0.44f, 0.5f, 0.7f), true);
-                bolas.Add(s.GetComponent<Renderer>());
+                var s = GameObject.CreatePrimitive(PrimitiveType.Quad); s.name = "Nuvem"; s.layer = 2; Object.Destroy(s.GetComponent<Collider>());
+                s.transform.SetParent(go.transform, false); s.transform.localPosition = d; s.transform.localScale = new Vector3(i % 2 == 0 ? 1f : -1f, 1f, 1f) * Random.Range(3f, 4.4f); s.AddComponent<ITMVirado>();
+                var r = s.GetComponent<Renderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { mainTexture = ITMTransparencia.TexNuvem(), renderQueue = 3050 };
+                bolas.Add(r);
             }
             var col = go.AddComponent<SphereCollider>();
             col.isTrigger = true;
@@ -477,12 +480,12 @@ namespace ITMJogo
         {
             vida -= Time.deltaTime;
             if (vida <= 0f) { Destroy(gameObject); return; }
-            float a = Mathf.Clamp01(vida / 2f) * 0.7f;
+            float a = Mathf.Clamp01(vida / 2f) * 0.94f; float cresce = Mathf.Clamp01((12f - vida) / 0.35f);
             for (int i = 0; i < bolas.Count; i++)
             {
                 var t = bolas[i].transform;
                 t.localPosition += new Vector3(Mathf.Sin(Time.time + i), 0.2f, Mathf.Cos(Time.time * 0.7f + i)) * 0.15f * Time.deltaTime;
-                ITMPowerups.CorTransp(bolas[i], new Color(0.42f, 0.44f, 0.5f, a));
+                bolas[i].sharedMaterial.color = new Color(0.80f, 0.82f, 0.90f, a * cresce); float tom = 1f - 0.12f * (i % 3); bolas[i].sharedMaterial.color *= new Color(tom, tom, tom, 1f);
             }
             foreach (var k in ITMPowerups.Karts())
             {
