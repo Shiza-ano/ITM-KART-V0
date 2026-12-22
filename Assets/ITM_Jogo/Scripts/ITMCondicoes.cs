@@ -312,7 +312,8 @@ namespace ITMJogo
             var pista = GameObject.Find("ITM_Pista");
             if (pista == null) return;
             var cands = new List<Vector3>();
-            foreach (var mf in pista.GetComponentsInChildren<MeshFilter>())
+            // 22/12: lê a malha do COLISOR: a do MeshFilter vem junta pelo "static batching" e não se deixa ler (não nascia nenhuma poça nem mancha)
+            foreach (var mf in pista.GetComponentsInChildren<MeshCollider>())
             {
                 if (!mf.name.StartsWith("Estrada") || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
                 var v = mf.sharedMesh.vertices;
