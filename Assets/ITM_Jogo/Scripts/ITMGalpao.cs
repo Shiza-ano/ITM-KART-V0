@@ -885,7 +885,7 @@ namespace ITMJogo
             if (jogador == null) return;
             float dt = Time.deltaTime;
             if (avisoT > 0f) { avisoT -= dt; if (avisoT <= 0f && txtAviso != null) txtAviso.text = ""; }
-            if (lojaAberta) { if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.L)) FecharLoja(); return; }
+            if (lojaAberta) { var sel = UnityEngine.EventSystems.EventSystem.current != null ? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null; bool escreve = sel != null && sel.GetComponent<InputField>() != null; if (Input.GetKeyDown(KeyCode.Escape) || (!escreve && (Input.GetKeyDown(KeyCode.L) || Input.GetKeyDown(KeyCode.C)))) FecharLoja(); return; }
             if (jogo != null) { Partida(dt); return; }
             if (emOnline) { if (GameObject.Find("UI Online Menu") != null) return; emOnline = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             if (levoT == null && Input.GetKeyDown(KeyCode.Escape)) { ITMGalpao.Sair(); return; }

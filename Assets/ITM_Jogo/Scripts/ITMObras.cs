@@ -468,6 +468,6 @@ namespace ITMJogo
         }
         // volta a montar o galpão com as obras novas, contigo no mesmo sítio
         void Refazer(bool painel) { reabrir = painel; voltaPos = jogador.position; voltaYaw = yawCam; ITMGalpao.Comecar(); }
-        void Retomar() { if (!reabrir) return; reabrir = false; if (!TemMezanino && voltaPos.y > 2f) voltaPos = new Vector3(0, 0.1f, 8f); cc.enabled = false; jogador.position = voltaPos + Vector3.up * 0.05f; cc.enabled = true; yawCam = voltaYaw; AbrirPersonalizar(); }
+        void Retomar() { if (!reabrir) return; reabrir = false; if (!TemMezanino && voltaPos.y > 2f) voltaPos = new Vector3(0, 0.1f, 8f); cc.enabled = false; jogador.position = voltaPos + Vector3.up * 0.05f; cc.enabled = true; yawCam = voltaYaw; var al = jogador.position + Vector3.up * 1.3f; camT.position = CamDentro(al, al + Quaternion.Euler(pitchCam, yawCam, 0) * new Vector3(0, 0.6f, -5.2f)); camT.LookAt(al); AbrirPersonalizar(); }
     }
 }
