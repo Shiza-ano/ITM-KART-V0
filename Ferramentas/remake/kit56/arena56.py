@@ -21,7 +21,7 @@ def ar_cobertura(m):
                 q=[P(a,t),P(b,t),P(b,t,2.4),P(a,t,2.4)]; q=q if inv else q[::-1]; m.quad(B_,*q)
             for k in(1,2,3,4,5): m.cx(JU,((a+b)/2,P((a+b)/2,k/6)[1]-.02,P(a,k/6)[2]),(b-a+.05,.06,.1))
         with m.em((0,0,0),0 if s>0 else 180):
-            with m.em((-s*58 if s<0 else 58,alt(58)-1.0,70),0,-86 if s>0 else -86,0): texto(m,'c_2a2c30','ARENA',(0,0,.2),7.5,.9)
+            with m.em((-s*58 if s<0 else 58,alt(58)-1.0,70),0,-86 if s>0 else -86,0): texto(m,'c_2a2c30','ARENA',(0,0,.35),7.5,.12)
         for x in np.arange(-96,97,16): m.cx(B2,(x,6,ze-s*5),(1.0,alt(x)-4-2.4-6,1.0)) if not(-82<x<-50) else 0; m.tubo(B_,[(x,alt(x)-6.2,ze-s*6),(x,alt(x)-3.6,zi+s*6)],.45,6)
         for x in np.arange(-88,89,11): m.cx('e_fffbe8',(x,alt(x)-2.75,zi+s*1.2),(5,.25,.8))
     for s in(-1,1):   # vigas dos topos: 9 m de largura, sobem 3,5 m ao meio
