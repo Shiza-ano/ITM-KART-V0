@@ -505,9 +505,12 @@ namespace ITMJogo
 
         void Placa(Transform pai, string texto, Vector3 pos, float alt, string cor, float yaw)
         {
-            var o = new GameObject("Placa"); o.transform.SetParent(pai, false); o.transform.localPosition = pos; o.transform.localRotation = Quaternion.Euler(0, yaw, 0);
-            var t = o.AddComponent<TextMesh>(); t.font = ITMUI.FonteTitulo; t.text = texto; t.fontSize = 90; t.characterSize = alt * 0.11f; t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.color = ITMUI.Hex(cor);
-            if (t.font != null) o.GetComponent<MeshRenderer>().sharedMaterial = t.font.material;
+            // numa tela do mundo (e não TextMesh): assim o texto fica tapado pelas paredes, como tudo o resto
+            var o = new GameObject("Placa", typeof(RectTransform)); o.transform.SetParent(pai, false);
+            var c = o.AddComponent<Canvas>(); c.renderMode = RenderMode.WorldSpace; var r = (RectTransform)o.transform; r.sizeDelta = new Vector2(700f, 130f);
+            r.localPosition = pos; r.localRotation = Quaternion.Euler(0, yaw, 0); r.localScale = Vector3.one * (alt / 72f);
+            var t = ITMUI.Txt(o.transform, "T", texto, 90, ITMUI.Hex(cor), TextAnchor.MiddleCenter); t.font = ITMUI.FonteTitulo; t.raycastTarget = false; ITMUI.Encher(t.rectTransform);
+            t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow;
         }
 
         // ------------------------------------------------------------ PÁTIO: as portas para as corridas, a banda e a rua à volta

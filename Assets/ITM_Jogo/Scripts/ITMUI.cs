@@ -224,6 +224,8 @@ namespace ITMJogo
 
         public static T Contorno<T>(T g, Color cor, float dist) where T : Graphic
         {
+            // 22/12: o contorno é uma cópia por trás; com o fundo meio transparente a cor passava e o painel azul ficava castanho
+            if (g is Image && g.color.a >= 0.75f && g.color.a < 1f) { var c0 = g.color; c0.a = 1f; g.color = c0; }
             var s = g.gameObject.AddComponent<Outline>();
             s.effectColor = cor;
             s.effectDistance = new Vector2(dist, -dist);
