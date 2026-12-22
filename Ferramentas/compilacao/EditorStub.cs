@@ -51,7 +51,7 @@ namespace UnityEditor
     }
 
     public static class EditorUtility
-    {
+    { public static bool audioMasterMute { get; set; }
         public static string OpenFolderPanel(string title, string folder, string defaultName) { return ""; }
         public static bool DisplayDialog(string t, string m, string ok) { return true; }
         public static bool DisplayDialog(string t, string m, string ok, string cancel) { return true; }

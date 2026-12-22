@@ -18,6 +18,7 @@ namespace ITMRemake
             if (EditorApplication.isPlaying) { Debug.Log("ITM volta de teste: sai primeiro do Play."); return; }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             EditorSceneManager.OpenScene("Assets/ITM_Jogo/Cenas/ITM_Menu.unity");
+            EditorUtility.audioMasterMute = true;   // testes sempre sem som (podem correr de noite)
             SessionState.SetBool(ITMVoltaTeste.Chave, true);
             EditorApplication.isPlaying = true;
         }
