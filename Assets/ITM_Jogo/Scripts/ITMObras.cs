@@ -329,7 +329,7 @@ namespace ITMJogo
         {
             { "quadros", new Vector4(-14.6f, 2.3f, 14.7f, 180f) }, { "neonkart", new Vector4(8.5f, 5.4f, 14.7f, 180f) },
         };
-        string levo; Transform levoT; float levoRumo; Vector3 levoAntes; Quaternion levoAntesR; readonly List<Collider> levoCol = new List<Collider>();
+        string levo; Transform levoT; float levoRumo; float levoDesde; Vector3 levoAntes; Quaternion levoAntesR; readonly List<Collider> levoCol = new List<Collider>();
 
         static string Pos(string id) { return PlayerPrefs.GetString("ITM_GPos_" + id, ""); }
         public static bool Guardado(string id) { return PlayerPrefs.GetInt("ITM_GGuard_" + id, 0) == 1; }
@@ -384,14 +384,15 @@ namespace ITMJogo
             }
             levoT.position = Vector3.Lerp(levoT.position, alvo, parede ? 1f : 16f * dt);
             txtPrompt.text = "<color=#FFC23D>" + (d != null ? d.nome : "") + "</color>\n<size=28>" + (parede ? "RODA DO RATO: subir/descer" : "Q / E: rodar") + "  ·  CLIQUE ou R: LARGAR  ·  G: GUARDAR NOS ARRUMOS  ·  ESC: cancelar</size>";
-            if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.R)) { levoT.position = alvo; if (!parede) levoT.rotation = Quaternion.Euler(0, levoRumo, 0); GuardarSitio(levo, levoT); ITMSons.Clique(); Largar(); }
+            if (Time.unscaledTime - levoDesde > 0.3f && (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.R))) {   // (o clique que fechou a loja não conta)
+                levoT.position = alvo; if (!parede) levoT.rotation = Quaternion.Euler(0, levoRumo, 0); GuardarSitio(levo, levoT); ITMSons.Clique(); Largar(); }
             else if (Input.GetKeyDown(KeyCode.G)) { PlayerPrefs.SetInt("ITM_GGuard_" + levo, 1); PlayerPrefs.Save(); var id = levo; Largar(); PorDeco(System.Array.Find(ITMGalpao.Decos, q => q.id == id)); ITMSons.Passar(); Aviso("<size=36>GUARDADO NOS ARRUMOS</size>\n<size=26>volta a pô-lo na tecla C → ARRUMOS</size>", 2.2f); }
             else if (Input.GetKeyDown(KeyCode.Escape)) { levoT.position = levoAntes; levoT.rotation = levoAntesR; Largar(); }
             return true;
         }
         void Pegar(string id, Transform t)
         {
-            levo = id; levoT = t; levoRumo = Mathf.Round(t.eulerAngles.y / 15f) * 15f; levoAntes = t.position; levoAntesR = t.rotation; levoCol.Clear();
+            levo = id; levoT = t; levoDesde = Time.unscaledTime; levoRumo = Mathf.Round(t.eulerAngles.y / 15f) * 15f; levoAntes = t.position; levoAntesR = t.rotation; levoCol.Clear();
             foreach (var c in t.GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; levoCol.Add(c); } ITMSons.Passar();
         }
         void Largar()
