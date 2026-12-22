@@ -35,7 +35,7 @@ namespace KartGame.Track
         {
             currentLapText.SetText("");
             bestLapText.SetText("");
-            currentLapText.SetTitle("Current:");
+            currentLapText.SetTitle("");
             bestLapText.SetTitle("Best Lap:");
             currentLapStartTime = 0;
             lapsOver = false;

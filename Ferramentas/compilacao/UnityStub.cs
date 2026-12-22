@@ -698,7 +698,7 @@ namespace UnityEngine
         public static void Save() { }
     }
     public static class Resources
-    {
+    { public static T[] FindObjectsOfTypeAll<T>() where T : Object { return new T[0]; }
         public static T Load<T>(string p) where T : Object { return null; }
         public static Object Load(string p) { return null; }
         public static T[] LoadAll<T>(string p) where T : Object { return null; }
@@ -1822,7 +1822,8 @@ namespace UnityEngine.Rendering.Universal
     public class Tonemapping : UnityEngine.Rendering.VolumeComponent { public TonemappingModeParameter mode; }
     public class WhiteBalance : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.ClampedFloatParameter temperature; public UnityEngine.Rendering.ClampedFloatParameter tint; }
     public class LiftGammaGain : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.Vector4Parameter lift; public UnityEngine.Rendering.Vector4Parameter gamma; public UnityEngine.Rendering.Vector4Parameter gain; }
-    public class UniversalRenderPipelineAsset : ScriptableObject { public float renderScale { get; set; } public float shadowDistance { get; set; } public int msaaSampleCount { get; set; } }   // V2.1r
+    public class UniversalRenderPipelineAsset : ScriptableObject { public float renderScale { get; set; } public float shadowDistance { get; set; } public int shadowCascadeCount { get; set; } public int msaaSampleCount { get; set; } }   // V2.1r
+    public abstract class ScriptableRendererFeature : ScriptableObject { public bool isActive { get { return true; } } public void SetActive(bool active) { } }
     public class UniversalAdditionalCameraData : MonoBehaviour { public bool renderPostProcessing { get; set; } }
     public static class CameraExtensions { public static UniversalAdditionalCameraData GetUniversalAdditionalCameraData(this Camera c) { return null; } }
 }

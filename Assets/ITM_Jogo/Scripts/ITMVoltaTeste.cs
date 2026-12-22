@@ -145,17 +145,29 @@ namespace ITMJogo
             var luzes = new List<Light>(); foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.enabled && l.type != LightType.Directional) luzes.Add(l);
             var cen = GameObject.Find("ITM_Cenario"); var karts = new List<Renderer>(); foreach (var k in FindObjectsByType<ArcadeKart>(FindObjectsSortMode.None)) karts.AddRange(k.GetComponentsInChildren<Renderer>());
             var telas = new List<Canvas>(); foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.enabled) telas.Add(c);
-            yield return Medir("normal", null, null);
-            float sd = urp.shadowDistance, rs = urp.renderScale; int ms = urp.msaaSampleCount; float ft = Time.fixedDeltaTime;
-            yield return Medir("sem sombras", () => urp.shadowDistance = 0f, () => urp.shadowDistance = sd);
-            yield return Medir("meia resolução", () => urp.renderScale = 0.5f, () => urp.renderScale = rs);
-            yield return Medir("sem MSAA", () => urp.msaaSampleCount = 1, () => urp.msaaSampleCount = ms);
-            yield return Medir("sem luzes (" + luzes.Count + ")", () => { foreach (var l in luzes) if (l) l.enabled = false; }, () => { foreach (var l in luzes) if (l) l.enabled = true; });
-            yield return Medir("sem cenário", () => { if (cen) cen.SetActive(false); }, () => { if (cen) cen.SetActive(true); });
-            yield return Medir("sem karts", () => { foreach (var r in karts) if (r) r.enabled = false; }, () => { foreach (var r in karts) if (r) r.enabled = true; });
-            yield return Medir("sem interface", () => { foreach (var c in telas) if (c) c.enabled = false; }, () => { foreach (var c in telas) if (c) c.enabled = true; });
-            yield return Medir("câmara vazia", () => cam.cullingMask = 0, () => cam.cullingMask = ~0);
-            yield return Medir("física parada", () => Time.fixedDeltaTime = 0.2f, () => Time.fixedDeltaTime = ft);
+            var feats = Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.ScriptableRendererFeature>(); var ucd = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam);
+            float sd = urp.shadowDistance, rs = urp.renderScale; int ms = urp.msaaSampleCount, cc = urp.shadowCascadeCount; float ft = Time.fixedDeltaTime;
+            var juntos = new List<Renderer>(); var soltos = new List<Renderer>(); var longe = new List<Renderer>();
+            if (cen) foreach (var r in cen.GetComponentsInChildren<Renderer>()) { if (!r.enabled) continue; (r.name.StartsWith("Cenario") ? juntos : soltos).Add(r); if ((r.bounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > 180f) longe.Add(r); }
+            yield return Medir("aquecer", null, null);
+            for (int volta = 0; volta < 2; volta++)   // duas vezes, com um "normal" entre medidas: o relógio da placa gráfica muda e engana
+            {
+                yield return Medir("NORMAL", null, null);
+                yield return Medir("sem sombras", () => urp.shadowDistance = 0f, () => urp.shadowDistance = sd);
+                yield return Medir("2 cascatas", () => urp.shadowCascadeCount = 2, () => urp.shadowCascadeCount = cc);
+                yield return Medir("sem SSAO", () => { foreach (var f in feats) f.SetActive(false); }, () => { foreach (var f in feats) f.SetActive(true); });
+                yield return Medir("NORMAL", null, null);
+                yield return Medir("sem pós", () => ucd.renderPostProcessing = false, () => ucd.renderPostProcessing = true);
+                yield return Medir("meia resolução", () => urp.renderScale = 0.5f, () => urp.renderScale = rs);
+                yield return Medir("sem MSAA", () => urp.msaaSampleCount = 1, () => urp.msaaSampleCount = ms);
+                yield return Medir("NORMAL", null, null);
+                yield return Medir("sem juntos (" + juntos.Count + ")", () => { foreach (var r in juntos) if (r) r.enabled = false; }, () => { foreach (var r in juntos) if (r) r.enabled = true; });
+                yield return Medir("sem soltos (" + soltos.Count + ")", () => { foreach (var r in soltos) if (r) r.enabled = false; }, () => { foreach (var r in soltos) if (r) r.enabled = true; });
+                yield return Medir("sem >180 m (" + longe.Count + ")", () => { foreach (var r in longe) if (r) r.enabled = false; }, () => { foreach (var r in longe) if (r) r.enabled = true; });
+                yield return Medir("sem karts", () => { foreach (var r in karts) if (r) r.enabled = false; }, () => { foreach (var r in karts) if (r) r.enabled = true; });
+                yield return Medir("câmara vazia", () => cam.cullingMask = 0, () => cam.cullingMask = ~0);
+            }
+            sonda = SystemInfo.graphicsDeviceName + " / " + SystemInfo.processorType + ": " + sonda;
             Escrever("   SONDA (ms por quadro): " + sonda);
         }
 
