@@ -56,12 +56,12 @@ namespace ITMJogo
                 new Pista { nome = "CANYON · CIDADE FANTASMA", cena = "ITM_Canyon", personagem = 14 },
                 new Pista { nome = "DINO vs MAGMA", cena = "ITM_Batalha", personagem = 5 },
                 new Pista { nome = "DESFILADEIRO ABAIXO", cena = "ITM_CanyonAB", personagem = 13 } } },
-            new Bioma { nome = "RIVIERA DO FUTURO", frase = "Mónaco à noite, cheio de néons... e daqui parte-se para o espaço.", cor = "FF4FA0", foto = "Mapas/monaco_ab",
+            new Bioma { nome = "RIVIERA DO FUTURO", frase = "Mónaco à noite, cheio de néons... e daqui parte-se para o espaço.", cor = "FF4FA0", foto = "Mapas/monaco",
                 karts = new[] { "jdm", "formula", "nave", "ninja" }, pistas = new[] {
-                new Pista { nome = "CORNICHE · FALÉSIA", cena = "ITM_MonacoAB", troco = true, personagem = 31 },
+                new Pista { nome = "REENTRADA · HANGAR", cena = "ITM_Reentrada", troco = true, personagem = 31 },
                 new Pista { nome = "MÓNACO · GRANDE PRÉMIO", cena = "ITM_Monaco", personagem = 1 },
                 new Pista { nome = "GALACTIC WAR", cena = "ITM_Galactico", personagem = 30 },
-                new Pista { nome = "CORNICHE ABAIXO", cena = "ITM_MonacoAB", personagem = 25 } } },
+                new Pista { nome = "REENTRADA ABAIXO", cena = "ITM_Reentrada", personagem = 25 } } },
             new Bioma { nome = "REINO DO ESPECTRO", frase = "O fim da volta ao mundo. Ninguém o vê passar...", cor = "B040FF", foto = "Mapas/espectro_ab",
                 karts = new[] { "dragao", "abobora", "pesadelo", "coroa" }   /* V2.1s: o Dragão (o do Reino do Espectro) */, pistas = new[] {
                 new Pista { nome = "ALTAR · TORRE EM RUÍNAS", cena = "ITM_EspectroAB", troco = true, personagem = 17 },
@@ -142,8 +142,8 @@ namespace ITMJogo
         // free play: um mapa abre quando chegas à pista dele na história
         public static readonly string[] MapasGratis = { "ITM_Colgaia", "ITM_Descida", "ITM_Favela", "ITM_CanyonAB", "ITM_Monaco", "ITM_Pizzaria",
             // REMAKE: os mapas novos ficam abertos (ainda não estão no modo história)
-            "ITM_CavesGaia", "ITM_NeoPorto", "ITM_ClubeLiteratura", "ITM_BolsaCripto", "ITM_Hospital", "ITM_Paulista", "ITM_25Marco", "ITM_Liberdade", "ITM_Ponte25",
-            "ITM_TemploAura", "ITM_Evereste", "ITM_Minhocao", "ITM_FugaAulas", "ITM_Reentrada", "ITM_Autodestruicao", "ITM_RioLava" };   // V2.1l: 1 por bioma
+            "ITM_CavesGaia", "ITM_ClubeLiteratura", "ITM_BolsaCripto", "ITM_Hospital", "ITM_Paulista", "ITM_25Marco", "ITM_Liberdade",
+            "ITM_Evereste", "ITM_Minhocao", "ITM_Reentrada", "ITM_Autodestruicao", "ITM_RioLava" };   // V2.1l: 1 por bioma
         public static bool MapaAberto(string cena)
         {
             if (string.IsNullOrEmpty(cena) || Adm) return true;

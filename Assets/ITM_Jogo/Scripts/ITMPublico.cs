@@ -15,8 +15,8 @@ namespace ITMJogo
     {
         static readonly HashSet<string> Mapas = new HashSet<string>
         {
-            "ITM_Monaco", "ITM_MonacoAB", "ITM_Arena", "ITM_Colgaia", "ITM_Porto", "ITM_PortoAB", "ITM_NeoPorto", "ITM_Paulista",
-            "ITM_Minhocao", "ITM_Favela", "ITM_RioAB", "ITM_Canyon", "ITM_CanyonAB", "ITM_Natal", "ITM_Liberdade", "ITM_FugaAulas",
+            "ITM_Monaco", "ITM_Arena", "ITM_Colgaia", "ITM_Porto", "ITM_PortoAB", "ITM_Paulista",
+            "ITM_Minhocao", "ITM_Favela", "ITM_RioAB", "ITM_Canyon", "ITM_CanyonAB", "ITM_Natal", "ITM_Liberdade", 
         };
         static readonly string[] Camisolas = { "2563EB", "FF8A2B", "FFE14D", "3C7BFF", "F2F3FF", "B040FF", "FF8A3D", "1E2240" };
         static readonly string[] Peles = { "F1C7A1", "D9A273", "A66E45", "6E4429" };

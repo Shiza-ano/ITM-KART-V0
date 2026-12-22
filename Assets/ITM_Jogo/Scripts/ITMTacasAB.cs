@@ -26,10 +26,9 @@ namespace ITMJogo
             new TacaAB { nome = "TAÇA AÇORES", cena = "ITM_Descida", voltas = "ITM_Colgaia", boss = "DINO", piloto = 5, raridade = 2, cor = "7CC44A" },
             new TacaAB { nome = "TAÇA CANYON", cena = "ITM_CanyonAB", voltas = "ITM_Canyon", boss = "MAGMA", piloto = 13, raridade = 3, cor = "E8742A" },
             // REMAKE (18/12/2026): 6 taças novas com as descidas novas (o Espectro continua a ser a última)
-            new TacaAB { nome = "TAÇA GAIA", cena = "ITM_FugaAulas", voltas = "ITM_CavesGaia", boss = "GUNA DO PORTO", piloto = 23, raridade = 1, cor = "2EE6A6" },
             new TacaAB { nome = "TAÇA SÃO PAULO", cena = "ITM_Minhocao", voltas = "ITM_Paulista", boss = "O DOUTOR", piloto = 34, raridade = 2, cor = "FF5C7A" },
-            new TacaAB { nome = "TAÇA ORIENTE", cena = "ITM_TemploAura", voltas = "ITM_ClubeLiteratura", boss = "YUMI HOSHINO", piloto = 38, raridade = 2, cor = "FF9AD6" },
-            new TacaAB { nome = "TAÇA HIMALAIA", cena = "ITM_Evereste", voltas = "ITM_Liberdade", boss = "AURÉLIO SUPREMO", piloto = 36, raridade = 3, cor = "7FE7FF" },
+            new TacaAB { nome = "TAÇA VULCÃO", cena = "ITM_RioLava", voltas = "ITM_Batalha", boss = "AURÉLIO SUPREMO", piloto = 36, raridade = 2, cor = "FF6A2A" },
+            new TacaAB { nome = "TAÇA HIMALAIA", cena = "ITM_Evereste", voltas = "ITM_Liberdade", boss = "YUMI HOSHINO", piloto = 38, raridade = 3, cor = "7FE7FF" },
             new TacaAB { nome = "TAÇA FUTURO", cena = "ITM_Reentrada", voltas = "ITM_BolsaCripto", boss = "FRANCISCO MOEDAS", piloto = 37, raridade = 3, cor = "16C784" },
             new TacaAB { nome = "TAÇA ALARME", cena = "ITM_Autodestruicao", voltas = "ITM_Hospital", boss = "PREPÚCIO LOPEZ", piloto = 35, raridade = 4, cor = "FF8A3A" },
             new TacaAB { nome = "TAÇA ESPECTRO", cena = "ITM_EspectroAB", voltas = "ITM_Espectro", boss = "ESPECTRO", piloto = 21, raridade = 4, cor = "B040FF" },   // v0.9q: era a Taça Mónaco

@@ -24,11 +24,11 @@ namespace ITMJogo
             new Evento { nome = "TURBO NO GELO", cena = "ITM_Descida", modo = ITMModo.Modo.Corrida, regra = Regra.Turbos, texto = "As caixas só dão TURBOS. Fica no pódio na Descida dos Açores." },
             // REMAKE: eventos nos mapas novos
             new Evento { nome = "NATAS EM GAIA", cena = "ITM_CavesGaia", modo = ITMModo.Modo.Corrida, regra = Regra.SoNatas, texto = "Todas as caixas dão PASTEL DE NATA. Fica no pódio nas Caves de Gaia." },
-            new Evento { nome = "NOITE NEON", cena = "ITM_NeoPorto", modo = ITMModo.Modo.Corrida, regra = Regra.Turbos, texto = "As caixas só dão TURBOS. Fica no pódio no Neo-Porto 2077." },
+            new Evento { nome = "NOITE NEON", cena = "ITM_Paulista", modo = ITMModo.Modo.Corrida, regra = Regra.Turbos, texto = "As caixas só dão TURBOS. Fica no pódio na Avenida Paulista." },
             new Evento { nome = "HORA DE PONTA", cena = "ITM_Paulista", modo = ITMModo.Modo.Corrida, regra = Regra.Insano, texto = "Bots no INSANO. Fica no pódio na Avenida Paulista." },
             new Evento { nome = "PROMOÇÃO NA 25", cena = "ITM_25Marco", modo = ITMModo.Modo.Corrida, regra = Regra.Bombas, texto = "As caixas só dão BOMBAS. Fica no pódio na 25 de Março." },
-            new Evento { nome = "FRUTA NO TEMPLO", cena = "ITM_TemploAura", modo = ITMModo.Modo.Fruta, regra = Regra.Fruta, texto = "Apanha-fruta no Templo da Aura: faz 2 estrelas." },
-            new Evento { nome = "GUERRA NA PONTE", cena = "ITM_Ponte25", modo = ITMModo.Modo.Corrida, regra = Regra.Ataques, texto = "As caixas só dão ATAQUES. Fica no pódio na Ponte 25 de Abril." },
+            new Evento { nome = "FRUTA NO CUME", cena = "ITM_Evereste", modo = ITMModo.Modo.Fruta, regra = Regra.Fruta, texto = "Apanha-fruta no Monte Evereste: faz 2 estrelas." },
+            new Evento { nome = "GUERRA NA BOLSA", cena = "ITM_BolsaCripto", modo = ITMModo.Modo.Corrida, regra = Regra.Ataques, texto = "As caixas só dão ATAQUES. Fica no pódio na Bolsa Cripto." },
             new Evento { nome = "DESCIDA DO EVERESTE", cena = "ITM_Evereste", modo = ITMModo.Modo.Corrida, regra = Regra.Turbos, texto = "As caixas só dão TURBOS. Fica no pódio no Monte Evereste." },
             new Evento { nome = "RIO DE LAVA", cena = "ITM_RioLava", modo = ITMModo.Modo.Corrida, regra = Regra.Ataques, texto = "As caixas só dão ATAQUES. Fica no pódio no Rio de Lava." },
         };

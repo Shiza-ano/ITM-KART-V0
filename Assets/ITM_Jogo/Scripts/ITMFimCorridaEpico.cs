@@ -258,9 +258,9 @@ namespace ITMJogo
             var lugar = ITMUI.Txt(g, "Lugar", (r + 1) + ".º", 200, cor, TextAnchor.MiddleLeft);
             lugar.font = ITMUI.FonteTitulo; ITMUI.Local(lugar.rectTransform, 260, 120, 400, 240); ITMUI.Sombra(lugar, ITMUI.AzulEscuro, 10f);
             var tn = ITMUI.Txt(faixa.transform, "Nome", nome, 54, ITMUI.Branco, TextAnchor.MiddleLeft);
-            tn.font = ITMUI.FonteTitulo; ITMUI.Local(tn.rectTransform, 120, 22, 560, 70); ITMUI.UmaLinha(tn, 54, 20);
+            tn.font = ITMUI.FonteTitulo; ITMUI.Local(tn.rectTransform, 240, 22, 410, 70); ITMUI.UmaLinha(tn, 54, 20);   // 22/12: a foto tapava as primeiras letras
             var tt = ITMUI.Txt(faixa.transform, "Tempo", tf > 0f ? ITMProgresso.Tempo(tf) : "", 34, cor, TextAnchor.MiddleLeft);
-            ITMUI.Local(tt.rectTransform, 120, -36, 560, 44);
+            ITMUI.Local(tt.rectTransform, 240, -36, 410, 44);
             g.gameObject.AddComponent<ITMEntrarUI>();
             return g;
         }

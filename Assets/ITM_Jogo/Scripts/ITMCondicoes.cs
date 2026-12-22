@@ -36,12 +36,12 @@ namespace ITMJogo
         // clima e hora naturais de cada mapa (quando se escolhe "DO MAPA")
         static readonly Dictionary<string, Clima> ClimaMapa = new Dictionary<string, Clima>
         {
-            { "ITM_Natal", Clima.Neve }, { "ITM_Evereste", Clima.Neve }, { "ITM_NeoPorto", Clima.Chuva }, { "ITM_Paulista", Clima.Chuva },
-            { "ITM_Minhocao", Clima.Chuva }, { "ITM_TemploAura", Clima.Vento }, { "ITM_Ponte25", Clima.Vento },
+            { "ITM_Natal", Clima.Neve }, { "ITM_Evereste", Clima.Neve }, { "ITM_Paulista", Clima.Chuva },
+            { "ITM_Minhocao", Clima.Chuva }, 
         };
         static readonly Dictionary<string, Hora> HoraMapa = new Dictionary<string, Hora>
         {
-            { "ITM_NeoPorto", Hora.Noite }, { "ITM_Paulista", Hora.Noite }, { "ITM_Liberdade", Hora.PorDoSol }, { "ITM_Pizzaria", Hora.Noite },
+            { "ITM_Paulista", Hora.Noite }, { "ITM_Liberdade", Hora.PorDoSol }, { "ITM_Pizzaria", Hora.Noite },
         };
 
         // valores desta corrida (já com "do mapa" e "ao calhas" resolvidos)
@@ -411,7 +411,7 @@ namespace ITMJogo
         public static void Chuva(bool noite)
         {
             string cena = SceneManager.GetActiveScene().name;
-            foreach (var n in new[] { "Espectro", "Galactico", "Reentrada", "Autodestruicao", "CavesGaia", "TemploAura", "Pizzaria", "Mecha", "NeoPorto" }) if (cena.Contains(n)) return;
+            foreach (var n in new[] { "Espectro", "Galactico", "Reentrada", "Autodestruicao", "CavesGaia", "Pizzaria", "Mecha" }) if (cena.Contains(n)) return;
             Pintado(noite ? "chuvanoite" : "chuva", RenderSettings.fogColor);
         }
         public static void Criar(ITMCondicoes.Hora h)
@@ -419,7 +419,7 @@ namespace ITMJogo
             var velho = GameObject.Find("ITM_Ceu"); if (velho != null) Destroy(velho);
             // mapas com céu próprio (espaço, dimensão do Espectro, grutas e templo): a cúpula não entra
             string cena = SceneManager.GetActiveScene().name;
-            foreach (var n in new[] { "Espectro", "Galactico", "Reentrada", "Autodestruicao", "CavesGaia", "TemploAura" })
+            foreach (var n in new[] { "Espectro", "Galactico", "Reentrada", "Autodestruicao", "CavesGaia" })
                 if (cena.Contains(n)) return;
             // 21/12 (noite): céus pintados a sério (Ferramentas/remake/ceus.py HORAS); a cúpula antiga fica só se faltarem
             if (Pintado(h == ITMCondicoes.Hora.PorDoSol ? "tarde" : h == ITMCondicoes.Hora.Noite ? "noite" : "dia",

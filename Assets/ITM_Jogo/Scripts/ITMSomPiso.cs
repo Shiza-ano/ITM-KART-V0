@@ -34,8 +34,8 @@ namespace ITMJogo
             {
                 case "ITM_CanyonAB": case "ITM_Canyon": return Piso.Terra;
                 case "ITM_PortoAB": case "ITM_Porto": case "ITM_Colgaia": return Piso.Calcada;
-                case "ITM_CavesGaia": case "ITM_FugaAulas": case "ITM_Ponte25": return Piso.Calcada;   // REMAKE: mapas novos
-                case "ITM_RioLava": case "ITM_TemploAura": case "ITM_Evereste": return Piso.Terra;
+                case "ITM_CavesGaia": return Piso.Calcada;   // REMAKE: mapas novos
+                case "ITM_RioLava": case "ITM_Evereste": return Piso.Terra;
             }
             return Piso.Asfalto;
         }

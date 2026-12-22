@@ -533,7 +533,7 @@ namespace ITMJogo
                 if (tv > 0.4f)
                 {
                     string o = jogador.viradoT >= jogador.contramaoT ? "KART VIRADO!" : "CONTRAMÃO!";
-                    tAvisoPista.text = o + "\n<size=38>A voltar à pista em " + Mathf.CeilToInt(TempoAviso - tv) + "...</size>";
+                    tAvisoPista.text = o + "\n<size=40><color=#FFFFFF>A voltar à pista em " + Mathf.CeilToInt(TempoAviso - tv) + "...</color></size>";
                     faixaAviso.gameObject.SetActive(true);
                     faixaAviso.rectTransform.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(Time.time * 10f));
                 }
@@ -759,20 +759,14 @@ namespace ITMJogo
             ITMUI.PosC(tMensagem.rectTransform, 960, fimIdx > 0 ? 372 : 300, 1400, 120);
             ITMUI.Contorno(tMensagem, ITMUI.AzulEscuro, 5);
 
-            // 21/12: aviso de CONTRAMÃO legível — faixa vermelha com riscas e texto branco grosso com contorno escuro
-            faixaAviso = ITMUI.Img(palco, "FaixaAviso", "Sprites/painel", new Color(0.85f, 0.08f, 0.12f, 0.92f));
-            ITMUI.PosC(faixaAviso.rectTransform, 960, 450, 1100, 190);
-            ITMUI.Contorno(faixaAviso, ITMUI.Amarelo, 6f);
-            for (int k = 0; k < 2; k++)
-            {
-                var r = ITMUI.Img(faixaAviso.transform, "Riscas" + k, null, ITMUI.Amarelo);
-                ITMUI.Local(r.rectTransform, 0, k == 0 ? 82 : -82, 1080, 12);
-            }
+            // 22/12: aviso de CONTRAMÃO só com texto (sem fundo), grande, vermelho com contorno escuro grosso
+            faixaAviso = ITMUI.Img(palco, "FaixaAviso", null, new Color(0f, 0f, 0f, 0f));
+            ITMUI.PosC(faixaAviso.rectTransform, 960, 430, 1100, 190);
             faixaAviso.gameObject.SetActive(false);
-            tAvisoPista = ITMUI.Txt(faixaAviso.transform, "AvisoPista", "", 86, Color.white, TextAnchor.MiddleCenter);
+            tAvisoPista = ITMUI.Txt(faixaAviso.transform, "AvisoPista", "", 92, ITMUI.Hex("ff4a4a"), TextAnchor.MiddleCenter);
             tAvisoPista.font = ITMUI.FonteTitulo;
             ITMUI.Local(tAvisoPista.rectTransform, 0, 0, 1060, 180);
-            ITMUI.Contorno(tAvisoPista, ITMUI.AzulEscuro, 6);
+            ITMUI.Contorno(tAvisoPista, ITMUI.AzulEscuro, 8); ITMUI.Sombra(tAvisoPista, Color.black, 5);
 
             tAjuda = ITMUI.Txt(raiz, "Ajuda", "R = voltar à pista", 26, Color.white, TextAnchor.LowerLeft);
             var ar = tAjuda.rectTransform;
