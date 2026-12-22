@@ -89,6 +89,7 @@ def exporta(id):
             continue
         i0=p['i0']; o=O.get(p['i'])
         if o is None and pode(p): continue
+        if p['n']=='RK_Barriga': continue   # a barriga já vem na malha
         fica.add(i0); r=ref[i0]
         if o is None or not pode(p): continue
         T=np.array(o['T'],float).copy(); s=np.array(o['s'],float)
@@ -129,4 +130,4 @@ def exporta(id):
         a=np.zeros(len(V),dtype=[('p','<f4',3),('n','i1',4),('c','u1',4),('m','u1',4),('i','u1',4),('w','u1',4)]); a['p']=V; a['n'][:,:3]=np.round(N*127); a['c'][:,:3]=np.round(C*255); a['c'][:,3]=255; a['m']=np.round(M*255); a['i']=BI; a['w']=np.round(BW*255); f.write(a.tobytes()+struct.pack('<i',F.size)+F.tobytes())
     print(id,d['nome'],'verts',len(V),'tris',len(F),'peças',len(todas),'->',len(fica),'mudadas',len(muda))
 if __name__=='__main__':
-    for i in (map(int,sys.argv[1:]) if len(sys.argv)>1 else range(81)): exporta(i)
+    for i in (map(int,sys.argv[1:]) if len(sys.argv)>1 else range(91)): exporta(i)

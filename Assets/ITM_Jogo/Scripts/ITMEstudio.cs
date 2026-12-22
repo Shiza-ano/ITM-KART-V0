@@ -32,10 +32,11 @@ namespace ITMJogo
                 for (int v = 0; v < 6; v++)
                 {
                     if (v > 0 && (!ITMSkins.EBase(id) || !ITMVariantes.Existe(id, v))) continue;
-                    GameObject p = null; try { p = ITMElenco.Criar(id); if (v > 0) ITMVariantes.Aplicar(p, v, id); } catch (System.Exception e) { linhas.Add("ERRO " + id + " " + v + " " + e.Message); }
+                    GameObject p = null; try { p = ITMElenco.Criar(id); } catch (System.Exception e) { linhas.Add("ERRO " + id + " " + v + " " + e.Message); }
                     if (p == null) continue;
                     p.transform.SetParent(mesa, false); yield return null;
-                    p.transform.localRotation = Quaternion.Euler(0f, 22f, 0f);
+                    p.transform.localRotation = Quaternion.Euler(0f, 22f, 0f); caixa = null;
+                    if (v > 0) { caixa = Caixa(p); try { ITMVariantes.Aplicar(p, v, id); } catch (System.Exception e) { linhas.Add("ERRO versao " + id + " " + v + " " + e.Message); } yield return null; }   // enquadra pelo corpo, sem contar com as auras
                     var rig = p.GetComponent<ITMRig>(); float y = Foto(p, 1200, 1300, 30f, 6f, "c_" + id + "_" + v, rig != null ? rig.cabeca : null); linhas.Add("c " + id + " " + v + " " + y.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
                     if (v == 0)
                     {
@@ -64,12 +65,20 @@ namespace ITMJogo
 
         void Luz(Vector3 r, Color c, float f) { var l = new GameObject("L").AddComponent<Light>(); l.type = LightType.Directional; l.transform.rotation = Quaternion.Euler(r); l.color = c; l.intensity = f; l.shadows = LightShadows.None; }
 
+        Bounds? caixa;
+        static Bounds Caixa(GameObject g)
+        {
+            var b = new Bounds(); bool tem = false;
+            foreach (var r in g.GetComponentsInChildren<Renderer>()) { if (!r.enabled || r is ParticleSystemRenderer || r is TrailRenderer) continue; if (!tem) { b = r.bounds; tem = true; } else b.Encapsulate(r.bounds); }
+            return b;
+        }
+
         // enquadra pela caixa das peças e devolve a altura (0 = baixo, 1 = cima) do pescoço na imagem
         float Foto(GameObject g, int w, int h, float fov, float el, string nome, Transform pescoco)
         {
             var rs = g.GetComponentsInChildren<Renderer>(); var b = new Bounds(); bool tem = false;
             foreach (var r in rs) { if (!r.enabled || r is ParticleSystemRenderer || r is TrailRenderer) continue; if (!tem) { b = r.bounds; tem = true; } else b.Encapsulate(r.bounds); }
-            if (!tem) return 0f;
+            if (!tem) return 0f; if (caixa.HasValue) { b = caixa.Value; caixa = null; }
             cam.fieldOfView = fov; cam.aspect = w / (float)h;
             float t = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad), dist = Mathf.Max(b.size.y * 0.5f / t, Mathf.Max(b.size.x, b.size.z) * 0.5f / (t * cam.aspect)) * 1.12f + Mathf.Max(b.size.x, b.size.z) * 0.35f;
             var dir = Quaternion.Euler(-el, 0f, 0f) * Vector3.forward; cam.transform.position = b.center + dir * dist; cam.transform.rotation = Quaternion.LookRotation(b.center - cam.transform.position, Vector3.up);
