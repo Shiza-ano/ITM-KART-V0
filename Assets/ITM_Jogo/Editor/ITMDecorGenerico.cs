@@ -159,6 +159,39 @@ namespace ITMJogo.Editor
             return gelos[v] = m;
         }
 
+        // 22/12: labareda (várias línguas torcidas; a cor vem da textura 'labareda', clara em baixo e vermelha na ponta)
+        static readonly Mesh[] fogos = new Mesh[5];
+        static Mesh FogoMalha(int v)
+        {
+            if (fogos[v] != null) return fogos[v];
+            var r = new System.Random(9100 + v * 37); const int L = 7, A = 7;
+            var pv = new List<Vector3>(); var uv = new List<Vector2>(); var ix = new List<int>();
+            for (int q = 0; q < 5; q++)
+            {
+                float a0 = q * 1.57f + (float)r.NextDouble(), dist = q == 0 ? 0f : 0.20f + (float)r.NextDouble() * 0.10f, alt = q == 0 ? 1f : 0.40f + (float)r.NextDouble() * 0.38f, raio = q == 0 ? 0.27f : 0.15f + (float)r.NextDouble() * 0.05f, fase = (float)r.NextDouble() * 6.28f;
+                int b0 = pv.Count;
+                for (int i = 0; i <= A; i++)
+                {
+                    float t = i / (float)A, rr = raio * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Min(1f, 0.30f + t * 0.70f)), 0.9f) * (1f - t * 0.25f);
+                    var c = new Vector3(Mathf.Cos(a0) * dist * (1f - t * 0.35f) + Mathf.Sin(t * 4.5f + fase) * 0.09f * t, t * alt, Mathf.Sin(a0) * dist * (1f - t * 0.35f) + Mathf.Cos(t * 4f + fase) * 0.09f * t);
+                    for (int k = 0; k <= L; k++) { float a = k * Mathf.PI * 2f / L + t * 1.6f; pv.Add(c + new Vector3(Mathf.Cos(a) * rr, 0f, Mathf.Sin(a) * rr)); uv.Add(new Vector2(k / (float)L + q * 0.2f, Mathf.Clamp(t * (0.55f + 0.42f * alt), 0.01f, 0.98f))); }
+                }
+                for (int i = 0; i < A; i++)
+                    for (int k = 0; k < L; k++) { int a = b0 + i * (L + 1) + k, b = a + L + 1; ix.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1 }); }
+            }
+            var m = new Mesh { name = "ITM_Fogo" + v };
+            m.SetVertices(pv); m.SetUVs(0, uv); m.SetTriangles(ix, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            return fogos[v] = m;
+        }
+
+        static Material MatFogo()
+        {
+            var m = Mat("G_labareda", Color.black, "labareda", 0f, Color.white * 1.25f);
+            var t = m.GetTexture("_BaseMap");
+            if (t != null) { m.SetTexture("_EmissionMap", t); EditorUtility.SetDirty(m); }
+            return m;
+        }
+
         static int Feitio(O o, int n) { return Mathf.Abs(Mathf.RoundToInt(o.x * 7f + o.z * 13f)) % n; }
         static bool TexRocha(string t) { return t == "granito" || t == "rk_rocha" || t == "rocha_vermelha" || t == "rocha_vulcanica" || t == "pedra_areia"; }
 
@@ -365,7 +398,7 @@ namespace ITMJogo.Editor
             // 22/12: as placas lisas a brilhar por cima da pista (pórticos dos mapas A-B) passam a faixa desenhada
             bool faixa = tipo == "g_caixa" && tex == null && (o.cor & Brilha) != 0 && s.x >= 20f && s.z <= 0.5f && s.y >= 1.4f && s.y <= 2.4f;
             if (faixa) { p.y -= 0.25f; s.y += 0.5f; }
-            var mat = faixa ? MatFaixa(o.cor) : MatGenerico(o.cor, tex);
+            var mat = tipo == "g_fogo" ? MatFogo() : faixa ? MatFaixa(o.cor) : MatGenerico(o.cor, tex);
             Mesh m; Matrix4x4 mtx;
             switch (tipo)
             {
@@ -383,6 +416,7 @@ namespace ITMJogo.Editor
                 // altura negativa = virado para baixo (rodar 180 graus em vez de escala negativa, que estraga as faces ao juntar malhas)
                 case "g_monte": m = PicoMalha(Feitio(o, 6), 1); mtx = TRS(p, r, s); break;       // rocha do pico
                 case "g_montneve": m = PicoMalha(Feitio(o, 6), 2); mtx = TRS(p, r, s); break;    // neve do mesmo pico
+                case "g_fogo": m = FogoMalha(Feitio(o, 5)); mtx = TRS(p, r, s); break;
                 case "g_gelo": m = GeloMalha(Feitio(o, 6)); mtx = TRS(p, r, s); break;
                 case "g_cone" when s.y > 12f && s.x > 4f && s.z > 4f: m = PicoMalha(Feitio(o, 6), 0); mtx = TRS(p, r, new Vector3(s.x * 1.12f, s.y, s.z * 1.12f)); break;   // cones grandes = picos
                 case "g_cone": m = Cone(); mtx = s.y < 0 ? TRS(p, r * Quaternion.Euler(180, 0, 0), new Vector3(s.x, -s.y, s.z)) : TRS(p, r, s); break;
