@@ -568,3 +568,13 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - **Galpão**: `Bairro()` = o que se vê à volta do pátio (`gx_fora`, `gx_canto`, casas, lojas, gente); uma música só.
 - **Danças**: 12 novas em `Ferramentas/remake/dancas/` → `dancas.bytes`; o chão é respeitado em todas (`SubirAoChao`).
 - Paulo ao estilo do Claude (só imagem, fora do jogo): `/home/claude/paulo/paulo.py`.
+
+## 39. 22/12, depois das 22:11 (Opus 5.6) — pizzaria roxa, arena, obras no galpão e loja nova
+- **Pizzaria v3** (`mapas23.py pizzaria()`): 404 x 330 m, 13 salas, pista de 1621 m toda de alcatifa (`Favela/Texturas/alcatifa.png`, feita por `Ferramentas/remake/alcatifa.py`). Peças novas: `pz_premios`, `pz_estante`, `pz_estrelas`.
+- **Arena** (`arena()` + `arena56.py`): `ar_cobertura` (moldura branca inteira, sem colisor), `ar_facha`, `ar_facha_tunel` (a pista passa lá), `ar_parque`, `ar_comboio`, `ar_campo5`. Só letras "ARENA": sem emblema nem marca do patrocinador.
+- **Galpão · obras** (`ITMObras.cs`): 7 categorias (4 estruturas, 11 paredes, 8 chãos, 4 tetos, 4 portões, 8 néons, 3 luzes); a 1.ª de cada é grátis. Tecla **C** = painel à direita. As estruturas são as malhas `kr_ge_*` (`movel56.py`), com 1.º andar a 4,4 m e colisores em `Mezanino()`. A ordem das listas fica no save: opções novas só no FIM.
+- **Galpão · arrumar** (tecla **R**): `Pegar/Arrumar/Largar`; posições em `ITM_GPos_<id>`, arrumos em `ITM_GGuard_<id>`; Q/E rodam 15°, peças de parede (`DeParede`) encostam à parede e sobem/descem com a roda do rato.
+- **23 móveis novos** `kr_gm_<id>` (`movel56.py`, `ITMGalpaoMoveis.Novo`). Um móvel novo = módulo `gm_<id>` + linha em `ITMGalpao.Decos` (o último número é o raio que ocupa).
+- **Loja** (`ITMLojaUI.cs`): DESTAQUES (8 por dia, −25 %), SKINS, EMOTES, KARTS, MÓVEIS, OBRAS. Compra-se com 2 cliques. Preços: `REMAKE/LOJA_PRECOS.md`, gerado por `python3 Ferramentas/remake/precos_loja.py` (correr depois de mudar um preço).
+- A Coroa estava à venda por 86 joias por engano (a raridade dela tinha mudado): voltou a só se ganhar.
+- **Chão dos mapas**: até às 22:00 só aparecia a 1.ª das 4 texturas do terreno (o `TerrainData` era gravado depois do alphamap). Corrigido em `ITMConstrutorMapa.Terreno()`; obrigou a refazer todos os mapas.
