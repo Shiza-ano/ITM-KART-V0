@@ -57,6 +57,7 @@ namespace ITMJogo.Editor
             { "ITM_Monaco", new[] { new Vector3(72f, 30f, -128f), new Vector3(-50f, 6f, 40f) } },
             { "ITM_Pizzaria", new[] { new Vector3(44f, 8.6f, 44f), new Vector3(-26f, 1.5f, 98f) } },
             { "ITM_CavesGaia", new[] { new Vector3(-196f, 17f, -126f), new Vector3(-40f, 3f, -90f) } },
+            { "ITM_MechaEspectro", new[] { new Vector3(4f, 34f, -176f), new Vector3(0f, 24f, 0f) } },
             { "ITM_Batalha", new[] { new Vector3(66f, 26f, -112f), new Vector3(0f, 26f, -8f) } },
             { "ITM_Porto", new[] { new Vector3(66f, 41f, -104f), new Vector3(18f, 26f, -40f) } },
             // v0.9u: o morro da favela com as bandeirinhas, as pipas e o Cristo ao fundo
@@ -74,7 +75,7 @@ namespace ITMJogo.Editor
             { "ITM_25Marco", "k56" },
             { "ITM_Arena", "k56n" },
             { "ITM_Autodestruicao", "k56" },
-            { "ITM_Batalha", "k56n" },
+            { "ITM_Batalha", "k56n" }, { "ITM_MechaEspectro", "k56" },
             { "ITM_BolsaCripto", "k56" },
             { "ITM_Canyon", "k56" },
             { "ITM_CanyonAB", "k56" },

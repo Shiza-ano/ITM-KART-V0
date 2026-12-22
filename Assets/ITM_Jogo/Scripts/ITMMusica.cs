@@ -27,6 +27,7 @@ namespace ITMJogo
             { "ITM_RioAB",     new[] { "mapa_rio_1", "mapa_rio_2", "geral_ab_1" } },
             { "ITM_Pizzaria",  new[] { "mapa_pizzaria_1", "geral_voltas_2", "geral_todos_1" } },
             { "ITM_Mecha",     new[] { "mapa_mecha_1", "mapa_mecha_2", "mapa_mecha_espectro_batalha" } },
+            { "ITM_MechaEspectro", new[] { "mapa_mecha_espectro_batalha", "mapa_mecha_1" } },
             { "ITM_Batalha",   new[] { "mapa_mecha_espectro_batalha", "geral_voltas_1", "geral_todos_3" } },
             { "ITM_Espectro",  new[] { "mapa_mecha_espectro_batalha", "geral_voltas_2", "geral_todos_3" } },
             { "ITM_Canyon",    new[] { "mapa_canyon_1", "geral_voltas_1", "geral_todos_1" } },

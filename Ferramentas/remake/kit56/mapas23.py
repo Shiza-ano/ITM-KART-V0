@@ -286,5 +286,40 @@ def porto():
     for i in range(P.N):
         if abs(P.P[i,0])<3 and abs(P.P[i,2])<62 and P.P[i,1]>25 and i%12==0: c.kr('jm_catenaria',-2.75,28.4,float(P.P[i,2]),0,1.16,0,True)
     c.gravar()
+def mechaespectro():
+    """MECHA vs ESPECTRO: dois mundos rasgados ao meio por uma fenda. Poente: cidade destruída com o Mecha Dino e o Mecha Paulo; nascente: reino do Espectro com ele e o Magma possuído"""
+    pts=[(-70,-150,5,8.2),(-190,-150,3,8,30),(-196,-50,4,7.8,24),(-128,-18,6,7.6,22),(-134,44,8,7.6,20),(-200,70,9,7.8,24),(-176,152,11,7.8,30),(-60,150,14,7.8,24),(70,150,14,7.6,24),(176,156,12,7.8,30),(204,76,16,7.8,26),(134,46,20,7.6,20),(130,-20,18,7.6,20),(200,-52,12,7.8,24),(186,-152,7,8,30),(70,-150,5,8.2,24)]
+    P0=Pista(poli(pts,24),suave_y=25); f0=[i/P0.N for i in range(P0.N) if abs(P0.P[i,0])<40]; g=[(min(q),max(q)) for q in([v for v in f0 if P0.P[int(v*P0.N+.5)%P0.N,2]>0],) if q]; s_=[v for v in f0 if P0.P[int(v*P0.N+.5)%P0.N,2]<0]; hi=[v for v in s_ if v>.5]; lo=[v for v in s_ if v<=.5]; g+=[(min(hi),max(hi))] if hi else []; g+=[(min(lo),max(lo))] if lo else []
+    fenda=lambda X,Z:X-14*np.sin(Z/38.)-6*np.sin(Z/13.)
+    def base(X,Z):
+        q=np.abs(fenda(X,Z)); r=np.hypot(X,Z); h=3+2.5*ruido2(X,Z,80,4)+np.clip((X-60)/120,0,1)*6+30*np.clip((r-250)/110,0,1)*(X<0); k=np.clip((q-15)/9,0,1); k=k*k*(3-2*k); return h*k-46*(1-k)
+    def cam(t):
+        k=t.d-t.w; q=fenda(t.X,t.Z); C_=np.zeros(t.H.shape+(4,)); L=np.clip((-t.H-6)/8,0,1); b=np.clip(1-(k-2)/3,0,1)*(1-L); o=np.clip(q/8+.5,0,1)*(1-L-b); C_[...,3]=L; C_[...,2]=b; C_[...,1]=o; C_[...,0]=np.clip(1-L-b-o,0,1); return C_
+    ex=dict(ceu='tarde',camadas=['k5_cinza','k5_sombra','rk_rocha','lava'],camadasTam=[0,9,0,0],estrada='k5_estrada_mecha',muro='muro_neon',sol='ffb0d8',solInt=1.7,solAlt=30,solRumo=-70,ambiente='7a6a9a',nevoeiroCor='4a2a6a',nevIni=140,nevFim=820,ceuTopo='140a30',ceuChao='c0508a',ceuExposicao=.95,curvas=1)
+    c=novo('ITM_MechaEspectro','mecha',poli(pts,24),23,ex,base,cam,margem=130,sem_aterro=tuple(g)); P=c.P; c.oc=[]; F=lambda n,x,y,z,ry=0,e=1,col=0:c.kr(n,x,y,z,ry,e,col,True)
+    zona(c,-24,-290,24,290)
+    G=[(6,-74,34,48),(2,-78,-58,46),(21,80,26,58),(13,76,-74,46)]
+    for i,(idp,x,z,h) in enumerate(G): o=G[(i+2)%4]; c.m.add('gigante:%d'%idp,(x,c.y(x,z)-1,z),yawp(P,(x,z),(o[1],o[2])),(h,1,1),0); zona(c,x-13,z-13,x+13,z+13)
+    RU=['dm_ruina%d'%i for i in range(4)]; W=(-330,-300,-26,300); E_=(26,-300,330,300)
+    for l in(1,-1):   # ruas da cidade destruída
+        P_=P.P
+        for i in range(0,P.N,9):
+            if P_[i,0]<-40:
+                n=c.r.choice(RU); lo,hi_=tam(n); lat=l*(P.W[i]+5+hi_[2]); x,z=c.lado(i,lat); c.por(n,x,z,P.yaw[i]+(-90 if l>0 else 90),1,1,folga=2.4,dy=-.4) if x<-30 else 0
+    c.enche(RU,46,18,140,(.9,1.5),dy=-.5,area=W,incl=.7); c.enche(['me_missil','me_reator'],14,3,22,(.8,1.1),area=W,incl=.4); c.enche(['me_contentor'],40,1.8,20,area=W,incl=.4); c.enche(['g_nave_c','g_nave_b'],5,4,40,(.8,1),area=W,incl=.4); c.enche(['dm_barricada'],22,1.6,7,area=W); c.enche(['g_robo'],9,3,24,(.9,1.2),area=W,incl=.3); c.enche(['dm_rocha'],26,4,90,(.6,1.6),dy=-.4,area=W,incl=1.4)
+    c.enche(['er_estatua'],14,2.4,8,(.9,1.3),area=E_); c.enche(['er_torre1','er_torre2'],22,5,70,(.9,1.6),dy=-1,area=E_); c.enche(['er_lapide'],90,2.2,24,(.9,1.5),0,area=E_); c.enche(['er_cristal'],54,2.6,80,(.6,1.8),area=E_,incl=1.4,dy=-.4); c.enche(['er_arvore'],90,2.6,60,(.8,1.8),0,area=E_)
+    for f in (.0,):
+        for i in range(P.N):
+            if abs(abs(P.P[i,0])-34)<1.2 and i%3==0 and P.P[i,0]>0: p=P.P[i]; F('er_arco',p[0],p[1]-1.2,p[2],P.yaw[i],1,2); break
+    for k in range(16): R_=c.r.uniform(230,430); a=c.r.uniform(-1.35,1.35); F('er_ilha',R_*math.cos(a),c.r.uniform(20,90),R_*math.sin(a),k*50,c.r.uniform(.8,2.2))
+    F('g_mao',22,-20,60,-90,1.7); F('g_mao',20,-18,-60,-90,1.5); F('er_castelo',300,c.y(290,0)-3,10,-90,1.5)
+    n=0
+    for _ in range(900):
+        if n>=60: break
+        i=c.r.randrange(P.N); x,z=c.lado(i,c.r.choice((-1,1))*(P.W[i]+c.r.uniform(4,40)))
+        if x<-34 and P.dist_pista(x,z)[0]>P.W[i]+3: c.m.g('fogo',x,c.y(x,z)-.2,z,3,c.r.uniform(3,7),3,'ff8a2a',0,BRILHA); n+=1
+    for i in range(0,P.N,14): c.luz(i,0,8,32,1.6,'8ac8ff' if P.P[i,0]<0 else ('b45aff' if (i//14)%2 else 'ff5af0'))
+    for z in range(-200,201,50): c.m.add('g_luz',(14*math.sin(z/38),-20,z),0,(60,2.4,1),0xff6a2a)
+    jogo(c,dirigivel=False,rampas=((.22,5),(.63,5))); [c.m.add('esmagador',P.ponto(int(P.N*f)),P.yaw[int(P.N*f)],(P.W[int(P.N*f)],5,f)) for f in(.3,.74)]; c.m.add('bomba',P.ponto(int(P.N*.12)),P.yaw[int(P.N*.12)],(6,8,0)); k=int(P.N*.86); c.m.add('bola_gigante',P.ponto(k),P.yaw[k],(4,4.8,4.8),COLIDE); c.gravar()
 if __name__=='__main__':
     for n in sys.argv[1].split(','): globals()[n]()

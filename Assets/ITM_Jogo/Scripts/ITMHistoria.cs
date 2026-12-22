@@ -142,7 +142,7 @@ namespace ITMJogo
         // free play: um mapa abre quando chegas à pista dele na história
         public static readonly string[] MapasGratis = { "ITM_Colgaia", "ITM_Descida", "ITM_Favela", "ITM_CanyonAB", "ITM_Monaco", "ITM_Pizzaria",
             // REMAKE: os mapas novos ficam abertos (ainda não estão no modo história)
-            "ITM_CavesGaia", "ITM_ClubeLiteratura", "ITM_BolsaCripto", "ITM_Hospital", "ITM_Paulista", "ITM_25Marco", "ITM_Liberdade",
+            "ITM_MechaEspectro", "ITM_CavesGaia", "ITM_ClubeLiteratura", "ITM_BolsaCripto", "ITM_Hospital", "ITM_Paulista", "ITM_25Marco", "ITM_Liberdade",
             "ITM_Evereste", "ITM_Minhocao", "ITM_Reentrada", "ITM_Autodestruicao", "ITM_RioLava" };   // V2.1l: 1 por bioma
         public static bool MapaAberto(string cena)
         {

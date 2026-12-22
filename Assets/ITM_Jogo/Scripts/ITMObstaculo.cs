@@ -55,7 +55,7 @@ namespace ITMJogo
             { "ITM_Descida", new[] { 10, 11, 8, 10 } }, { "ITM_PortoAB", new[] { 4, 3, 3, 3 } }, { "ITM_RioAB", new[] { 9, 4, 6, 6 } },
             { "ITM_CanyonAB", new[] { 3, 5, 5, 4 } },
             { "ITM_Mecha", new[] { 6, 7, 10, 11 } }, { "ITM_Espectro", new[] { 7, 8, 11, 12 } }, { "ITM_EspectroAB", new[] { 7, 8, 11, 12 } },
-            { "ITM_Batalha", new[] { 8, 12, 1, 9 } },
+            { "ITM_MechaEspectro", new[] { 6, 7, 11, 12 } }, { "ITM_Batalha", new[] { 8, 12, 1, 9 } },
             { "ITM_Arena", new[] { 0, 0, 7, 7 } }, { "ITM_Canyon", new[] { 3, 9, 1, 4 } }, { "ITM_Favela", new[] { 9, 4, 9, 6 } },
             { "ITM_Galactico", new[] { 1, 10, 4, 3 } }, { "ITM_Monaco", new[] { 5, 6, 4, 8 } }, { "ITM_Natal", new[] { 0, 0, 0, 2 } },
             { "ITM_Pizzaria", new[] { 0, 0, 0, 0 } }, { "ITM_Porto", new[] { 4, 3, 0, 3 } },

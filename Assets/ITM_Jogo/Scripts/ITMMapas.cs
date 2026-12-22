@@ -91,6 +91,8 @@ namespace ITMJogo
                        descricao = "O mundo das sombras: cemitério dos pilotos, catedral de obsidiana, ponte de correntes sobre o abismo, salão dos espelhos e cristais. Dois Espectros gigantes estão a ver...\n<size=22>3 voltas · 4 bots · turbos</size>" },
 
             // REMAKE (18/12/2026): mapas novos
+            new Mapa { cena = "ITM_MechaEspectro", nome = "MECHA vs ESPECTRO", foto = "Mapas/mecha_espectro",
+                       descricao = "Dois mundos rasgados ao meio: a cidade destruída dos Mechas e o reino do Espectro, com uma fenda de lava entre os dois.\n<size=22>3 voltas · 4 bots · turbos</size>" },
             new Mapa { cena = "ITM_CavesGaia", nome = "RIBEIRA DE GAIA", foto = "Mapas/caves_gaia",
                        descricao = "O cais com esplanadas e rabelos, as caves, as casas coloridas e o Porto do outro lado do Douro.\n<size=22>3 voltas · 4 bots · turbos</size>" },
             new Mapa { cena = "ITM_ClubeLiteratura", nome = "CLUBE DE LITERATURA", foto = "Mapas/clube_literatura",
