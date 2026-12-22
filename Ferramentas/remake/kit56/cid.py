@@ -127,6 +127,11 @@ def ar_fachada(m):
     """fachada branca de lâminas com LED, 30 m"""
     m.grelha('c_f7f7f9',lambda u,v:(-15+30*u,26*v,1.5*math.sin(math.pi*v)*1.3),2,14); m.cx('c_e4e6ea',(0,0,-5),(30,26,9.8))
     for i in range(13): m.cx('e_e8f0ff' if i%3==1 else 'c_dfe3e8',(0,1.6+i*1.9,1.95*math.sin(math.pi*(1.6+i*1.9)/26)+.1),(30,.22,.4))
+    for ry,L,z in((90,9.8,15),(-90,9.8,15),(180,30,9.9)):   # lados e traseira: faixas de vidro e pilares
+        with m.em((0,0,0) if ry!=180 else (0,0,0),ry):
+            off=0 if ry==180 else (5 if ry==90 else -5)
+            for k in range(4): m.cx('v_2a3a48',(off,2.2+k*6,z+.02),(L-1.6,3.4,.12)); m.cx('c_c9ced6',(off,1.6+k*6,z+.1),(L,.35,.5))
+            for i in range(int(L/3)+1): m.cx('c_dfe3e8',(off-L/2+i*L/int(L/3),0,z+.12),(.35,26,.4))
     m.cx('v_2a3a48',(0,0,.6),(26,4.6,1)); m.cx('c_1c1c20',(0,4.6,1.2),(27,.5,2.6),b=.1)
 # ------------------------------------------------ Lapónia
 def cabana(m,w,d,sem):
