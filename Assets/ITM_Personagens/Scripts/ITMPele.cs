@@ -85,7 +85,7 @@ namespace ITMPersonagens
             var s = g.AddComponent<SkinnedMeshRenderer>();
             s.sharedMesh = d.malha; s.bones = ossos; s.rootBone = raiz;
             s.sharedMaterials = matContorno != null ? new[] { mat, matContorno } : new[] { mat };
-            var bb = d.malha.bounds; bb.Expand(0.9f); s.localBounds = bb;
+            var bb = d.malha.bounds; s.localBounds = bb;
             var p = go.AddComponent<ITMPele>(); p.meia = d.meia; p.fundo = d.fundo;
         }
 

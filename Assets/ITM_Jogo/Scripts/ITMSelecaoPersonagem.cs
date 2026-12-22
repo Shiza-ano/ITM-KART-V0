@@ -100,7 +100,7 @@ namespace ITMJogo
                 else AbrirMapas();
             });
             // V2.1m: o VOLTAR da garagem do free play volta à escolha HISTÓRIA / FREE PLAY (antes ia direto ao menu)
-            if (!DoisJogadores) ITMGaragemTeste.AoVoltar = () => { ITMEventoSemana.Ativo = false; AbrirHistoria(); };
+            if (!DoisJogadores) ITMGaragemTeste.AoVoltar = () => { ITMEventoSemana.Ativo = false; if (ITMGalpao.Origem) ITMGalpao.Comecar(); else AbrirHistoria(); };
         }
 
         // garagem do jogador 2 (voltar = garagem do jogador 1)

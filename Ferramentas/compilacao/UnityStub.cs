@@ -1085,7 +1085,7 @@ namespace UnityEngine
     }
     public enum MixedLightingMode { IndirectOnly = 0, Shadowmask = 2, Subtractive = 1 }
     public struct BoneWeight { public int boneIndex0, boneIndex1, boneIndex2, boneIndex3; public float weight0, weight1, weight2, weight3; }
-    public class SkinnedMeshRenderer : Renderer { public Bounds localBounds { get; set; } public bool updateWhenOffscreen { get; set; } public Mesh sharedMesh { get; set; } public Transform[] bones { get; set; } public Transform rootBone { get; set; } public void BakeMesh(Mesh m) { } }
+    public class SkinnedMeshRenderer : Renderer { public Bounds localBounds { get; set; } public bool updateWhenOffscreen { get; set; } public Mesh sharedMesh { get; set; } public Transform[] bones { get; set; } public Transform rootBone { get; set; } public void BakeMesh(Mesh m) { } public void BakeMesh(Mesh mesh, bool useScale) { } }
     public class SpriteRenderer : Renderer { public Sprite sprite { get; set; } public Color color { get; set; } public bool flipX { get; set; } }
     public class TrailRenderer : Renderer
     {
@@ -1580,7 +1580,7 @@ namespace UnityEngine.EventSystems
     public interface ICancelHandler : IEventSystemHandler { void OnCancel(BaseEventData e); }
     public interface IMoveHandler : IEventSystemHandler { void OnMove(AxisEventData e); }
     public class EventSystem : UIBehaviour
-    {
+    { public bool alreadySelecting { get; }
         public static EventSystem current { get; set; }
         public GameObject currentSelectedGameObject { get { return null; } }
         public GameObject firstSelectedGameObject { get; set; }

@@ -1,3 +1,4 @@
+using ITMPersonagens;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -33,6 +34,11 @@ namespace ITMJogo
             Pausado = false;
         }
 
+        string Lugar()
+        {
+            return pista != null && ITMModo.Atual == ITMModo.Modo.Corrida ? pista.PosicaoJogador() + ".º LUGAR" : "";
+        }
+
         bool CorridaAcabou()
         {
             return pista != null && pista.JogadorTerminou;
@@ -40,6 +46,7 @@ namespace ITMJogo
 
         void Update()
         {
+            Desenhar();
             bool tecla = !ITMComandosUI.Bloqueia && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7));
             if (!tecla) return;
             if (Pausado) Retomar();
@@ -50,6 +57,7 @@ namespace ITMJogo
         {
             if (raiz == null) Montar();
             raiz.SetActive(true);
+            tMoedas.text = ITMLoja.Moedas.ToString("#,0").Replace(",", " "); tLugar.text = Lugar();
             Pausado = true;
             // V2.2 ONLINE: o jogo não pára (os amigos continuam a correr); o menu fica por cima
             if (!ITMOnline.EmCorrida) Time.timeScale = 0f;
@@ -74,42 +82,81 @@ namespace ITMJogo
             acao();
         }
 
+        // 22/12 PAUSA ESTILO LEGO STAR WARS: elenco em azul dos dois lados, anel ao centro com o mapa e o lugar, moedas em cima e
+        // a barra de ícones em baixo (o nome do ícone escolhido aparece por baixo).
+        Text legenda, tLugar, tMoedas; Button[] botoes; Image[] icones; string[] nomes; RectTransform anel;
         void Montar()
         {
             Canvas cv;
             var palco = ITMUI.NovoCanvas("UI Pausa", 60, out cv);
             raiz = cv.gameObject;
-            var escuro = ITMUI.Img(cv.transform, "Escurecer", null, new Color(0.03f, 0.04f, 0.15f, 0.7f));
+            var escuro = ITMUI.Img(cv.transform, "Escurecer", null, new Color(0.01f, 0.035f, 0.13f, 0.9f));
             ITMUI.Encher(escuro.rectTransform);
             escuro.rectTransform.SetAsFirstSibling();
+            var ge = ITMUI.Img(palco, "Viloes", "Fundos/pausa_e", Color.white); ge.preserveAspect = true; ge.raycastTarget = false; ITMUI.PosC(ge.rectTransform, 300, 470, 860, 860);
+            var gd = ITMUI.Img(palco, "Herois", "Fundos/pausa_d", Color.white); gd.preserveAspect = true; gd.raycastTarget = false; ITMUI.PosC(gd.rectTransform, 1620, 470, 860, 860);
+            int eu = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
+            var fx = ITMUI.Img(palco, "Eu", "Sprites/pilula", new Color(0.05f, 0.14f, 0.36f, 0.95f)); ITMUI.PosC(fx.rectTransform, 270, 62, 420, 70); ITMUI.Contorno(fx, CorIcone, 3f);
+            var ca = ITMUI.Img(fx.transform, "Cara", "Cabecas/Normal/" + eu.ToString("00") + "_" + ITMElenco.Ficheiros[eu], Color.white); ca.preserveAspect = true; ITMUI.Local(ca.rectTransform, -168, 4, 92, 92);
+            var tn = ITMUI.Txt(fx.transform, "Nome", ITMElenco.Nomes[eu], 32, Color.white, TextAnchor.MiddleLeft); ITMUI.Local(tn.rectTransform, 45, 0, 290, 60); ITMUI.UmaLinha(tn, 32, 16);
 
-            var titulo = ITMUI.Txt(palco, "Titulo", "PAUSA", 110, ITMUI.Amarelo, TextAnchor.MiddleCenter);
-            ITMUI.PosC(titulo.rectTransform, 960, 260, 1000, 140);
-            ITMUI.Contorno(titulo, ITMUI.AzulEscuro, 5);
+            var an = ITMUI.Img(palco, "Anel", "Fundos/anel_pausa", Color.white); anel = ITMUI.PosC(an.rectTransform, 960, 470, 660, 660); an.raycastTarget = false;
+            var titulo = ITMUI.Txt(palco, "Titulo", ITMOnline.EmCorrida ? "O JOGO CONTINUA" : "PAUSA", 62, CorIcone, TextAnchor.MiddleCenter);
+            ITMUI.PosC(titulo.rectTransform, 960, 330, 460, 90); ITMUI.UmaLinha(titulo, 62, 24); ITMUI.Contorno(titulo, ITMUI.AzulEscuro, 4f);
+            string cena = SceneManager.GetActiveScene().name; int m = ITMMapas.Indice(cena);
+            for (int k = 0; k < 2; k++) { var li = ITMUI.Img(palco, "Linha" + k, null, new Color(1f, 1f, 1f, 0.85f)); ITMUI.PosC(li.rectTransform, 960, 400 + k * 140, 430, 3); }
+            var tm = ITMUI.Txt(palco, "Mapa", m >= 0 ? ITMMapas.Lista[m].nome.ToUpperInvariant() : "ITM KART", 58, Color.white, TextAnchor.MiddleCenter);
+            ITMUI.PosC(tm.rectTransform, 960, 470, 420, 120); ITMUI.UmaLinha(tm, 58, 22); ITMUI.Contorno(tm, ITMUI.AzulEscuro, 3f);
+            tLugar = ITMUI.Txt(palco, "Lugar", "", 38, ITMUI.Laranja, TextAnchor.MiddleCenter); ITMUI.PosC(tLugar.rectTransform, 960, 595, 440, 60); ITMUI.Contorno(tLugar, ITMUI.AzulEscuro, 3f);
+            var cx = ITMUI.Img(palco, "Moedas", "Sprites/pilula", new Color(0.05f, 0.14f, 0.36f, 0.95f)); ITMUI.PosC(cx.rectTransform, 960, 62, 380, 70); ITMUI.Contorno(cx, CorIcone, 3f);
+            var im = ITMUI.Img(cx.transform, "Moeda", "Sprites/moeda", Color.white); im.preserveAspect = true; ITMUI.Local(im.rectTransform, -145, 0, 50, 50);
+            tMoedas = ITMUI.Txt(cx.transform, "T", "", 40, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tMoedas.rectTransform, 15, 0, 260, 60);
 
-            string cena = SceneManager.GetActiveScene().name;
-            if (ITMOnline.EmCorrida)
+            var barra = ITMUI.Img(cv.transform, "Barra", "Fundos/barra_menu", Color.white); barra.raycastTarget = false; barra.transform.SetSiblingIndex(palco.GetSiblingIndex());
+            barra.rectTransform.anchorMin = Vector2.zero; barra.rectTransform.anchorMax = new Vector2(1f, 0f); barra.rectTransform.pivot = new Vector2(0.5f, 0f);
+            barra.rectTransform.sizeDelta = new Vector2(0f, 300f); barra.rectTransform.anchoredPosition = Vector2.zero;
+            barra.transform.SetParent(palco, true);
+            var l = new System.Collections.Generic.List<System.Action>(); var n = new System.Collections.Generic.List<string>(); var ic = new System.Collections.Generic.List<string>();
+            System.Action<string, string, System.Action> A = (nome, icone, acao) => { n.Add(nome); ic.Add(icone); l.Add(acao); };
+            A("CONTINUAR", "continuar", Retomar);
+            if (!ITMOnline.EmCorrida) A("RECOMEÇAR", "recomecar", () => Sair(() => ITMCarregamento.Ir(cena)));
+            A("COMO JOGAR", "controlos", () => ITMComoJogar.Abrir(90));
+            A("OPÇÕES", "opcoes", () => AbrirOpcoes(palco));
+            if (ITMOnline.EmCorrida) A("SAIR DA SALA", "sair", () => Sair(() => ITMOnline.Sair()));
+            else
             {
-                // V2.2 ONLINE: sem recomeçar (a corrida é de todos)
-                titulo.text = "MENU  <size=40>(o jogo continua!)</size>";
-                continuar = Botao(palco, "Continuar", "CONTINUAR", 430, Retomar);
-                Botao(palco, "ComoJogar", "COMO JOGAR", 540, () => ITMComoJogar.Abrir(90));
-                Botao(palco, "Opcoes", "OPÇÕES", 650, () => AbrirOpcoes(palco));
-                Botao(palco, "SairSala", "SAIR DA SALA", 760, () => Sair(() => ITMOnline.Sair()));
-                var dOn = ITMUI.Txt(palco, "Dica", "ESC / P para continuar", 30, Color.white, TextAnchor.MiddleCenter);
-                ITMUI.PosC(dOn.rectTransform, 960, 975, 1000, 50);
-                ITMUI.Contorno(dOn, ITMUI.AzulEscuro, 3);
-                return;
+                if (!ITMMultijogador.Ativo) A("GALPÃO", "galpao", () => Sair(() => { ITMModo.Terminar(); ITMGalpao.Comecar(); }));
+                A("VOLTAR AO MENU", "sair", () => Sair(() => SceneManager.LoadScene(ITMMenuPrincipal.Cena)));
             }
-            continuar = Botao(palco, "Continuar", "CONTINUAR", 430, Retomar);
-            Botao(palco, "Recomecar", "RECOMEÇAR", 540, () => Sair(() => ITMCarregamento.Ir(cena)));
-            Botao(palco, "ComoJogar", "COMO JOGAR", 650, () => ITMComoJogar.Abrir(90));   // V2.1q
-            Botao(palco, "Opcoes", "OPÇÕES", 760, () => AbrirOpcoes(palco));              // V2.1r: volumes e gráficos também na pausa
-            Botao(palco, "Menu", "VOLTAR AO MENU", 870, () => Sair(() => SceneManager.LoadScene(ITMMenuPrincipal.Cena)));
+            nomes = n.ToArray(); botoes = new Button[nomes.Length]; icones = new Image[nomes.Length];
+            for (int i = 0; i < nomes.Length; i++)
+            {
+                var b = ITMUI.Botao(palco, nomes[i], "Sprites/circulo", new Color(1f, 1f, 1f, 0f), null, 0, Color.white, l[i]); b.transition = Selectable.Transition.None;
+                ITMUI.PosC((RectTransform)b.transform, 960f + (i - (nomes.Length - 1) * 0.5f) * 130f, 890, 110, 100);
+                icones[i] = ITMUI.Img(b.transform, "Icone", "Sprites/icone_" + ic[i], CorIcone); icones[i].preserveAspect = true; icones[i].raycastTarget = false; ITMUI.Local(icones[i].rectTransform, 0, 0, 68, 68);
+                b.gameObject.AddComponent<ITMEscolheRato>(); botoes[i] = b;
+            }
+            for (int i = 0; i < botoes.Length; i++)
+            {
+                var nav = botoes[i].navigation; nav.mode = Navigation.Mode.Explicit; nav.selectOnLeft = botoes[(i + botoes.Length - 1) % botoes.Length]; nav.selectOnRight = botoes[(i + 1) % botoes.Length]; botoes[i].navigation = nav;
+            }
+            continuar = botoes[0];
+            legenda = ITMUI.Txt(palco, "Legenda", "", 44, Color.white, TextAnchor.MiddleCenter); ITMUI.PosC(legenda.rectTransform, 960, 988, 900, 60); ITMUI.Contorno(legenda, ITMUI.AzulEscuro, 3f);
+            var dica = ITMUI.Txt(palco, "Dica", "ESC  continuar", 26, ITMUI.AzulCeu, TextAnchor.MiddleLeft); ITMUI.PosC(dica.rectTransform, 200, 1030, 320, 40);
+            var dica2 = ITMUI.Txt(palco, "Dica2", "ENTER  escolher", 26, ITMUI.AzulCeu, TextAnchor.MiddleRight); ITMUI.PosC(dica2.rectTransform, 1720, 1030, 320, 40);
+        }
+        static readonly Color CorIcone = new Color(0.36f, 0.78f, 1f);
 
-            var dica = ITMUI.Txt(palco, "Dica", "ESC / P para continuar", 30, Color.white, TextAnchor.MiddleCenter);
-            ITMUI.PosC(dica.rectTransform, 960, 975, 1000, 50);
-            ITMUI.Contorno(dica, ITMUI.AzulEscuro, 3);
+        void Desenhar()
+        {
+            if (raiz == null || !raiz.activeSelf || botoes == null) return;
+            var es = EventSystem.current; var sel = es != null ? es.currentSelectedGameObject : null; float dt = Time.unscaledDeltaTime * 12f;
+            for (int i = 0; i < botoes.Length; i++)
+            {
+                bool on = sel == botoes[i].gameObject; icones[i].color = Color.Lerp(icones[i].color, on ? ITMUI.Laranja : CorIcone, dt);
+                icones[i].transform.localScale = Vector3.Lerp(icones[i].transform.localScale, Vector3.one * (on ? 1.3f : 1f), dt); if (on) legenda.text = nomes[i];
+            }
+            anel.localRotation = Quaternion.Euler(0f, 0f, Time.unscaledTime * 4f);
         }
 
         // V2.1r OPÇÕES NA PAUSA: música, efeitos, vozes e gráficos. Clicar fora do painel também fecha.
@@ -157,12 +204,11 @@ namespace ITMJogo
             atualizar();
         }
 
-        static Button Botao(RectTransform palco, string nome, string texto, float y, System.Action acao)
-        {
-            var b = ITMUI.Botao(palco, nome, "Sprites/hexagono", ITMUI.Laranja, texto, 44, ITMUI.AzulEscuro, acao);
-            ITMUI.PosC((RectTransform)b.transform, 960, y, 520, 100);
-            b.GetComponent<Image>().pixelsPerUnitMultiplier = 128f / 100f;
-            return b;
-        }
+    }
+
+    // o rato por cima escolhe o botão (o teclado e o rato mostram sempre o mesmo ícone aceso)
+    public class ITMEscolheRato : MonoBehaviour, IPointerEnterHandler
+    {
+        public void OnPointerEnter(PointerEventData e) { if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(gameObject); }
     }
 }

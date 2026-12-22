@@ -672,6 +672,21 @@ namespace ITMJogo
         // A câmara olha para -z; no ecrã a direita é -x. A tábua tapa a parte da esquerda (x > ~3 ao fundo).
         static void Oficina(Transform t)
         {
+            // 22/12: a garagem do FREE PLAY é um armazém de tijolo com o portão aberto para a rua (KIT 5.6: uma malha só)
+            var nova = ITMKitModelo.Criar("gal_oficina", t);
+            if (nova != null)
+            {
+                RenderSettings.ambientLight = new Color(0.60f, 0.62f, 0.70f);
+                var lt = GameObject.CreatePrimitive(PrimitiveType.Quad); var ltc = lt.GetComponent<Collider>(); if (ltc != null) Destroy(ltc);
+                lt.transform.SetParent(t, false); lt.transform.localPosition = new Vector3(-0.55f, 3.83f, -5.78f); lt.transform.localRotation = Quaternion.Euler(0, 180f, 0); lt.transform.localScale = new Vector3(1.25f, 0.8f, 1f);
+                lt.GetComponent<Renderer>().sharedMaterial = ITMEstiloNovo.Toon(Color.white, Resources.Load<Texture2D>("ITM_KartTex/itm"), 0.6f, 0f, 0f);
+                foreach (var q in new[] { new Vector4(-4.2f, 3.8f, -3.4f, 1.6f), new Vector4(-0.8f, 3.8f, -3.4f, 1.8f), new Vector4(-3.8f, 2f, -5.2f, 1.6f) })
+                {
+                    var lq = new GameObject("Candeeiro"); lq.transform.SetParent(t, false); lq.transform.localPosition = new Vector3(q.x, q.y, q.z);
+                    var l = lq.AddComponent<Light>(); l.type = LightType.Point; l.range = 7f; l.intensity = q.w; l.color = q.y < 3f ? ITMUI.Hex("dff0ff") : ITMUI.Hex("ffd9a0");
+                }
+                return;
+            }
             // chão de betão com juntas, manchas de óleo, a mancha de luz debaixo do prato e o círculo de segurança
             Cubo(t, 0, -0.06f, -2f, 30f, 0.12f, 26f, "2b2c35", 0f);
             for (int k = -6; k <= 6; k++)

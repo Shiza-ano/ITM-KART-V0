@@ -192,6 +192,9 @@ namespace ITMJogo
             new[] { "ARTE E MUNDO", "Personagens, karts, mapas e interface", "Equipa ITM KART" },
             new[] { "TECNOLOGIA", "Motor de jogo", "Unity 6 · Universal Render Pipeline 17", "Projeto base", "Unity Karting Microgame (Unity Technologies)",
                     "Modelos 3D dos karts", "Blender", "Tipo de letra", "Lilita One (SIL Open Font License)" },
+            new[] { "MODELOS 3D DO SKETCHFAB", "Licença CC BY 4.0", "lexferreira89 · Lucas Soler · Aditya Graphical · Opus Poly", "", "pnhtuan · CeDRI · geoScotia · Arthur.Zim · Juan Milanese",
+                    "", "ILUSHANDRO · wildcake · amaniza2010 · light_ua · yanix", "", "futaba@blender · LittleWhiteElk",
+                    "Licença CC BY-NC 4.0 (sem fins comerciais)", "AtheneaAtlas · Fanny Ngo · Heinrich" },
             new[] { "ASSISTÊNCIA", "Apoio na programação, ferramentas e modelos", "Claude (Anthropic)" },
         };
 

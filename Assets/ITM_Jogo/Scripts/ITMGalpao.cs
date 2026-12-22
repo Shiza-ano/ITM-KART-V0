@@ -82,9 +82,13 @@ namespace ITMJogo
             return tot > 0 ? tem / (float)tot : 0f;
         }
 
+        // 22/12: o JOGAR do menu traz para aqui; as portas do pátio levam às corridas e o VOLTAR dessas janelas traz de novo ao galpão
+        public static bool Origem;
+        public static void VoltarOuMenu() { if (Origem) Comecar(); else SceneManager.LoadScene(ITMMenuPrincipal.Cena); }
+
         public static void Comecar()
         {
-            Ativo = true;
+            Ativo = true; Origem = true; ITMHistoria.Sair(); ITMTacasAB.EventoAtivo = -1; ITMEventoSemana.Ativo = false;
             Time.timeScale = 1f; AudioListener.pause = false;
             foreach (var m in Object.FindObjectsByType<ITMMusicaMenu>(FindObjectsSortMode.InstanceID)) Object.Destroy(m.gameObject);
             var antigas = new List<Scene>();
@@ -97,7 +101,7 @@ namespace ITMJogo
 
         public static void Sair()
         {
-            Ativo = false; Time.timeScale = 1f;
+            Ativo = false; Origem = false; Time.timeScale = 1f;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             SceneManager.LoadScene(ITMMenuPrincipal.Cena);
         }
@@ -113,6 +117,7 @@ namespace ITMJogo
         Camera camara;
         CharacterController cc;
         ITMRig rig;
+        static readonly Color CorCeu = new Color(0.53f, 0.74f, 0.93f); int saltos, idEu;
         float yawCam = 180f, pitchCam = 14f, vy, passo;
         RectTransform palco;
         Text txtMoedas, txtPct, txtAviso, txtPrompt;
@@ -148,6 +153,9 @@ namespace ITMJogo
             D("dj", new Vector3(0, 0, 0.9f), Vector3.back, 2);
             D("espectro", new Vector3(0, 0, 2.6f), Vector3.back, 0); D("magma", new Vector3(0, 0, 2.6f), Vector3.back, 0);
             D("pipocas", new Vector3(0, 0, -1f), Vector3.forward, 0);
+            destinos.Add(new Destino { p = new Vector3(-17f, 0, 9.9f), olhar = Vector3.forward, acao = 0 }); destinos.Add(new Destino { p = new Vector3(-15.2f, 0, 9.9f), olhar = Vector3.forward, acao = 0 });
+            for (int i = 0; i < 6; i++) destinos.Add(new Destino { p = new Vector3(-14.5f + (i % 3) * 1.6f, 0, 27.5f + (i / 3) * 1.7f), olhar = Vector3.back, acao = 2 });   // a dançar em frente à banda
+            for (int i = 0; i < 6; i++) destinos.Add(new Destino { p = new Vector3(Random.Range(-10f, 14f), 0, Random.Range(18f, 38f)), olhar = Random.onUnitSphere, acao = 0 });
             for (int i = 0; i < 8; i++) destinos.Add(new Destino { p = new Vector3(Random.Range(-14f, 10f), 0, Random.Range(-7f, 11f)), olhar = Random.onUnitSphere, acao = 0 });
         }
         readonly List<Ponto> pontos = new List<Ponto>();
@@ -164,10 +172,10 @@ namespace ITMJogo
             { "cafe", new Vector4(-21f, 0f, 10.5f, 90f) }, { "bancada", new Vector4(-21f, 0f, -2f, -90f) },
             { "trofeus", new Vector4(-21.4f, 0f, 3.5f, -90f) }, { "posters", new Vector4(-21.8f, 0f, -7.5f, 90f) },
             { "bandeiras", new Vector4(9.5f, 0f, 12.5f, 180f) }, { "plantas", new Vector4(0f, 0f, 0f, 0f) },
-            { "bilhar", new Vector4(5f, 0f, 5f, 0f) }, { "podio", new Vector4(-12f, 0f, 9.5f, 0f) },
+            { "bilhar", new Vector4(5f, 0f, 5f, 0f) }, { "podio", new Vector4(-12f, 0f, 6.6f, 0f) },
             { "pista", new Vector4(-12.5f, 0f, 1.5f, 0f) }, { "dino", new Vector4(-17f, 0f, -9.5f, 45f) },
             { "pipocas", new Vector4(-6.5f, 0f, 9.5f, 0f) }, { "cacifos", new Vector4(8.2f, 0f, 14.5f, 0f) },
-            { "graffiti", new Vector4(-12f, 0f, 14.75f, 0f) }, { "disco", new Vector4(9.5f, 0f, 5f, 0f) },
+            { "graffiti", new Vector4(-8.9f, 0f, 14.75f, 0f) }, { "disco", new Vector4(9.5f, 0f, 5f, 0f) },
             { "dj", new Vector4(12.2f, 0f, 9f, 90f) }, { "kartparede", new Vector4(-21.7f, 0f, -11.5f, 90f) },
             { "magma", new Vector4(9.5f, 0f, -6.5f, 0f) }, { "espectro", new Vector4(0f, 0f, -6.5f, 0f) },
         };
@@ -181,10 +189,11 @@ namespace ITMJogo
             Karts();
             Pilotos();
             foreach (var d in ITMGalpao.Decos) PorDeco(d);
+            Loja(); Patio();
             Destinos();
             Jogador();
             UI();
-            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; idEu = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
             Aviso(ITMGalpao.Completo() < 0.1f ? "O TEU GALPÃO ESTÁ VAZIO...\n<size=30>compra decoração, pilotos e karts para o encher</size>" : "BEM-VINDO AO TEU GALPÃO", 4f);
         }
 
@@ -291,7 +300,7 @@ namespace ITMJogo
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             bool luzes = ITMGalpao.Tem("luzes");
             RenderSettings.ambientLight = luzes ? new Color(0.86f, 0.87f, 0.92f) : new Color(0.34f, 0.34f, 0.4f);
-            RenderSettings.fog = false;
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = CorCeu; RenderSettings.fogStartDistance = 70f; RenderSettings.fogEndDistance = 190f;
             RenderSettings.skybox = null;
         }
 
@@ -322,9 +331,11 @@ namespace ITMJogo
                 Cubo(raiz, new Vector3(-L, ALT / 2, z), new Vector3(0.3f, ALT, 1f), k % 2 == 0 ? parede : parede2, true);
                 Cubo(raiz, new Vector3(L, ALT / 2, z), new Vector3(0.3f, ALT, 1f), k % 2 == 0 ? parede : parede2, true);
             }
-            // portão de enrolar (fechado em baixo, com riscas de aviso) e o teto com asnas e claraboias
-            Cubo(raiz, new Vector3(0, 2.6f, P), new Vector3(8f, 5.2f, 0.2f), M("6a7080", 0f, 0.4f, 0.5f), true);
-            for (int k = 0; k < 8; k++) Cubo(raiz, new Vector3(-3.5f + k, 0.25f, P - 0.12f), new Vector3(0.5f, 0.5f, 0.05f), k % 2 == 0 ? amarelo : M("1a1a1e"));
+            // portão de enrolar, aberto para o pátio (22/12): o rolo em cima, 0,6 m de chapa à vista e as calhas dos lados
+            B(raiz, PrimitiveType.Cylinder, new Vector3(0, 5.25f, P - 0.35f), new Vector3(0.75f, 4.1f, 0.75f), M("6a7080", 0f, 0.4f, 0.5f)).localRotation = Quaternion.Euler(0, 0, 90f);
+            Cubo(raiz, new Vector3(0, 4.75f, P), new Vector3(8f, 0.7f, 0.12f), M("6a7080", 0f, 0.4f, 0.5f));
+            for (int k = 0; k < 8; k++) Cubo(raiz, new Vector3(-3.5f + k, 4.5f, P - 0.08f), new Vector3(0.5f, 0.2f, 0.05f), k % 2 == 0 ? amarelo : M("1a1a1e"));
+            for (int k = -1; k <= 1; k += 2) Cubo(raiz, new Vector3(k * 4f, 2.6f, P - 0.1f), new Vector3(0.18f, 5.2f, 0.3f), aco);
             Cubo(raiz, new Vector3(0, 7f, P), new Vector3(8f, 4f, 0.3f), parede, true);
             Cubo(raiz, new Vector3(0, ALT + 0.15f, 0), new Vector3(2 * L, 0.3f, 2 * P), M("2e3440"));
             for (int k = 0; k < 7; k++)
@@ -404,33 +415,178 @@ namespace ITMJogo
                 ped.localRotation = Quaternion.Euler(0, -90f, 0);
                 bool tem = ITMLoja.PilotoDesbloqueado(id);
                 B(ped, PrimitiveType.Cylinder, new Vector3(0, 0.08f, 0), new Vector3(0.9f, 0.08f, 0.9f), tem ? M("ffc23d", 0.3f, 0.6f, 0.6f) : M("2a2e36"));
-                GameObject p = null;
-                try { p = ITMElenco.Criar(id); } catch { }
-                // 21/12: os pilotos que tens (até 16) andam livres pelo galpão, como na cantina do LEGO Star Wars;
-                // no pedestal fica só um holograma dourado. Os que não tens ficam em silhueta no pedestal.
-                bool anda = tem && p != null && id != idJogador && npcs < 16;
-                if (anda)
+                if (tem)
                 {
-                    npcs++;
-                    var corpo = new GameObject("NPC_" + id).transform; corpo.SetParent(raiz, false);
-                    corpo.position = new Vector3(Random.Range(-14f, 10f), 0, Random.Range(-7f, 11f));
-                    p.transform.SetParent(corpo, false); Ajustar(p.transform, 1.45f);
-                    var npc = corpo.gameObject.AddComponent<ITMGalpaoNPC>(); npc.rig = p.GetComponent<ITMRig>(); npc.modelo = p.transform; npc.jogo = this;
-                    // 22/12: no pedestal fica a ESTÁTUA DOURADA do piloto (era um cilindro que parecia o número 1)
+                    // no pedestal fica a ESTÁTUA DOURADA do piloto; os primeiros 18 que tens passeiam pelo galpão e pelo pátio
                     if (!Estatua(ped, id, 1.35f)) B(ped, PrimitiveType.Cylinder, new Vector3(0, 0.6f, 0), new Vector3(0.5f, 0.5f, 0.5f), M("ffc23d", 0.2f, 0.9f));
-                    pontos.Add(new Ponto { p = corpo.position, tipo = "piloto", idx = id, t = corpo, movel = true });
-                    continue;
+                    if (id != idJogador && npcs < 18 && PorPiloto(id, new Vector3(Random.Range(-14f, 10f), 0, Random.Range(-7f, 11f)))) npcs++;
                 }
-                if (p != null)
+                else
                 {
-                    p.transform.SetParent(ped, false);
-                    Ajustar(p.transform, 1.35f);
-                    p.transform.localPosition += Vector3.up * 0.16f;
-                    if (!tem) foreach (var r in p.GetComponentsInChildren<Renderer>()) { var ms = r.sharedMaterials; for (int q = 0; q < ms.Length; q++) ms[q] = preto; r.sharedMaterials = ms; }
-                    else p.AddComponent<ITMGalpaoRespira>();
+                    GameObject p = null;
+                    try { p = ITMElenco.Criar(id); } catch { }
+                    if (p != null)
+                    {
+                        p.transform.SetParent(ped, false); Ajustar(p.transform, 1.35f); p.transform.localPosition += Vector3.up * 0.16f;
+                        foreach (var r in p.GetComponentsInChildren<Renderer>()) { var ms = r.sharedMaterials; for (int q = 0; q < ms.Length; q++) ms[q] = preto; r.sharedMaterials = ms; }
+                    }
                 }
                 pontos.Add(new Ponto { p = ped.position + new Vector3(-1.3f, 0, 0), tipo = "piloto", idx = id, t = ped });
             }
+        }
+
+        const float ALTURA = 1.5f;
+        // um piloto a passear (com corpo: não se passa por dentro dele)
+        bool PorPiloto(int id, Vector3 pos)
+        {
+            GameObject p = null; try { p = ITMElenco.Criar(id); } catch { }
+            if (p == null) return false;
+            var corpo = new GameObject("NPC_" + id).transform; corpo.SetParent(raiz, false); corpo.position = pos;
+            p.transform.SetParent(corpo, false); Ajustar(p.transform, ALTURA);
+            foreach (var c in p.GetComponentsInChildren<Collider>()) Destroy(c);
+            var cap = corpo.gameObject.AddComponent<CapsuleCollider>(); cap.radius = 0.32f; cap.height = 1.5f; cap.center = new Vector3(0, 0.75f, 0);
+            var rb = corpo.gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true;
+            var npc = corpo.gameObject.AddComponent<ITMGalpaoNPC>(); npc.rig = p.GetComponent<ITMRig>(); npc.modelo = p.transform; npc.jogo = this;
+            pontos.Add(new Ponto { p = pos, tipo = "piloto", idx = id, t = corpo, movel = true });
+            return true;
+        }
+
+        // 22/12 TROCAR DE CORPO, como nos jogos LEGO: tu passas a ser o piloto que está à tua frente, no sítio onde ele está, e o
+        // teu piloto antigo fica no teu lugar e começa a passear. Nunca há dois iguais.
+        void Trocar(Ponto q)
+        {
+            int novo = q.idx, velho = idEu; if (novo == velho || jogador == null) return;
+            var corpoNovo = pontos.Find(x => x.tipo == "piloto" && x.movel && x.idx == novo && x.t != null);
+            var aqui = jogador.position; Vector3 ali = aqui; Quaternion rumo = modelo != null ? modelo.rotation : Quaternion.identity, rumoNovo = rumo;
+            if (corpoNovo != null) { ali = corpoNovo.t.position; rumoNovo = corpoNovo.t.rotation; corpoNovo.t.gameObject.SetActive(false); Destroy(corpoNovo.t.gameObject); pontos.Remove(corpoNovo); }
+            Clarao(aqui); Clarao(ali);
+            cc.enabled = false; jogador.position = ali + Vector3.up * 0.05f; cc.enabled = true; vy = 0f;
+            Vestir(novo); if (modelo != null) modelo.rotation = rumoNovo;
+            if (corpoNovo == null) aqui += jogador.right * 1.1f;   // era só uma estátua: o teu antigo aparece ao teu lado
+            aqui.y = 0f; if (PorPiloto(velho, aqui)) pontos[pontos.Count - 1].t.rotation = rumo;
+            PlayerPrefs.SetInt("ITM_Piloto", novo); PlayerPrefs.Save(); ITMSons.Passar();
+            Aviso("<size=44>" + ITMElenco.Nomes[novo].ToUpperInvariant() + "</size>", 1.6f);
+        }
+        void Clarao(Vector3 p)
+        {
+            var l = Luz(raiz, p + Vector3.up, new Color(0.6f, 0.85f, 1f), 5f, 6f); Destroy(l.gameObject, 0.18f);
+            var c = B(raiz, PrimitiveType.Cylinder, p + Vector3.up * 0.9f, new Vector3(0.9f, 0.9f, 0.9f), M("7fd8ff", 3f)); Destroy(c.gameObject, 0.1f);
+        }
+
+        // ------------------------------------------------------------ LOJA: balcão com o lojista atrás
+        static readonly string[] FalasLoja = { "Bom dia! O pastel é por minha conta, o resto paga-se.", "Decoração, pilotos e karts. Fiado só amanhã.", "Esse casaco pede um kart novo...", "Leva a mesa de bilhar. Confia.", "Tudo original. Quase tudo." };
+        string falaLoja = FalasLoja[0];
+        void Loja()
+        {
+            var g = Grupo(raiz, "Loja", new Vector4(-16f, 0f, 12.3f, 180f));
+            if (ITMGalpaoMoveis.Modelo(g, "balcao", Vector3.zero) == null) Cubo(g, new Vector3(0, 0.5f, 0), new Vector3(4.2f, 1f, 0.8f), M("7a4a28"));
+            Colisor(g, new Vector3(0, 0.55f, 0), new Vector3(4.5f, 1.1f, 1f)); Colisor(g, new Vector3(0, 1.6f, -2f), new Vector3(4.6f, 3.2f, 0.6f));
+            Placa(g, "LOJA", new Vector3(0, 3.45f, -1.87f), 0.5f, "ffd86a", 180f);
+            Luz(g, new Vector3(0, 3.6f, 0.6f), new Color(1f, 0.88f, 0.6f), 7f, 2f);
+            Figurante(g, 48, new Vector3(0, 0, -0.95f), 0f, 1.6f, 5);
+            pontos.Add(new Ponto { p = g.TransformPoint(new Vector3(0, 0, 1.4f)), tipo = "loja", t = g });
+        }
+
+        // uma personagem que fica no seu posto (lojista, banda); modo 5 = ao balcão, 6 guitarra, 7 voz, 8 bateria
+        void Figurante(Transform pai, int id, Vector3 pos, float yaw, float altura, int modo)
+        {
+            GameObject p = null; try { p = ITMElenco.Criar(id); } catch { }
+            if (p == null) return;
+            foreach (var c in p.GetComponentsInChildren<Collider>()) Destroy(c);
+            var g = new GameObject("Figurante_" + id).transform; g.SetParent(pai, false); g.localPosition = pos;
+            p.transform.SetParent(g, false); Ajustar(p.transform, altura); g.localRotation = Quaternion.Euler(0, yaw, 0);
+            var f = g.gameObject.AddComponent<ITMGalpaoFigurante>(); f.rig = p.GetComponent<ITMRig>(); f.modo = modo; f.modelo = p.transform;
+        }
+
+        void Colisor(Transform pai, Vector3 centro, Vector3 tam)
+        {
+            var c = new GameObject("Colisor").AddComponent<BoxCollider>(); c.transform.SetParent(pai, false); c.transform.localPosition = centro; c.size = tam;
+        }
+
+        void Placa(Transform pai, string texto, Vector3 pos, float alt, string cor, float yaw)
+        {
+            var o = new GameObject("Placa"); o.transform.SetParent(pai, false); o.transform.localPosition = pos; o.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            var t = o.AddComponent<TextMesh>(); t.font = ITMUI.FonteTitulo; t.text = texto; t.fontSize = 90; t.characterSize = alt * 0.11f; t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.color = ITMUI.Hex(cor);
+            if (t.font != null) o.GetComponent<MeshRenderer>().sharedMaterial = t.font.material;
+        }
+
+        // ------------------------------------------------------------ PÁTIO: as portas para as corridas, a banda e a rua à volta
+        // pátio de 44 x 30 m à frente do galpão (z 15 a 45). Portas 0 a 5 = biomas da história, 10 = corrida livre, 11 = amigos (online)
+        const float FUNDO = 45f;
+        static string NomePorta(int b) { return b == 10 ? "CORRIDA LIVRE" : "JOGAR COM AMIGOS"; }
+        static string FrasePorta(int b) { return b == 10 ? "qualquer mapa, modo e kart que já abriste" : "online, 2 a 5 jogadores"; }
+        bool aSair;
+        void EntrarPorta(int b)
+        {
+            if (aSair) return;
+            if (b == 11) { if (Time.unscaledTime < proxOnline) return; proxOnline = Time.unscaledTime + 3f; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; ITMSons.Passar(); ITMOnlineUI.AbrirMenu(); emOnline = true; return; }
+            aSair = true; ITMSons.Passar();
+            PlayerPrefs.SetInt(ITMMultijogador.ChaveJogadores, 1); PlayerPrefs.Save();
+            ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = b != 10;
+            if (b != 10)
+            {
+                int pi = 0; for (int p = 0; p < ITMHistoria.NPistas; p++) if (ITMHistoria.PistaAberta(b, p)) { pi = p; if (!ITMHistoria.PistaFeita(b, p)) break; }
+                ITMHistoria.FocoBioma = b; ITMHistoria.FocoPista = pi; ITMHistoriaUI.AbrirNaPista = true;
+            }
+            ITMGalpao.Ativo = false; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena);
+        }
+        bool emOnline; float proxOnline;
+
+        void Patio()
+        {
+            var g = new GameObject("Patio").transform; g.SetParent(raiz, false);
+            var relva = M("6fae4e", 0f, 0.1f); var calc = M("b9b2a4", 0f, 0.2f); var calc2 = M("a8a193", 0f, 0.2f); var asf = M("4a4e58", 0f, 0.25f);
+            Cubo(g, new Vector3(0, -0.3f, 60f), new Vector3(260f, 0.5f, 260f), relva);
+            Colisor(g, new Vector3(0, -0.25f, 30f), new Vector3(60f, 0.5f, 34f));
+            for (int i = 0; i < 11; i++) for (int j = 0; j < 8; j++) Cubo(g, new Vector3(-20f + i * 4f, -0.04f, 17f + j * 4f), new Vector3(3.96f, 0.08f, 3.96f), (i * 5 + j * 3) % 4 == 0 ? calc2 : calc);
+            Cubo(g, new Vector3(0, -0.03f, 52f), new Vector3(200f, 0.1f, 9f), asf); for (int i = 0; i < 24; i++) Cubo(g, new Vector3(-94f + i * 8f, 0.03f, 52f), new Vector3(3f, 0.02f, 0.2f), M("f2f2f2"));
+            // portas: 4 ao fundo, 2 de cada lado
+            Porta(g, 0, new Vector3(-13.5f, 0, 43f), 180f); Porta(g, 1, new Vector3(-4.5f, 0, 43f), 180f); Porta(g, 2, new Vector3(4.5f, 0, 43f), 180f); Porta(g, 3, new Vector3(13.5f, 0, 43f), 180f);
+            Porta(g, 4, new Vector3(20.6f, 0, 34.5f), -90f); Porta(g, 5, new Vector3(20.6f, 0, 26f), -90f);
+            Porta(g, 11, new Vector3(20.6f, 0, 18.5f), -90f); Porta(g, 10, new Vector3(-20.6f, 0, 37f), 90f);
+            // vedação (com paredes invisíveis de 6 m)
+            for (int i = 0; i < 11; i++) ITMGalpaoMoveis.Modelo(g, "vedacao", new Vector3(-20f + i * 4f, 0, FUNDO), 0f);
+            for (int i = 0; i < 7; i++) for (int s = -1; s <= 1; s += 2) ITMGalpaoMoveis.Modelo(g, "vedacao", new Vector3(s * 22f, 0, 17f + i * 4f), 90f);
+            Colisor(g, new Vector3(0, 3f, FUNDO + 0.4f), new Vector3(46f, 6f, 1f)); Colisor(g, new Vector3(-22.4f, 3f, 30f), new Vector3(1f, 6f, 32f)); Colisor(g, new Vector3(22.4f, 3f, 30f), new Vector3(1f, 6f, 32f));
+            foreach (var q in new[] { new Vector3(-6.5f, 0, 16.6f), new Vector3(6.5f, 0, 16.6f), new Vector3(-9f, 0, 41f), new Vector3(0f, 0, 41.5f), new Vector3(9f, 0, 41f) }) { ITMGalpaoMoveis.Modelo(g, "poste", q); Colisor(g, q + Vector3.up * 1.5f, new Vector3(0.4f, 3f, 0.4f)); }
+            foreach (var q in new[] { new Vector3(7f, 0, 33f), new Vector3(-7f, 0, 36f), new Vector3(12f, 0, 19f) }) { ITMGalpaoMoveis.Modelo(g, "planta", q, 0f, 1.4f); Colisor(g, q + Vector3.up * 0.6f, new Vector3(0.9f, 1.2f, 0.9f)); }
+            // palco com a banda: quem passeia vai lá dançar
+            var pal = Grupo(g, "Palco", new Vector4(-13.2f, 0f, 21f, 0f));
+            if (ITMGalpaoMoveis.Modelo(pal, "palco", Vector3.zero) != null) { Colisor(pal, new Vector3(0, 0.3f, 0), new Vector3(8f, 0.6f, 4.6f)); Colisor(pal, new Vector3(0, 2.6f, -2.15f), new Vector3(8f, 4f, 0.2f)); }
+            Figurante(pal, 51, new Vector3(1.6f, 0.61f, 0.95f), 0f, 1.65f, 7); Figurante(pal, 84, new Vector3(-1.9f, 0.61f, 0.8f), 12f, 1.6f, 6); Figurante(pal, 47, new Vector3(0f, 0.61f, -1.35f), 0f, 1.7f, 8);
+            Luz(pal, new Vector3(-2f, 4.2f, 1f), new Color(1f, 0.4f, 0.5f), 8f, 2.2f).gameObject.AddComponent<ITMGalpaoCores>(); Luz(pal, new Vector3(2f, 4.2f, 1f), new Color(0.4f, 0.7f, 1f), 8f, 2.2f).gameObject.AddComponent<ITMGalpaoCores>();
+            var clip = ITMMusica.Clip("geral_todos_1");
+            if (clip != null) { var a = pal.gameObject.AddComponent<AudioSource>(); a.clip = clip; a.loop = true; a.spatialBlend = 1f; a.minDistance = 5f; a.maxDistance = 45f; a.rolloffMode = AudioRolloffMode.Linear; a.volume = 0.5f * ITMAudio.Musica; a.Play(); }
+            // um kart de exposição no meio do pátio (o que estás a usar) e a rua: casas do Porto e árvores
+            var ex = Grupo(g, "Expo", new Vector4(2f, 0f, 27.5f, 30f)); B(ex, PrimitiveType.Cylinder, new Vector3(0, 0.12f, 0), new Vector3(4.6f, 0.12f, 4.6f), M("12224f", 0f, 0.6f)); B(ex, PrimitiveType.Cylinder, new Vector3(0, 0.22f, 0), new Vector3(4.2f, 0.04f, 4.2f), M("ffc23d", 0.4f));
+            Colisor(ex, new Vector3(0, 0.6f, 0), new Vector3(3f, 1.2f, 3.4f));
+            var roda = new GameObject("Roda").transform; roda.SetParent(ex, false); roda.localPosition = new Vector3(0, 0.26f, 0); roda.gameObject.AddComponent<ITMGirar>().grausPorSegundo = 18f;
+            var v = new GameObject("Kart").transform; v.SetParent(roda, false); v.localScale = Vector3.one * 0.01f * ITMGaragemTeste.EscalaKart * 1.2f;
+            int ka = ITMGaragemTeste.KartAtual(); int[] gm; bool ou; ITMGaragemTeste.ProgressoDe(ka, out gm, out ou); ITMGaragemTeste.Vitrine(v, ka, ITMGaragemTeste.SoLenda(ka) ? 5 : ITMGaragemTeste.NivelDeGomos(gm[0] + gm[1] + gm[2] + gm[3]));
+            for (int i = 0; i < 9; i++) { var c = ITMKitModelo.Criar("kr_pt_casa" + (i % 10), g); if (c != null) { c.localPosition = new Vector3(-48f + i * 12f, 0, 66f); c.localRotation = Quaternion.Euler(0, 180f, 0); } }
+            for (int i = 0; i < 8; i++) { var c = ITMKitModelo.Criar("kr_treeLarge", g); if (c != null) { float x = (i % 2 == 0 ? -1 : 1) * (30f + (i / 2) * 3f); c.localPosition = new Vector3(x, 0, 18f + (i / 2) * 8f); c.localScale = Vector3.one * (1.2f + (i % 3) * 0.2f); } }
+        }
+
+        void Porta(Transform pai, int b, Vector3 pos, float yaw)
+        {
+            var g = Grupo(pai, "Porta_" + b, new Vector4(pos.x, pos.y, pos.z, yaw)); bool hist = b < 6, ab = !hist || ITMHistoria.BiomaAberto(b);
+            ITMGalpaoMoveis.Modelo(g, "porta", Vector3.zero);
+            Colisor(g, new Vector3(-2.25f, 2.6f, 0), new Vector3(1f, 5.2f, 1.2f)); Colisor(g, new Vector3(2.25f, 2.6f, 0), new Vector3(1f, 5.2f, 1.2f)); Colisor(g, new Vector3(0, 2.6f, -0.35f), new Vector3(4f, 5.2f, 0.3f));
+            Colisor(g, new Vector3(0, 0.08f, 1f), new Vector3(4.4f, 0.2f, 0.9f));
+            string cor = hist ? ITMHistoria.Biomas[b].cor : b == 10 ? "FFC23D" : "B040FF";
+            // o portal: a arte do bioma a brilhar dentro do arco (apagada e com cadeado se ainda não abriu)
+            var tx = Resources.Load<Texture2D>("ITM_UI/" + (hist ? ITMHistoria.Arte(b) : b == 10 ? "Mapas/favela" : "Mapas/colgaia"));
+            if (tx != null)
+            {
+                var r = ITMGalpaoMoveis.Imagem(g, tx, new Vector3(0, 2.4f, -0.2f), 3.66f, 4.7f, 180f, ab ? 1.15f : 0.22f);
+                float at = tx.width / (float)tx.height, aq = 3.66f / 4.7f; var m = r.sharedMaterial;   // corta a imagem para não esticar
+                if (at > aq) { m.mainTextureScale = new Vector2(aq / at, 1f); m.mainTextureOffset = new Vector2((1f - aq / at) / 2f, 0f); } else { m.mainTextureScale = new Vector2(1f, at / aq); m.mainTextureOffset = new Vector2(0f, (1f - at / aq) / 2f); }
+            }
+            var pl = Cubo(g, new Vector3(0, 6.75f, 0.15f), new Vector3(5.4f, 0.95f, 0.18f), M(ab ? "12224f" : "3a3f4c", 0f, 0.4f)); Cubo(g, new Vector3(0, 6.22f, 0.2f), new Vector3(5.4f, 0.1f, 0.2f), M(ab ? cor : "5a6070", ab ? 1.2f : 0f));
+            string n = hist ? ITMHistoria.Biomas[b].nome : NomePorta(b); Placa(g, n, new Vector3(0, 6.75f, 0.26f), n.Length > 14 ? 0.36f : 0.5f, ab ? "ffffff" : "9aa6c0", 180f);
+            if (hist) Placa(g, ab ? "★ " + ITMHistoria.EstrelasBioma(b) + " / 48" : "FECHADA", new Vector3(0, 0.75f, -0.05f), 0.34f, ab ? "ffd84a" : "ff6a6a", 180f);
+            if (ab) Luz(g, new Vector3(0, 2.4f, 1.4f), ITMUI.Hex(cor), 6f, 2f);
+            pontos.Add(new Ponto { p = g.TransformPoint(new Vector3(0, 0, 1.2f)), tipo = "porta", idx = b, t = g });
         }
 
         // a personagem toda numa malha só, em ouro (1 peça em vez de 60 a 200)
@@ -444,6 +600,12 @@ namespace ITMJogo
                 if (r == null || !r.enabled || malha == null || !malha.isReadable || (r.sharedMaterial != null && r.sharedMaterial.renderQueue >= 2900)) continue;
                 for (int i = 0; i < malha.subMeshCount; i++) partes.Add(new CombineInstance { mesh = malha, subMeshIndex = i, transform = inv * mf.transform.localToWorldMatrix });
             }
+            foreach (var sm in f.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!sm.enabled || sm.sharedMesh == null) continue;
+                var bk = new Mesh(); sm.BakeMesh(bk, true);
+                for (int i = 0; i < bk.subMeshCount; i++) partes.Add(new CombineInstance { mesh = bk, subMeshIndex = i, transform = inv * sm.transform.localToWorldMatrix });
+            }
             for (int i = f.childCount - 1; i >= 0; i--) Destroy(f.GetChild(i).gameObject);
             if (partes.Count == 0) return false;
             var m = new Mesh { name = "Estatua_" + id, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
@@ -453,7 +615,7 @@ namespace ITMJogo
             return true;
         }
 
-        static void Ajustar(Transform t, float altura)
+        public static void Ajustar(Transform t, float altura)
         {
             var rs = t.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) return;
             var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
@@ -678,8 +840,8 @@ namespace ITMJogo
             Vestir(id);
             var gc = new GameObject("Camara"); camT = gc.transform;
             camara = gc.AddComponent<Camera>();
-            camara.clearFlags = CameraClearFlags.SolidColor; camara.backgroundColor = new Color(0.1f, 0.12f, 0.18f);
-            camara.nearClipPlane = 0.1f; camara.farClipPlane = 150f; camara.fieldOfView = 62f;
+            camara.clearFlags = CameraClearFlags.SolidColor; camara.backgroundColor = CorCeu;
+            camara.nearClipPlane = 0.1f; camara.farClipPlane = 320f; camara.fieldOfView = 62f;
             gc.AddComponent<AudioListener>(); gc.tag = "MainCamera";
             som = gc.AddComponent<AudioSource>(); som.playOnAwake = false;
         }
@@ -693,7 +855,8 @@ namespace ITMJogo
             var rumo = modelo != null ? modelo.localRotation : Quaternion.identity;
             if (modelo != null) Destroy(modelo.gameObject);
             modelo = new GameObject("Modelo").transform; modelo.SetParent(jogador, false);
-            p.transform.SetParent(modelo, false); Ajustar(p.transform, 1.5f); modelo.localRotation = rumo;
+            foreach (var c in p.GetComponentsInChildren<Collider>()) Destroy(c);
+            p.transform.SetParent(modelo, false); Ajustar(p.transform, ALTURA); modelo.localRotation = rumo; idEu = id;
             rig = p.GetComponent<ITMRig>();
         }
 
@@ -708,7 +871,7 @@ namespace ITMJogo
             barraPct = ITMUI.Img(fundoB.transform, "Barra", null, ITMUI.Laranja); barraPct.rectTransform.anchorMin = Vector2.zero; barraPct.rectTransform.anchorMax = new Vector2(0, 1); barraPct.rectTransform.offsetMin = barraPct.rectTransform.offsetMax = Vector2.zero; barraPct.rectTransform.pivot = new Vector2(0, 0.5f);
             txtPct = ITMUI.Txt(caixa.transform, "Pct", "", 26, Color.white, TextAnchor.MiddleRight); ITMUI.Local(txtPct.rectTransform, 170, -6, 100, 30);
             txtMoedas = ITMUI.Txt(caixa.transform, "Moedas", "", 28, ITMUI.Amarelo, TextAnchor.MiddleLeft); ITMUI.Local(txtMoedas.rectTransform, 0, -44, 420, 34);
-            var dicas = ITMUI.Txt(palco, "Dicas", "WASD andar · RATO olhar · E interagir · L loja · C personalizar · ESC menu", 24, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
+            var dicas = ITMUI.Txt(palco, "Dicas", "WASD andar · SHIFT correr · ESPAÇO saltar (2x) · E interagir / trocar de corpo · C personalizar · ESC menu", 24, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
             ITMUI.PosC(dicas.rectTransform, 960, 1050, 1200, 36); ITMUI.Contorno(dicas, Color.black, 2f);
             txtPrompt = ITMUI.Txt(palco, "Prompt", "", 34, Color.white, TextAnchor.MiddleCenter); ITMUI.PosC(txtPrompt.rectTransform, 960, 900, 1400, 110); ITMUI.Contorno(txtPrompt, ITMUI.AzulEscuro, 3f);
             txtAviso = ITMUI.Txt(palco, "Aviso", "", 54, ITMUI.Laranja, TextAnchor.MiddleCenter); ITMUI.PosC(txtAviso.rectTransform, 960, 300, 1500, 180); ITMUI.Contorno(txtAviso, ITMUI.AzulEscuro, 4f); txtAviso.font = ITMUI.FonteTitulo;
@@ -733,6 +896,7 @@ namespace ITMJogo
             if (avisoT > 0f) { avisoT -= dt; if (avisoT <= 0f && txtAviso != null) txtAviso.text = ""; }
             if (lojaAberta) { if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.L)) FecharLoja(); return; }
             if (jogo != null) { Partida(dt); return; }
+            if (emOnline) { if (GameObject.Find("UI Online Menu") != null) return; emOnline = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             if (Input.GetKeyDown(KeyCode.Escape)) { ITMGalpao.Sair(); return; }
             if (Input.GetKeyDown(KeyCode.L)) { AbrirLoja(); return; }
             if (Input.GetKeyDown(KeyCode.C)) { AbrirPersonalizar(); return; }
@@ -750,16 +914,18 @@ namespace ITMJogo
             var ent = new Vector3((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0), 0f, (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0));
             var rot = Quaternion.Euler(0, yawCam, 0);
             var mov = rot * ent.normalized * (Input.GetKey(KeyCode.LeftShift) ? 6.5f : 3.8f);
-            if (cc.isGrounded && vy < 0f) vy = -2f; vy -= 20f * dt;
+            bool noChao = cc.isGrounded; if (noChao && vy < 0f) { vy = -2f; saltos = 0; }
+            if (Input.GetKeyDown(KeyCode.Space) && (noChao || saltos < 2)) { vy = saltos == 1 ? 6.4f : 7.4f; saltos = noChao ? 1 : 2; ITMSons.Passar(); }   // 1,35 m; o 2.º salto no ar dá mais 1 m
+            vy -= 20f * dt;
             cc.Move((mov + Vector3.up * vy) * dt);
             bool anda = ent.sqrMagnitude > 0.01f;
             if (anda && modelo != null) modelo.rotation = Quaternion.Slerp(modelo.rotation, Quaternion.LookRotation(new Vector3(mov.x, 0, mov.z)), 12f * dt);
             passo = anda ? passo + dt * 9f : Mathf.MoveTowards(passo, Mathf.Round(passo / Mathf.PI) * Mathf.PI, dt * 6f);
             if (rig != null)
             {
-                float a = Mathf.Sin(passo) * (anda ? 32f : 0f);
+                float a = Mathf.Sin(passo) * (anda ? 32f : 0f); if (!noChao) a = 26f;
                 if (rig.pernaE) rig.pernaE.localRotation = Quaternion.Euler(a, 0, 0); if (rig.pernaD) rig.pernaD.localRotation = Quaternion.Euler(-a, 0, 0);
-                if (rig.bracoE) rig.bracoE.localRotation = Quaternion.Euler(-a * 0.8f, 0, -8f); if (rig.bracoD) rig.bracoD.localRotation = Quaternion.Euler(a * 0.8f, 0, 8f);
+                if (rig.bracoE) rig.bracoE.localRotation = noChao ? Quaternion.Euler(-a * 0.8f, 0, -8f) : Quaternion.Euler(-120f, 0, -30f); if (rig.bracoD) rig.bracoD.localRotation = noChao ? Quaternion.Euler(a * 0.8f, 0, 8f) : Quaternion.Euler(-120f, 0, 30f);
             }
             var alvo = jogador.position + Vector3.up * 1.3f;
             camT.position = CamDentro(alvo, alvo + Quaternion.Euler(pitchCam, yawCam, 0) * new Vector3(0, 0.6f, -5.2f));
@@ -776,7 +942,12 @@ namespace ITMJogo
             RaycastHit h;
             if (dist > 0.01f && Physics.SphereCast(alvo, 0.25f, dir / dist, out h, dist, ~0, QueryTriggerInteraction.Ignore) && h.transform != jogador && !h.transform.IsChildOf(jogador))
                 quer = alvo + dir / dist * Mathf.Max(0.8f, h.distance - 0.1f);
-            quer.x = Mathf.Clamp(quer.x, -L + 0.6f, L - 0.6f); quer.z = Mathf.Clamp(quer.z, -P + 0.6f, P - 0.6f); quer.y = Mathf.Clamp(quer.y, 0.5f, ALT - 0.5f);
+            if (alvo.z < P)
+            {
+                quer.x = Mathf.Clamp(quer.x, -L + 0.6f, L - 0.6f); quer.y = Mathf.Clamp(quer.y, 0.5f, ALT - 0.5f);
+                quer.z = Mathf.Clamp(quer.z, -P + 0.6f, Mathf.Abs(quer.x) < 3.6f && quer.y < 4.6f ? 99f : P - 0.6f);
+            }
+            else quer.y = Mathf.Max(0.5f, quer.y);
             return quer;
         }
 
@@ -785,6 +956,7 @@ namespace ITMJogo
             Ponto melhor = null; float dm = 2.8f;
             foreach (var q in pontos)
             {
+                if (q.tipo == "piloto" && q.idx == idEu) continue;
                 if (q.movel && q.t != null) q.p = q.t.position;
                 float d = Vector2.Distance(new Vector2(q.p.x, q.p.z), new Vector2(jogador.position.x, jogador.position.z));
                 if (q.movel) d += 1.1f;   // 22/12: um piloto a passear não rouba o E ao bilhar, ao sofá...
@@ -792,7 +964,19 @@ namespace ITMJogo
             }
             if (melhor == null) { txtPrompt.text = ""; return; }
             string texto = "";
-            if (melhor.tipo == "deco")
+            if (melhor.tipo == "porta")
+            {
+                int b = melhor.idx; bool hist = b < ITMHistoria.Biomas.Length; var bi = ITMHistoria.Biomas[hist ? b : 0]; bool ab = !hist || ITMHistoria.BiomaAberto(b);
+                texto = "<color=#FFC23D>" + (hist ? bi.nome : NomePorta(b)) + "</color>\n<size=26>" + (!hist ? FrasePorta(b) : ab ? bi.frase + "  ·  ★ " + ITMHistoria.EstrelasBioma(b) + " / 48" : "vence o boss de " + ITMHistoria.Biomas[b - 1].nome + " para abrir esta porta") + "</size>" + (ab ? "\n<size=28>E: ENTRAR</size>" : "");
+                if (Input.GetKeyDown(KeyCode.E)) { if (ab) EntrarPorta(b); else ITMSons.Erro(); }
+                if (ab && Mathf.Abs(jogador.position.x - melhor.t.position.x) + Mathf.Abs(jogador.position.z - melhor.t.position.z) < 0.9f) EntrarPorta(b);   // ou é só atravessar o arco
+            }
+            else if (melhor.tipo == "loja")
+            {
+                texto = "<color=#FFC23D>LOJA DO GALPÃO</color>\n<size=26>" + falaLoja + "</size>\n<size=28>E: COMPRAR</size>";
+                if (Input.GetKeyDown(KeyCode.E)) { falaLoja = FalasLoja[Random.Range(0, FalasLoja.Length)]; ITMSons.Clique(); AbrirLoja(); }
+            }
+            else if (melhor.tipo == "deco")
             {
                 var d = ITMGalpao.Decos[melhor.idx];
                 texto = "<color=#FFC23D>" + d.nome + "</color>  ·  " + d.preco + " moedas\n<size=24>" + d.desc + "</size>\n<size=28>E: COMPRAR</size>";
@@ -817,8 +1001,8 @@ namespace ITMJogo
                 int id = melhor.idx;
                 if (ITMLoja.PilotoDesbloqueado(id))
                 {
-                    texto = "<color=#FFC23D>" + ITMElenco.Nomes[id].ToUpperInvariant() + "</color>\n<size=28>E: ESCOLHER ESTE PILOTO</size>";
-                    if (Input.GetKeyDown(KeyCode.E)) { PlayerPrefs.SetInt("ITM_Piloto", id); PlayerPrefs.Save(); ITMSons.Passar(); Vestir(id); Aviso("PILOTO ESCOLHIDO\n<size=34>" + ITMElenco.Nomes[id] + "</size>", 1.8f); }
+                    texto = "<color=#FFC23D>" + ITMElenco.Nomes[id].ToUpperInvariant() + "</color>\n<size=28>E: TROCAR DE CORPO</size>";
+                    if (Input.GetKeyDown(KeyCode.E)) Trocar(melhor);
                 }
                 else
                 {
@@ -1022,7 +1206,7 @@ namespace ITMJogo
     public class ITMGalpaoNPC : MonoBehaviour
     {
         public ITMRig rig; public Transform modelo; public ITMGalpaoJogo jogo;
-        ITMGalpaoJogo.Destino alvo; float tempo, passo, fase;
+        ITMGalpaoJogo.Destino alvo; float tempo, passo, fase, preso, lado = 1f;
         static readonly List<ITMGalpaoNPC> todos = new List<ITMGalpaoNPC>();
         void OnEnable() { todos.Add(this); fase = Random.value * 10f; tempo = Random.Range(0.5f, 3f); }
         void OnDisable() { todos.Remove(this); if (alvo != null) alvo.ocupado = false; }
@@ -1055,12 +1239,17 @@ namespace ITMJogo
                     if (dd.magnitude < 1.1f && dd.magnitude > 0.01f) dir += dd.normalized * (1.1f - dd.magnitude) * 2f;
                 }
                 dir.y = 0; dir.Normalize();
+                RaycastHit h; preso += dt;
+                if (falta.magnitude > 1.7f && Physics.SphereCast(p + Vector3.up * 0.7f, 0.3f, dir, out h, 0.9f, ~0, QueryTriggerInteraction.Ignore) && h.transform != transform)
+                    dir = Quaternion.Euler(0, lado * 75f, 0) * dir;   // contorna o móvel (ou o jogador) sempre pelo mesmo lado
+                if (preso > 14f) { preso = 0f; lado = -lado; Escolher(); return; }
                 transform.position = new Vector3(p.x + dir.x * 1.7f * dt, Mathf.MoveTowards(p.y, 0f, dt * 2f), p.z + dir.z * 1.7f * dt);
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 8f * dt);
                 passo += dt * 8f;
                 Pose(-1, dt);
                 return;
             }
+            preso = 0f;
             if (tempo <= 0f) { tempo = Random.Range(5f, 12f); transform.position = new Vector3(dest.x, alvo.p.y, dest.z); }
             if (alvo.olhar.sqrMagnitude > 0.01f) { var o = alvo.olhar; o.y = 0; transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(o.normalized), 5f * dt); }
             tempo -= dt;
@@ -1091,5 +1280,30 @@ namespace ITMJogo
         }
         float baseY = float.NaN;
         void Start() { if (modelo != null) baseY = modelo.localPosition.y; }
+    }
+
+    // 22/12: lojista ao balcão e a banda no palco
+    public class ITMGalpaoFigurante : MonoBehaviour
+    {
+        public ITMRig rig; public Transform modelo; public int modo; float baseY;
+        void Start() { if (modelo != null) baseY = modelo.localPosition.y; }
+        static void R(Transform t, float x, float y, float z) { if (t != null) t.localRotation = Quaternion.Euler(x, y, z); }
+        void Update()
+        {
+            if (rig == null) return;
+            float t = Time.time, b = Mathf.Sin(t * 8f), s = Mathf.Sin(t * 1.6f);
+            if (modo == 5)
+            {
+                var c = Camera.main; float y = s * 12f;
+                if (c != null) { var d = transform.InverseTransformPoint(c.transform.position); y = Mathf.Clamp(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -60f, 60f); }
+                if (rig.cabeca != null) rig.cabeca.localRotation = Quaternion.Slerp(rig.cabeca.localRotation, Quaternion.Euler(0, y, 0), Time.deltaTime * 4f);
+                R(rig.bracoE, -52f + s * 3f, 12f, -10f); R(rig.bracoD, Mathf.Sin(t * 0.5f) > 0.6f ? -120f + Mathf.Sin(t * 6f) * 15f : -52f - s * 3f, -12f, 10f); return;
+            }
+            R(rig.cabeca, b * 7f, s * 14f, 0f);
+            if (modo == 6) { R(rig.bracoE, -48f, 30f, -22f + b * 3f); R(rig.bracoD, -38f + Mathf.Sin(t * 16f) * 12f, -30f, 12f); }
+            else if (modo == 7) { R(rig.bracoD, -105f + s * 6f, -28f, 6f); R(rig.bracoE, -40f + s * 45f, 0f, -34f); }
+            else { R(rig.bracoE, -58f + Mathf.Sin(t * 16f) * 22f, 8f, -16f); R(rig.bracoD, -58f - Mathf.Sin(t * 16f) * 22f, -8f, 16f); R(rig.pernaE, -70f, 0f, -8f); R(rig.pernaD, -70f, 0f, 8f); }
+            if (modelo != null) { var p = modelo.localPosition; p.y = baseY + (modo == 8 ? -0.22f : Mathf.Abs(b) * 0.05f); modelo.localPosition = p; }
+        }
     }
 }

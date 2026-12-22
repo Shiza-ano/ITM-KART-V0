@@ -121,7 +121,7 @@ namespace ITMJogo
             Cartao(1390, "FREE PLAY", "qualquer mapa, modo e kart que já abriste\n(também a 2 jogadores)",
                    "MAPAS ABERTOS " + mapas + " / " + nm, ITMUI.Laranja, false, irFree);
 
-            Botao(palco, "Voltar", ITMUI.Laranja, "◀ MENU", 34, ITMUI.AzulEscuro, 170, 1010, 240, 90, () => SceneManager.LoadScene(ITMMenuPrincipal.Cena));
+            Botao(palco, "Voltar", ITMUI.Laranja, ITMGalpao.Origem ? "◀ GALPÃO" : "◀ MENU", 34, ITMUI.AzulEscuro, 170, 1010, 240, 90, ITMGalpao.VoltarOuMenu);
             Botao(palco, "Missoes", ITMUI.LaranjaClaro, "MISSÕES  " + ITMMissoes.FeitasTotal() + "/" + ITMMissoes.MaxTotal, 28, ITMUI.AzulEscuro, 1340, 1010, 340, 84, ITMMissoes.Abrir);
             // V2.2: modo online com amigos (2 a 5 jogadores)
             Botao(palco, "Online", ITMUI.Hex("B040FF"), "JOGAR COM AMIGOS (ONLINE)", 30, Color.white, 735, 1010, 560, 84, ITMOnlineUI.AbrirMenu);
@@ -217,7 +217,7 @@ namespace ITMJogo
             var sub = ITMUI.Txt(palco, "Sub", "★ " + ITMHistoria.EstrelasTotal() + " / " + total + "   ·   " + ITMGemas.Joias + " JOIAS   ·   escolhe um bioma", 30, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(sub.rectTransform, 960, 128, 1400, 40); ITMUI.Contorno(sub, ITMUI.AzulEscuro, 3f);
             for (int i = 0; i < ITMHistoria.Biomas.Length; i++) CartaoBioma(i, 210 + i * 300, 520);
-            Botao(palco, "Voltar", ITMUI.Laranja, "◀ VOLTAR", 34, ITMUI.AzulEscuro, 170, 990, 240, 96, () => { ITMSons.Clique(); MostrarEscolha(); });
+            Botao(palco, "Voltar", ITMUI.Laranja, "◀ VOLTAR", 34, ITMUI.AzulEscuro, 170, 990, 240, 96, () => { ITMSons.Clique(); if (ITMGalpao.Origem) ITMGalpao.Comecar(); else MostrarEscolha(); });
             var fp = Botao(palco, "FreePlay", ITMUI.Laranja, "FREE PLAY", 52, ITMUI.AzulEscuro, 960, 980, 520, 120, () =>
             {
                 ITMSons.Clique();
@@ -528,7 +528,7 @@ namespace ITMJogo
             if (Input.GetMouseButtonDown(0) && RatoLivre())
                 for (int i = zonas.Count - 1; i >= 0; i--)
                     if (zonas[i] != null && RectTransformUtility.RectangleContainsScreenPoint(zonas[i], Input.mousePosition, null)) { zonasAcao[i](); return; }
-            if (!ITMCarreiraUI.Bloqueia && Input.GetKeyDown(KeyCode.Escape)) { if (emPista) MostrarMundo(); else if (!naEscolha) MostrarEscolha(); else SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
+            if (!ITMCarreiraUI.Bloqueia && Input.GetKeyDown(KeyCode.Escape)) { if (emPista) MostrarMundo(); else if (ITMGalpao.Origem) ITMGalpao.Comecar(); else if (!naEscolha) MostrarEscolha(); else ITMGalpao.VoltarOuMenu(); return; }
             if (emPista)
             {
                 if ((Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) && p < ITMHistoria.NPistas - 1) MostrarPista(b, p + 1, -1);

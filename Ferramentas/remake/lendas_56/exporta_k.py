@@ -89,7 +89,7 @@ def faz(k,prev=None):
         cen=lambda o:(pts(o).min(0)+pts(o).max(0))/2; f=[o for o in rod if cen(o)[0]>0 and cen(o)[1]>0]; t=[o for o in rod if cen(o)[0]>0 and cen(o)[1]<0]
         for O,nm,(y,z,R,W,x) in((f,'f',RF),(t,'t',RT)): kr=min(1,1700/tot(O)); grava(f'roda_l5_{k}_{nm}',[tira(o,tinta,alvo=max(20,int(tot([o])*kr))) for o in O],(x,z,y))
     base=[i for i,o in enumerate(res) if o is s.corpo or T(o) in('chassis','cockpit','lagartas')] or [int(np.argmax([np.prod(np.ptp(pts(o),0)+1) for o in res]))]
-    ok=ligadas(res,base,6.) | {i for i,o in enumerate(res) if T(o) in('banco','volante','cockpit','chama','asa','motor','escape')}; ok=ligadas(res,sorted(ok),6.); solta=[o for i,o in enumerate(res) if i not in ok]; 
+    ok=ligadas(res,base,10.) | {i for i,o in enumerate(res) if T(o) in('banco','volante','cockpit','chama','asa','motor','escape')}; ok=ligadas(res,sorted(ok),10.); solta=[o for i,o in enumerate(res) if i not in ok]; 
     if solta: print('  SOLTAS',k,len(solta),[(T(o),o.data.materials[0].name if o.data.materials else '',pts(o).mean(0).round().tolist()) for o in solta][:12])
     fica=[o for i,o in enumerate(res) if i in ok or T(o)=='chama']; n=tot(fica); kr=min(1,24000/n); vol=lambda o:float(np.prod(np.sort(np.ptp(pts(o),0))[1:]+.5)); dados={}
     BR=lambda m:m.name.split('.')[0]
