@@ -103,6 +103,8 @@ namespace ITMJogo
             var c = go.AddComponent<Camera>();
             if (principal != null) c.CopyFrom(principal);
             c.enabled = true;
+            // 22/12: a câmara do jogador 2 não tinha o pós-processamento (metade do ecrã com outra cor)
+            var dadosUrp = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(c); if (dadosUrp != null) dadosUrp.renderPostProcessing = true;
             c.rect = r;
             c.depth = (principal != null ? principal.depth : 0f) + 5f;
             c.fieldOfView = 64f;

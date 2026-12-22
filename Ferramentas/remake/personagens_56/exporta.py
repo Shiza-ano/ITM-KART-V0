@@ -74,7 +74,8 @@ def formas(p):   # peça nova (feita no prep) -> malha rígida
     return W,T
 def exporta(id):
     if id in NADA: return
-    d=pickle.load(open(f'/home/claude/chars/{id}.pkl','rb')); G=d['grupos']; todas=d['todas']; O={p['i']:p for p in d['orig']}; tira=[]; muda=[]; mal=list(d['malhas'])
+    d=pickle.load(open(f'/home/claude/chars/{id}.pkl','rb')); n_,P_,G_=refaz.le(id); refaz.prep(id,P_,G_);   # 22/12: volta a declarar as cores novas do prep() (sem isto saíam cinzentas)
+    G=d['grupos']; todas=d['todas']; O={p['i']:p for p in d['orig']}; tira=[]; muda=[]; mal=list(d['malhas'])
     n0=max(p.get('i0',p['i']) if not p.get('novo') else -1 for p in todas)+1
     if id in ARM: mal=[]; O={p['i']:p for p in todas}
     if id in CAB: mal=[m for m in mal if m['nome'].startswith('Cabelo')]
