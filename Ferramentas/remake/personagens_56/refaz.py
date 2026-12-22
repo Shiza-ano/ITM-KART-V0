@@ -62,7 +62,7 @@ def faz(id):
     cm={}
     for p in cabg:
         if CAB.search(p['n']) and p['f']!='Quad' and not re.search('RK_Anel|Elastic|Fita|Laco|Gancho',p['n']): cm[p['m']]=cm.get(p['m'],0)+float(np.prod(p['s']))
-    mcab=max(cm,key=cm.get) if cm else None; humano=any(re.match('Sapato|Bota|Tenis|Sapatilha',p['n']) for p in corpo) and any(re.match('Mao',p['n']) for p in corpo) and any(p['g'].startswith('Tronco') and p['f']=='CaixaRedonda' and p['s'][0]>.4 for p in corpo)
+    mcab=max(cm,key=cm.get) if cm else None; humano=(id in(22,41) or any(re.match('Sapato|Bota|Tenis|Sapatilha',p['n']) for p in corpo)) and any(re.match('Mao',p['n']) for p in corpo) and any(p['g'].startswith('Tronco') and p['f']=='CaixaRedonda' and p['s'][0]>.4 for p in corpo)
     cabeca=next((p for p in cabg if re.match('Cabeca',p['n'])),None)
     sob=lambda n:re.match(r'(Sobr|Pestana|HD_Pestana|Bigode|RK_Bigode|Barba|RK_Barba|Cavanhaque|RK_Cav|RK_Mosca|Iris|Olho|Pupila|Brilho|HD_Brilho|Orelha|Nariz|Focinho|Boca|Sorriso|Dente|Lingua)',n)
     for mm in cm:
@@ -167,7 +167,7 @@ def faz(id):
         for s,ge,ga in((-1,'BracoE','AntebracoE'),(1,'BracoD','AntebracoD')):
             bp=[p for p in corpo if p['g'] in(ge,ga)]; mao=[p for p in bp if MAO.match(p['n'])]; mm=next((p['m'] for p in mao if p['n'].startswith('Mao')),mao[0]['m'] if mao else mt)
             gr=[p for p in bp if p['f'] in('Capsula','CaixaRedonda','Cilindro','Esfera') and min(p['s'][0],p['s'][2])>.115 and p not in mao]; cima=[p for p in gr if p['g']==ge]; baixo=[p for p in gr if p['g']==ga and p['l'][1]>-.12]
-            ext=max(cima,key=lambda p:p['s'][0]*p['s'][2])['m'] if cima else mt; ant=max(baixo,key=lambda p:p['s'][0]*p['s'][2])['m'] if baixo else ext; comp=ext==ant and ext!=mm
+            vol=lambda p:np.prod(p['s'])*(2 if p['f']=='Capsula' else 1)*(3 if p['m']!=mm else 1); ext=max(cima,key=vol)['m'] if cima else mt; ant=max(baixo,key=vol)['m'] if baixo else ext; comp=ext==ant and ext!=mm
             a=math.radians(12*s); ca,sa=math.cos(a),math.sin(a); O=np.array([s*.262*kx,.95,0.],'f4'); inv=lambda p:np.stack([(p[...,0]-O[0])*ca+(p[...,1]-O[1])*sa,-(p[...,0]-O[0])*sa+(p[...,1]-O[1])*ca,p[...,2]],-1); w=np.clip((np.mean([p['s'][0] for p in cima])/.19 if cima else 1),.78,1.45); wa=np.clip((np.mean([p['s'][0] for p in baixo])/.15 if baixo else 1),.85,1.7); i=-s; ph=rng.uniform(0,6)
             def manga(p,fim):
                 q=inv(p); x,y,z=q[...,0],q[...,1],q[...,2]; th=np.arctan2(z,x); lg=fim<-.24
@@ -206,6 +206,8 @@ def faz(id):
                 q=dict(p); q['T']=Rz@q_+np.array([sg*.262*kx,.95,0]); q['s']=s*(np.array([.95,1,.95]) if punho and s[0]>.1 else np.array([.8,.8,.8])); orig.append(q); usado.add(p['i']); continue
             if tron and p['f']!='Quad' and s[0]>.38 and s[2]>.22 and s[1]<.16:   # cinta, bainha, faixa: acompanha o corpo
                 a1=cor(p['m']); y0,y1=T[1]-s[1]/2,T[1]+s[1]/2; base=corp if T[1]>ybot+.0 else surf; malha(p['n'],lambda q,y0=y0,y1=y1,base=base:smax(base(q)-.011,np.maximum(y0-q[...,1],q[...,1]-y1),.008),(-.42*kx,y0-.03,-.28*kz),(.42*kx,y1+.03,.28*kz),.0062,lambda v,a1=a1:np.tile(a1,(len(v),1)),MATP(p['m']),3500); usado.add(p['i']); continue
+            if tron and p['f'] in('CaixaRedonda','Cubo','Esfera','Capsula') and abs(T[2])<=.09 and s[2]>.2 and s[0]<tr['s'][0]-.04 and s[1]>.16 and T[1]>.6:   # camisa por dentro do casaco: só se vê à frente
+                p=dict(p); s=s.copy(); s[2]=.05; s[0]=min(s[0],.17); s[1]=min(s[1],.44); p['s']=s; T=np.array([T[0],T[1],.16]); p['T']=T; p['f']='CaixaRedonda'
             rot=p['R']; fino=int(np.argmin(s)); nz=abs(rot[2,fino]) if p['f']!='Quad' else 1
             fr=np.sign(T[2]) if abs(T[2])>.09 else 0
             if tron and fr and p['f'] in('CaixaRedonda','Cubo') and nz>.8 and s[fino]<.055 and s[0]*s[1]>.0016 and s[0]<.4:   # painel: colado à roupa
@@ -226,11 +228,18 @@ def faz(id):
         for mm,ps in g.items():
             lo=np.min([p['T']-np.linalg.norm(p['s'])*.62*(1.4 if p['f'] in('Capsula','Cilindro') else 1) for p in ps],0)-.03; hi=np.max([p['T']+np.linalg.norm(p['s'])*.62*(1.4 if p['f'] in('Capsula','Cilindro') else 1) for p in ps],0)+.03
             mec=DEF.get(mm,{}).get('metal',0)>.3 or 'mecha' in mm; k=.014 if mec else .055; am=0 if mec else .0016; a1,a2=cor2(mm)
+            roupa=re.search('gi|calc|tshirt|casaco|tecido|branco|preto|camis',mm) is not None; tipo='' if mec or roupa else 'pelo' if id in(1,44,45,27,73,74) else 'escama' if id in(5,26,71) else 'rocha' if id in(13,53,54) else ''
+            def det(q):
+                x,y,z=q[...,0],q[...,1],q[...,2]; th=np.arctan2(x,z)
+                if tipo=='pelo': return .0045*np.sin(th*26+5*np.sin(y*13)+3*np.sin(z*31))*(.5+.5*np.sin(y*38+2.5*np.sin(th*7)))
+                if tipo=='escama': a_=y*62; b_=(x*np.sign(z+.001)+z)*48; return -.0042*np.abs(np.sin(b_*.5+np.where(np.floor(a_/np.pi)%2==0,0,np.pi/2)))*np.abs(np.sin(a_))
+                if tipo=='rocha': n_=np.sin(x*19+2.2*np.sin(y*13+z*7))+np.sin(y*21+2*np.sin(z*17+x*9))+np.sin(z*18+2.4*np.sin(x*15+y*8)); return .010*np.exp(-(n_/.22)**2)-.004*np.tanh(n_*2)
+                return 0
             def f(q,ps=ps,k=k,am=am):
                 d=np.full(q.shape[:-1],9.,'f4')
                 for p in ps: d=smin(d,sdf(p,q),k)
-                return d+am*np.sin(q[...,0]*23+2*np.sin(q[...,1]*11))*np.sin(q[...,1]*29+2*np.sin(q[...,2]*13))
-            malha('Corpo_'+mm,f,lo,hi,.0075,lambda v,a1=a1,a2=a2,lo=lo,hi=hi:a2+(a1-a2)*np.clip(.35+.65*(v[:,1]-lo[1])/(hi[1]-lo[1]),0,1)[:,None],MATP(mm),14000); usado|={p['i'] for p in ps}
+                return d+det(q)+am*np.sin(q[...,0]*23+2*np.sin(q[...,1]*11))*np.sin(q[...,1]*29+2*np.sin(q[...,2]*13))
+            malha('Corpo_'+mm,f,lo,hi,.0068 if tipo else .0075,lambda v,a1=a1,a2=a2,lo=lo,hi=hi:a2+(a1-a2)*np.clip(.35+.65*(v[:,1]-lo[1])/(hi[1]-lo[1]),0,1)[:,None],MATP(mm),22000 if tipo else 14000); usado|={p['i'] for p in ps}
     for p in P:
         if p['i'] not in usado: orig.append(p)
     pickle.dump(dict(nome=nome,malhas=SAI,orig=orig,todas=P,humano=humano),open(f'/home/claude/chars/{id}.pkl','wb')); print(id,nome,'humano' if humano else 'criatura',len(SAI),'malhas,',len(orig),'peças originais')

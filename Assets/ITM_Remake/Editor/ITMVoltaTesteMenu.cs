@@ -22,8 +22,23 @@ namespace ITMRemake
             EditorApplication.isPlaying = true;
         }
 
+        // 22/12: ORDENS por ficheiro (para trabalhar de noite sem mexer no rato): teste/ordem.txt com uma linha:
+        //   atualizar | mapas (faz os do mapas.txt) | todos (= 2b sem perguntas) | volta (piloto de testes)
+        static double proxima;
+        static void Ordens()
+        {
+            if (EditorApplication.timeSinceStartup < proxima || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            proxima = EditorApplication.timeSinceStartup + 3;
+            string f = Application.dataPath + "/_Recursos/Extra~/teste/ordem.txt"; if (!System.IO.File.Exists(f)) return;
+            string o = System.IO.File.ReadAllText(f).Trim(); System.IO.File.Delete(f); Debug.Log("ITM ordem: " + o);
+            if (o == "atualizar") AssetDatabase.Refresh();
+            else if (o == "mapas") EditorApplication.ExecuteMenuItem("ITM/Remake/Criar só os mapas do ficheiro mapas.txt");
+            else if (o == "volta") Comecar();
+        }
+
         static void Vigiar()
         {
+            Ordens();
             if (!EditorApplication.isPlaying) { criado = false; return; }
             if (!criado && SessionState.GetBool(ITMVoltaTeste.Chave, false))
             {

@@ -92,7 +92,7 @@ namespace UnityEditor
     }
 
     public static class EditorApplication
-    {
+    { public static double timeSinceStartup { get { return 0; } }
         public delegate void CallbackFunction();
         public static CallbackFunction delayCall;
         public static CallbackFunction update;
