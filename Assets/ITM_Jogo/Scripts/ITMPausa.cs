@@ -112,10 +112,7 @@ namespace ITMJogo
             var im = ITMUI.Img(cx.transform, "Moeda", "Sprites/moeda", Color.white); im.preserveAspect = true; ITMUI.Local(im.rectTransform, -145, 0, 50, 50);
             tMoedas = ITMUI.Txt(cx.transform, "T", "", 40, Color.white, TextAnchor.MiddleCenter); ITMUI.Local(tMoedas.rectTransform, 15, 0, 260, 60);
 
-            var barra = ITMUI.Img(cv.transform, "Barra", "Fundos/barra_menu", Color.white); barra.raycastTarget = false; barra.transform.SetSiblingIndex(palco.GetSiblingIndex());
-            barra.rectTransform.anchorMin = Vector2.zero; barra.rectTransform.anchorMax = new Vector2(1f, 0f); barra.rectTransform.pivot = new Vector2(0.5f, 0f);
-            barra.rectTransform.sizeDelta = new Vector2(0f, 300f); barra.rectTransform.anchoredPosition = Vector2.zero;
-            barra.transform.SetParent(palco, true);
+            var barra = ITMUI.Img(palco, "Barra", "Fundos/barra_menu", Color.white); barra.raycastTarget = false; ITMUI.PosC(barra.rectTransform, 960, 932, 2700, 300);
             var l = new System.Collections.Generic.List<System.Action>(); var n = new System.Collections.Generic.List<string>(); var ic = new System.Collections.Generic.List<string>();
             System.Action<string, string, System.Action> A = (nome, icone, acao) => { n.Add(nome); ic.Add(icone); l.Add(acao); };
             A("CONTINUAR", "continuar", Retomar);
