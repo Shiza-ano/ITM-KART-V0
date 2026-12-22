@@ -78,7 +78,7 @@ namespace ITMJogo
 
         public static bool Por(string id, Transform g, float alturaTeto)
         {
-            if (ITMEstiloNovo.Malha("kr_gm_" + id) != null) { Novo(id, g); return true; }   // 22/12 (noite): móveis do KIT 5.6
+            var dn = System.Array.Find(ITMGalpao.Decos, q => q.id == id); if (dn != null && dn.novo && ITMEstiloNovo.Malha("kr_gm_" + id) != null) { Novo(id, g); return true; }   // 22/12 (noite): móveis do KIT 5.6
             switch (id)
             {
                 case "luzes":
