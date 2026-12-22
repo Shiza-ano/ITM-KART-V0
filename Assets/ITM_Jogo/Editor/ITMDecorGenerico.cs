@@ -324,7 +324,12 @@ namespace ITMJogo.Editor
             }
             int c = 0xcccccc; if (res.Length >= 6) int.TryParse(res.Substring(0, 6), System.Globalization.NumberStyles.HexNumber, null, out c);
             Color q = CorDe(c); q.a = 1f;
-            if (mn.StartsWith("e_")) return Mat("K5_e_" + res, q, null, 0.3f, q * 1.9f);
+            if (mn.StartsWith("e_"))
+            {
+                // 22/12: as janelas acesas (cores claras) saíam brancas a encandear; quanto menos cor tem a luz, menos brilha
+                float hh, ss, vv; Color.RGBToHSV(q, out hh, out ss, out vv); var es = Color.HSVToRGB(hh, Mathf.Min(1f, ss * 1.25f), vv);
+                return Mat("K5_e_" + res, Color.Lerp(q * 0.35f, q, ss), null, 0.3f, es * (0.35f + 1.55f * ss));
+            }
             if (mn.StartsWith("m_")) return Mat("K5_m_" + res, q, null, 0.62f, null, null, false, 0.7f);
             if (mn.StartsWith("v_")) return Mat("K5_v_" + res, q, null, 0.88f, null, null, false, 0.15f);
             if (mn.StartsWith("a_")) return MatAnime(res, q);
