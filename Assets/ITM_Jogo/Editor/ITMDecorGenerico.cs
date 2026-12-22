@@ -271,26 +271,62 @@ namespace ITMJogo.Editor
             var p = new Vector3(o.x, o.y, o.z);
             var b = d.malha.bounds;
             Vector3 centro = p + r * (b.center * e), tam = b.size * e;
-            float yP;
-            if (ITMConstrutorMapa.InvadePista(new Vector3(centro.x, p.y, centro.z), o.yaw, tam.x, tam.z, p.y + b.min.y * e, p.y + b.max.y * e, out yP)) { ignorados++; return; }
+            // 22/12: s = (escala, modo do colisor, forçar): modo 2 = colisor igual à malha (arcos, túneis, salas); forçar = 1 -> pode estar por cima da pista
+            float yP; bool forcar = o.sz == 9f;
+            if (!forcar && ITMConstrutorMapa.InvadePista(new Vector3(centro.x, p.y, centro.z), o.yaw, tam.x, tam.z, p.y + b.min.y * e, p.y + b.max.y * e, out yP)) { ignorados++; return; }
             var mtx = TRS(p, r, Vector3.one * e);
-            for (int i = 0; i < d.malha.subMeshCount && i < d.materiais.Length; i++)
+            for (int i = 0; i < d.malha.subMeshCount && i < d.materiais.Length; i++) j.Add(d.malha, mtx, MatKit(d.materiais[i]), i);
+            if (o.sy == 2f)
             {
-                string mn = d.materiais[i];
-                Material mat;
-                // 21/12 (noite): "ta_" = textura com transparência recortada (folhas das árvores e palmeiras dos pacotes)
-                if (mn.StartsWith("ta_")) mat = Mat("KR_" + mn, Color.white, "Assets/ITM_Jogo/Resources/ITM_Teste/kr_" + mn + ".png", 0.1f, null, null, true);
-                else if (mn.StartsWith("t_")) mat = Mat("KR_" + mn, Color.white, "Assets/ITM_Jogo/Resources/ITM_Teste/kr_" + mn + ".png", 0.15f);
-                else
-                {
-                    int c = 0xcccccc;
-                    if (mn.StartsWith("c_") && mn.Length >= 8) int.TryParse(mn.Substring(2, 6), System.Globalization.NumberStyles.HexNumber, null, out c);
-                    mat = MatGenerico(c, null);
-                }
-                j.Add(d.malha, mtx, mat, i);
+                var g = new GameObject("Colisor_kr_" + nome); g.transform.SetParent(raiz, false); g.transform.position = p; g.transform.rotation = r; g.transform.localScale = Vector3.one * e; g.layer = LayerColisor;
+                g.AddComponent<MeshCollider>().sharedMesh = MalhaColisor("kr_" + nome, d.malha);
             }
-            if ((o.cor & Colide) != 0)
+            else if ((o.cor & Colide) != 0)
                 Bloqueio(raiz, "Colisor_kr_" + nome, centro, r, new Vector3(Mathf.Max(0.3f, tam.x), tam.y, Mathf.Max(0.3f, tam.z)));
+        }
+
+        // a malha do colisor tem de ser um asset (senão perde-se ao gravar a cena)
+        static Mesh MalhaColisor(string nome, Mesh m)
+        {
+            string c = "Assets/ITM_Jogo/Mapas/Gerado/Colisores/" + nome + ".asset";
+            var a = AssetDatabase.LoadAssetAtPath<Mesh>(c);
+            if (a != null && a.vertexCount == m.vertexCount && a.bounds == m.bounds) return a;
+            System.IO.Directory.CreateDirectory("Assets/ITM_Jogo/Mapas/Gerado/Colisores");
+            var n = Object.Instantiate(m); n.name = nome;
+            if (a != null) AssetDatabase.DeleteAsset(c);
+            AssetDatabase.CreateAsset(n, c); return n;
+        }
+
+        // 22/12: materiais do KIT 5.6 (Ferramentas/remake/kit56): c_ cor · e_ luz · m_ metal · v_ vidro · f_<textura>[@cor] · t_/ta_ texturas dos pacotes · a_ anime (toon com contorno)
+        static Material MatKit(string mn)
+        {
+            const string PR = "Assets/ITM_Jogo/Resources/ITM_Teste/kr_";
+            if (mn.StartsWith("ta_")) return Mat("KR_" + mn, Color.white, PR + mn + ".png", 0.1f, null, null, true);
+            if (mn.StartsWith("t_")) return Mat("KR_" + mn, Color.white, PR + mn + ".png", 0.15f);
+            string res = mn.Length > 2 ? mn.Substring(2) : "";
+            if (mn.StartsWith("f_"))
+            {
+                int k = res.IndexOf('@'); string tex = k < 0 ? res : res.Substring(0, k); Color cor = Color.white;
+                if (k >= 0) ColorUtility.TryParseHtmlString("#" + res.Substring(k + 1), out cor);
+                bool lava = tex == "lava"; float br = tex == "gelo" || tex.StartsWith("azulejo") ? 0.6f : 0.15f;
+                return Mat("K5_" + res.Replace("@", "_"), cor, tex, br, lava ? (Color?)(Color.white * 1.6f) : null);
+            }
+            int c = 0xcccccc; if (res.Length >= 6) int.TryParse(res.Substring(0, 6), System.Globalization.NumberStyles.HexNumber, null, out c);
+            Color q = CorDe(c); q.a = 1f;
+            if (mn.StartsWith("e_")) return Mat("K5_e_" + res, q, null, 0.3f, q * 1.9f);
+            if (mn.StartsWith("m_")) return Mat("K5_m_" + res, q, null, 0.62f, null, null, false, 0.7f);
+            if (mn.StartsWith("v_")) return Mat("K5_v_" + res, q, null, 0.88f, null, null, false, 0.15f);
+            if (mn.StartsWith("a_")) return MatAnime(res, q);
+            return Mat("K5_c_" + res, q, null, 0.18f);
+        }
+
+        static Material MatAnime(string nome, Color q)
+        {
+            string c = "Assets/ITM_Jogo/Mapas/Gerado/Materiais/K5_a_" + nome + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(c); if (m != null) return m;
+            m = new Material(ITMJogo.ITMEstiloNovo.Toon(q, null, 0f, 0.02f, 0.12f)) { name = "K5_a_" + nome };
+            System.IO.Directory.CreateDirectory("Assets/ITM_Jogo/Mapas/Gerado/Materiais");
+            AssetDatabase.CreateAsset(m, c); return m;
         }
 
         // 21/12 (noite): PRÉDIO a sério: fachada com janelas, varandas e relevo (fp_<estilo>.png: 8 x 8 vãos de 3 x 3,3 m), lojas no
