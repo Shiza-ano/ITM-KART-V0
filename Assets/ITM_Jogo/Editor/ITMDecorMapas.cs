@@ -232,11 +232,11 @@ namespace ITMJogo.Editor
                     RenderSettings.fogStartDistance = 200; RenderSettings.fogEndDistance = 900;
                     break;
                 case "pizzaria":
-                    if (sol) { sol.intensity = 0.15f; sol.color = new Color(0.5f, 0.55f, 0.9f); }
+                    if (sol) { sol.intensity = 0.45f; sol.color = new Color(1f, 0.78f, 0.6f); }
                     RenderSettings.ambientMode = AmbientMode.Flat;
-                    RenderSettings.ambientLight = new Color(0.22f, 0.2f, 0.28f);
-                    RenderSettings.fogColor = new Color(0.04f, 0.03f, 0.06f);
-                    RenderSettings.fogStartDistance = 30; RenderSettings.fogEndDistance = 170;
+                    RenderSettings.ambientLight = new Color(0.50f, 0.40f, 0.42f);
+                    RenderSettings.fogColor = new Color(0.12f, 0.07f, 0.09f);
+                    RenderSettings.fogStartDistance = 60; RenderSettings.fogEndDistance = 340;
                     break;
                 default:
                     if (sol) { sol.transform.rotation = Quaternion.Euler(50, -30, 0); sol.intensity = 2.6f; }

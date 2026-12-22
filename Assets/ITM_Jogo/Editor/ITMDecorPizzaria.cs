@@ -51,7 +51,7 @@ namespace ITMJogo.Editor
             // paredes (caixas viradas para dentro: cada parede é uma caixa fina)
             System.Action<Vector3, Vector3> muro = (c, tam) =>
             {
-                j.Add(CaixaUV(tam, 4f, 4f, true), TRS(c, Quaternion.identity, Vector3.one), parede);
+                j.Add(CaixaUV(tam, 14f, tam.y, true), TRS(c, Quaternion.identity, Vector3.one), parede);
                 Bloqueio(raiz, "ParedeExterior", c + Vector3.up * tam.y * 0.5f, Quaternion.identity, tam);
             };
             muro(p + new Vector3(0, 0, hz + 0.5f), new Vector3(o.sx + 2f, h, 1f));
@@ -81,14 +81,14 @@ namespace ITMJogo.Editor
             var parede = Mat("ParedePizzaria", Color.white, "parede_pizzaria", 0.1f);
             if (!portal)
             {
-                j.Add(CaixaUV(new Vector3(o.sx, o.sy, o.sz), 4f, 4f, true), TRS(p, r, Vector3.one), parede);
+                j.Add(CaixaUV(new Vector3(o.sx, o.sy, o.sz), 14f, o.sy, true), TRS(p, r, Vector3.one), parede);
                 Bloqueio(raiz, "ParedeInterior", p + Vector3.up * o.sy * 0.5f, r, new Vector3(o.sx, o.sy, o.sz));
                 return;
             }
             // portal: vão de 8 m de altura (o resto da parede por cima) + moldura às riscas
             const float vao = 8.5f;
             if (o.sy > vao)
-                j.Add(CaixaUV(new Vector3(o.sx, o.sy - vao, o.sz), 4f, 4f, true, true), TRS(p + Vector3.up * vao, r, Vector3.one), parede);
+                j.Add(CaixaUV(new Vector3(o.sx, o.sy - vao, o.sz), 14f, o.sy - vao, true, true), TRS(p + Vector3.up * vao, r, Vector3.one), parede);
             var riscas = Mat("Riscas", Color.white, "chevron", 0.3f, new Color(0.12f, 0.1f, 0f), new Vector2(4f, 1f));
             j.Add(malhaCubo, TRS(p + r * new Vector3(0, vao + 0.4f, 0), r, new Vector3(o.sx, 0.8f, o.sz + 0.2f)), riscas);
             var letreiro = Mat("LuzVerde", new Color(0.2f, 1f, 0.4f), null, 0.5f, new Color(0.4f, 2.2f, 0.8f));
