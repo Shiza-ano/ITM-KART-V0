@@ -32,7 +32,7 @@ namespace ITMJogo.Editor
             { "ITM_CavesGaia", new Vector3(0.58f, 28f, 14f) },
             { "ITM_ClubeLiteratura", new Vector3(0.75f, 28f, 14f) },
             { "ITM_Descida", new Vector3(0.08f, 28f, 14f) },
-            { "ITM_Evereste", new Vector3(0.74f, 26f, 11f) },
+            { "ITM_Evereste", new Vector3(0.455f, 28f, 11f) },   // nas A-B a corrida acaba a ~0,5: daí para a frente a pista está vazia
             { "ITM_Galactico", new Vector3(0.75f, 28f, 14f) },
             { "ITM_Hospital", new Vector3(0.58f, 28f, 14f) },
             { "ITM_Liberdade", new Vector3(0.58f, 28f, 14f) },

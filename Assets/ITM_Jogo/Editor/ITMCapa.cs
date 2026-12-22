@@ -86,6 +86,9 @@ namespace ITMJogo.Editor
                 var g = GameObject.Find(nome);
                 if (g != null) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
             }
+            // 22/12: no Editor os obstáculos ainda têm a peça provisória (só ganham o modelo em jogo): ficavam bolas castanhas nas fotos
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (t.name.StartsWith("Obstaculo_")) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
             foreach (var k in Object.FindObjectsByType<KartGame.KartSystems.ArcadeKart>(FindObjectsSortMode.InstanceID))
                 foreach (var r in k.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
         }
