@@ -756,7 +756,7 @@ namespace ITMJogo
             ITMUI.Local(tMoedas.rectTransform, 40, -48, 160, 50);
 
             tMensagem = ITMUI.Txt(palco, "Mensagem", "", 84, ITMUI.Amarelo, TextAnchor.MiddleCenter);
-            ITMUI.PosC(tMensagem.rectTransform, 960, 300, 1400, 120);
+            ITMUI.PosC(tMensagem.rectTransform, 960, fimIdx > 0 ? 372 : 300, 1400, 120);
             ITMUI.Contorno(tMensagem, ITMUI.AzulEscuro, 5);
 
             // 21/12: aviso de CONTRAMÃO legível — faixa vermelha com riscas e texto branco grosso com contorno escuro
