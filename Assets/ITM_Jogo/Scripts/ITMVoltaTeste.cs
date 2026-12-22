@@ -20,7 +20,7 @@ namespace ITMJogo
         public static string Pasta { get { return Application.dataPath + "/_Recursos/Extra~/teste"; } }
         public static bool Acabou;
 
-        struct Linha { public string cena; public int clima, hora, fotos; }
+        struct Linha { public string cena; public int clima, hora, fotos, modo; }
         readonly List<string> erros = new List<string>();
         ArcadeKart kart; ITMPista pista; int idx; float dist, encravado; bool conduzir;
         System.Func<KeyboardInput, InputData, InputData> antes;
@@ -35,7 +35,7 @@ namespace ITMJogo
                 {
                     var p = l.Trim().Split(' '); if (p.Length < 1 || p[0].Length < 4 || p[0][0] == '#') continue;
                     var x = new Linha { cena = p[0], fotos = 14 };
-                    if (p.Length > 1) int.TryParse(p[1], out x.clima); if (p.Length > 2) int.TryParse(p[2], out x.hora); if (p.Length > 3) int.TryParse(p[3], out x.fotos);
+                    if (p.Length > 1) int.TryParse(p[1], out x.clima); if (p.Length > 2) int.TryParse(p[2], out x.hora); if (p.Length > 3) int.TryParse(p[3], out x.fotos); if (p.Length > 4) int.TryParse(p[4], out x.modo);   // 5.º número = modo (0 corrida, 1 taça, 2 contra-relógio, 3 série, 4 fruta)
                     plano.Add(x);
                 }
             else foreach (var m in ITMMapas.Lista) if (!string.IsNullOrEmpty(m.cena)) plano.Add(new Linha { cena = m.cena, fotos = m.ab ? 24 : 14 });
@@ -46,7 +46,7 @@ namespace ITMJogo
             File.WriteAllText(Pasta + "/relatorio.txt", "");
             foreach (var l in plano)
             {
-                ITMCondicoes.Escolhido = (ITMCondicoes.Clima)l.clima; ITMCondicoes.HoraEscolhida = (ITMCondicoes.Hora)l.hora; ITMModo.Atual = ITMModo.Modo.Corrida;
+                ITMCondicoes.Escolhido = (ITMCondicoes.Clima)l.clima; ITMCondicoes.HoraEscolhida = (ITMCondicoes.Hora)l.hora; ITMModo.Atual = (ITMModo.Modo)l.modo;
                 yield return Corrida(l);
             }
             ITMCondicoes.Escolhido = clima0; ITMCondicoes.HoraEscolhida = hora0; ITMModo.Atual = modo0;
@@ -69,7 +69,7 @@ namespace ITMJogo
         IEnumerator Corrida(Linha l)
         {
             erros.Clear(); conduzir = false; kart = null; pista = null;
-            string nome = l.cena.Replace("ITM_", "") + (l.clima > 0 ? "_c" + l.clima : "") + (l.hora > 0 ? "_h" + l.hora : "");
+            string nome = l.cena.Replace("ITM_", "") + (l.clima > 0 ? "_c" + l.clima : "") + (l.hora > 0 ? "_h" + l.hora : "") + (l.modo > 0 ? "_m" + l.modo : "");
             if (!Application.CanStreamedLevelBeLoaded(l.cena)) { Escrever("== " + nome + "  A CENA NÃO EXISTE"); yield break; }
             float t0 = Time.realtimeSinceStartup;
             SceneManager.LoadScene(l.cena);
