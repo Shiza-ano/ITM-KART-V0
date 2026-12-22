@@ -311,7 +311,7 @@ namespace ITMJogo
             set { PlayerPrefs.SetInt("ITM_Assist", value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
-        static int ultimo = -1;
+        static int ultimo = -1; static float proxDesvio, desvio = 999f;
 
         [RuntimeInitializeOnLoadMethod]
         static void Instalar() { KartGame.KartSystems.KeyboardInput.Assistencia = Aplicar; }
@@ -340,6 +340,14 @@ namespace ITMJogo
             float corr = 0f;
             if (Mathf.Abs(lado) > 0.55f) corr = -Mathf.Sign(lado) * Mathf.InverseLerp(0.55f, 1f, Mathf.Abs(lado));
             corr -= rumo * 0.6f * Mathf.Clamp01(Mathf.Abs(lado) * 1.5f);         // endireita quando vai de lado para a berma
+            // 22/12: desvia-se sozinha dos obstáculos quando o jogador não está a virar
+            proxDesvio -= Time.deltaTime;
+            if (proxDesvio <= 0f)
+            {
+                proxDesvio = 0.12f; float vel = Mathf.Clamp(ki.GetComponentInParent<KartGame.KartSystems.ArcadeKart>() != null ? ki.GetComponentInParent<KartGame.KartSystems.ArcadeKart>().Rigidbody.linearVelocity.magnitude : 15f, 6f, 45f);
+                desvio = ITMPista.FaixaLivre(pos, frente, 8f + vel * 0.6f) ? 999f : p.FaixaMaisPerto(i + 1, lado * larg, 10f + vel * 0.7f);
+            }
+            if (desvio < 900f && Mathf.Abs(d.TurnInput) < 0.2f) { d.TurnInput = Mathf.Clamp((desvio - lado * larg) * 0.35f - rumo * 1.6f, -1f, 1f); return d; }
             if (Mathf.Abs(d.TurnInput) < 0.2f || Mathf.Sign(d.TurnInput) == Mathf.Sign(corr))
                 d.TurnInput = Mathf.Clamp(d.TurnInput + corr * 0.8f, -1f, 1f);
             return d;

@@ -439,7 +439,7 @@ namespace UnityEngine
 
     public static class SystemInfo { public static string processorType { get { return ""; } } public static string graphicsDeviceName { get { return ""; } } }
     public static class Physics
-    {
+    { public static int BoxCastNonAlloc(Vector3 center, Vector3 halfExtents, Vector3 direction, RaycastHit[] results, Quaternion orientation, float maxDistance, int layerMask, QueryTriggerInteraction queryTriggerInteraction) { return 0; }
         public static bool CheckBox(Vector3 center, Vector3 halfExtents, Quaternion orientation, int layerMask, QueryTriggerInteraction q) { return false; }
         public static Vector3 gravity { get; set; }
         public static bool reuseCollisionCallbacks { get; set; }

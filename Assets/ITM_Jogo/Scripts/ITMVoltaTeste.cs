@@ -143,12 +143,15 @@ namespace ITMJogo
             if (tx != null) { File.WriteAllBytes(Pasta + "/" + nome + ".jpg", tx.EncodeToJPG(82)); Destroy(tx); }
         }
 
+        float proxFaixa, faixa;
         InputData Conduzir(KeyboardInput ki, InputData d)
         {
             if (!conduzir || kart == null || pista == null || ki == null || ki.gameObject != kart.gameObject && ki.GetComponentInParent<ArcadeKart>() != kart) return d;
             float vel = kart.Rigidbody != null ? kart.Rigidbody.linearVelocity.magnitude : 0f;
             // olha 8 m + 0,55 s à frente (amostras de 2 m) e vira para lá; na reta segue o meio da estrada
-            var alvo = pista.PontoDaPista(idx + 4 + Mathf.RoundToInt(vel * 0.55f * 0.5f)); var v = alvo - ki.transform.position; v.y = 0f;
+            var alvo = pista.PontoDaPista(idx + 4 + Mathf.RoundToInt(vel * 0.55f * 0.5f)); var fd = pista.PontoDaPista(idx + 3) - pista.PontoDaPista(idx); fd.y = 0f; var rt = Vector3.Cross(Vector3.up, fd).normalized; float latAgora = Vector3.Dot(ki.transform.position - pista.PontoDaPista(idx), rt);
+            if (Time.time > proxFaixa) { proxFaixa = Time.time + 0.15f; faixa = pista.FaixaMaisPerto(idx + 2, faixa, 12f + vel * 0.8f); if (faixa > 900f) faixa = latAgora; }
+            alvo += rt * faixa; var v = alvo - ki.transform.position; v.y = 0f;
             var f = ki.transform.forward; f.y = 0f;
             float ang = Vector3.SignedAngle(f, v, Vector3.up);
             d.TurnInput = Mathf.Clamp(ang / 22f, -1f, 1f);

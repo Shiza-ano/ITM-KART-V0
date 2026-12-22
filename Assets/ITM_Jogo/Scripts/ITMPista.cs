@@ -601,6 +601,33 @@ namespace ITMJogo
             foreach (var c in Atual.corredores) if (c.kart == k) { Atual.Resgatar(c, metrosAtras); return; }
         }
 
+        // 22/12: há alguma coisa (troncos, bidões, bolas...) à frente nesta faixa? Muros, chão e karts não contam.
+        static readonly RaycastHit[] batidas = new RaycastHit[16];
+        public static bool FaixaLivre(Vector3 p, Vector3 dir, float dist)
+        {
+            if (dir.sqrMagnitude < 1e-4f) return true;
+            int q = Physics.BoxCastNonAlloc(p + Vector3.up * 1.15f, new Vector3(1.05f, 0.4f, 0.3f), dir.normalized, batidas, Quaternion.LookRotation(dir.normalized, Vector3.up), dist, ~(1 << 2), QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < q; i++)
+            {
+                var c = batidas[i].collider; if (c == null || c is TerrainCollider || c.GetComponentInParent<ArcadeKart>() != null) continue;
+                if (batidas[i].normal.y > 0.75f) continue;   // rampas e lombas
+                return false;
+            }
+            return true;
+        }
+        // desvio lateral (m) mais perto de "atual" em que os próximos "dist" metros da pista estão livres; 999 = nenhum
+        public float FaixaMaisPerto(int i, float atual, float dist)
+        {
+            Vector3 p = PontoDaPista(i), dir = PontoDaPista(i + Mathf.Max(2, Mathf.RoundToInt(dist * 0.5f))) - p, r = Vector3.Cross(Vector3.up, dir); r.y = 0f; r.Normalize();
+            float w = Mathf.Max(1f, (larguras != null && larguras.Length > 0 ? larguras[((i % larguras.Length) + larguras.Length) % larguras.Length] : 6f) - 1.6f), melhor = 999f;
+            for (int k = -3; k <= 3; k++)
+            {
+                float l = w * k / 3f; if (melhor < 900f && Mathf.Abs(l - atual) >= Mathf.Abs(melhor - atual)) continue;
+                if (FaixaLivre(p + r * l, dir, dist)) melhor = l;
+            }
+            return melhor;
+        }
+
         void Resgatar(Corredor c) { Resgatar(c, 0f); }
 
         void Resgatar(Corredor c, float metrosAtras)
@@ -621,6 +648,9 @@ namespace ITMJogo
             Vector3 dir3 = pontos[(i + 3) % n] - p;
             Vector3 dir = dir3; dir.y = 0;
             if (dir.sqrMagnitude < 0.001f) { dir = Vector3.forward; dir3 = dir; }
+            // 22/12: se a faixa do meio tiver troncos/bidões à frente, volta numa faixa livre (antes ficava preso no mesmo monte)
+            float livre = FaixaMaisPerto(i, 0f, 16f);
+            if (livre < 900f) { var dd = Vector3.Cross(Vector3.up, dir).normalized; p += dd * livre; }
             var rb = c.kart.Rigidbody;
             if (rb != null) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
             c.kart.transform.SetPositionAndRotation(p + Vector3.up * 0.8f, Quaternion.LookRotation(dir3.normalized, Vector3.up));
