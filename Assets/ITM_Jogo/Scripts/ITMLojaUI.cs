@@ -46,7 +46,7 @@ namespace ITMJogo
             for (int s = 0; s < porPag; s++)
             {
                 int i = pagina * porPag + s; if (i >= total) break;
-                float x = 300 + (s % 4) * 440, y = 470 + (s / 4) * 400;
+                float x = 300 + (s % 4) * 440, y = 430 + (s / 4) * 372;
                 Cartao(c, i, x, y);
             }
             if (pags > 1)
@@ -59,13 +59,16 @@ namespace ITMJogo
             }
         }
 
+        // imagens tiradas pelo ESTÚDIO (Deco/ e Karts/); sem imagem fica a letra
+        static Sprite Icone(string n) { return Resources.Load<Texture2D>("ITM_UI/" + n) != null ? ITMUI.Spr(n) : null; }
+
         static void Cartao(Ctx c, int i, float x, float y)
         {
             string nome, sub, estado; int preco = 0; bool tem; Sprite icone = null; Color corIc = ITMUI.Laranja;
             if (aba == 0)
             {
                 var d = ITMGalpao.Decos[i]; nome = d.nome; sub = d.desc; preco = d.preco; tem = ITMGalpao.Tem(d.id);
-                corIc = Color.HSVToRGB((i * 0.13f) % 1f, 0.6f, 0.95f);
+                corIc = Color.HSVToRGB((i * 0.13f) % 1f, 0.6f, 0.95f); icone = Icone("Deco/" + d.id);
             }
             else if (aba == 1)
             {
@@ -75,15 +78,15 @@ namespace ITMJogo
             }
             else
             {
-                tem = ITMGaragemTeste.Aberto(i); nome = ITMGaragemTeste.NomeKart(i).ToUpperInvariant(); sub = tem ? "já está no teu galpão" : ITMGaragemTeste.OndeSeGanha(i);
+                tem = ITMGaragemTeste.Aberto(i); nome = ITMGaragemTeste.NomeKart(i).ToUpperInvariant(); sub = tem ? "já está no teu galpão" : ITMGaragemTeste.OndeSeGanha(i); icone = Icone("Karts/" + ITMGaragemTeste.IdKart(i));
             }
             estado = tem ? "É TEU" : aba == 2 ? "GANHA-SE A JOGAR" : preco + " MOEDAS";
             var cx = ITMUI.Img(c.raiz, "Cartao" + i, "Sprites/painel", tem ? new Color(0.12f, 0.22f, 0.5f, 1f) : ITMUI.Painel);
-            ITMUI.PosC(cx.rectTransform, x, y, 410, 370); ITMUI.Contorno(cx, tem ? ITMUI.Laranja : ITMUI.Linha, 3f);
+            ITMUI.PosC(cx.rectTransform, x, y, 410, 356); ITMUI.Contorno(cx, tem ? ITMUI.Laranja : ITMUI.Linha, 3f);
             var ic = ITMUI.Img(cx.transform, "Icone", icone != null ? null : "Sprites/hexagono", icone != null ? Color.white : corIc);
             if (icone != null) ic.sprite = icone;
-            ic.preserveAspect = true; ITMUI.Local(ic.rectTransform, 0, 80, 150, 150);
-            if (!tem && icone != null) ic.color = new Color(0.08f, 0.08f, 0.12f);
+            ic.preserveAspect = true; ITMUI.Local(ic.rectTransform, 0, 84, aba == 2 ? 250 : 180, 180);
+            if (!tem && aba != 0 && icone != null) ic.color = new Color(0.08f, 0.08f, 0.12f);
             if (icone == null)
             {
                 var ini = ITMUI.Txt(ic.transform, "Ini", aba == 2 ? "KART" : nome.Substring(0, 1), aba == 2 ? 40 : 70, ITMUI.AzulEscuro, TextAnchor.MiddleCenter);

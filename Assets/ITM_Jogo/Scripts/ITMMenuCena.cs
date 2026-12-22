@@ -31,7 +31,7 @@ namespace ITMJogo
             var cam = Camera.main; if (cam == null) { cam = new GameObject("Main Camera").AddComponent<Camera>(); cam.tag = "MainCamera"; }
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = ITMUI.Hex("081034"); cam.cullingMask = ~0; cam.orthographic = false;
             cam.fieldOfView = 27f; cam.nearClipPlane = 0.3f; cam.farClipPlane = 200f;
-            cam.transform.position = new Vector3(0f, 2.9f, 17.5f); cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.075f, -1f));
+            cam.transform.position = new Vector3(0f, 2.9f, 17.5f); cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.125f, -1f));
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.40f, 0.45f, 0.66f); RenderSettings.fog = false;
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.InstanceID)) l.enabled = false;
             Sol(new Vector3(24f, 205f, 0f), new Color(1f, 0.93f, 0.82f), 1.5f, true);
