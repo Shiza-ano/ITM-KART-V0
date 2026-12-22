@@ -118,3 +118,52 @@ def oficina(m):
     [m.cx('c_f6f6f2' if (i+j)%2 else 'c_1a1c22',(-2.3+i*.2,0,2.75+j*.2),(.2,.005,.2)) for i in range(24) for j in range(2)]
     m.tubo('c_ff8a1a',[(3.2+.38*math.cos(a),.03+a*.004,-3.9+.38*math.sin(a)) for a in np.linspace(0,14,60)],.025,6)
 for n,f in G.items(): q=Mod(sum(map(ord,n))); f(q); print(n,*q.gravar(n,'gal_'))
+@mod
+def gx_fora(m):
+    """o galpão visto de fora (assenta por fora das paredes 44 x 30 x 9): tijolo em baixo, chapa azul, janelas acesas, telhado, letreiro e portão às riscas"""
+    from colegio56 import texto
+    L,P,H=22.35,15.35,9.3; TJ='c_b8583a'; CH='c_2c4a78'; CH2='c_355890'; r=m.r
+    def lado(w,ry,p,frente=False):
+        a=math.radians(ry)
+        with m.em((math.sin(a)*p,0,math.cos(a)*p),ry):
+            for x0,x1 in(((-w/2,-4.3),(4.3,w/2)) if frente else ((-w/2,w/2),)):
+                m.cxf(TJ,((x0+x1)/2,0,0),(x1-x0,2.4,.22)); m.cxf('c_e8e0d0',((x0+x1)/2,2.4,0),(x1-x0,.16,.34)); m.cxf('c_8a8478',((x0+x1)/2,0,0),(x1-x0,.35,.32))
+                for j in range(7):
+                    n=int((x1-x0)/.9)
+                    for i in range(n+1): 
+                        x=x0+.25+i*.9+(.45 if j%2 else 0)
+                        if x+.4<x1 and r.random()<.35: m.cxf('c_'+r.choice(['c86a48','a84a30','c4704e']),(x,.45+j*.27,.02),(.42,.2,.22))
+            x0,x1=-w/2,w/2
+            if frente:
+                for a0,a1,y0 in((x0,-4.3,2.5),(4.3,x1,2.5),(-4.3,4.3,5.2)): chapa(a0,a1,y0,H)
+            else: chapa(x0,x1,2.5,H)
+            m.cxf('c_e8e0d0',(0,H,0),(w+.5,.35,.6)); m.cxf('c_f2b41e',(0,H-.5,0),(w,.22,.3))
+            for x in np.arange(x0+3,x1-2,5.6):
+                if frente and abs(x)<7.4: continue
+                m.cxf('c_1c2230',(x,4.4,.02),(2.7,1.9,.2)); [m.cxf('e_ffd88a' if r.random()<.75 else 'v_3a5a78',(x-.63+q*1.26,4.52+s*.85,.16),(1.14,.76,.08)) for q in(0,1) for s in(0,1)]; m.cxf('c_e8e0d0',(x,4.2,.1),(3.0,.18,.4))
+            for x in(x0+.4,x1-.4): m.tubo('c_e8e0d0',[(x,H-.1,.35),(x,.1,.35)],.09,6)
+    def chapa(x0,x1,y0,y1):
+        n=int((x1-x0)/.62); 
+        for i in range(n): m.cxf(CH if i%2 else CH2,(x0+(i+.5)*(x1-x0)/n,y0,0),((x1-x0)/n+.01,y1-y0,.18 if i%2 else .1))
+    lado(2*L,0,P,True); lado(2*L,180,P); lado(2*P,90,L); lado(2*P,-90,L)
+    m.telhado2('c_4a5568',2*L,2*P,3.2,(0,H+.35,0),.6,'c_2c4a78'); 
+    for x in(-15,-5,5,15): m.torno('c_c8ccd2',[(.5,0),(.5,.9),(.8,1.0),(.8,1.3),(0,1.7)],(x,H+3.4,0),12)
+    for s in(-1,1): m.cx('c_c8ccd2',(s*18,H+1.4,6),(2.2,1.3,1.6),b=.08); m.cil('c_2a2c34',(s*18,H+1.75,6.82),.5,.05,14,rx=90)
+    # portão: moldura às riscas, letreiro com lâmpadas e holofotes
+    for s in(-1,1): m.cx('c_2a2c34',(s*4.35,0,P+.15),(.6,5.3,.6),b=.05); [m.cx('c_f4c81e' if k%2 else 'c_1c1c20',(s*4.35,.2+k*.5,P+.46),(.5,.5,.05)) for k in range(10)]
+    m.cx('c_12224f',(0,6.2,P+.4),(15,2.5,.45),b=.2); m.cx('c_f2b41e',(0,6.05,P+.3),(15.5,2.8,.3),b=.2); texto(m,'e_ffffff','GALPÃO ITM',(0,6.75,P+.68),1.5,.16)
+    for i in range(24):
+        for y in(6.32,8.5): m.esf('e_ffd84a',(-7.15+i*.622,y,P+.66),.09,6,4)
+    for x in(-6.5,0,6.5): m.tubo('c_2a2c34',[(x,8.8,P+.3),(x,9.5,P+1.2)],.05,5); m.cx('e_fff0c8',(x,9.35,P+1.3),(.6,.25,.4),rx=35)
+    # mural da bandeira de xadrez de um lado e das riscas do outro
+    for i in range(12):
+        for j in range(4): m.cxf('c_f4f4f0' if (i+j)%2 else 'c_1c1c22',(-20.6+i*1.1,.4+j*.5,P+.16),(1.1,.5,.08))
+    for j,c in enumerate(('c8202e','f4f4f0','f2b41e','2a6fdb')): m.cxf('c_'+c,(14,.4+j*.5,P+.16),(14,.5,.08))
+    texto(m,'c_1c1c22','OFICINA',(14,1.0,P+.28),.95,.06)
+@mod
+def gx_canto(m):
+    """arrumos de rua da oficina: contentor, pneus, bidões, paletes e carrinha"""
+    m.cx('c_c8482a',(0,0,0),(2.6,2.7,6.2)); [m.cx('c_a83820',(s*1.31,.1,-2.9+i*.45),(.05,2.45,.2)) for i in range(14) for s in(-1,1)]; [m.cx('c_e8e0d0',(x,.1,3.14),(1.2,2.5,.06)) for x in(-.63,.63)]; [m.cx('m_8a909a',(x,.3,3.2),(.06,2.1,.06)) for x in(-.2,.2)]
+    for x,z,n in((3,2,4),(3.9,1.4,3),(3.2,.8,2)): [m.toro('c_1e1e24',(x,.16+i*.3,z),.38,.17,14,7) for i in range(n)]
+    for x,z,c in((3,-1,'2a6fdb'),(3.8,-1.3,'f2b41e'),(3.3,-2,'c8202e')): m.cil('c_'+c,(x,0,z),.36,1.05,14); [m.toro('c_e8e8e8',(x,y,z),.37,.03,14,4) for y in(.35,.7)]
+    for i in range(5): m.cx('f_k5_tabuas@c89a5a',(3.6,.05+i*.16,-3.6),(1.4,.1,1.2),ry=i*4)

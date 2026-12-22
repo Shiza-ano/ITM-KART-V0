@@ -566,8 +566,33 @@ namespace ITMJogo
             var roda = new GameObject("Roda").transform; roda.SetParent(ex, false); roda.localPosition = new Vector3(0, 0.26f, 0); roda.gameObject.AddComponent<ITMGirar>().grausPorSegundo = 18f;
             var v = new GameObject("Kart").transform; v.SetParent(roda, false); v.localScale = Vector3.one * 0.01f * ITMGaragemTeste.EscalaKart * 1.2f;
             int ka = ITMGaragemTeste.KartAtual(); int[] gm; bool ou; ITMGaragemTeste.ProgressoDe(ka, out gm, out ou); ITMGaragemTeste.Vitrine(v, ka, ITMGaragemTeste.SoLenda(ka) ? 5 : ITMGaragemTeste.NivelDeGomos(gm[0] + gm[1] + gm[2] + gm[3]));
-            for (int i = 0; i < 9; i++) { var c = ITMKitModelo.Criar("kr_pt_casa" + (i % 10), g); if (c != null) { c.localPosition = new Vector3(-48f + i * 12f, 0, 66f); c.localRotation = Quaternion.Euler(0, 180f, 0); } }
-            for (int i = 0; i < 8; i++) { var c = ITMKitModelo.Criar("kr_treeLarge", g); if (c != null) { float x = (i % 2 == 0 ? -1 : 1) * (30f + (i / 2) * 3f); c.localPosition = new Vector3(x, 0, 18f + (i / 2) * 8f); c.localScale = Vector3.one * (1.2f + (i % 3) * 0.2f); } }
+            Bairro(g);
+        }
+
+        // 22/12 (noite): o que se vê à volta do pátio. Não dá para lá ir, mas tem de parecer um sítio a sério:
+        // o galpão visto de fora, a rua com casas dos dois lados, lojas, gente, árvores, carros e o canto da oficina.
+        void Bairro(Transform g)
+        {
+            Peca(g, "gx_fora", 0f, 0f, 0f, 0f); Peca(g, "gx_canto", -25.2f, 0f, 20f, 0f, 0.8f);
+            var pass = M("b8b0a0", 0f, 0.2f); Cubo(g, new Vector3(0, -0.02f, 46.2f), new Vector3(200f, 0.12f, 2.6f), pass); Cubo(g, new Vector3(0, -0.02f, 57.8f), new Vector3(200f, 0.12f, 2.8f), pass);
+            for (int k = -1; k <= 1; k += 2) { Cubo(g, new Vector3(k * 31f, -0.02f, 24f), new Vector3(6f, 0.1f, 52f), M("4a4e58", 0f, 0.25f)); Cubo(g, new Vector3(k * 26.6f, 0f, 24f), new Vector3(2.4f, 0.12f, 52f), pass); }
+            // rua da frente: fila seguida de casas do Porto e duas lojas; filas laterais viradas para o pátio
+            float x = -86f; int n = 0;
+            while (x < 86f) { bool loja = n % 6 == 3; float w = loja ? 9.4f : Largura("kr_pt_casa" + (n * 7 + 2) % 10); Peca(g, loja ? "sp_loja" + (n / 6 % 2 == 0 ? 0 : 3) : "pt_casa" + (n * 7 + 2) % 10, x + w / 2f, 0f, 65.5f, 180f); x += w; n++; }
+            for (int k = -1; k <= 1; k += 2) { float z = -2f; int m = 0; while (z < 46f) { string c = "pt_casa" + (m * 3 + (k > 0 ? 1 : 5)) % 10; float w = Largura("kr_" + c); Peca(g, c, k * 40f, 0f, z + w / 2f, k > 0 ? -90f : 90f); z += w; m++; } }
+            // segunda linha, mais longe, para fechar o horizonte
+            for (int i = 0; i < 13; i++) Peca(g, "g_vila" + (1 + i % 3), -84f + i * 14f, 0f, 84f + (i % 2) * 5f, 180f);
+            // passeio: árvores, candeeiros, gente, paragem, banca, carros
+            for (int i = 0; i < 9; i++) { Peca(g, i % 3 == 0 ? "av_velha_dourada" : "av_velha_verde", -72f + i * 18f, 0f, 58f, i * 40f, 0.32f); Peca(g, "jm_candeeiro", -63f + i * 18f, 0f, 57.2f, 0f); }
+            for (int k = -1; k <= 1; k += 2) for (int i = 0; i < 3; i++) { Peca(g, "av_velha_verde", k * 26.5f, 0f, 18f + i * 11f, i * 70f, 0.34f); Peca(g, "gt_pe" + i % 3, k * 27f, 0.05f, 23f + i * 10f, i * 80f); }
+            Peca(g, "cg_paragem", 12f, 0f, 58.4f, 180f); Peca(g, "ga_esplanada", -16f, 0.05f, 58f, 0f); Peca(g, "ga_esplanada", -19.5f, 0.05f, 58.4f, 40f);
+            foreach (var q in new[] { new Vector3(-9f, 1, 0), new Vector3(3f, 0, 0), new Vector3(20f, 2, 0), new Vector3(-28f, 0, 0), new Vector3(33f, 1, 0) }) Peca(g, "gt_pe" + (int)q.y, q.x, 0.05f, 57.6f, q.x * 20f);
+        }
+        static float Largura(string n) { var d = ITMEstiloNovo.Malha(n); return d == null || d.malha == null ? 8f : d.malha.bounds.size.x; }
+        static void Peca(Transform pai, string n, float x, float y, float z, float yaw, float e = 1f)
+        {
+            var c = ITMKitModelo.Criar("kr_" + n, pai); if (c == null) return;
+            c.localPosition = new Vector3(x, y, z); c.localRotation = Quaternion.Euler(0f, yaw, 0f); c.localScale = Vector3.one * e;
         }
 
         void Porta(Transform pai, int b, Vector3 pos, float yaw)

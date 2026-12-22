@@ -1,6 +1,6 @@
 """COLÉGIO DE GAIA (Rua Pádua Correia) — peças: ala do pátio, corpo central com escadaria, corredor por dentro, capela, tendas, bancada, piscina."""
 from k56 import *
-MENTA,BR,GRA,TEL,VD,VID='f_k5_reboco@a2bcac','c_f4f4ee','f_granito@d8d4cc','f_telha','c_24543f','v_3a4c56'
+MENTA,BR,GRA,TEL,VD,VID='f_k5_reboco@aec6b8','c_f4f4ee','f_granito@d8d4cc','f_telha','c_24543f','v_3a4c56'
 HP=3.7
 PIL,BET,PED='f_k5_reboco@4a4c48','f_k5_reboco@d4d4cc','f_granito@e4d4cc'
 def pilares(m,w,n,H,mat='c_2e3c36',l=.34,z=.16):

@@ -53,7 +53,12 @@ namespace ITMJogo.Editor
         {
             // v0.9q: os mapas novos vistos do sítio que os caracteriza
             // v0.9u: o Colégio visto da Rua de Pádua Correia, por cima das casas: o complexo todo ligado (Setor D, torre, capela)
-            { "ITM_Colgaia", new[] { new Vector3(-10f, 42f, -165f), new Vector3(-12f, 6f, -40f) } },
+            { "ITM_Colgaia", new[] { new Vector3(58f, 24f, 6f), new Vector3(-34f, 3f, -30f) } },   // 22/12: o pátio em U, com a escadaria e a ExpoColgaia
+            { "ITM_Monaco", new[] { new Vector3(72f, 30f, -128f), new Vector3(-50f, 6f, 40f) } },
+            { "ITM_Pizzaria", new[] { new Vector3(44f, 8.6f, 44f), new Vector3(-26f, 1.5f, 98f) } },
+            { "ITM_CavesGaia", new[] { new Vector3(-196f, 17f, -126f), new Vector3(-40f, 3f, -90f) } },
+            { "ITM_Batalha", new[] { new Vector3(66f, 26f, -112f), new Vector3(0f, 26f, -8f) } },
+            { "ITM_Porto", new[] { new Vector3(66f, 41f, -104f), new Vector3(18f, 26f, -40f) } },
             // v0.9u: o morro da favela com as bandeirinhas, as pipas e o Cristo ao fundo
             { "ITM_Favela", new[] { new Vector3(-70f, 42f, -70f), new Vector3(-30f, 38f, 200f) } },
             // 21/12 (feedback: "foto do Mónaco com a câmara num sítio péssimo", "foto do Rio A-B estragada"):
@@ -67,15 +72,15 @@ namespace ITMJogo.Editor
         {
             // REMAKE: todos os mapas mudaram (texturas, preenchimento, mapas novos) — o 2b volta a tirar todas as fotos uma vez
             { "ITM_25Marco", "k56" },
-            { "ITM_Arena", "k56" },
+            { "ITM_Arena", "k56n" },
             { "ITM_Autodestruicao", "k56" },
-            { "ITM_Batalha", "k56" },
+            { "ITM_Batalha", "k56n" },
             { "ITM_BolsaCripto", "k56" },
             { "ITM_Canyon", "k56" },
             { "ITM_CanyonAB", "k56" },
-            { "ITM_CavesGaia", "k56" },
+            { "ITM_CavesGaia", "k56n" },
             { "ITM_ClubeLiteratura", "k56" },
-            { "ITM_Colgaia", "k56" },
+            { "ITM_Colgaia", "k56n" },
             { "ITM_Descida", "k56" },
             { "ITM_Espectro", "k56" },
             { "ITM_EspectroAB", "k56" },
@@ -86,11 +91,11 @@ namespace ITMJogo.Editor
             { "ITM_Liberdade", "k56" },
             { "ITM_Mecha", "k56" },
             { "ITM_Minhocao", "k56" },
-            { "ITM_Monaco", "k56" },
+            { "ITM_Monaco", "k56n" },
             { "ITM_Natal", "k56" },
             { "ITM_Paulista", "k56" },
-            { "ITM_Pizzaria", "k56" },
-            { "ITM_Porto", "k56" },
+            { "ITM_Pizzaria", "k56n" },
+            { "ITM_Porto", "k56n" },
             { "ITM_PortoAB", "k56" },
             { "ITM_Reentrada", "k56" },
             { "ITM_RioAB", "k56" },

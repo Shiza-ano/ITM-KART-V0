@@ -161,7 +161,7 @@ def jm_manta(m):
 def robo(m,bicho,c1,c2,x=0,z=0,ry=0,y=0,pose=0):
     """mascote mecânica (desenho nosso): juntas de metal à vista, olhos acesos"""
     A_,B_='c_'+c1,'c_'+c2; F='m_8a8e96'
-    with m.em((x,y,z),ry):
+    with m.em((x,y,z),ry,e=1.38):
         for s in(-1,1): m.torno(A_,[(.26,0),(.3,.12),(.2,.2),(.2,.62)],(s*.32,0,.03),12); m.esf(F,(s*.32,.72,0),.15,10,7); m.torno(A_,[(.2,0),(.23,.2),(.19,.42)],(s*.32,.8,0),12); m.esf(A_,(s*.34,.1,.2),(.24,.14,.34),10,6)
         m.torno(A_,[(.3,1.2),(.52,1.35),(.6,1.75),(.5,2.2),(.24,2.4)],n=18); m.esf(B_,(0,1.72,.24),(.42,.46,.42),14,9); m.cil(F,(0,2.36,0),.12,.2,10); m.toro(F,(0,1.24,0),.36,.05,18,6)
         for s in(-1,1):
@@ -186,7 +186,7 @@ def pz_show(m):
     m.cx('c_3a2458',(0,1.3,-4.3),(26,7.6,.2)); 
     for i in range(26): x,y,s=m.r.uniform(-11.5,11.5),m.r.uniform(3.8,8.2),m.r.uniform(.25,.6); m.prisma('c_ffd84a' if i%3 else 'c_f4f4f0',[(math.sin(k*.628)*(s if k%2==0 else s*.42),math.cos(k*.628)*(s if k%2==0 else s*.42)) for k in range(10)],.06,(x,y,-4.14))
     cortina(m,-13,-8.5,7.4,3.6,y=1.3); cortina(m,8.5,13,7.4,3.6,y=1.3); m.cx('c_7a1a2a',(0,8.0,3.7),(26,1.6,.4),b=.1); [m.prisma('c_c8a03a',[(-1.0,0),(1.0,0),(0,-.9)],.12,(-12+i*2,8.0,3.95)) for i in range(13)]; texto(m,'e_ffe08a','PIZZA DO PAULO',(0,8.35,3.95),.95)
-    robo(m,'galo','f4c83a','fbeecb',-4.6,.8,12,1.3); robo(m,'capi','8a5a34','c89a68',0,1.6,0,1.3,1); robo(m,'porco','e88a98','f8c0c8',4.6,.8,-12,1.3); m.cil('m_4a4c52',(.0,1.3,2.6),.03,2.5,6); m.esf('m_2a2c32',(0,3.85,2.6),.12,8,6)
+    robo(m,'galo','f4c83a','fbeecb',-4.6,.8,12,1.3); robo(m,'capi','8a5a34','c89a68',0,1.6,0,1.3,1); robo(m,'porco','e88a98','f8c0c8',4.6,.8,-12,1.3); m.cil('m_4a4c52',(1.5,1.3,2.9),.03,3.1,6); m.esf('m_2a2c32',(1.5,4.45,2.9),.13,8,6)
     with m.em((6.8,1.3,-1.8)): m.cil('c_c8202e',(0,.1,0),.7,.7,18,rx=90); m.cil('c_f4f4f0',(0,.7,.62),.66,.05,18,rx=90); [m.cil('c_c8202e',(x,.9,.4),.3,.35,12) for x in(-.7,.7)]; [m.cil('m_d8b45a',(x,1.7,.1),.42,.03,14) for x in(-1.1,1.1)]
     for x in(-9,-3,3,9): m.cx('m_2a2c32',(x,7.6,3.2),(.5,.5,.6),b=.05,rx=30); m.cx('e_fff0c0',(x,7.55,3.55),(.36,.36,.05),rx=30)
 @mod
@@ -253,7 +253,7 @@ def pz_wc(m):
 def pz_tapete(m):
     """alcatifa da sala de festas (150 x 88) com confetis"""
     m.cx('c_3a2a6a',(0,0,0),(150,.03,88)); r=m.r
-    for _ in range(900): x,z=r.uniform(-73,73),r.uniform(-42,42); a=r.uniform(0,3.1); u,v=(r.uniform(.5,1.6),r.uniform(.2,.5)); c,s=math.cos(a),math.sin(a); m.quad('c_'+r.choice(['c8387a','2aa0b8','e8a83a','6a4ac8','5a3a9a','5a3a9a']),*[(x+p*c+q*s,.036,z-p*s+q*c) for p,q in((u,v),(u,-v),(-u,-v),(-u,v))])
+    for _ in range(900): x,z=r.uniform(-73,73),r.uniform(-42,42); a=r.uniform(0,3.1); u,v=(r.uniform(.5,1.6),r.uniform(.2,.5)); c,s=math.cos(a),math.sin(a); m.quad('c_'+r.choice(['c8387a','2aa0b8','e8a83a','6a4ac8','5a3a9a','5a3a9a']),*[(x+p*c+q*s,.032+.00006*_,z-p*s+q*c) for p,q in((u,v),(u,-v),(-u,-v),(-u,v))])
 # ================================================= DINO vs MAGMA
 @mod
 def dm_forte(m):
