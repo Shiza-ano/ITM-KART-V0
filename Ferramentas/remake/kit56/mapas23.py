@@ -222,7 +222,7 @@ def arena():
     for z in(-36,-12,12,36): c.por('ar_topo',-80,z,90,1,1,folga=2); c.por('ar_topo',80,z,-90,1,1,folga=2)
     print('led',c.por('ar_led',4,93.5,0,1,1,folga=2),c.por('ar_led',0,-93,180,.95,1,folga=2)); c.oc.append(((0,0),130,[(-98,-86),(98,-86),(98,86),(-98,86)]))
     # moldura da cobertura por cima de tudo (a pista passa por baixo) e fachadas
-    c.kr('ar_cobertura',0,0,0,0,1,0,True); FA=lambda n,x,z,ry:(c.kr(n,x,0,z,ry,1,1,True),zona(c,x-23,z-3,x+23,z+3))
+    c.kr('ar_cobertura',0,0,0,0,1,0,True); FA=lambda n,x,z,ry:(c.kr(n,x,0,z,ry,1,0 if 'tunel' in n else 1,True),zona(c,x-23,z-3,x+23,z+3))
     FA('ar_facha_tunel',-66,95,0); FA('ar_facha',70,95,0); FA('ar_facha',-70,-92.6,180); FA('ar_facha',66,-95,180)
     c.kr('ar_telao',-101,0,12,90,.95,1,True); c.kr('ar_telao',101,0,0,-90,.95,1,True); zona(c,-104,-2,-98,26); zona(c,98,-14,104,14)
     for x in range(-270,300,60): zona(c,x-30,186,x+30,206); c.kr('ar_comboio',x,c.y(x,196)-.1,196,0,1,0,True)
