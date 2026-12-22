@@ -192,6 +192,29 @@ namespace ITMJogo.Editor
             return m;
         }
 
+        // 22/12: cristal facetado (era um cone liso todo a brilhar): coluna de 6 lados com ponta e dois cristais pequenos ao lado
+        static readonly Mesh[] cristais = new Mesh[4];
+        static Mesh CristalMalha(int v)
+        {
+            if (cristais[v] != null) return cristais[v];
+            var r = new System.Random(5200 + v * 61); var pv = new List<Vector3>(); var uv = new List<Vector2>(); var ix = new List<int>();
+            for (int q = 0; q < 3; q++)
+            {
+                float a0 = q * 2.4f + v, alt = q == 0 ? 1f : 0.42f + (float)r.NextDouble() * 0.2f, raio = q == 0 ? 0.30f : 0.16f, ombro = 0.62f + (float)r.NextDouble() * 0.12f;
+                var b = q == 0 ? Vector3.zero : new Vector3(Mathf.Cos(a0) * 0.30f, 0f, Mathf.Sin(a0) * 0.30f); var inc = q == 0 ? Vector3.zero : new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)) * 0.22f;
+                System.Func<int, float, float, Vector3> pt = (k, y, rr) => { float a = k * Mathf.PI / 3f + v; return b + inc * y + new Vector3(Mathf.Cos(a) * rr, y * alt, Mathf.Sin(a) * rr); };
+                var ponta = b + inc + new Vector3(0.02f, alt, -0.02f);
+                for (int k = 0; k < 6; k++)
+                {
+                    Vector3 p0 = pt(k, 0f, raio * 0.82f), p1 = pt(k + 1, 0f, raio * 0.82f), p2 = pt(k, ombro, raio), p3 = pt(k + 1, ombro, raio);
+                    foreach (var w in new[] { p0, p2, p1, p1, p2, p3, p2, ponta, p3 }) { ix.Add(pv.Count); pv.Add(w); uv.Add(new Vector2(w.x + w.z, w.y)); }
+                }
+            }
+            var m = new Mesh { name = "ITM_Cristal" + v };
+            m.SetVertices(pv); m.SetUVs(0, uv); m.SetTriangles(ix, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            return cristais[v] = m;
+        }
+
         static int Feitio(O o, int n) { return Mathf.Abs(Mathf.RoundToInt(o.x * 7f + o.z * 13f)) % n; }
         static bool TexRocha(string t) { return t == "granito" || t == "rk_rocha" || t == "rocha_vermelha" || t == "rocha_vulcanica" || t == "pedra_areia"; }
 
@@ -398,7 +421,8 @@ namespace ITMJogo.Editor
             // 22/12: as placas lisas a brilhar por cima da pista (pórticos dos mapas A-B) passam a faixa desenhada
             bool faixa = tipo == "g_caixa" && tex == null && (o.cor & Brilha) != 0 && s.x >= 20f && s.z <= 0.5f && s.y >= 1.4f && s.y <= 2.4f;
             if (faixa) { p.y -= 0.25f; s.y += 0.5f; }
-            var mat = tipo == "g_fogo" ? MatFogo() : faixa ? MatFaixa(o.cor) : MatGenerico(o.cor, tex);
+            bool cristal = tex == null && (o.cor & Brilha) != 0 && s.y > 0.9f && (tipo == "g_cone" || tipo == "g_pir");
+            var mat = cristal ? Mat("G_cristal_" + (o.cor & 0xFFFFFF).ToString("X6"), CorDe(o.cor & 0xFFFFFF), null, 0.85f, CorDe(o.cor & 0xFFFFFF) * 0.55f) : tipo == "g_fogo" ? MatFogo() : faixa ? MatFaixa(o.cor) : MatGenerico(o.cor, tex);
             Mesh m; Matrix4x4 mtx;
             switch (tipo)
             {
@@ -414,6 +438,8 @@ namespace ITMJogo.Editor
                 // 21/12: rocha facetada (low-poly) em vez do "ovo deitado" — 8 feitios, escolhidos pela posição
                 case "g_rocha": m = RochaMalha(Mathf.Abs(Mathf.RoundToInt(o.x * 7f + o.z * 13f)) % 8); mtx = TRS(p + Vector3.up * s.y * 0.16f, r, s); break;   // base achatada a -0,175 → assenta em p
                 // altura negativa = virado para baixo (rodar 180 graus em vez de escala negativa, que estraga as faces ao juntar malhas)
+                case "g_cone" when cristal:
+                case "g_pir" when cristal: m = CristalMalha(Feitio(o, 4)); mtx = TRS(p, r, new Vector3(s.x * 1.1f, s.y, s.z * 1.1f)); break;
                 case "g_monte": m = PicoMalha(Feitio(o, 6), 1); mtx = TRS(p, r, s); break;       // rocha do pico
                 case "g_montneve": m = PicoMalha(Feitio(o, 6), 2); mtx = TRS(p, r, s); break;    // neve do mesmo pico
                 case "g_fogo": m = FogoMalha(Feitio(o, 5)); mtx = TRS(p, r, s); break;
