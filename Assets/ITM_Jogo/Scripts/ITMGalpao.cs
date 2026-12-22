@@ -864,7 +864,7 @@ namespace ITMJogo
         void UI()
         {
             Canvas cv; palco = ITMUI.NovoCanvas("UI Galpao", 20, out cv);
-            var caixa = ITMUI.Img(palco, "Caixa", "Sprites/painel", new Color(0.04f, 0.08f, 0.19f, 0.9f));
+            var caixa = ITMUI.Img(palco, "Caixa", "Sprites/painel", new Color(0.05f, 0.10f, 0.24f, 1f));
             ITMUI.PosC(caixa.rectTransform, 260, 92, 460, 140); ITMUI.Contorno(caixa, ITMUI.Laranja, 3f);
             var t = ITMUI.Txt(caixa.transform, "T", string.IsNullOrEmpty(ITMGalpao.Nome) ? "O MEU GALPÃO" : ITMGalpao.Nome.ToUpperInvariant(), 40, ITMUI.Laranja, TextAnchor.MiddleLeft); ITMUI.Local(t.rectTransform, 0, 38, 420, 50); t.font = ITMUI.FonteTitulo;
             var fundoB = ITMUI.Img(caixa.transform, "BarraF", null, new Color(0, 0, 0, 0.5f)); ITMUI.Local(fundoB.rectTransform, -40, -6, 340, 22);
@@ -873,7 +873,7 @@ namespace ITMJogo
             txtMoedas = ITMUI.Txt(caixa.transform, "Moedas", "", 28, ITMUI.Amarelo, TextAnchor.MiddleLeft); ITMUI.Local(txtMoedas.rectTransform, 0, -44, 420, 34);
             var dicas = ITMUI.Txt(palco, "Dicas", "WASD andar · RATO ou SETAS olhar · SHIFT correr · ESPAÇO saltar (2x) · E interagir / trocar de corpo · C personalizar · ESC menu", 24, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
             ITMUI.PosC(dicas.rectTransform, 960, 1050, 1200, 36); ITMUI.Contorno(dicas, Color.black, 2f);
-            txtPrompt = ITMUI.Txt(palco, "Prompt", "", 34, Color.white, TextAnchor.MiddleCenter); ITMUI.PosC(txtPrompt.rectTransform, 960, 900, 1400, 110); ITMUI.Contorno(txtPrompt, ITMUI.AzulEscuro, 3f);
+            txtPrompt = ITMUI.Txt(palco, "Prompt", "", 34, Color.white, TextAnchor.MiddleCenter); ITMUI.PosC(txtPrompt.rectTransform, 960, 890, 1400, 170); txtPrompt.verticalOverflow = VerticalWrapMode.Overflow; ITMUI.Contorno(txtPrompt, ITMUI.AzulEscuro, 3f);
             txtAviso = ITMUI.Txt(palco, "Aviso", "", 54, ITMUI.Laranja, TextAnchor.MiddleCenter); ITMUI.PosC(txtAviso.rectTransform, 960, 300, 1500, 180); ITMUI.Contorno(txtAviso, ITMUI.AzulEscuro, 4f); txtAviso.font = ITMUI.FonteTitulo;
             Atualizar();
         }
@@ -955,13 +955,13 @@ namespace ITMJogo
 
         void Interagir()
         {
-            Ponto melhor = null; float dm = 2.8f;
+            Ponto melhor = null; float dm = 3.1f;
             foreach (var q in pontos)
             {
                 if (q.tipo == "piloto" && q.idx == idEu) continue;
                 if (q.movel && q.t != null) q.p = q.t.position;
                 float d = Vector2.Distance(new Vector2(q.p.x, q.p.z), new Vector2(jogador.position.x, jogador.position.z));
-                if (q.movel) d += 1.1f;   // 22/12: um piloto a passear não rouba o E ao bilhar, ao sofá...
+                if (q.movel) d += 0.7f; else if (q.tipo == "loja" || q.tipo == "usar") d -= 1f;   // 22/12: um piloto a passear não rouba o E ao bilhar, ao sofá...
                 if (d < dm) { dm = d; melhor = q; }
             }
             if (melhor == null) { txtPrompt.text = ""; return; }
