@@ -1,7 +1,7 @@
 """alcatifa da pizzaria (repete nos 4 lados): roxa com confetis, serpentinas e estrelas. Desenho nosso."""
 import cairocffi as ca,random,math,os
 N=1024; r=random.Random(7); s=ca.ImageSurface(ca.FORMAT_ARGB32,N,N); g=ca.Context(s); h=lambda c:[int(c[i:i+2],16)/255 for i in(0,2,4)]
-g.set_source_rgb(*h('43307e')); g.paint(); C=['d8468a','35b4c8','f0b040','7a5ad8','5a46a0','e8e0f8']
+g.set_source_rgb(*h('5e44b4')); g.paint(); C=['d8468a','35b4c8','f0b040','7a5ad8','5a46a0','e8e0f8']
 def rep(f,x,y):
     for dx in(-N,0,N):
         for dy in(-N,0,N): g.save(); g.translate(x+dx,y+dy); f(); g.restore()
