@@ -41,6 +41,15 @@ namespace ITMJogo.Editor
                 brilha ? (Color?)(cor * 2.2f) : null, null, false, metal ? 0.7f : 0f);
         }
 
+        static Material MatFaixa(int c)
+        {
+            var cor = Color.Lerp(Color.white, CorDe(c & 0xFFFFFF), 0.4f);
+            var m = Mat("G_faixa_" + (c & 0xFFFFFF).ToString("X6"), cor, "faixa_itm", 0.3f, cor * 0.85f);
+            var t = m.GetTexture("_BaseMap");
+            if (t != null) { m.SetTexture("_EmissionMap", t); EditorUtility.SetDirty(m); }
+            return m;
+        }
+
         static readonly Mesh[] rochas = new Mesh[8];
         // icosaedro subdividido uma vez, com os vértices empurrados ao acaso (seed fixa por feitio), base achatada,
         // faces planas (vértices separados por triângulo) e UV em altura para as camadas da textura de rocha
@@ -75,6 +84,83 @@ namespace ITMJogo.Editor
             m.RecalculateNormals(); m.RecalculateBounds();
             return rochas[v] = m;
         }
+
+        // 22/12: picos de montanha com cristas e barrancos (em vez de cones lisos). parte 0 = inteiro, 1 = só rocha, 2 = só neve
+        static readonly Dictionary<int, Mesh> picos = new Dictionary<int, Mesh>();
+        static Mesh PicoMalha(int v, int parte)
+        {
+            Mesh ja; int ch = v * 3 + parte;
+            if (picos.TryGetValue(ch, out ja) && ja != null) return ja;
+            var r = new System.Random(4000 + v * 91);
+            const int L = 20, A = 8;
+            var fase = new float[5]; for (int i = 0; i < 5; i++) fase[i] = (float)r.NextDouble() * 6.283f;
+            float desvX = ((float)r.NextDouble() - 0.5f) * 0.16f, desvZ = ((float)r.NextDouble() - 0.5f) * 0.16f;
+            var g = new Vector3[A + 1, L];
+            for (int i = 0; i <= A; i++)
+            {
+                float t = i / (float)A;
+                for (int k = 0; k < L; k++)
+                {
+                    float a = k * Mathf.PI * 2f / L;
+                    float crista = Mathf.Abs(Mathf.Sin(a * 2f + fase[0] + t * 0.7f)) * 0.30f + Mathf.Abs(Mathf.Sin(a * 3.5f + fase[1])) * 0.20f + ((float)r.NextDouble() - 0.5f) * 0.14f;
+                    float raio = 0.5f * Mathf.Pow(1f - t, 1.15f) * (0.72f + crista * (0.4f + 0.6f * (1f - t)) * 1.1f);
+                    float y = i == A ? 1f : t + (i == 0 ? 0f : ((float)r.NextDouble() - 0.5f) * 0.06f + 0.05f * Mathf.Sin(a * 3f + fase[2]));
+                    g[i, k] = new Vector3(Mathf.Cos(a) * raio + desvX * t, y, Mathf.Sin(a) * raio + desvZ * t);
+                }
+            }
+            var pv = new List<Vector3>(); var uv = new List<Vector2>(); var ix = new List<int>();
+            System.Action<Vector3, Vector3, Vector3> tri = (p0, p1, p2) =>
+            {
+                var c = (p0 + p1 + p2) / 3f; var n = Vector3.Cross(p1 - p0, p2 - p0);
+                if (n.sqrMagnitude < 1e-12f) return;
+                if (Vector3.Dot(n, new Vector3(c.x - desvX * c.y, 0.12f, c.z - desvZ * c.y)) < 0f) { var q = p1; p1 = p2; p2 = q; }
+                if (parte != 0)
+                {
+                    float ang = Mathf.Atan2(c.z, c.x), linha = 0.52f + 0.13f * Mathf.Sin(ang * 3f + fase[3]) + 0.08f * Mathf.Sin(ang * 7f + fase[4]);
+                    if ((c.y > linha) != (parte == 2)) return;
+                    if (parte == 2) { var f = new Vector3(c.x, 0.05f, c.z).normalized * 0.004f; p0 += f; p1 += f; p2 += f; }
+                }
+                foreach (var q in new[] { p0, p1, p2 }) { ix.Add(pv.Count); pv.Add(q); uv.Add(new Vector2((q.x + q.z) * 3f, q.y * 3f)); }
+            };
+            for (int i = 0; i < A; i++)
+                for (int k = 0; k < L; k++) { int k2 = (k + 1) % L; tri(g[i, k], g[i + 1, k], g[i + 1, k2]); tri(g[i, k], g[i + 1, k2], g[i, k2]); }
+            var m = new Mesh { name = "ITM_Pico" + ch };
+            m.SetVertices(pv); m.SetUVs(0, uv); m.SetTriangles(ix, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            picos[ch] = m; return m;
+        }
+
+        // 22/12: bloco de gelo partido (serac): prisma irregular com o topo inclinado e facetado
+        static readonly Mesh[] gelos = new Mesh[6];
+        static Mesh GeloMalha(int v)
+        {
+            if (gelos[v] != null) return gelos[v];
+            var r = new System.Random(7000 + v * 53); int L = 6 + v % 3;
+            var an = new Vector3[4, L]; float ix0 = ((float)r.NextDouble() - 0.5f) * 0.4f, iz0 = ((float)r.NextDouble() - 0.5f) * 0.4f;
+            for (int k = 0; k < L; k++)
+            {
+                float a = (k + ((float)r.NextDouble() - 0.5f) * 0.5f) * Mathf.PI * 2f / L, q = 0.5f + (float)r.NextDouble() * 0.12f, x = Mathf.Cos(a), z = Mathf.Sin(a);
+                float topo = 0.80f + x * ix0 + z * iz0;
+                an[0, k] = new Vector3(x * q * 1.06f, 0f, z * q * 1.06f); an[1, k] = new Vector3(x * q, topo * 0.55f, z * q);
+                an[2, k] = new Vector3(x * q * 0.9f, topo, z * q * 0.9f); an[3, k] = new Vector3(x * q * 0.55f, topo + 0.13f + (float)r.NextDouble() * 0.05f, z * q * 0.55f);
+            }
+            var pv = new List<Vector3>(); var uv = new List<Vector2>(); var ix = new List<int>();
+            System.Action<Vector3, Vector3, Vector3> tri = (p0, p1, p2) =>
+            {
+                var c = (p0 + p1 + p2) / 3f; var n = Vector3.Cross(p1 - p0, p2 - p0);
+                if (Vector3.Dot(n, new Vector3(c.x, c.y > 0.6f ? 0.4f : 0f, c.z)) < 0f) { var q = p1; p1 = p2; p2 = q; }
+                foreach (var q in new[] { p0, p1, p2 }) { ix.Add(pv.Count); pv.Add(q); uv.Add(new Vector2((q.x + q.z) * 1.2f, q.y * 1.2f)); }
+            };
+            for (int i = 0; i < 3; i++)
+                for (int k = 0; k < L; k++) { int k2 = (k + 1) % L; tri(an[i, k], an[i + 1, k], an[i + 1, k2]); tri(an[i, k], an[i + 1, k2], an[i, k2]); }
+            var cen = Vector3.zero; for (int k = 0; k < L; k++) cen += an[3, k] / L;
+            for (int k = 0; k < L; k++) tri(an[3, k], cen, an[3, (k + 1) % L]);
+            var m = new Mesh { name = "ITM_Gelo" + v };
+            m.SetVertices(pv); m.SetUVs(0, uv); m.SetTriangles(ix, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            return gelos[v] = m;
+        }
+
+        static int Feitio(O o, int n) { return Mathf.Abs(Mathf.RoundToInt(o.x * 7f + o.z * 13f)) % n; }
+        static bool TexRocha(string t) { return t == "granito" || t == "rk_rocha" || t == "rocha_vermelha" || t == "rocha_vulcanica" || t == "pedra_areia"; }
 
         static Mesh Cone()
         {
@@ -275,20 +361,30 @@ namespace ITMJogo.Editor
                 return true;
             }
 
-            var mat = MatGenerico(o.cor, tex);
+            if (tex == "granito" && (tipo == "g_rocha" || tipo == "g_esf" || tipo == "g_monte")) tex = "rk_rocha";   // o granito é um muro de pedra aparelhada
+            // 22/12: as placas lisas a brilhar por cima da pista (pórticos dos mapas A-B) passam a faixa desenhada
+            bool faixa = tipo == "g_caixa" && tex == null && (o.cor & Brilha) != 0 && s.x >= 20f && s.z <= 0.5f && s.y >= 1.4f && s.y <= 2.4f;
+            if (faixa) { p.y -= 0.25f; s.y += 0.5f; }
+            var mat = faixa ? MatFaixa(o.cor) : MatGenerico(o.cor, tex);
             Mesh m; Matrix4x4 mtx;
             switch (tipo)
             {
                 case "g_caixa":
-                    if (tex != null) { m = CaixaUV(s, 4f, 4f, true); mtx = TRS(p, r, Vector3.one); }
+                    if (faixa) { m = CaixaUV(s, s.x, s.y, true); mtx = TRS(p, r, Vector3.one); }
+                    else if (tex != null) { m = CaixaUV(s, 4f, 4f, true); mtx = TRS(p, r, Vector3.one); }
                     else { m = malhaCubo; mtx = TRS(p + Vector3.up * s.y * 0.5f, r, s); }
                     break;
                 case "g_cilh": m = malhaCilindro; mtx = TRS(p + Vector3.up * s.y * 0.5f, r * Quaternion.Euler(90, 0, 0), new Vector3(s.x, s.z * 0.5f, s.y)); break;
                 case "g_cil": m = malhaCilindro; mtx = TRS(p + Vector3.up * s.y * 0.5f, r, new Vector3(s.x, s.y * 0.5f, s.z)); break;
+                case "g_esf" when TexRocha(tex): m = RochaMalha(Feitio(o, 8)); mtx = TRS(p + Vector3.up * s.y * 0.24f, r, new Vector3(s.x * 1.08f, s.y * 1.4f, s.z * 1.08f)); break;   // 22/12: pedregulho facetado em vez de bola
                 case "g_esf": m = malhaEsfera; mtx = TRS(p + Vector3.up * s.y * 0.5f, r, s); break;
                 // 21/12: rocha facetada (low-poly) em vez do "ovo deitado" — 8 feitios, escolhidos pela posição
                 case "g_rocha": m = RochaMalha(Mathf.Abs(Mathf.RoundToInt(o.x * 7f + o.z * 13f)) % 8); mtx = TRS(p + Vector3.up * s.y * 0.16f, r, s); break;   // base achatada a -0,175 → assenta em p
                 // altura negativa = virado para baixo (rodar 180 graus em vez de escala negativa, que estraga as faces ao juntar malhas)
+                case "g_monte": m = PicoMalha(Feitio(o, 6), 1); mtx = TRS(p, r, s); break;       // rocha do pico
+                case "g_montneve": m = PicoMalha(Feitio(o, 6), 2); mtx = TRS(p, r, s); break;    // neve do mesmo pico
+                case "g_gelo": m = GeloMalha(Feitio(o, 6)); mtx = TRS(p, r, s); break;
+                case "g_cone" when s.y > 12f && s.x > 4f && s.z > 4f: m = PicoMalha(Feitio(o, 6), 0); mtx = TRS(p, r, new Vector3(s.x * 1.12f, s.y, s.z * 1.12f)); break;   // cones grandes = picos
                 case "g_cone": m = Cone(); mtx = s.y < 0 ? TRS(p, r * Quaternion.Euler(180, 0, 0), new Vector3(s.x, -s.y, s.z)) : TRS(p, r, s); break;
                 case "g_pir": m = Piramide(); mtx = s.y < 0 ? TRS(p, r * Quaternion.Euler(180, 0, 0), new Vector3(s.x, -s.y, s.z)) : TRS(p, r, s); break;
                 default: return false;

@@ -62,7 +62,7 @@ def faz(id):
     cm={}
     for p in cabg:
         if CAB.search(p['n']) and p['f']!='Quad' and not re.search('RK_Anel|Elastic|Fita|Laco|Gancho',p['n']): cm[p['m']]=cm.get(p['m'],0)+float(np.prod(p['s']))
-    mcab=max(cm,key=cm.get) if cm else None; humano=(id in(22,41) or any(re.match('Sapato|Bota|Tenis|Sapatilha|Mojari',p['n']) for p in corpo)) and any(re.match('Mao',p['n']) for p in corpo) and any(p['g'].startswith('Tronco') and p['f']=='CaixaRedonda' and p['s'][0]>.4 for p in corpo)
+    mcab=max(cm,key=cm.get) if cm else None; humano=id not in(19,40) and (id in(22,41) or any(re.match('Sapato|Bota|Tenis|Sapatilha|Mojari',p['n']) for p in corpo)) and any(re.match('Mao',p['n']) for p in corpo) and any(p['g'].startswith('Tronco') and p['f']=='CaixaRedonda' and p['s'][0]>.4 for p in corpo)
     cabeca=next((p for p in cabg if re.match('Cabeca',p['n'])),None)
     sob=lambda n:re.match(r'(Sobr|Pestana|HD_Pestana|Bigode|RK_Bigode|Barba|RK_Barba|Cavanhaque|RK_Cav|RK_Mosca|Iris|Olho|Pupila|Brilho|HD_Brilho|Orelha|Nariz|Focinho|Boca|Sorriso|Dente|Lingua)',n)
     for mm in cm:
@@ -90,7 +90,7 @@ def faz(id):
             return d+.0052*g*ss(-.03,.0,d)
         cb,ce=cor2(mm)
         def cf(v):
-            e=.0; h=(v[:,1]-lo[1])/(hi[1]-lo[1]); r=np.linalg.norm(v-ctr,axis=1); r=(r-r.min())/(np.ptp(r)+1e-6); dd=f(v+0.0); return (cb*.66)+(np.minimum(cb*1.22,cb+(1-cb)*.12)-cb*.66)*np.clip(.25+.75*r+.12*np.sin(v@np.array([90,60,70])),0,1)[:,None]
+            e=.0; h=(v[:,1]-lo[1])/(hi[1]-lo[1]); r=np.linalg.norm(v-ctr,axis=1); r=(r-r.min())/(np.ptp(r)+1e-6); dd=f(v+0.0); cla=cb.mean()>.55 and np.ptp(ce)>.12; cd_=np.minimum(ce,cb)*.94 if cla else cb*.66; ch_=cb*.45+ce*.55 if cla else np.minimum(cb*1.22,cb+(1-cb)*.12); return cd_+(ch_-cd_)*np.clip(.25+.75*r+.12*np.sin(v@np.array([90,60,70])),0,1)[:,None]
         # abre a cara: o cabelo nunca tapa mais do que já tapava (usa as peças originais)
         malha('Cabelo_'+mm,f,lo,hi,.0072,cf,'cabelo',16000); usado|={p['i'] for p in hs}
     # ------- corpo
@@ -98,6 +98,7 @@ def faz(id):
         TR=[p for p in corpo if p['g'].startswith('Tronco') and p['f']=='CaixaRedonda' and p['s'][0]>.4 and p['s'][1]>.3]; tr=max(TR,key=lambda p:np.prod(p['s'])); mt=tr['m']
         anc0=[p['m'] for p in corpo if p['g']=='raiz' and p['s'][0]>.36 and p['s'][1]>.1]; br0=[p['m'] for p in corpo if p['g'].startswith('Braco') and p['f']=='Capsula']
         cas=next((m for m in br0 if m in anc0 and m!=mt and 'pele' not in m),None); camisa=mt if cas else None   # casaco aberto por cima da camisola
+        if tr['n'].startswith('Colete'): cas=None; camisa=None
         if cas: mt=cas
         kx=np.clip(tr['s'][0]/.535,.84,1.6); kz=np.clip(tr['s'][2]/.335,.88,1.7); cy=.765
         amp=1.0; rs=rng.uniform(-.02,.02,40)
