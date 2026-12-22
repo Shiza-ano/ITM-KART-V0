@@ -70,7 +70,7 @@ N=dict(estrelas=2600,nuv=.32); T={
  'Liberdade':dict(topo='3a3a88',meio='a868a0',hor='ffb070',chao='b06a50',sol=1,solCor='ffb070',nuv=.5,nuvL='ffc8a0',nuvS='704a80',seed=23),
  'Mecha':dict(topo='0c1a38',meio='22406a',hor='5a8aa8',chao='1a2a3c',lua=(40,200,5),nuvL='7898b8',nuvS='16243c',seed=25,estrelas=1500,nuv=.6),
  'Minhocao':dict(topo='101a40',meio='30325e',hor='a86858',chao='3a2a34',lua=(46,250,4),nuvL='8a6a80',nuvS='1a1c38',seed=27,**N),
- 'Monaco':dict(topo='0c1a50',meio='283c80',hor='8a70a8',chao='202848',lua=(32,120,4.5),nuvL='7a80b8',nuvS='182048',seed=29,**N),
+ 'Monaco':dict(topo='1a5cc8',meio='5aa4ec',hor='e4f2fc',chao='c4d8e8',sol=1,solCor='fff6dc',nuv=.36,nuvL='ffffff',nuvS='a4bcdc',seed=29),
  'MonacoAB':dict(topo='5a70c8',meio='b08ad0',hor='ffc8cc',chao='c088a0',sol=1,solCor='ffc8c0',nuv=.5,nuvL='ffe4e8',nuvS='9a78b8',seed=31),
  'Natal':dict(topo='101c50',meio='26427e',hor='a890c0',chao='a8b4d8',estrelas=3200,nuv=.12,nuvL='8aa0d0',nuvS='26386c',aurora=[('30ffa0','6050ff',20,16,.95),('50ffd0','b050e0',34,14,.7),('40ff80','3080ff',12,9,.55)],seed=33),
  'NeoPorto':dict(topo='0c0830',meio='341468',hor='d02a90',chao='1c0c38',lua=(28,80,8,'ffc0f0'),nuvL='a03aa8',nuvS='140a34',seed=35,**N),

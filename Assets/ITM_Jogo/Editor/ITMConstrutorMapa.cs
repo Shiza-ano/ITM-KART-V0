@@ -260,8 +260,13 @@ namespace ITMJogo.Editor
                 EditorUtility.SetDirty(tl);
                 camadas[i] = tl;
             }
-            td.terrainLayers = camadas;
+            // 22/12 (noite): o ficheiro tem de existir ANTES de pintar as camadas. Antes gravava-se no fim e as texturas da mistura
+            // perdiam-se ao fechar a cena: em jogo o chão de TODOS os mapas aparecia só com a 1.ª camada (relva em todo o lado)
+            string cam0 = pasta + "/Terreno.asset";
+            AssetDatabase.DeleteAsset(cam0);
+            AssetDatabase.CreateAsset(td, cam0);
             td.alphamapResolution = 256;
+            td.terrainLayers = camadas;
             if (bytesC != null)
             {
                 var a = new float[256, 256, 4];
@@ -286,9 +291,8 @@ namespace ITMJogo.Editor
                         }
                 td.SetAlphamaps(0, 0, a);
             }
-            string cam0 = pasta + "/Terreno.asset";
-            AssetDatabase.DeleteAsset(cam0);
-            AssetDatabase.CreateAsset(td, cam0);
+            foreach (var at in td.alphamapTextures) if (at != null) { if (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(at))) AssetDatabase.AddObjectToAsset(at, td); EditorUtility.SetDirty(at); }
+            EditorUtility.SetDirty(td); AssetDatabase.SaveAssets();
             var go = Terrain.CreateTerrainGameObject(td);
             go.name = "ITM_Terreno";
             go.transform.position = new Vector3(T.x0, T.hmin, T.z0);

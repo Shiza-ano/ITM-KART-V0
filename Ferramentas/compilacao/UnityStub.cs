@@ -1272,7 +1272,7 @@ namespace UnityEngine
     {
         public int heightmapResolution, alphamapResolution, baseMapResolution, detailResolution;
         public Vector3 size;
-        public TerrainLayer[] terrainLayers;
+        public TerrainLayer[] terrainLayers; public Texture2D[] alphamapTextures;
         public void SetHeights(int x, int y, float[,] h) { }
         public float[,] GetHeights(int x, int y, int w, int h) { return new float[w, h]; }
         public void SetAlphamaps(int x, int y, float[,,] a) { }
