@@ -308,10 +308,20 @@ namespace ITMJogo
             }
         }
 
+        // 23/12: os janelões mostram a rua escolhida (fotografia tirada no jogo), em vez de um verde e um branco lisos
+        static void Vista(Transform t, string malha)
+        {
+            var d = ITMEstiloNovo.Malha(malha); if (t == null || d == null) return; var r = t.GetComponent<Renderer>(); var ms = r.sharedMaterials;
+            var tex = Resources.Load<Texture2D>("ITM_Teste/vista_" + Rua); if (tex == null) tex = Resources.Load<Texture2D>("ITM_Teste/vista_rua_normal"); if (tex == null) return;
+            for (int i = 0; i < ms.Length && i < d.materiais.Length; i++)
+                if (d.materiais[i] == "f_vista") { var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "VistaRua" }; m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", Color.white); ms[i] = m; }
+            r.sharedMaterials = ms;
+        }
+
         // 1.º andar por cima dos karts (z -14,8 a -9,6, a 4,4 m), com escada à esquerda: sobe de x = -8,5 a x = -16
         void Mezanino()
         {
-            var e = ITMObras.Em(ITMObras.Estrutura).tipo; ITMKitModelo.Criar("kr_ge_" + e, raiz);
+            var e = ITMObras.Em(ITMObras.Estrutura).tipo; Vista(ITMKitModelo.Criar("kr_ge_" + e, raiz), "kr_ge_" + e);
             Colidir(new Vector3(0, MEZ - 0.12f, -12.2f), new Vector3(43.6f, 0.24f, 5.2f)); Colidir(new Vector3(-17.2f, MEZ - 0.12f, -8.6f), new Vector3(2.5f, 0.24f, 2f));
             float ang = -Mathf.Atan2(MEZ, 7.5f) * Mathf.Rad2Deg; Colidir(new Vector3(-12.25f, MEZ / 2f - 0.1f, -8.4f), new Vector3(8.75f, 0.16f, 1.4f), ang);
             for (int s = 0; s < 2; s++) Colidir(new Vector3(-12.25f, MEZ / 2f + 0.55f, s == 0 ? -9.12f : -7.68f), new Vector3(8.75f, 1.1f, 0.06f), ang);

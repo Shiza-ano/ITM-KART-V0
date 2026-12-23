@@ -31,6 +31,7 @@ namespace ITMJogo
                 else if (p[0] == "foto") { yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(pasta + p[1] + ".jpg", t.EncodeToJPG(88)); Destroy(t); }
                 else if (p[0] == "vista") Vista(p);
                 else if (p[0] == "faz") Fazer(p);
+                else if (p[0] == "pref") { log.Add("pref " + p[1] + " era " + PlayerPrefs.GetInt(p[1], -1)); if (p[2] == "x") PlayerPrefs.DeleteKey(p[1]); else PlayerPrefs.SetInt(p[1], int.Parse(p[2])); }
                 else if (p[0] == "objetos") Objetos(p);
                 else if (p[0] == "pista") Pista(p);
                 else if (p[0] == "grupo") yield return Grupo(p);

@@ -121,6 +121,10 @@ def gm_quadros(m):
     for x,w,h,y in((-1.6,1.1,1.4,.3),(-.35,1.0,1.0,.6),(.9,1.1,1.4,.3)):
         m.cx('c_1c1c20',(x,y,0),(w,h,.05)); m.cx('c_f4f0e4',(x,y+.05,.03),(w-.1,h-.1,.01)); c=['c8384a','2a4a8a','e8882a'][int(x+1.7)%3]; m.cx('c_'+c,(x,y+.2,.037),(w-.3,h*.35,.01)); m.cil('c_1c1c20',(x-.18,y+.24,.04),.11,.012,14,rx=90); m.cil('c_1c1c20',(x+.22,y+.24,.04),.11,.012,14,rx=90); m.cil('c_f4c83a',(x+.1,y+h*.74,.036),.12,.012,16,rx=90)
 # ------------------------------------------------ ESTRUTURAS com mezanino (o galpão tem 44 x 30 x 9; o mezanino fica por cima dos karts, z -15 a -9,6, a 4,4 m)
+def vista(m,s,x,y0,y1,z0):
+    """vidro com a rua lá fora: o jogo troca o material f_vista pela fotografia da rua escolhida (vista_<rua>.jpg, 4:1)"""
+    u=lambda z,y:((-s*(z-4.2)/19.6+.5),(y-4.0)/4.9); a,b=(z0,z0+5.4) if s<0 else(z0+5.4,z0)
+    q=[(x,y0,b),(x,y0,a),(x,y1,a),(x,y1,b)]; m.quad('f_vista',*q,uv=[u(p[2],p[1]) for p in q])
 def estrutura(m,e):
     Y=4.4; Z0,Z1=-14.8,-9.6; X=21.8; FER={'loft':'c_1e2024','tijolo':'f_betao@c8c4bc','show':'c_f4f4f6'}[e]; PIS={'loft':MAD,'tijolo':'f_betao@d8d4cc','show':MAD2}[e]; COR={'loft':'c_1e2024','tijolo':'c_f2b41e','show':'m_c8ccd4'}[e]
     m.cx(PIS,(0,Y-.12,(Z0+Z1)/2),(2*X,.12,Z1-Z0)); m.cx(FER,(0,Y-.5,Z1-.12),(2*X,.5,.26)); m.cx('c_2a2c32' if e!='show' else 'c_f4f4f6',(0,Y-.2,(Z0+Z1)/2),(2*X,.08,Z1-Z0-.3)); [m.cx(FER,(x,Y-.42,(Z0+Z1)/2),(.18,.3,Z1-Z0)) for x in np.arange(-X+.2,X,3.63)]
@@ -156,11 +160,11 @@ def estrutura(m,e):
         [m.cx(FER,(x,8.35,0),(.24,.36,29.6)) for x in np.arange(-18.5,19,6.2)]; [m.cx(FER,(0,8.5,z),(43.6,.16,.16)) for z in(-5,2,9)]
         for z0 in(-5.5,1.5,8.5):   # janelões do lado esquerdo e direito, acima dos móveis
             for s in(-1,1):
-                x=s*21.72; m.cx('e_cfe6f4',(x,4.1,z0+2.6),(.04,3.9,5.4)); [m.cx('e_7ab06a',(x-s*.03,4.1,z0+2.6+q),(.02,1.1+.5*((int(q*3)+9)%3),1.0)) for q in(-2,-1,0,1,2)]; [m.cx(FER,(x-s*.06,4.1,z0+k*1.3),(.1,3.9,.1)) for k in range(5)]; [m.cx(FER,(x-s*.06,4.1+k*1.27,z0+2.6),(.1,.1,5.4)) for k in range(4)]
+                x=s*21.72; vista(m,s,x-s*.03,4.1,8.0,z0); [m.cx(FER,(x-s*.06,4.1,z0+k*1.3),(.1,3.9,.1)) for k in range(5)]; [m.cx(FER,(x-s*.06,4.1+k*1.27,z0+2.6),(.1,.1,5.4)) for k in range(4)]
     if e=='tijolo':
         for x in(-14.6,-7.3,0,7.3,14.6): m.tubo('c_f2b41e',[(x,8.0,-9.6),(x,8.0,14.8)],.07,6); m.tubo('c_f2b41e',[(x,8.75,-14.8),(x,8.75,14.8)],.07,6); [m.tubo('c_f2b41e',[(x,8.0 if i%2 else 8.75,-9.6+i*1.63),(x,8.75 if i%2 else 8.0,-9.6+(i+1)*1.63)],.04,5) for i in range(15)]
         for z0 in(-5.5,1.5,8.5):
-            for s in(-1,1): x=s*21.72; m.cx('e_dcecf4',(x,6.4,z0+2.6),(.04,1.7,5.4)); [m.cx('c_e8e4da',(x-s*.05,6.4,z0+k*.9),(.08,1.7,.08)) for k in range(7)]; [m.cx('c_e8e4da',(x-s*.05,6.4+k*.8,z0+2.6),(.08,.08,5.5)) for k in range(3)]
+            for s in(-1,1): x=s*21.72; vista(m,s,x-s*.03,6.4,8.1,z0); [m.cx('c_e8e4da',(x-s*.05,6.4,z0+k*.9),(.08,1.7,.08)) for k in range(7)]; [m.cx('c_e8e4da',(x-s*.05,6.4+k*.8,z0+2.6),(.08,.08,5.5)) for k in range(3)]
         [m.cx('f_betao@c8c4bc',(x,0,4),(.7,9,.7),b=.04) for x in()] 
 @mod
 def ge_loft(m): estrutura(m,'loft')
