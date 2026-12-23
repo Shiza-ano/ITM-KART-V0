@@ -54,8 +54,8 @@ namespace ITMJogo
             var bosses = Bosses();
             for (int b = 0; b < bosses.Length; b++)
             {
-                float k = b - (bosses.Length - 1) * 0.5f, x = 960 + k * 270f, y = 520 + Mathf.Abs(k) * 16f;
-                var raiz = ITMUI.Novo(palco, "Boss" + b); ITMUI.PosC(raiz, x, y, 240, 300);
+                float k = b - (bosses.Length - 1) * 0.5f, x = 960 + k * 244f, y = 520 + Mathf.Abs(k) * 16f;
+                var raiz = ITMUI.Novo(palco, "Boss" + b); ITMUI.PosC(raiz, x, y, 224, 280);
                 raiz.localRotation = Quaternion.Euler(0, 0, -k * 3.5f);
                 var carta = ITMUI.Img(raiz, "Carta", bosses[b] >= 0 ? ITMVariantes.Carta(bosses[b], 0) : null, Color.white); carta.preserveAspect = true;
                 ITMUI.Encher(carta.rectTransform);

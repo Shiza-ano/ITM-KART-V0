@@ -43,11 +43,15 @@ namespace ITMJogo
                 case "trex": t = T("RUGIDO", "empurra 25 % mais e drift 5 % mais apertado"); t.forca = 1.25f; t.drift = 1.05f; break;
                 case "dragao": t = T("ASAS", "no ar vira 80 % e salto +1,5 m/s"); t.ar = 0.8f; t.salto = 1.5f; break;
                 case "jdm": t = T("BOOST", "mini-turbo 25 % mais rápido a carregar"); t.miniTurbo = 1.25f; break;
-                case "formula": t = T("DRS", "paredes guardam 98 % e drift 6 % mais apertado"); t.parede = 0.98f; t.drift = 1.06f; break;
+                case "senna": t = T("PÉ NA CHUVA", "sem perder aderência à chuva e drift 9 % mais apertado"); t.semClima = true; t.drift = 1.09f; break;
+                case "motaneve": t = T("ESQUIS", "salto +2 m/s, no ar vira 60 % e a neve não lhe toca"); t.salto = 2f; t.ar = 0.6f; t.semClima = true; break;
+                case "limpaneves": t = T("LÂMINA", "empurra 60 % mais nos choques e a neve não lhe toca"); t.forca = 1.6f; t.semClima = true; break;
+                case "maca": t = T("URGÊNCIA", "mini-turbo 18 % mais rápido e escudo de 2 s à partida"); t.miniTurbo = 1.18f; t.escudoInicio = 2f; break;
+                case "mecha": t = T("BLINDAGEM ATIVA", "escudo de 4 s à partida, empurra +20 % e salto +1,5 m/s"); t.escudoInicio = 4f; t.forca = 1.2f; t.salto = 1.5f; break;
+                case "sombras": t = T("MÃOS NEGRAS", "empurra 35 % mais e nas paredes guarda 99 % da velocidade"); t.forca = 1.35f; t.parede = 0.99f; break;
                 case "nave": t = T("ANTIGRAVIDADE", "no ar vira como no chão (100 %)"); t.ar = 1f; break;
                 case "ninja": t = T("SOMBRA", "drift 10 % mais apertado e +10 % de mini-turbo"); t.drift = 1.1f; t.miniTurbo = 1.1f; break;
                 case "pizza": t = T("FORNO", "começa com escudo de 5 s"); t.escudoInicio = 5f; break;
-                case "abobora": t = T("ASSOMBRAÇÃO", "salto carregado +2,5 m/s"); t.salto = 2.5f; break;
                 case "pesadelo": t = T("PESADELO", "paredes guardam 98 %, +15 % mini-turbo e empurra +20 %"); t.parede = 0.98f; t.miniTurbo = 1.15f; t.forca = 1.2f; break;
                 case "coroa": t = T("REI DA PISTA", "+15 % mini-turbo, drift 8 % mais apertado, sem perder aderência"); t.miniTurbo = 1.15f; t.drift = 1.08f; t.semClima = true; break;
             }
@@ -137,7 +141,7 @@ namespace ITMJogo
                     P(PrimitiveType.Cube, raiz, topo + u * 0.35f, new Vector3(0.05f, 0.7f, 0.05f), preto, camada);
                     P(PrimitiveType.Cube, raiz, topo + u * 0.7f, new Vector3(0.7f, 0.04f, 0.08f), preto, camada);
                     fx.faiscas = topo + u * 0.75f; break;
-                case "jdm": case "formula":
+                case "jdm":
                     P(PrimitiveType.Cube, raiz, tras + u * (H * 0.55f), new Vector3(W * 0.95f, 0.05f, 0.35f), id == "jdm" ? preto : c1, camada);
                     for (int s = -1; s <= 1; s += 2) P(PrimitiveType.Cube, raiz, tras + u * (H * 0.35f) + d * (W * 0.38f * s), new Vector3(0.05f, H * 0.4f, 0.2f), preto, camada);
                     break;
@@ -150,8 +154,10 @@ namespace ITMJogo
                 case "pesadelo":
                     for (int s = -1; s <= 1; s += 2) P(PrimitiveType.Sphere, raiz, frente + u * (H * 0.2f) + d * (W * 0.25f * s), Vector3.one * 0.16f, new Color(1f, 0.1f, 0.1f), camada, true);
                     fx.fumo = true; break;
-                case "abobora":
-                    fx.chamaRoxa = true; break;
+                case "sombras":
+                    fx.chamaRoxa = true; fx.fumo = true; break;
+                case "motaneve": case "limpaneves":
+                    fx.gotas = new Color(1f, 1f, 1f, 0.85f); break;
                 case "vulcao":
                     fx.lava = true; break;
                 case "treno": case "chuveiro":

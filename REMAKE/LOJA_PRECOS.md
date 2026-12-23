@@ -10,7 +10,7 @@ Conta usada: **uma vitória no NORMAL dá cerca de 200 moedas** (180 de prémio 
 |---|---|---|---|---|
 | Destaques | 8 por dia | os dois | 25% de desconto | muda à meia-noite |
 | Skins | 59 | joias | 6 a 18 | 682 joias |
-| Karts | 22 | joias (ou de graça, a jogar) | 10 a 86 | 766 joias |
+| Karts | 27 | joias (ou de graça, a jogar) | 10 a 86 | 974 joias |
 | Emotes | 14 | moedas | todos a 300 | 4 200 moedas |
 | Móveis | 49 | moedas | 200 a 3 000 | 51 150 moedas |
 | Obras | 35 | moedas | 200 a 8 000 | 39 100 moedas |
@@ -20,7 +20,7 @@ Conta usada: **uma vitória no NORMAL dá cerca de 200 moedas** (180 de prémio 
 ## O que NÃO se vende (de propósito)
 
 - **Personagens base:** ganham-se na história, uma por mapa.
-- **Karts:** ganham-se todos a jogar; as joias só servem para os ter antes do tempo. A Coroa nunca se compra.
+- **Karts:** ganham-se todos a jogar; as joias só servem para os ter antes do tempo. A Coroa compra-se por 60 joias e é precisa, no LENDA (cerca de 7 000 moedas), na última corrida.
 - **Troca de joias por moedas:** saiu na V2.1 a teu pedido e continua fora.
 
 ## Móveis do galpão
@@ -208,25 +208,29 @@ Ganham-se na história, não se compram: Mecha Paulo.
 | Banana | Raro | 10 | capítulo 2 · Brasil |
 | Trenó a jato | Raro | 14 | capítulo 3 · Gelo |
 | Elétrico 67 | Comum | 16 | capítulo 1 · Porto |
-| Taco | Raro | 18 | eventos |
-| Pizza | Épico | 18 | capítulo 4 · Cidade maluca |
-| Chuveiro | Raro | 22 | capítulo 5 · Guerra no espaço |
-| Diligência do xerife | Super raro | 22 | capítulo 3 · Gelo |
+| Kombi da praia | Raro | 16 | capítulo 2 · Brasil |
+| Tanque | Raro | 18 | capítulo 4 · Destruição |
+| JDM 09 | Épico | 22 | capítulo 5 · Cidade maluca |
+| Mota de neve | Super raro | 22 | capítulo 3 · Gelo |
 | Fusca de carnaval | Raro | 24 | capítulo 2 · Brasil |
 | Trono | Comum | 26 | capítulo 1 · Porto |
-| Esqueleto T-Rex | Super raro | 26 | capítulo 6 · Espectro |
-| Kart vulcão | Raro | 32 | capítulo 3 · Gelo |
-| Broca | Super raro | 34 | capítulo 5 · Guerra no espaço |
-| Kombi da praia | Raro | 38 | capítulo 2 · Brasil |
-| JDM 09 | Épico | 40 | capítulo 4 · Cidade maluca |
-| Abóbora assombrada | Épico | 40 | capítulo 6 · Espectro |
-| Nave hover | Épico | 48 | capítulo 5 · Guerra no espaço |
-| Tanque | Raro | 50 | capítulo 3 · Gelo |
-| Dragão | Super raro | 56 | capítulo 6 · Espectro |
-| Fórmula riviera | Épico | 62 | capítulo 4 · Cidade maluca |
-| Ninja | Épico | 74 | capítulo 5 · Guerra no espaço |
-| Pesadelo | Épico | 86 | capítulo 6 · Espectro |
-| Kart ITM coroa | Mítico | -1 | eventos |
+| Chuveiro | Raro | 26 | capítulo 6 · Guerra no espaço |
+| Dragão | Super raro | 26 | capítulo 7 · Espectro |
+| Broca | Super raro | 28 | capítulo 4 · Destruição |
+| Limpa-neves | Super raro | 32 | capítulo 3 · Gelo |
+| Taco | Raro | 34 | capítulo 5 · Cidade maluca |
+| Kart senna | Raro | 38 | capítulo 2 · Brasil |
+| Esqueleto T-Rex | Super raro | 40 | capítulo 4 · Destruição |
+| Nave hover | Épico | 40 | capítulo 6 · Guerra no espaço |
+| Pesadelo | Épico | 40 | capítulo 7 · Espectro |
+| Maca de urgência | Épico | 48 | capítulo 5 · Cidade maluca |
+| Kart vulcão | Raro | 50 | capítulo 3 · Gelo |
+| Ninja | Épico | 56 | capítulo 6 · Guerra no espaço |
+| Trono de sombras | Épico | 56 | capítulo 7 · Espectro |
+| Kart ITM coroa | Mítico | 60 | capítulo 7 · Espectro |
+| Diligência do xerife | Super raro | 62 | capítulo 4 · Destruição |
+| Pizza | Épico | 74 | capítulo 5 · Cidade maluca |
+| Mecha | Épico | 86 | capítulo 6 · Guerra no espaço |
 
 ## Faz sentido? As contas
 

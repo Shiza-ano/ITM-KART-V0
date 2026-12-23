@@ -26,23 +26,32 @@ namespace ITMJogo
                 "11|É que só fizeram um. O resto é copiar e colar.",
                 "28|Eu sou da Team Dino, mas corro contra ti na mesma. Não perguntes, está no código." },
             new[] {   // 3 GELO
-                "14|Boa tarde. Sou o .PNG Guy. Não deixo pegadas, é normal.",
-                "0|Porque é que os Açores têm neve?",
-                "14|O orçamento só dava para um clima por capítulo.",
-                "10|E o fumo roxo ali ao fundo, também é do orçamento?",
-                "14|Esse não sei de quem é." },
-            new[] {   // 4 CIDADE MALUCA
+                "10|Quem é que marcou uma corrida na Lapónia? Em dezembro?",
+                "0|O convite. Outra vez sem assinatura.",
+                "14|Alguém reparou que o gelo está quente?",
+                "10|E o fumo roxo ali ao fundo, também é do gelo?",
+                "20|Não. Isso cheira a queimado." },
+            new[] {   // 4 DESTRUIÇÃO
+                "0|Espera... isto é o Porto?",
+                "29|Era.",
+                "0|Quem é que fez isto?",
+                "11|Olha para o chão. Isto não é água, é lava.",
+                "5|Magma. RAWR.",
+                "0|Vamos embora daqui. Já!" },
+            new[] {   // 5 CIDADE MALUCA
                 "34|Próximo! O que sente?",
                 "0|Sinto que estamos a perder tempo.",
                 "34|Grave. Receito três voltas e um turbo depois das refeições.",
                 "37|E eu vendo-lhe o turbo. Em criptomoeda. Está a subir. Estava." },
-            new[] {   // 5 GUERRA NO ESPAÇO
-                "8|TEAM DINO! TEAM DINO! TEAM DINO!",
-                "0|Estamos no espaço. Ninguém te ouve.",
-                "8|Eu ouço-me.",
-                "36|Quem começou esta guerra?",
-                "35|Ninguém se lembra. Só chegou um convite." },
-            new[] {   // 6 ESPECTRO
+            new[] {   // 6 GUERRA NO ESPAÇO
+                "3|BOM... DIA... DORMISTE... BEM?",
+                "0|TU?! Tu mataste-me!",
+                "3|ISSO... FOI... UM... SONHO. EU... FIZ... O... PEQUENO-ALMOÇO.",
+                "15|Desmaiaste no Canyon. A nave trouxe-te. Estás em porto seguro.",
+                "0|Então a cidade, o hospital, a pizzaria...",
+                "34|Tudo na sua cabeça. Quer uma receita?",
+                "8|TEAM DINO! Anda ver a janela! HÁ GUERRA LÁ FORA!" },
+            new[] {   // 7 ESPECTRO
                 "13|Dino. Há milhões de anos que espero por isto.",
                 "5|Almoçámos ontem.",
                 "13|Não estragues o momento.",
@@ -66,7 +75,7 @@ namespace ITMJogo
             "5|Pois não. Por isso é que viemos todos.",
             "13|Até eu. Mas não uso azul.",
             "15|Faltas justificadas. Aos karts!",
-            "21|TODOS? QUE BOM. NUNCA TINHA TIDO VISITAS." };
+            "21|TODOS JUNTOS. ASSIM SÓ TENHO DE VOS ACABAR UMA VEZ." };
         static readonly string[][] Fim =
         {
             new[] {
@@ -82,18 +91,20 @@ namespace ITMJogo
                 "27|Uma sombra. Contei duas vezes.",
                 "12|Agora vamos para o frio. Levem casaco." },
             new[] {
-                "20|Perdi. A culpa é da prancha, está habituada a água.",
+                "26|Perdi, mas com elegância. Guardo este gelo há 900 anos.",
                 "0|Foste tu que enviaste os convites?",
-                "20|Não. Mas quem os levava passou por aqui e não deixou pegadas.",
-                "0|O .PNG Guy também não deixa.",
-                "25|Não foi ele. Li-lhe a mente. É transparente.",
-                "10|Ótimo. Vou dormir muito bem com essa informação." },
+                "26|Não. Quem os levava passou por aqui. Não deixou pegadas.",
+                "26|E atrás dele vinha outro, a arder. O gelo não aguenta mais.",
+                "10|Há um túnel! Corram!" },
             new[] {
-                "3|NOITE... CINCO... SOBREVIVERAM.",
-                "0|Tu és eu, mas com parafusos?",
-                "3|TAMBÉM... FUI... CONVIDADO.",
+                "35|A nave! Estou a vê-la! Está mesmo ali!",
+                "0|Só mais um bocado...",
+                "13|NÃO.",
+                "0|..." },
+            new[] {
                 "31|Malta, há uma sombra ao volante nas câmaras da pizzaria. Em todas. Ao mesmo tempo.",
-                "0|Isto já não tem graça. Vá, tem um bocadinho." },
+                "0|Isto não faz sentido. Nada disto faz sentido.",
+                "3|POIS... NÃO. ACORDA." },
             new[] {
                 "36|O sábio aceita a derrota. Eu aceito-a, mas com dificuldade.",
                 "25|Li a mente de quem enviou os convites.",
@@ -101,9 +112,8 @@ namespace ITMJogo
                 "25|Só tinha uma frase: FALTAM POUCOS.",
                 "5|Chega. Vamos ter com o Magma. RAWR." },
             new[] {
-                "21|...EU SÓ QUERIA CORRER COM ALGUÉM.",
-                "15|Podias ter assinado o convite.",
-                "21|TINHA VERGONHA.",
+                "21|HÁ OUTROS MUNDOS. EU VOLTO.",
+                "0|Não voltas. Alguém já fechou a porta.",
                 "13|E agora? Team Dino? Team Magma?",
                 "0|Agora, recreio do Colégio de Gaia. O último a chegar paga o lanche.",
                 "23|Mano! Finalmente, o lanche!" },

@@ -287,10 +287,10 @@ namespace ITMJogo
         void Capitulo(int i)
         {
             var bi = ITMHistoria.Biomas[i]; bool ab = ITMHistoria.BiomaAberto(i), sel = i == b;
-            float cx = 142 + i * 238, cy = sel ? 87 : 78, w = 224, h = sel ? 122 : 104;
+            float cx = 128 + i * 204, cy = sel ? 87 : 78, w = 190, h = sel ? 122 : 104;
             var mold = ITMUI.Img(palco, "Cap" + i, "Sprites/painel", sel ? ITMUI.Amarelo : ab ? ITMUI.Hex(bi.cor) : ITMUI.Hex("3A3D4C")); ITMUI.PosC(mold.rectTransform, cx, cy, w, h);
             var mask = ITMUI.Img(mold.transform, "M", "Sprites/painel", Color.white); ITMUI.Local(mask.rectTransform, 0, 0, w - 10, h - 10); mask.gameObject.AddComponent<Mask>().showMaskGraphic = false; mask.raycastTarget = false;
-            var ft = ITMUI.Img(mask.transform, "F", ITMHistoria.Fundo(i), ab ? Color.white : Cinza); ft.preserveAspect = false; ft.raycastTarget = false; ITMUI.Local(ft.rectTransform, 0, 8, 226, 127);
+            var ft = ITMUI.Img(mask.transform, "F", ITMHistoria.Fundo(i), ab ? Color.white : Cinza); ft.preserveAspect = false; ft.raycastTarget = false; ITMUI.Local(ft.rectTransform, 0, 8, 214, 120);
             var fx = ITMUI.Img(mask.transform, "B", null, new Color(0.04f, 0.08f, 0.24f, 0.9f)); fx.raycastTarget = false; ITMUI.Local(fx.rectTransform, 0, -h * 0.5f + 22, w, 34);
             var tn = T(fx.transform, bi.nome, 20, ab ? Color.white : ITMUI.Hex("9AA0B8"), TextAnchor.MiddleCenter, 0, 0, w - 22, 30, 2f); ITMUI.UmaLinha(tn, 20, 11);
             if (!ab) { var c = ITMUI.Img(mask.transform, "C", "Sprites/icone_cadeado", Color.white); c.preserveAspect = true; c.raycastTarget = false; ITMUI.Local(c.rectTransform, 0, 14, 40, 40); }

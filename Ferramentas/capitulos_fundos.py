@@ -106,6 +106,25 @@ def dvm():
     s+=''.join(pata(x,y,1,'#c87830') for x,y in((330,900),(430,1000),(240,1030)))+''.join(pata(x,y,1.1,'#5a2024') for x,y in((1390,860),(1530,980),(1300,1010),(1740,890)))
     for x,y in((1640,800),(1840,1010),(1220,790)): s+=poli([(x-50,y),(x-30,y-46),(x+20,y-54),(x+54,y)],'#4a2430')+cam(f'M{x-14} {y-40} l12 18 l-14 20',s='#ff7a1a',w=6)
     s+=poli([(395,470),(410,300),(440,300),(455,470)],'#2f6be0')+poli([(440,300),(560,330),(440,372)],'#4f8cff')+poli([(1200,694),(1212,554),(1236,554),(1248,694)],'#3a1a22')+poli([(1212,554),(1100,582),(1212,620)],'#ff5a2a'); return s
+def destruicao():
+    """a mesma cidade, depois do Magma: prédios partidos, lava na rua, cinza no ar"""
+    r=random.Random(11); s=ceu([(0,'#2a1220'),(.45,'#8a2a20'),(.8,'#ff8a3a')])+cir(1430,300,120,'#ffb060',0)+''.join(f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{a*.34:.0f}" fill="#1c0e18" opacity=".55"/>' for x,y,a in((300,150,340),(860,90,420),(1560,170,400),(1180,250,260)))
+    def ruina(x,y,w,h,c,j='#2a1420'):
+        t=[(x,y),(x,y-h*r.uniform(.6,1))]; n=6
+        for k in range(1,n): t.append((x+w*k/n,y-h*r.uniform(.5,1)))
+        t+=[(x+w,y-h*r.uniform(.5,.95)),(x+w,y)]; q=poli(t,c); lim=min(h-(y-p[1]) for p in t[1:-1])
+        for a in range(int(w//46)):
+            for b in range(int(h//62)):
+                yy=y-40-b*62
+                if y-yy<h*.46: q+=ret(x+16+a*46,yy-26,24,34,r.choice([j,j,'#ff9a3a']),4)
+        return q+cam(f'M{x+w*.3:.0f} {y-h*.5:.0f} l{w*.12:.0f} 40 l-{w*.1:.0f} 34 l{w*.14:.0f} 50',s='#140a12',w=6)
+    for k in range(12): s+=ruina(k*170-30,690,150,r.randint(180,330),r.choice(['#5a3440','#4a2c3c','#6a3a40']))
+    for x,w,h,c in((-30,270,520,'#8a5048'),(270,200,360,'#a05a48'),(1440,230,420,'#8a5048'),(1690,280,560,'#70404a')): s+=ruina(x,780,w,h,c)
+    s+=poli([(620,770),(700,500),(1010,420),(1060,520),(800,640),(760,780)],'#7a4a4c')+''.join(ret(740+k*64,560-k*22,30,30,'#2a1420',4) for k in range(4))
+    s+=cam('M-20 770 Q480 736 960 770 T1960 766 V1100 H-20Z','#3a2430')+cam('M700 1100 C760 960 980 930 940 850 C920 800 1000 780 1010 768 H1090 C1090 800 1050 830 1090 880 C1150 960 980 1010 1020 1100Z','#ff6a1a')+cam('M800 1100 C850 980 1040 950 1000 868 C990 830 1030 800 1046 776',s='#ffe04a',w=24)
+    for x,y,e in((180,900,1.2),(470,1000,1),(1380,940,1.1),(1700,1010,1.3),(1240,1040,.8),(640,880,.7)): s+=poli([(x-70*e,y),(x-50*e,y-50*e),(x-6*e,y-66*e),(x+44*e,y-34*e),(x+74*e,y)],'#6a4650')+poli([(x-20*e,y),(x+6*e,y-34*e),(x+40*e,y)],'#8a5c5e',5)+cam(f'M{x+30*e} {y-30*e} l{34*e} {-50*e}',s='#d0c0b8',w=7)
+    for x,y,e in((330,800,1.1),(1520,800,1.2),(110,700,.9),(1820,760,1),(880,610,.8)): s+=cam(f'M{x} {y} q{-44*e} {-46*e} {-8*e} {-104*e} q{6*e} {36*e} {24*e} {24*e} q{-4*e} {-46*e} {26*e} {-74*e} q{-2*e} {60*e} {28*e} {88*e} q{12*e} {44*e} {-28*e} {66*e}Z','#ff7a1a')+cam(f'M{x+8*e} {y} q{-18*e} {-26*e} {4*e} {-56*e} q{8*e} {26*e} {20*e} {30*e} q{4*e} {16*e} {-10*e} {26*e}Z','#ffe04a',w=4)
+    return s+''.join(cir(r.uniform(0,W),r.uniform(0,H),r.choice([3,4,5,7]),r.choice(['#ffb060','#ff7a2a','#d8c8c0']),0) for _ in range(120))
 def espectro():
     r=random.Random(7); s=ceu([(0,'#0a0420'),(.45,'#3a1070'),(.8,'#8a2ab8')])+estrelas(r,110,560)
     s+=f'<ellipse cx="960" cy="300" rx="560" ry="250" fill="#1a0638" opacity=".75"/>'+''.join(f'<path d="M{960+k*330} 210 q{-k*150} 10 {-k*220} 110 q{k*150} 20 {k*220} -110Z" fill="#e8a0ff"/><circle cx="{960+k*215}" cy="276" r="17" fill="#fff"/>' for k in(-1,1))
@@ -118,9 +137,9 @@ def espectro():
     for x,y,e in((130,880,1.2),(420,840,.8),(1500,845,.85),(1790,890,1.3),(700,1030,1.1),(1240,1035,1.15)): s+=''.join(poli([(x+a*e-14*e,y),(x+a*e+b*e,y-h*e),(x+a*e+14*e,y)],c,4) for a,b,h,c in((-26,-10,56,'#b04aff'),(24,8,64,'#c86aff'),(0,0,100,'#e8a0ff')))
     for x,y,e in((300,980,1),(980,900,.8),(1620,1010,1)): s+=cam(f'M{x-34*e} {y} v{-54*e} a{34*e} {34*e} 0 0 1 {68*e} 0 v{54*e} l{-17*e} {-14*e} l{-17*e} {14*e} l{-17*e} {-14*e}Z','#efe6ff',O,5)+cir(x-12*e,y-54*e,6*e,O,0)+cir(x+12*e,y-54*e,6*e,O,0)
     return s
-F=dict(porto=porto,brasil=brasil,gelo=gelo,cidade=cidade,espaco=espaco,dvm=dvm,espectro=espectro)
-CARTAO=dict(cidade=1290,espaco=1200,dvm=700)     # de onde se corta o cartão ao alto (x)
-SIMB=dict(cidade=f'<svg viewBox="0 0 256 256" width="256" height="256">{cir(128,128,116,"#3ab0b8",10)}'+poli([(70,190),(128,46),(188,190)],'#ffd070',9)+''.join(cir(x,y,13,'#d8402a',5) for x,y in((112,140),(146,160),(126,100)))+cam('M70 190 Q128 214 188 190',s='#b8703a',w=20)+'</svg>',
+F=dict(porto=porto,brasil=brasil,gelo=gelo,cidade=cidade,espaco=espaco,destruicao=destruicao,dvm=dvm,espectro=espectro)
+CARTAO=dict(cidade=1290,espaco=1200,destruicao=700,dvm=700)     # de onde se corta o cartão ao alto (x)
+SIMB=dict(destruicao=f'<svg viewBox="0 0 256 256" width="256" height="256">{cir(128,128,116,"#5a2430",10)}'+poli([(60,200),(60,96),(92,70),(108,104),(136,60),(160,96),(196,82),(196,200)],'#c86a50',9)+''.join(ret(x,y,22,28,'#2a1420',5) for x,y in((78,120),(118,130),(158,120)))+cam('M96 214 C110 180 150 186 138 150 C176 176 168 200 158 218Z','#ff9a2a',w=8)+'</svg>',cidade=f'<svg viewBox="0 0 256 256" width="256" height="256">{cir(128,128,116,"#3ab0b8",10)}'+poli([(70,190),(128,46),(188,190)],'#ffd070',9)+''.join(cir(x,y,13,'#d8402a',5) for x,y in((112,140),(146,160),(126,100)))+cam('M70 190 Q128 214 188 190',s='#b8703a',w=20)+'</svg>',
  espaco=f'<svg viewBox="0 0 256 256" width="256" height="256">{cir(128,128,116,"#2a1a70",10)}'+cir(128,124,54,'#ff9a5a',8)+cam('M58 160 C40 190 150 160 196 96 C214 66 184 74 172 82',w=22)+cam('M58 160 C40 190 150 160 196 96 C214 66 184 74 172 82',s='#ffe0a0',w=12)+'</svg>',
  dvm=f'<svg viewBox="0 0 256 256" width="256" height="256"><path d="M128 12 A116 116 0 0 0 128 244Z" fill="#2f6be0"/><path d="M128 12 A116 116 0 0 1 128 244Z" fill="#ff6a1a"/>'+cir(128,128,116,'none',10)+poli([(140,20),(96,132),(130,132),(112,236),(168,108),(132,108)],'#ffe04a',8)+'</svg>')
 if __name__=='__main__':

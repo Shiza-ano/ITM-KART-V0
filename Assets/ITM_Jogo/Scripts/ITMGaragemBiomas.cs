@@ -51,8 +51,9 @@ namespace ITMJogo
                 case 0: Porto(); break;
                 case 1: Brasil(); break;
                 case 2: Atlantico(); break;
-                case 3: Riviera(); break;     // Cidade Maluca
-                // Guerra no Espaço (4) e Espectro (5): a garagem escura, cada uma com a cor do seu capítulo
+                case 3: Faroeste(); break;    // Destruição (o Canyon)
+                case 4: Riviera(); break;     // Cidade Maluca
+                // Guerra no Espaço (5) e Espectro (6): a garagem escura, cada uma com a cor do seu bioma
                 default: Espectro(); break;
             }
             gt = null;

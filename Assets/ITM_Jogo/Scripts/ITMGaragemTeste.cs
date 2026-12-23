@@ -61,12 +61,17 @@ namespace ITMJogo
             new KartG("ESQUELETO T-REX", "trex", new[] { "e8dcc0", "5a7a3a", "3a3020", "8a7a5a", "itm", "c8ff5a" }),
             new KartG("DRAGÃO", "dragao", new[] { "d01a1a", "ffc93c", "6a0a0a", "f0b93a", "itm", "ff8a1f" }) { ia = true, pivosIA = new[] { 34.5f, 17.0f, 48.5f, 1.236f, 0.880f, 35.5f, 18.5f, -48.5f, 1.135f, 0.764f } },
             new KartG("JDM 09", "jdm", new[] { "d8202a", "f2f2f2", "2a0e10", "d8dde5", "itm", "ff3060" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
-            new KartG("FÓRMULA RIVIERA", "formula", new[] { "e02030", "f4f6f8", "1a1a1e", "d8dde5", "itm", "ff4060" }),
             new KartG("NAVE HOVER", "nave", new[] { "eef2f6", "3a8aff", "1a1c26", "2b2e36", "itm", "40c8ff" }),
             new KartG("NINJA", "ninja", new[] { "8a3cff", "c9a0ff", "1a1030", "1b1c22", "itm", "b040ff" }),   // v0.9x: LENDA novo feito por nós (lendas_v09v.py); o da IA fica desligado: { ia = true, pivosIA = new[] { 44.0f, 20.0f, 52.5f, 1.455f, 1.019f, 44.0f, 21.0f, -62.5f, 1.288f, 0.873f } }
             new KartG("PIZZA", "pizza", new[] { "c8102e", "ffc93c", "5a2a10", "f0b93a", "itm", "ffb040" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
-            new KartG("ABÓBORA ASSOMBRADA", "abobora", new[] { "ff7a1a", "6a2aa8", "3a1a0a", "2b2e36", "itm", "b040ff" }),
             new KartG("PESADELO", "pesadelo", new[] { "18181c", "ff2020", "0a0a0c", "2b2e36", "itm", "ff2020" }),   // v0.9v: LENDA novo, carro-jato imponente (lendas_v09v.py)
+            // 23/12: os 6 novos (Ferramentas/remake/lendas_56/lendas56d.py). Saíram a Fórmula e a Abóbora: 28 karts, 4 por bioma.
+            new KartG("KART SENNA", "senna", new[] { "ffd21a", "0f8a3c", "1546b8", "f0b93a", "itm", "3ae06a" }),
+            new KartG("MOTA DE NEVE", "motaneve", new[] { "1d7ff2", "ff5a1f", "0d1f3d", "d8dde5", "estrela", "9ff3ff" }, ",,,,"),
+            new KartG("LIMPA-NEVES", "limpaneves", new[] { "ff9a1f", "20232b", "20232b", "ffd84a", "itm", "ffd84a" }),
+            new KartG("MACA DE URGÊNCIA", "maca", new[] { "f3f7f8", "18b59a", "0f4f52", "d8dde5", "itm", "4affb0" }),
+            new KartG("MECHA", "mecha", new[] { "22345e", "ff7a1a", "171c2b", "c9d2de", "itm", "35e6ff" }),
+            new KartG("TRONO DE SOMBRAS", "sombras", new[] { "1a1226", "8a3cff", "08060d", "2a2036", "itm", "b45cff" }),
             new KartG("KART ITM COROA", "coroa", new[] { "121214", "ffc93c", "1c1c20", "e8b43a", "itm", "ffc93c" }),   // v0.9v: LENDA refeito por nós (lendas_v09v.py), já sem a malha da IA
         };
         public static readonly string[] NomesNivelIA = { "ESQUELETO", "CARROÇARIA", "PRIMÁRIO", "PINTURA", "LENDA" };
@@ -83,17 +88,9 @@ namespace ITMJogo
         //                                           TACO PIZZA BANANA JDM CHUV. BROCA NINJA TANQUE TRONO PESADELO DRAGÃO COROA
         // V2.1: raridade pelo bioma — Porto COMUM · Atlântico e Brasil RARO · Faroeste ÉPICO · Riviera e Espectro LENDÁRIO ·
         // a Coroa é a única CELESTIAL (o prémio final da história)
-        //                                          COLÉG RABEL ELÉTR TRONO CHUV TRENÓ VULC TANQ BANAN TACO FUSCA KOMBI BROCA DILIG TREX DRAG JDM FÓRM NAVE NINJA PIZZA FÚNEB PESAD COROA
-        static readonly int[] raridade =            { 0,    0,    0,    0,    1,   1,    1,   1,   1,    1,   1,    1,    2,    2,    2,   2,   3,  3,   3,   3,    3,    3,    3,    4 };
+        static readonly int[] raridade =            { 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 1, 2, 2, 3, 3, 3, 4 };
         static readonly string[] papel =
-        {
-            "o kart da escola: equilibrado", "barco do Douro: pesado e forte", "elétrico: rápido, demora a arrancar", "trono real: forte e estável",
-            "banheira a jato: equilibrado", "trenó: rapidíssimo, pouco forte", "vulcão: forte e quente", "um muro: lento e pesado",
-            "banana: ágil e leve", "taco: equilibrado", "carnaval: acelera e vira muito", "kombi: rápida e pesada",
-            "tuneladora: fortíssima", "diligência: ágil para o tamanho", "T-Rex: forte e rápido", "dragão: fogo rápido",
-            "JDM: arranque brutal", "fórmula: a mais rápida da Riviera", "nave: vira como ninguém", "ninja: acelera e vira muito",
-            "pizza do inferno: forte", "abóbora: pesada e assustadora", "pesadelo: rápido e forte", "o melhor em tudo",
-        };
+        { "o kart da escola: equilibrado", "barco do Douro: pesado e forte", "elétrico: rápido, demora a arrancar", "trono real: forte e estável", "banheira a jato: equilibrado", "trenó: rapidíssimo, pouco forte", "vulcão: forte e quente", "um muro: lento e pesado", "banana: ágil e leve", "taco: equilibrado", "carnaval: acelera e vira muito", "kombi: rápida e pesada", "tuneladora: fortíssima", "diligência: ágil para o tamanho", "T-Rex: forte e rápido", "dragão: fogo rápido", "JDM: arranque brutal", "nave: vira como ninguém", "ninja: acelera e vira muito", "pizza do inferno: forte", "pesadelo: rápido e forte", "homenagem a um campeão: agarra-se à curva", "mota de neve: leve e nervosa", "limpa-neves: leva tudo à frente", "maca: arranca como uma urgência", "mecha: um robô dobrado em kart, bom em tudo", "trono de sombras: pesado e assustador", "o melhor em tudo" };
         public static int Total { get { return Karts.Length; } }
         static Color CorLenda(KartG k, int i)
         {
@@ -141,7 +138,7 @@ namespace ITMJogo
             // V2.1 karts novos
             { "colegio", "40e0ff" }, { "rabelo", "e8a050" }, { "eletrico", "ffe040" }, { "treno", "bff4ff" }, { "vulcao", "ff5a1a" },
             { "fusca", "ff4fd8" }, { "kombi", "3ae8a0" }, { "diligencia", "e8c070" }, { "trex", "c8ff5a" }, { "formula", "ff2a2a" },
-            { "nave", "5ab0ff" }, { "abobora", "ff8a1a" },
+            { "nave", "5ab0ff" }, { "senna", "ffe02a" }, { "motaneve", "8ae8ff" }, { "limpaneves", "ffc21a" }, { "maca", "4affb0" }, { "mecha", "35e6ff" }, { "sombras", "b45cff" },
         };
         public static bool CorRasto(string id, out Color c)
         {
@@ -156,12 +153,13 @@ namespace ITMJogo
         public static string OndeSeGanha(int k)
         {
             string id = IdKart(k);
+            if (id == "coroa") return "COMPRA-SE · É PRECISA NA ÚLTIMA CORRIDA";
             for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
             {
                 var ks = ITMHistoria.Biomas[b].karts;
                 for (int i = 0; i < ks.Length; i++) if (ks[i] == id) return "HISTÓRIA · " + ITMHistoria.Biomas[b].nome + " · " + (i == 0 ? "AO ABRIR O CAPÍTULO" : i == ks.Length - 1 ? "VENCENDO O BOSS" : ks.Length > 3 && i == 1 ? "COM O 1.º DUELO" : "A MEIO DO CAPÍTULO");
             }
-            return id == "taco" ? "HISTÓRIA · COM " + ITMHistoria.EstrelasTaco + " ★" : id == "coroa" ? "HISTÓRIA · COM TODAS AS " + ITMHistoria.EstrelasMaxTotal + " ★" : "MODO HISTÓRIA";
+            return "MODO HISTÓRIA";
         }
 
         // V2.1p ADMIN: põe um kart no nível LENDA (10 gomos em cada coluna) ou no nível 1, sem gastar moedas
@@ -216,6 +214,19 @@ namespace ITMJogo
             PlayerPrefs.Save();
         }
 
+        // nível guardado de um kart (1 a 5), sem abrir a garagem
+        public static int NivelDe(string id)
+        {
+            foreach (var reg in PlayerPrefs.GetString("ITM_GaragemProgresso2", "").Split(';'))
+            {
+                int dp = reg.IndexOf(':'); if (dp < 0 || reg.Substring(0, dp) != id) continue;
+                var p = reg.Substring(dp + 1).Split(','); int t = 0, v;
+                for (int c = 0; c < 4 && c + 1 < p.Length; c++) if (int.TryParse(p[c + 1], out v)) t += v;
+                return NivelDeGomos(t);
+            }
+            return 1;
+        }
+
         // a garagem aberta pela história só mostra os karts do bioma, com o tema do bioma
         public static string[] FiltroKarts;
         public static int TemaBioma = -1;
@@ -233,7 +244,10 @@ namespace ITMJogo
         // Brasil 14/22/32/50, Espectro 26/40/56/86. A Coroa continua a só se ganhar.
         public static int PrecoJoias(int k)
         {
-            if (PrecoRaridade[Raridade(k)] < 0 || IdKart(k) == "coroa") return -1;   // 22/12: a Coroa tinha passado a vender-se por 86 joias (a raridade dela mudou); volta a só se ganhar
+            // 23/12: a COROA é o melhor kart do jogo e compra-se (é obrigatória, no LENDA, na última corrida). 60 joias: quem chega ao
+            // fim só com metade das estrelas já ganhou umas 200.
+            if (IdKart(k) == "coroa") return 60;
+            if (PrecoRaridade[Raridade(k)] < 0) return -1;
             int b, i; if (!BiomaDe(k, out b, out i)) return PrecoRaridade[Raridade(k)];
             int[] base_ = { 6, 10, 16, 26 }, passo = { 4, 6, 8, 12 };
             if (ITMHistoria.Biomas[b].karts.Length < 4) i = i == 0 ? 0 : i == ITMHistoria.Biomas[b].karts.Length - 1 ? 3 : 2;   // 23/12: capítulos com 3 karts = início, meio e boss
@@ -286,7 +300,7 @@ namespace ITMJogo
         // V2.1s RARIDADE PELO BIOMA, com a lógica das personagens (em todo o lado: história, free play, garagem, preços):
         // Porto COMUM · Atlântico RARO · Brasil SUPER RARO · Faroeste ÉPICO · Riviera MÍTICO · Espectro LENDÁRIO ·
         // a Coroa é a única CELESTIAL
-        static readonly int[] RaridadeBioma = { 0, 1, 2, 3, 4, 5 };
+        static readonly int[] RaridadeBioma = { 0, 1, 2, 3, 3, 4, 5 };   // 23/12: 7 biomas
         public const int Celestial = 6;
         public static int Raridade(int kart)
         {
@@ -295,7 +309,7 @@ namespace ITMJogo
             int b, i; return BiomaDe(k, out b, out i) ? RaridadeBioma[b] : raridade[k];
         }
         // V2.1s: velocidade máxima (LENDA) pela posição no bioma — o 4.º de cada bioma é o mais rápido
-        static readonly float[,] KmhBioma = { { 121, 123, 125, 127 }, { 126, 128, 129, 131 }, { 128, 129, 131, 133 }, { 132, 133, 135, 137 }, { 135, 136, 138, 140 }, { 137, 138, 140, 143 } };
+        static readonly float[,] KmhBioma = { { 121, 123, 125, 127 }, { 126, 128, 129, 131 }, { 128, 129, 131, 133 }, { 131, 132, 134, 136 }, { 133, 134, 136, 138 }, { 135, 136, 138, 140 }, { 137, 138, 140, 143 } };
         static float MaxKmh(int k) { int b, i; return BiomaDe(k, out b, out i) ? KmhBioma[b, i] : maxKmh[k]; }
         // v0.9x TESTE: +15 km/h na velocidade máxima de todos os karts (e do boss, para continuar a ser difícil). Pôr 0 para tirar.
         public const float TesteKmhExtra = 0f;   // V2.1l: o teste dos +15 km/h acabou (140 km/h no Trono comum era demais)
@@ -308,17 +322,18 @@ namespace ITMJogo
         //   LENDA: Taco 166 · Pizza 169 · Banana 171 · JDM 174 · Chuveiro 181 · Broca 186 · Ninja 190 · Tanque 197 ·
         //          Dragão 205 · Pesadelo 208 · Trono 218 · Coroa 219
         //                                        TACO   PIZZA  BANANA JDM    CHUV.  BROCA  NINJA  TANQUE TRONO  PESAD. DRAGÃO COROA
-        //                                        COLÉG  RABEL  ELÉTR  TRONO  CHUV   TRENÓ  VULC   TANQ   BANAN  TACO   FUSCA  KOMBI  BROCA  DILIG  TREX   DRAG   JDM    FÓRM   NAVE   NINJA  PIZZA  FÚNEB  PESAD  COROA
-        static readonly float[] maxKmh =        { 121,   123,   125,   127,   126,   128,   129,   131,   128,   129,   131,   133,   132,   133,   135,   137,   135,   136,   138,   137,   140,   138,   140,   143 };   // V2.1r: dentro de cada bioma o 4.º kart é o mais rápido
-        static readonly float[] maxAcel =       { 12.0f, 11.4f, 10.8f, 11.6f, 12.2f, 11.2f, 11.8f, 11.0f, 12.6f, 12.0f, 12.8f, 11.0f, 11.4f, 12.4f, 12.0f, 12.6f, 13.4f, 12.8f, 13.2f, 13.2f, 13.0f, 12.6f, 13.2f, 13.6f };
-        static readonly float[] maxMan =        { 4.25f, 4.10f, 3.95f, 4.05f, 4.25f, 4.10f, 4.05f, 3.90f, 4.40f, 4.25f, 4.35f, 4.00f, 3.95f, 4.35f, 4.05f, 4.30f, 4.45f, 4.55f, 4.60f, 4.55f, 4.40f, 4.30f, 4.45f, 4.60f };
-        static readonly float[] maxForca =      { 1.25f, 1.55f, 1.45f, 1.60f, 1.40f, 1.25f, 1.65f, 1.90f, 1.15f, 1.30f, 1.25f, 1.60f, 1.80f, 1.45f, 1.75f, 1.60f, 1.30f, 1.25f, 1.35f, 1.40f, 1.55f, 1.80f, 1.70f, 1.95f };
+        static readonly float[] maxKmh =        { 121, 123, 125, 127, 126, 128, 129, 131, 128, 129, 131, 133, 132, 133, 135, 137, 135, 138, 137, 140, 140, 131, 132, 130, 137, 139, 141, 143 };   // V2.1r: dentro de cada bioma o 4.º kart é o mais rápido
+        static readonly float[] maxAcel =       { 12.0f, 11.4f, 10.8f, 11.6f, 12.2f, 11.2f, 11.8f, 11.0f, 12.6f, 12.0f, 12.8f, 11.0f, 11.4f, 12.4f, 12.0f, 12.6f, 13.4f, 13.2f, 13.2f, 13.0f, 13.2f, 12.9f, 13.1f, 11.1f, 13.7f, 13.3f, 12.7f, 13.6f };
+        static readonly float[] maxMan =        { 4.25f, 4.10f, 3.95f, 4.05f, 4.25f, 4.10f, 4.05f, 3.90f, 4.40f, 4.25f, 4.35f, 4.00f, 3.95f, 4.35f, 4.05f, 4.30f, 4.45f, 4.60f, 4.55f, 4.40f, 4.45f, 4.52f, 4.42f, 3.92f, 4.38f, 4.48f, 4.12f, 4.60f };
+        static readonly float[] maxForca =      { 1.25f, 1.55f, 1.45f, 1.60f, 1.40f, 1.25f, 1.65f, 1.90f, 1.15f, 1.30f, 1.25f, 1.60f, 1.80f, 1.45f, 1.75f, 1.60f, 1.30f, 1.35f, 1.40f, 1.55f, 1.70f, 1.20f, 1.22f, 1.88f, 1.28f, 1.72f, 1.86f, 1.95f };
         static int K(int kart) { return Mathf.Clamp(kart, 0, raridade.Length - 1); }
         static float G(int gomos) { return Mathf.Clamp(gomos, 0, Segmentos) / (float)Segmentos; }
 
         // V2.1o: velocidade máxima do melhor kart do jogo no nível LENDA (os bots não passam disto)
         public static float KmhTopo(bool ab) { float m = 0f; foreach (var v in maxKmh) m = Mathf.Max(m, v); m += TesteKmhExtra; return ab ? m : m - 20f; }
 
+        // CORRIDA LIVRE (e online): 132 km/h nos A-B e 112 nos de 3 voltas para TODOS os karts; aceleração, curva, força e o traço LENDA contam na mesma
+        public static float KmhLivre(bool ab) { return ab ? 132f : 112f; }
         public static float Kmh(int kart, int gomosVel, bool ab)
         {
             int k = K(kart);
@@ -1463,7 +1478,7 @@ namespace ITMJogo
         // v0.9o: e com a RARIDADE do kart (×1 Comum ... ×2,6 Celestial): até LENDA ~11 000 moedas num Comum, ~28 000 num Celestial
         // V2 PREÇOS JUSTOS: LENDA de um Comum 10 600 → 7 860 moedas; Celestial 27 550 → 15 720 (os 12 karts 216 250 → 135 580)
         // V2.1l: melhorias 40 % mais baratas (os testers e a simulação: os LENDA demoravam muito a pagar)
-        int Preco(int s) { return Mathf.RoundToInt((45 + 22 * valores[atual, s] + 30 * (nivel - 1)) * (1f + 0.25f * Raridade(atual)) * 1.2f / 5f) * 5; }   // V2.1r: 2x mais caras (o kart inicial chegava ao máximo logo no início)
+        int Preco(int s) { return Mathf.RoundToInt((45 + 22 * valores[atual, s] + 30 * (nivel - 1)) * (IdKart(atual) == "coroa" ? 0.75f : 1f + 0.25f * Raridade(atual)) * 1.2f / 5f) * 5; }   // 23/12: a Coroa é obrigatória no fim, por isso aprimora-se barata (~7 000 moedas até LENDA; pela raridade seriam 25 000)   // V2.1r: 2x mais caras (o kart inicial chegava ao máximo logo no início)
         // quanto já se gastou em gomos em cada kart (o REPOR devolve tudo)
         static string ChaveGasto(int k) { return "ITM_GaragemGasto_" + IdKart(k); }
 

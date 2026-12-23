@@ -115,7 +115,7 @@ namespace ITMJogo
             bool ab = ITMPista.Atual != null && ITMPista.Atual.fimIdx > 0;
             int kartG = ITMGaragemTeste.KartDe(j2 ? 2 : 1);           // v0.9o: o jogador 2 tem o seu kart e os seus gomos
             int[] gomos = ITMGaragemTeste.GomosEscolhidos(j2 ? 2 : 1);
-            float kmhJog = ITMGaragemTeste.Kmh(kartG, gomos[0], ab);
+            float kmhJog = ITMHistoria.Ativo ? ITMGaragemTeste.Kmh(kartG, gomos[0], ab) : ITMGaragemTeste.KmhLivre(ab);   // 23/12: na corrida livre todos os karts têm a mesma velocidade máxima
             if (!bot && ITMGaragemTeste.DouradoComBonus(j2 ? 2 : 1)) kmhJog += ITMVariantes.BonusDourado;   // V2: dourado comprado com gemas
             // V2.1o: os bots normais nunca passam 2 % acima do teu kart nem o máximo do melhor kart do jogo (Coroa LENDA:
             // 141 km/h nos A-B, 121 nos de 3 voltas). Antes, no INSANO, iam a 1,01 × ritmo (até +9 %) e pareciam ter um kart melhor que o Coroa.

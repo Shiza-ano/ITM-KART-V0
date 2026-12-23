@@ -17,8 +17,8 @@ namespace ITMJogo
         public static readonly string[] CoresEquipa = { "FFFFFF", "3A7AF0", "FF7A1A" };
 
         // A EQUIPA DE CADA UM NA HISTÓRIA (escolhida pelo Augusto a 23/12/2026): 15 contra 15. O Paulo começa na Dino.
-        // Fora da história só muda uma coisa: a versão da equipa de origem também se ganha com maestria 3.
-        public const int NivelCasa = 3;
+        // Fora da história só muda uma coisa: a versão da equipa de ORIGEM vem de graça com a personagem; a da outra equipa ganha-se
+        // a dar-lhe pontos (evento de equipas).
         static readonly int[] TeamDino = { 0, 5, 8, 15, 12, 10, 11, 20, 29, 30, 37, 14, 1, 27, 28 }, TeamMagma = { 13, 21, 17, 23, 38, 31, 34, 36, 25, 26, 3, 16, 35, 22, 18 };
         public static int Casa(int id) { return System.Array.IndexOf(TeamDino, id) >= 0 ? 1 : System.Array.IndexOf(TeamMagma, id) >= 0 ? 2 : 0; }
 
@@ -41,7 +41,7 @@ namespace ITMJogo
                 // V2.1q: vencer o ESPECTRO no modo história abre TODOS os possuídos de uma vez — menos os 2 Imponentes
                 return !Imponente(id) && (PlayerPrefs.GetInt("ITM_TodosPossuidos", 0) == 1 || ITMHistoria.BiomaFeito(ITMHistoria.Biomas.Length - 1));
             }
-            return Pontos(id, EqDe(v)) >= Meta || EqDe(v) == Casa(id) && ITMMaestria.Nivel(id) >= NivelCasa;
+            return Pontos(id, EqDe(v)) >= Meta || EqDe(v) == Casa(id) && ITMLoja.PilotoDesbloqueado(id);
         }
 
         public static int BossesVencidos(int piloto)
@@ -59,7 +59,7 @@ namespace ITMJogo
                 return "vence o ESPECTRO no modo história (Reino do Espectro): abre todos os possuídos";
             }
             int eq = EqDe(v);
-            return "evento de equipas: " + Pontos(id, eq) + "/" + Meta + " pontos pela EQUIPA " + NomesEquipa[eq] + (eq == Casa(id) ? " ou maestria " + NivelCasa + " (é a equipa de origem: tem " + ITMMaestria.Nivel(id) + ")" : "");
+            return "evento de equipas: " + Pontos(id, eq) + "/" + Meta + " pontos pela EQUIPA " + NomesEquipa[eq] + (eq == Casa(id) ? " (é a equipa de origem: vem de graça com a personagem)" : "");
         }
 
         // fim de cada corrida: pontos para a personagem e para a semana da equipa

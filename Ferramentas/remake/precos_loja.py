@@ -23,9 +23,10 @@ rk=[int(x) for x in re.search(r'raridade =\s*\{([\d, ]+)\}',gar).group(1).split(
 bio=[re.findall(r'"(\w+)"',x) for x in re.findall(r'karts = new\[\] \{([^}]*)\}',his)]; bn=re.findall(r'new Bioma[^"]*?nome = "([^"]+)"',his,re.S) or ['']*6
 pk=[int(x) for x in re.search(r'PrecoKart = \{ ([^}]*)\}',gem).group(1).split(',')]
 def pj(k):
-    if pk[rk[k]]<0 or kn[k][1]=='coroa': return -1
+    if kn[k][1]=='coroa': return 60
+    if pk[rk[k]]<0: return -1
     for b,l in enumerate(bio):
-        if kn[k][1] in l: i=l.index(kn[k][1]); i=i if len(l)>3 else (0 if i==0 else 3 if i==len(l)-1 else 2); return [6,10,16,26][i]+[4,6,8,12][i]*b
+        if kn[k][1] in l: i=l.index(kn[k][1]); i=i if len(l)>3 else (0 if i==0 else 3 if i==len(l)-1 else 2); return [6,10,16,26][i]+[4,6,8,12][i]*min(b,5)
     return pk[rk[k]]
 P('# LOJA — o que se vende e quanto custa\n')
 P('*Ficheiro feito por `python3 Ferramentas/remake/precos_loja.py`, que lê os preços do próprio jogo. Para mudar um preço: muda-se no C# e corre-se outra vez.*\n')
@@ -39,7 +40,7 @@ P(f'| Emotes | {len(emotes)-1} | moedas | todos a {pe} | {n(se)} moedas |')
 P(f'| Móveis | {len(decos)} | moedas | {min(d[2] for d in decos)} a {n(max(d[2] for d in decos))} | {n(sd)} moedas |')
 op=[p for c in obras for _,p,_ in c if p]; P(f'| Obras | {len(op)} | moedas | {min(op)} a {n(max(op))} | {n(so)} moedas |')
 t=sd+so+se; P(f'\n**Comprar tudo o que é a moedas: {n(t)} moedas, ou seja, cerca de {t//CORR} vitórias no Normal** ou {t//450} no Insano.\n')
-P('## O que NÃO se vende (de propósito)\n\n- **Personagens base:** ganham-se na história, uma por mapa.\n- **Karts:** ganham-se todos a jogar; as joias só servem para os ter antes do tempo. A Coroa nunca se compra.\n- **Troca de joias por moedas:** saiu na V2.1 a teu pedido e continua fora.\n')
+P('## O que NÃO se vende (de propósito)\n\n- **Personagens base:** ganham-se na história, uma por mapa.\n- **Karts:** ganham-se todos a jogar; as joias só servem para os ter antes do tempo. A Coroa compra-se por 60 joias e é precisa, no LENDA (cerca de 7 000 moedas), na última corrida.\n- **Troca de joias por moedas:** saiu na V2.1 a teu pedido e continua fora.\n')
 P('## Móveis do galpão\n')
 for g,nome in enumerate(GR):
     l=sorted([d for d in decos if d[4]==g],key=lambda d:d[2]); P(f'### {nome} ({len(l)} peças, {n(sum(d[2] for d in l))} moedas)\n\n| Peça | Moedas | Vitórias (Normal) | Nota |\n|---|---:|---:|---|'); [P(f'| {d[1].capitalize()}{" **(nova)**" if d[5] else ""} | {n(d[2])} | {cor(d[2])} | {d[3]} |') for d in l]; P('')

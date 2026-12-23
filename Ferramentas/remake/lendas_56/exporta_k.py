@@ -3,11 +3,11 @@ Cada kart fica numa malha só com a cor em cada vértice (material "vivo"); as r
 L1 sucata: chassis de madeira, caixote, volante e um bocado do LENDA em cartão · L2 a carroçaria em chapa por pintar · L3 pintada ·
 L4 com poucas peças · L5 tudo (o salto grande é do 4 para o 5)."""
 import sys,os,math,struct,random; AQ=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,AQ)
-from nucleo import *; import lendas56c as L; import carnaval
+from nucleo import *; import lendas56c, lendas56d as L; import carnaval
 from scipy.spatial import cKDTree
 import fast_simplification as fs
 L.F['fusca']=carnaval.k_fusca; L.TINTA['fusca']=carnaval.TINTA_FUSCA
-NOVOS='jdm formula pesadelo nave trex banana taco pizza tanque kombi eletrico rabelo diligencia treno chuveiro colegio broca fusca coroa'.split()
+NOVOS='jdm formula pesadelo nave trex banana taco pizza tanque kombi eletrico rabelo diligencia treno chuveiro colegio broca fusca coroa mecha senna motaneve limpaneves maca sombras'.split()
 TAG=[None]
 def marca(nome):
     f=getattr(K,nome)
@@ -105,7 +105,7 @@ def faz(k,prev=None):
     macicas=[o for o in simples if np.ptp(pts(o),0).min()>3.2 and cheia(o)>.1]
     def escolhe(n_,lim,de=None): 
         cand=(simples if de is None else de)[:lim]; ids=[res.index(o) for o in corpo+mec+bv+cand]; sub=[res[i] for i in ids]; q=ligadas(sub,list(range(len(corpo+mec)))) if corpo+mec else set(range(len(sub))); return [sub[i] for i in range(len(corpo+mec+bv),len(sub)) if i in q][:n_]
-    e3=escolhe(max(2,len(ex)//14),max(6,len(ex)//8)); e4=escolhe(max(5,int(len(simples)*.22)),int(len(simples)*.34)+4); e1=[] if k in('kombi','eletrico','coroa','nave','trex','colegio') else escolhe(2,10,macicas) if corpo else (macicas or ex)[:3]
+    e3=escolhe(max(2,len(ex)//14),max(6,len(ex)//8)); e4=escolhe(max(5,int(len(simples)*.22)),int(len(simples)*.34)+4); e1=[] if k in('kombi','eletrico','coroa','nave','trex','colegio','limpaneves','sombras') else escolhe(2,10,macicas) if corpo else (macicas or ex)[:3]
     def monta(itens,limite):
         Q=[]; tt=sum(tot(O) for O,_ in itens) or 1; q=min(1,limite/tt); 
         for O,mu in itens:
@@ -121,7 +121,7 @@ def faz(k,prev=None):
             if r: o=cubo(tuple(r+nn*.3),(18,13,1)); o.rotation_euler=nn.to_track_quat('Z','Y').to_euler(); s.p(o,'FERR' if j%2 else 'CHAPA')
     rem=s.pecas[a0:]
     N1=[(suc,None),(bv,velho),(e1,cartao)]; 
-    if not corpo or k in('tanque','broca'): N1=[(suc,None),(bv,velho),(mec,velho),(e1,cartao)]
+    if not corpo or k in('tanque','broca','motaneve'): N1=[(suc,None),(bv,velho),(mec,velho),(e1,cartao)]
     N={1:N1,2:[(corpo,lata),(mec,velho),(bv,velho),(rem,None),(e3[:1],lata)],3:[(corpo,gasto),(mec,None),(bv,None),(e3,gasto)],4:[(corpo,None),(mec,None),(bv,None),(e4,None)],5:[(fica,None)]}
     if k in ANT14: N={5:N[5]}
     for nv,it in N.items(): grava(f'kg_{k}_{nv}',monta(it,{1:6000,2:9000,3:11000,4:14000,5:26000}[nv]))

@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ITMJogo
 {
     // MODO HISTÓRIA (refeito a 23/12/2026; a ideia toda está em REMAKE/HISTORIA.md): TEAM DINO contra TEAM MAGMA.
-    // 6 capítulos, 30 mapas (lugares decididos pelo Augusto a 23/12/2026); cada mapa liberta UMA personagem e tem só 3 coisas:
+    // 7 biomas de 5 mapas (lugares decididos pelo Augusto a 23/12/2026); cada mapa liberta UMA personagem e tem só 3 coisas:
     //   CORRIDA (até 3 ★) · UM DESAFIO, diferente de mapa para mapa: fruta, cronómetro ou caçada (até 3 ★) · DUELO (abre com 3 ★).
     // O duelo é 1 corrida; nos bosses (o último mapa do capítulo) e no Magma são 3 rondas. O boss abre com METADE das ★ dos outros mapas.
     // Os mapas abrem 2 a 2 e mais 1 por cada 3 ★ ou por cada duelo ganho: quem encrava num pode seguir.
@@ -14,9 +15,9 @@ namespace ITMJogo
         {
             public string nome, cena, frase; public bool troco; public int personagem, desafio;   // desafio: 1 fruta · 2 cronómetro · 3 caçada
         }
-        public static readonly string[] IdsBioma = { "porto", "brasil", "gelo", "cidade", "espaco", "espectro" };
+        public static readonly string[] IdsBioma = { "porto", "brasil", "gelo", "destruicao", "cidade", "espaco", "espectro" };
         // cartões ao alto dos capítulos (os antigos dos biomas serviram para 4) e fundo grande de cada um (Ferramentas/capitulos_fundos.py)
-        static readonly string[] artes = { "porto", "brasil", "atlantico", "cidade", "espaco", "espectro" };
+        static readonly string[] artes = { "porto", "brasil", "atlantico", "destruicao", "cidade", "espaco", "espectro" };
         public static string Arte(int b) { return "Biomas/" + artes[Mathf.Clamp(b, 0, artes.Length - 1)]; }
         public static string Simbolo(int b) { return "Biomas/s_" + artes[Mathf.Clamp(b, 0, artes.Length - 1)]; }
         public static string Fundo(int b) { return "Capitulos/" + IdsBioma[Mathf.Clamp(b, 0, IdsBioma.Length - 1)]; }
@@ -32,53 +33,75 @@ namespace ITMJogo
 
         // TUDO o que se muda na história está aqui: ordem, mapas, quem se liberta, desafio, frase e karts.
         // karts: o 1.º ao abrir o capítulo, o último com o boss e os do meio pelo caminho (com 4 karts, o 2.º vem com o 1.º duelo ganho).
-        public static readonly Bioma[] Biomas =
+        // O PLANO tem os 35 mapas; os que ainda não foram construídos (sem entrada no ITMMapas) ficam de fora de Biomas e entram sozinhos
+        // quando existirem. Até lá, a personagem desse mapa é dada com o boss do capítulo. personagem = -1: ainda por
+        // fazer. Trocas quando existirem: Ribeira Abaixo = Tiago (a Francesinha passa para o Aeroporto) e Queda = Dyaze (o Dragão para a Gruta).
+        public static readonly Bioma[] Plano =
         {
             new Bioma { nome = "PORTO", frase = "Chega um convite: torneio Team Dino contra Team Magma.", cor = "2F6BEA", foto = "Mapas/porto_ab",
                 karts = new[] { "colegio", "rabelo", "eletrico", "trono" }, pistas = new[] {
                 new Pista { nome = "COLÉGIO DE GAIA", cena = "ITM_Colgaia", personagem = 15, desafio = 1, frase = "A MJC marca falta a quem chegar em último." },
                 new Pista { nome = "PORTO", cena = "ITM_Porto", personagem = 23, desafio = 3, frase = "O Guna conhece os atalhos todos. Todos." },
                 new Pista { nome = "RIBEIRA DE GAIA", cena = "ITM_CavesGaia", personagem = 18, desafio = 2, frase = "O Vicente veio de iate. Estacionou mal." },
-                new Pista { nome = "PORTO · RIBEIRA ABAIXO", cena = "ITM_PortoAB", personagem = 16, desafio = 2, frase = "Cuidado: a Francesinha larga molho." } } },
-            new Bioma { nome = "BRASIL", frase = "Sete pistas e um público que aplaude sempre nos mesmos 3 segundos.", cor = "2F9E4A", foto = "Mapas/rio_ab",
-                karts = new[] { "banana", "fusca", "kombi" }, pistas = new[] {
+                new Pista { nome = "PORTO · RIBEIRA ABAIXO", cena = "ITM_PortoAB", personagem = 16, desafio = 2, frase = "Cuidado: a Francesinha larga molho." },
+                new Pista { nome = "AEROPORTO", cena = "ITM_Aeroporto", personagem = 16, desafio = 2, frase = "O tempo está estranho. O voo sai na mesma." } } },
+            new Bioma { nome = "BRASIL", frase = "Um público que aplaude sempre nos mesmos 3 segundos.", cor = "2F9E4A", foto = "Mapas/rio_ab",
+                karts = new[] { "banana", "kombi", "fusca", "senna" }, pistas = new[] {
                 new Pista { nome = "RIO DE JANEIRO", cena = "ITM_Favela", personagem = 22, desafio = 3, frase = "O Cria joga em casa." },
-                new Pista { nome = "RIO · MORRO ABAIXO", cena = "ITM_RioAB", personagem = 11, desafio = 2, frase = "Sempre a descer. Os travões são opcionais." },
-                new Pista { nome = "25 DE MARÇO", cena = "ITM_25Marco", personagem = 28, desafio = 3, frase = "Compra 2, leva 3. O 3.º é roxo." },
                 new Pista { nome = "LIBERDADE", cena = "ITM_Liberdade", personagem = 30, desafio = 1, frase = "A Mei Vox canta em todas as curvas. Afinada." },
-                new Pista { nome = "AVENIDA PAULISTA", cena = "ITM_Paulista", personagem = 29, desafio = 2, frase = "Ao domingo fecha aos carros. Hoje não." },
                 new Pista { nome = "NEO QUÍMICA ARENA", cena = "ITM_Arena", personagem = 27, desafio = 3, frase = "São 4 adeptos copiados 200 vezes." },
-                new Pista { nome = "SÃO PAULO · MINHOCÃO", cena = "ITM_Minhocao", personagem = 12, desafio = 2, frase = "O Santos corre à noite, de fato e gravata." } } },
-            new Bioma { nome = "GELO", frase = "Até o Canyon tem neve. Ninguém sabe explicar.", cor = "2FA8A0", foto = "Mapas/evereste_ab",
-                karts = new[] { "treno", "diligencia", "vulcao", "tanque" }, pistas = new[] {
-                new Pista { nome = "AÇORES · SETE CIDADES", cena = "ITM_Descida", personagem = 14, desafio = 1, frase = "O .PNG Guy não deixa pegadas na neve. Nem sombra." },
+                new Pista { nome = "SÃO PAULO · MINHOCÃO", cena = "ITM_Minhocao", personagem = 28, desafio = 2, frase = "Vende-se coxinha em todas as saídas. Todas." },
+                new Pista { nome = "SAMBÓDROMO", cena = "ITM_Sambodromo", personagem = 12, desafio = 3, frase = "O Santos desfila de fato e gravata." } } },
+            new Bioma { nome = "GELO", frase = "A neve está a derreter. Por baixo há qualquer coisa a arder.", cor = "2FA8A0", foto = "Mapas/evereste_ab",
+                karts = new[] { "treno", "motaneve", "limpaneves", "vulcao" }, pistas = new[] {
                 new Pista { nome = "LAPÓNIA · ROVANIEMI", cena = "ITM_Natal", personagem = 10, desafio = 3, frase = "O Mourão perguntou se a neve é obrigatória." },
-                new Pista { nome = "CANYON", cena = "ITM_Canyon", personagem = 1, desafio = 3, frase = "O Kuma hibernava aqui. Hibernava." },
-                new Pista { nome = "CANYON · DESFILADEIRO", cena = "ITM_CanyonAB", personagem = 25, desafio = 1, frase = "A Mentelisa já sabe para que lado vais virar." },
-                new Pista { nome = "MONTE EVERESTE", cena = "ITM_Evereste", personagem = 20, desafio = 2, frase = "O Hélder trouxe a prancha. Neve também é água." } } },
+                new Pista { nome = "LAGO GELADO", cena = "ITM_LagoGelado", personagem = 14, desafio = 1, frase = "O .PNG Guy não se reflete no gelo." },
+                new Pista { nome = "MONTE EVERESTE", cena = "ITM_Evereste", personagem = 20, desafio = 2, frase = "O Hélder trouxe a prancha. Neve também é água." },
+                new Pista { nome = "O DEGELO", cena = "ITM_Degelo", personagem = 1, desafio = 3, frase = "O Kuma hibernava aqui. Hibernava." },
+                new Pista { nome = "GRUTA DE GELO", cena = "ITM_GrutaGelo", personagem = 26, desafio = 2, frase = "O fumo roxo vem lá do fundo." } } },
+            new Bioma { nome = "DESTRUIÇÃO", frase = "São os mesmos sítios. O Magma já passou por aqui.", cor = "E8562A", foto = "Mapas/canyon_ab",
+                karts = new[] { "tanque", "broca", "trex", "diligencia" }, pistas = new[] {
+                new Pista { nome = "PORTO EM RUÍNAS", cena = "ITM_PortoRuinas", personagem = -1, desafio = 3, frase = "Já cá estiveste. Estava inteiro." },
+                new Pista { nome = "PAULISTA EM RUÍNAS", cena = "ITM_PaulistaRuinas", personagem = 29, desafio = 2, frase = "A Paula veio buscar o que restou." },
+                new Pista { nome = "COLÉGIO EM RUÍNAS", cena = "ITM_ColegioRuinas", personagem = -1, desafio = 1, frase = "Hoje não há aulas." },
+                new Pista { nome = "CANYON", cena = "ITM_Canyon", personagem = 11, desafio = 3, frase = "O Jhonny B. diz que aqui está tudo bem." },
+                new Pista { nome = "CANYON · DESFILADEIRO", cena = "ITM_CanyonAB", personagem = 35, desafio = 1, frase = "A nave está à espera lá em baixo." } } },
             new Bioma { nome = "CIDADE MALUCA", frase = "Nada aqui faz sentido. Nem as regras.", cor = "E0389A", foto = "Mapas/hospital",
-                karts = new[] { "pizza", "jdm", "formula" }, pistas = new[] {
+                karts = new[] { "jdm", "taco", "maca", "pizza" }, pistas = new[] {
                 new Pista { nome = "HOSPITAL DO DOUTOR", cena = "ITM_Hospital", personagem = 34, desafio = 1, frase = "O Doutor receita velocidade, de 8 em 8 horas." },
                 new Pista { nome = "BOLSA CRIPTO", cena = "ITM_BolsaCripto", personagem = 37, desafio = 2, frase = "O Francisco garante que é só subir." },
                 new Pista { nome = "CLUBE DE LITERATURA", cena = "ITM_ClubeLiteratura", personagem = 38, desafio = 1, frase = "Silêncio na sala. Os motores contam." },
                 new Pista { nome = "MÓNACO", cena = "ITM_Monaco", personagem = 31, desafio = 2, frase = "O Rui Turbo já deu 40 voltas à tua espera." },
                 new Pista { nome = "PIZZARIA ABANDONADA", cena = "ITM_Pizzaria", personagem = 3, desafio = 3, frase = "Não olhes para o palco." } } },
             new Bioma { nome = "GUERRA NO ESPAÇO", frase = "Ninguém sabe quem começou a guerra. Toda a gente dispara.", cor = "6A4AF0", foto = "Mapas/reentrada_ab",
-                karts = new[] { "chuveiro", "broca", "nave", "ninja" }, pistas = new[] {
+                karts = new[] { "chuveiro", "nave", "ninja", "mecha" }, pistas = new[] {
+                new Pista { nome = "PORTO SEGURO", cena = "ITM_PortoSeguro", personagem = -1, desafio = 1, frase = "A malta esperou por ti." },
                 new Pista { nome = "BASE MECHA", cena = "ITM_Mecha", personagem = 8, desafio = 3, frase = "O Team Dino Guy grita por ti em cada curva." },
-                new Pista { nome = "GALACTIC WAR", cena = "ITM_Galactico", personagem = 35, desafio = 1, frase = "O Prepúcio trouxe a guitarra. No espaço não se ouve." },
-                new Pista { nome = "BASE MECHA · AUTODESTRUIÇÃO", cena = "ITM_Autodestruicao", personagem = 17, desafio = 2, frase = "O João o Sujo só queria um chuveiro. Carregou no botão errado." },
-                new Pista { nome = "GALACTIC WAR · REENTRADA", cena = "ITM_Reentrada", personagem = 36, desafio = 2, frase = "O Aurélio cai com muita elegância." } } },
+                new Pista { nome = "GALACTIC WAR", cena = "ITM_Galactico", personagem = 25, desafio = 1, frase = "A Mentelisa já sabe para que lado vais virar." },
+                new Pista { nome = "GALACTIC WAR · REENTRADA", cena = "ITM_Reentrada", personagem = 36, desafio = 2, frase = "O Aurélio cai com muita elegância." },
+                new Pista { nome = "BASE MECHA · AUTODESTRUIÇÃO", cena = "ITM_Autodestruicao", personagem = 17, desafio = 2, frase = "O João o Sujo só queria um chuveiro. Carregou no botão errado." } } },
             new Bioma { nome = "ESPECTRO", frase = "O piloto que nunca aparecia na fotografia.", cor = "B040FF", foto = "Mapas/espectro_ab",
-                karts = new[] { "trex", "abobora", "dragao", "pesadelo" }, pistas = new[] {
+                karts = new[] { "dragao", "pesadelo", "sombras", "coroa" }, pistas = new[] {
                 new Pista { nome = "DINO vs MAGMA", cena = "ITM_Batalha", personagem = 5, desafio = 3, frase = "O Dino está cansado, mas ainda corre." },
                 new Pista { nome = "RIO DE LAVA", cena = "ITM_RioLava", personagem = 13, desafio = 2, frase = "O Magma não perde há milhões de anos." },
                 new Pista { nome = "MECHA vs ESPECTRO", cena = "ITM_MechaEspectro", personagem = 2, desafio = 3, frase = "O fato Mecha é teu, se o apanhares." },
-                new Pista { nome = "QUEDA DO ESPECTRO", cena = "ITM_EspectroAB", personagem = 26, desafio = 2, frase = "O Dragão Azul está preso aqui há 900 anos. Ou desde terça." },
+                new Pista { nome = "QUEDA DO ESPECTRO", cena = "ITM_EspectroAB", personagem = 26, desafio = 2, frase = "Há alguém acorrentado lá em baixo." },
                 new Pista { nome = "REINO DO ESPECTRO", cena = "ITM_Espectro", personagem = 21, desafio = 1, frase = "3 voltas. Ele contra a malta toda." } } }
         };
 
-        public const int NEventos = 5, EventoDesbloqueio = 4, EstrelasTaco = 90;
+        public static readonly Bioma[] Biomas = SoOsQueExistem();
+        static Bioma[] SoOsQueExistem()
+        {
+            var l = new Bioma[Plano.Length];
+            for (int b = 0; b < l.Length; b++)
+            {
+                l[b] = Plano[b]; var ps = new List<Pista>();
+                foreach (var p in Plano[b].pistas) if (ITMMapas.Indice(p.cena) >= 0) ps.Add(p);
+                l[b].pistas = ps.ToArray();
+            }
+            return l;
+        }
+        public const int NEventos = 5, EventoDesbloqueio = 4;
         public static int NPistas(int b) { return Biomas[Mathf.Clamp(b, 0, Biomas.Length - 1)].pistas.Length; }
         public static int PistaBoss(int b) { return NPistas(b) - 1; }
         public static bool EBoss(int b, int p) { return p == PistaBoss(b); }
@@ -145,9 +168,17 @@ namespace ITMJogo
         }
         public static int EstrelasParaDesbloqueio(int b, int p) { return EBoss(b, p) ? 0 : 3; }
         public static int EstrelasBiomaParaBoss(int b) { return 3 * (NPistas(b) - 1); }   // metade: Porto 12 de 24, Brasil 18 de 36...
+        // A ÚLTIMA CORRIDA faz-se com o KART COROA no nível LENDA (pedido do Augusto): "" = já o tens
+        static bool EFinal(int b, int p) { return b == Biomas.Length - 1 && EBoss(b, p); }
+        public static string FaltaCoroa(int b, int p)
+        {
+            if (!EFinal(b, p) || Adm) return "";
+            if (!Tem("coroa")) return "compra o KART COROA";
+            int n = ITMGaragemTeste.NivelDe("coroa"); return n >= 5 ? "" : "melhora o KART COROA até LENDA (está no nível " + n + ")";
+        }
         public static bool DesbloqueioAberto(int b, int p)
         {
-            if (!PistaAberta(b, p)) return false;
+            if (!PistaAberta(b, p) || FaltaCoroa(b, p) != "") return false;
             return Adm || PistaFeita(b, p) || EstrelasPista(b, p) >= EstrelasParaDesbloqueio(b, p);
         }
         // o que falta para abrir ("" se já está aberto)
@@ -155,6 +186,7 @@ namespace ITMJogo
         {
             if (DesbloqueioAberto(b, p)) return "";
             if (!PistaAberta(b, p)) return FaltaPista(b, p);
+            if (FaltaCoroa(b, p) != "") return FaltaCoroa(b, p);
             int f = EstrelasParaDesbloqueio(b, p) - EstrelasPista(b, p); return "falta" + (f > 1 ? "m " : " ") + f + " ★ neste mapa";
         }
         public static string FaltaPista(int b, int p)
@@ -217,14 +249,14 @@ namespace ITMJogo
         }
 
         // ------------------------------------------------------------ regras da corrida
-        public static int Dificuldade { get { return new[] { 1, 1, 2, 2, 3, 3 }[Mathf.Clamp(B, 0, 5)]; } }
+        public static int Dificuldade { get { return new[] { 1, 1, 1, 2, 2, 3, 3 }[Mathf.Clamp(B, 0, 6)]; } }
         // V2.1q: os rivais do desbloqueio ficam mais fortes de bioma para bioma (Porto 0,55/0,70/0,85 ... Espectro 0,95/1/1)
         public static float HabilidadeBots
         {
             get
             {
-                if (EmDesbloqueio) return Mathf.Min(1f, 0.70f + 0.06f * Mathf.Clamp(B, 0, 5) + 0.13f * Mathf.Clamp(RondaAtual, 0, 2) + (DueloBoss(B, P) ? 0.05f : 0f));
-                return new[] { 0.68f, 0.75f, 0.82f, 0.89f, 0.95f, 1f }[Mathf.Clamp(B, 0, 5)];   // V2.1s: mais difíceis   // V2.1r: mais difíceis (eram 0,45 ... 1)
+                if (EmDesbloqueio) return Mathf.Min(1f, 0.70f + 0.05f * Mathf.Clamp(B, 0, 6) + 0.13f * Mathf.Clamp(RondaAtual, 0, 2) + (DueloBoss(B, P) ? 0.05f : 0f));
+                return new[] { 0.68f, 0.74f, 0.80f, 0.86f, 0.91f, 0.96f, 1f }[Mathf.Clamp(B, 0, 6)];   // V2.1s: mais difíceis   // V2.1r: mais difíceis (eram 0,45 ... 1)
             }
         }
         // velocidade do rival no desbloqueio: perto da do jogador e cada ronda um pouco mais (o boss do bioma ainda mais)
@@ -278,7 +310,7 @@ namespace ITMJogo
         {
             string n = ITMPersonagens.ITMElenco.Nomes[Rival(B, P)].ToUpperInvariant();
             bool magma = ITMEquipas.Casa(Rival(B, P)) == 2; int nr = RondasPara(B, P);
-            if (EmFinal) return derrota ? "...AMANHÃ HÁ OUTRA?" : new[] { "PRIMEIRO, AS VOSSAS SOMBRAS.", "TROQUEM DE PILOTO À VONTADE. EU NÃO ME CANSO.", "TODOS CONTRA MIM? FINALMENTE TENHO COM QUEM CORRER." }[Mathf.Clamp(RondaAtual, 0, 2)];
+            if (EmFinal) return derrota ? "ISTO NÃO ACABA AQUI." : new[] { "PRIMEIRO, AS VOSSAS SOMBRAS.", "TROQUEM DE PILOTO À VONTADE. EU NÃO ME CANSO.", "JÁ GANHEI ESTA CORRIDA NOUTRO MUNDO." }[Mathf.Clamp(RondaAtual, 0, 2)];
             if (derrota) return RondaAtual >= nr - 1 ? (magma ? "ESTÁ BEM, MUDO DE EQUIPA. MAS FICO COM O BONÉ." : "BOA! VAMOS JUNTOS, TEAM DINO!") : "SORTE DE PRINCIPIANTE. A PRÓXIMA RONDA É MAIS A SÉRIO!";
             if (nr == 1) return magma ? n + ": A TEAM MAGMA NÃO PERDE!" : n + ": MOSTRA-ME O QUE VALES, COLEGA.";
             string[] f = { n + " DESAFIA-TE! VAMOS VER SE AGUENTAS O MEU RITMO.", "RONDA 2: AGORA JÁ NÃO ESTOU A BRINCAR.", "RONDA FINAL. SE GANHARES, CORRO NA TUA EQUIPA." };
@@ -307,6 +339,7 @@ namespace ITMJogo
         // nas corridas da história só os karts do bioma: se o escolhido não for de cá, usa o melhor que tens daqui
         public static void KartDoBioma()
         {
+            if (EmFinal && Tem("coroa")) { ITMGaragemTeste.PrepararKartCorrida("coroa"); return; }
             var ks = BiomaAtual.karts;
             string atual = ITMGaragemTeste.IdKart(ITMGaragemTeste.KartAtual());
             foreach (var id in ks) if (id == atual && Tem(id)) { ITMGaragemTeste.PrepararKartCorrida(id); return; }
@@ -383,7 +416,6 @@ namespace ITMJogo
                 int joias = pistaDepois / 3 - pistaAntes / 3;   // 1 joia a cada 3 estrelas novas na pista
                 if (joias > 0) ITMGemas.Ganhar(joias, "estrelas da história");
                 r.premio = "+" + moedas + " moedas" + (joias > 0 ? " · +" + joias + " joia" + (joias > 1 ? "s" : "") : "");
-                KartsDasEstrelas();
                 if (EstrelasBioma(b) >= EstrelasMax(b) && PlayerPrefs.GetInt(K("T", b, -1), 0) == 0)
                 {
                     PlayerPrefs.SetInt(K("T", b, -1), 1);
@@ -413,10 +445,13 @@ namespace ITMJogo
                 if (id == Magma) ITMGemas.Ganhar(ITMGemas.PorBoss, "o Magma caiu");
                 ITMAvisos.Mostrar("PERSONAGEM NOVA: " + nm, "Já a podes escolher na garagem.", ITMUI.Amarelo);
             }
+            if (id < 0) { ITMLoja.Ganhar(150); r.texto = "DUELO GANHO!"; }
             KartsDoCapitulo(b, ref r);
             if (EBoss(b, p))
             {
                 r.biomaFeito = true;
+                foreach (var pp in Plano[b].pistas)   // personagens de mapas que ainda não existem
+                    if (pp.personagem >= 0 && ITMMapas.Indice(pp.cena) < 0 && !ITMLoja.PilotoDesbloqueado(pp.personagem)) { ITMLoja.DarPiloto(pp.personagem); extra += " · " + ITMPersonagens.ITMElenco.Nomes[pp.personagem].ToUpperInvariant() + " VEIO TAMBÉM"; }
                 ITMGemas.Ganhar(ITMGemas.PorBoss, "boss: " + bi.nome);
                 if (b + 1 < Biomas.Length)
                 {
@@ -442,16 +477,11 @@ namespace ITMJogo
         // karts do capítulo pelo que já fizeste (dar duas vezes não faz mal)
         static void KartsDoCapitulo(int b, ref Resultado r)
         {
+            if (b >= Biomas.Length) return;
             var ks = Biomas[b].karts; int meio = Mathf.Max(1, NPistas(b) / 2), f = Feitas(b), n = 1;
             if (ks.Length > 3) { if (f >= 1) n = 2; if (f >= meio) n = 3; } else if (f >= meio) n = 2;
             if (BiomaFeito(b)) n = ks.Length;
-            for (int i = 0; i < n; i++) if (!Tem(ks[i])) { Dar(ks[i]); int ki = ITMGaragemTeste.IndiceKart(ks[i]); r.texto += " · KART NOVO: " + (ki >= 0 ? ITMGaragemTeste.NomeKart(ki) : ks[i].ToUpperInvariant()); }
-        }
-        static void KartsDasEstrelas()
-        {
-            int t = EstrelasTotal();
-            if (t >= EstrelasTaco && !Tem("taco")) { Dar("taco"); ITMAvisos.Mostrar("KART NOVO: TACO", EstrelasTaco + " ★ na história", ITMUI.Amarelo); }
-            if (t >= EstrelasMaxTotal && !Tem("coroa")) { Dar("coroa"); ITMAvisos.Mostrar("KART NOVO: ITM COROA", "todas as " + EstrelasMaxTotal + " ★ da história", ITMUI.Amarelo); }
+            for (int i = 0; i < n; i++) if (ks[i] != "coroa" && !Tem(ks[i])) { Dar(ks[i]); int ki = ITMGaragemTeste.IndiceKart(ks[i]); r.texto += " · KART NOVO: " + (ki >= 0 ? ITMGaragemTeste.NomeKart(ki) : ks[i].ToUpperInvariant()); }
         }
     }
 }
