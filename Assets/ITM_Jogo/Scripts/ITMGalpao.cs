@@ -325,7 +325,7 @@ namespace ITMJogo
             RenderSettings.ambientLight = luzes ? new Color(0.98f, 0.98f, 1.03f) : new Color(0.62f, 0.62f, 0.70f);
             var clima = ITMObras.Em(ITMObras.Luz).tipo; if (clima == "quente") RenderSettings.ambientLight *= new Color(1f, 0.86f, 0.70f); else if (clima == "noite") RenderSettings.ambientLight = new Color(0.24f, 0.24f, 0.38f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = CorCeu; RenderSettings.fogStartDistance = 70f; RenderSettings.fogEndDistance = 190f;
-            RenderSettings.skybox = null;
+            RenderSettings.skybox = null; CeuDaRua();
         }
 
         // ------------------------------------------------------------ karts (parede do fundo)
@@ -499,8 +499,8 @@ namespace ITMJogo
         void Patio()
         {
             var g = new GameObject("Patio").transform; g.SetParent(raiz, false);
-            var relva = M("5f9a44", 0f, 0.1f); var calc = M("a39b8c", 0f, 0.2f); var calc2 = M("948c7d", 0f, 0.2f); var asf = M("4a4e58", 0f, 0.25f);
-            Cubo(g, new Vector3(0, -0.3f, 60f), new Vector3(260f, 0.5f, 260f), relva);
+            var cp = CoresPatio; var calc = M(cp[1], 0f, 0.2f); var calc2 = M(cp[2], 0f, 0.2f); var asf = M(cp[3], 0f, 0.25f);
+            Chao(g, Rua == "rua_normal" ? "relva" : Rua == "rua_mecha" ? "k5_painel" : "k5_terra", Rua == "rua_normal" ? "d8e8c0" : cp[0], new Vector3(0, -0.3f, 60f), new Vector3(300f, 0.5f, 300f), Rua == "rua_normal" ? 6f : 8f);
             Colisor(g, new Vector3(0, -0.25f, 30f), new Vector3(60f, 0.5f, 34f));
             for (int i = 0; i < 11; i++) for (int j = 0; j < 8; j++) Cubo(g, new Vector3(-20f + i * 4f, -0.04f, 17f + j * 4f), new Vector3(3.96f, 0.08f, 3.96f), (i * 5 + j * 3) % 4 == 0 ? calc2 : calc);
             Cubo(g, new Vector3(0, -0.03f, 52f), new Vector3(200f, 0.1f, 9f), asf); for (int i = 0; i < 24; i++) Cubo(g, new Vector3(-94f + i * 8f, 0.03f, 52f), new Vector3(3f, 0.02f, 0.2f), M("f2f2f2"));
@@ -532,23 +532,6 @@ namespace ITMJogo
 
         // 22/12 (noite): o que se vê à volta do pátio. Não dá para lá ir, mas tem de parecer um sítio a sério:
         // o galpão visto de fora, a rua com casas dos dois lados, lojas, gente, árvores, carros e o canto da oficina.
-        void Bairro(Transform g)
-        {
-            Peca(g, "gx_fora", 0f, 0f, 0f, 0f); Peca(g, "gx_canto", -25.2f, 0f, 20f, 0f, 0.8f);
-            var pass = M("b8b0a0", 0f, 0.2f); Cubo(g, new Vector3(0, -0.02f, 46.2f), new Vector3(200f, 0.12f, 2.6f), pass); Cubo(g, new Vector3(0, -0.02f, 57.8f), new Vector3(200f, 0.12f, 2.8f), pass);
-            for (int k = -1; k <= 1; k += 2) { Cubo(g, new Vector3(k * 31f, -0.02f, 24f), new Vector3(6f, 0.1f, 52f), M("4a4e58", 0f, 0.25f)); Cubo(g, new Vector3(k * 26.6f, 0f, 24f), new Vector3(2.4f, 0.12f, 52f), pass); }
-            // rua da frente: fila seguida de casas do Porto e duas lojas; filas laterais viradas para o pátio
-            float x = -86f; int n = 0;
-            while (x < 86f) { bool loja = n % 6 == 3; float w = loja ? 9.4f : Largura("kr_pt_casa" + (n * 7 + 2) % 10); Peca(g, loja ? "sp_loja" + (n / 6 % 2 == 0 ? 0 : 3) : "pt_casa" + (n * 7 + 2) % 10, x + w / 2f, 0f, 65.5f, 180f); x += w; n++; }
-            for (int k = -1; k <= 1; k += 2) { float z = -2f; int m = 0; while (z < 46f) { string c = "pt_casa" + (m * 3 + (k > 0 ? 1 : 5)) % 10; float w = Largura("kr_" + c); Peca(g, c, k * 40f, 0f, z + w / 2f, k > 0 ? -90f : 90f); z += w; m++; } }
-            // segunda linha, mais longe, para fechar o horizonte
-            for (int i = 0; i < 13; i++) Peca(g, "g_vila" + (1 + i % 3), -84f + i * 14f, 0f, 84f + (i % 2) * 5f, 180f);
-            // passeio: árvores, candeeiros, gente, paragem, banca, carros
-            for (int i = 0; i < 9; i++) { Peca(g, i % 3 == 0 ? "av_velha_dourada" : "av_velha_verde", -72f + i * 18f, 0f, 58f, i * 40f, 0.32f); Peca(g, "jm_candeeiro", -63f + i * 18f, 0f, 57.2f, 0f); }
-            for (int k = -1; k <= 1; k += 2) for (int i = 0; i < 3; i++) { Peca(g, "av_velha_verde", k * 26.5f, 0f, 18f + i * 11f, i * 70f, 0.34f); Peca(g, "gt_pe" + i % 3, k * 27f, 0.05f, 23f + i * 10f, i * 80f); }
-            Peca(g, "cg_paragem", 12f, 0f, 58.4f, 180f); Peca(g, "ga_esplanada", -16f, 0.05f, 58f, 0f); Peca(g, "ga_esplanada", -19.5f, 0.05f, 58.4f, 40f);
-            foreach (var q in new[] { new Vector3(-9f, 1, 0), new Vector3(3f, 0, 0), new Vector3(20f, 2, 0), new Vector3(-28f, 0, 0), new Vector3(33f, 1, 0) }) Peca(g, "gt_pe" + (int)q.y, q.x, 0.05f, 57.6f, q.x * 20f);
-        }
         static float Largura(string n) { var d = ITMEstiloNovo.Malha(n); return d == null || d.malha == null ? 8f : d.malha.bounds.size.x; }
         static void Peca(Transform pai, string n, float x, float y, float z, float yaw, float e = 1f)
         {
@@ -832,7 +815,7 @@ namespace ITMJogo
             Vestir(id);
             var gc = new GameObject("Camara"); camT = gc.transform;
             camara = gc.AddComponent<Camera>();
-            camara.clearFlags = CameraClearFlags.SolidColor; camara.backgroundColor = CorCeu;
+            camara.clearFlags = RenderSettings.skybox != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor; camara.backgroundColor = NevoaRua;
             camara.nearClipPlane = 0.1f; camara.farClipPlane = 320f; camara.fieldOfView = 62f;
             gc.AddComponent<AudioListener>(); gc.tag = "MainCamera";
             som = gc.AddComponent<AudioSource>(); som.playOnAwake = false; som.spatialBlend = 0f; som.dopplerLevel = 0f; som.loop = true; TocarFaixa();

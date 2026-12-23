@@ -222,6 +222,9 @@ namespace ITMJogo.Editor
                 string ct = PastaGerado + "/Malhas/" + nome + "_Paleta.asset"; AssetDatabase.DeleteAsset(ct); AssetDatabase.CreateAsset(tx, ct);
                 string cm = PastaGerado + "/Malhas/" + nome + "_Paleta.mat"; AssetDatabase.DeleteAsset(cm);
                 var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Paleta" }; mat.SetTexture("_BaseMap", tx); mat.SetFloat("_Smoothness", 0.2f); mat.SetFloat("_Metallic", 0f);
+                // 23/12: a cor lisa ganha matéria (grão, manchas, escorridos, relevo): shader ITM/Parede com o detalhe em metros do mundo
+                var shp = Resources.Load<Shader>("ITM_Shaders/ITM_Parede"); var det = Resources.Load<Texture2D>("ITM_Shaders/parede_detalhe");
+                if (shp != null && det != null) { mat.shader = shp; mat.SetTexture("_BaseMap", tx); mat.SetTexture("_Detalhe", det); mat.SetFloat("_Smoothness", 0.2f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Forca", 1f); }
                 AssetDatabase.CreateAsset(mat, cm); grupos[mat] = zonas;
             }
 

@@ -18,7 +18,13 @@ namespace ITMJogo
                 int k = r.IndexOf('@'); if (k >= 0) { ColorUtility.TryParseHtmlString("#" + r.Substring(k + 1), out c); r = r.Substring(0, k); } else c = Color.white;
                 var t = Resources.Load<Texture2D>("ITM_Teste/kr_" + (n.StartsWith("f_") ? r : n));
                 if (t != null) t.wrapMode = TextureWrapMode.Repeat;
-                m = ITMEstiloNovo.Toon(c, t, 0f, 0f, 0.15f);
+                if (n.StartsWith("ta_"))
+                {
+                    // 23/12: folhas RECORTADAS (antes o Toon ignorava a transparência e cada raminho era um quadrado verde)
+                    m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "KR_" + n }; m.SetTexture("_BaseMap", t); m.mainTexture = t; m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 0.1f); m.SetFloat("_Metallic", 0f);
+                    m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.5f); m.EnableKeyword("_ALPHATEST_ON"); m.SetOverrideTag("RenderType", "TransparentCutout"); m.renderQueue = 2450; m.SetFloat("_Cull", 0f);
+                }
+                else m = ITMEstiloNovo.Toon(c, t, 0f, 0f, 0.15f);
             }
             else
             {

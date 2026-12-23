@@ -5,14 +5,14 @@ using UnityEngine.UI;
 namespace ITMJogo
 {
     // 22/12/2026 — OBRAS DO GALPÃO: tudo o que se escolhe na tecla C (e na LOJA, separador OBRAS).
-    // 7 categorias: estrutura (4 predefinidas), paredes, chão, teto, portão, néon e luz. O 1.º de cada uma é de graça; os outros
+    // 8 categorias: estrutura (4 predefinidas), paredes, chão, teto, portão, néon, luz e rua (4 estilos, 23/12). O 1.º de cada uma é de graça; os outros
     // compram-se UMA vez com moedas e depois trocam-se quando se quiser.
     public static class ITMObras
     {
         public class Obra { public string nome, desc, cor, cor2, tipo; public int preco; public Obra(string n, string t, int p, string c, string c2, string d) { nome = n; tipo = t; preco = p; cor = c; cor2 = c2; desc = d; } }
-        public const int Estrutura = 0, Parede = 1, Chao = 2, Teto = 3, Portao = 4, Neon = 5, Luz = 6;
-        public static readonly string[] Nomes = { "ESTRUTURA", "PAREDES", "CHÃO", "TETO", "PORTÃO", "NÉON", "LUZ" };
-        static readonly string[] Chaves = { "ITM_Galpao_Estrutura", "ITM_Galpao_Parede", "ITM_Galpao_Chao", "ITM_Galpao_Teto", "ITM_Galpao_Portao", "ITM_Galpao_Neon", "ITM_Galpao_Luz" };
+        public const int Estrutura = 0, Parede = 1, Chao = 2, Teto = 3, Portao = 4, Neon = 5, Luz = 6, Rua = 7;
+        public static readonly string[] Nomes = { "ESTRUTURA", "PAREDES", "CHÃO", "TETO", "PORTÃO", "NÉON", "LUZ", "RUA" };
+        static readonly string[] Chaves = { "ITM_Galpao_Estrutura", "ITM_Galpao_Parede", "ITM_Galpao_Chao", "ITM_Galpao_Teto", "ITM_Galpao_Portao", "ITM_Galpao_Neon", "ITM_Galpao_Luz", "ITM_Galpao_Rua" };
         // (a ordem não muda: o número fica guardado no save; novos só no fim)
         public static readonly Obra[][] Lista =
         {
@@ -72,6 +72,13 @@ namespace ITMJogo
                 new Obra("DIA", "dia", 0, "f4f6ff", "ffffff", "luz branca de armazém"),
                 new Obra("QUENTE", "quente", 300, "ffc88a", "ffb060", "fim de tarde"),
                 new Obra("NOITE", "noite", 500, "2a2a5a", "8a6aff", "escuro, mandam os néons e os candeeiros"),
+            },
+            new[]
+            {
+                new Obra("NORMAL", "rua_normal", 0, "7fb060", "c8784a", "a rua do Porto: casas, árvores e gente"),
+                new Obra("MECHA", "rua_mecha", 7000, "3a5a78", "40e0ff", "a base da Team Dino: hangares, reatores e mísseis"),
+                new Obra("DESTRUÍDA", "rua_destruida", 6000, "5a4a3c", "ff8a2b", "depois da guerra: ruínas, carros queimados e fogo"),
+                new Obra("ESPECTRO", "rua_espectro", 9000, "3a1c5c", "c86aff", "o reino dele: castelo, torres e ilhas no ar"),
             },
         };
         public static int Atual(int c) { return Mathf.Clamp(PlayerPrefs.GetInt(Chaves[c], 0), 0, Lista[c].Length - 1); }
@@ -421,8 +428,8 @@ namespace ITMJogo
             int nc = ITMObras.Nomes.Length + 1;
             for (int i = 0; i < nc; i++)
             {
-                int k = i; bool sel = i == obraCat; var b = ITMUI.Botao(fundo.transform, "Cat" + i, "Sprites/painel", sel ? ITMUI.Laranja : ITMUI.Painel, i < ITMObras.Nomes.Length ? ITMObras.Nomes[i] : "ARRUMOS", 24, sel ? ITMUI.AzulEscuro : Color.white, () => { obraCat = k; ITMSons.Passar(); AbrirPersonalizar(); });
-                ITMUI.Local((RectTransform)b.transform, -345 + (i % 4) * 230, 382 - (i / 4) * 66, 218, 58); ITMUI.Contorno(b.GetComponent<Image>(), ITMUI.Linha, 2f);
+                int k = i; bool sel = i == obraCat; var b = ITMUI.Botao(fundo.transform, "Cat" + i, "Sprites/painel", sel ? ITMUI.Laranja : ITMUI.Painel, i < ITMObras.Nomes.Length ? ITMObras.Nomes[i] : "ARRUMOS", 20, sel ? ITMUI.AzulEscuro : Color.white, () => { obraCat = k; ITMSons.Passar(); AbrirPersonalizar(); });
+                ITMUI.Local((RectTransform)b.transform, -368 + (i % 5) * 184, 382 - (i / 5) * 66, 174, 58); ITMUI.Contorno(b.GetComponent<Image>(), ITMUI.Linha, 2f);
             }
             if (obraCat < ITMObras.Nomes.Length) Cartoes(fundo.transform); else Arrumos(fundo.transform);
             var campoBg = ITMUI.Img(fundo.transform, "Campo", "Sprites/painel", ITMUI.Painel); ITMUI.Local(campoBg.rectTransform, -215, -460, 440, 66); ITMUI.Contorno(campoBg, ITMUI.Linha, 2f);

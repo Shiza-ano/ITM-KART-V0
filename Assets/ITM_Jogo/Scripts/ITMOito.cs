@@ -235,14 +235,14 @@ namespace ITMJogo
             var tm = perfil.Add<UnityEngine.Rendering.Universal.Tonemapping>(true);
             if (tm != null) tm.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.Neutral);
             var ca = perfil.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
-            if (ca != null) { ca.contrast.Override(noite ? 10f : 8f); ca.saturation.Override(noite ? 8f : 14f); ca.postExposure.Override(noite ? 0.62f : tarde ? 0.12f : 0.18f); }
+            if (ca != null) { ca.contrast.Override(noite ? 14f : 17f); ca.saturation.Override(noite ? 12f : 17f); ca.postExposure.Override(noite ? 0.62f : tarde ? 0.12f : 0.18f); }
             var wb = perfil.Add<UnityEngine.Rendering.Universal.WhiteBalance>(true);
             if (wb != null) { wb.temperature.Override(noite ? -10f : tarde ? 12f : 3f); wb.tint.Override(noite ? 4f : 0f); }
             var lgg = perfil.Add<UnityEngine.Rendering.Universal.LiftGammaGain>(true);
             if (lgg != null)
             {
-                lgg.lift.Override(noite ? new Vector4(0.95f, 0.97f, 1.05f, 0.04f) : new Vector4(1f, 1f, 1f, 0.03f));
-                lgg.gamma.Override(new Vector4(1f, 1f, 1f, 0.03f));
+                lgg.lift.Override(noite ? new Vector4(0.95f, 0.97f, 1.05f, 0.006f) : new Vector4(1f, 1f, 1f, 0f)   /* 23/12: com 0,03 os pretos ficavam cinzentos, como um véu por cima de tudo */);
+                lgg.gamma.Override(new Vector4(1f, 1f, 1f, noite ? 0.05f : 0.02f));
                 lgg.gain.Override(tarde ? new Vector4(1.03f, 1f, 0.96f, 0f) : new Vector4(1f, 1f, 1f, 0f));
             }
             var vg = perfil.Add<UnityEngine.Rendering.Universal.Vignette>(true);

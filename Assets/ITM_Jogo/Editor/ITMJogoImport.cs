@@ -41,6 +41,11 @@ namespace ITMJogo.Editor
                 ti.wrapModeU = TextureWrapMode.Repeat; ti.wrapModeV = TextureWrapMode.Clamp;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;   // BC7: sem riscas nos degradês
             }
+            else if (p.Contains("/ITM_Shaders/"))
+            {
+                // dados para os shaders (não são cores): sem conversão sRGB
+                ti.sRGBTexture = false; ti.alphaIsTransparency = false; ti.wrapMode = TextureWrapMode.Repeat; ti.anisoLevel = 4; ti.mipmapEnabled = true; ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
             else if (p.Contains("/ITM_Teste/kr_ta_"))
             {
                 // folhas recortadas: ao longe não ficam "carecas" (a transparência mantém a mesma área nos mipmaps)

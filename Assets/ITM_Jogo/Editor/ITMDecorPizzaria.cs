@@ -61,8 +61,8 @@ namespace ITMJogo.Editor
             // janelas tapadas com tábuas (nas paredes compridas, por dentro)
             for (float x = -hx + 20f; x < hx - 10f; x += 40f)
             {
-                j.Add(malhaCubo, TRS(p + new Vector3(x + 20f, 11f, hz - 0.05f), Quaternion.identity, new Vector3(9f, 4f, 0.15f)), tabuas);
-                j.Add(malhaCubo, TRS(p + new Vector3(x + 20f, 11f, -hz + 0.05f), Quaternion.identity, new Vector3(9f, 4f, 0.15f)), tabuas);
+                j.Add(malhaCubo, TRS(p + new Vector3(x + 20f, 7f, hz - 0.05f), Quaternion.identity, new Vector3(6f, 2.6f, 0.15f)), tabuas);
+                j.Add(malhaCubo, TRS(p + new Vector3(x + 20f, 7f, -hz + 0.05f), Quaternion.identity, new Vector3(6f, 2.6f, 0.15f)), tabuas);
             }
             // teto com vigas
             j.Add(malhaCubo, TRS(p + Vector3.up * (h + 0.25f), Quaternion.identity, new Vector3(o.sx + 2f, 0.5f, o.sz + 2f)), teto);
@@ -91,8 +91,7 @@ namespace ITMJogo.Editor
                 j.Add(CaixaUV(new Vector3(o.sx, o.sy - vao, o.sz), 14f, o.sy - vao, true, true), TRS(p + Vector3.up * vao, r, Vector3.one), parede);
             var riscas = Mat("Riscas", Color.white, "chevron", 0.3f, new Color(0.12f, 0.1f, 0f), new Vector2(4f, 1f));
             j.Add(malhaCubo, TRS(p + r * new Vector3(0, vao + 0.4f, 0), r, new Vector3(o.sx, 0.8f, o.sz + 0.2f)), riscas);
-            var letreiro = Mat("LuzVerde", new Color(0.2f, 1f, 0.4f), null, 0.5f, new Color(0.4f, 2.2f, 0.8f));
-            j.Add(malhaCubo, TRS(p + r * new Vector3(0, vao + 1.4f, 0), r, new Vector3(2.2f, 0.7f, o.sz + 0.3f)), letreiro);
+            // o letreiro verde (um retângulo a flutuar) passou a ser o sinal de saída pendurado do kit (pi_saida, no JSON)
         }
 
         static void Suporte(Juntador j, O o)
