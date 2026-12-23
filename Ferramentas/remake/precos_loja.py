@@ -2,7 +2,7 @@
 import re,os
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'../..')); S=R+'/Assets/ITM_Jogo/Scripts/'; T=lambda f:open(S+f,encoding='utf8').read()
 gal,obr,gem,cla,loj,emo,gar,his=map(T,('ITMGalpao.cs','ITMObras.cs','ITMGemas.cs','ITMClasses.cs','ITMLoja.cs','ITMEmote.cs','ITMGaragemTeste.cs','ITMHistoria.cs'))
-CORR=300
+CORR=200   # vitória no NORMAL: 180 de prémio + ~20 apanhadas na pista
 n=lambda v:f'{v:,}'.replace(',',' ')
 cor=lambda p:f'{p/CORR:.1f}'.replace('.',',').replace(',0','')
 O=[]; P=O.append
@@ -29,7 +29,7 @@ def pj(k):
     return pk[rk[k]]
 P('# LOJA — o que se vende e quanto custa\n')
 P('*Ficheiro feito por `python3 Ferramentas/remake/precos_loja.py`, que lê os preços do próprio jogo. Para mudar um preço: muda-se no C# e corre-se outra vez.*\n')
-P('Conta usada: **uma boa corrida dá cerca de 300 moedas**. As **joias** só se ganham a jogar: a história inteira dá cerca de 270, mais 1 por dia (desafios), 3 por semana (evento) e as missões das personagens. **Não há compras com dinheiro a sério.**\n')
+P('Conta usada: **uma vitória no NORMAL dá cerca de 200 moedas** (180 de prémio e umas 20 da pista). No Difícil são cerca de 310 e no Insano cerca de 450. As **joias** só se ganham a jogar: a história com todas as estrelas dá 317, as missões das personagens dão até 750 (25 por cada uma das 30), mais 1 por dia (desafios) e 3 por semana (evento). **Não há compras com dinheiro a sério.**\n')
 sd=sum(d[2] for d in decos); so=sum(p for c in obras for _,p,_ in c); se=(len(emotes)-1)*pe; ss=[6+2*r for *_,r,e in skins if not e]; ks=[pj(k) for k in range(len(kn)) if kn[k][1]!='colegio' and pj(k)>0]
 P('## Resumo\n\n| Separador | Artigos à venda | Paga-se com | Do mais barato ao mais caro | Tudo junto |\n|---|---|---|---|---|')
 P(f'| Destaques | 8 por dia | os dois | 25% de desconto | muda à meia-noite |')
@@ -38,14 +38,14 @@ P(f'| Karts | {len(ks)} | joias (ou de graça, a jogar) | {min(ks)} a {max(ks)} 
 P(f'| Emotes | {len(emotes)-1} | moedas | todos a {pe} | {n(se)} moedas |')
 P(f'| Móveis | {len(decos)} | moedas | {min(d[2] for d in decos)} a {n(max(d[2] for d in decos))} | {n(sd)} moedas |')
 op=[p for c in obras for _,p,_ in c if p]; P(f'| Obras | {len(op)} | moedas | {min(op)} a {n(max(op))} | {n(so)} moedas |')
-t=sd+so+se; P(f'\n**Comprar tudo o que é a moedas: {n(t)} moedas, ou seja, cerca de {t//CORR} boas corridas.** A 4 minutos cada, são umas {round(t/CORR*4/60)} horas de jogo.\n')
+t=sd+so+se; P(f'\n**Comprar tudo o que é a moedas: {n(t)} moedas, ou seja, cerca de {t//CORR} vitórias no Normal** ou {t//450} no Insano.\n')
 P('## O que NÃO se vende (de propósito)\n\n- **Personagens base:** ganham-se na história, uma por pista.\n- **Karts:** ganham-se todos a jogar; as joias só servem para os ter antes do tempo. A Coroa nunca se compra.\n- **Troca de joias por moedas:** saiu na V2.1 a teu pedido e continua fora.\n')
 P('## Móveis do galpão\n')
 for g,nome in enumerate(GR):
-    l=sorted([d for d in decos if d[4]==g],key=lambda d:d[2]); P(f'### {nome} ({len(l)} peças, {n(sum(d[2] for d in l))} moedas)\n\n| Peça | Moedas | Boas corridas | Nota |\n|---|---:|---:|---|'); [P(f'| {d[1].capitalize()}{" **(nova)**" if d[5] else ""} | {n(d[2])} | {cor(d[2])} | {d[3]} |') for d in l]; P('')
+    l=sorted([d for d in decos if d[4]==g],key=lambda d:d[2]); P(f'### {nome} ({len(l)} peças, {n(sum(d[2] for d in l))} moedas)\n\n| Peça | Moedas | Vitórias (Normal) | Nota |\n|---|---:|---:|---|'); [P(f'| {d[1].capitalize()}{" **(nova)**" if d[5] else ""} | {n(d[2])} | {cor(d[2])} | {d[3]} |') for d in l]; P('')
 P('## Obras (compra-se uma vez, troca-se quando se quiser)\n')
-for c,l in zip(NC,obras): P(f'### {c}\n\n| Opção | Moedas | Boas corridas | Nota |\n|---|---:|---:|---|'); [P(f'| {a.capitalize()} | {"grátis" if not p else n(p)} | {"—" if not p else cor(p)} | {d} |') for a,p,d in l]; P('')
-P(f'## Emotes\n\nTodos a {pe} moedas (1 boa corrida). O primeiro, {emotes[0].capitalize()}, é grátis.\n\n'+', '.join(e.capitalize() for e in emotes[1:])+'.\n')
+for c,l in zip(NC,obras): P(f'### {c}\n\n| Opção | Moedas | Vitórias (Normal) | Nota |\n|---|---:|---:|---|'); [P(f'| {a.capitalize()} | {"grátis" if not p else n(p)} | {"—" if not p else cor(p)} | {d} |') for a,p,d in l]; P('')
+P(f'## Emotes\n\nTodos a {pe} moedas (1,5 vitórias). O primeiro, {emotes[0].capitalize()}, é grátis.\n\n'+', '.join(e.capitalize() for e in emotes[1:])+'.\n')
 P('## Skins (joias)\n\nPreço = 6 + 2 por cada degrau de raridade da personagem.\n\n| Raridade | Joias cada | Skins |\n|---|---:|---|')
 for r in range(7):
     l=[a for a,b,q,e in skins if q==r and not e]
@@ -56,7 +56,14 @@ for k in sorted(range(len(kn)),key=lambda k:pj(k) if pj(k)>0 else 999):
     if kn[k][1]=='colegio': continue
     b=[i for i,l in enumerate(bio) if kn[k][1] in l]; P(f'| {kn[k][0].capitalize()} | {NR[rk[k]]} | {"só a jogar" if pj(k)<0 else pj(k)} | bioma {b[0]+1}{(" · "+bn[b[0]].capitalize()) if b and bn[b[0]] else ""} |' if b else f'| {kn[k][0].capitalize()} | {NR[rk[k]]} | {pj(k)} | eventos |')
 fal=sum(ss)+sum(ks)
-P(f'\n## Faz sentido? As contas\n\n- **Moedas:** o móvel mais barato custa menos de 1 corrida ({min(d[2] for d in decos)} moedas) e a estrutura mais cara custa {cor(max(op))}. Há sempre alguma coisa ao alcance de uma tarde de jogo.\n- **Joias:** a história dá cerca de 270 e tudo o que é a joias custa {n(fal)}. Ou seja, só com a história compras cerca de {round(270/(sum(ss)/len(ss)))} skins das {len(ss)}: **obriga a escolher**. Os karts não contam para esta conta, porque se ganham.\n- **O que eu punha em dúvida:** os emotes custam todos o mesmo, sejam simples ou espetaculares. Uma hipótese é 200, 300 e 500.\n')
+P(f'''
+## Faz sentido? As contas
+
+- **Moedas que a história dá:** cerca de 10 000 no Porto e no Brasil, 12 000 no Atlântico e no Faroeste e 15 000 na Riviera e no Espectro. Ganhando tudo à primeira são cerca de 76 000 (estimativa pelos prémios do código, não medida a jogar).
+- **Para onde vão:** a loja a moedas custa {n(t)} e as melhorias de UM kart Comum até LENDA cerca de 10 000. Por isso há sempre escolha: melhorar o kart ou arranjar o galpão.
+- **Joias:** as skins todas custam {n(sum(ss))}. A história (317) e as missões (até 750) chegam para todas, com tempo.
+- **O que eu punha em dúvida:** os emotes custam todos o mesmo. Uma hipótese é 200, 300 e 500.
+''')
 X='\n'.join(O)
 for a in ('itm','jdm','v6','dj','tv','n.º','t-rex','mjc','leds'): X=re.sub(r'(?i)\b'+re.escape(a)+r'(?=\W)',{'t-rex':'T-Rex','n.º':'n.º','leds':'LEDs'}.get(a,a.upper()),X)
 open(R+'/REMAKE/LOJA_PRECOS.md','w',encoding='utf8').write(X); print(len(decos),[len(o) for o in obras],len(emotes),len(skins),len(ss),len(kn),bn)

@@ -2,7 +2,7 @@
 
 *Ficheiro feito por `python3 Ferramentas/remake/precos_loja.py`, que lê os preços do próprio jogo. Para mudar um preço: muda-se no C# e corre-se outra vez.*
 
-Conta usada: **uma boa corrida dá cerca de 300 moedas**. As **joias** só se ganham a jogar: a história inteira dá cerca de 270, mais 1 por dia (desafios), 3 por semana (evento) e as missões das personagens. **Não há compras com dinheiro a sério.**
+Conta usada: **uma vitória no NORMAL dá cerca de 200 moedas** (180 de prémio e umas 20 da pista). No Difícil são cerca de 310 e no Insano cerca de 450. As **joias** só se ganham a jogar: a história com todas as estrelas dá 317, as missões das personagens dão até 750 (25 por cada uma das 30), mais 1 por dia (desafios) e 3 por semana (evento). **Não há compras com dinheiro a sério.**
 
 ## Resumo
 
@@ -15,7 +15,7 @@ Conta usada: **uma boa corrida dá cerca de 300 moedas**. As **joias** só se ga
 | Móveis | 49 | moedas | 200 a 3 000 | 51 150 moedas |
 | Obras | 35 | moedas | 200 a 8 000 | 39 100 moedas |
 
-**Comprar tudo o que é a moedas: 94 450 moedas, ou seja, cerca de 314 boas corridas.** A 4 minutos cada, são umas 21 horas de jogo.
+**Comprar tudo o que é a moedas: 94 450 moedas, ou seja, cerca de 472 vitórias no Normal** ou 209 no Insano.
 
 ## O que NÃO se vende (de propósito)
 
@@ -27,160 +27,160 @@ Conta usada: **uma boa corrida dá cerca de 300 moedas**. As **joias** só se ga
 
 ### Oficina (8 peças, 8 150 moedas)
 
-| Peça | Moedas | Boas corridas | Nota |
+| Peça | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
-| Pilha de pneus **(nova)** | 250 | 0,8 | 10 pneus com risca branca |
-| Carrinho de ferramentas **(nova)** | 450 | 1,5 | 5 gavetas e um capacete em cima |
-| Cacifos dos pilotos | 550 | 1,8 | um cacifo para cada um |
-| Bancada de ferramentas | 700 | 2,3 | chaves, painel e macaco hidráulico |
-| Motor V6 no cavalete **(nova)** | 900 | 3 | escapes dourados |
-| Bomba de gasolina antiga **(nova)** | 1 200 | 4 | com o globo aceso |
-| Elevador de karts **(nova)** | 2 000 | 6,7 | um kart a 2 m do chão |
-| Mota de cross n.º 12 **(nova)** | 2 100 | 7 | só para a fotografia |
+| Pilha de pneus **(nova)** | 250 | 1,2 | 10 pneus com risca branca |
+| Carrinho de ferramentas **(nova)** | 450 | 2,2 | 5 gavetas e um capacete em cima |
+| Cacifos dos pilotos | 550 | 2,8 | um cacifo para cada um |
+| Bancada de ferramentas | 700 | 3,5 | chaves, painel e macaco hidráulico |
+| Motor V6 no cavalete **(nova)** | 900 | 4,5 | escapes dourados |
+| Bomba de gasolina antiga **(nova)** | 1 200 | 6 | com o globo aceso |
+| Elevador de karts **(nova)** | 2 000 | 10 | um kart a 2 m do chão |
+| Mota de cross n.º 12 **(nova)** | 2 100 | 10,5 | só para a fotografia |
 
 ### Sala (17 peças, 13 150 moedas)
 
-| Peça | Moedas | Boas corridas | Nota |
+| Peça | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
-| Planta grande **(nova)** | 200 | 0,7 | num vaso branco, 2 m |
-| Plantas | 250 | 0,8 | verde nos cantos |
-| Máquina de pipocas | 300 | 1 | o cheiro do cinema |
-| Candeeiro de arco **(nova)** | 300 | 1 | luz por cima do sofá |
-| Máquina de café | 350 | 1,2 | para as noites de afinação |
-| Tapete persa **(nova)** | 350 | 1,2 | aquece qualquer canto |
-| Tapete axadrezado | 400 | 1,3 | a meta no meio da sala |
-| Duas poltronas **(nova)** | 500 | 1,7 | de cabedal, com mesinha |
-| Frigorífico de bebidas | 600 | 2 | com luz e tudo |
-| Estante de livros **(nova)** | 700 | 2,3 | livros e plantas |
-| Mesa para seis **(nova)** | 900 | 3 | para o jantar da equipa |
-| Estante de troféus | 1 000 | 3,3 | as taças que já ganhaste |
-| Salamandra **(nova)** | 1 000 | 3,3 | com lenha e chaminé até ao teto |
-| Sofá, TV e consola | 1 200 | 4 | o canto do jogo |
-| Sofá de canto em cabedal **(nova)** | 1 300 | 4,3 | cabem 5 e ainda sobra a chaise longue |
-| Aquário **(nova)** | 1 400 | 4,7 | 9 peixes, nenhum sabe conduzir |
-| Cozinha com balcão **(nova)** | 2 400 | 8 | balcão de pedra e 4 bancos |
+| Planta grande **(nova)** | 200 | 1 | num vaso branco, 2 m |
+| Plantas | 250 | 1,2 | verde nos cantos |
+| Máquina de pipocas | 300 | 1,5 | o cheiro do cinema |
+| Candeeiro de arco **(nova)** | 300 | 1,5 | luz por cima do sofá |
+| Máquina de café | 350 | 1,8 | para as noites de afinação |
+| Tapete persa **(nova)** | 350 | 1,8 | aquece qualquer canto |
+| Tapete axadrezado | 400 | 2 | a meta no meio da sala |
+| Duas poltronas **(nova)** | 500 | 2,5 | de cabedal, com mesinha |
+| Frigorífico de bebidas | 600 | 3 | com luz e tudo |
+| Estante de livros **(nova)** | 700 | 3,5 | livros e plantas |
+| Mesa para seis **(nova)** | 900 | 4,5 | para o jantar da equipa |
+| Estante de troféus | 1 000 | 5 | as taças que já ganhaste |
+| Salamandra **(nova)** | 1 000 | 5 | com lenha e chaminé até ao teto |
+| Sofá, TV e consola | 1 200 | 6 | o canto do jogo |
+| Sofá de canto em cabedal **(nova)** | 1 300 | 6,5 | cabem 5 e ainda sobra a chaise longue |
+| Aquário **(nova)** | 1 400 | 7 | 9 peixes, nenhum sabe conduzir |
+| Cozinha com balcão **(nova)** | 2 400 | 12 | balcão de pedra e 4 bancos |
 
 ### Jogos (12 peças, 14 600 moedas)
 
-| Peça | Moedas | Boas corridas | Nota |
+| Peça | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
-| Saco de boxe **(nova)** | 600 | 2 | com as luvas no chão |
-| Tabela de basquete **(nova)** | 650 | 2,2 | cesto a 2,85 m |
-| Bola de espelhos | 750 | 2,5 | a pista de dança do galpão |
-| Mesa de pingue-pongue | 800 | 2,7 | intervalo entre corridas |
-| Matrecos **(nova)** | 900 | 3 | vermelhos contra azuis |
-| Jukebox | 1 100 | 3,7 | a banda sonora do ITM |
-| Mesa de DJ | 1 300 | 4,3 | os pilotos dançam à volta |
-| Mesa de bilhar | 1 400 | 4,7 | para os pilotos descansarem |
-| Máquina de arcade ITM | 1 500 | 5 | o ITM Kart dentro do ITM Kart |
-| Ecrã gigante **(nova)** | 1 700 | 5,7 | 4,6 m com as pistas a passar |
-| Simulador de 3 ecrãs **(nova)** | 1 900 | 6,3 | volante, pedais e banco de competição |
-| Mini pista de slot cars | 2 000 | 6,7 | uma pista de brinquedo a rodar |
+| Saco de boxe **(nova)** | 600 | 3 | com as luvas no chão |
+| Tabela de basquete **(nova)** | 650 | 3,2 | cesto a 2,85 m |
+| Bola de espelhos | 750 | 3,8 | a pista de dança do galpão |
+| Mesa de pingue-pongue | 800 | 4 | intervalo entre corridas |
+| Matrecos **(nova)** | 900 | 4,5 | vermelhos contra azuis |
+| Jukebox | 1 100 | 5,5 | a banda sonora do ITM |
+| Mesa de DJ | 1 300 | 6,5 | os pilotos dançam à volta |
+| Mesa de bilhar | 1 400 | 7 | para os pilotos descansarem |
+| Máquina de arcade ITM | 1 500 | 7,5 | o ITM Kart dentro do ITM Kart |
+| Ecrã gigante **(nova)** | 1 700 | 8,5 | 4,6 m com as pistas a passar |
+| Simulador de 3 ecrãs **(nova)** | 1 900 | 9,5 | volante, pedais e banco de competição |
+| Mini pista de slot cars | 2 000 | 10 | uma pista de brinquedo a rodar |
 
 ### Parede e luz (8 peças, 5 750 moedas)
 
-| Peça | Moedas | Boas corridas | Nota |
+| Peça | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
-| Candeeiros industriais | 300 | 1 | luz a sério no galpão (adeus lâmpada a piscar) |
-| Três quadros **(nova)** | 400 | 1,3 | os karts em pintura simples |
-| Parede de posters | 450 | 1,5 | os pilotos e as pistas na parede |
-| Bandeiras dino vs magma | 500 | 1,7 | escolhe o teu lado |
-| Parede de graffiti | 650 | 2,2 | ITM em letras gigantes |
-| Néon ITM kart | 900 | 3 | o logo a brilhar por cima dos karts |
-| Néon do kart **(nova)** | 950 | 3,2 | 3,8 m de luz na parede |
-| Kart antigo na parede | 1 600 | 5,3 | o primeiro ITM Kart pendurado |
+| Candeeiros industriais | 300 | 1,5 | luz a sério no galpão (adeus lâmpada a piscar) |
+| Três quadros **(nova)** | 400 | 2 | os karts em pintura simples |
+| Parede de posters | 450 | 2,2 | os pilotos e as pistas na parede |
+| Bandeiras dino vs magma | 500 | 2,5 | escolhe o teu lado |
+| Parede de graffiti | 650 | 3,2 | ITM em letras gigantes |
+| Néon ITM kart | 900 | 4,5 | o logo a brilhar por cima dos karts |
+| Néon do kart **(nova)** | 950 | 4,8 | 3,8 m de luz na parede |
+| Kart antigo na parede | 1 600 | 8 | o primeiro ITM Kart pendurado |
 
 ### Estrelas (4 peças, 9 500 moedas)
 
-| Peça | Moedas | Boas corridas | Nota |
+| Peça | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
-| Pódio dos campeões | 1 800 | 6 | 1.º, 2.º e 3.º com holofotes |
-| Estátua do magma | 2 200 | 7,3 | o rival, em pedra de lava |
-| Dino insuflável gigante | 2 500 | 8,3 | a mascote do curso, com 6 m |
-| Holograma do espectro | 3 000 | 10 | ele está sempre a ver... |
+| Pódio dos campeões | 1 800 | 9 | 1.º, 2.º e 3.º com holofotes |
+| Estátua do magma | 2 200 | 11 | o rival, em pedra de lava |
+| Dino insuflável gigante | 2 500 | 12,5 | a mascote do curso, com 6 m |
+| Holograma do espectro | 3 000 | 15 | ele está sempre a ver... |
 
 ## Obras (compra-se uma vez, troca-se quando se quiser)
 
 ### Estrutura
 
-| Opção | Moedas | Boas corridas | Nota |
+| Opção | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
 | Armazém | grátis | — | o galpão de sempre: tudo no rés do chão |
-| Garagem de tijolo | 5 000 | 16,7 | colunas de betão, vigas amarelas e 1.º andar |
-| Loft industrial | 6 500 | 21,7 | 1.º andar com sala e cozinha, teto de madeira |
-| Showroom | 8 000 | 26,7 | escritório de vidro e linhas de luz |
+| Garagem de tijolo | 5 000 | 25 | colunas de betão, vigas amarelas e 1.º andar |
+| Loft industrial | 6 500 | 32,5 | 1.º andar com sala e cozinha, teto de madeira |
+| Showroom | 8 000 | 40 | escritório de vidro e linhas de luz |
 
 ### Paredes
 
-| Opção | Moedas | Boas corridas | Nota |
+| Opção | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
 | Aço azul | grátis | — | chapa ondulada |
-| Aço bordô | 300 | 1 | chapa ondulada |
-| Verde militar | 300 | 1 | chapa ondulada |
-| Branco | 300 | 1 | parede lisa pintada |
-| Preto | 300 | 1 | chapa ondulada |
-| Tijolo à vista | 800 | 2,7 | como nas garagens antigas |
-| Tijolo branco | 900 | 3 | tijolo pintado de branco |
-| Madeira | 900 | 3 | tábuas ao alto |
-| Betão à vista | 700 | 2,3 | painéis de 2 m com os furos da cofragem |
-| Oficina bicolor | 600 | 2 | 1,5 m de cor, risca e branco |
-| Preto com LEDs | 1 500 | 5 | linhas de luz com a cor do néon |
+| Aço bordô | 300 | 1,5 | chapa ondulada |
+| Verde militar | 300 | 1,5 | chapa ondulada |
+| Branco | 300 | 1,5 | parede lisa pintada |
+| Preto | 300 | 1,5 | chapa ondulada |
+| Tijolo à vista | 800 | 4 | como nas garagens antigas |
+| Tijolo branco | 900 | 4,5 | tijolo pintado de branco |
+| Madeira | 900 | 4,5 | tábuas ao alto |
+| Betão à vista | 700 | 3,5 | painéis de 2 m com os furos da cofragem |
+| Oficina bicolor | 600 | 3 | 1,5 m de cor, risca e branco |
+| Preto com LEDs | 1 500 | 7,5 | linhas de luz com a cor do néon |
 
 ### Chão
 
-| Opção | Moedas | Boas corridas | Nota |
+| Opção | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
 | Betão | grátis | — | placas de 4 m |
-| Madeira | 400 | 1,3 | tábuas corridas |
-| Asfalto | 300 | 1 | preto de oficina |
-| Azulejo | 400 | 1,3 | branco e fácil de lavar |
-| Mosaico de garagem | 900 | 3 | cinza com faixas para os carros |
-| Xadrez | 1 000 | 3,3 | branco e preto, de 1 em 1 m |
-| Vermelho e preto | 1 000 | 3,3 | de 1 em 1 m |
-| Brilhante | 1 300 | 4,3 | resina que reflete as luzes |
+| Madeira | 400 | 2 | tábuas corridas |
+| Asfalto | 300 | 1,5 | preto de oficina |
+| Azulejo | 400 | 2 | branco e fácil de lavar |
+| Mosaico de garagem | 900 | 4,5 | cinza com faixas para os carros |
+| Xadrez | 1 000 | 5 | branco e preto, de 1 em 1 m |
+| Vermelho e preto | 1 000 | 5 | de 1 em 1 m |
+| Brilhante | 1 300 | 6,5 | resina que reflete as luzes |
 
 ### Teto
 
-| Opção | Moedas | Boas corridas | Nota |
+| Opção | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
 | Claraboias | grátis | — | chapa com janelas de luz |
-| Branco | 400 | 1,3 | mais claro |
-| Madeira | 700 | 2,3 | tábuas e vigas |
-| Preto com LEDs | 1 200 | 4 | hexágonos de luz |
+| Branco | 400 | 2 | mais claro |
+| Madeira | 700 | 3,5 | tábuas e vigas |
+| Preto com LEDs | 1 200 | 6 | hexágonos de luz |
 
 ### Portão
 
-| Opção | Moedas | Boas corridas | Nota |
+| Opção | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
 | Chapa de enrolar | grátis | — | o rolo por cima |
-| Vidro seccionado | 900 | 3 | painéis de vidro que sobem para o teto |
-| Celeiro | 700 | 2,3 | duas folhas de madeira a correr |
-| Arco de néon | 1 100 | 3,7 | com a cor do teu néon |
+| Vidro seccionado | 900 | 4,5 | painéis de vidro que sobem para o teto |
+| Celeiro | 700 | 3,5 | duas folhas de madeira a correr |
+| Arco de néon | 1 100 | 5,5 | com a cor do teu néon |
 
 ### Néon
 
-| Opção | Moedas | Boas corridas | Nota |
+| Opção | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
 | Azul | grátis | — |  |
-| Laranja | 200 | 0,7 |  |
-| Roxo | 200 | 0,7 |  |
-| Verde | 200 | 0,7 |  |
-| Vermelho | 200 | 0,7 |  |
-| Rosa | 300 | 1 |  |
-| Ciano | 300 | 1 |  |
-| Dourado | 500 | 1,7 |  |
+| Laranja | 200 | 1 |  |
+| Roxo | 200 | 1 |  |
+| Verde | 200 | 1 |  |
+| Vermelho | 200 | 1 |  |
+| Rosa | 300 | 1,5 |  |
+| Ciano | 300 | 1,5 |  |
+| Dourado | 500 | 2,5 |  |
 
 ### Luz
 
-| Opção | Moedas | Boas corridas | Nota |
+| Opção | Moedas | Vitórias (Normal) | Nota |
 |---|---:|---:|---|
 | Dia | grátis | — | luz branca de armazém |
-| Quente | 300 | 1 | fim de tarde |
-| Noite | 500 | 1,7 | escuro, mandam os néons e os candeeiros |
+| Quente | 300 | 1,5 | fim de tarde |
+| Noite | 500 | 2,5 | escuro, mandam os néons e os candeeiros |
 
 ## Emotes
 
-Todos a 300 moedas (1 boa corrida). O primeiro, Cheguei, é grátis.
+Todos a 300 moedas (1,5 vitórias). O primeiro, Cheguei, é grátis.
 
 67, Passinho do jamal, Top rock, Moinho, Vira do minho, Shuffle, Krump, Vogue, Bola de espelhos, Amapiano, Onda elétrica, Capoeira, Jersey, Glitch.
 
@@ -230,6 +230,7 @@ Ganham-se na história, não se compram: Mecha Paulo.
 
 ## Faz sentido? As contas
 
-- **Moedas:** o móvel mais barato custa menos de 1 corrida (200 moedas) e a estrutura mais cara custa 26,7. Há sempre alguma coisa ao alcance de uma tarde de jogo.
-- **Joias:** a história dá cerca de 270 e tudo o que é a joias custa 1 388. Ou seja, só com a história compras cerca de 23 skins das 59: **obriga a escolher**. Os karts não contam para esta conta, porque se ganham.
-- **O que eu punha em dúvida:** os emotes custam todos o mesmo, sejam simples ou espetaculares. Uma hipótese é 200, 300 e 500.
+- **Moedas que a história dá:** cerca de 10 000 no Porto e no Brasil, 12 000 no Atlântico e no Faroeste e 15 000 na Riviera e no Espectro. Ganhando tudo à primeira são cerca de 76 000 (estimativa pelos prémios do código, não medida a jogar).
+- **Para onde vão:** a loja a moedas custa 94 450 e as melhorias de UM kart Comum até LENDA cerca de 10 000. Por isso há sempre escolha: melhorar o kart ou arranjar o galpão.
+- **Joias:** as skins todas custam 682. A história (317) e as missões (até 750) chegam para todas, com tempo.
+- **O que eu punha em dúvida:** os emotes custam todos o mesmo. Uma hipótese é 200, 300 e 500.
