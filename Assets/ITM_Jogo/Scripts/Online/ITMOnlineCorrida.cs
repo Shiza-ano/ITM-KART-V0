@@ -26,7 +26,7 @@ namespace ITMJogo
         Canvas cv;
         RectTransform raiz;
         Text tPing, tChat, tDica;
-        class Etiqueta { public RectTransform r; public Text nome, balao; public float balaoT; }
+        class Etiqueta { public RectTransform r; public Text nome, balao, lugar; public Image cara, seta; public float balaoT; }
         readonly Dictionary<int, Etiqueta> etiquetas = new Dictionary<int, Etiqueta>();
         readonly List<string> linhasChat = new List<string>();
         float chatT, dicaT = 9f, pingT;
@@ -297,10 +297,15 @@ namespace ITMJogo
                 var e = new Etiqueta();
                 e.r = ITMUI.Novo(rr, "Nome_" + kv.Key);
                 e.r.anchorMin = e.r.anchorMax = Vector2.zero; e.r.pivot = new Vector2(0.5f, 0f); e.r.sizeDelta = new Vector2(300, 90);
-                e.nome = ITMUI.Txt(e.r, "Nome", kv.Value.nome, 26, Color.white, TextAnchor.LowerCenter);
-                ITMUI.Local(e.nome.rectTransform, 0, -10, 300, 40); ITMUI.Contorno(e.nome, ITMUI.AzulEscuro, 3f); e.nome.raycastTarget = false;
+                // 23/12: placa com a cara, o lugar e o nome por cima da cabeça (e uma setinha a apontar para o kart)
+                var pil = ITMUI.Img(e.r, "Placa", "Sprites/pilula", new Color(0.04f, 0.08f, 0.24f, 0.86f)); pil.raycastTarget = false; ITMUI.Local(pil.rectTransform, 0, -14, 300, 54); pil.pixelsPerUnitMultiplier = 128f / 54f; ITMUI.Contorno(pil, ITMUI.Laranja, 2f);
+                int pid = kv.Value.piloto; e.cara = ITMUI.Img(pil.transform, "Cara", pid >= 0 && pid < ITMPersonagens.ITMElenco.Total ? "Caras/" + pid.ToString("00") + "_" + ITMPersonagens.ITMElenco.Ficheiros[pid] : null, Color.white); e.cara.preserveAspect = true; e.cara.raycastTarget = false; ITMUI.Local(e.cara.rectTransform, -122, 5, 66, 66);
+                e.lugar = ITMUI.Txt(pil.transform, "Lugar", "", 32, ITMUI.Laranja, TextAnchor.MiddleCenter); e.lugar.font = ITMUI.FonteTitulo; e.lugar.raycastTarget = false; ITMUI.Local(e.lugar.rectTransform, -66, 0, 64, 50);
+                e.nome = ITMUI.Txt(pil.transform, "Nome", kv.Value.nome, 30, Color.white, TextAnchor.MiddleLeft); ITMUI.UmaLinha(e.nome, 30, 14);
+                ITMUI.Local(e.nome.rectTransform, 54, 0, 172, 48); ITMUI.Contorno(e.nome, ITMUI.AzulEscuro, 2f); e.nome.raycastTarget = false;
+                e.seta = ITMUI.Img(e.r, "Seta", null, ITMUI.Laranja); e.seta.raycastTarget = false; ITMUI.Local(e.seta.rectTransform, 0, -44, 13, 13); e.seta.rectTransform.localRotation = Quaternion.Euler(0, 0, 45f);
                 e.balao = ITMUI.Txt(e.r, "Balao", "", 28, ITMUI.Amarelo, TextAnchor.LowerCenter);
-                ITMUI.Local(e.balao.rectTransform, 0, 26, 360, 40); ITMUI.Contorno(e.balao, ITMUI.AzulEscuro, 3f); e.balao.raycastTarget = false;
+                ITMUI.Local(e.balao.rectTransform, 0, 40, 360, 40); ITMUI.Contorno(e.balao, ITMUI.AzulEscuro, 3f); e.balao.raycastTarget = false;
                 etiquetas[kv.Key] = e;
             }
             tPing = ITMUI.Txt(raiz, "Ping", "", 22, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleCenter);
@@ -340,11 +345,10 @@ namespace ITMJogo
                     if (ver)
                     {
                         e.r.anchoredPosition = new Vector2(sp.x / esc, sp.y / esc);
-                        float s = Mathf.Clamp(14f / Mathf.Max(1f, d), 0.55f, 1.15f);
+                        float s = Mathf.Clamp(16f / Mathf.Max(1f, d), 0.62f, 1.05f);
                         e.r.localScale = Vector3.one * s;
                         int pos = pista != null ? pista.Posicao(r.kart) : 0;
-                        string n = (r.terminou ? "<color=#7CFF8A>META</color> " : pos > 0 ? pos + ".º " : "") + r.nome;
-                        if (e.nome.text != n) e.nome.text = n;
+                        string lg = r.terminou ? "FIM" : pos > 0 ? pos + ".º" : ""; if (e.lugar.text != lg) e.lugar.text = lg; if (e.nome.text != r.nome) e.nome.text = r.nome;
                     }
                 }
                 if (e.r.gameObject.activeSelf != ver) e.r.gameObject.SetActive(ver);

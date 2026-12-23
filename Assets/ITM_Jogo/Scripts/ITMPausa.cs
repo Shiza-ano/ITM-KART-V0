@@ -84,6 +84,14 @@ namespace ITMJogo
 
         // 22/12 PAUSA ESTILO LEGO STAR WARS: elenco em azul dos dois lados, anel ao centro com o mapa e o lugar, moedas em cima e
         // a barra de ícones em baixo (o nome do ícone escolhido aparece por baixo).
+        // bioma da pista (na história); "livre" no jogo livre, no online e nos outros modos
+        static readonly string[] Grupos = { "porto", "brasil", "gelo", "destruicao", "cidade", "espaco", "espectro" };
+        static string GrupoDaPausa()
+        {
+            if (!ITMHistoria.Ativo || ITMOnline.EmCorrida) return "livre"; string cena = SceneManager.GetActiveScene().name;
+            for (int b = 0; b < ITMHistoria.Plano.Length && b < Grupos.Length; b++) foreach (var p in ITMHistoria.Plano[b].pistas) if (p.cena == cena) return Grupos[b];
+            return "livre";
+        }
         Text legenda, tLugar, tMoedas; Button[] botoes; Image[] icones; string[] nomes; RectTransform anel;
         void Montar()
         {
@@ -93,8 +101,11 @@ namespace ITMJogo
             var escuro = ITMUI.Img(cv.transform, "Escurecer", null, new Color(0.01f, 0.035f, 0.13f, 0.9f));
             ITMUI.Encher(escuro.rectTransform);
             escuro.rectTransform.SetAsFirstSibling();
-            var ge = ITMUI.Img(palco, "Viloes", "Fundos/pausa_e", Color.white); ge.preserveAspect = true; ge.raycastTarget = false; ITMUI.PosC(ge.rectTransform, 300, 470, 860, 860);
-            var gd = ITMUI.Img(palco, "Herois", "Fundos/pausa_d", Color.white); gd.preserveAspect = true; gd.raycastTarget = false; ITMUI.PosC(gd.rectTransform, 1620, 470, 860, 860);
+            // 23/12: Team Dino à esquerda e Team Magma à direita, 5 contra 5 com a malta do bioma onde estás; no jogo livre está o elenco todo, cada um do seu lado
+            string grupo = GrupoDaPausa(); bool todos = grupo == "livre";
+            var ge = ITMUI.Img(palco, "TeamDino", "Fundos/pausa_" + grupo + "_d", Color.white); if (ge.sprite == null) ge.sprite = ITMUI.Spr("Fundos/pausa_livre_d"); ge.preserveAspect = true; ge.raycastTarget = false; ITMUI.PosC(ge.rectTransform, todos ? 330 : 310, todos ? 468 : 480, todos ? 1080 : 880, todos ? 890 : 880);
+            var gd = ITMUI.Img(palco, "TeamMagma", "Fundos/pausa_" + grupo + "_m", Color.white); if (gd.sprite == null) gd.sprite = ITMUI.Spr("Fundos/pausa_livre_m"); gd.preserveAspect = true; gd.raycastTarget = false; ITMUI.PosC(gd.rectTransform, todos ? 1590 : 1610, todos ? 468 : 480, todos ? 1080 : 880, todos ? 890 : 880);
+            for (int k = 0; k < 2; k++) { var te = ITMUI.Txt(palco, "Equipa" + k, k == 0 ? "TEAM DINO" : "TEAM MAGMA", 40, k == 0 ? new Color(0.42f, 0.74f, 1f) : new Color(1f, 0.52f, 0.26f), TextAnchor.MiddleCenter); te.font = ITMUI.FonteTitulo; ITMUI.PosC(te.rectTransform, k == 0 ? 640 : 1280, 160, 340, 60); ITMUI.UmaLinha(te, 40, 20); ITMUI.Contorno(te, ITMUI.AzulEscuro, 4f); }
             int eu = Mathf.Clamp(PlayerPrefs.GetInt("ITM_Piloto", 0), 0, ITMElenco.Total - 1);
             var fx = ITMUI.Img(palco, "Eu", "Sprites/pilula", new Color(0.05f, 0.14f, 0.36f, 0.95f)); ITMUI.PosC(fx.rectTransform, 270, 62, 420, 70); ITMUI.Contorno(fx, CorIcone, 3f);
             var ca = ITMUI.Img(fx.transform, "Cara", "Cabecas/Normal/" + eu.ToString("00") + "_" + ITMElenco.Ficheiros[eu], Color.white); ca.preserveAspect = true; ITMUI.Local(ca.rectTransform, -168, 4, 92, 92);

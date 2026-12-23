@@ -33,6 +33,7 @@ namespace ITMJogo
                 else if (p[0] == "faz") Fazer(p);
                 else if (p[0] == "objetos") Objetos(p);
                 else if (p[0] == "pista") Pista(p);
+                else if (p[0] == "grupo") yield return Grupo(p);
                 else if (p[0] == "filme") yield return Filme(p);
                 yield return null;
             }
@@ -63,6 +64,30 @@ namespace ITMJogo
             var g = new GameObject("CamGuiao"); var c = g.AddComponent<Camera>(); if (velha != null) c.CopyFrom(velha); c.enabled = false; c.fieldOfView = p.Length > 8 ? N(p[8]) : 60f; c.farClipPlane = 1500f; c.nearClipPlane = 0.05f; c.cullingMask &= ~(1 << 5); { var dd = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(c); if (dd != null) dd.renderPostProcessing = true; }
             g.transform.position = de; g.transform.rotation = Quaternion.LookRotation(para - de); Tirar(c, 1280, 720, p[1]); Destroy(g);
         }
+        // grupo nome lado(d|m) id id id... : fotografia de equipa com fundo transparente (menu da pausa). Filas: a primeira à frente, as outras em degraus
+        IEnumerator Grupo(string[] p)
+        {
+            bool magma = p[2] == "m"; int n = p.Length - 3; var filas = n <= 5 ? new[] { 2, 3 } : new[] { 4, 5, 6, 6 }; var mesa = new GameObject("MesaGrupo").transform; mesa.position = new Vector3(0, 700, 0); var velhas = new List<Light>();
+            foreach (var v in FindObjectsByType<Light>(FindObjectsSortMode.InstanceID)) if (v.enabled) { v.enabled = false; velhas.Add(v); }
+            var amb = RenderSettings.ambientLight; var modo = RenderSettings.ambientMode; RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = magma ? new Color(0.46f, 0.36f, 0.38f) : new Color(0.36f, 0.42f, 0.54f); bool nev = RenderSettings.fog; RenderSettings.fog = false;
+            System.Action<Vector3, Color, float> L = (r, c, f) => { var l = new GameObject("L").AddComponent<Light>(); l.transform.SetParent(mesa); l.type = LightType.Directional; l.transform.rotation = Quaternion.Euler(r); l.color = c; l.intensity = f; l.shadows = LightShadows.None; };
+            L(new Vector3(34, magma ? 212 : 148, 0), new Color(1f, 0.96f, 0.9f), 1.15f); L(new Vector3(12, magma ? 40 : -40, 0), magma ? new Color(1f, 0.45f, 0.2f) : new Color(0.35f, 0.65f, 1f), 1.7f); L(new Vector3(15, 180 + (magma ? 60 : -60), 0), magma ? new Color(1f, 0.4f, 0.25f) : new Color(0.4f, 0.7f, 1f), 0.6f);
+            int k = 0; float topo = 0f, larg = 0f;
+            for (int f = 0; f < filas.Length && k < n; f++)
+                for (int i = 0, q = Mathf.Min(filas[f], n - k); i < q; i++, k++)
+                {
+                    int id = (int)N(p[3 + k]); GameObject b = null; try { b = ITMElenco.Criar(id); } catch (System.Exception e) { log.Add("grupo " + e.Message); } if (b == null) continue;
+                    var pe = new GameObject("G" + id).transform; pe.SetParent(mesa, false); float x = (i - (q - 1) * 0.5f) * (n <= 5 ? 1.02f : 0.98f), h = ITMClasses.Altura(id) * (id == 21 || id == 13 || id == 5 || id == 26 || id == 1 ? 1.12f : 1f); pe.localPosition = new Vector3(x, f * (n <= 5 ? 0.62f : 0.66f), -f * 0.85f); b.transform.SetParent(pe, false); ITMGalpaoJogo.Ajustar(b.transform, h); pe.localRotation = Quaternion.Euler(0, (magma ? -1f : 1f) * -16f - x * 5f, 0);
+                    var ps = pe.gameObject.AddComponent<ITMMenuPose>(); ps.rig = b.GetComponent<ITMRig>(); ps.corpo = b.transform; ps.pose = new[] { 2, 0, 1, 5, 6, 0, 2, 3 }[(id + k) % 8]; topo = Mathf.Max(topo, pe.localPosition.y + h); larg = Mathf.Max(larg, Mathf.Abs(x) + 0.75f);
+                    yield return null;
+                }
+            yield return new WaitForSecondsRealtime(0.8f);
+            int W = n <= 5 ? 1000 : 1400, H = n <= 5 ? 1000 : 1150; var cg = new GameObject("CamGrupo"); var c = cg.AddComponent<Camera>(); c.enabled = false; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0, 0, 0, 0); c.allowHDR = false; c.fieldOfView = 24f; c.nearClipPlane = 0.1f; c.farClipPlane = 80f; c.aspect = W / (float)H;
+            float dist = Mathf.Max((topo * 0.5f + 0.12f) / Mathf.Tan(12f * Mathf.Deg2Rad), larg / (Mathf.Tan(12f * Mathf.Deg2Rad) * c.aspect)) + 1.5f; cg.transform.position = mesa.position + new Vector3(0, topo * 0.5f + 0.5f, dist); cg.transform.rotation = Quaternion.LookRotation(mesa.position + new Vector3(0, topo * 0.5f, 0) - cg.transform.position);
+            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32); rt.antiAliasing = 8; c.targetTexture = rt; c.Render(); RenderTexture.active = rt; var t = new Texture2D(W, H, TextureFormat.RGBA32, false); t.ReadPixels(new Rect(0, 0, W, H), 0, 0); t.Apply(); RenderTexture.active = null; c.targetTexture = null; File.WriteAllBytes(pasta + p[1] + ".png", t.EncodeToPNG());
+            Destroy(t); rt.Release(); Destroy(rt); Destroy(cg); Destroy(mesa.gameObject); foreach (var v in velhas) if (v != null) v.enabled = true; RenderSettings.ambientMode = modo; RenderSettings.ambientLight = amb; RenderSettings.fog = nev; yield return null;
+        }
+
         // pista nome quantas : fotos ao longo da pista (câmara a 3,2 m, a olhar em frente), numa folha só
         void Pista(string[] p)
         {

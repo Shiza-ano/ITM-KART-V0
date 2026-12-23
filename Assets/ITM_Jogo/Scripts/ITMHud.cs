@@ -28,7 +28,7 @@ namespace ITMJogo
 
         RectTransform raiz;
         // retratos
-        class Linha { public RectTransform rt; public Image foto, fundo, circ; public Text num; public ArcadeKart kart; public int id = -2; }
+        class Linha { public RectTransform rt; public Image foto, fundo, circ; public Text num, nome; public ArcadeKart kart; public int id = -2; }
         readonly List<Linha> linhas = new List<Linha>();
         float proxRetratos;
         // minimapa
@@ -161,6 +161,12 @@ namespace ITMJogo
                 // 22/12 (noite): a fotografia (retangular) ficava descentrada com uma meia-lua branca; agora é a cabeça recortada, ao centro, sobre a cor da raridade
                 l.foto = ITMUI.Img(l.rt, "Foto", null, Color.white); l.foto.preserveAspect = true;
                 ITMUI.Local(l.foto.rectTransform, -62, 4, 68, 68);
+                // 23/12 ONLINE: o nome de cada um ao lado da cara (sem isto não se sabia quem ia à frente)
+                if (ITMOnline.EmCorrida)
+                {
+                    l.rt.sizeDelta = new Vector2(400, 66); ITMUI.Local(circ.rectTransform, -167, 0, 60, 60); ITMUI.Local(l.foto.rectTransform, -167, 4, 68, 68); ITMUI.Local(l.num.rectTransform, -88, 0, 80, 60);
+                    l.nome = ITMUI.Txt(l.rt, "Nome", "", 30, Color.white, TextAnchor.MiddleLeft); ITMUI.Local(l.nome.rectTransform, 74, 0, 230, 56); ITMUI.UmaLinha(l.nome, 30, 15); ITMUI.Contorno(l.nome, ITMUI.AzulEscuro, 2f);
+                }
                 linhas.Add(l);
             }
             for (int i = 0; i < linhas.Count; i++)
@@ -180,6 +186,7 @@ namespace ITMJogo
                     l.foto.color = id >= 0 ? Color.white : ITMUI.Azul;
                 }
                 l.num.text = (i + 1) + ".º";
+                if (l.nome != null) { int lu = ITMOnlineCorrida.LugarDe(k); var jo = lu >= 0 ? ITMOnline.De(lu) : null; string nm = eu ? "TU" : jo != null ? jo.nome : id >= 0 && id < ITMElenco.Total ? ITMElenco.Nomes[id] : ""; if (l.nome.text != nm) l.nome.text = nm; }
                 l.fundo.color = eu ? new Color(1f, 0.62f, 0.11f, 0.9f) : new Color(0.071f, 0.078f, 0.165f, 0.75f);
                 l.num.color = Color.white;   // 21/12: azul-escuro com contorno azul-escuro não se lia
                 l.rt.localScale = Vector3.one * (eu ? 1.08f : 1f);
