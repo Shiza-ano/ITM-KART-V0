@@ -20,7 +20,8 @@ namespace ITMJogo
         }
 
         // cores do pátio: relva, laje, laje 2, alcatrão
-        static string[] CoresPatio { get { return Rua == "rua_mecha" ? new[] { "3a424e", "5a6472", "4e5866", "2a3038" } : Rua == "rua_destruida" ? new[] { "5a4a3c", "847a6e", "6c6258", "3a3634" } : Rua == "rua_espectro" ? new[] { "2c1c40", "5a4a72", "4a3a62", "241c34" } : new[] { "7fb060", "b8ae9c", "a69c8a", "565a62" }; } }
+        static string[] CoresPatio { get { return Rua == "rua_mecha" ? new[] { "3a424e", "5a6472", "4e5866", "2a3038" } : Rua == "rua_destruida" ? new[] { "5a4a3c", "847a6e", "6c6258", "3a3634" } : Rua == "rua_espectro" ? new[] { "2c1c40", "5a4a72", "4a3a62", "241c34" } : new[] { "7fb060", "e8dfcf", "a69c8a", "787c84" }; } }
+        static string TexLaje { get { return Rua == "rua_mecha" ? "k5_painel" : Rua == "rua_destruida" ? "betao" : Rua == "rua_espectro" ? "k5_pedra" : "calcada"; } }
         // chão com textura (UV em metros)
         static void Chao(Transform g, string tex, string cor, Vector3 c, Vector3 s, float metros) { var k = new ITMCaixas(); k.Caixa(Tex("f_" + tex, cor), c, s, metros, 0f, true); k.Fazer(g, "Chao_" + tex, Vector3.zero, 0f); }
 
@@ -38,9 +39,10 @@ namespace ITMJogo
         void Bairro(Transform g)
         {
             Peca(g, "gx_fora", 0f, 0f, 0f, 0f); if (Rua == "rua_normal" || Rua == "rua_destruida") Peca(g, "gx_canto", -25.2f, 0f, 20f, 0f, 0.8f);
-            string cp = Rua == "rua_mecha" ? "7a8694" : Rua == "rua_destruida" ? "8a8074" : Rua == "rua_espectro" ? "6a5a86" : "c4bcac", ca = CoresPatio[3];
-            var pass = M(cp, 0f, 0.2f); Cubo(g, new Vector3(0, -0.02f, 46.2f), new Vector3(200f, 0.12f, 2.6f), pass); Cubo(g, new Vector3(0, -0.02f, 57.8f), new Vector3(200f, 0.12f, 2.8f), pass);
-            for (int k = -1; k <= 1; k += 2) { Cubo(g, new Vector3(k * 31f, -0.02f, 24f), new Vector3(6f, 0.1f, 52f), M(ca, 0f, 0.25f)); Cubo(g, new Vector3(k * 26.6f, 0f, 24f), new Vector3(2.4f, 0.12f, 52f), pass); }
+            string cp = Rua == "rua_mecha" ? "7a8694" : Rua == "rua_destruida" ? "8a8074" : Rua == "rua_espectro" ? "6a5a86" : "dcd4c6", ca = CoresPatio[3];
+            // 23/12: passeios e ruas com textura (eram cores lisas)
+            Chao(g, TexLaje, cp, new Vector3(0, -0.02f, 46.2f), new Vector3(200f, 0.12f, 2.6f), 3f); Chao(g, TexLaje, cp, new Vector3(0, -0.02f, 57.8f), new Vector3(200f, 0.12f, 2.8f), 3f);
+            for (int k = -1; k <= 1; k += 2) { Chao(g, "betao", ca, new Vector3(k * 31f, -0.02f, 10f), new Vector3(6f, 0.1f, 80f), 7f); Chao(g, TexLaje, cp, new Vector3(k * 26.6f, 0f, 10f), new Vector3(2.4f, 0.12f, 80f), 3f); }
             if (Rua == "rua_mecha") RuaMecha(g); else if (Rua == "rua_destruida") RuaDestruida(g); else if (Rua == "rua_espectro") RuaEspectro(g); else RuaNormal(g);
         }
 
@@ -49,7 +51,7 @@ namespace ITMJogo
             // rua da frente: casas do Porto e lojas; filas laterais viradas para o pátio
             float x = -86f; int n = 0;
             while (x < 86f) { bool loja = n % 6 == 3; float w = loja ? 9.4f : Largura("kr_pt_casa" + (n * 7 + 2) % 10); Peca(g, loja ? "sp_loja" + (n / 6 % 2 == 0 ? 0 : 3) : "pt_casa" + (n * 7 + 2) % 10, x + w / 2f, 0f, 65.5f, 180f); x += w; n++; }
-            for (int k = -1; k <= 1; k += 2) { float z = -2f; int m = 0; while (z < 46f) { string c = "pt_casa" + (m * 3 + (k > 0 ? 1 : 5)) % 10; float w = Largura("kr_" + c); Peca(g, c, k * 40f, 0f, z + w / 2f, k > 0 ? -90f : 90f); z += w; m++; } }
+            for (int k = -1; k <= 1; k += 2) { float z = -28f; int m = 0; while (z < 46f) { string c = "pt_casa" + (m * 3 + (k > 0 ? 1 : 5)) % 10; float w = Largura("kr_" + c); Peca(g, c, k * 40f, 0f, z + w / 2f, k > 0 ? -90f : 90f); z += w; m++; } }
             for (int i = 0; i < 13; i++) Peca(g, "g_vila" + (1 + i % 3), -84f + i * 14f, 0f, 84f + (i % 2) * 5f, 180f);
             // passeio: árvores com copa a sério, canteiros, candeeiros, gente, paragem, esplanada
             string[] av = { "av_rua0", "av_rua2", "av_rua3", "av_rua1" };
@@ -64,8 +66,8 @@ namespace ITMJogo
         {
             Fila(g, new[] { "es_hangar", "me_baia", "es_cupula", "es_torre" }, -92f, 92f, 62f, 0.8f, 3f, 0);
             Fila(g, new[] { "cd_predio_b", "cd_predio_c", "cd_predio_a", "cd_predio_d" }, -110f, 110f, 96f, 1f, 5f, 1);
-            Lado(g, new[] { "me_contentor", "me_missil", "me_consola", "me_contentor", "me_missil" }, 1, 35f, 0f, 48f, 1.25f, 2.2f, 0); Lado(g, new[] { "me_missil", "me_contentor", "me_contentor", "me_consola" }, -1, 35f, 0f, 48f, 1.25f, 2.2f, 1);
-            Lado(g, new[] { "cd_predio_a", "cd_predio_b" }, 1, 52f, -6f, 52f, 1f, 4f, 0); Lado(g, new[] { "cd_predio_b", "cd_predio_a" }, -1, 52f, -6f, 52f, 1f, 4f, 0);
+            Lado(g, new[] { "me_contentor", "me_missil", "me_consola", "me_contentor", "me_missil" }, 1, 35f, -26f, 48f, 1.25f, 2.2f, 0); Lado(g, new[] { "me_missil", "me_contentor", "me_contentor", "me_consola" }, -1, 35f, -26f, 48f, 1.25f, 2.2f, 1);
+            Lado(g, new[] { "cd_predio_a", "cd_predio_b" }, 1, 52f, -34f, 52f, 1f, 4f, 0); Lado(g, new[] { "cd_predio_b", "cd_predio_a" }, -1, 52f, -34f, 52f, 1f, 4f, 0);
             Peca(g, "me_reator", -30f, 0f, 74f, 0f, 0.75f); Peca(g, "me_reator", 34f, 0f, 76f, 40f, 0.75f); Peca(g, "g_mecha", 8f, 0f, 63f, 180f, 0.8f); Peca(g, "g_robo", -58f, 0f, 60f, 160f, 0.55f);
             for (int i = 0; i < 11; i++) { float x = -60f + i * 12f; Peca(g, "jm_candeeiro", x, 0f, 57.2f, 0f); Cubo(g, new Vector3(x + 6f, 0.05f, 47.4f), new Vector3(7f, 0.06f, 0.16f), M("40e0ff", 2.2f)); Cubo(g, new Vector3(x + 6f, 0.05f, 56.4f), new Vector3(7f, 0.06f, 0.16f), M("ffb02a", 1.8f)); }
             for (int i = 0; i < 3; i++) { Peca(g, "me_contentor", 24.6f, 0f, 20f + i * 9f, i * 25f, 0.6f); Peca(g, "me_missil", -24.8f, 0f, 21f + i * 9f, 180f, 0.55f); }
@@ -75,7 +77,7 @@ namespace ITMJogo
         void RuaDestruida(Transform g)
         {
             Fila(g, new[] { "dm_ruina0", "dm_ruina3", "dm_ruina1", "dm_ruina2", "dm_ruina3" }, -90f, 90f, 60.5f, 0.95f, 1.5f, 0); Fila(g, new[] { "dm_ruina2", "dm_ruina1", "dm_ruina0" }, -100f, 100f, 90f, 1.35f, 5f, 1);
-            Lado(g, new[] { "dm_ruina3", "dm_ruina1", "dm_ruina0" }, 1, 35f, -2f, 48f, 0.9f, 1.4f, 0); Lado(g, new[] { "dm_ruina1", "dm_ruina0", "dm_ruina3" }, -1, 35f, -2f, 48f, 0.9f, 1.4f, 0);
+            Lado(g, new[] { "dm_ruina3", "dm_ruina1", "dm_ruina0" }, 1, 35f, -26f, 48f, 0.9f, 1.4f, 0); Lado(g, new[] { "dm_ruina1", "dm_ruina0", "dm_ruina3" }, -1, 35f, -26f, 48f, 0.9f, 1.4f, 0);
             string[] r = { "de_carro0", "de_entulho2", "de_carro2", "de_poste", "de_carro1", "de_laje", "de_carrinha", "de_semaforo", "de_bidao", "de_viga" };
             for (int i = 0; i < 16; i++) { float x = -70f + i * 9.4f; Peca(g, r[(i * 3) % r.Length], x, 0f, i % 3 == 0 ? 50.4f : i % 3 == 1 ? 54.2f : 57.8f, i * 71f); }
             for (int i = 0; i < 9; i++) Peca(g, i % 2 == 0 ? "de_tronco" : "de_entulho0", -60f + i * 15f, 0f, 58.6f, i * 90f, i % 2 == 0 ? 1.1f : 0.75f);
@@ -88,7 +90,7 @@ namespace ITMJogo
         {
             Fila(g, new[] { "er_torre2", "er_arvore", "er_torre1", "er_cristal", "er_arvore" }, -86f, 86f, 60f, 0.62f, 1.8f, 0); Peca(g, "er_castelo", 0f, 0f, 118f, 180f, 1.0f); Peca(g, "er_arco", 0f, 0f, 68f, 180f, 0.62f);
             Peca(g, "er_ilha", -62f, 26f, 112f, 20f, 0.9f); Peca(g, "er_ilha", 66f, 34f, 104f, 200f, 0.8f); Peca(g, "er_ilha", 92f, 20f, 60f, 90f, 0.6f);
-            Lado(g, new[] { "er_torre2", "er_lapide", "er_arvore", "er_lapide", "er_torre1" }, 1, 36f, 0f, 50f, 0.7f, 1.8f, 0); Lado(g, new[] { "er_lapide", "er_torre1", "er_lapide", "er_arvore", "er_torre2" }, -1, 36f, 0f, 50f, 0.7f, 1.8f, 0);
+            Lado(g, new[] { "er_torre2", "er_lapide", "er_arvore", "er_lapide", "er_torre1" }, 1, 36f, -26f, 50f, 0.7f, 1.8f, 0); Lado(g, new[] { "er_lapide", "er_torre1", "er_lapide", "er_arvore", "er_torre2" }, -1, 36f, -26f, 50f, 0.7f, 1.8f, 0);
             for (int i = 0; i < 9; i++) { Peca(g, i % 3 == 0 ? "er_cristal" : i % 3 == 1 ? "er_lapide" : "er_arvore", -56f + i * 14f, 0f, 58.4f, i * 60f, i % 3 == 0 ? 0.42f : 0.5f); if (i % 2 == 0) Luz(g, new Vector3(-56f + i * 14f, 2.6f, 57f), new Color(0.85f, 0.4f, 1f), 14f, 2.6f); }
             for (int k = -1; k <= 1; k += 2) for (int i = 0; i < 3; i++) { Peca(g, i == 1 ? "er_cristal" : "er_lapide", k * 25.6f, 0f, 20f + i * 10f, i * 50f, i == 1 ? 0.35f : 0.45f); }
             Peca(g, "er_estatua", -30f, 0f, 44f, 150f, 0.6f); Peca(g, "er_estatua", 30f, 0f, 44f, 210f, 0.6f);

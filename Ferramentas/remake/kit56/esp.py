@@ -139,7 +139,7 @@ def ruina(m,w,d,a,sem,cor):
                     if b_-a_>.05: m.cx(T,(x,a_,z),(t[0],b_-a_,t[2]))
                 if jan: bl(y0,min(y1,y0+.9)); bl(y0+2.4,y1); 
                 else: bl(y0,y1)
-                if jan and y1>y0+2.4 and r.random()<.35: m.cx('e_ff8a3a',(x*(1-.03),y0+.9,z*(1-.03)),(t[0]*.9,1.5,t[2]*.3))
+                if jan and y1>y0+2.4 and r.random()<.35 and (i*7+f*5+sem)%9==0: m.cx('e_ff7a30',(x*(1-.03),y0+.9,z*(1-.03)),(t[0]*.9,1.5,t[2]*.3))
                 f+=1
     for f in range(1,a+1):   # lajes partidas
         k=5

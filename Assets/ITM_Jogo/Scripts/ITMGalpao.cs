@@ -499,11 +499,14 @@ namespace ITMJogo
         void Patio()
         {
             var g = new GameObject("Patio").transform; g.SetParent(raiz, false);
-            var cp = CoresPatio; var calc = M(cp[1], 0f, 0.2f); var calc2 = M(cp[2], 0f, 0.2f); var asf = M(cp[3], 0f, 0.25f);
+            var cp = CoresPatio; 
             Chao(g, Rua == "rua_normal" ? "relva" : Rua == "rua_mecha" ? "k5_painel" : "k5_terra", Rua == "rua_normal" ? "d8e8c0" : cp[0], new Vector3(0, -0.3f, 60f), new Vector3(300f, 0.5f, 300f), Rua == "rua_normal" ? 6f : 8f);
             Colisor(g, new Vector3(0, -0.25f, 30f), new Vector3(60f, 0.5f, 34f));
-            for (int i = 0; i < 11; i++) for (int j = 0; j < 8; j++) Cubo(g, new Vector3(-20f + i * 4f, -0.04f, 17f + j * 4f), new Vector3(3.96f, 0.08f, 3.96f), (i * 5 + j * 3) % 4 == 0 ? calc2 : calc);
-            Cubo(g, new Vector3(0, -0.03f, 52f), new Vector3(200f, 0.1f, 9f), asf); for (int i = 0; i < 24; i++) Cubo(g, new Vector3(-94f + i * 8f, 0.03f, 52f), new Vector3(3f, 0.02f, 0.2f), M("f2f2f2"));
+            // laje do pátio com textura, faixa escura à volta e uma cruz no meio (antes: xadrez de cor lisa)
+            Chao(g, TexLaje, cp[1], new Vector3(0, -0.04f, 30.5f), new Vector3(43.6f, 0.08f, 31f), 3f);
+            foreach (var q in new[] { new Vector4(0, 15.6f, 43.6f, 1.2f), new Vector4(0, 45.4f, 43.6f, 1.2f), new Vector4(-21.2f, 30.5f, 1.2f, 28.6f), new Vector4(21.2f, 30.5f, 1.2f, 28.6f), new Vector4(0, 20.6f, 1.4f, 8.8f), new Vector4(0, 37.4f, 1.4f, 14.8f) })
+                Chao(g, TexLaje, cp[3], new Vector3(q.x, -0.034f, q.y), new Vector3(q.z, 0.08f, q.w), 2f);
+            Chao(g, "betao", cp[3], new Vector3(0, -0.03f, 52f), new Vector3(200f, 0.1f, 9f), 7f); for (int i = 0; i < 24; i++) Cubo(g, new Vector3(-94f + i * 8f, 0.03f, 52f), new Vector3(3f, 0.02f, 0.2f), M("f2f2f2"));
             // portas: 5 biomas ao fundo e 2 à direita (23/12: 7 biomas)
             for (int i = 0; i < 5; i++) Porta(g, i, new Vector3(-16.4f + i * 8.2f, 0, 43f), 180f);
             Porta(g, 5, new Vector3(20.6f, 0, 34.5f), -90f); Porta(g, 6, new Vector3(20.6f, 0, 26.4f), -90f);

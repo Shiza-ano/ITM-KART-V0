@@ -65,7 +65,7 @@ def vdb(I,sd,nuv,cL,cS,hor,meio,seed):
             if melhor is None or e<melhor[0]: melhor=(e,p,q)
         o=N.panorama(n,f,s,W,H,pos=melhor[1],altura=-24 if camada==0 else -40,sig=5.,seed=seed+camada); o=cv2.GaussianBlur(o,(0,0),.7)
         A=o[...,2:3]; lum=np.where(o[...,2:3]>1e-3,o[...,0:1]/np.maximum(A,1e-3),0); amb=np.where(A>1e-3,o[...,1:2]/np.maximum(A,1e-3),0)
-        luz=1-np.exp(-lum*.8); cor=cS*(.30+.62*amb)*.85+meio*.12*amb+cL*luz*(.92 if nuv<1 else .55); cor=np.minimum(cor,1.15)
+        luz=1-np.exp(-lum*.8); cor=(cS*(.62+.46*amb) if cS.mean()>.5 and nuv<1 else cS*(.30+.62*amb)*.85)+meio*.12*amb+cL*luz*(.92 if nuv<1 else .55); cor=np.minimum(cor,1.15)
         br=1-np.exp(-o[...,3:4]/(620. if camada==0 else 420.)); cor=cor*(1-br*.8)+(hor*.75+cL*.25)*br*.8
         A=A*passo(.4,3.,alt)[...,None]; I=I*(1-A)+cor*A
     return I
@@ -100,7 +100,7 @@ N=dict(estrelas=2600,nuv=.32); T={
  '25Marco':dict(topo='2060c4',meio='6aa6e6',hor='e6ecee',chao='c8ccd0',sol=1,solCor='fff0cc',nuv=.55,nuvL='fffaf0',nuvS='8c9ebc',seed=55),
  'CanyonAB':dict(topo='1e62cc',meio='68aaec',hor='f2dcb8',chao='d8a880',sol=1,solCor='fff2cc',nuv=.42,nuvL='fffaf0',nuvS='a49aa8',seed=57),
  'CavesGaia':dict(topo='3862b4',meio='94a4d0',hor='ffd49a',chao='c8a080',sol=1,solCor='ffd090',nuv=.46,nuvL='ffe6c4',nuvS='8880a4',seed=59),
- 'MechaEspectro':dict(topo='160c34',meio='4a1f60',hor='d0608c',chao='3a1838',sol=1,solCor='ffb0d0',nuv=.6,nuvL='e88ac0',nuvS='2c1440',seed=61),
+ 'MechaEspectro':dict(topo='16122e',meio='3c2c52',hor='c07a62',chao='38242c',sol=1,solCor='ffc8a8',nuv=.6,nuvL='d8a898',nuvS='2a2038',seed=61),
  'TemploAura':dict(topo='4a7ad0',meio='a8b8e0',hor='ffe0a8',chao='d8b480',sol=1,solCor='ffe8b0',nuv=.5,nuvL='fff4dc',nuvS='b098b0',seed=47),
 }
 # céus das CONDIÇÕES (hora do dia e chuva escolhidas pelo jogador): python3 ceus.py HORAS -> Resources/ITM_Teste/ceu_*.png

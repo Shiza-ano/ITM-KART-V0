@@ -241,15 +241,15 @@ namespace ITMJogo.Editor
         {
             var p = new Vector3(o.x, o.y, o.z); var r = Yaw(o.yaw);
             Color[] cores = { new Color(0.15f, 0.15f, 0.5f), new Color(0.5f, 0.1f, 0.1f), new Color(0.1f, 0.35f, 0.15f), new Color(0.35f, 0.1f, 0.45f), new Color(0.1f, 0.1f, 0.12f), new Color(0.55f, 0.4f, 0.05f) };
-            int c = o.cor % 6;
+            int c = o.cor % 6; float e = Mathf.Max(1f, o.sx); var E = Vector3.one * e;
             var caixa = Mat("Arcade_" + c, cores[c], null, 0.4f);
             var ecra = Mat("EcraArcade_" + c, Color.white, "arcade" + c, 0.9f, rnd.NextDouble() < 0.2 ? new Color(0.05f, 0.05f, 0.05f) : new Color(1.4f, 1.4f, 1.4f));
             // a máquina "olha" para +z local
-            j.Add(CaixaUV(new Vector3(1.5f, 3.2f, 1.4f), 2, 2, true), TRS(p, r, Vector3.one), caixa);
-            j.Add(QuadUV(1.2f, 1.1f, 1, 1), TRS(p + r * new Vector3(0, 1.85f, 0.72f), r * Quaternion.Euler(-12, 0, 0), Vector3.one), ecra);
-            j.Add(malhaCubo, TRS(p + r * new Vector3(0, 1.15f, 0.85f), r * Quaternion.Euler(20, 0, 0), new Vector3(1.4f, 0.12f, 0.5f)), Mat("PainelArcade", new Color(0.1f, 0.1f, 0.1f), null, 0.3f));
-            j.Add(malhaCubo, TRS(p + r * new Vector3(0, 3.0f, 0.6f), r, new Vector3(1.4f, 0.4f, 0.3f)), Mat("LetreiroArcade_" + c, cores[c] * 2.2f, null, 0.5f, cores[c] * 2.5f));
-            Bloqueio(raiz, "Arcade", p + Vector3.up * 1.6f, r, new Vector3(1.5f, 3.2f, 1.4f));
+            j.Add(CaixaUV(new Vector3(1.5f, 3.2f, 1.4f), 2, 2, true), TRS(p, r, E), caixa);
+            j.Add(QuadUV(1.2f, 1.1f, 1, 1), TRS(p + r * (e * new Vector3(0, 1.85f, 0.72f)), r * Quaternion.Euler(-12, 0, 0), E), ecra);
+            j.Add(malhaCubo, TRS(p + r * (e * new Vector3(0, 1.15f, 0.85f)), r * Quaternion.Euler(20, 0, 0), e * new Vector3(1.4f, 0.12f, 0.5f)), Mat("PainelArcade", new Color(0.1f, 0.1f, 0.1f), null, 0.3f));
+            j.Add(malhaCubo, TRS(p + r * (e * new Vector3(0, 3.0f, 0.6f)), r, e * new Vector3(1.4f, 0.4f, 0.3f)), Mat("LetreiroArcade_" + c, cores[c] * 2.2f, null, 0.5f, cores[c] * 2.5f));
+            Bloqueio(raiz, "Arcade", p + Vector3.up * 1.6f * e, r, e * new Vector3(1.5f, 3.2f, 1.4f));
         }
 
         static void Premios(Juntador j, O o)

@@ -12,13 +12,14 @@ for o in O:
     else: x,z=o['p'][0],o['p'][2]; a,b=o['s'][0]/2,o['s'][2]/2; q=[(x-a,z-b),(x+a,z-b),(x+a,z+b),(x-a,z+b)]
     c.oc.append((((q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2),math.dist(q[0],q[2])/2,q))
 onde={}; cont={}
-def poe(n,x,z,ry,e=1,col=1,dy=0,longe=15,folga=1.5):
-    longe=max(longe,dict(pi_estatua=75,pi_carrossel=60,pi_parque=50,pi_balcao=48,pi_foto=42,pi_danca=36,pi_vitrina=34,pi_limpeza=30,pi_venda=38,pi_basquete=34).get(n,0))
+ESC=lambda n:1 if n in('pi_navio','pi_coluna','pz_enseada','pi_carrossel','pi_parque') else 1.5
+def poe(n,x,z,ry,e=None,col=1,dy=0,longe=15,folga=1.5):
+    e=e or ESC(n); longe=max(longe,dict(pi_estatua=75,pi_carrossel=60,pi_parque=50,pi_balcao=48,pi_foto=42,pi_danca=36,pi_vitrina=34,pi_limpeza=30,pi_venda=38,pi_basquete=34).get(n,0))
     if any(math.dist((x,z),q)<longe for q in onde.get(n,[])): return False
     if n=='arcade':
-        q=[(x-.7,z-.7),(x+.7,z-.7),(x+.7,z+.7),(x-.7,z+.7)]; d,i=P.arvore.query((x,z))
+        q=[(x-1,z-1),(x+1,z-1),(x+1,z+1),(x-1,z+1)]; d,i=P.arvore.query((x,z))
         if d<P.W[i]+1.8 or any((x-u[0][0])**2+(z-u[0][1])**2<(1+u[1])**2 and sat(q,u[2]) for u in c.oc): return False
-        c.oc.append(((x,z),1.,q)); c.add('arcade',x,dy,z,ry)
+        c.oc.append(((x,z),1.,q)); c.add('arcade',x,dy,z,ry,(1.35,1.35,1.35),r.randrange(6))
     elif not c.por(n,x,z,ry,e,col,folga=folga,y=dy): return False
     onde.setdefault(n,[]).append((x,z)); cont[n]=cont.get(n,0)+1; return True
 def parede(sala,ns,passo,longe=16,prob=1.,lados='NSEO'):
@@ -30,7 +31,7 @@ def parede(sala,ns,passo,longe=16,prob=1.,lados='NSEO'):
             if r.random()>prob: t+=passo; continue
             ok=False
             for _ in range(len(L)):
-                n=L[k%len(L)]; k+=1; lo,hi=(np.array([-.7,0,-.6]),np.array([.7,2,.6])) if n=='arcade' else tam(n); w=hi[0]-lo[0]; f=.55-lo[2]; u=t+w/2
+                n=L[k%len(L)]; k+=1; lo,hi=(np.array([-1.,0,-.9]),np.array([1.,4,.9])) if n=='arcade' else [q*ESC(n) for q in tam(n)]; w=hi[0]-lo[0]; f=.55-lo[2]; u=t+w/2
                 if u+w/2>b-1.5: continue
                 x,z,ry=(u,z1-f,180) if ld=='N' else (u,z0+f,0) if ld=='S' else (x1-f,u,270) if ld=='E' else (x0+f,u,90)
                 if sala is SAL and ld=='N' and abs(x)<52: t+=3; ok=None; break

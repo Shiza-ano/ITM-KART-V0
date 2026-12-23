@@ -123,6 +123,7 @@ namespace ITMJogo.Editor
             var d = ITMEstiloNovo.Malha("kr_" + nome); if (d == null || d.malha == null) return false;
             float k = Sorte(o, 101) / 100f, e = altura * (0.88f + 0.3f * k) / Mathf.Max(0.1f, d.malha.bounds.size.y);
             var mtx = TRS(new Vector3(o.x, o.y - 0.08f, o.z), Yaw(o.yaw + k * 360f), new Vector3(e * larg, e, e * larg));
+            if (nome.StartsWith("pk_palma")) mtx = mtx * Matrix4x4.Translate(-PeDoTronco(nome, d.malha));   // 23/12: as palmeiras inclinadas estavam centradas pela copa (o tronco nascia na estrada)
             for (int i = 0; i < d.malha.subMeshCount && i < d.materiais.Length; i++)
             {
                 string mn = d.materiais[i]; bool alfa = mn.StartsWith("ta_");
@@ -131,6 +132,15 @@ namespace ITMJogo.Editor
                 j.Add(d.malha, mtx, m, i);
             }
             return true;
+        }
+
+        static readonly System.Collections.Generic.Dictionary<string, Vector3> peTronco = new System.Collections.Generic.Dictionary<string, Vector3>();
+        static Vector3 PeDoTronco(string nome, Mesh m)
+        {
+            Vector3 c; if (peTronco.TryGetValue(nome, out c)) return c;
+            float lim = m.bounds.min.y + m.bounds.size.y * 0.05f; int n = 0; c = Vector3.zero;
+            foreach (var v in m.vertices) if (v.y < lim) { c += v; n++; }
+            c = n > 0 ? c / n : Vector3.zero; c.y = 0f; peTronco[nome] = c; return c;
         }
 
         static void Pinheiro(Juntador j, O o)
