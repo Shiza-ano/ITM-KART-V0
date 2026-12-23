@@ -205,24 +205,24 @@ Ganham-se na história, não se compram: Mecha Paulo.
 | Kart | Raridade | Joias | Onde se ganha de graça |
 |---|---|---:|---|
 | Barco rabelo | Comum | 10 | bioma 1 · Porto |
-| Chuveiro | Raro | 10 | bioma 2 · Atlântico norte |
-| Banana | Raro | 14 | bioma 3 · Brasil |
+| Banana | Raro | 10 | bioma 2 · Brasil |
+| Chuveiro | Raro | 14 | bioma 3 · Atlântico norte |
 | Elétrico 67 | Comum | 16 | bioma 1 · Porto |
-| Trenó a jato | Raro | 16 | bioma 2 · Atlântico norte |
+| Pizza | Épico | 16 | bioma 2 · Brasil |
 | Taco | Raro | 18 | bioma 4 · Faroeste |
+| Trenó a jato | Raro | 22 | bioma 3 · Atlântico norte |
 | JDM 09 | Épico | 22 | bioma 5 · Riviera do futuro |
-| Pizza | Épico | 22 | bioma 3 · Brasil |
-| Kart vulcão | Raro | 24 | bioma 2 · Atlântico norte |
+| Fusca de carnaval | Raro | 24 | bioma 2 · Brasil |
 | Trono | Comum | 26 | bioma 1 · Porto |
 | Dragão | Super raro | 26 | bioma 6 · Reino do espectro |
 | Broca | Super raro | 28 | bioma 4 · Faroeste |
-| Fusca de carnaval | Raro | 32 | bioma 3 · Brasil |
+| Kart vulcão | Raro | 32 | bioma 3 · Atlântico norte |
 | Fórmula riviera | Épico | 34 | bioma 5 · Riviera do futuro |
-| Tanque | Raro | 38 | bioma 2 · Atlântico norte |
+| Kombi da praia | Raro | 38 | bioma 2 · Brasil |
 | Diligência do xerife | Super raro | 40 | bioma 4 · Faroeste |
 | Abóbora assombrada | Épico | 40 | bioma 6 · Reino do espectro |
 | Nave hover | Épico | 48 | bioma 5 · Riviera do futuro |
-| Kombi da praia | Raro | 50 | bioma 3 · Brasil |
+| Tanque | Raro | 50 | bioma 3 · Atlântico norte |
 | Pesadelo | Épico | 56 | bioma 6 · Reino do espectro |
 | Esqueleto T-Rex | Super raro | 62 | bioma 4 · Faroeste |
 | Ninja | Épico | 74 | bioma 5 · Riviera do futuro |

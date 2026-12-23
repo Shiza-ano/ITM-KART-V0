@@ -17,7 +17,7 @@ namespace ITMJogo
             public string nome, cena; public bool troco; public int personagem;   // personagem = -1: tutorial (dá moedas e joias)
         }
         // V2.1g: arte desenhada de cada bioma (cartões) e o símbolo (emblema) — Ferramentas/biomas_arte.py
-        public static readonly string[] IdsBioma = { "porto", "atlantico", "brasil", "faroeste", "riviera", "espectro" };
+        public static readonly string[] IdsBioma = { "porto", "brasil", "atlantico", "faroeste", "riviera", "espectro" };
         public static string Arte(int b) { return "Biomas/" + IdsBioma[Mathf.Clamp(b, 0, IdsBioma.Length - 1)]; }
         public static string Simbolo(int b) { return "Biomas/s_" + IdsBioma[Mathf.Clamp(b, 0, IdsBioma.Length - 1)]; }
 
@@ -32,37 +32,37 @@ namespace ITMJogo
 
         public static readonly Bioma[] Biomas =
         {
-            new Bioma { nome = "PORTO", frase = "Casa. Onde a malta do ITM começa a volta ao mundo.", cor = "2F6BEA", foto = "Mapas/porto_ab",
+            new Bioma { nome = "PORTO", frase = "Casa. Chega um convite sem nome: volta ao mundo de kart. Ninguém lê as letras pequenas.", cor = "2F6BEA", foto = "Mapas/porto_ab",
                 karts = new[] { "colegio", "rabelo", "eletrico", "trono" }, pistas = new[] {
                 new Pista { nome = "SÉ · RUAS DE PEDRA", cena = "ITM_PortoAB", troco = true, personagem = 11 },
                 new Pista { nome = "PORTO · AVENIDA DOS ALIADOS", cena = "ITM_Porto", personagem = 10 },
                 new Pista { nome = "COLÉGIO DE GAIA · RECREIO", cena = "ITM_Colgaia", personagem = 15 },
                 new Pista { nome = "RIBEIRA ABAIXO", cena = "ITM_PortoAB", personagem = 16 } } },
-            new Bioma { nome = "ATLÂNTICO NORTE", frase = "A base Mecha está escondida no vulcão dos Açores. Foge para o gelo!", cor = "2FA8A0", foto = "Mapas/montes_verdes",
-                karts = new[] { "chuveiro", "treno", "vulcao", "tanque" }, pistas = new[] {
-                new Pista { nome = "SETE CIDADES · MIRADOURO", cena = "ITM_Descida", troco = true, personagem = 29 },
-                new Pista { nome = "BASE MECHA · HANGAR DO VULCÃO", cena = "ITM_Mecha", personagem = 2 },
-                new Pista { nome = "LAPÓNIA · ROVANIEMI", cena = "ITM_Natal", personagem = 18 },
-                new Pista { nome = "LAGOAS ABAIXO", cena = "ITM_Descida", personagem = 20 } } },
-            new Bioma { nome = "BRASIL", frase = "Do Cristo Redentor ao estádio: o Rio não perdoa.", cor = "2F9E4A", foto = "Mapas/rio_ab",
+            new Bioma { nome = "BRASIL", frase = "Do Cristo Redentor ao estádio. O público aplaude sempre nos mesmos 3 segundos...", cor = "2F9E4A", foto = "Mapas/rio_ab",
                 karts = new[] { "banana", "pizza", "fusca", "kombi" }   /* V2.1s: a Pizza (comida, como a Banana) */, pistas = new[] {
                 new Pista { nome = "MORRO · CRISTO REDENTOR", cena = "ITM_RioAB", troco = true, personagem = 28 },
                 new Pista { nome = "FAVELA · BANDEIRINHAS", cena = "ITM_Favela", personagem = 12 },
                 new Pista { nome = "NEO QUÍMICA ARENA", cena = "ITM_Arena", personagem = 27 },
                 new Pista { nome = "MORRO ABAIXO", cena = "ITM_RioAB", personagem = 22 } } },
-            new Bioma { nome = "FAROESTE", frase = "O deserto onde o Dino e o Magma lutam há milhões de anos.", cor = "E8742A", foto = "Mapas/canyon_ab",
+            new Bioma { nome = "ATLÂNTICO NORTE", frase = "Um hangar dentro de um vulcão. Quem é que paga isto tudo?", cor = "2FA8A0", foto = "Mapas/montes_verdes",
+                karts = new[] { "chuveiro", "treno", "vulcao", "tanque" }, pistas = new[] {
+                new Pista { nome = "SETE CIDADES · MIRADOURO", cena = "ITM_Descida", troco = true, personagem = 29 },
+                new Pista { nome = "BASE MECHA · HANGAR DO VULCÃO", cena = "ITM_Mecha", personagem = 2 },
+                new Pista { nome = "LAPÓNIA · ROVANIEMI", cena = "ITM_Natal", personagem = 18 },
+                new Pista { nome = "LAGOAS ABAIXO", cena = "ITM_Descida", personagem = 20 } } },
+            new Bioma { nome = "FAROESTE", frase = "O Dino e o Magma lutam aqui desde a versão 0.1.", cor = "E8742A", foto = "Mapas/canyon_ab",
                 karts = new[] { "taco", "broca", "diligencia", "trex" }   /* V2.1s: o Taco (México/faroeste) */, pistas = new[] {
                 new Pista { nome = "DESFILADEIRO · TOPO", cena = "ITM_CanyonAB", troco = true, personagem = 8 },
                 new Pista { nome = "CANYON · CIDADE FANTASMA", cena = "ITM_Canyon", personagem = 14 },
                 new Pista { nome = "DINO vs MAGMA", cena = "ITM_Batalha", personagem = 5 },
                 new Pista { nome = "DESFILADEIRO ABAIXO", cena = "ITM_CanyonAB", personagem = 13 } } },
-            new Bioma { nome = "RIVIERA DO FUTURO", frase = "Mónaco à noite, cheio de néons... e daqui parte-se para o espaço.", cor = "FF4FA0", foto = "Mapas/monaco",
+            new Bioma { nome = "RIVIERA DO FUTURO", frase = "Mónaco e depois o espaço. O convite traz sempre a mesma assinatura roxa.", cor = "FF4FA0", foto = "Mapas/monaco",
                 karts = new[] { "jdm", "formula", "nave", "ninja" }, pistas = new[] {
                 new Pista { nome = "REENTRADA · HANGAR", cena = "ITM_Reentrada", troco = true, personagem = 31 },
                 new Pista { nome = "MÓNACO · GRANDE PRÉMIO", cena = "ITM_Monaco", personagem = 1 },
                 new Pista { nome = "GALACTIC WAR", cena = "ITM_Galactico", personagem = 30 },
                 new Pista { nome = "REENTRADA ABAIXO", cena = "ITM_Reentrada", personagem = 25 } } },
-            new Bioma { nome = "REINO DO ESPECTRO", frase = "O fim da volta ao mundo. Ninguém o vê passar...", cor = "B040FF", foto = "Mapas/espectro_ab",
+            new Bioma { nome = "REINO DO ESPECTRO", frase = "A casa de quem mandou o convite. Ele só queria companhia para correr.", cor = "B040FF", foto = "Mapas/espectro_ab",
                 karts = new[] { "dragao", "abobora", "pesadelo", "coroa" }   /* V2.1s: o Dragão (o do Reino do Espectro) */, pistas = new[] {
                 new Pista { nome = "ALTAR · TORRE EM RUÍNAS", cena = "ITM_EspectroAB", troco = true, personagem = 17 },
                 new Pista { nome = "REINO DO ESPECTRO", cena = "ITM_Espectro", personagem = 26 },
@@ -97,7 +97,10 @@ namespace ITMJogo
         public static void Sair() { Ativo = false; }
 
         // ------------------------------------------------------------ guardado
-        static string K(string tipo, int b, int p, int e = -1) { return "ITM_H_" + tipo + "_" + b + "_" + p + (e >= 0 ? "_" + e : ""); }
+        // 23/12: o BRASIL passou para 2.º e o Atlântico Norte para 3.º (escolha do Augusto). As estrelas continuam guardadas com o
+        // número antigo de cada bioma: ninguém perde nada.
+        public static int Guarda(int b) { return b == 1 ? 2 : b == 2 ? 1 : b; }
+        static string K(string tipo, int b, int p, int e = -1) { return "ITM_H_" + tipo + "_" + Guarda(b) + "_" + p + (e >= 0 ? "_" + e : ""); }
         public static int Estrelas(int b, int p, int e) { return PlayerPrefs.GetInt(K("E", b, p, e), 0); }
         public static int EstrelasPista(int b, int p) { int n = 0; for (int e = 0; e < 4; e++) n += Estrelas(b, p, e); return n; }
         public static int EstrelasBioma(int b) { int n = 0; for (int p = 0; p < NPistas; p++) n += EstrelasPista(b, p); return n; }
@@ -110,7 +113,7 @@ namespace ITMJogo
         {
             if (b <= 0) return true;
             if (b >= Biomas.Length) return false;
-            return Adm || PistaFeita(b - 1, PistaBoss);
+            return Adm || PistaFeita(b - 1, PistaBoss) || EstrelasBioma(b) > 0;   // quem já lá tinha estrelas não fica à porta
         }
         public static bool PistaAberta(int b, int p)
         {
@@ -120,7 +123,7 @@ namespace ITMJogo
         }
         // V2.1q PROGRESSÃO: o desbloqueio de cada rival pede mais estrelas à medida que se avança no bioma
         // (1.ª pista 5 ★ — 3 no tutorial do Porto —, 2.ª 6 ★, 3.ª 7 ★, boss 8 ★) e o BOSS ainda pede estrelas no bioma todo:
-        // 16 ★ no Porto, 18 no Atlântico ... 26 no Espectro (de 48). Assim o boss é mesmo o fim do bioma.
+        // 16 ★ no Porto, 18 no Brasil ... 26 no Espectro (de 48). Assim o boss é mesmo o fim do bioma.
         public static int EstrelasParaDesbloqueio(int b, int p) { return p == PistaBoss ? 8 : p == 0 ? (b == 0 ? 3 : 5) : p == 1 ? 6 : 7; }
         public static int EstrelasBiomaParaBoss(int b) { return 16 + 2 * Mathf.Clamp(b, 0, 5); }
         public static bool DesbloqueioAberto(int b, int p)

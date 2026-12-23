@@ -45,7 +45,7 @@ namespace ITMJogo
             // 1) título
             var t = ITMUI.Txt(palco, "Titulo", "VOLTA AO MUNDO COMPLETA!", 96, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(t.rectTransform, 960, 120, 1800, 130); ITMUI.Contorno(t, ITMUI.AzulEscuro, 6f); ITMUI.UmaLinha(t, 96, 40);
-            var st = ITMUI.Txt(palco, "Sub", "Venceste o ESPECTRO. Os 6 biomas são teus!", 40, Color.white, TextAnchor.MiddleCenter);
+            var st = ITMUI.Txt(palco, "Sub", "Venceste o ESPECTRO e a malta voltou a casa: o recreio do Colégio de Gaia.", 40, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(st.rectTransform, 960, 215, 1600, 56); ITMUI.Contorno(st, ITMUI.AzulEscuro, 3f);
             for (int i = 0; i < 90; i++) Confeti();
             StartCoroutine(Pulsar(t.rectTransform));

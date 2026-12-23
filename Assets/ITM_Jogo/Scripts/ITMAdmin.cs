@@ -293,8 +293,8 @@ namespace ITMJogo
                 case 7:
                 {
                     int b = it.a, p = it.b, pid = ITMHistoria.Biomas[b].pistas[p].personagem;
-                    if (sim) { PlayerPrefs.SetInt("ITM_H_R_" + b + "_" + p, 3); for (int e = 0; e < 4; e++) PlayerPrefs.SetInt("ITM_H_E_" + b + "_" + p + "_" + e, 3); if (pid >= 0) PlayerPrefs.SetInt("ITM_Comprado_P_" + pid, 1); }
-                    else { PlayerPrefs.DeleteKey("ITM_H_R_" + b + "_" + p); for (int e = 0; e < ITMHistoria.NEventos; e++) PlayerPrefs.DeleteKey("ITM_H_E_" + b + "_" + p + "_" + e); }
+                    if (sim) { PlayerPrefs.SetInt("ITM_H_R_" + ITMHistoria.Guarda(b) + "_" + p, 3); for (int e = 0; e < 4; e++) PlayerPrefs.SetInt("ITM_H_E_" + ITMHistoria.Guarda(b) + "_" + p + "_" + e, 3); if (pid >= 0) PlayerPrefs.SetInt("ITM_Comprado_P_" + pid, 1); }
+                    else { PlayerPrefs.DeleteKey("ITM_H_R_" + ITMHistoria.Guarda(b) + "_" + p); for (int e = 0; e < ITMHistoria.NEventos; e++) PlayerPrefs.DeleteKey("ITM_H_E_" + ITMHistoria.Guarda(b) + "_" + p + "_" + e); }
                     break;
                 }
                 case 8:

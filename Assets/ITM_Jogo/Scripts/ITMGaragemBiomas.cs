@@ -49,8 +49,8 @@ namespace ITMJogo
             switch (b)
             {
                 case 0: Porto(); break;
-                case 1: Atlantico(); break;
-                case 2: Brasil(); break;
+                case 1: Brasil(); break;   // 23/12: Brasil 2.º, Atlântico 3.º
+                case 2: Atlantico(); break;
                 case 3: Faroeste(); break;
                 case 4: Riviera(); break;
                 default: Espectro(); break;

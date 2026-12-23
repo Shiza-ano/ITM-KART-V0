@@ -395,14 +395,13 @@ namespace ITMJogo
             }
         }
 
-        const float ALTURA = 1.5f;
         // um piloto a passear (com corpo: não se passa por dentro dele)
         bool PorPiloto(int id, Vector3 pos)
         {
             GameObject p = null; try { p = ITMElenco.Criar(id); } catch { }
             if (p == null) return false;
             var corpo = new GameObject("NPC_" + id).transform; corpo.SetParent(raiz, false); corpo.position = pos;
-            p.transform.SetParent(corpo, false); Ajustar(p.transform, ALTURA);
+            p.transform.SetParent(corpo, false); Ajustar(p.transform, ITMClasses.Altura(id));
             foreach (var c in p.GetComponentsInChildren<Collider>()) Destroy(c);
             var cap = corpo.gameObject.AddComponent<CapsuleCollider>(); cap.radius = 0.32f; cap.height = 1.5f; cap.center = new Vector3(0, 0.75f, 0);
             var rb = corpo.gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true;
@@ -847,7 +846,7 @@ namespace ITMJogo
             if (modelo != null) Destroy(modelo.gameObject);
             modelo = new GameObject("Modelo").transform; modelo.SetParent(jogador, false);
             foreach (var c in p.GetComponentsInChildren<Collider>()) Destroy(c);
-            p.transform.SetParent(modelo, false); Ajustar(p.transform, ALTURA); modelo.localRotation = rumo; idEu = id;
+            p.transform.SetParent(modelo, false); Ajustar(p.transform, ITMClasses.Altura(id)); modelo.localRotation = rumo; idEu = id;
             rig = p.GetComponent<ITMRig>();
         }
 

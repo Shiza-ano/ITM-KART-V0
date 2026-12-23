@@ -578,3 +578,8 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - **Loja** (`ITMLojaUI.cs`): DESTAQUES (8 por dia, −25 %), SKINS, EMOTES, KARTS, MÓVEIS, OBRAS. Compra-se com 2 cliques. Preços: `REMAKE/LOJA_PRECOS.md`, gerado por `python3 Ferramentas/remake/precos_loja.py` (correr depois de mudar um preço).
 - A Coroa estava à venda por 86 joias por engano (a raridade dela tinha mudado): voltou a só se ganhar.
 - **Chão dos mapas**: até às 22:00 só aparecia a 1.ª das 4 texturas do terreno (o `TerrainData` era gravado depois do alphamap). Corrigido em `ITMConstrutorMapa.Terreno()`; obrigou a refazer todos os mapas.
+
+## 40. 23/12, manhã — decisões da história e das alturas
+- Biomas: Porto, **Brasil, Atlântico Norte**, Faroeste, Riviera, Espectro. As estrelas guardadas usam o número ANTIGO (`ITMHistoria.Guarda(b)`): não escrever `ITM_H_*` com o `b` direto.
+- Alturas por família em `ITMClasses.Altura(id)` (1,50 / 1,62 / 1,75 / 1,35 m), no galpão e no pódio.
+- História em `REMAKE/HISTORIA.md`: os pilotos sabem que é um jogo; o mistério é quem mandou o convite (o Espectro). As falas esperam aprovação.

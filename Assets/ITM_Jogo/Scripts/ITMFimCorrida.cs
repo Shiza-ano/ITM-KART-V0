@@ -802,7 +802,7 @@ namespace ITMJogo
             t.localPosition = Vector3.zero;
             t.localScale = Vector3.one;
             Bounds b = Limites(go);
-            float s = (jogador ? 2.0f : 1.8f) / Mathf.Max(0.01f, b.size.y);
+            float s = (jogador ? 2.0f : 1.8f) * ITMClasses.Altura(id) / 1.5f / Mathf.Max(0.01f, b.size.y);
             t.localScale = Vector3.one * s;
             b = Limites(go);
             float base_ = podio.InverseTransformPoint(b.min).y;

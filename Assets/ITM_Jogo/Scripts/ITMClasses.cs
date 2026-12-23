@@ -112,6 +112,22 @@ namespace ITMJogo
         public static int Classe(int id) { id = ITMSkins.Base(id); return id >= 0 && id < classe.Length ? classe[id] : 3; }
         // v0.9o: uma SKIN tem a raridade (e o preço e o poder) da personagem base
         public static Raridade RaridadeDe(int id) { id = ITMSkins.Base(id); return id >= 0 && id < raridade.Length ? raridade[id] : Raridade.Comum; }
+        // 23/12 ALTURAS (escolha do Augusto: diferenças pequenas, por família). As skins têm a altura da personagem base.
+        //   humanos 1,50 m · entidades 1,62 m (Espectro, .PNG Guy, Mentelisa) · monstros 1,75 m (Dino, Magma, Dragão, Kuma, Animatronic)
+        //   outros 1,35 m (Francesinha, Coxinha, Gavião). Usadas no galpão e no pódio.
+        public static readonly string[] NomesFamilia = { "HUMANOS", "ENTIDADES", "MONSTROS", "OUTROS" };
+        static readonly float[] alturas = { 1.50f, 1.62f, 1.75f, 1.35f };
+        public static int Familia(int id)
+        {
+            switch (ITMSkins.Base(id))
+            {
+                case 21: case 14: case 25: return 1;
+                case 5: case 13: case 26: case 1: case 3: return 2;
+                case 16: case 28: case 27: return 3;
+                default: return 0;
+            }
+        }
+        public static float Altura(int id) { return alturas[Familia(id)]; }
         public static string NomeRaridade(int id) { return NomesRaridade[(int)RaridadeDe(id)]; }
         public static Color CorRaridade(int id) { return ITMUI.Hex(CoresRaridade[(int)RaridadeDe(id)]); }
         public static string NomeClasse(int id) { return NomesClasse[Classe(id)]; }
