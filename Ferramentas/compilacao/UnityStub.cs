@@ -330,6 +330,7 @@ namespace UnityEngine
     }
     public struct Matrix4x4
     {
+        public static Matrix4x4 Translate(Vector3 v) { return default(Matrix4x4); }
         public static Matrix4x4 Scale(Vector3 v) { return default(Matrix4x4); }
         public static Matrix4x4 identity;
         public static Matrix4x4 TRS(Vector3 p, Quaternion r, Vector3 s) { return identity; }
