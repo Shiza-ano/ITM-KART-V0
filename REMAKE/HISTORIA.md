@@ -21,6 +21,29 @@ O código tem a versão de 6 capítulos e 30 mapas (mais abaixo). O último mapa
 - Fora da história (só corrida livre): 25 de Março e Rio Morro Abaixo. A Paulista só entra em ruínas.
 - Personagens: 30 atuais + 5 novas (uma por mapa) + 1 PERSONALIZÁVEL, sem mapa. Sem lugar agora: Jhonny B., Coxinha, Paula e .PNG Guy.
 
+### Personagens novas (6)
+- **Dyaze Preso** (Lendário): do universo onde o Espectro ganhou; o Espectro mantém-no vivo e obriga-o a ver tudo, por ser o mais resiliente e nunca ter cedido. Correntes, mordaça de ferro, fato queimado, cabelo castanho liso caído; só se veem os olhos. Não fala. Encontra-se na **Queda do Espectro**. O Augusto manda fotos de referência. Skins: **Original** (fato, cabelo impecável, espada de fogo; compra-se) e **Deus da Morte** (recebe-se ao vencer o Reino do Espectro).
+- Força (só no jogo): Dyaze Preso < Espectro < Dyaze Deus da Morte < Espectro Imponente.
+- **Vírus** (por onde o Magma saiu do jogo para o nosso mundo), **Makene**, **Tiago** e **Vaz.** (com ponto; os 3 são do ITM, faltam fotos).
+- **Personalizável**, ao estilo LEGO Star Wars TCS: cada personagem ganha dá as suas peças (cabeça, chapéu, corpo, pernas) e há extras como efeitos.
+
+### Final
+A malta enfraquece o Espectro nas rondas; ele ganha na mesma; as correntes do Dyaze partem-se e o jogador acaba o combate a conduzir o Deus da Morte, que leva o Espectro de volta. As personagens ficam todas livres. As falas do Espectro têm de deixar de ser cómicas no fim.
+
+### Karts: 4 por bioma (28) + 2 por estrelas = 30 (24 atuais + 6 NOVOS)
+| Bioma | Karts |
+|---|---|
+| Porto | Colégio · Rabelo · Elétrico · Trono |
+| Brasil | Banana · Kombi · Fusca de Carnaval · **Senna (NOVO)** |
+| Gelo | Trenó a Jato · Vulcão · **Mota de neve (NOVO)** · **Limpa-neves (NOVO)** |
+| Destruição | Tanque · Broca · Diligência · T-Rex |
+| Cidade Maluca | JDM · Fórmula · Pizza · **Maca do hospital (NOVO)** |
+| Espaço | Chuveiro · Nave · Ninja · **Mecha com rodas (NOVO)** |
+| Espectro | Abóbora · Dragão · **Jaula (NOVO, do Dyaze)** · Pesadelo |
+| Por estrelas | Taco (90 ★) · Coroa (210 ★) |
+
+Kart Senna: homenagem com cores e formas nossas, sem logótipos nem marcas reais.
+
 ---
 
 # HISTÓRIA — versão final (23/12/2026, à noite)
