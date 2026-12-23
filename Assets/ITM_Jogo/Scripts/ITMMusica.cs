@@ -55,7 +55,7 @@ namespace ITMJogo
             var s = SceneManager.GetActiveScene();
             if (s.name == cena && s.handle == escolhaCena) return escolha;
             string r;
-            if (ITMTacasAB.EmBoss) r = cena == "ITM_EspectroAB" && Clip("boss_final") != null ? "boss_final" : "boss_historia";   // boss final = Queda do Espectro
+            if (ITMTacasAB.EmBoss) r = ITMHistoria.EmFinal && Clip("boss_final") != null ? "boss_final" : "boss_historia";   // boss final = Queda do Espectro
             else
             {
                 var lista = ListaDe(cena);

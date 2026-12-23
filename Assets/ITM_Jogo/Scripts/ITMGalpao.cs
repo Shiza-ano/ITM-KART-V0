@@ -502,10 +502,10 @@ namespace ITMJogo
             Colisor(g, new Vector3(0, -0.25f, 30f), new Vector3(60f, 0.5f, 34f));
             for (int i = 0; i < 11; i++) for (int j = 0; j < 8; j++) Cubo(g, new Vector3(-20f + i * 4f, -0.04f, 17f + j * 4f), new Vector3(3.96f, 0.08f, 3.96f), (i * 5 + j * 3) % 4 == 0 ? calc2 : calc);
             Cubo(g, new Vector3(0, -0.03f, 52f), new Vector3(200f, 0.1f, 9f), asf); for (int i = 0; i < 24; i++) Cubo(g, new Vector3(-94f + i * 8f, 0.03f, 52f), new Vector3(3f, 0.02f, 0.2f), M("f2f2f2"));
-            // portas: 5 capítulos ao fundo e 2 à direita (23/12: a história passou a ter 7 capítulos)
+            // portas: 5 capítulos ao fundo e o do Espectro à direita (23/12)
             for (int i = 0; i < 5; i++) Porta(g, i, new Vector3(-16.4f + i * 8.2f, 0, 43f), 180f);
-            Porta(g, 5, new Vector3(20.6f, 0, 34.5f), -90f); Porta(g, 6, new Vector3(20.6f, 0, 26f), -90f);
-            Porta(g, 11, new Vector3(20.6f, 0, 18.5f), -90f); Porta(g, 10, new Vector3(-20.6f, 0, 37f), 90f);
+            Porta(g, 5, new Vector3(20.6f, 0, 34.5f), -90f);
+            Porta(g, 11, new Vector3(20.6f, 0, 25f), -90f); Porta(g, 10, new Vector3(-20.6f, 0, 37f), 90f);
             // vedação (com paredes invisíveis de 6 m)
             for (int i = 0; i < 11; i++) ITMGalpaoMoveis.Modelo(g, "vedacao", new Vector3(-20f + i * 4f, 0, FUNDO), 0f);
             for (int i = 0; i < 7; i++) for (int s = -1; s <= 1; s += 2) ITMGalpaoMoveis.Modelo(g, "vedacao", new Vector3(s * 22f, 0, 17f + i * 4f), 90f);

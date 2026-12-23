@@ -33,7 +33,7 @@ namespace ITMJogo
         {
             int hb, hp;
             if (ITMHistoria.OndeGanha(id, out hb, out hp))
-                return "MODO HISTÓRIA · " + ITMHistoria.Biomas[hb].nome + " · " + ITMHistoria.Biomas[hb].pistas[hp].nome + (ITMHistoria.EBoss(hb, hp) ? ": vence o boss (3 rondas)" : ": ganha o duelo");
+                return "MODO HISTÓRIA · " + ITMHistoria.Biomas[hb].nome + " · " + ITMHistoria.Biomas[hb].pistas[hp].nome + (ITMHistoria.DueloBoss(hb, hp) ? ": vence o boss (3 rondas)" : ": ganha o duelo");
             int t = TacaDoBoss(id);
             if (t >= 0) return "vence o BOSS da " + ITMTacasAB.Lista[t].nome;
             switch (id)
@@ -49,7 +49,7 @@ namespace ITMJogo
         public static string Progresso(int id)
         {
             int hb, hp;
-            if (ITMHistoria.OndeGanha(id, out hb, out hp)) return ITMHistoria.EBoss(hb, hp) ? "rondas " + ITMHistoria.Rondas(hb, hp) + "/3" : ITMHistoria.EstrelasPista(hb, hp) + "/6 ★ no mapa";
+            if (ITMHistoria.OndeGanha(id, out hb, out hp)) return ITMHistoria.DueloBoss(hb, hp) ? "rondas " + ITMHistoria.Rondas(hb, hp) + "/3" : ITMHistoria.EstrelasPista(hb, hp) + "/6 ★ no mapa";
             switch (id)
             {
                 case 26: return ITMTacasAB.BossesVencidos() + "/" + ITMTacasAB.Lista.Length;

@@ -208,6 +208,8 @@ namespace ITMJogo
                 }
             return 0f;
         }
+        // 0 na partida, 1 na meta: ponto A a B ou voltas
+        public float Avanco(ArcadeKart k) { return Mathf.Clamp01(MetrosDe(k) / Mathf.Max(1f, (fimIdx > 0 ? fimIdx : (pontos != null ? pontos.Length : 1) * Mathf.Max(1, voltas)) * 2f)); }
         // v0.9q: o ESPECTRO (boss) teletransporta-se para perto de "alvo": metrosAtras < 0 = à frente; lateral em metros
         public bool Teletransportar(ArcadeKart k, ArcadeKart alvo, float metrosAtras, float lateral)
         {

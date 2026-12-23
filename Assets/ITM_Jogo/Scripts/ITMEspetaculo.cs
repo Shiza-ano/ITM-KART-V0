@@ -341,7 +341,7 @@ namespace ITMJogo
             var f = ITMHistoria.EmDesbloqueio ? ITMHistoria.FalasRival : Falas[Taca];   // V2.1: falas do rival da história
             if (agora != lider && lider != 0) Falar(agora < 0 ? f[0] : f[1]);
             lider = agora;
-            float prog = pista.fimIdx > 0 ? pista.MetrosDe(eu) / (pista.fimIdx * 2f) : 0f;
+            float prog = pista.Avanco(eu);   // 23/12: também conta nos circuitos (o boss final são 3 voltas)
             // perseguição: atrás de ti mais de 25 m -> turbo curto a cada 3,5 s
             if (dif < -25f && Time.time >= proxPerseguir) { proxPerseguir = Time.time + 3.5f; ITMMoeda.Turbo(boss, 6f, 1.4f, "boss"); }
             // ESPECTRO: teletransporte quando fica longe (mais de 30 m atrás), de 9 em 9 s, até 5 vezes

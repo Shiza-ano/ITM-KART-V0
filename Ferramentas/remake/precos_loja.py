@@ -25,11 +25,11 @@ pk=[int(x) for x in re.search(r'PrecoKart = \{ ([^}]*)\}',gem).group(1).split(',
 def pj(k):
     if pk[rk[k]]<0 or kn[k][1]=='coroa': return -1
     for b,l in enumerate(bio):
-        if kn[k][1] in l: i=l.index(kn[k][1]); return [6,10,16,26][i]+[4,6,8,12][i]*b
+        if kn[k][1] in l: i=l.index(kn[k][1]); i=i if len(l)>3 else (0 if i==0 else 3 if i==len(l)-1 else 2); return [6,10,16,26][i]+[4,6,8,12][i]*b
     return pk[rk[k]]
 P('# LOJA — o que se vende e quanto custa\n')
 P('*Ficheiro feito por `python3 Ferramentas/remake/precos_loja.py`, que lê os preços do próprio jogo. Para mudar um preço: muda-se no C# e corre-se outra vez.*\n')
-P('Conta usada: **uma vitória no NORMAL dá cerca de 200 moedas** (180 de prémio e umas 20 da pista). No Difícil são cerca de 310 e no Insano cerca de 450. As **joias** só se ganham a jogar: a história com todas as estrelas dá 317, as missões das personagens dão até 750 (25 por cada uma das 30), mais 1 por dia (desafios) e 3 por semana (evento). **Não há compras com dinheiro a sério.**\n')
+P('Conta usada: **uma vitória no NORMAL dá cerca de 200 moedas** (180 de prémio e umas 20 da pista). No Difícil são cerca de 310 e no Insano cerca de 450. As **joias** só se ganham a jogar: a história com todas as estrelas dá 310, as missões das personagens dão até 750 (25 por cada uma das 30), mais 1 por dia (desafios) e 3 por semana (evento). **Não há compras com dinheiro a sério.**\n')
 sd=sum(d[2] for d in decos); so=sum(p for c in obras for _,p,_ in c); se=(len(emotes)-1)*pe; ss=[6+2*r for *_,r,e in skins if not e]; ks=[pj(k) for k in range(len(kn)) if kn[k][1]!='colegio' and pj(k)>0]
 P('## Resumo\n\n| Separador | Artigos à venda | Paga-se com | Do mais barato ao mais caro | Tudo junto |\n|---|---|---|---|---|')
 P(f'| Destaques | 8 por dia | os dois | 25% de desconto | muda à meia-noite |')
@@ -39,7 +39,7 @@ P(f'| Emotes | {len(emotes)-1} | moedas | todos a {pe} | {n(se)} moedas |')
 P(f'| Móveis | {len(decos)} | moedas | {min(d[2] for d in decos)} a {n(max(d[2] for d in decos))} | {n(sd)} moedas |')
 op=[p for c in obras for _,p,_ in c if p]; P(f'| Obras | {len(op)} | moedas | {min(op)} a {n(max(op))} | {n(so)} moedas |')
 t=sd+so+se; P(f'\n**Comprar tudo o que é a moedas: {n(t)} moedas, ou seja, cerca de {t//CORR} vitórias no Normal** ou {t//450} no Insano.\n')
-P('## O que NÃO se vende (de propósito)\n\n- **Personagens base:** ganham-se na história, uma por pista.\n- **Karts:** ganham-se todos a jogar; as joias só servem para os ter antes do tempo. A Coroa nunca se compra.\n- **Troca de joias por moedas:** saiu na V2.1 a teu pedido e continua fora.\n')
+P('## O que NÃO se vende (de propósito)\n\n- **Personagens base:** ganham-se na história, uma por mapa.\n- **Karts:** ganham-se todos a jogar; as joias só servem para os ter antes do tempo. A Coroa nunca se compra.\n- **Troca de joias por moedas:** saiu na V2.1 a teu pedido e continua fora.\n')
 P('## Móveis do galpão\n')
 for g,nome in enumerate(GR):
     l=sorted([d for d in decos if d[4]==g],key=lambda d:d[2]); P(f'### {nome} ({len(l)} peças, {n(sum(d[2] for d in l))} moedas)\n\n| Peça | Moedas | Vitórias (Normal) | Nota |\n|---|---:|---:|---|'); [P(f'| {d[1].capitalize()}{" **(nova)**" if d[5] else ""} | {n(d[2])} | {cor(d[2])} | {d[3]} |') for d in l]; P('')
@@ -54,14 +54,14 @@ e=[a for a,_,_,x in skins if x]; P(f'\nGanham-se na história, não se compram: 
 P('## Karts (joias, para quem não quer esperar)\n\n| Kart | Raridade | Joias | Onde se ganha de graça |\n|---|---|---:|---|')
 for k in sorted(range(len(kn)),key=lambda k:pj(k) if pj(k)>0 else 999):
     if kn[k][1]=='colegio': continue
-    b=[i for i,l in enumerate(bio) if kn[k][1] in l]; P(f'| {kn[k][0].capitalize()} | {NR[rk[k]]} | {"só a jogar" if pj(k)<0 else pj(k)} | bioma {b[0]+1}{(" · "+bn[b[0]].capitalize()) if b and bn[b[0]] else ""} |' if b else f'| {kn[k][0].capitalize()} | {NR[rk[k]]} | {pj(k)} | eventos |')
+    b=[i for i,l in enumerate(bio) if kn[k][1] in l]; P(f'| {kn[k][0].capitalize()} | {NR[rk[k]]} | {"só a jogar" if pj(k)<0 else pj(k)} | capítulo {b[0]+1}{(" · "+bn[b[0]].capitalize()) if b and bn[b[0]] else ""} |' if b else f'| {kn[k][0].capitalize()} | {NR[rk[k]]} | {pj(k)} | eventos |')
 fal=sum(ss)+sum(ks)
 P(f'''
 ## Faz sentido? As contas
 
-- **Moedas que a história dá:** cerca de 10 000 no Porto e no Brasil, 12 000 no Atlântico e no Faroeste e 15 000 na Riviera e no Espectro. Ganhando tudo à primeira são cerca de 76 000 (estimativa pelos prémios do código, não medida a jogar).
+- **Moedas que a história dá:** 10 800 pelas 180 estrelas, 4 600 pelos 23 duelos, 4 200 pelos 7 bosses e uns 18 000 em prémios de corrida: cerca de 38 000, ganhando tudo à primeira (contas pelo código, não medidas a jogar).
 - **Para onde vão:** a loja a moedas custa {n(t)} e as melhorias de UM kart Comum até LENDA cerca de 10 000. Por isso há sempre escolha: melhorar o kart ou arranjar o galpão.
-- **Joias:** as skins todas custam {n(sum(ss))}. A história (317) e as missões (até 750) chegam para todas, com tempo.
+- **Joias:** as skins todas custam {n(sum(ss))}. A história (310) e as missões (até 750) chegam para todas, com tempo.
 - **O que eu punha em dúvida:** os emotes custam todos o mesmo. Uma hipótese é 200, 300 e 500.
 ''')
 X='\n'.join(O)

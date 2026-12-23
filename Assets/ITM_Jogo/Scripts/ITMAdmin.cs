@@ -75,7 +75,7 @@ namespace ITMJogo
             for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
             {
                 PlayerPrefs.DeleteKey(ITMHistoria.K("T", b, -1));
-                for (int m = 0; m < 3; m++) PlayerPrefs.DeleteKey("ITM_H2_Cena_" + ITMHistoria.IdsBioma[b] + "_" + m);   // as cenas voltam a aparecer
+                for (int m = 0; m < 4; m++) PlayerPrefs.DeleteKey("ITM_H2_Cena_" + ITMHistoria.IdsBioma[b] + "_" + m);   // as cenas voltam a aparecer
                 for (int p = 0; p < ITMHistoria.NPistas(b); p++) ApagarPista(b, p);
             }
             PlayerPrefs.DeleteKey("ITM_H_Inicio");

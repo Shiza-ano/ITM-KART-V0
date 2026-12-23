@@ -2,7 +2,7 @@
 
 *Ficheiro feito por `python3 Ferramentas/remake/precos_loja.py`, que lê os preços do próprio jogo. Para mudar um preço: muda-se no C# e corre-se outra vez.*
 
-Conta usada: **uma vitória no NORMAL dá cerca de 200 moedas** (180 de prémio e umas 20 da pista). No Difícil são cerca de 310 e no Insano cerca de 450. As **joias** só se ganham a jogar: a história com todas as estrelas dá 317, as missões das personagens dão até 750 (25 por cada uma das 30), mais 1 por dia (desafios) e 3 por semana (evento). **Não há compras com dinheiro a sério.**
+Conta usada: **uma vitória no NORMAL dá cerca de 200 moedas** (180 de prémio e umas 20 da pista). No Difícil são cerca de 310 e no Insano cerca de 450. As **joias** só se ganham a jogar: a história com todas as estrelas dá 310, as missões das personagens dão até 750 (25 por cada uma das 30), mais 1 por dia (desafios) e 3 por semana (evento). **Não há compras com dinheiro a sério.**
 
 ## Resumo
 
@@ -10,7 +10,7 @@ Conta usada: **uma vitória no NORMAL dá cerca de 200 moedas** (180 de prémio 
 |---|---|---|---|---|
 | Destaques | 8 por dia | os dois | 25% de desconto | muda à meia-noite |
 | Skins | 59 | joias | 6 a 18 | 682 joias |
-| Karts | 22 | joias (ou de graça, a jogar) | 10 a 74 | 706 joias |
+| Karts | 22 | joias (ou de graça, a jogar) | 10 a 86 | 766 joias |
 | Emotes | 14 | moedas | todos a 300 | 4 200 moedas |
 | Móveis | 49 | moedas | 200 a 3 000 | 51 150 moedas |
 | Obras | 35 | moedas | 200 a 8 000 | 39 100 moedas |
@@ -19,7 +19,7 @@ Conta usada: **uma vitória no NORMAL dá cerca de 200 moedas** (180 de prémio 
 
 ## O que NÃO se vende (de propósito)
 
-- **Personagens base:** ganham-se na história, uma por pista.
+- **Personagens base:** ganham-se na história, uma por mapa.
 - **Karts:** ganham-se todos a jogar; as joias só servem para os ter antes do tempo. A Coroa nunca se compra.
 - **Troca de joias por moedas:** saiu na V2.1 a teu pedido e continua fora.
 
@@ -204,33 +204,33 @@ Ganham-se na história, não se compram: Mecha Paulo.
 
 | Kart | Raridade | Joias | Onde se ganha de graça |
 |---|---|---:|---|
-| Barco rabelo | Comum | 10 | bioma 1 · Porto |
-| Banana | Raro | 10 | bioma 2 · Brasil |
-| Chuveiro | Raro | 14 | bioma 3 · Atlântico norte |
-| Elétrico 67 | Comum | 16 | bioma 1 · Porto |
-| Pizza | Épico | 16 | bioma 2 · Brasil |
-| Taco | Raro | 18 | bioma 4 · Faroeste |
-| Trenó a jato | Raro | 22 | bioma 3 · Atlântico norte |
-| JDM 09 | Épico | 22 | bioma 5 · Riviera do futuro |
-| Fusca de carnaval | Raro | 24 | bioma 2 · Brasil |
-| Trono | Comum | 26 | bioma 1 · Porto |
-| Dragão | Super raro | 26 | bioma 6 · Reino do espectro |
-| Broca | Super raro | 28 | bioma 4 · Faroeste |
-| Kart vulcão | Raro | 32 | bioma 3 · Atlântico norte |
-| Fórmula riviera | Épico | 34 | bioma 5 · Riviera do futuro |
-| Kombi da praia | Raro | 38 | bioma 2 · Brasil |
-| Diligência do xerife | Super raro | 40 | bioma 4 · Faroeste |
-| Abóbora assombrada | Épico | 40 | bioma 6 · Reino do espectro |
-| Nave hover | Épico | 48 | bioma 5 · Riviera do futuro |
-| Tanque | Raro | 50 | bioma 3 · Atlântico norte |
-| Pesadelo | Épico | 56 | bioma 6 · Reino do espectro |
-| Esqueleto T-Rex | Super raro | 62 | bioma 4 · Faroeste |
-| Ninja | Épico | 74 | bioma 5 · Riviera do futuro |
-| Kart ITM coroa | Mítico | só a jogar | bioma 6 · Reino do espectro |
+| Barco rabelo | Comum | 10 | capítulo 1 · Porto |
+| Banana | Raro | 10 | capítulo 2 · Brasil |
+| Trenó a jato | Raro | 14 | capítulo 3 · Gelo |
+| Elétrico 67 | Comum | 16 | capítulo 1 · Porto |
+| Taco | Raro | 18 | eventos |
+| Pizza | Épico | 18 | capítulo 4 · Cidade maluca |
+| Chuveiro | Raro | 22 | capítulo 5 · Guerra no espaço |
+| Diligência do xerife | Super raro | 22 | capítulo 3 · Gelo |
+| Fusca de carnaval | Raro | 24 | capítulo 2 · Brasil |
+| Trono | Comum | 26 | capítulo 1 · Porto |
+| Esqueleto T-Rex | Super raro | 26 | capítulo 6 · Espectro |
+| Kart vulcão | Raro | 32 | capítulo 3 · Gelo |
+| Broca | Super raro | 34 | capítulo 5 · Guerra no espaço |
+| Kombi da praia | Raro | 38 | capítulo 2 · Brasil |
+| JDM 09 | Épico | 40 | capítulo 4 · Cidade maluca |
+| Abóbora assombrada | Épico | 40 | capítulo 6 · Espectro |
+| Nave hover | Épico | 48 | capítulo 5 · Guerra no espaço |
+| Tanque | Raro | 50 | capítulo 3 · Gelo |
+| Dragão | Super raro | 56 | capítulo 6 · Espectro |
+| Fórmula riviera | Épico | 62 | capítulo 4 · Cidade maluca |
+| Ninja | Épico | 74 | capítulo 5 · Guerra no espaço |
+| Pesadelo | Épico | 86 | capítulo 6 · Espectro |
+| Kart ITM coroa | Mítico | -1 | eventos |
 
 ## Faz sentido? As contas
 
-- **Moedas que a história dá:** cerca de 10 000 no Porto e no Brasil, 12 000 no Atlântico e no Faroeste e 15 000 na Riviera e no Espectro. Ganhando tudo à primeira são cerca de 76 000 (estimativa pelos prémios do código, não medida a jogar).
+- **Moedas que a história dá:** 10 800 pelas 180 estrelas, 4 600 pelos 23 duelos, 4 200 pelos 7 bosses e uns 18 000 em prémios de corrida: cerca de 38 000, ganhando tudo à primeira (contas pelo código, não medidas a jogar).
 - **Para onde vão:** a loja a moedas custa 94 450 e as melhorias de UM kart Comum até LENDA cerca de 10 000. Por isso há sempre escolha: melhorar o kart ou arranjar o galpão.
-- **Joias:** as skins todas custam 682. A história (317) e as missões (até 750) chegam para todas, com tempo.
+- **Joias:** as skins todas custam 682. A história (310) e as missões (até 750) chegam para todas, com tempo.
 - **O que eu punha em dúvida:** os emotes custam todos o mesmo. Uma hipótese é 200, 300 e 500.

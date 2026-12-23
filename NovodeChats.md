@@ -583,3 +583,5 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - Biomas: Porto, **Brasil, Atlântico Norte**, Faroeste, Riviera, Espectro. As estrelas guardadas usam o número ANTIGO (`ITMHistoria.Guarda(b)`): não escrever `ITM_H_*` com o `b` direto.
 - Alturas por família em `ITMClasses.Altura(id)` (1,50 / 1,62 / 1,75 / 1,35 m), no galpão e no pódio.
 - História: a ideia da manhã foi SUBSTITUÍDA à tarde (Team Dino contra Team Magma, 7 capítulos, 30 mapas): ver `REMAKE/HISTORIA.md`. Só proposta, nada no código.
+
+41. **HISTÓRIA NOVA (23/12, à noite).** 6 capítulos, 30 mapas (ver `REMAKE/HISTORIA.md`; lugares decididos pelo Augusto). Um só ecrã de mapa (`ITMHistoriaUI.MostrarMapa`), cenas faladas (`ITMHistoriaCenas`), batalha final em 3 rondas (`ITMEspectroFinal`), equipas 15 contra 15 (`ITMEquipas.Casa`), estrelas guardadas pelo nome da cena (`ITM_H2_...`: as antigas recomeçam; personagens, karts, moedas e joias ficam). Fundos: `Ferramentas/capitulos_fundos.py`. **Nada disto foi ainda visto no Unity.** POR FAZER: neve nos Açores, Canyon e Desfiladeiro; garagens próprias da Guerra no Espaço; feedback das prints do Augusto.

@@ -109,7 +109,7 @@ namespace ITMJogo
                 var a = freePlay; Destroy(palco.parent.gameObject);
                 if (a != null) a();
             };
-            Cartao(530, "MODO HISTÓRIA", "Team Dino contra Team Magma: 7 capítulos, " + ITMHistoria.MapasTotal + " mapas\nganha personagens, karts e joias",
+            Cartao(530, "MODO HISTÓRIA", "Team Dino contra Team Magma: " + ITMHistoria.Biomas.Length + " capítulos, " + ITMHistoria.MapasTotal + " mapas\nganha personagens, karts e joias",
                    "★ " + ITMHistoria.EstrelasTotal() + " / " + total + "    ·    PERSONAGENS " + ITMSkins.Tens + " / " + ITMSkins.Ativos,
                    ITMUI.Azul, true, () => { ITMSons.Clique(); MostrarProximo(); });
             Cartao(1390, "FREE PLAY", "qualquer mapa, modo e kart que já abriste\n(também a 2 jogadores)",
@@ -201,7 +201,7 @@ namespace ITMJogo
         }
 
         // ================================================================== 1. O MAPA DO CAPÍTULO (23/12/2026)
-        // UM só ecrã (substitui o "Volta ao Mundo" e o ecrã da pista): em cima os 7 capítulos e o marcador TEAM DINO × TEAM MAGMA,
+        // UM só ecrã (substitui o "Volta ao Mundo" e o ecrã da pista): em cima os capítulos e o marcador TEAM DINO × TEAM MAGMA,
         // ao meio a estrada com os mapas do capítulo e à direita o que há para fazer no mapa escolhido.
         // V2.1i: zonas clicáveis verificadas também à mão no Update (plano B se algum gráfico apanhar o rato)
         readonly List<RectTransform> zonas = new List<RectTransform>();
@@ -287,10 +287,10 @@ namespace ITMJogo
         void Capitulo(int i)
         {
             var bi = ITMHistoria.Biomas[i]; bool ab = ITMHistoria.BiomaAberto(i), sel = i == b;
-            float cx = 128 + i * 204, cy = sel ? 87 : 78, w = 190, h = sel ? 122 : 104;
+            float cx = 142 + i * 238, cy = sel ? 87 : 78, w = 224, h = sel ? 122 : 104;
             var mold = ITMUI.Img(palco, "Cap" + i, "Sprites/painel", sel ? ITMUI.Amarelo : ab ? ITMUI.Hex(bi.cor) : ITMUI.Hex("3A3D4C")); ITMUI.PosC(mold.rectTransform, cx, cy, w, h);
             var mask = ITMUI.Img(mold.transform, "M", "Sprites/painel", Color.white); ITMUI.Local(mask.rectTransform, 0, 0, w - 10, h - 10); mask.gameObject.AddComponent<Mask>().showMaskGraphic = false; mask.raycastTarget = false;
-            var ft = ITMUI.Img(mask.transform, "F", ITMHistoria.Fundo(i), ab ? Color.white : Cinza); ft.preserveAspect = false; ft.raycastTarget = false; ITMUI.Local(ft.rectTransform, 0, 8, 214, 120);
+            var ft = ITMUI.Img(mask.transform, "F", ITMHistoria.Fundo(i), ab ? Color.white : Cinza); ft.preserveAspect = false; ft.raycastTarget = false; ITMUI.Local(ft.rectTransform, 0, 8, 226, 127);
             var fx = ITMUI.Img(mask.transform, "B", null, new Color(0.04f, 0.08f, 0.24f, 0.9f)); fx.raycastTarget = false; ITMUI.Local(fx.rectTransform, 0, -h * 0.5f + 22, w, 34);
             var tn = T(fx.transform, bi.nome, 20, ab ? Color.white : ITMUI.Hex("9AA0B8"), TextAnchor.MiddleCenter, 0, 0, w - 22, 30, 2f); ITMUI.UmaLinha(tn, 20, 11);
             if (!ab) { var c = ITMUI.Img(mask.transform, "C", "Sprites/icone_cadeado", Color.white); c.preserveAspect = true; c.raycastTarget = false; ITMUI.Local(c.rectTransform, 0, 14, 40, 40); }
@@ -318,8 +318,8 @@ namespace ITMJogo
             var td = ITMUI.Txt(palco, "TD", "TEAM DINO  " + d, 28, Color.white, TextAnchor.MiddleLeft); ITMUI.PosC(td.rectTransform, x0 + 58 + 150, 226, 300, 40); ITMUI.Contorno(td, ITMUI.AzulEscuro, 3f); td.raycastTarget = false;
             var tg = ITMUI.Txt(palco, "TM", m > 0 ? m + "  TEAM MAGMA" : "", 28, Color.white, TextAnchor.MiddleRight); ITMUI.PosC(tg.rectTransform, x1 - 58 - 150, 226, 300, 40); ITMUI.Contorno(tg, ITMUI.AzulEscuro, 3f); tg.raycastTarget = false;
             var cd = ITMUI.Img(palco, "CD", ITMVariantes.Cabeca(5, 0), Color.white); cd.preserveAspect = true; ITMUI.PosC(cd.rectTransform, x0, 224, 96, 96); cd.raycastTarget = false;
-            // depois de o Magma cair (capítulo 6) quem manda do outro lado é o Espectro
-            var cm = ITMUI.Img(palco, "CM", ITMVariantes.Cabeca(ITMHistoria.BiomaFeito(5) ? 21 : 13, 0), Color.white); cm.preserveAspect = true; ITMUI.PosC(cm.rectTransform, x1, 224, 96, 96); cm.raycastTarget = false;
+            // depois de o Magma cair quem manda do outro lado é o Espectro
+            var cm = ITMUI.Img(palco, "CM", ITMVariantes.Cabeca(ITMHistoria.MagmaCaiu ? 21 : 13, 0), Color.white); cm.preserveAspect = true; ITMUI.PosC(cm.rectTransform, x1, 224, 96, 96); cm.raycastTarget = false;
         }
 
         Vector2 PosNo(int q)
@@ -350,7 +350,7 @@ namespace ITMJogo
 
         void No(int q)
         {
-            var pi = ITMHistoria.Biomas[b].pistas[q]; bool ab = ITMHistoria.PistaAberta(b, q), feita = ITMHistoria.PistaFeita(b, q), sel = q == p, boss = ITMHistoria.EBoss(b, q);
+            var pi = ITMHistoria.Biomas[b].pistas[q]; bool ab = ITMHistoria.PistaAberta(b, q), feita = ITMHistoria.PistaFeita(b, q), sel = q == p, boss = ITMHistoria.DueloBoss(b, q);
             var pos = PosNo(q); float d = boss ? 176 : 156;
             var raiz = ITMUI.Novo(palco, "No" + q); ITMUI.PosC(raiz, pos.x, pos.y, 230, 300);
             var sb = ITMUI.Img(raiz, "S", "Sprites/circulo", ITMUI.AzulEscuro); sb.raycastTarget = false; ITMUI.Local(sb.rectTransform, 0, -8, d + 8, d + 8);

@@ -5,10 +5,10 @@ using UnityEngine.UI;
 namespace ITMJogo
 {
     // AS FALAS DA HISTÓRIA (23/12/2026). Tudo o que as personagens dizem está AQUI: para mudar uma fala basta mudar a linha.
-    // Cada linha é "número da personagem|o que diz". momento 0 = início do capítulo · 1 = antes da batalha final · 2 = fim do capítulo.
-    // 0 Paulo · 1 Kuma · 3 Animatronic · 5 Dino · 10 Mourão · 11 Jhonny B. · 12 Santos · 13 Magma · 14 .PNG · 15 MJC · 16 Francesinha · 17 João
-    // 20 Hélder · 21 Espectro · 22 Cria · 23 Guna · 25 Mentelisa · 26 Dragão · 27 Gavião · 28 Coxinha · 30 Mei Vox · 31 Rui Turbo
-    // 34 Doutor · 36 Aurélio · 37 Francisco
+    // Cada linha é "número da personagem|o que diz". momento 0 = início do capítulo · 1 = antes da batalha final · 2 = fim do capítulo · 3 = o Magma cai.
+    // 0 Paulo · 3 Animatronic · 5 Dino · 8 Team Dino Guy · 10 Mourão · 11 Jhonny B. · 12 Santos · 13 Magma · 14 .PNG · 15 MJC · 16 Francesinha
+    // 20 Hélder · 21 Espectro · 22 Cria · 23 Guna · 25 Mentelisa · 27 Gavião · 28 Coxinha · 31 Rui Turbo
+    // 34 Doutor · 35 Prepúcio · 36 Aurélio · 37 Francisco
     public class ITMHistoriaCenas : MonoBehaviour
     {
         static readonly string[][] Inicio =
@@ -26,33 +26,40 @@ namespace ITMJogo
                 "11|É que só fizeram um. O resto é copiar e colar.",
                 "28|Eu sou da Team Dino, mas corro contra ti na mesma. Não perguntes, está no código." },
             new[] {   // 3 GELO
-                "20|Disseram-me que aqui havia ondas.",
-                "0|É um lago, Hélder.",
-                "20|Então fico à espera da maré.",
-                "10|Porque é que há fumo roxo ali na neve?",
-                "20|Deve ser uma textura em falta." },
+                "14|Boa tarde. Sou o .PNG Guy. Não deixo pegadas, é normal.",
+                "0|Porque é que os Açores têm neve?",
+                "14|O orçamento só dava para um clima por capítulo.",
+                "10|E o fumo roxo ali ao fundo, também é do orçamento?",
+                "14|Esse não sei de quem é." },
             new[] {   // 4 CIDADE MALUCA
                 "34|Próximo! O que sente?",
                 "0|Sinto que estamos a perder tempo.",
                 "34|Grave. Receito três voltas e um turbo depois das refeições.",
                 "37|E eu vendo-lhe o turbo. Em criptomoeda. Está a subir. Estava." },
             new[] {   // 5 GUERRA NO ESPAÇO
-                "30|Atenção, pilotos: estamos no espaço e o orçamento acabou na Lua.",
-                "14|Eu nem precisei de fundo.",
+                "8|TEAM DINO! TEAM DINO! TEAM DINO!",
+                "0|Estamos no espaço. Ninguém te ouve.",
+                "8|Eu ouço-me.",
                 "36|Quem começou esta guerra?",
-                "30|Ninguém se lembra. Só chegou um convite." },
-            new[] {   // 6 DINO vs MAGMA
+                "35|Ninguém se lembra. Só chegou um convite." },
+            new[] {   // 6 ESPECTRO
                 "13|Dino. Há milhões de anos que espero por isto.",
                 "5|Almoçámos ontem.",
                 "13|Não estragues o momento.",
-                "5|Paulo, estou cansado. Se eu cair, ficas tu ao volante." },
-            new[] {   // 7 ESPECTRO
-                "5|Gastei as forças todas com o Magma. Não consigo correr.",
-                "0|Eu trato dele sozinho. Só preciso do fato Mecha.",
-                "17|EI! Prenderam-me aqui! E não há chuveiro!",
-                "0|Dá-me um minuto para pensar se te salvo.",
-                "21|VEM SOZINHO. É MAIS RÁPIDO." },
+                "5|Paulo, estou cansado. Ganha tu ao Magma por mim." },
         };
+        // depois de ganhares ao Magma, a meio do último capítulo
+        static readonly string[] MagmaCai =
+        {
+            "13|Perdi. Fico na vossa equipa.",
+            "0|Então acabou? Podemos ir para casa?",
+            "13|Podemos. Mas porque é que me enviaste um convite?",
+            "0|Eu? Pensei que tinhas sido tu.",
+            "5|Magma... quem é aquele teu piloto que nunca fala?",
+            "13|Aquele? Pensei que era tímido.",
+            "21|OBRIGADO POR ME JUNTAREM TODOS NO MESMO SÍTIO.",
+            "5|Gastei as forças todas. Não consigo correr.",
+            "0|Eu trato dele sozinho. Só preciso do fato Mecha." };
         static readonly string[] AntesDoFim =
         {
             "0|Já tentei com o fato Mecha. Sozinho não chega.",
@@ -75,9 +82,11 @@ namespace ITMJogo
                 "27|Uma sombra. Contei duas vezes.",
                 "12|Agora vamos para o frio. Levem casaco." },
             new[] {
-                "26|Perdi, mas com elegância. Guardo este monte há 900 anos.",
+                "20|Perdi. A culpa é da prancha, está habituada a água.",
                 "0|Foste tu que enviaste os convites?",
-                "26|Não. Mas quem os levava passou por aqui. Não deixou pegadas.",
+                "20|Não. Mas quem os levava passou por aqui e não deixou pegadas.",
+                "0|O .PNG Guy também não deixa.",
+                "25|Não foi ele. Li-lhe a mente. É transparente.",
                 "10|Ótimo. Vou dormir muito bem com essa informação." },
             new[] {
                 "3|NOITE... CINCO... SOBREVIVERAM.",
@@ -92,14 +101,6 @@ namespace ITMJogo
                 "25|Só tinha uma frase: FALTAM POUCOS.",
                 "5|Chega. Vamos ter com o Magma. RAWR." },
             new[] {
-                "13|Perdi. Fico na vossa equipa.",
-                "0|Então acabou? Podemos ir para casa?",
-                "13|Podemos. Mas porque é que me enviaste um convite?",
-                "0|Eu? Pensei que tinhas sido tu.",
-                "5|Magma... quem é aquele teu piloto que nunca fala?",
-                "13|Aquele? Pensei que era tímido.",
-                "21|OBRIGADO POR ME JUNTAREM TODOS NO MESMO SÍTIO." },
-            new[] {
                 "21|...EU SÓ QUERIA CORRER COM ALGUÉM.",
                 "15|Podias ter assinado o convite.",
                 "21|TINHA VERGONHA.",
@@ -109,7 +110,7 @@ namespace ITMJogo
         };
 
         static string Chave(int b, int momento) { return "ITM_H2_Cena_" + ITMHistoria.IdsBioma[b] + "_" + momento; }
-        static string[] Falas(int b, int momento) { return momento == 1 ? AntesDoFim : (momento == 0 ? Inicio : Fim)[Mathf.Clamp(b, 0, Inicio.Length - 1)]; }
+        static string[] Falas(int b, int momento) { return momento == 1 ? AntesDoFim : momento == 3 ? MagmaCai : (momento == 0 ? Inicio : Fim)[Mathf.Clamp(b, 0, Inicio.Length - 1)]; }
         static int fechouEm = -1;
         public static bool Aberta { get { return atual != null; } }
         public static bool Ocupada { get { return atual != null || Time.frameCount == fechouEm; } }   // a tecla que fecha a cena não mexe no ecrã de baixo
@@ -129,6 +130,7 @@ namespace ITMJogo
                     else if (ITMProgresso.Flag("adm_historia") && b > 0 && !ITMHistoria.BiomaFeito(b - 1)) return;   // tudo aberto pelo admin: não despeja as cenas todas
                     else { Mostrar(b, 0, null); return; }
                 }
+                if (b == ITMHistoria.Biomas.Length - 1 && ITMHistoria.MagmaCaiu && PlayerPrefs.GetInt(Chave(b, 3), 0) == 0) { Mostrar(b, 3, depois); return; }
                 if (feito && PlayerPrefs.GetInt(Chave(b, 2), 0) == 0) { Mostrar(b, 2, depois); return; }
             }
         }
@@ -151,7 +153,7 @@ namespace ITMJogo
             var fundo = ITMUI.Img(raiz, "Fundo", ITMHistoria.Fundo(b), Color.white); fundo.preserveAspect = false; ITMUI.Encher(fundo.rectTransform); fundo.rectTransform.SetAsFirstSibling(); fundo.raycastTarget = true;
             var arf = fundo.gameObject.AddComponent<AspectRatioFitter>(); arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent; arf.aspectRatio = 16f / 9f;
             var esc = ITMUI.Img(raiz, "Escuro", null, new Color(0.02f, 0.04f, 0.16f, 0.25f)); ITMUI.Encher(esc.rectTransform); esc.rectTransform.SetSiblingIndex(1); esc.raycastTarget = false;
-            string tit = momento == 1 ? "TODOS CONTRA UM" : "CAPÍTULO " + (b + 1) + " · " + bi.nome + (momento == 2 ? " · FIM" : "");
+            string tit = momento == 1 ? "TODOS CONTRA UM" : momento == 3 ? "O MAGMA CAIU" : "CAPÍTULO " + (b + 1) + " · " + bi.nome + (momento == 2 ? " · FIM" : "");
             ITMEstiloUI.Titulo(palco, tit, 960, 80, 60);
             var cx = ITMUI.Img(palco, "Caixa", "Sprites/painel", new Color(0.05f, 0.1f, 0.28f, 0.96f)); ITMUI.PosC(cx.rectTransform, 1060, 850, 1360, 270); ITMUI.Contorno(cx, ITMUI.Amarelo, 5f); cx.raycastTarget = false;
             tFala = ITMUI.Txt(cx.transform, "Fala", "", 44, Color.white, TextAnchor.UpperLeft); ITMUI.Local(tFala.rectTransform, 90, -24, 1100, 170); tFala.raycastTarget = false;

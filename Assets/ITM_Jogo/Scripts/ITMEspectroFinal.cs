@@ -5,14 +5,14 @@ using UnityEngine.UI;
 
 namespace ITMJogo
 {
-    // A ÚLTIMA BATALHA (23/12/2026): o boss da QUEDA DO ESPECTRO, 3 rondas com regras diferentes.
+    // A ÚLTIMA BATALHA (23/12/2026): o boss do REINO DO ESPECTRO (3 voltas), 3 rondas com regras diferentes.
     //  Ronda 1  AS SOMBRAS: o Espectro e 4 cópias roxas de amigos que já libertaste. Tens de chegar em 1.º.
-    //  Ronda 2  A ESTAFETA: 1 contra 1, e a cada quarto da descida (25, 50 e 75 %) entra outro amigo para o teu lugar, com um turbo.
-    //  Ronda 3  TODOS CONTRA ELE: o Espectro tem 100 de vida. Cada item teu tira 18; enquanto vais à frente tira 1 por segundo; e de 3
-    //           em 3 segundos um dos libertados acerta-lhe (tira 2,5). Ganhas se a vida acabar ou se chegares à meta antes dele.
+    //  Ronda 2  A ESTAFETA: 1 contra 1, e a cada quarto da corrida (25, 50 e 75 %) entra outro amigo para o teu lugar, com um turbo.
+    //  Ronda 3  TODOS CONTRA ELE: o Espectro tem 100 de vida. Cada item teu tira 15; enquanto vais à frente tira 0,6 por segundo; e de 5
+    //           em 5 segundos um dos libertados acerta-lhe (tira 2,5). Ganhas se a vida acabar ou se chegares à meta antes dele.
     public class ITMEspectroFinal : MonoBehaviour
     {
-        public const float DanoItem = 18f, DanoAmigo = 2.5f, CadaAmigo = 3f, DanoFrente = 1f;
+        public const float DanoItem = 15f, DanoAmigo = 2.5f, CadaAmigo = 5f, DanoFrente = 0.6f;
 
         // os amigos já libertados (o Espectro não conta; o fato Mecha também não, porque é do Paulo)
         static readonly List<int> amigos = new List<int>();
@@ -95,7 +95,7 @@ namespace ITMJogo
 
         void Estafeta()
         {
-            float prog = pista.fimIdx > 0 ? pista.MetrosDe(eu) / (pista.fimIdx * 2f) : 0f;
+            float prog = pista.Avanco(eu);
             if (trocas >= 3 || trocas >= amigos.Count || prog < 0.25f * (trocas + 1)) return;
             int id = amigos[trocas]; trocas++;
             var ps = FindFirstObjectByType<ITMPersonagens.ITMPilotos>();
