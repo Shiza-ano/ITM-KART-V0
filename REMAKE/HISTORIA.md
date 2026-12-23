@@ -19,7 +19,7 @@ O código tem a versão de 6 capítulos e 30 mapas (mais abaixo). O último mapa
 - **Cidade Maluca:** é o sonho. Ao libertar o Paulo Animatronic há um jumpscare e acorda-se no Porto Seguro.
 - **Porto Seguro:** parte calma da base; as personagens já libertadas estão lá à espera; a janela mostra a Galactic War.
 - Fora da história (só corrida livre): 25 de Março e Rio Morro Abaixo. A Paulista só entra em ruínas.
-- Personagens: 30 atuais + 5 novas (uma por mapa) + 1 PERSONALIZÁVEL, sem mapa. Sem lugar agora: Jhonny B., Coxinha, Paula e .PNG Guy.
+- Personagens: 30 atuais + 5 novas (uma por mapa) + 1 PERSONALIZÁVEL, sem mapa.
 
 ### Personagens novas (6)
 - **Dyaze Preso** (Lendário): do universo onde o Espectro ganhou; o Espectro mantém-no vivo e obriga-o a ver tudo, por ser o mais resiliente e nunca ter cedido. Correntes, mordaça de ferro, fato queimado, cabelo castanho liso caído; só se veem os olhos. Não fala. Encontra-se na **Queda do Espectro**. O Augusto manda fotos de referência. Skins: **Original** (fato, cabelo impecável, espada de fogo; compra-se) e **Deus da Morte** (recebe-se ao vencer o Reino do Espectro).
@@ -30,19 +30,38 @@ O código tem a versão de 6 capítulos e 30 mapas (mais abaixo). O último mapa
 ### Final
 A malta enfraquece o Espectro nas rondas; ele ganha na mesma; as correntes do Dyaze partem-se e o jogador acaba o combate a conduzir o Deus da Morte, que leva o Espectro de volta. As personagens ficam todas livres. As falas do Espectro têm de deixar de ser cómicas no fim.
 
-### Karts: 4 por bioma (28) + 2 por estrelas = 30 (24 atuais + 6 NOVOS)
+### Karts: 28, 4 por bioma (saem a Fórmula e a Abóbora; a Jaula não existe)
 | Bioma | Karts |
 |---|---|
 | Porto | Colégio · Rabelo · Elétrico · Trono |
 | Brasil | Banana · Kombi · Fusca de Carnaval · **Senna (NOVO)** |
 | Gelo | Trenó a Jato · Vulcão · **Mota de neve (NOVO)** · **Limpa-neves (NOVO)** |
 | Destruição | Tanque · Broca · Diligência · T-Rex |
-| Cidade Maluca | JDM · Fórmula · Pizza · **Maca do hospital (NOVO)** |
+| Cidade Maluca | JDM · Pizza · Taco · **Maca do hospital (NOVO)** |
 | Espaço | Chuveiro · Nave · Ninja · **Mecha com rodas (NOVO)** |
-| Espectro | Abóbora · Dragão · **Jaula (NOVO, do Dyaze)** · Pesadelo |
-| Por estrelas | Taco (90 ★) · Coroa (210 ★) |
+| Espectro | Dragão · Pesadelo · **Trono de sombras (NOVO)** · Coroa |
 
-Kart Senna: homenagem com cores e formas nossas, sem logótipos nem marcas reais.
+- Mecha com rodas: tem de ser um dos karts mais bonitos do jogo (pedido expresso; usar o kit 5.6).
+- Kart Senna: homenagem com cores e formas nossas, sem logótipos nem marcas reais.
+- Trono de sombras: trono de fumo puxado por mãos negras.
+- **Coroa:** melhor kart do jogo, compra-se. É OBRIGATÓRIA na corrida final (quem não a tem, tem de a comprar). Nessa corrida é preciso chegar em 1.º até um certo ponto; depois o Espectro "ganha" e entra o Deus da Morte.
+- **Corrida livre:** velocidade máxima igual em todos os karts; aceleração, curva, resistência e o especial de cada um continuam a contar.
+- O **Dyaze** corre arrastado por correntes atrás do kart do Espectro.
+
+### Quem está em cada mapa
+| Bioma | Mapa → personagem (o último é o boss) |
+|---|---|
+| Porto | Colégio MJC · Porto Guna · Ribeira de Gaia Vicente · Ribeira Abaixo Tiago · **Aeroporto Francesinha** |
+| Brasil | Rio Cria · Liberdade Mei Vox · Arena Gavião · Minhocão Coxinha* · **Sambódromo Santos** |
+| Gelo | Lapónia Mourão · Lago gelado .PNG Guy · Evereste Hélder · Degelo Kuma* · **Gruta Dragão Azul** |
+| Destruição | Porto em ruínas Vaz. · Paulista em ruínas Paula* · Colégio em ruínas Vírus · Canyon Jhonny B.* · **Desfiladeiro atacado Prepúcio** |
+| Cidade Maluca | Hospital Doutor · Bolsa Francisco Moedas · Clube Yumi · Mónaco Rui Turbo · **Pizzaria Animatronic** |
+| Espaço | Porto Seguro Makene · Base Mecha Team Dino Guy · Galactic War Mentelisa · Reentrada Aurélio · **Autodestruição João o Sujo** |
+| Espectro | Dino vs Magma Dino · Rio de Lava Magma · Mecha vs Espectro fato Mecha · Queda Dyaze Preso · **Reino Espectro** |
+
+\* proposta minha, por aprovar.
+
+Equipas: Vírus e Tiago na Magma; Makene e Vaz. na Dino (17 contra 17); o Dyaze não tem equipa.
 
 ---
 
