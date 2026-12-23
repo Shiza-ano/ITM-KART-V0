@@ -1,0 +1,52 @@
+# Registo de atualizações do REMAKE
+
+Serve para a próxima simulação com 100 jogadores: a última foi à V2.1s (01/12, média 8,0; 96 de 100 dão 7 ou mais; 94 jogariam 1 h por dia).
+Cada versão diz o que o jogador NOTA. Regra: acrescentar aqui no fim de cada sessão, com números. `[?]` = feito mas ainda não visto pelo Augusto.
+
+**O que a 5.ª simulação pedia:** online (32 pedidos), progressão mais difícil e melhorias caras (24), ranking online (8), mais itens nas caixas (7).
+Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens nos circuitos 7,5.
+
+## Resumo V2.1s → REMAKE R0.9
+| | V2.1s | Remake R0.9 |
+|---|---|---|
+| Personagens | modelos simples | 35 pilotos de base e as skins em estilo 5.6 (malha com pele, dedos, roupa com volume) |
+| Animação | braços e pernas a rodar | corpo inteiro: anda, corre, salta, senta-se, respira, gestos por personagem |
+| Karts | 25 | 28, todos com 5 níveis modelados |
+| Mapas | 18 | 30 no jogo (35 planeados), traçados refeitos, cerca de 430 modelos próprios |
+| História | 6 biomas | Team Dino contra Team Magma, 7 biomas, cenas faladas, batalha final em 3 rondas |
+| Base do jogador | garagem | galpão jogável: 8 obras, 41 móveis, 4 ruas, visitantes que usam os móveis |
+| Online | não havia | jogar com amigos (2 a 5), nome por cima do kart e ao lado da cara |
+
+## R0.1 — 18/12 · a base
+- 16 materiais e 2 céus fotográficos; 18 mapas remodelados e 16 novos; versão com neve de todos.
+- Condições escolhidas antes da corrida: chuva, vento, nevoeiro, hora do dia, espelho (a chuva tira aderência).
+- 5 pilotos novos, 52 skins, 57 emotes exclusivos, 30 poderes diferentes (14 mecânicas novas).
+- Condução nova: derrapagem com saltinho, salto carregado, deslizar pelas paredes. Itens seguros atrás e lançados para trás.
+- Interface nova, caderneta com 18 categorias e 5 medalhas, teclas à escolha.
+## R0.2 — 19/12
+- Fim de corrida com câmara lenta, pódio lugar a lugar e repetição com câmaras de TV; público nas bancadas de 16 mapas.
+## R0.3 — 20 e 21/12 · feedback de 67 capturas
+- Azul principal e amarelo ITM; semáforo igual em todo o lado (0,7 s por luz); LENDA sem néon a mais.
+- Favela com 1 824 casas de modelos reais, água a sério, relevo à volta de 7 pistas, chuva e neve visíveis.
+- GALPÃO e LOJA. Sai o Modo Pesadelo. Ordens por ficheiro e piloto de testes (o jogo passa a ser corrido sozinho em todos os mapas).
+## R0.4 — 22/12, manhã · KIT 5.6
+- 160 modelos novos de cenário, 19 circuitos e 10 A-B refeitos, cerca de 100 obstáculos (cada mapa tem os seus).
+- Personagens e karts 5.6 em todos os níveis. Prédios com 3x menos triângulos (o 25 de Março tinha 7,2 milhões).
+- Saem 5 mapas (Neo-Porto, Lisboa, Mónaco A-B, Templo da Aura, ExpoColgaia).
+## R0.5 — 22/12, noite
+- Colégio com a planta verdadeira, Mónaco com o traçado real, Pizzaria com 13 salas, mapa novo MECHA vs ESPECTRO.
+- Galpão: 4 estruturas, 23 móveis novos, modo arrumar; loja com 6 separadores e preços refeitos (vitória no Normal = 200 moedas).
+## R0.6 — 23/12, dia
+- História nova (Team Dino contra Team Magma), 6 karts novos (Mecha, Senna, Mota de neve, Limpa-neves, Maca, Trono de sombras); saem Fórmula e Abóbora.
+- Corrida livre com a mesma velocidade para todos os karts: ganha quem conduz melhor. A Coroa é obrigatória no último duelo (60 joias e cerca de 7 070 moedas até LENDA).
+## R0.7 — 23 para 24/12, noite `[?]`
+- **Personagens com vida:** andar, correr, saltar, parar e sentar com o corpo todo. No galpão contornam os móveis e sentam-se na beira certa do assento.
+- **Danças:** 12 coreografias novas, todas diferentes e sem deformar. Ficam a capoeira e o moinho.
+- **Céus:** nuvens volumétricas verdadeiras em todos os mapas; o céu da destruição deixou de ser cor-de-rosa.
+- **Mapas normais:** luz sem véu cinzento, paredes com matéria, árvores com folhas, gente nova (o Colégio veste amarelo), 58 grupos a mais só no Colégio.
+- **Mapas destruídos:** 406 peças novas (carros, autocarros, postes, muros, entulho) em 4 mapas; quase todas as janelas dos prédios apagadas.
+- **Pizzaria:** parede nova, 42 móveis próprios, sala a sala sem peças iguais juntas, 1,5x maiores para encher o espaço.
+- **Galpão:** rua com 4 estilos (normal 0, destruída 6 000, mecha 7 000, espectro 9 000 moedas), pátio em calçada, janelas com vista para a rua.
+- **Pausa:** Team Dino à esquerda e Team Magma à direita, 5 contra 5 com a malta de cada bioma; no jogo livre está o elenco todo.
+- **Menu:** o Dino já não entra pelo Magma; à frente estão o Mecha e o Trono de sombras.
+- **Online:** nome por cima de cada kart e ao lado da cara na classificação (falta testar com 2 computadores).
