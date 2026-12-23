@@ -1,0 +1,202 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ITMJogo
+{
+    // AS FALAS DA HISTÓRIA (23/12/2026). Tudo o que as personagens dizem está AQUI: para mudar uma fala basta mudar a linha.
+    // Cada linha é "número da personagem|o que diz". momento 0 = início do capítulo · 1 = antes da batalha final · 2 = fim do capítulo.
+    // 0 Paulo · 1 Kuma · 3 Animatronic · 5 Dino · 10 Mourão · 11 Jhonny B. · 12 Santos · 13 Magma · 14 .PNG · 15 MJC · 16 Francesinha · 17 João
+    // 20 Hélder · 21 Espectro · 22 Cria · 23 Guna · 25 Mentelisa · 26 Dragão · 27 Gavião · 28 Coxinha · 30 Mei Vox · 31 Rui Turbo
+    // 34 Doutor · 36 Aurélio · 37 Francisco
+    public class ITMHistoriaCenas : MonoBehaviour
+    {
+        static readonly string[][] Inicio =
+        {
+            new[] {   // 1 PORTO
+                "15|Chegou isto à sala dos professores: um convite para um torneio de karts. Team Dino contra Team Magma.",
+                "0|Quem é que o enviou?",
+                "15|Não está assinado. Eu dava-lhe zero.",
+                "5|São 15 contra 15. Quem perder um duelo contigo muda de equipa. RAWR.",
+                "0|Isto é um jogo, não é? Há estrelas a contar ali em cima.",
+                "15|É. E as faltas contam na mesma." },
+            new[] {   // 2 BRASIL
+                "22|Qual foi, turista! Aqui quem perde paga o açaí.",
+                "0|O público está sempre a dar o mesmo salto.",
+                "11|É que só fizeram um. O resto é copiar e colar.",
+                "28|Eu sou da Team Dino, mas corro contra ti na mesma. Não perguntes, está no código." },
+            new[] {   // 3 GELO
+                "20|Disseram-me que aqui havia ondas.",
+                "0|É um lago, Hélder.",
+                "20|Então fico à espera da maré.",
+                "10|Porque é que há fumo roxo ali na neve?",
+                "20|Deve ser uma textura em falta." },
+            new[] {   // 4 CIDADE MALUCA
+                "34|Próximo! O que sente?",
+                "0|Sinto que estamos a perder tempo.",
+                "34|Grave. Receito três voltas e um turbo depois das refeições.",
+                "37|E eu vendo-lhe o turbo. Em criptomoeda. Está a subir. Estava." },
+            new[] {   // 5 GUERRA NO ESPAÇO
+                "30|Atenção, pilotos: estamos no espaço e o orçamento acabou na Lua.",
+                "14|Eu nem precisei de fundo.",
+                "36|Quem começou esta guerra?",
+                "30|Ninguém se lembra. Só chegou um convite." },
+            new[] {   // 6 DINO vs MAGMA
+                "13|Dino. Há milhões de anos que espero por isto.",
+                "5|Almoçámos ontem.",
+                "13|Não estragues o momento.",
+                "5|Paulo, estou cansado. Se eu cair, ficas tu ao volante." },
+            new[] {   // 7 ESPECTRO
+                "5|Gastei as forças todas com o Magma. Não consigo correr.",
+                "0|Eu trato dele sozinho. Só preciso do fato Mecha.",
+                "17|EI! Prenderam-me aqui! E não há chuveiro!",
+                "0|Dá-me um minuto para pensar se te salvo.",
+                "21|VEM SOZINHO. É MAIS RÁPIDO." },
+        };
+        static readonly string[] AntesDoFim =
+        {
+            "0|Já tentei com o fato Mecha. Sozinho não chega.",
+            "5|Pois não. Por isso é que viemos todos.",
+            "13|Até eu. Mas não uso azul.",
+            "15|Faltas justificadas. Aos karts!",
+            "21|TODOS? QUE BOM. NUNCA TINHA TIDO VISITAS." };
+        static readonly string[][] Fim =
+        {
+            new[] {
+                "16|Perdi. Pronto, levo o molho para a vossa equipa.",
+                "23|Mano, eu só vim porque o convite dizia que havia lanche.",
+                "0|O vosso convite também não estava assinado?",
+                "23|Não. E deitava fumo roxo.",
+                "15|Próxima paragem: Brasil. Tragam a autorização assinada pelos pais." },
+            new[] {
+                "12|Boa corrida. O fato aguentou. A gravata não.",
+                "27|Eu vi lá do alto: na partida tinha um piloto a mais.",
+                "0|A mais como?",
+                "27|Uma sombra. Contei duas vezes.",
+                "12|Agora vamos para o frio. Levem casaco." },
+            new[] {
+                "26|Perdi, mas com elegância. Guardo este monte há 900 anos.",
+                "0|Foste tu que enviaste os convites?",
+                "26|Não. Mas quem os levava passou por aqui. Não deixou pegadas.",
+                "10|Ótimo. Vou dormir muito bem com essa informação." },
+            new[] {
+                "3|NOITE... CINCO... SOBREVIVERAM.",
+                "0|Tu és eu, mas com parafusos?",
+                "3|TAMBÉM... FUI... CONVIDADO.",
+                "31|Malta, há uma sombra ao volante nas câmaras da pizzaria. Em todas. Ao mesmo tempo.",
+                "0|Isto já não tem graça. Vá, tem um bocadinho." },
+            new[] {
+                "36|O sábio aceita a derrota. Eu aceito-a, mas com dificuldade.",
+                "25|Li a mente de quem enviou os convites.",
+                "0|E então?",
+                "25|Só tinha uma frase: FALTAM POUCOS.",
+                "5|Chega. Vamos ter com o Magma. RAWR." },
+            new[] {
+                "13|Perdi. Fico na vossa equipa.",
+                "0|Então acabou? Podemos ir para casa?",
+                "13|Podemos. Mas porque é que me enviaste um convite?",
+                "0|Eu? Pensei que tinhas sido tu.",
+                "5|Magma... quem é aquele teu piloto que nunca fala?",
+                "13|Aquele? Pensei que era tímido.",
+                "21|OBRIGADO POR ME JUNTAREM TODOS NO MESMO SÍTIO." },
+            new[] {
+                "21|...EU SÓ QUERIA CORRER COM ALGUÉM.",
+                "15|Podias ter assinado o convite.",
+                "21|TINHA VERGONHA.",
+                "13|E agora? Team Dino? Team Magma?",
+                "0|Agora, recreio do Colégio de Gaia. O último a chegar paga o lanche.",
+                "23|Mano! Finalmente, o lanche!" },
+        };
+
+        static string Chave(int b, int momento) { return "ITM_H2_Cena_" + ITMHistoria.IdsBioma[b] + "_" + momento; }
+        static string[] Falas(int b, int momento) { return momento == 1 ? AntesDoFim : (momento == 0 ? Inicio : Fim)[Mathf.Clamp(b, 0, Inicio.Length - 1)]; }
+        static int fechouEm = -1;
+        public static bool Aberta { get { return atual != null; } }
+        public static bool Ocupada { get { return atual != null || Time.frameCount == fechouEm; } }   // a tecla que fecha a cena não mexe no ecrã de baixo
+        static ITMHistoriaCenas atual;
+
+        // as cenas que ainda não foram vistas, por ordem; depois da última chama "depois" (só se mostrou alguma de FIM de capítulo)
+        public static void Pendentes(System.Action depois)
+        {
+            if (Aberta) return;
+            for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
+            {
+                if (!ITMHistoria.BiomaAberto(b)) return;
+                bool feito = ITMHistoria.BiomaFeito(b);
+                if (PlayerPrefs.GetInt(Chave(b, 0), 0) == 0)
+                {
+                    if (feito) PlayerPrefs.SetInt(Chave(b, 0), 1);   // já passou este capítulo: não se volta atrás
+                    else if (ITMProgresso.Flag("adm_historia") && b > 0 && !ITMHistoria.BiomaFeito(b - 1)) return;   // tudo aberto pelo admin: não despeja as cenas todas
+                    else { Mostrar(b, 0, null); return; }
+                }
+                if (feito && PlayerPrefs.GetInt(Chave(b, 2), 0) == 0) { Mostrar(b, 2, depois); return; }
+            }
+        }
+
+        public static void Mostrar(int b, int momento, System.Action aoFim)
+        {
+            if (atual != null) Destroy(atual.gameObject);
+            Canvas cv; var palco = ITMUI.NovoCanvas("UI Cena", 60, out cv);
+            var c = cv.gameObject.AddComponent<ITMHistoriaCenas>();
+            atual = c; c.palco = palco; c.falas = Falas(b, momento); c.aoFim = aoFim; c.nasceu = Time.frameCount;
+            PlayerPrefs.SetInt(Chave(b, momento), 1); PlayerPrefs.Save();
+            c.Montar(b, momento);
+        }
+
+        RectTransform palco; string[] falas; System.Action aoFim; int i = -1, nasceu; Text tNome, tFala, tConta; Image cara, placa; float t, letras; string cheia = "";
+
+        void Montar(int b, int momento)
+        {
+            var bi = ITMHistoria.Biomas[b]; var raiz = palco.parent;
+            var fundo = ITMUI.Img(raiz, "Fundo", ITMHistoria.Fundo(b), Color.white); fundo.preserveAspect = false; ITMUI.Encher(fundo.rectTransform); fundo.rectTransform.SetAsFirstSibling(); fundo.raycastTarget = true;
+            var arf = fundo.gameObject.AddComponent<AspectRatioFitter>(); arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent; arf.aspectRatio = 16f / 9f;
+            var esc = ITMUI.Img(raiz, "Escuro", null, new Color(0.02f, 0.04f, 0.16f, 0.25f)); ITMUI.Encher(esc.rectTransform); esc.rectTransform.SetSiblingIndex(1); esc.raycastTarget = false;
+            string tit = momento == 1 ? "TODOS CONTRA UM" : "CAPÍTULO " + (b + 1) + " · " + bi.nome + (momento == 2 ? " · FIM" : "");
+            ITMEstiloUI.Titulo(palco, tit, 960, 80, 60);
+            var cx = ITMUI.Img(palco, "Caixa", "Sprites/painel", new Color(0.05f, 0.1f, 0.28f, 0.96f)); ITMUI.PosC(cx.rectTransform, 1060, 850, 1360, 270); ITMUI.Contorno(cx, ITMUI.Amarelo, 5f); cx.raycastTarget = false;
+            tFala = ITMUI.Txt(cx.transform, "Fala", "", 44, Color.white, TextAnchor.UpperLeft); ITMUI.Local(tFala.rectTransform, 90, -24, 1100, 170); tFala.raycastTarget = false;
+            placa = ITMUI.Img(palco, "Placa", "Sprites/pilula", ITMUI.Azul); ITMUI.PosC(placa.rectTransform, 740, 716, 440, 66); ITMUI.Contorno(placa, ITMUI.AzulEscuro, 4f); placa.raycastTarget = false;
+            tNome = ITMUI.Txt(placa.transform, "Nome", "", 34, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tNome.rectTransform); ITMUI.Contorno(tNome, ITMUI.AzulEscuro, 3f); tNome.raycastTarget = false;
+            cara = ITMUI.Img(palco, "Cara", null, Color.white); cara.preserveAspect = true; ITMUI.PosC(cara.rectTransform, 300, 790, 430, 430); cara.raycastTarget = false;
+            tConta = ITMUI.Txt(palco, "Conta", "", 24, ITMUI.AzulCeu, TextAnchor.MiddleRight); ITMUI.PosC(tConta.rectTransform, 1560, 1018, 340, 36); tConta.raycastTarget = false;
+            var bt = ITMUI.Botao(palco, "Saltar", "Sprites/painel", ITMUI.Laranja, "SALTAR", 28, ITMUI.AzulEscuro, Fechar); ITMUI.PosC((RectTransform)bt.transform, 1800, 80, 180, 70); ITMUI.Contorno(bt.GetComponent<Image>(), ITMUI.AzulEscuro, 4f);
+            Seguinte();
+        }
+
+        void Seguinte()
+        {
+            i++;
+            if (i >= falas.Length) { Fechar(); return; }
+            int k = falas[i].IndexOf('|'); int id = int.Parse(falas[i].Substring(0, k)); cheia = falas[i].Substring(k + 1);
+            var sp = ITMUI.Spr(ITMVariantes.Cabeca(id, 0)); cara.sprite = sp; cara.enabled = sp != null;
+            tNome.text = ITMPersonagens.ITMElenco.Nomes[id].ToUpperInvariant(); ITMUI.UmaLinha(tNome, 34, 16);
+            placa.color = id == 21 ? ITMUI.Hex("8A2BE2") : ITMUI.Hex(ITMEquipas.Casa(id) == 2 ? "FF6A1A" : "2F7BFF");
+            tConta.text = (i + 1) + " / " + falas.Length + "   ·   carrega para continuar"; tFala.text = ""; letras = 0f; t = 0f;
+            ITMSons.Passar();
+        }
+
+        void Fechar()
+        {
+            if (atual != this) return;
+            fechouEm = Time.frameCount; atual = null; var a = aoFim; Destroy(gameObject);
+            if (a != null) a();
+        }
+
+        void Update()
+        {
+            if (atual != this) return;
+            float dt = Time.unscaledDeltaTime; t += dt;
+            if (letras < cheia.Length) { letras += dt * 55f; tFala.text = cheia.Substring(0, Mathf.Min(cheia.Length, (int)letras)); }
+            bool aFalar = letras < cheia.Length;
+            cara.rectTransform.localScale = Vector3.one * (Mathf.Min(1f, 0.8f + t * 1.6f) + (aFalar ? Mathf.Abs(Mathf.Sin(t * 14f)) * 0.03f : 0f));   // "salta" enquanto fala
+            if (Time.frameCount <= nasceu + 1) return;
+            if (Input.GetKeyDown(KeyCode.Escape)) { Fechar(); return; }
+            bool clique = Input.GetMouseButtonDown(0) && Input.mousePosition.y < Screen.height * 0.85f;   // em cima está o botão SALTAR
+            if (clique || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+            {
+                if (aFalar) letras = cheia.Length; else { Seguinte(); return; }
+                tFala.text = cheia;
+            }
+        }
+    }
+}

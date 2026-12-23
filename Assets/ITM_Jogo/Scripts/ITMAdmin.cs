@@ -62,18 +62,21 @@ namespace ITMJogo
             ITMHistoriaUI.Refrescar();
         }
 
+        public static void ApagarPista(int b, int p)
+        {
+            PlayerPrefs.DeleteKey(ITMHistoria.K("R", b, p));
+            for (int e = 0; e < ITMHistoria.NEventos; e++) PlayerPrefs.DeleteKey(ITMHistoria.K("E", b, p, e));
+        }
+
         // V2.1j CTRL+SHIFT+ALT+Z: ZERAR O JOGO — apaga o progresso do modo história, as joias e tira tudo (como um jogo novo).
         // As moedas, a maestria e a fama ficam.
         public static void Zerar()
         {
             for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
             {
-                PlayerPrefs.DeleteKey("ITM_H_T_" + b + "_0");
-                for (int p = 0; p < ITMHistoria.NPistas; p++)
-                {
-                    PlayerPrefs.DeleteKey("ITM_H_R_" + b + "_" + p);
-                    for (int e = 0; e < ITMHistoria.NEventos; e++) PlayerPrefs.DeleteKey("ITM_H_E_" + b + "_" + p + "_" + e);
-                }
+                PlayerPrefs.DeleteKey(ITMHistoria.K("T", b, -1));
+                for (int m = 0; m < 3; m++) PlayerPrefs.DeleteKey("ITM_H2_Cena_" + ITMHistoria.IdsBioma[b] + "_" + m);   // as cenas voltam a aparecer
+                for (int p = 0; p < ITMHistoria.NPistas(b); p++) ApagarPista(b, p);
             }
             PlayerPrefs.DeleteKey("ITM_H_Inicio");
             ITMGemas.Gastar(ITMGemas.Joias);
@@ -230,12 +233,12 @@ namespace ITMJogo
                 case 5:
                     foreach (int id in ITMClasses.Ordem) itens.Add(new Item { nome = ITMEmote.Nome(ITMEmote.Exclusivo(id)) + " (" + ITMElenco.Nomes[id] + ")", a = id });
                     break;
-                case 7:   // V2.1p: as 24 pistas da história (liberar = 3 rondas + 12 estrelas + o personagem da pista)
+                case 7:   // V2.1p: os 30 mapas da história (liberar = duelo ganho + 6 estrelas + a personagem do mapa)
                     for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
-                        for (int p = 0; p < ITMHistoria.NPistas; p++)
+                        for (int p = 0; p < ITMHistoria.NPistas(b); p++)
                         {
                             int pid = ITMHistoria.Biomas[b].pistas[p].personagem;
-                            itens.Add(new Item { nome = ITMHistoria.Biomas[b].nome + " · " + (p == ITMHistoria.PistaBoss ? "BOSS" : "PISTA " + (p + 1)) + (pid >= 0 ? " (" + ITMElenco.Nomes[pid] + ")" : ""), a = b, b = p });
+                            itens.Add(new Item { nome = ITMHistoria.Biomas[b].nome + " · " + (ITMHistoria.EBoss(b, p) ? "BOSS " : "") + ITMHistoria.Biomas[b].pistas[p].nome + (pid >= 0 ? " (" + ITMElenco.Nomes[pid] + ")" : ""), a = b, b = p });
                         }
                     break;
                 case 8:   // V2.1p: mapas do free play
@@ -293,8 +296,8 @@ namespace ITMJogo
                 case 7:
                 {
                     int b = it.a, p = it.b, pid = ITMHistoria.Biomas[b].pistas[p].personagem;
-                    if (sim) { PlayerPrefs.SetInt("ITM_H_R_" + ITMHistoria.Guarda(b) + "_" + p, 3); for (int e = 0; e < 4; e++) PlayerPrefs.SetInt("ITM_H_E_" + ITMHistoria.Guarda(b) + "_" + p + "_" + e, 3); if (pid >= 0) PlayerPrefs.SetInt("ITM_Comprado_P_" + pid, 1); }
-                    else { PlayerPrefs.DeleteKey("ITM_H_R_" + ITMHistoria.Guarda(b) + "_" + p); for (int e = 0; e < ITMHistoria.NEventos; e++) PlayerPrefs.DeleteKey("ITM_H_E_" + ITMHistoria.Guarda(b) + "_" + p + "_" + e); }
+                    if (sim) { PlayerPrefs.SetInt(ITMHistoria.K("R", b, p), 3); PlayerPrefs.SetInt(ITMHistoria.K("E", b, p, 0), 3); PlayerPrefs.SetInt(ITMHistoria.K("E", b, p, ITMHistoria.Desafio(b, p)), 3); if (pid >= 0) PlayerPrefs.SetInt("ITM_Comprado_P_" + pid, 1); }
+                    else ITMAdmin.ApagarPista(b, p);
                     break;
                 }
                 case 8:

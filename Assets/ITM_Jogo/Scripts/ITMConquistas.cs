@@ -215,7 +215,7 @@ namespace ITMJogo
         {
             if (Desbloqueadas() >= 10) Dar(19);
             if (MapasCorridos() >= MapasExistentes()) Dar(20);
-            if (ITMHistoria.BiomaFeito(0) || ITMHistoria.BiomaFeito(1) || ITMHistoria.BiomaFeito(2) || ITMHistoria.BiomaFeito(3) || ITMHistoria.BiomaFeito(4) || ITMHistoria.BiomaFeito(5)) Dar(21);
+            for (int b = 0; b < ITMHistoria.Biomas.Length; b++) if (ITMHistoria.BiomaFeito(b)) { Dar(21); break; }
             if (ITMProgresso.Contador("dourados") >= 1) Dar(24);
             if (ITMProgresso.Contador("corridas") >= 42) Dar(29);
             if (PoderesUsados() >= 10) Dar(34);

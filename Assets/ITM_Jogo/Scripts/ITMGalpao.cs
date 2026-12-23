@@ -487,7 +487,7 @@ namespace ITMJogo
             ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = b != 10;
             if (b != 10)
             {
-                int pi = 0; for (int p = 0; p < ITMHistoria.NPistas; p++) if (ITMHistoria.PistaAberta(b, p)) { pi = p; if (!ITMHistoria.PistaFeita(b, p)) break; }
+                int pi = 0; for (int p = 0; p < ITMHistoria.NPistas(b); p++) if (ITMHistoria.PistaAberta(b, p)) { pi = p; if (!ITMHistoria.PistaFeita(b, p)) break; }
                 ITMHistoria.FocoBioma = b; ITMHistoria.FocoPista = pi; ITMHistoriaUI.AbrirNaPista = true;
             }
             ITMGalpao.Ativo = false; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena);
@@ -502,15 +502,15 @@ namespace ITMJogo
             Colisor(g, new Vector3(0, -0.25f, 30f), new Vector3(60f, 0.5f, 34f));
             for (int i = 0; i < 11; i++) for (int j = 0; j < 8; j++) Cubo(g, new Vector3(-20f + i * 4f, -0.04f, 17f + j * 4f), new Vector3(3.96f, 0.08f, 3.96f), (i * 5 + j * 3) % 4 == 0 ? calc2 : calc);
             Cubo(g, new Vector3(0, -0.03f, 52f), new Vector3(200f, 0.1f, 9f), asf); for (int i = 0; i < 24; i++) Cubo(g, new Vector3(-94f + i * 8f, 0.03f, 52f), new Vector3(3f, 0.02f, 0.2f), M("f2f2f2"));
-            // portas: 4 ao fundo, 2 de cada lado
-            Porta(g, 0, new Vector3(-13.5f, 0, 43f), 180f); Porta(g, 1, new Vector3(-4.5f, 0, 43f), 180f); Porta(g, 2, new Vector3(4.5f, 0, 43f), 180f); Porta(g, 3, new Vector3(13.5f, 0, 43f), 180f);
-            Porta(g, 4, new Vector3(20.6f, 0, 34.5f), -90f); Porta(g, 5, new Vector3(20.6f, 0, 26f), -90f);
+            // portas: 5 capítulos ao fundo e 2 à direita (23/12: a história passou a ter 7 capítulos)
+            for (int i = 0; i < 5; i++) Porta(g, i, new Vector3(-16.4f + i * 8.2f, 0, 43f), 180f);
+            Porta(g, 5, new Vector3(20.6f, 0, 34.5f), -90f); Porta(g, 6, new Vector3(20.6f, 0, 26f), -90f);
             Porta(g, 11, new Vector3(20.6f, 0, 18.5f), -90f); Porta(g, 10, new Vector3(-20.6f, 0, 37f), 90f);
             // vedação (com paredes invisíveis de 6 m)
             for (int i = 0; i < 11; i++) ITMGalpaoMoveis.Modelo(g, "vedacao", new Vector3(-20f + i * 4f, 0, FUNDO), 0f);
             for (int i = 0; i < 7; i++) for (int s = -1; s <= 1; s += 2) ITMGalpaoMoveis.Modelo(g, "vedacao", new Vector3(s * 22f, 0, 17f + i * 4f), 90f);
             Colisor(g, new Vector3(0, 3f, FUNDO + 0.4f), new Vector3(46f, 6f, 1f)); Colisor(g, new Vector3(-22.4f, 3f, 30f), new Vector3(1f, 6f, 32f)); Colisor(g, new Vector3(22.4f, 3f, 30f), new Vector3(1f, 6f, 32f));
-            foreach (var q in new[] { new Vector3(-6.5f, 0, 16.6f), new Vector3(6.5f, 0, 16.6f), new Vector3(-9f, 0, 41f), new Vector3(0f, 0, 41.5f), new Vector3(9f, 0, 41f) }) { ITMGalpaoMoveis.Modelo(g, "poste", q); Colisor(g, q + Vector3.up * 1.5f, new Vector3(0.4f, 3f, 0.4f)); }
+            foreach (var q in new[] { new Vector3(-6.5f, 0, 16.6f), new Vector3(6.5f, 0, 16.6f), new Vector3(-12.3f, 0, 41f), new Vector3(-4.1f, 0, 41.5f), new Vector3(4.1f, 0, 41.5f), new Vector3(12.3f, 0, 41f) }) { ITMGalpaoMoveis.Modelo(g, "poste", q); Colisor(g, q + Vector3.up * 1.5f, new Vector3(0.4f, 3f, 0.4f)); }
             foreach (var q in new[] { new Vector3(7f, 0, 33f), new Vector3(-7f, 0, 36f), new Vector3(12f, 0, 19f) }) { ITMGalpaoMoveis.Modelo(g, "planta", q, 0f, 1.4f); Colisor(g, q + Vector3.up * 0.6f, new Vector3(0.9f, 1.2f, 0.9f)); }
             // palco com a banda: quem passeia vai lá dançar
             var pal = Grupo(g, "Palco", new Vector4(-13.2f, 0f, 21f, 0f));
@@ -556,7 +556,7 @@ namespace ITMJogo
 
         void Porta(Transform pai, int b, Vector3 pos, float yaw)
         {
-            var g = Grupo(pai, "Porta_" + b, new Vector4(pos.x, pos.y, pos.z, yaw)); bool hist = b < 6, ab = !hist || ITMHistoria.BiomaAberto(b);
+            var g = Grupo(pai, "Porta_" + b, new Vector4(pos.x, pos.y, pos.z, yaw)); bool hist = b < ITMHistoria.Biomas.Length, ab = !hist || ITMHistoria.BiomaAberto(b);
             ITMGalpaoMoveis.Modelo(g, "porta", Vector3.zero);
             Colisor(g, new Vector3(-2.25f, 2.6f, 0), new Vector3(1f, 5.2f, 1.2f)); Colisor(g, new Vector3(2.25f, 2.6f, 0), new Vector3(1f, 5.2f, 1.2f)); Colisor(g, new Vector3(0, 2.6f, -0.35f), new Vector3(4f, 5.2f, 0.3f));
             Colisor(g, new Vector3(0, 0.08f, 1f), new Vector3(4.4f, 0.2f, 0.9f));
@@ -571,7 +571,7 @@ namespace ITMJogo
             }
             var pl = Cubo(g, new Vector3(0, 6.75f, 0.15f), new Vector3(5.4f, 0.95f, 0.18f), M(ab ? "12224f" : "3a3f4c", 0f, 0.4f)); Cubo(g, new Vector3(0, 6.22f, 0.2f), new Vector3(5.4f, 0.1f, 0.2f), M(ab ? cor : "5a6070", ab ? 1.2f : 0f));
             string n = hist ? ITMHistoria.Biomas[b].nome : NomePorta(b); Placa(g, n, new Vector3(0, 6.75f, 0.26f), n.Length > 14 ? 0.5f : 0.7f, ab ? "ffffff" : "9aa6c0", 180f);
-            if (hist) Placa(g, ab ? "★ " + ITMHistoria.EstrelasBioma(b) + " / 48" : "FECHADA", new Vector3(0, 0.75f, -0.05f), 0.34f, ab ? "ffd84a" : "ff6a6a", 180f);
+            if (hist) Placa(g, ab ? "★ " + ITMHistoria.EstrelasBioma(b) + " / " + ITMHistoria.EstrelasMax(b) : "FECHADA", new Vector3(0, 0.75f, -0.05f), 0.34f, ab ? "ffd84a" : "ff6a6a", 180f);
             if (ab) Luz(g, new Vector3(0, 2.4f, 1.4f), ITMUI.Hex(cor), 6f, 2f);
             pontos.Add(new Ponto { p = g.TransformPoint(new Vector3(0, 0, 1.2f)), tipo = "porta", idx = b, t = g });
         }
@@ -961,7 +961,7 @@ namespace ITMJogo
             if (melhor.tipo == "porta")
             {
                 int b = melhor.idx; bool hist = b < ITMHistoria.Biomas.Length; var bi = ITMHistoria.Biomas[hist ? b : 0]; bool ab = !hist || ITMHistoria.BiomaAberto(b);
-                texto = "<color=#FFC23D>" + (hist ? bi.nome : NomePorta(b)) + "</color>\n<size=26>" + (!hist ? FrasePorta(b) : ab ? bi.frase + "  ·  ★ " + ITMHistoria.EstrelasBioma(b) + " / 48" : "vence o boss de " + ITMHistoria.Biomas[b - 1].nome + " para abrir esta porta") + "</size>" + (ab ? "\n<size=28>E: ENTRAR</size>" : "");
+                texto = "<color=#FFC23D>" + (hist ? bi.nome : NomePorta(b)) + "</color>\n<size=26>" + (!hist ? FrasePorta(b) : ab ? bi.frase + "  ·  ★ " + ITMHistoria.EstrelasBioma(b) + " / " + ITMHistoria.EstrelasMax(b) : "vence o boss de " + ITMHistoria.Biomas[b - 1].nome + " para abrir esta porta") + "</size>" + (ab ? "\n<size=28>E: ENTRAR</size>" : "");
                 if (Input.GetKeyDown(KeyCode.E)) { if (ab) EntrarPorta(b); else ITMSons.Erro(); }
                 if (ab && Mathf.Abs(jogador.position.x - melhor.t.position.x) + Mathf.Abs(jogador.position.z - melhor.t.position.z) < 0.9f) EntrarPorta(b);   // ou é só atravessar o arco
             }

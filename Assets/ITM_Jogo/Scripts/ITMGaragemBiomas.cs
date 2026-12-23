@@ -49,10 +49,11 @@ namespace ITMJogo
             switch (b)
             {
                 case 0: Porto(); break;
-                case 1: Brasil(); break;   // 23/12: Brasil 2.º, Atlântico 3.º
+                case 1: Brasil(); break;
                 case 2: Atlantico(); break;
-                case 3: Faroeste(); break;
-                case 4: Riviera(); break;
+                case 3: Riviera(); break;     // Cidade Maluca
+                case 5: Faroeste(); break;    // Dino vs Magma (o Canyon)
+                // Guerra no Espaço (4) e Espectro (6): a garagem escura, cada uma com a cor do seu capítulo
                 default: Espectro(); break;
             }
             gt = null;

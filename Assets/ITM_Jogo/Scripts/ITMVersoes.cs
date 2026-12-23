@@ -16,6 +16,12 @@ namespace ITMJogo
         public static readonly string[] NomesEquipa = { "", "DINO", "MAGMA" };
         public static readonly string[] CoresEquipa = { "FFFFFF", "3A7AF0", "FF7A1A" };
 
+        // A EQUIPA DE CADA UM NA HISTÓRIA (escolhida pelo Augusto a 23/12/2026): 15 contra 15. O Paulo começa na Dino.
+        // Fora da história só muda uma coisa: a versão da equipa de origem também se ganha com maestria 3.
+        public const int NivelCasa = 3;
+        static readonly int[] TeamDino = { 0, 5, 8, 15, 12, 10, 11, 20, 29, 30, 37, 14, 1, 27, 28 }, TeamMagma = { 13, 21, 17, 23, 38, 31, 34, 36, 25, 26, 3, 16, 35, 22, 18 };
+        public static int Casa(int id) { return System.Array.IndexOf(TeamDino, id) >= 0 ? 1 : System.Array.IndexOf(TeamMagma, id) >= 0 ? 2 : 0; }
+
         public static int Equipa { get { return PlayerPrefs.GetInt("ITM_Eq_" + ITMJornada.Semana, 0); } }
         public static void Escolher(int e)
         {
@@ -35,7 +41,7 @@ namespace ITMJogo
                 // V2.1q: vencer o ESPECTRO no modo história abre TODOS os possuídos de uma vez — menos os 2 Imponentes
                 return !Imponente(id) && (PlayerPrefs.GetInt("ITM_TodosPossuidos", 0) == 1 || ITMHistoria.BiomaFeito(ITMHistoria.Biomas.Length - 1));
             }
-            return Pontos(id, EqDe(v)) >= Meta;
+            return Pontos(id, EqDe(v)) >= Meta || EqDe(v) == Casa(id) && ITMMaestria.Nivel(id) >= NivelCasa;
         }
 
         public static int BossesVencidos(int piloto)
@@ -53,7 +59,7 @@ namespace ITMJogo
                 return "vence o ESPECTRO no modo história (Reino do Espectro): abre todos os possuídos";
             }
             int eq = EqDe(v);
-            return "evento de equipas: " + Pontos(id, eq) + "/" + Meta + " pontos pela EQUIPA " + NomesEquipa[eq];
+            return "evento de equipas: " + Pontos(id, eq) + "/" + Meta + " pontos pela EQUIPA " + NomesEquipa[eq] + (eq == Casa(id) ? " ou maestria " + NivelCasa + " (é a equipa de origem: tem " + ITMMaestria.Nivel(id) + ")" : "");
         }
 
         // fim de cada corrida: pontos para a personagem e para a semana da equipa
@@ -95,17 +101,17 @@ namespace ITMJogo
             PlayerPrefs.Save();
         }
 
-        // V2.1q SEGREDO DO IMPONENTE (agora no modo história): depois de venceres o Espectro, faz os 4 eventos da pista dele
+        // V2.1q SEGREDO DO IMPONENTE (agora no modo história): depois de venceres o Espectro, faz a corrida e o desafio da pista dele
         // (QUEDA DO ESPECTRO) com 3 ★ cada, a correr com o ESPECTRO ou com o MAGMA → versão IMPONENTE + título ARAUTO DO FIM.
         public static void EventoHistoria(int b, int p, int e, int estrelas, int piloto)
         {
             int ub = ITMHistoria.Biomas.Length - 1;
-            if (!Imponente(piloto) || b != ub || p != ITMHistoria.PistaBoss || e < 0 || e > 3 || estrelas < 3) return;
+            if (!Imponente(piloto) || b != ub || p != ITMHistoria.PistaBoss(ub) || e == ITMHistoria.EventoDesbloqueio || estrelas < 3) return;
             if (!ITMHistoria.BiomaFeito(ub)) return;
             PlayerPrefs.SetInt("ITM_ImpH_" + piloto + "_" + e, 1);
-            int n = 0;
-            for (int k = 0; k < 4; k++) if (PlayerPrefs.GetInt("ITM_ImpH_" + piloto + "_" + k, 0) == 1) n++;
-            if (n >= 4 && PlayerPrefs.GetInt("ITM_VarS_" + piloto, 0) == 0)
+            int n = 0;   // 23/12: o mapa tem 2 eventos (corrida e desafio)
+            foreach (int k in new[] { 0, ITMHistoria.Desafio(ub, p) }) if (PlayerPrefs.GetInt("ITM_ImpH_" + piloto + "_" + k, 0) == 1) n++;
+            if (n >= 2 && PlayerPrefs.GetInt("ITM_VarS_" + piloto, 0) == 0)
             {
                 PlayerPrefs.SetInt("ITM_VarS_" + piloto, 1);
                 ITMProgresso.DesbloquearTitulo(TituloImponente);

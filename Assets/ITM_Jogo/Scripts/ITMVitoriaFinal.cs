@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace ITMJogo
 {
     // V2.1q ECRÃ DA VITÓRIA FINAL: aparece UMA vez, quando se vence o ESPECTRO (o boss do último bioma).
-    //  1) "VOLTA AO MUNDO COMPLETA!" com confetis;  2) as cartas dos 6 bosses vencidos a entrar uma a uma;
+    //  1) "A MALTA VOLTOU A CASA!" com confetis;  2) as cartas dos 6 bosses vencidos a entrar uma a uma;
     //  3) os números da tua volta ao mundo (estrelas, personagens, karts);  4) CRÉDITOS ou CONTINUAR.
     // Para ver quando se quiser: comando de ADMIN CTRL+SHIFT+ALT+V no menu principal.
     public class ITMVitoriaFinal : MonoBehaviour
@@ -15,11 +15,11 @@ namespace ITMJogo
         public static bool Pendente;   // posto pelo ITMHistoria quando o Espectro cai pela 1.ª vez
         public System.Action aoFechar;
 
-        // os 6 bosses (personagem da última pista de cada bioma)
+        // os 7 bosses (personagem da última pista de cada bioma)
         static int[] Bosses()
         {
             var l = new int[ITMHistoria.Biomas.Length];
-            for (int b = 0; b < l.Length; b++) l[b] = ITMHistoria.Biomas[b].pistas[ITMHistoria.PistaBoss].personagem;
+            for (int b = 0; b < l.Length; b++) l[b] = ITMHistoria.Biomas[b].pistas[ITMHistoria.PistaBoss(b)].personagem;
             return l;
         }
 
@@ -43,9 +43,9 @@ namespace ITMJogo
             ITMEstiloUI.Fundo(cv.transform, ITMUI.Amarelo);
             ITMSons.Fanfarra();
             // 1) título
-            var t = ITMUI.Txt(palco, "Titulo", "VOLTA AO MUNDO COMPLETA!", 96, ITMUI.Amarelo, TextAnchor.MiddleCenter);
+            var t = ITMUI.Txt(palco, "Titulo", "A MALTA VOLTOU A CASA!", 96, ITMUI.Amarelo, TextAnchor.MiddleCenter);
             ITMUI.PosC(t.rectTransform, 960, 120, 1800, 130); ITMUI.Contorno(t, ITMUI.AzulEscuro, 6f); ITMUI.UmaLinha(t, 96, 40);
-            var st = ITMUI.Txt(palco, "Sub", "Venceste o ESPECTRO e a malta voltou a casa: o recreio do Colégio de Gaia.", 40, Color.white, TextAnchor.MiddleCenter);
+            var st = ITMUI.Txt(palco, "Sub", "Venceste o ESPECTRO. Agora é o recreio do Colégio de Gaia, e ele também vem.", 40, Color.white, TextAnchor.MiddleCenter);
             ITMUI.PosC(st.rectTransform, 960, 215, 1600, 56); ITMUI.Contorno(st, ITMUI.AzulEscuro, 3f);
             for (int i = 0; i < 90; i++) Confeti();
             StartCoroutine(Pulsar(t.rectTransform));
@@ -54,28 +54,28 @@ namespace ITMJogo
             var bosses = Bosses();
             for (int b = 0; b < bosses.Length; b++)
             {
-                float x = 960 + (b - 2.5f) * 270f, y = 520 + Mathf.Abs(b - 2.5f) * 18f;
-                var raiz = ITMUI.Novo(palco, "Boss" + b); ITMUI.PosC(raiz, x, y, 240, 300);
-                raiz.localRotation = Quaternion.Euler(0, 0, (2.5f - b) * 4f);
+                float k = b - (bosses.Length - 1) * 0.5f, x = 960 + k * 244f, y = 520 + Mathf.Abs(k) * 16f;
+                var raiz = ITMUI.Novo(palco, "Boss" + b); ITMUI.PosC(raiz, x, y, 224, 280);
+                raiz.localRotation = Quaternion.Euler(0, 0, -k * 3.5f);
                 var carta = ITMUI.Img(raiz, "Carta", bosses[b] >= 0 ? ITMVariantes.Carta(bosses[b], 0) : null, Color.white); carta.preserveAspect = true;
                 ITMUI.Encher(carta.rectTransform);
                 var s = ITMUI.Img(raiz, "Simbolo", ITMHistoria.Simbolo(b), Color.white); s.preserveAspect = true;
-                ITMUI.Local(s.rectTransform, 0, 170, 90, 90);
+                ITMUI.Local(s.rectTransform, 0, 160, 86, 86);
                 var nb = ITMUI.Txt(raiz, "Bioma", ITMHistoria.Biomas[b].nome, 22, Color.white, TextAnchor.MiddleCenter);
-                ITMUI.Local(nb.rectTransform, 0, -176, 260, 30); ITMUI.UmaLinha(nb, 22, 12); ITMUI.Contorno(nb, ITMUI.AzulEscuro, 3f);
+                ITMUI.Local(nb.rectTransform, 0, -166, 226, 30); ITMUI.UmaLinha(nb, 22, 12); ITMUI.Contorno(nb, ITMUI.AzulEscuro, 3f);
                 StartCoroutine(Entrar(raiz));
                 ITMSons.Compra();
                 yield return new WaitForSecondsRealtime(0.35f);
             }
             yield return new WaitForSecondsRealtime(0.5f);
             // 3) números da volta ao mundo
-            int total = ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12, karts = 0;
+            int total = ITMHistoria.EstrelasMaxTotal, karts = 0;
             for (int k = 0; k < ITMGaragemTeste.Total; k++) if (ITMGaragemTeste.Aberto(k)) karts++;
             var caixa = ITMUI.Img(palco, "Numeros", "Sprites/pilula", new Color(0.071f, 0.078f, 0.165f, 0.85f)); ITMUI.PosC(caixa.rectTransform, 960, 820, 1500, 90);
             var tn = ITMUI.Txt(caixa.transform, "T", "<color=#FFD23F>★ " + ITMHistoria.EstrelasTotal() + " / " + total + "</color>     ·     PERSONAGENS " + ITMSkins.Tens + " / " + ITMSkins.Ativos +
                                "     ·     KARTS " + karts + " / " + ITMGaragemTeste.Total, 36, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(tn.rectTransform); ITMUI.UmaLinha(tn, 36, 18);
-            var dica = ITMUI.Txt(palco, "Dica", ITMHistoria.EstrelasTotal() < total ? "Ainda há estrelas por apanhar: volta aos biomas para o 100 %!" : "100 %! Ninguém te para.", 28, ITMUI.LaranjaClaro, TextAnchor.MiddleCenter);
+            var dica = ITMUI.Txt(palco, "Dica", ITMHistoria.EstrelasTotal() < total ? "Ainda há estrelas por apanhar: volta aos capítulos para o 100 %!" : "100 %! Ninguém te para.", 28, ITMUI.LaranjaClaro, TextAnchor.MiddleCenter);
             ITMUI.PosC(dica.rectTransform, 960, 885, 1500, 40); ITMUI.Contorno(dica, ITMUI.AzulEscuro, 3f);
             yield return new WaitForSecondsRealtime(0.4f);
             // 4) botões

@@ -34,7 +34,7 @@ namespace ITMJogo
             ITMUI.Sombra(p, new Color(0, 0, 0, 0.5f), 10f);
             var faixa = ITMUI.Img(cartao, "Faixa", "Sprites/painel", derrota ? ITMUI.Hex("6b6f78") : cor);
             ITMUI.Local(faixa.rectTransform, 90, 118, 560, 62);
-            string rotulo = ITMHistoria.EmDesbloqueio ? (derrota ? "DERROTADO: " : (ITMHistoria.EmPistaBoss ? "BOSS: " : "RONDA " + (ITMHistoria.RondaAtual + 1) + "/3: ")) : (derrota ? "DERROTADO: " : "BOSS: ");
+            string rotulo = ITMHistoria.EmDesbloqueio ? (derrota ? "DERROTADO: " : (ITMHistoria.EmPistaBoss ? "BOSS: " : "DUELO: ")) : (derrota ? "DERROTADO: " : "BOSS: ");
             var nome = ITMUI.Txt(faixa.transform, "Nome", rotulo + tc.boss, 34, Color.white, TextAnchor.MiddleCenter);
             ITMUI.Encher(nome.rectTransform); ITMUI.Contorno(nome, ITMUI.AzulEscuro, 3f); ITMUI.UmaLinha(nome, 34, 18);
             var cara = ITMUI.Img(cartao, "Cara", null, derrota ? new Color(0.65f, 0.65f, 0.7f) : Color.white); cara.preserveAspect = true;

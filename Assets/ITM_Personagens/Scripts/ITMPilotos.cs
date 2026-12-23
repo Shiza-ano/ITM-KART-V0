@@ -96,8 +96,10 @@ namespace ITMPersonagens
                         if (guardar) fixos.Add(escolhido);
                     }
                     if (ITMJogo.ITMTacasAB.EmBoss && (nBot == 0 || !ITMJogo.ITMHistoria.BossComEscolta)) escolhido = ITMJogo.ITMTacasAB.Ativa.piloto;   // v0.9n: o boss da taça (V2.1: com escolta só o 1.º bot é o boss)
+                    int amigo = nBot > 0 ? ITMJogo.ITMEspectroFinal.PilotoDoBot(nBot, pilotoJogador) : -1; if (amigo >= 0) escolhido = amigo;   // 23/12: última batalha
                     nBot++;
                     var gb = ITMSentar.Sentar(p, escolhido, ajusteTamanho);
+                    if (amigo >= 0 && ITMJogo.ITMHistoria.RondaAtual == 0) ITMJogo.ITMVariantes.Aplicar(gb, ITMJogo.ITMVariantes.Sombra, escolhido);   // ronda 1: as sombras da malta
                     // V2.1q DESEMPENHO (testers: "baixa quando tenho gente à frente"): os pilotos dos BOTS não projetam
                     // sombras — cada um tem ~100 peças e cada peça desenhava outra vez para as sombras. O kart já tem a
                     // sombra redonda por baixo (ITMOito), por isso quase não se nota.
@@ -106,6 +108,15 @@ namespace ITMPersonagens
                 }
             }
             Debug.Log("ITM: " + pilotos.Count + " piloto(s) ITM nos karts.");
+        }
+
+        // 23/12: a estafeta da última batalha troca o piloto do jogador a meio da corrida
+        public bool TrocarJogador(int id)
+        {
+            if (jogador == null) return false;
+            var g = ITMSentar.Sentar(jogador, Mathf.Clamp(id, 0, ITMElenco.Total - 1), ajusteTamanho);
+            ITMJogo.ITMVariantes.Aplicar(g, ITMJogo.ITMVariantes.Escolhida(id), id);
+            return g != null;
         }
 
         // ---------------------------------------------------------------- utilidades

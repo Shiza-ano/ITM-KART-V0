@@ -165,7 +165,7 @@ namespace ITMJogo
                     break;
                 }
                 case 4:
-                    tTopo.text = (ITMHistoria.EmPistaBoss ? "BOSS · " : "DESBLOQUEIO · ") + "RONDA " + (ITMHistoria.RondaAtual + 1) + "/3";
+                    tTopo.text = ITMHistoria.EmPistaBoss ? "BOSS · RONDA " + (ITMHistoria.RondaAtual + 1) + "/3" : "DUELO";
                     tSub.text = "GANHA A " + ITMPersonagens.ITMElenco.Nomes[ITMHistoria.Rival(ITMHistoria.B, ITMHistoria.P)].ToUpperInvariant() + (ITMHistoria.BossComEscolta ? " · OS OUTROS PROTEGEM-NO!" : "");
                     break;
                 case 1:

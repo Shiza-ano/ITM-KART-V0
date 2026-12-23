@@ -33,7 +33,7 @@ namespace ITMJogo
         {
             int hb, hp;
             if (ITMHistoria.OndeGanha(id, out hb, out hp))
-                return "MODO HISTÓRIA · " + ITMHistoria.Biomas[hb].nome + " · " + (hp == ITMHistoria.PistaBoss ? "BOSS" : "PISTA " + (hp + 1)) + ": vence-o nas 3 rondas do desbloqueio";
+                return "MODO HISTÓRIA · " + ITMHistoria.Biomas[hb].nome + " · " + ITMHistoria.Biomas[hb].pistas[hp].nome + (ITMHistoria.EBoss(hb, hp) ? ": vence o boss (3 rondas)" : ": ganha o duelo");
             int t = TacaDoBoss(id);
             if (t >= 0) return "vence o BOSS da " + ITMTacasAB.Lista[t].nome;
             switch (id)
@@ -49,7 +49,7 @@ namespace ITMJogo
         public static string Progresso(int id)
         {
             int hb, hp;
-            if (ITMHistoria.OndeGanha(id, out hb, out hp)) return "rondas " + ITMHistoria.Rondas(hb, hp) + "/3";
+            if (ITMHistoria.OndeGanha(id, out hb, out hp)) return ITMHistoria.EBoss(hb, hp) ? "rondas " + ITMHistoria.Rondas(hb, hp) + "/3" : ITMHistoria.EstrelasPista(hb, hp) + "/6 ★ no mapa";
             switch (id)
             {
                 case 26: return ITMTacasAB.BossesVencidos() + "/" + ITMTacasAB.Lista.Length;
@@ -92,7 +92,7 @@ namespace ITMJogo
             // V2.1n: a ordem da história mudou — quem já tinha a pista feita recebe o personagem que ela dá agora
             // (ex.: a 1.ª pista do Porto passou a dar o Jhonny B.; a 2.ª da Riviera, o Kuma)
             for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
-                for (int p = 0; p < ITMHistoria.NPistas; p++)
+                for (int p = 0; p < ITMHistoria.NPistas(b); p++)
                 {
                     int id = ITMHistoria.Biomas[b].pistas[p].personagem;
                     if (id < 0 || ITMLoja.PilotoDesbloqueado(id) || !ITMHistoria.PistaFeita(b, p)) continue;

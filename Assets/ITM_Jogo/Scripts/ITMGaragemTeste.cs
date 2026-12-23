@@ -156,13 +156,12 @@ namespace ITMJogo
         public static string OndeSeGanha(int k)
         {
             string id = IdKart(k);
-            string[] quando = { "AO ABRIR O BIOMA", "COM A PISTA 2", "COM A PISTA 3", "VENCENDO O BOSS" };
             for (int b = 0; b < ITMHistoria.Biomas.Length; b++)
             {
                 var ks = ITMHistoria.Biomas[b].karts;
-                for (int i = 0; i < ks.Length; i++) if (ks[i] == id) return "HISTÓRIA · " + ITMHistoria.Biomas[b].nome + " · " + quando[i];
+                for (int i = 0; i < ks.Length; i++) if (ks[i] == id) return "HISTÓRIA · " + ITMHistoria.Biomas[b].nome + " · " + (i == 0 ? "AO ABRIR O CAPÍTULO" : i == ks.Length - 1 ? "VENCENDO O BOSS" : ks.Length > 3 && i == 1 ? "COM O 1.º DUELO" : "A MEIO DO CAPÍTULO");
             }
-            return "MODO HISTÓRIA";
+            return id == "taco" ? "HISTÓRIA · COM " + ITMHistoria.EstrelasTaco + " ★" : id == "coroa" ? "HISTÓRIA · COM TODAS AS " + ITMHistoria.EstrelasMaxTotal + " ★" : "MODO HISTÓRIA";
         }
 
         // V2.1p ADMIN: põe um kart no nível LENDA (10 gomos em cada coluna) ou no nível 1, sem gastar moedas
@@ -237,7 +236,8 @@ namespace ITMJogo
             if (PrecoRaridade[Raridade(k)] < 0 || IdKart(k) == "coroa") return -1;   // 22/12: a Coroa tinha passado a vender-se por 86 joias (a raridade dela mudou); volta a só se ganhar
             int b, i; if (!BiomaDe(k, out b, out i)) return PrecoRaridade[Raridade(k)];
             int[] base_ = { 6, 10, 16, 26 }, passo = { 4, 6, 8, 12 };
-            return base_[i] + passo[i] * b;
+            if (ITMHistoria.Biomas[b].karts.Length < 4) i = i == 0 ? 0 : i == ITMHistoria.Biomas[b].karts.Length - 1 ? 3 : 2;   // 23/12: capítulos com 3 karts = início, meio e boss
+            return base_[i] + passo[i] * Mathf.Min(b, 5);
         }
         public static bool BiomaDe(int k, out int b, out int i)
         {

@@ -176,7 +176,7 @@ namespace ITMJogo
             var e = Caixa(20, 490, 1760, 750, new Color(0.03f, 0.04f, 0.15f, 0.6f));
             string resumo = "CORRIDAS: <color=#FFE14D>" + ITMProgresso.Contador("corridas") + "</color>     VITÓRIAS: <color=#FFE14D>" + ITMProgresso.Contador("vitorias") + "</color>" +
                        "     NÍVEL DE CARREIRA: <color=#FFE14D>" + ITMCarreira.Nivel + "</color>     FEITOS: <color=#FFE14D>" + ITMConquistas.Feitas() + "/" + ITMConquistas.Total + "</color>" +
-                       "\nHISTÓRIA: <color=#FFE14D>★ " + ITMHistoria.EstrelasTotal() + "/" + (ITMHistoria.Biomas.Length * ITMHistoria.NPistas * 12) + "</color>" +
+                       "\nHISTÓRIA: <color=#FFE14D>★ " + ITMHistoria.EstrelasTotal() + "/" + ITMHistoria.EstrelasMaxTotal + "</color>" +
                        "     BOSSES: <color=#FFE14D>" + BossesHistoria() + "/" + ITMHistoria.Biomas.Length + "</color>" +
                        "     PERSONAGENS: <color=#FFE14D>" + ITMSkins.Tens + "/" + ITMSkins.Ativos + "</color>\n" +
                        "<size=26>" + ITMRivalidade.Texto() + "</size>\n" +
@@ -363,27 +363,27 @@ namespace ITMJogo
             {
                 var bi = ITMHistoria.Biomas[b];
                 bool aberto = ITMHistoria.BiomaAberto(b), boss = ITMHistoria.BiomaFeito(b);
-                float y0 = 6 + b * 124;
+                float y0 = 4 + b * 106;
                 var cor = ITMUI.Hex(bi.cor); cor.a = 0.9f;
-                var c = Caixa(20, y0, 1760, y0 + 114, aberto ? cor : new Color(0.2f, 0.2f, 0.25f, 0.8f));
+                var c = Caixa(20, y0, 1760, y0 + 99, aberto ? cor : new Color(0.2f, 0.2f, 0.25f, 0.8f));
                 var arte = ITMUI.Img(c, "Arte", ITMHistoria.Arte(b), aberto ? Color.white : new Color(0.3f, 0.3f, 0.38f)); arte.preserveAspect = false;
-                ITMUI.Local(arte.rectTransform, -790, 0, 140, 100);
+                ITMUI.Local(arte.rectTransform, -790, 0, 140, 88);
                 var simb = ITMUI.Img(c, "Simb", ITMHistoria.Simbolo(b), Color.white); simb.preserveAspect = true;
                 ITMUI.Local(simb.rectTransform, -680, 0, 70, 70);
                 var tn = Texto(c, (b + 1) + ". " + bi.nome + (aberto ? "" : "  (FECHADO)"), 32, Color.white, TextAnchor.MiddleLeft, -380, 20, 520, 46);
                 ITMUI.Contorno(tn, ITMUI.AzulEscuro, 2);
-                int feitas = 0; for (int q = 0; q < ITMHistoria.NPistas; q++) if (ITMHistoria.PistaFeita(b, q)) feitas++;
-                var ti = Texto(c, "★ " + ITMHistoria.EstrelasBioma(b) + "/48   ·   PISTAS " + feitas + "/" + ITMHistoria.NPistas + "   ·   " + (boss ? "<color=#FFD23F>BOSS VENCIDO</color>" : "boss por vencer"), 22, Color.white, TextAnchor.MiddleLeft, -380, -24, 520, 34);
+                int feitas = 0; for (int q = 0; q < ITMHistoria.NPistas(b); q++) if (ITMHistoria.PistaFeita(b, q)) feitas++;
+                var ti = Texto(c, "★ " + ITMHistoria.EstrelasBioma(b) + "/" + ITMHistoria.EstrelasMax(b) + "   ·   DUELOS " + feitas + "/" + ITMHistoria.NPistas(b) + "   ·   " + (boss ? "<color=#FFD23F>BOSS VENCIDO</color>" : "boss por vencer"), 22, Color.white, TextAnchor.MiddleLeft, -380, -24, 520, 34);
                 ITMUI.Contorno(ti, ITMUI.AzulEscuro, 2);
-                for (int q = 0; q < ITMHistoria.NPistas; q++)
+                for (int q = 0; q < ITMHistoria.NPistas(b); q++)
                 {
                     int id = bi.pistas[q].personagem;
                     if (id < 0) continue;
                     bool tem = ITMLoja.PilotoDesbloqueado(id);
                     var f = ITMUI.Img(c, "P" + q, "Caras/" + id.ToString("00") + "_" + ITMElenco.Ficheiros[Mathf.Clamp(id, 0, ITMElenco.Ficheiros.Length - 1)], tem ? Color.white : new Color(0.12f, 0.12f, 0.2f, 0.9f));
                     f.preserveAspect = true;
-                    ITMUI.Local(f.rectTransform, 240 + q * 160, 12, 86, 86);
-                    var tq = Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 15, tem ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleCenter, 240 + q * 160, -44, 156, 22);
+                    ITMUI.Local(f.rectTransform, 150 + q * 114, 10, 74, 74);
+                    var tq = Texto(c, ITMElenco.Nomes[id].ToUpperInvariant(), 15, tem ? ITMUI.Amarelo : Color.white, TextAnchor.MiddleCenter, 150 + q * 114, -38, 110, 20);
                     tq.resizeTextForBestFit = true; tq.resizeTextMinSize = 10; tq.resizeTextMaxSize = 15;
                 }
             }

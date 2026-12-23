@@ -297,6 +297,7 @@ namespace ITMJogo
             ITMUI.Encher(tFala.rectTransform); tFala.resizeTextForBestFit = true; tFala.resizeTextMinSize = 16; tFala.resizeTextMaxSize = 26;
             fundoFala.gameObject.SetActive(false);
             clarao = ITMUI.Img(palco, "Clarao", null, new Color(0.55f, 0.1f, 0.9f, 0f)); ITMUI.Encher(clarao.rectTransform); clarao.raycastTarget = false;
+            if (ITMHistoria.EmFinal) ITMEspectroFinal.Criar(pista, boss);   // a última batalha tem regras próprias por ronda
             if (Espectro) ITMMundoEspectro.Atmosfera(boss.transform, eu.transform);   // céu escuro, nevoeiro roxo, relâmpagos e brasas
         }
 
@@ -331,7 +332,7 @@ namespace ITMJogo
             proxAtual -= dt;
             if (proxAtual > 0f) return;
             proxAtual = 0.2f;
-            if (!pista.Comecou) return;
+            if (!pista.Comecou || ITMHistoria.FinalVencido) return;   // sem vida, o Espectro já não persegue ninguém
             float dif = pista.MetrosDe(boss) - pista.MetrosDe(eu);     // > 0: o boss vai à frente
             int m = Mathf.RoundToInt(Mathf.Abs(dif));
             if (pista.Terminou(boss)) { tDist.text = "<color=#FF6B6B>CHEGOU À META</color>"; return; }   // V2.1s
