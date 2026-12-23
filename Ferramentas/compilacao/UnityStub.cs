@@ -245,7 +245,7 @@ namespace UnityEngine
     public struct Vector2Int { public int x, y; public Vector2Int(int x, int y) { this.x = x; this.y = y; } }
     public struct Vector3Int { public int x, y, z; public Vector3Int(int x, int y, int z) { this.x = x; this.y = y; this.z = z; } public static Vector3Int RoundToInt(Vector3 v) { return default(Vector3Int); } public static Vector3Int FloorToInt(Vector3 v) { return default(Vector3Int); } public override bool Equals(object o) { return false; } public override int GetHashCode() { return 0; } public static bool operator ==(Vector3Int a, Vector3Int b) { return true; } public static bool operator !=(Vector3Int a, Vector3Int b) { return false; } public static Vector3Int operator +(Vector3Int a, Vector3Int b) { return a; } public static Vector3Int operator -(Vector3Int a, Vector3Int b) { return a; } }
     public struct Vector3
-    {
+    { public string ToString(string f) { return ""; }
         public float x, y, z;
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
         public Vector3(float x, float y) { this.x = x; this.y = y; this.z = 0; }
@@ -646,7 +646,7 @@ namespace UnityEngine
         public static Color ColorHSV() { return Color.white; }
     }
     public static class Time
-    {
+    { public static int captureFramerate;
         public static float time, deltaTime, fixedDeltaTime, unscaledTime, unscaledDeltaTime, timeScale, timeSinceLevelLoad, realtimeSinceStartup, smoothDeltaTime, fixedTime, maximumDeltaTime;
         public static double realtimeSinceStartupAsDouble, timeAsDouble;   // V2.2
         public static int frameCount;

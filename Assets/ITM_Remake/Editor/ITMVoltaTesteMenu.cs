@@ -35,6 +35,7 @@ namespace ITMRemake
             if (o == "atualizar") AssetDatabase.Refresh();
             else if (o == "mapas") EditorApplication.ExecuteMenuItem("ITM/Remake/Criar só os mapas do ficheiro mapas.txt");
             else if (o == "volta") Comecar();
+            else if (o == "guiao") { EditorSceneManager.OpenScene("Assets/ITM_Jogo/Cenas/ITM_Menu.unity"); EditorUtility.audioMasterMute = true; SessionState.SetBool(ITMGuiao.Chave, true); EditorApplication.isPlaying = true; }
             else if (o == "estudio")
             {
                 EditorSceneManager.OpenScene("Assets/ITM_Jogo/Cenas/ITM_Menu.unity"); EditorUtility.audioMasterMute = true; SessionState.SetBool(ITMEstudio.Chave, true); EditorApplication.isPlaying = true;
@@ -54,6 +55,8 @@ namespace ITMRemake
             {
                 criado = true; SessionState.SetBool(ITMEstudio.Chave, false); ITMEstudio.Acabou = false; new GameObject("ITM Estudio").AddComponent<ITMEstudio>();
             }
+            if (!criado && SessionState.GetBool(ITMGuiao.Chave, false)) { criado = true; SessionState.SetBool(ITMGuiao.Chave, false); ITMGuiao.Acabou = false; new GameObject("ITM Guiao").AddComponent<ITMGuiao>(); }
+            if (criado && ITMGuiao.Acabou) { ITMGuiao.Acabou = false; EditorApplication.isPlaying = false; }
             if (criado && ITMEstudio.Acabou) { ITMEstudio.Acabou = false; EditorApplication.isPlaying = false; }
             if (criado && ITMVoltaTeste.Acabou) { ITMVoltaTeste.Acabou = false; EditorApplication.isPlaying = false; }
         }

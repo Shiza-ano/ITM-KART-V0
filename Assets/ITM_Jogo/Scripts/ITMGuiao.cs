@@ -1,0 +1,97 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using ITMPersonagens;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace ITMJogo
+{
+    // 23/12: GUIÃO DE TESTES — ordem "guiao" (teste/ordem.txt). Lê teste/guiao.txt, uma ação por linha, e escreve em teste/guiao/:
+    //   cena ITM_Pizzaria | espera 3 | foto nome (ecrã com menus) | vista nome x y z  ax ay az [fov] (câmara livre, sem menus)
+    //   faz Classe.Metodo [números] (métodos estáticos) | filme nome id acao [segundos] [rumo] (acao: anda:1.6 corre:6 para senta joga festeja emote:5)
+    //   objetos nome x z raio (lista o que está perto de um ponto)
+    public class ITMGuiao : MonoBehaviour
+    {
+        public const string Chave = "ITM_Guiao"; public static bool Acabou; string pasta; readonly List<string> log = new List<string>();
+        static float N(string s) { return float.Parse(s, CultureInfo.InvariantCulture); }
+
+        IEnumerator Start()
+        {
+            DontDestroyOnLoad(gameObject); Application.runInBackground = true; string raiz = Application.dataPath + "/_Recursos/Extra~/teste/"; pasta = raiz + "guiao/"; Directory.CreateDirectory(pasta);
+            Application.logMessageReceived += Erros;
+            yield return new WaitForSecondsRealtime(1.5f);
+            foreach (var l in File.ReadAllLines(raiz + "guiao.txt"))
+            {
+                var p = l.Trim().Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries); if (p.Length == 0 || p[0].StartsWith("#")) continue;
+                if (p[0] == "cena") { ITMMapas_Carregar(p[1]); yield return null; yield return new WaitForSecondsRealtime(1f); }
+                else if (p[0] == "espera") yield return new WaitForSecondsRealtime(N(p[1]));
+                else if (p[0] == "foto") { yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(pasta + p[1] + ".jpg", t.EncodeToJPG(88)); Destroy(t); }
+                else if (p[0] == "vista") Vista(p);
+                else if (p[0] == "faz") Fazer(p);
+                else if (p[0] == "objetos") Objetos(p);
+                else if (p[0] == "filme") yield return Filme(p);
+                yield return null;
+            }
+            log.Add("FIM"); File.WriteAllLines(pasta + "log.txt", log.ToArray()); Application.logMessageReceived -= Erros; Time.captureFramerate = 0; Acabou = true;
+        }
+        void Erros(string m, string st, LogType t) { if (t == LogType.Error || t == LogType.Exception) { if (log.Count < 400) log.Add(t + ": " + m + " | " + (st.Length > 260 ? st.Substring(0, 260) : st).Replace("\n", " < ")); } }
+        static void ITMMapas_Carregar(string cena) { Time.timeScale = 1f; SceneManager.LoadScene(cena); }
+
+        void Fazer(string[] p)
+        {
+            try
+            {
+                int d = p[1].LastIndexOf('.'); var tipo = System.Type.GetType("ITMJogo." + p[1].Substring(0, d)); var args = new List<string>(p); args.RemoveRange(0, 2);
+                foreach (var m in tipo.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+                {
+                    if (m.Name != p[1].Substring(d + 1)) continue; var ps = m.GetParameters(); if (ps.Length != args.Count) continue; var v = new object[ps.Length];
+                    for (int i = 0; i < v.Length; i++) { var pt = ps[i].ParameterType; v[i] = pt == typeof(string) ? args[i] : pt == typeof(bool) ? args[i] == "1" : pt.IsEnum ? System.Enum.Parse(pt, args[i]) : System.Convert.ChangeType(N(args[i]), pt); }
+                    var r = m.Invoke(null, v); log.Add(p[1] + " -> " + r); return;
+                }
+                log.Add("não encontrei " + p[1]);
+            }
+            catch (System.Exception e) { log.Add("ERRO " + p[1] + " " + (e.InnerException ?? e)); }
+        }
+
+        void Vista(string[] p)
+        {
+            var de = new Vector3(N(p[2]), N(p[3]), N(p[4])); var para = new Vector3(N(p[5]), N(p[6]), N(p[7])); var velha = Camera.main;
+            var g = new GameObject("CamGuiao"); var c = g.AddComponent<Camera>(); if (velha != null) c.CopyFrom(velha); c.enabled = false; c.fieldOfView = p.Length > 8 ? N(p[8]) : 60f; c.farClipPlane = 1500f; c.nearClipPlane = 0.05f; c.cullingMask &= ~(1 << 5);
+            g.transform.position = de; g.transform.rotation = Quaternion.LookRotation(para - de); Tirar(c, 1280, 720, p[1]); Destroy(g);
+        }
+        void Tirar(Camera c, int w, int h, string nome)
+        {
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32); rt.antiAliasing = 4; c.aspect = w / (float)h; c.targetTexture = rt; c.Render(); RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = null; c.targetTexture = null;
+            File.WriteAllBytes(pasta + nome + ".jpg", t.EncodeToJPG(88)); Destroy(t); rt.Release(); Destroy(rt);
+        }
+        void Objetos(string[] p)
+        {
+            var c = new Vector2(N(p[2]), N(p[3])); float r = N(p[4]); var ls = new List<string>();
+            foreach (var x in FindObjectsByType<Renderer>(FindObjectsSortMode.InstanceID)) { var b = x.bounds; if (Vector2.Distance(new Vector2(b.center.x, b.center.z), c) > r) continue; ls.Add(x.name + " | pai " + (x.transform.parent != null ? x.transform.parent.name : "-") + " | c " + b.center.ToString("F2") + " t " + b.size.ToString("F2") + " | " + (x.sharedMaterial != null ? x.sharedMaterial.name : "-")); }
+            File.WriteAllLines(pasta + p[1] + ".txt", ls.ToArray());
+        }
+
+        // tira de 16 instantes (8 x 2) de uma personagem a mexer-se, sobre um chão
+        IEnumerator Filme(string[] p)
+        {
+            int id = (int)N(p[2]); string ac = p[3]; float dur = p.Length > 4 ? N(p[4]) : 1.2f, rumo = p.Length > 5 ? N(p[5]) : 35f; const int W = 250, H = 300;
+            var mesa = new GameObject("MesaFilme").transform; mesa.position = new Vector3(0, 900, 0); var chao = GameObject.CreatePrimitive(PrimitiveType.Cube); chao.transform.SetParent(mesa, false); chao.transform.localPosition = new Vector3(0, -0.05f, 0); chao.transform.localScale = new Vector3(6, 0.1f, 6);
+            var l = new GameObject("L").AddComponent<Light>(); l.type = LightType.Directional; l.transform.SetParent(mesa); l.transform.rotation = Quaternion.Euler(42, 200, 0); l.intensity = 1.3f; l.shadows = LightShadows.Soft;
+            GameObject b = null; try { b = ITMElenco.Criar(id); } catch (System.Exception e) { log.Add("filme " + e.Message); }
+            if (b == null) yield break; b.transform.SetParent(mesa, false); ITMGalpaoJogo.Ajustar(b.transform, ITMClasses.Altura(id)); var rig = b.GetComponent<ITMRig>(); mesa.rotation = Quaternion.Euler(0, rumo - 180f, 0);
+            var cg = new GameObject("CamFilme"); var c = cg.AddComponent<Camera>(); c.enabled = false; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0.42f, 0.55f, 0.78f); c.fieldOfView = 26f; c.nearClipPlane = 0.05f; c.farClipPlane = 60f; cg.transform.position = mesa.position + new Vector3(0, 1.25f, -4.9f); cg.transform.rotation = Quaternion.LookRotation(new Vector3(0, -0.42f, 4.9f));
+            string[] q = ac.Split(':'); ITMAndar an = null; if (q[0] == "emote") { var em = b.AddComponent<ITMEmote>(); em.emote = (int)N(q[1]); } else an = ITMAndar.De(rig, id);
+            var folha = new Texture2D(W * 8, H * 2, TextureFormat.RGB24, false); var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32); rt.antiAliasing = 4; Time.captureFramerate = 60; float t = 0f, aq = q[0] == "para" ? 0f : 0.6f;
+            for (int k = 0; k < 16; k++)
+            {
+                float alvo = aq + dur * k / 16f; if (an == null) alvo = dur * k / 16f;
+                do { yield return null; t += Time.deltaTime; if (an != null) { if (q[0] == "anda" || q[0] == "corre") an.Mover(q.Length > 1 ? N(q[1]) : 1.6f, true, 0f, Time.deltaTime); else if (q[0] == "para") an.Mover(0f, true, 0f, Time.deltaTime); else if (q[0] == "senta") an.Sentado(0.45f, Time.deltaTime); else an.Fazer(q[0] == "joga" ? 3 : 4, Time.deltaTime); } } while (t < alvo);
+                yield return new WaitForEndOfFrame(); c.aspect = W / (float)H; c.targetTexture = rt; c.Render(); RenderTexture.active = rt; folha.ReadPixels(new Rect(0, 0, W, H), k % 8 * W, (1 - k / 8) * H); RenderTexture.active = null; c.targetTexture = null;
+            }
+            Time.captureFramerate = 0; folha.Apply(); File.WriteAllBytes(pasta + p[1] + ".jpg", folha.EncodeToJPG(88)); Destroy(folha); rt.Release(); Destroy(rt); Destroy(cg); Destroy(mesa.gameObject);
+        }
+    }
+}
