@@ -135,9 +135,9 @@ namespace ITMJogo
         Transform raiz, jogador, modelo, camT;
         Camera camara;
         CharacterController cc;
-        ITMRig rig;
+        ITMRig rig; ITMAndar andar; float assento = 0.42f;
         static readonly Color CorCeu = new Color(0.53f, 0.74f, 0.93f); int saltos, idEu;
-        float yawCam = 180f, pitchCam = 14f, vy, passo;
+        float yawCam = 180f, pitchCam = 14f, vy;
         RectTransform palco;
         Text txtMoedas, txtPct, txtAviso, txtPrompt, txtNome;
         Image barraPct;
@@ -149,15 +149,17 @@ namespace ITMJogo
         class Ponto { public Vector3 p; public string tipo; public int idx; public Transform t; public bool movel; }
 
         // 21/12: sítios onde os pilotos vão fazer coisas (preenchido depois da decoração): posição, para onde olham e o quê
-        public class Destino { public Vector3 p, olhar; public int acao; public bool ocupado; }   // 0 olhar à volta, 1 sentar, 2 dançar, 3 jogar, 4 festejar
+        public class Destino { public Vector3 p, olhar; public int acao; public bool ocupado; public Transform movel; public float assento = 0.42f; }   // 0 olhar à volta, 1 sentar, 2 dançar, 3 jogar, 4 festejar
         public readonly List<Destino> destinos = new List<Destino>();
         void Destinos()
         {
-            destinos.Clear();
+            destinos.Clear(); ITMGalpaoCaminho.Sujar();
             System.Action<string, Vector3, Vector3, int> D = (id, local, olharLocal, acao) =>
             {
                 Transform g; if (!ITMGalpao.Tem(id) || !decoT.TryGetValue(id, out g) || g == null) return;
-                destinos.Add(new Destino { p = g.TransformPoint(local), olhar = g.TransformDirection(olharLocal), acao = acao });
+                var nd = new Destino { p = g.TransformPoint(local), olhar = g.TransformDirection(olharLocal), acao = acao, movel = g };
+                if (acao == 1) ITMGalpaoCaminho.Assento(g, ref nd.p, nd.olhar, g.position.y, out nd.assento);
+                destinos.Add(nd);
             };
             for (int i = -1; i <= 1; i++) D("sofa", new Vector3(i * 1.05f, 0, 0.05f), Vector3.back, 1);
             D("arcade", new Vector3(0, 0, 1.2f), Vector3.back, 3);
@@ -405,7 +407,7 @@ namespace ITMJogo
             foreach (var c in p.GetComponentsInChildren<Collider>()) Destroy(c);
             var cap = corpo.gameObject.AddComponent<CapsuleCollider>(); cap.radius = 0.32f; cap.height = 1.5f; cap.center = new Vector3(0, 0.75f, 0);
             var rb = corpo.gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true;
-            var npc = corpo.gameObject.AddComponent<ITMGalpaoNPC>(); npc.rig = p.GetComponent<ITMRig>(); npc.modelo = p.transform; npc.jogo = this;
+            var npc = corpo.gameObject.AddComponent<ITMGalpaoNPC>(); npc.rig = p.GetComponent<ITMRig>(); npc.modelo = p.transform; npc.jogo = this; npc.id = id;
             pontos.Add(new Ponto { p = pos, tipo = "piloto", idx = id, t = corpo, movel = true });
             return true;
         }
@@ -847,7 +849,7 @@ namespace ITMJogo
             modelo = new GameObject("Modelo").transform; modelo.SetParent(jogador, false);
             foreach (var c in p.GetComponentsInChildren<Collider>()) Destroy(c);
             p.transform.SetParent(modelo, false); Ajustar(p.transform, ITMClasses.Altura(id)); modelo.localRotation = rumo; idEu = id;
-            rig = p.GetComponent<ITMRig>();
+            rig = p.GetComponent<ITMRig>(); andar = ITMAndar.De(rig, id);
         }
 
         // ------------------------------------------------------------ interface
@@ -896,8 +898,8 @@ namespace ITMJogo
             pitchCam = Mathf.Clamp(pitchCam + ((Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.DownArrow) ? 1f : 0f)) * 60f * dt, -5f, 50f);
             if (sentado)
             {
-                if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.S)) { sentado = false; cc.enabled = false; jogador.position += (modelo != null ? modelo.forward : Vector3.forward) * 1.2f; cc.enabled = true; }
-                if (rig != null) { if (rig.pernaE) rig.pernaE.localRotation = Quaternion.Euler(-80f, 0, 0); if (rig.pernaD) rig.pernaD.localRotation = Quaternion.Euler(-80f, 0, 0); }
+                if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.S)) { sentado = false; cc.enabled = false; var sai = jogador.position + (modelo != null ? modelo.forward : Vector3.forward) * 0.9f; ITMGalpaoCaminho.Livre(ref sai); jogador.position = sai + Vector3.up * 0.05f; cc.enabled = true; }
+                if (andar != null) andar.Sentado(assento, dt);
                 var alvoS = jogador.position + Vector3.up * 1.1f;
                 camT.position = CamDentro(alvoS, alvoS + Quaternion.Euler(pitchCam, yawCam, 0) * new Vector3(0, 0.6f, -5.2f)); camT.LookAt(alvoS);
                 txtPrompt.text = "<size=28>E: LEVANTAR</size>"; Atualizar();
@@ -913,13 +915,7 @@ namespace ITMJogo
             cc.Move((mov + Vector3.up * vy) * dt);
             bool anda = ent.sqrMagnitude > 0.01f;
             if (anda && modelo != null) modelo.rotation = Quaternion.Slerp(modelo.rotation, Quaternion.LookRotation(new Vector3(mov.x, 0, mov.z)), 12f * dt);
-            passo = anda ? passo + dt * 9f : Mathf.MoveTowards(passo, Mathf.Round(passo / Mathf.PI) * Mathf.PI, dt * 6f);
-            if (rig != null)
-            {
-                float a = Mathf.Sin(passo) * (anda ? 32f : 0f); if (!noChao) a = 26f;
-                if (rig.pernaE) rig.pernaE.localRotation = Quaternion.Euler(a, 0, 0); if (rig.pernaD) rig.pernaD.localRotation = Quaternion.Euler(-a, 0, 0);
-                if (rig.bracoE) rig.bracoE.localRotation = noChao ? Quaternion.Euler(-a * 0.8f, 0, -8f) : Quaternion.Euler(-120f, 0, -30f); if (rig.bracoD) rig.bracoD.localRotation = noChao ? Quaternion.Euler(a * 0.8f, 0, 8f) : Quaternion.Euler(-120f, 0, 30f);
-            }
+            if (andar != null) { var vc = cc.velocity; float vh = new Vector2(vc.x, vc.z).magnitude; andar.Mover(anda ? Mathf.Max(vh, 0.6f) : 0f, noChao || vy > -3f && saltos == 0, vy, dt); }   // 23/12: corpo todo (ITMAndar)
             var alvo = jogador.position + Vector3.up * 1.3f;
             camT.position = CamDentro(alvo, alvo + Quaternion.Euler(pitchCam, yawCam, 0) * new Vector3(0, 0.6f, -5.2f));
             camT.LookAt(alvo);
@@ -1052,7 +1048,15 @@ namespace ITMJogo
                     break;
                 case "boxe": ITMSons.Clique(); if (t != null) { var ab = t.gameObject.GetComponent<ITMGalpaoAbana>(); if (ab == null) ab = t.gameObject.AddComponent<ITMGalpaoAbana>(); ab.Bater(); } break;
                 case "sofa": case "sofal": case "poltronas":
-                    sentado = true; if (t != null) { cc.enabled = false; jogador.position = t.position + Vector3.up * 0.1f; cc.enabled = true; if (modelo != null) modelo.rotation = t.rotation * Quaternion.Euler(0, id == "sofa" ? 180f : 0f, 0); if (id == "poltronas") { cc.enabled = false; jogador.position = t.TransformPoint(new Vector3(-0.75f, 0.12f, 0f)); cc.enabled = true; } }
+                    sentado = true; assento = 0.42f;
+                    if (t != null)
+                    {
+                        // o lugar mais perto de ti: 3 no sofá grande, 2 no de canto, 1 em cada poltrona; a anca fica junto à borda para os joelhos dobrarem
+                        var lugares = id == "sofa" ? new[] { new Vector3(-1.05f, 0, 0.05f), new Vector3(0, 0, 0.05f), new Vector3(1.05f, 0, 0.05f) } : id == "sofal" ? new[] { new Vector3(-0.1f, 0, 0.1f), new Vector3(1.05f, 0, 0.1f) } : new[] { new Vector3(-0.75f, 0, 0.05f), new Vector3(0.75f, 0, 0.05f) };
+                        Vector3 lug = t.TransformPoint(lugares[0]); foreach (var l in lugares) { var w = t.TransformPoint(l); if ((w - jogador.position).sqrMagnitude < (lug - jogador.position).sqrMagnitude) lug = w; }
+                        var frente = t.TransformDirection(id == "sofa" ? Vector3.back : Vector3.forward); ITMGalpaoCaminho.Assento(t, ref lug, frente, t.position.y, out assento);
+                        cc.enabled = false; jogador.position = new Vector3(lug.x, t.position.y, lug.z); if (modelo != null) modelo.rotation = Quaternion.LookRotation(new Vector3(frente.x, 0, frente.z));
+                    }
                     break;
                 case "frigo": ITMSons.Compra(); Aviso("<size=40>GLUP GLUP... +100% DE ENERGIA</size>", 1.6f); break;
                 case "trofeus": Aviso("<size=40>TAÇAS NA ESTANTE: " + ContarTacas() + "</size>", 2f); break;
@@ -1183,83 +1187,60 @@ namespace ITMJogo
 
     // 21/12: piloto livre no galpão — escolhe um sítio (sofá, arcade, jukebox, bilhar, pódio, pista de dança...), vai até lá
     // a andar, faz a ação 5–12 s (sentar, dançar, jogar, festejar, olhar à volta) e escolhe outro. Afasta-se dos outros.
+    // 23/12: anda pelos quadrados livres (ITMGalpaoCaminho), nunca por dentro dos móveis; cada um tem a sua velocidade.
     public class ITMGalpaoNPC : MonoBehaviour
     {
-        public ITMRig rig; public Transform modelo; public ITMGalpaoJogo jogo;
-        ITMGalpaoJogo.Destino alvo; float tempo, passo, fase, preso, lado = 1f;
+        public ITMRig rig; public Transform modelo; public ITMGalpaoJogo jogo; public int id;
+        ITMGalpaoJogo.Destino alvo; float tempo, preso, vel, velMax = 1.6f; ITMAndar andar; Vector3 fim, antes; int no; bool aFazer, corre;
+        readonly List<Vector3> cam = new List<Vector3>();
         static readonly List<ITMGalpaoNPC> todos = new List<ITMGalpaoNPC>();
-        void OnEnable() { todos.Add(this); fase = Random.value * 10f; tempo = Random.Range(0.5f, 3f); }
+        void OnEnable() { todos.Add(this); tempo = Random.Range(0.5f, 3f); }
         void OnDisable() { todos.Remove(this); if (alvo != null) alvo.ocupado = false; }
+        void Start() { andar = ITMAndar.De(rig, id); velMax = 1.25f + (id * 37 % 10) * 0.08f; }
 
         void Escolher()
         {
-            if (alvo != null) alvo.ocupado = false;
-            alvo = null;
+            if (alvo != null) alvo.ocupado = false; alvo = null; aFazer = false; cam.Clear();
             if (jogo == null || jogo.destinos.Count == 0) return;
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 6; i++)
             {
-                var d = jogo.destinos[Random.Range(0, jogo.destinos.Count)];
-                if (!d.ocupado) { alvo = d; d.ocupado = true; break; }
+                var d = jogo.destinos[Random.Range(0, jogo.destinos.Count)]; if (d.ocupado) continue;
+                fim = d.p; bool emCima = d.acao == 1 || d.p.y > 0.3f;      // assentos e pódio: o último passo é para cima do móvel
+                if (!emCima && !ITMGalpaoCaminho.Livre(ref fim)) continue;
+                var chega = new Vector3(d.p.x, 0, d.p.z) + (emCima ? new Vector3(d.olhar.x, 0, d.olhar.z).normalized * 0.7f : Vector3.zero); if (!emCima) chega = new Vector3(fim.x, 0, fim.z);
+                if (!ITMGalpaoCaminho.Achar(transform.position, chega, cam)) continue;
+                alvo = d; d.ocupado = true; no = 0; preso = 0f; antes = transform.position; corre = Random.value < 0.15f; return;
             }
+            tempo = Random.Range(1f, 3f);
         }
 
         void Update()
         {
-            float dt = Time.deltaTime;
-            if (alvo == null) { tempo -= dt; if (tempo <= 0f) { Escolher(); tempo = 0f; } Pose(0, dt); return; }
-            var p = transform.position; var dest = alvo.p; dest.y = 0;
-            var falta = new Vector3(dest.x - p.x, 0, dest.z - p.z);
-            if (falta.magnitude > 0.15f && tempo <= 0f)
-            {
-                var dir = falta.normalized;
-                foreach (var o in todos)   // afastar dos outros pilotos
-                {
-                    if (o == this) continue;
-                    var dd = p - o.transform.position; dd.y = 0;
-                    if (dd.magnitude < 1.1f && dd.magnitude > 0.01f) dir += dd.normalized * (1.1f - dd.magnitude) * 2f;
-                }
-                dir.y = 0; dir.Normalize();
-                RaycastHit h; preso += dt;
-                if (falta.magnitude > 1.7f && Physics.SphereCast(p + Vector3.up * 0.7f, 0.3f, dir, out h, 0.9f, ~0, QueryTriggerInteraction.Ignore) && h.transform != transform)
-                    dir = Quaternion.Euler(0, lado * 75f, 0) * dir;   // contorna o móvel (ou o jogador) sempre pelo mesmo lado
-                if (preso > 14f) { preso = 0f; lado = -lado; Escolher(); return; }
-                transform.position = new Vector3(p.x + dir.x * 1.7f * dt, Mathf.MoveTowards(p.y, 0f, dt * 2f), p.z + dir.z * 1.7f * dt);
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 8f * dt);
-                passo += dt * 8f;
-                Pose(-1, dt);
-                return;
-            }
-            preso = 0f;
-            if (tempo <= 0f) { tempo = Random.Range(5f, 12f); transform.position = new Vector3(dest.x, alvo.p.y, dest.z); }
-            if (alvo.olhar.sqrMagnitude > 0.01f) { var o = alvo.olhar; o.y = 0; transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(o.normalized), 5f * dt); }
-            tempo -= dt;
-            Pose(alvo.acao, dt);
-            if (tempo <= 0f) { Escolher(); tempo = 0f; }
+            float dt = Time.deltaTime; if (andar == null) return;
+            var p = transform.position;
+            if (alvo == null) { tempo -= dt; vel = Mathf.MoveTowards(vel, 0f, dt * 6f); andar.Mover(vel, true, 0f, dt); if (tempo <= 0f) Escolher(); return; }
+            if (aFazer) { Agir(dt); return; }
+            while (no < cam.Count && new Vector2(cam[no].x - p.x, cam[no].z - p.z).magnitude < 0.28f) no++;
+            bool ultimo = no >= cam.Count; var meta = ultimo ? new Vector3(fim.x, 0, fim.z) : cam[no]; var falta = new Vector3(meta.x - p.x, 0, meta.z - p.z);
+            if (ultimo && falta.magnitude < 0.08f || ultimo && (alvo.acao == 1 || alvo.p.y > 0.3f) && falta.magnitude < 0.75f) { aFazer = true; tempo = Random.Range(6f, 14f); return; }
+            var dir = falta.normalized;
+            foreach (var o in todos) { if (o == this) continue; var dd = p - o.transform.position; dd.y = 0; float m = dd.magnitude; if (m < 0.95f && m > 0.01f) dir += (dd / m + new Vector3(dd.z, 0, -dd.x) / m * 0.7f) * (0.95f - m) * 2.2f; }   // desvia-se dos outros pela direita
+            dir.y = 0; dir.Normalize();
+            float quer = (corre ? 3.6f : velMax) * (ultimo ? Mathf.Clamp(falta.magnitude * 2.2f, 0.35f, 1f) : 1f); vel = Mathf.MoveTowards(vel, quer, dt * 5f);
+            var q = new Vector3(p.x + dir.x * vel * dt, Mathf.MoveTowards(p.y, 0f, dt * 2.5f), p.z + dir.z * vel * dt); transform.position = q;
+            if (dir.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 7f * dt);
+            andar.Mover(vel, true, 0f, dt);
+            preso += dt; if (preso > 1.5f) { if ((transform.position - antes).magnitude < 0.25f) { Escolher(); return; } preso = 0f; antes = transform.position; }
         }
 
-        void Pose(int acao, float dt)
+        void Agir(float dt)
         {
-            if (rig == null) return;
-            float t = Time.time + fase;
-            float a = acao == -1 ? Mathf.Sin(passo) * 30f : 0f;
-            Vector3 pe = new Vector3(a, 0, 0), pd = new Vector3(-a, 0, 0), be = new Vector3(-a * 0.8f, 0, -8f), bd = new Vector3(a * 0.8f, 0, 8f);
-            float desce = 0f;
-            switch (acao)
-            {
-                case 1: pe = pd = new Vector3(-85f, 0, 0); desce = -0.32f; be = new Vector3(-20f, 0, -12f); bd = new Vector3(-20f, 0, 12f); break;     // sentado
-                case 2: float b = Mathf.Sin(t * 7f); be = new Vector3(-150f + b * 25f, 0, -20f); bd = new Vector3(-150f - b * 25f, 0, 20f); pe = new Vector3(b * 15f, 0, 0); pd = new Vector3(-b * 15f, 0, 0); desce = Mathf.Abs(b) * 0.06f; break;   // a dançar
-                case 3: be = new Vector3(-60f + Mathf.Sin(t * 9f) * 8f, 0, -10f); bd = new Vector3(-60f + Mathf.Cos(t * 11f) * 8f, 0, 10f); break;      // a jogar
-                case 4: be = new Vector3(-170f, 0, -15f + Mathf.Sin(t * 6f) * 10f); bd = new Vector3(-170f, 0, 15f - Mathf.Sin(t * 6f) * 10f); desce = Mathf.Abs(Mathf.Sin(t * 5f)) * 0.25f; break;   // a festejar
-                case 0: if (rig.cabeca) rig.cabeca.localRotation = Quaternion.Euler(0, Mathf.Sin(t * 0.8f) * 35f, 0); break;
-            }
-            if (rig.pernaE) rig.pernaE.localRotation = Quaternion.Slerp(rig.pernaE.localRotation, Quaternion.Euler(pe), 10f * dt);
-            if (rig.pernaD) rig.pernaD.localRotation = Quaternion.Slerp(rig.pernaD.localRotation, Quaternion.Euler(pd), 10f * dt);
-            if (rig.bracoE) rig.bracoE.localRotation = Quaternion.Slerp(rig.bracoE.localRotation, Quaternion.Euler(be), 10f * dt);
-            if (rig.bracoD) rig.bracoD.localRotation = Quaternion.Slerp(rig.bracoD.localRotation, Quaternion.Euler(bd), 10f * dt);
-            if (modelo != null) { var lp = modelo.localPosition; modelo.localPosition = new Vector3(lp.x, Mathf.Lerp(lp.y, baseY + desce, 10f * dt), lp.z); }
+            var o = alvo.olhar; o.y = 0; if (o.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(o.normalized), 6f * dt);
+            float y = alvo.p.y; transform.position = Vector3.MoveTowards(transform.position, new Vector3(fim.x, y > 0.3f ? y : 0f, fim.z), dt * 2.6f); vel = 0f;
+            if (alvo.acao == 1) andar.Sentado(alvo.assento, dt); else if (alvo.acao == 0) andar.Mover(0f, true, 0f, dt); else andar.Fazer(alvo.acao, dt);
+            tempo -= dt;
+            if (tempo <= 0f) { if (alvo.acao == 1 || y > 0.3f) { var s = transform.position; s.y = 0f; s += transform.forward * 0.7f; ITMGalpaoCaminho.Livre(ref s); transform.position = new Vector3(s.x, 0f, s.z); } Escolher(); }
         }
-        float baseY = float.NaN;
-        void Start() { if (modelo != null) baseY = modelo.localPosition.y; }
     }
 
     // 22/12: lojista ao balcão e a banda no palco
@@ -1272,6 +1253,9 @@ namespace ITMJogo
         {
             if (rig == null) return;
             float t = Time.time, b = Mathf.Sin(t * 8f), s = Mathf.Sin(t * 1.6f);
+            R(rig.tronco, 2f + s * 1.6f + (modo == 5 ? 0f : Mathf.Abs(b) * 4f), s * 5f, modo == 5 ? 0f : b * 3f); R(rig.antebracoE, modo == 5 ? -34f : -30f, 0f, 0f); R(rig.antebracoD, modo == 5 ? -34f : -34f + (modo == 6 ? Mathf.Sin(t * 16f) * 14f : 0f), 0f, 0f);
+            if (modo == 6 || modo == 7) { R(rig.pernaE, -7f - b * 5f, 0f, -5f); R(rig.canelaE, 14f + b * 8f, 0f, 0f); R(rig.pernaD, -7f + b * 5f, 0f, 5f); R(rig.canelaD, 14f - b * 8f, 0f, 0f); }
+            else if (modo == 8) { R(rig.canelaE, 62f + Mathf.Max(0f, b) * 12f, 0f, 0f); R(rig.canelaD, 62f + Mathf.Max(0f, -b) * 12f, 0f, 0f); }
             if (modo == 5)
             {
                 var c = Camera.main; float y = s * 12f;

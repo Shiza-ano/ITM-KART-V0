@@ -12,10 +12,11 @@ namespace ITMJogo
         // id, x, z, rumo, altura, pose (0 mãos na cinta, 1 punho no ar, 2 braços cruzados, 3 aponta, 4 dois braços no ar, 5 descontraído, 6 aceno)
         static readonly float[][] Elenco =
         {
-            F(12, 0f, -3.3f, 180, 1.95f, 2), F(0, 2.75f, 1.35f, 105, 1.75f, 7), F(11, 1.9f, -2.3f, 192, 1.85f, 0), F(10, -1.9f, -2.3f, 168, 1.85f, 2),
-            F(1, -3.4f, -2.8f, 168, 2.1f, 0), F(16, 3.5f, -2.9f, 194, 1.8f, 6), F(17, 3.75f, 0.1f, 170, 1.7f, 5), F(28, 4.6f, -1.1f, 196, 1.65f, 6),
-            F(22, -4.6f, -1.1f, 164, 1.75f, 3), F(18, -3.75f, 0.2f, 190, 1.7f, 5), F(38, -2.75f, 1.5f, 230, 1.65f, 8), F(2, -5.8f, -2.8f, 160, 2.2f, 1),
-            F(26, 5.9f, -3.0f, 200, 2.1f, 1), F(27, -7.4f, -1.4f, 155, 1.9f, 0), F(29, 7.4f, -1.5f, 205, 1.75f, 2), F(20, -9.0f, -2.6f, 150, 1.8f, 1), F(25, 9.0f, -2.7f, 210, 1.85f, 0),
+            // 23/12: a história é Team Dino contra Team Magma — à esquerda do ecrã (x positivo) o Team Dino, à direita o Team Magma, por baixo do Espectro
+            F(0, 3.0f, 1.45f, 105, 1.75f, 7), F(12, 1.35f, -3.2f, 188, 1.95f, 2), F(10, 2.75f, -1.9f, 194, 1.85f, 0), F(1, 4.3f, -2.9f, 194, 2.1f, 2), F(28, 4.3f, -0.4f, 190, 1.65f, 6),
+            F(11, 5.8f, -1.5f, 200, 1.85f, 5), F(27, 6.6f, -3.0f, 205, 1.9f, 0), F(29, 7.9f, -1.6f, 208, 1.75f, 6), F(20, 9.2f, -2.7f, 210, 1.8f, 1),
+            F(17, -3.0f, 1.45f, 255, 1.7f, 8), F(38, -1.35f, -3.2f, 172, 1.75f, 2), F(22, -2.75f, -1.9f, 166, 1.75f, 3), F(26, -4.4f, -2.9f, 164, 2.15f, 1), F(16, -4.3f, -0.4f, 170, 1.8f, 5),
+            F(18, -5.8f, -1.5f, 160, 1.7f, 0), F(3, -6.7f, -3.0f, 156, 2.0f, 5), F(23, -7.9f, -1.6f, 152, 1.75f, 2), F(25, -9.2f, -2.7f, 150, 1.85f, 0),
         };
         static float[] F(float id, float x, float z, float rumo, float alt, float pose) { return new[] { id, x, z, rumo, alt, pose }; }
 
@@ -57,9 +58,12 @@ namespace ITMJogo
 
         IEnumerator Montar()
         {
-            Kart("pesadelo", -5.9f, 1.5f, 38f); yield return null; Kart("jdm", 5.9f, 1.5f, -38f); yield return null;
-            var dino = Por(5, -0.95f, 0.75f, 90f, 2.05f, out var rd); yield return null; var magma = Por(13, 0.95f, 0.75f, -90f, 2.05f, out var rm);
-            if (dino != null && magma != null) { var lu = gameObject.AddComponent<ITMMenuLuta>(); lu.dino = dino; lu.magma = magma; lu.rd = rd; lu.rm = rm; }
+            Kart("sombras", -6.0f, 1.5f, 38f); yield return null; Kart("mecha", 6.0f, 1.5f, -38f); yield return null;
+            var dino = Por(5, -1.25f, -0.75f, 90f, 2.05f, out var rd); yield return null; var magma = Por(13, 1.25f, -0.75f, -90f, 2.05f, out var rm);
+            // o ringue está rodado 180°: o Dino fica do lado da equipa dele
+            var ringue = new GameObject("Ringue").transform; ringue.SetParent(transform, false); ringue.localRotation = Quaternion.Euler(0f, 180f, 0f); float yR = Mathf.Max(Chao(-1.25f, 0.75f), Chao(1.25f, 0.75f)) - 0.03f;
+            foreach (var x in new[] { dino, magma }) if (x != null) { x.SetParent(ringue, false); x.localPosition = new Vector3(x.localPosition.x, yR, x.localPosition.z); }
+            if (dino != null && magma != null) { var lu = ringue.gameObject.AddComponent<ITMMenuLuta>(); lu.dino = dino; lu.magma = magma; lu.rd = rd; lu.rm = rm; }
             yield return null;
             // o Espectro gigante por trás da rocha (à direita do logótipo), a olhar para todos
             var gig = Por(21, -9.6f, -24f, 22f, 17f, out var rg); if (gig != null) { gig.localPosition = new Vector3(-9.6f, -8.6f, -24f); var v = gig.gameObject.AddComponent<ITMMenuGigante>(); v.rig = rg; }
@@ -99,31 +103,25 @@ namespace ITMJogo
     // pose parada com respiração (menu)
     public class ITMMenuPose : MonoBehaviour
     {
-        public ITMRig rig; public int pose; public Transform corpo; float fase, y0; bool temY; Vector3 escala;
-        void Start() { fase = transform.position.x * 1.7f + transform.position.z; if (corpo != null) escala = corpo.localScale; }
+        public ITMRig rig; public int pose; public Transform corpo; float fase;
+        ITMAndar andar; void Start() { fase = transform.position.x * 1.7f + transform.position.z; andar = ITMAndar.De(rig, Mathf.RoundToInt(transform.position.x * 10f + 200f)); if (andar != null) andar.semGestos = pose != 5; }
         static void R(Transform t, float x, float y, float z) { if (t != null) t.localRotation = Quaternion.Euler(x, y, z); }
         void LateUpdate()
         {
-            if (rig == null) return;
+            if (rig == null || andar == null) return;
             float s = Mathf.Sin(Time.time * 1.9f + fase), q = Mathf.Sin(Time.time * 0.6f + fase);
-            if (corpo != null && escala.y > 0f) corpo.localScale = new Vector3(escala.x, escala.y * (1f + 0.008f * s), escala.z);
-            R(rig.cabeca, s * 1.5f, q * 14f, 0f); R(rig.pernaE, 0f, 0f, -5f); R(rig.pernaD, 0f, 0f, 5f);
+            if (pose == 7) { andar.Fazer(4, Time.deltaTime); return; }   // aos saltos com os braços no ar, a torcer
+            andar.Mover(0f, true, 0f, Time.deltaTime); if (pose == 5 || rig.plano) return;   // respira, muda o peso de perna e olha à volta
             switch (pose)
             {
                 case 1: R(rig.bracoE, 8f, 0f, -14f + s); R(rig.bracoD, -165f + s * 3f, 0f, 14f); break;
                 case 2: R(rig.bracoE, -48f, 28f, -6f + s); R(rig.bracoD, -56f, -28f, 6f - s); R(rig.antebracoE, -62f, 30f, 0f); R(rig.antebracoD, -62f, -30f, 0f); break;
                 case 3: R(rig.bracoE, 6f, 0f, -14f + s); R(rig.bracoD, -88f + s * 2f, 0f, 8f); break;
                 case 4: R(rig.bracoE, -145f + s * 4f, 0f, -26f); R(rig.bracoD, -145f - s * 4f, 0f, 26f); break;
-                case 5: R(rig.bracoE, 4f + s, 0f, -10f); R(rig.bracoD, -4f - s, 0f, 10f); break;
                 case 6: R(rig.bracoE, 6f, 0f, -12f + s); R(rig.bracoD, -160f, 0f, 24f + Mathf.Sin(Time.time * 5f + fase) * 16f); break;
-                case 7:   // o Paulo aos saltos com os dois punhos no ar, a torcer pelo Dino
-                {
-                    float k = Time.time * 7f, salto = Mathf.Abs(Mathf.Sin(k * 0.5f)); if (corpo != null) { if (!temY) { y0 = corpo.localPosition.y; temY = true; } var lp = corpo.localPosition; lp.y = y0 + salto * 0.22f; corpo.localPosition = lp; }
-                    R(rig.bracoE, -150f + Mathf.Sin(k) * 26f, 0f, -18f); R(rig.bracoD, -150f - Mathf.Sin(k) * 26f, 0f, 18f); R(rig.cabeca, -6f + s * 4f, q * 8f, 0f); break;
-                }
                 case 8:   // bate palmas
                 {
-                    float k = Mathf.Abs(Mathf.Sin(Time.time * 5f)); R(rig.bracoE, -62f, 8f + 16f * k, 0f); R(rig.bracoD, -62f, -8f - 16f * k, 0f); break;
+                    float k = Mathf.Abs(Mathf.Sin(Time.time * 5f)); R(rig.bracoE, -48f, 8f + 14f * k, 0f); R(rig.bracoD, -48f, -8f - 14f * k, 0f); R(rig.antebracoE, -34f, 14f, 0f); R(rig.antebracoD, -34f, -14f, 0f); R(rig.tronco, 5f + 4f * k, 0f, s * 3f); break;
                 }
                 default: R(rig.bracoE, 18f, 0f, -34f + s); R(rig.bracoD, 18f, 0f, 34f - s); R(rig.antebracoE, -30f, 0f, 48f); R(rig.antebracoD, -30f, 0f, -48f); break;
             }
@@ -167,13 +165,14 @@ namespace ITMJogo
             float ch = Imp(t, 5.1f, 5.5f, 7.0f), re = Imp(t, 6.7f, 7.0f, 8.6f), dor = Imp(t, 1.4f, 1.55f, 2.2f), dorD = Imp(t, 3.15f, 3.3f, 3.9f), tr = ch > 0.6f ? Mathf.Sin(Time.time * 46f) * 0.02f : 0f;
             // Dino (do lado -x, vira-se para +x)
             dino.localPosition = d0 + new Vector3(0.42f * s1 + 0.26f * ch - 0.5f * re - 0.3f * dorD + 0.3f * sa + tr, h + 0.16f * sa, 0f);
-            dino.localRotation = Quaternion.Euler(12f * s1 + 16f * ch - 14f * dorD - 10f * re, 90f + (ro > 0f && ro < 1f ? 360f * Mathf.SmoothStep(0f, 1f, ro) : 0f), 0f); dino.localScale = new Vector3(1f, 1f - 0.2f * m1, 1f);
+            dino.localRotation = Quaternion.Euler(12f * s1 + 16f * ch - 14f * dorD - 10f * re, 90f + (ro > 0f && ro < 1f ? 360f * Mathf.SmoothStep(0f, 1f, ro) : 0f), 0f); dino.localScale = new Vector3(1f, 1f - 0.2f * m1, 1f); if (rd != null) { R(rd.canelaE, 18f + 26f * s1 + 20f * h * 25f * 0.2f); R(rd.canelaD, 18f + 14f * ch); R(rd.tronco, 4f + 8f * s1, -22f * s1 + 10f * g * 0.4f); }
             Corpo(rd, -62f - 10f * g - 40f * ch - 80f * re * (t > 7.4f ? 1f : 0f), -62f + 10f * g - 34f * s1 - 40f * ch, -70f + 60f * ch, -70f + 66f * s1 + 60f * ch, 6f - 26f * re, -16f - 14f * s1, 14f + 10f * s1);
             // Magma (do lado +x)
-            magma.localPosition = m0 + new Vector3(0.38f * dor - 0.34f * m1 - 0.40f * m2 - 0.26f * ch + 0.5f * re + tr, h + 0.62f * sa, 0f);
-            magma.localRotation = Quaternion.Euler(-18f * dor + 12f * (m1 + m2) + 16f * ch - 10f * re, -90f, 0f); magma.localScale = Vector3.one;
+            magma.localPosition = m0 + new Vector3(0.38f * dor - 0.34f * m1 - 0.40f * m2 - 0.26f * ch + 0.5f * re + tr, h + 0.95f * sa, 0f);
+            magma.localRotation = Quaternion.Euler(-18f * dor + 12f * (m1 + m2) + 16f * ch - 10f * re, -90f, 0f); magma.localScale = Vector3.one; if (rm != null) { R(rm.canelaE, 20f + 44f * sa); R(rm.canelaD, 20f + 44f * sa + 14f * ch); R(rm.tronco, 5f + 7f * (m1 + m2), 20f * m1 - 20f * m2); }
+            Afastar(ro > 0f && ro < 1f ? 0.45f * Mathf.Sin(ro * Mathf.PI) : 0f);
             Corpo(rm, -58f + 10f * g - 40f * m1 - 44f * ch - 85f * re, -58f - 10f * g - 40f * m2 - 44f * ch - 85f * re, -66f + 62f * m1 + 60f * ch + 40f * re, -66f + 62f * m2 + 60f * ch + 40f * re, 4f - 20f * dor, 14f - 24f * sa, -14f - 24f * sa);
-            if (Passou(t, 1.45f)) Faiscas(new Vector3(0.75f, 1.35f, 0f), "ffd84a", 12); if (Passou(t, 3.2f)) Faiscas(new Vector3(-0.7f, 1.35f, 0f), "ff6a2a", 12);
+            if (Passou(t, 1.45f)) Faiscas(new Vector3(0.45f, 1.35f, 0f), "ffd84a", 12); if (Passou(t, 3.2f)) Faiscas(new Vector3(-0.45f, 1.35f, 0f), "ff6a2a", 12);
             if (Passou(t, 5.5f)) Faiscas(new Vector3(0f, 1.3f, 0f), "ffffff", 18); if (ch > 0.7f && Time.frameCount % 7 == 0) Faiscas(new Vector3(0f, 1.25f, 0f), g > 0f ? "6ab8ff" : "ff8a3a", 2);
             ant = t;
             for (int i = fs.Count - 1; i >= 0; i--)
@@ -181,6 +180,15 @@ namespace ITMJogo
                 var f = fs[i]; f.vida -= Time.deltaTime * 1.9f; if (f.vida <= 0f || f.t == null) { if (f.t != null) Destroy(f.t.gameObject); fs.RemoveAt(i); continue; }
                 f.v += Vector3.down * 6f * Time.deltaTime; f.t.localPosition += f.v * Time.deltaTime; f.t.localScale = Vector3.one * 0.11f * f.vida; f.t.Rotate(420f * Time.deltaTime, 300f * Time.deltaTime, 0f); fs[i] = f;
             }
+        }
+        // 23/12: as barrigas nunca se atravessam — a distância entre os dois é pelo menos a soma das duas (mais o espaço da cauda na rabanada)
+        float barriga = -1f;
+        float Meia(Transform t) { var p = t.GetComponentInChildren<ITMPele>(); return p != null ? Mathf.Max(p.fundo, p.meia) * p.transform.lossyScale.x : 0.55f; }
+        void Afastar(float extra)
+        {
+            if (barriga < 0f) barriga = Mathf.Clamp(Meia(dino) + Meia(magma), 0.8f, 1.9f) + 0.12f;
+            float falta = barriga + extra - (magma.localPosition.x - dino.localPosition.x); if (falta <= 0f) return;
+            dino.localPosition += Vector3.left * falta * 0.5f; magma.localPosition += Vector3.right * falta * 0.5f;
         }
         bool Passou(float t, float q) { return ant < q && t >= q && t - ant < 1f; }
         void Faiscas(Vector3 p, string cor, int n)
