@@ -48,12 +48,27 @@ def ceu(nome,topo,meio,hor,chao,sol=None,solCor='ffffff',solTam=2.2,nuv=.45,nuvL
         e,r,tam=np.radians(lua[0]),np.radians(lua[1]),lua[2]; ld=np.array([np.cos(e)*np.cos(r),np.sin(e),np.cos(e)*np.sin(r)]); ang=np.degrees(np.arccos(np.clip(D@ld,-1,1))); lc=hexa(lua[3] if len(lua)>3 else 'f2f0e2')
         I=I+lc*(np.exp(-ang/10)*.22)[...,None]; k=1-passo(tam*.95,tam,ang); cr=.78+.35*fbm(D*26,seed+40,4); I=I*(1-k[...,None])+lc*cr[...,None]*k[...,None]
         if sd is None: sd=ld
-    if nuv>0:
-        P=(D/np.clip(D[...,1:2]+.16,.07,9)*altN*1.15).astype(np.float32); n=fbm(P+20,seed+100,6); lim=.62-nuv*.3; den=passo(lim,lim+.13,n)*passo(1.5,11,alt)
-        off=(sd if sd is not None else np.array([.5,.6,.2])); n2=fbm(P+20+np.array([off[0],.25,off[2]],np.float32)*.16,seed+100,6); luz=np.clip(.55+(n-n2)*5.5,0,1)[...,None]
-        cn=hexa(nuvS)+(hexa(nuvL)-hexa(nuvS))*luz; den=den*.94*(1-.35*passo(45,85,alt)); I=I*(1-den[...,None])+cn*den[...,None]
+    if nuv>0: I=vdb(I,sd,nuv,hexa(nuvL),hexa(nuvS),h,m,seed)
     I=I+(np.random.RandomState(9).rand(H,W,1)-.5)/170
     p=f'{R}/Assets/Textures/Ceus/ceu_{nome}.png'; cv2.imwrite(p,(np.clip(I,0,1)*255+.5).astype(np.uint8)[...,::-1],[cv2.IMWRITE_PNG_COMPRESSION,7]); return I
+# 23/12: nuvens verdadeiras (campos de Cumulonimbus em VDB que o Augusto arranjou), iluminadas pelo sol do mapa. A 'cobertura' pedida escolhe o
+# sítio do campo de onde se olha; há sempre duas camadas (perto e longe) para o céu nunca ficar vazio de um lado.
+CAMPOS=[(9,'120'),(10,'168'),(4,'144'),(2,'120'),(11,'120'),(6,'150'),(3,'090'),(12,'072'),(8,'120'),(5,'300')]
+def vdb(I,sd,nuv,cL,cS,hor,meio,seed):
+    import nuvens_vdb as N
+    s=sd if sd is not None else np.array([.4,.75,.3]); s=np.array(s,float); s[1]=max(s[1],.12); s/=np.linalg.norm(s); alvo=float(np.interp(nuv,[.1,.3,.5,.75,1.15],[.05,.13,.24,.46,.93])); rs=np.random.RandomState(seed)
+    for camada in(1,0):
+        n,f=CAMPOS[(seed//2+camada*3)%len(CAMPOS)]; melhor=None; al=alvo if camada==0 else min(.3,alvo*.7)
+        N.prepara_escolha(n,f)
+        for k in range(26):
+            p=(rs.uniform(.0,1.),rs.uniform(.0,1.)); o=N.panorama(n,f,s,192,96,pos=p,altura=-24 if camada==0 else -40,sig=.0,leve=True); c=o[:46,:,2]; q=c.mean(); lados=c[24:44].reshape(20,8,24).mean((0,2)); e=abs(q-al)*3+(.25-min(.25,lados.min()))*1.2+max(0,c[:16].mean()-al*1.2)*1.5
+            if melhor is None or e<melhor[0]: melhor=(e,p,q)
+        o=N.panorama(n,f,s,W,H,pos=melhor[1],altura=-24 if camada==0 else -40,sig=5.,seed=seed+camada); o=cv2.GaussianBlur(o,(0,0),.7)
+        A=o[...,2:3]; lum=np.where(o[...,2:3]>1e-3,o[...,0:1]/np.maximum(A,1e-3),0); amb=np.where(A>1e-3,o[...,1:2]/np.maximum(A,1e-3),0)
+        luz=1-np.exp(-lum*.8); cor=cS*(.30+.62*amb)*.85+meio*.12*amb+cL*luz*(.92 if nuv<1 else .55); cor=np.minimum(cor,1.15)
+        br=1-np.exp(-o[...,3:4]/(620. if camada==0 else 420.)); cor=cor*(1-br*.8)+(hor*.75+cL*.25)*br*.8
+        A=A*passo(.4,3.,alt)[...,None]; I=I*(1-A)+cor*A
+    return I
 def solde(m):
     e=json.loads(json.load(open(f'{R}/Assets/ITM_Jogo/Editor/Mapas/ITM_{m}.json'))['extra']) if isinstance(json.load(open(f'{R}/Assets/ITM_Jogo/Editor/Mapas/ITM_{m}.json'))['extra'],str) else json.load(open(f'{R}/Assets/ITM_Jogo/Editor/Mapas/ITM_{m}.json'))['extra']; return (e.get('solAlt',35),e.get('solRumo',40))
 N=dict(estrelas=2600,nuv=.32); T={
@@ -79,6 +94,13 @@ N=dict(estrelas=2600,nuv=.32); T={
  'Reentrada':dict(topo='080420',meio='38125a',hor='ff8038',chao='602010',sol=1,solCor='ffc090',estrelas=2500,nuv=.4,nuvL='ff9a60',nuvS='3a1444',nebula=[('6a2ab0',1.5,.5)],planeta=[(150,34,9,'b07ad8','e8c8ff')],seed=41),
  'RioAB':dict(topo='0e1c5c',meio='2c4690',hor='c07898',chao='2a3058',lua=(30,40,5),nuvL='8088c0',nuvS='1c2654',seed=43,**N),
  'RioLava':dict(topo='280a10',meio='7a2418',hor='ff9a40',chao='6a2010',sol=1,solCor='ffa050',nuv=.65,nuvL='ff9050',nuvS='34101a',seed=45),
+ 'Colgaia':dict(topo='1c5cc4',meio='66a8ea',hor='e2eef6',chao='c6d2d8',sol=1,solCor='fff2d4',nuv=.52,nuvL='fffaf0',nuvS='8ea4c4',seed=49),
+ 'Porto':dict(topo='2a5cb8',meio='7aa8dc',hor='f4e4cc',chao='c8c4bc',sol=(38,-40),solCor='ffeac0',nuv=.5,nuvL='fff2dc',nuvS='8c9cba',seed=51),
+ 'Favela':dict(topo='1458c8',meio='56a4f0',hor='dcf0f8',chao='b8d0d8',sol=(46,-30),solCor='fff4d0',nuv=.5,nuvL='ffffff',nuvS='88a6cc',seed=53),
+ '25Marco':dict(topo='2060c4',meio='6aa6e6',hor='e6ecee',chao='c8ccd0',sol=1,solCor='fff0cc',nuv=.55,nuvL='fffaf0',nuvS='8c9ebc',seed=55),
+ 'CanyonAB':dict(topo='1e62cc',meio='68aaec',hor='f2dcb8',chao='d8a880',sol=1,solCor='fff2cc',nuv=.42,nuvL='fffaf0',nuvS='a49aa8',seed=57),
+ 'CavesGaia':dict(topo='3862b4',meio='94a4d0',hor='ffd49a',chao='c8a080',sol=1,solCor='ffd090',nuv=.46,nuvL='ffe6c4',nuvS='8880a4',seed=59),
+ 'MechaEspectro':dict(topo='160c34',meio='4a1f60',hor='d0608c',chao='3a1838',sol=1,solCor='ffb0d0',nuv=.6,nuvL='e88ac0',nuvS='2c1440',seed=61),
  'TemploAura':dict(topo='4a7ad0',meio='a8b8e0',hor='ffe0a8',chao='d8b480',sol=1,solCor='ffe8b0',nuv=.5,nuvL='fff4dc',nuvS='b098b0',seed=47),
 }
 # céus das CONDIÇÕES (hora do dia e chuva escolhidas pelo jogador): python3 ceus.py HORAS -> Resources/ITM_Teste/ceu_*.png

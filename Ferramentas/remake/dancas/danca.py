@@ -138,6 +138,7 @@ def quat(R):
     t=np.trace(R)
     if t>0: s=math.sqrt(t+1)*2; return ((R[2,1]-R[1,2])/s,(R[0,2]-R[2,0])/s,(R[1,0]-R[0,1])/s,.25*s)
     i=int(np.argmax(np.diag(R))); j,k=(i+1)%3,(i+2)%3; s=math.sqrt(max(1e-9,1+R[i,i]-R[j,j]-R[k,k]))*2; q=[0]*4; q[i]=.25*s; q[j]=(R[j,i]+R[i,j])/s; q[k]=(R[k,i]+R[i,k])/s; q[3]=(R[k,j]-R[j,k])/s; return tuple(q)
+def mat(q): x,y,z,w=q; return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
 _b=None
 def pose(d,t):   # nada entra no chão: sobe o corpo o que faltar (medido na malha do Paulo)
     global _b
@@ -146,12 +147,28 @@ def pose(d,t):   # nada entra no chão: sobe o corpo o que faltar (medido na mal
     o,(Rr,T)=d.pose(t); y=_b.pele(_b.ossos(o,(Rr,T)))[0][:,1].min()
     return o,(Rr,T+A(0,max(0,-y-.004),0))
 def gravar():
+    import dancas2; global L; L=sorted(dancas2.X+[d for d in dancas2.M2.L if d.ind in(4,12)],key=lambda d:d.ind)
     f=os.path.join(AQ,'../../../Assets/ITM_Jogo/Resources/ITM_Teste/dancas.bytes'); out=[b'DAN1',struct.pack('<i',len(L))]
+    from boneco import Boneco
+    bon=Boneco(0); SG=dict(raiz=.8,Tronco=1.1,Cabeca=1.3,BracoE=1.9,BracoD=1.9,AntebracoE=1.9,AntebracoD=1.9,PernaE=.9,PernaD=.9,CanelaE=.9,CanelaD=.9)
+    def filtra(V,sg):   # gaussiana no tempo, a dar a volta (a dança repete): tira os esticões de um só fotograma
+        K=np.arange(-6,7); w=np.exp(-K*K/(2*sg*sg)); w/=w.sum(); return sum(p*np.roll(V,k,0) for k,p in zip(K,w))
     for d in L:
-        dur=d.n*60/d.bpm; nq=int(round(dur*30)); out.append(struct.pack('<iif',d.ind,nq,dur))
+        dur=d.n*60/d.bpm; nq=int(round(dur*30)); po=[d.pose(i/nq*d.n) for i in range(nq)]; T=np.array([p[1][1] for p in po]); QS={}
+        for k in ('raiz',)+OS:
+            q=np.array([quat(p[1][0] if k=='raiz' else p[0][k]) for p in po])
+            for i in range(1,nq): q[i]*=-1 if q[i]@q[i-1]<0 else 1
+            if q[0]@q[-1]<0:   # a volta fecha com o sinal trocado: filtra com o ciclo dobrado
+                q2=filtra(np.concatenate([q,-q]),SG[k])[:nq]
+            else: q2=filtra(q,SG[k])
+            QS[k]=q2/np.linalg.norm(q2,axis=1,keepdims=True)
+        T=filtra(T,.9); out.append(struct.pack('<iif',d.ind,nq,dur)); alt=[]
         for i in range(nq):
-            o,(Rr,T)=pose(d,i/nq*d.n); out.append(struct.pack('<3f',*T)); 
-            for R in (Rr,*[o[k] for k in OS]): out.append(struct.pack('<4h',*[int(round(np.clip(x,-1,1)*32767)) for x in quat(R)]))
+            o={k:mat(QS[k][i]) for k in OS}; R=mat(QS['raiz'][i]); y=bon.pele(bon.ossos(o,(R,T[i])))[0][:,1].min(); alt.append(max(0,-y-.004))
+        T[:,1]+=np.maximum(alt,filtra(np.array(alt),1.))
+        for i in range(nq):
+            out.append(struct.pack('<3f',*T[i]))
+            for k in ('raiz',)+OS: out.append(struct.pack('<4h',*[int(round(np.clip(x,-1,1)*32767)) for x in QS[k][i]]))
     b=b''.join(out); open(f,'wb').write(b); print(len(L),'danças',len(b)//1024,'KB')
 def ver(nomes,id=0,n=16,yaw=20):
     from boneco import Boneco,desenha; from PIL import Image,ImageDraw

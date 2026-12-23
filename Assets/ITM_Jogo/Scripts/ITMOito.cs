@@ -261,6 +261,14 @@ namespace ITMJogo
                 var a = RenderSettings.ambientLight; float lum = a.r * 0.3f + a.g * 0.59f + a.b * 0.11f;
                 float min = noite ? 0.42f : tarde ? 0.46f : 0.4f;   // 21/12: 0,22 -> 0,36 (no Rio A-B não se viam as casas)
                 if (lum < min && lum > 0.001f) RenderSettings.ambientLight = a * (min / lum);
+                // 23/12: luz ambiente por 3 cores (céu, horizonte e chão). Com uma cor só as sombras ficavam todas iguais e o cenário parecia de
+                // brincar; assim o que está virado para cima apanha azul do céu, o que está virado para baixo fica mais escuro e quente.
+                a = RenderSettings.ambientLight; var fg = RenderSettings.fogColor; bool dia = !noite && !tarde;
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = Color.Lerp(a * 1.12f, new Color(a.r * 0.86f, a.g * 1.02f, a.b * 1.3f), dia ? 0.75f : 0.45f);
+                RenderSettings.ambientEquatorColor = Color.Lerp(a * 0.86f, fg * (a.maxColorComponent / Mathf.Max(0.05f, fg.maxColorComponent)) * 0.86f, 0.35f);
+                RenderSettings.ambientGroundColor = new Color(a.r * 0.58f, a.g * 0.52f, a.b * 0.46f);
+                if (sol != null && !noite) sol.intensity *= 1.1f;
             }
         }
 

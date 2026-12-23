@@ -47,6 +47,12 @@ class Danca:
         if s.bal: c['pel'][1]-=s.bal*(.5+.5*math.cos(2*math.pi*t*s.balf))
         if s.fn: s.fn(t,c)
         return ik(c)
+def curto(a,b):   # a rotação mais curta de a para b
+    v=np.cross(a,b); c=float(a@b)
+    if c<-.9999: e=nn(np.cross(a,A(1,0,0) if abs(a[0])<.9 else A(0,0,1))); return 2*np.outer(e,e)-np.eye(3)
+    K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]); return np.eye(3)+K+K@K/(1+c)
+def torce(e,co,se,f):   # só uma parte (f) da torção pedida, no máximo 35 graus (o ombro deixa de "derreter")
+    a=max(-35.,min(35.,math.degrees(math.atan2(se,co))*f)); a=math.radians(a); K=np.array([[0,-e[2],e[1]],[e[2],0,-e[0]],[-e[1],e[0],0]]); return np.eye(3)+math.sin(a)*K+(1-math.cos(a))*K@K
 def ik(c):
     Rr=eul(*c['pr']); P=A(0,H,0)+c['pel']; root=P-Rr@A(0,H,0); W=lambda p:root+Rr@p; o={}
     for s_,q in((-1,'E'),(1,'D')):
@@ -65,6 +71,6 @@ def ik(c):
     Rc=Rr@eul(*c['tr']); Tc=W(A(0,TY,0)); o['Tronco']=eul(*c['tr']); o['Cabeca']=eul(*c['cab'])
     for s_,q in((-1,'E'),(1,'D')):
         S=Tc+Rc@A(s_*SX,SY,0); alvo=c['m'+q]; alvo=alvo*c['mun'][0]+(1-c['mun'][0])*(Tc+Rc@alvo) if c['mun'][0] else Tc+Rc@alvo
-        pol=Rc@nn(c['p'+q]); d=alvo-S; D=np.clip(np.linalg.norm(d),.07,A1+A2-.002); u=nn(d); a=(A1*A1-A2*A2+D*D)/(2*D); h=math.sqrt(max(0,A1*A1-a*a)); pol=nn(pol-u*(pol@u)); E=S+u*a+pol*h; F=S+u*D; up=nn(E-S); lo=nn(F-E); x=nn(np.cross(up,pol))
-        Rt=np.stack([x,-up,np.cross(x,-up)],1); Rs=np.stack([x,-lo,np.cross(x,-lo)],1); o['Braco'+q]=eul(0,0,12*s_).T@Rc.T@Rt; o['Antebraco'+q]=Rt.T@Rs
+        pol=Rc@nn(c['p'+q]); d=alvo-S; D=np.clip(np.linalg.norm(d),.17,A1+A2-.002); u=nn(d); a=(A1*A1-A2*A2+D*D)/(2*D); h=math.sqrt(max(0,A1*A1-a*a)); pol=nn(pol-u*(pol@u)); E=S+u*a+pol*h; F=S+u*D; up=nn(E-S); lo=nn(F-E); x=nn(np.cross(up,pol))
+        Rb=Rc@eul(0,0,12*s_); r1=Rc@nn(A(s_*1.,-1.,.6)); Rt=curto(r1,up)@curto(Rb@A(0,-1,0),r1)@Rb; Rt=torce(up,x@Rt[:,0],x@np.cross(up,Rt[:,0]),.25)@Rt; Rs=curto(up,lo)@Rt; o['Braco'+q]=Rb.T@Rt; o['Antebraco'+q]=Rt.T@Rs
     return o,(Rr,root)

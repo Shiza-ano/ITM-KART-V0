@@ -32,6 +32,7 @@ namespace ITMJogo
                 else if (p[0] == "vista") Vista(p);
                 else if (p[0] == "faz") Fazer(p);
                 else if (p[0] == "objetos") Objetos(p);
+                else if (p[0] == "pista") Pista(p);
                 else if (p[0] == "filme") yield return Filme(p);
                 yield return null;
             }
@@ -59,8 +60,22 @@ namespace ITMJogo
         void Vista(string[] p)
         {
             var de = new Vector3(N(p[2]), N(p[3]), N(p[4])); var para = new Vector3(N(p[5]), N(p[6]), N(p[7])); var velha = Camera.main;
-            var g = new GameObject("CamGuiao"); var c = g.AddComponent<Camera>(); if (velha != null) c.CopyFrom(velha); c.enabled = false; c.fieldOfView = p.Length > 8 ? N(p[8]) : 60f; c.farClipPlane = 1500f; c.nearClipPlane = 0.05f; c.cullingMask &= ~(1 << 5);
+            var g = new GameObject("CamGuiao"); var c = g.AddComponent<Camera>(); if (velha != null) c.CopyFrom(velha); c.enabled = false; c.fieldOfView = p.Length > 8 ? N(p[8]) : 60f; c.farClipPlane = 1500f; c.nearClipPlane = 0.05f; c.cullingMask &= ~(1 << 5); { var dd = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(c); if (dd != null) dd.renderPostProcessing = true; }
             g.transform.position = de; g.transform.rotation = Quaternion.LookRotation(para - de); Tirar(c, 1280, 720, p[1]); Destroy(g);
+        }
+        // pista nome quantas : fotos ao longo da pista (câmara a 3,2 m, a olhar em frente), numa folha só
+        void Pista(string[] p)
+        {
+            var g0 = GameObject.Find("ITM_CheckpointsIA"); if (g0 == null) g0 = GameObject.Find("ITM_CheckpointsVolta"); if (g0 == null) { log.Add("sem checkpoints " + p[1]); return; }
+            int n = (int)N(p[2]), t = g0.transform.childCount, cols = 3, W = 640, H = 360, lin = (n + cols - 1) / cols; var folha = new Texture2D(W * cols, H * lin, TextureFormat.RGB24, false); var velha = Camera.main;
+            var g = new GameObject("CamGuiao"); var c = g.AddComponent<Camera>(); if (velha != null) c.CopyFrom(velha); c.enabled = false; c.fieldOfView = 62f; c.farClipPlane = 1500f; c.cullingMask &= ~(1 << 5); var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32); rt.antiAliasing = 4;
+            var dd = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(c); if (dd != null) dd.renderPostProcessing = true;
+            for (int k = 0; k < n; k++)
+            {
+                int i = k * t / n; var a = g0.transform.GetChild(i).position; var b = g0.transform.GetChild(Mathf.Min(t - 1, i + Mathf.Max(1, t / 40)) == i ? 0 : Mathf.Min(t - 1, i + Mathf.Max(1, t / 40))).position; var d = b - a; d.y *= 0.5f; if (d.sqrMagnitude < 0.01f) d = Vector3.forward;
+                g.transform.position = a + Vector3.up * 2.6f - d.normalized * 3f; g.transform.rotation = Quaternion.LookRotation(d.normalized + Vector3.down * 0.05f); c.aspect = W / (float)H; c.targetTexture = rt; c.Render(); RenderTexture.active = rt; folha.ReadPixels(new Rect(0, 0, W, H), k % cols * W, (lin - 1 - k / cols) * H); RenderTexture.active = null; c.targetTexture = null; log.Add(p[1] + " " + k + " " + a.ToString("F1"));
+            }
+            folha.Apply(); File.WriteAllBytes(pasta + p[1] + ".jpg", folha.EncodeToJPG(85)); Destroy(folha); rt.Release(); Destroy(rt); Destroy(g);
         }
         void Tirar(Camera c, int w, int h, string nome)
         {
