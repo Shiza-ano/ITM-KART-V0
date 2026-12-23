@@ -28,14 +28,14 @@ namespace ITMJogo.Editor
                     case "moeda": Moeda(itens, o); break;
                     case "caixa": Caixa(itens, o); break;
                     case "rampa": Rampa(raiz, o); break;
-                    case "chevron": Chevron(raiz, o); break;
+                    case "chevron": if (!PlacaCurva(raiz, estatico, o)) Chevron(raiz, o); break;
                     case "pneus": Pneus(raiz, o); break;
-                    case "candeeiro": Candeeiro(raiz, o); break;
+                    case "candeeiro": if (PecaKit(estatico, "cr_candeeiro", new Vector3(o.x, o.y, o.z), Yaw(o.yaw), Vector3.one)) Bloqueio(raiz, "Colisor_candeeiro", new Vector3(o.x, o.y + 3.3f, o.z), Quaternion.identity, new Vector3(0.4f, 6.6f, 0.4f)); else Candeeiro(raiz, o); break;
                     case "palmeira":
                         if (Planta(estatico, o, "pk_palma" + (1 + Sorte(o, 6)), 10.5f * o.sy)) Bloqueio(raiz, "Colisor_palmeira", new Vector3(o.x, o.y + 1.5f, o.z), Quaternion.identity, new Vector3(0.7f, 3f, 0.7f));
                         else Palmeira(raiz, o);
                         break;
-                    case "arco": Arco(raiz, o); break;
+                    case "arco": if (!Portico(raiz, estatico, o)) Arco(raiz, o); break;
                     case "passeio":   // p = (amostra inicial, amostra final, lado ±1), s = (distância à berma, largura, -)
                         estatico.Add(ITMConstrutorMapa.Passeio(Mathf.RoundToInt(o.x), Mathf.RoundToInt(o.y), o.z, o.sx, o.sy), Matrix4x4.identity, Mat("Calcadao", Color.white, "calcada_copacabana", 0.2f)); break;
                     case "mar": Mar(raiz, o); break;

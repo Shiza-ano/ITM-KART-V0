@@ -658,6 +658,10 @@ namespace ITMJogo.Editor
                 go.transform.SetPositionAndRotation(P[i], Rot(i));
                 go.transform.localScale = new Vector3((2 * W[i] + 6) / 10.14f, 1.4f, 1);
                 Camada(go, LayerIgnorar);
+                // 23/12: arco em treliça com fita de luz (o do Karting era um tubo azul liso; fica só o gatilho)
+                bool partida = i < 8 || i > P.Length - 8;   // na partida já está o pórtico
+                var arco = partida ? null : ITMDecor.PecaSolta(raizVoltas, "cr_setor", P[i], Rot(i), new Vector3((2 * W[i] + 5f) / 19.4f, 1f, 1f));
+                if (arco != null) Camada(arco, LayerIgnorar); if (arco != null || partida) { foreach (var rr in go.GetComponentsInChildren<Renderer>(true)) rr.enabled = false; }
             }
 
             var raizIA = new GameObject("ITM_CheckpointsIA").transform;

@@ -285,6 +285,35 @@ namespace ITMJogo.Editor
                 Bloqueio(raiz, "Colisor_kr_" + nome, centro, r, new Vector3(Mathf.Max(0.3f, tam.x), tam.y, Mathf.Max(0.3f, tam.z)));
         }
 
+        // 23/12: PEÇAS DO CIRCUITO iguais em todos os mapas (Ferramentas/remake/kit56/circ56.py): antes eram cubos e cilindros lisos
+        static bool PecaKit(Juntador j, string nome, Vector3 p, Quaternion r, Vector3 e)
+        {
+            var d = ITMJogo.ITMEstiloNovo.Malha("kr_" + nome); if (d == null || d.malha == null) return false;
+            var mtx = TRS(p, r, e); for (int i = 0; i < d.malha.subMeshCount && i < d.materiais.Length; i++) j.Add(d.malha, mtx, MatKit(d.materiais[i], false), i);
+            return true;
+        }
+        // as setas estavam viradas para FORA da pista (via-se só um retângulo preto); agora olham para a estrada, 25 graus para quem chega
+        static bool PlacaCurva(Transform raiz, Juntador j, O o)
+        {
+            bool dir = o.sx >= 0f; var p = new Vector3(o.x, o.y, o.z); var r = Yaw(o.yaw + (dir ? 25f : -25f)); if (!PecaKit(j, dir ? "cr_placa_d" : "cr_placa_e", p, r, Vector3.one)) return false;
+            Bloqueio(raiz, "Colisor_placa", p + Vector3.up * 1.1f, r, new Vector3(3.5f, 2.2f, 0.4f)); return true;
+        }
+        static bool Portico(Transform raiz, Juntador j, O o)
+        {
+            var p = new Vector3(o.x, o.y, o.z); var r = Yaw(o.yaw); if (!PecaKit(j, "cr_partida", p, r, Vector3.one)) return false;
+            foreach (float x in new[] { -9f, 9f }) Bloqueio(raiz, "Colisor_portico", p + r * new Vector3(x, 4.5f, 0), r, new Vector3(2.2f, 9f, 2.2f));
+            var g = Grupo(raiz, "Portico_Partida", o.x, o.y, o.z, o.yaw); var logo = Mat("LogoITM", Color.white, "Assets/ITM_Jogo/Resources/ITM_UI/logo_itm_kart.png", 0.3f, new Color(0.25f, 0.25f, 0.25f), null, true);
+            Prim(PrimitiveType.Quad, g, "LogoFrente", new Vector3(0, 10.5f, -0.9f), Vector3.zero, new Vector3(7.6f, 3.8f, 1f), logo);
+            Prim(PrimitiveType.Quad, g, "LogoTras", new Vector3(0, 10.5f, 0.9f), new Vector3(0, 180, 0), new Vector3(7.6f, 3.8f, 1f), logo); return true;
+        }
+        /// peça solta (fora do lote do cenário); a malha fica gravada como asset
+        public static GameObject PecaSolta(Transform pai, string nome, Vector3 p, Quaternion r, Vector3 e)
+        {
+            var d = ITMJogo.ITMEstiloNovo.Malha("kr_" + nome); if (d == null || d.malha == null) return null;
+            var g = new GameObject(nome); g.transform.SetParent(pai, false); g.transform.SetPositionAndRotation(p, r); g.transform.localScale = e; g.AddComponent<MeshFilter>().sharedMesh = MalhaColisor("kr_" + nome, d.malha);
+            var ms = new Material[d.materiais.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = MatKit(d.materiais[i], false); g.AddComponent<MeshRenderer>().sharedMaterials = ms; return g;
+        }
+
         // a malha do colisor tem de ser um asset (senão perde-se ao gravar a cena)
         static Mesh MalhaColisor(string nome, Mesh m)
         {
