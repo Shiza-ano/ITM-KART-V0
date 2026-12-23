@@ -582,4 +582,4 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 ## 40. 23/12, manhã — decisões da história e das alturas
 - Biomas: Porto, **Brasil, Atlântico Norte**, Faroeste, Riviera, Espectro. As estrelas guardadas usam o número ANTIGO (`ITMHistoria.Guarda(b)`): não escrever `ITM_H_*` com o `b` direto.
 - Alturas por família em `ITMClasses.Altura(id)` (1,50 / 1,62 / 1,75 / 1,35 m), no galpão e no pódio.
-- História em `REMAKE/HISTORIA.md`: os pilotos sabem que é um jogo; o mistério é quem mandou o convite (o Espectro). As falas esperam aprovação.
+- História: a ideia da manhã foi SUBSTITUÍDA à tarde (Team Dino contra Team Magma, 7 capítulos, 30 mapas): ver `REMAKE/HISTORIA.md`. Só proposta, nada no código.
