@@ -17,7 +17,7 @@ def fbm(P,seed,o=6):
     for k in range(o): r=r+a*ruido(P*2**k,seed+k); a*=.5
     return r
 def passo(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
-SEM_ROSA={'Arena':.30,'Canyon':.30,'Batalha':.40,'Liberdade':.30,'PortoAB':.40,'CanyonAB':.5}   # 24/12: nuvens realistas, sem cor-de-rosa nem lilás
+SEM_ROSA={'Arena':.30,'Canyon':.30,'Batalha':.40,'Liberdade':.30,'PortoAB':.40,'CanyonAB':.5,'tarde':.30}   # 24/12: nuvens realistas, sem cor-de-rosa nem lilás
 def semrosa(I,q):
     """tira a cor aos tons lilás/rosa (270 a 350 graus) e puxa-os um pouco para o quente"""
     h=cv2.cvtColor(np.clip(I,0,1).astype(np.float32),cv2.COLOR_RGB2HSV); H_,S_=h[...,0],h[...,1]; w=np.maximum(passo(225,262,H_),1-passo(9,22,H_)); g=(I@np.array([.3,.59,.11],np.float32))[...,None]

@@ -175,7 +175,7 @@ namespace UnityEngine
         public void LookAt(Transform t) { }
         public void LookAt(Vector3 p) { }
         public void LookAt(Vector3 p, Vector3 up) { }
-        public Vector3 TransformPoint(Vector3 p) { return p; }
+        public Vector3 TransformPoint(float x, float y, float z) { return default; } public Vector3 TransformPoint(Vector3 p) { return p; }
         public Vector3 InverseTransformPoint(Vector3 p) { return p; }
         public Vector3 TransformDirection(Vector3 p) { return p; }
         public Vector3 InverseTransformDirection(Vector3 p) { return p; }
