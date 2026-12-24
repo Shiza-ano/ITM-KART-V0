@@ -61,7 +61,7 @@ namespace UnityEngine
         public T[] GetComponentsInParent<T>() { return null; }
         public bool TryGetComponent<T>(out T c) { c = default(T); return false; }
         public bool CompareTag(string t) { return false; }
-        public void SendMessage(string m) { }
+        public void SendMessage(string m) { } public void SendMessage(string m, SendMessageOptions o) { }
     }
     public class Behaviour : Component
     {
@@ -131,7 +131,7 @@ namespace UnityEngine
         public static GameObject Find(string n) { return null; }
         public static GameObject FindWithTag(string n) { return null; }
         public static GameObject[] FindGameObjectsWithTag(string n) { return null; }
-        public void SendMessage(string m) { }
+        public void SendMessage(string m) { } public void SendMessage(string m, SendMessageOptions o) { }
     }
     public enum PrimitiveType { Sphere, Capsule, Cylinder, Cube, Plane, Quad }
 

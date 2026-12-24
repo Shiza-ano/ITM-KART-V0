@@ -37,6 +37,10 @@ namespace ITMJogo
                 else if (p[0] == "grupo") yield return Grupo(p);
                 else if (p[0] == "filme") yield return Filme(p);
                 else if (p[0] == "manda") { Component ob = null; foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.InstanceID)) if (mb.GetType().Name == p[1]) { ob = mb; break; } log.Add("manda " + p[1] + "." + p[2] + (ob == null ? " NÃO HÁ" : "")); if (ob != null) ob.SendMessage(p[2], SendMessageOptions.DontRequireReceiver); }
+                else if (p[0] == "campo")   // campo Classe Nome 0|1 (bool estático)
+                {
+                    var f = System.Type.GetType("ITMJogo." + p[1]).GetField(p[2], BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic); if (f == null) log.Add("sem campo " + p[2]); else f.SetValue(null, f.FieldType == typeof(bool) ? (object)(p[3] == "1") : (object)int.Parse(p[3]));
+                }
                 else if (p[0] == "clica")   // clica no primeiro botão visível com este texto
                 {
                     string alvo = l.Trim().Substring(6).ToUpperInvariant(); bool feito = false;
