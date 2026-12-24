@@ -58,3 +58,7 @@ Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens 
 - **Pizzaria:** cada sala tem o seu chão e as suas paredes, com candeeiros no teto.
 - **5 pilotos novos e 2 skins:** Makene (Mítico), Vaz. (Épico, n.º 16), Tiago (Raro, n.º 3, boss do Porto), Vírus (Épico, Team Magma) e Dyaze Preso (CELESTIAL, Queda do Espectro). Skins do Dyaze: Original (18 joias) e Deus da Morte (só se ganha ao vencer o Espectro). Makene, Vaz. e Vírus ganham-se com o boss do capítulo até os mapas deles existirem.
 - **Última ronda contra o Espectro:** quando a vida dele chega a 50 (de 100) ou passas 60 % da corrida, ele diz que ganhou; 2,6 s depois as correntes partem-se e acabas a corrida com o Deus da Morte, com 4 s de turbo.
+- **Céus:** Arena, Canyon, Batalha, Liberdade e Porto A-B deixaram de ter nuvens cor-de-rosa.
+- **Menu:** no choque da luta, o Dino e o Magma encostam a testa sem se atravessarem.
+- **Pausa:** os pilotos novos já aparecem nas equipas (livre, Porto, Destruição e Espectro).
+- **Teste com bots (qualidade ALTA, no PC do Augusto):** 30 de 30 mapas acabados, no máximo 1 resgate por mapa, 28,6 a 52,1 fps de média (o mais lento é a Favela, o mais rápido o Espectro).

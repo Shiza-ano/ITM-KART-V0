@@ -599,3 +599,10 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - **Pilotos 91–94:** peças em `Ferramentas/personagens_novos4.py`, bola/meias/veias de lava no `prep()` e no `faz()` do `refaz.py`. As tabelas por piloto usam `ITMSkins.Linha(id)` (91 → linha 39). As fotos dos colegas NÃO entram no repositório.
 - **Estúdio só de alguns:** ids em `teste/estudio_ids.txt` (apagar o conteúdo não chega: sem o ficheiro faz todos). Depois `retratos56.py PASTA oque ids` e `icones_rk.py poderes`.
 - **Peças do circuito:** `kit56/circ56.py`; acampamento: `kit56/ba56.py`.
+
+45. **24/12, tarde.** `Ferramentas/remake/personagens_56/deuses56.py`: peças esculpidas à mão (cabelo por madeixas, auréolas, correntes, lava, capas, pixels) dos ids 92–97; ver com `prev_deus.py 94` (sai em `/tmp/deus_94.jpg`), depois `refaz.py` e `exporta.py`. As cores são `letra_cor1-cor2` (degradê pelo V).
+- **95 Vírus** é base; **96 Dyaze Original** e **97 Deus da Morte** são skins do 94. As tabelas usam `ITMSkins.Linha(id)`. O 97 só se ganha (`ITMHistoria.DeusDaMorte`) e entra na 3.ª ronda final (`ITMEspectroFinal.DeusDaMorte`).
+- Auras novas `AuraFogo` e `AuraVirus` em `ITMEfeitos`, postas em `ITMPele.Vestir`.
+- `ceus.py`: `SEM_ROSA` tira o cor-de-rosa às nuvens. Guião: comandos novos `manda`, `clica` e `campo`.
+- **Por ver:** nomes no online (precisa de 2 PCs), a última ronda do Espectro jogada até ao fim, o espelho da água no ULTRA visto de perto.
+
