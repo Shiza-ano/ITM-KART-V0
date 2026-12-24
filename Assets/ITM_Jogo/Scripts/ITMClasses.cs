@@ -26,7 +26,7 @@ namespace ITMJogo
             3, 5, 5, 3, 0,      // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
             3, 4, 3, 4,         // v0.9q Mei Vox, Rui Turbo, Mei Sakura (skin), Rui Retro (skin)
             4, 3, 3, 3, 3,      // REMAKE: O Doutor, Prepúcio Lopez, Aurélio Supremo, Francisco Moedas, Yumi Hoshino (as skins 39–90 usam a da base)
-            2, 4, 4, 5,         // 24/12 (ids 91–94, ver Linha): Makene, Vaz., Tiago, Dyaze Preso
+            2, 4, 4, 5, 3,      // 24/12 (ids 91–95, ver Linha): Makene, Vaz., Tiago, Dyaze Preso, Vírus
         };
         // V2.1 MODO HISTÓRIA: a raridade passa a dizer quão longe estás na história (biomas Porto → Espectro); o boss de cada
         // bioma fica um nível acima. Exceções pedidas pelo Augusto: Espectro CELESTIAL, Dino LENDÁRIO, Magma MÍTICO.
@@ -41,7 +41,7 @@ namespace ITMJogo
             Raridade.Lendario, Raridade.Lendario, Raridade.Epico, Raridade.SuperRaro, Raridade.Raro,   // Mentelisa, Dragão Azul, Gavião (V2.1p: Épico), Coxinha, Paula (V2.1n: Atlântico)
             Raridade.Mitico, Raridade.Mitico, Raridade.Mitico, Raridade.Mitico,   // Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
             Raridade.Epico, Raridade.Raro, Raridade.Mitico, Raridade.SuperRaro, Raridade.Epico,   // REMAKE: O Doutor, Prepúcio Lopez, Aurélio Supremo, Francisco Moedas, Yumi Hoshino
-            Raridade.Mitico, Raridade.Epico, Raridade.Raro, Raridade.Lendario,   // 24/12: Makene, Vaz., Tiago, Dyaze Preso
+            Raridade.Mitico, Raridade.Epico, Raridade.Raro, Raridade.Celestial, Raridade.Epico,   // 24/12: Makene, Vaz., Tiago, Dyaze Preso, Vírus
         };
 
         // ------------------------------------------------------------ PESO (v0.6.2, estilo Mario Kart Wii)
@@ -61,7 +61,7 @@ namespace ITMJogo
             Peso.Leve, Peso.Pesado, Peso.Leve, Peso.Leve, Peso.Leve,           // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
             Peso.Leve, Peso.Medio, Peso.Leve, Peso.Medio,                       // v0.9q Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
             Peso.Medio, Peso.Leve, Peso.Medio, Peso.Medio, Peso.Leve,           // REMAKE: O Doutor, Prepúcio Lopez, Aurélio Supremo, Francisco Moedas, Yumi Hoshino
-            Peso.Pesado, Peso.Medio, Peso.Leve, Peso.Pesado,                    // 24/12: Makene, Vaz., Tiago, Dyaze Preso
+            Peso.Pesado, Peso.Medio, Peso.Leve, Peso.Pesado, Peso.Leve,         // 24/12: Makene, Vaz., Tiago, Dyaze Preso, Vírus
         };
         //                                         leve   médio  pesado
         public static readonly float[] PesoVelocidade = { 0.98f, 1f, 1.02f };   // v0.6.4: diferenças pequenas (velocidades comparáveis)
@@ -124,7 +124,7 @@ namespace ITMJogo
         {
             switch (ITMSkins.Base(id))
             {
-                case 21: case 14: case 25: return 1;
+                case 21: case 14: case 25: case 94: case 95: return 1;
                 case 5: case 13: case 26: case 1: case 3: return 2;
                 case 16: case 28: case 27: return 3;
                 default: return 0;
@@ -222,9 +222,10 @@ namespace ITMJogo
             new[] { 36, 85, 86 },   // Aurélio Supremo · Imperador · Sombrio
             new[] { 37, 87, 88 },   // Francisco Moedas · Cripto · Natal
             new[] { 38, 89, 90 },   // Yumi Hoshino · Inverno · Clube de Leitura
+            new[] { 94, 96, 97 },   // Dyaze Preso · Original (compra-se) · Deus da Morte (ganha-se ao vencer o Reino do Espectro)
         };
 
-        // 24/12: linha das tabelas por personagem (classe, raridade, peso, poder): as bases 91–94 vêm logo a seguir à 38 (39–90 são skins)
+        // 24/12: linha das tabelas por personagem (classe, raridade, peso, poder): as bases 91–95 vêm logo a seguir à 38 (39–90 são skins)
         public static int Linha(int id) { id = Base(id); return id >= 91 ? id - 52 : id; }
 
         // v0.9p: personagens que saíram do jogo (o número fica, para não estragar escolhas e compras guardadas)

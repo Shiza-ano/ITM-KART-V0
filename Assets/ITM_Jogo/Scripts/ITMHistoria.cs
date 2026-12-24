@@ -34,7 +34,7 @@ namespace ITMJogo
         // TUDO o que se muda na história está aqui: ordem, mapas, quem se liberta, desafio, frase e karts.
         // karts: o 1.º ao abrir o capítulo, o último com o boss e os do meio pelo caminho (com 4 karts, o 2.º vem com o 1.º duelo ganho).
         // O PLANO tem os 35 mapas; os que ainda não foram construídos (sem entrada no ITMMapas) ficam de fora de Biomas e entram sozinhos
-        // quando existirem. Até lá, a personagem desse mapa é dada com o boss do capítulo. personagem = -1: ainda por fazer (Vírus).
+        // quando existirem. Até lá, a personagem desse mapa é dada com o boss do capítulo.
         public static readonly Bioma[] Plano =
         {
             new Bioma { nome = "PORTO", frase = "Chega um convite: torneio Team Dino contra Team Magma.", cor = "2F6BEA", foto = "Mapas/porto_ab",
@@ -62,7 +62,7 @@ namespace ITMJogo
                 karts = new[] { "tanque", "broca", "trex", "diligencia" }, pistas = new[] {
                 new Pista { nome = "PORTO EM RUÍNAS", cena = "ITM_PortoRuinas", personagem = 92, desafio = 3, frase = "Já cá estiveste. Estava inteiro." },
                 new Pista { nome = "PAULISTA EM RUÍNAS", cena = "ITM_PaulistaRuinas", personagem = 29, desafio = 2, frase = "A Paula veio buscar o que restou." },
-                new Pista { nome = "COLÉGIO EM RUÍNAS", cena = "ITM_ColegioRuinas", personagem = -1, desafio = 1, frase = "Hoje não há aulas." },
+                new Pista { nome = "COLÉGIO EM RUÍNAS", cena = "ITM_ColegioRuinas", personagem = 95, desafio = 1, frase = "Hoje não há aulas. Alguém apagou o horário." },
                 new Pista { nome = "CANYON", cena = "ITM_Canyon", personagem = 11, desafio = 3, frase = "O Jhonny B. diz que aqui está tudo bem." },
                 new Pista { nome = "CANYON · DESFILADEIRO", cena = "ITM_CanyonAB", personagem = 35, desafio = 1, frase = "A nave está à espera lá em baixo." } } },
             new Bioma { nome = "CIDADE MALUCA", frase = "Nada aqui faz sentido. Nem as regras.", cor = "E0389A", foto = "Mapas/hospital",
@@ -429,6 +429,7 @@ namespace ITMJogo
             return r;
         }
 
+        public const int DeusDaMorte = 97;
         static void PistaCompleta(int b, int p, ref Resultado r)
         {
             r.pistaFeita = true;
@@ -466,6 +467,7 @@ namespace ITMJogo
                         PlayerPrefs.SetInt("ITM_TodosPossuidos", 1);
                         ITMAvisos.Mostrar("O ESPECTRO POSSUIU TODOS!", "todas as versões POSSUÍDO estão abertas", ITMUI.Hex("B040FF"));
                     }
+                    if (!ITMLoja.PilotoDesbloqueado(DeusDaMorte)) { ITMLoja.DarPiloto(DeusDaMorte); ITMAvisos.Mostrar("DYAZE DEUS DA MORTE", "as correntes partiram-se: já o podes escolher", ITMUI.Hex("FF7A1A")); }
                     if (PlayerPrefs.GetInt("ITM_VitoriaFinal", 0) == 0) { PlayerPrefs.SetInt("ITM_VitoriaFinal", 1); ITMVitoriaFinal.Pendente = true; }
                 }
             }

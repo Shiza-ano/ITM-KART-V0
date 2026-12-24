@@ -17,7 +17,7 @@ namespace ITMJogo
                 "15|Chegou isto à sala dos professores: um convite para um torneio de karts. Team Dino contra Team Magma.",
                 "0|Quem é que o enviou?",
                 "15|Não está assinado. Eu dava-lhe zero.",
-                "5|Somos 17 contra 16. Quem perder um duelo contigo muda de equipa. RAWR.",
+                "5|Somos 17 contra 17. Quem perder um duelo contigo muda de equipa. RAWR.",
                 "0|Isto é um jogo, não é? Há estrelas a contar ali em cima.",
                 "15|É. E as faltas contam na mesma." },
             new[] {   // 2 BRASIL
@@ -79,7 +79,7 @@ namespace ITMJogo
         static readonly string[][] Fim =
         {
             new[] {
-                "93|Perdi. Pronto, passo para a vossa equipa. A bola vem comigo.",
+                "93|Perdi. Pronto, passo para a vossa equipa. Mas eu é que marco os livres.",
                 "23|Mano, eu só vim porque o convite dizia que havia lanche.",
                 "0|O vosso convite também não estava assinado?",
                 "23|Não. E deitava fumo roxo.",

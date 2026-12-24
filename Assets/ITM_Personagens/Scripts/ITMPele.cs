@@ -87,6 +87,7 @@ namespace ITMPersonagens
             s.sharedMaterials = matContorno != null ? new[] { mat, matContorno } : new[] { mat };
             var bb = d.malha.bounds; s.localBounds = bb;
             var p = go.AddComponent<ITMPele>(); p.meia = d.meia; p.fundo = d.fundo;
+            if (id == 94 || id == 95 || id == 97) go.AddComponent<ITMEfeitos>().tipo = id == 95 ? ITMEfeitos.Tipo.AuraVirus : ITMEfeitos.Tipo.AuraFogo;   // 24/12: Dyaze e Vírus
         }
 
         // versões (prata, ouro, possuído, equipas): o shader pinta pela luminosidade da cor de cada vértice

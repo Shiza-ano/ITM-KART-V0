@@ -105,8 +105,27 @@ namespace ITMJogo
             Avisar(id, "AGORA CONDUZ " + ITMPersonagens.ITMElenco.Nomes[id].ToUpperInvariant() + "!", 2.6f);
         }
 
+        // 24/12: o Espectro "ganha" a meio da última ronda; as correntes do Dyaze partem-se e acabas o combate com o DEUS DA MORTE
+        int deus; float deusT;
+        void DeusDaMorte(float dt)
+        {
+            if (deus == 0 && (vida <= 50f || pista.Avanco(eu) > 0.6f))
+            {
+                deus = 1; deusT = 2.6f; ITMMoeda.Turbo(boss, 10f, 2.4f, "espectro"); ITMCamaraColisao.Abanar(0.5f);
+                Avisar(21, "JÁ CHEGA. ESTA CORRIDA É MINHA.", 2.4f);
+            }
+            else if (deus == 1 && (deusT -= dt) <= 0f)
+            {
+                deus = 2; var ps = FindFirstObjectByType<ITMPersonagens.ITMPilotos>();
+                if (ps == null || !ps.TrocarJogador(ITMHistoria.DeusDaMorte)) return;
+                ITMAnimPiloto.De(eu); ITMMoeda.Turbo(eu, 14f, 4f, "deus"); ITMSons.Fanfarra(); ITMCamaraColisao.Abanar(0.8f);
+                Avisar(ITMHistoria.DeusDaMorte, "AS CORRENTES PARTIRAM-SE!", 3.4f);
+            }
+        }
+
         void Todos(float dt)
         {
+            DeusDaMorte(dt); if (deus == 1) vida = Mathf.Max(vida, 12f);   // não acaba antes de ele entrar
             if (vida > 0f)
             {
                 int a = ITMEventos.De(1).acertos;

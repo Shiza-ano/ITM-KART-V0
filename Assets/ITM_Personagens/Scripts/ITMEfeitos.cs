@@ -14,7 +14,7 @@ namespace ITMPersonagens
     // por isso não mudam o tamanho com que a personagem é encaixada.
     public class ITMEfeitos : MonoBehaviour
     {
-        public enum Tipo { Nenhum, Sujo, Aura, Anjo, AuraAzul, AuraPB }
+        public enum Tipo { Nenhum, Sujo, Aura, Anjo, AuraAzul, AuraPB, AuraFogo, AuraVirus }
         public Tipo tipo;
 
         class Peca
@@ -27,7 +27,7 @@ namespace ITMPersonagens
             public Transform asaE, asaD;
         }
 
-        bool EAura { get { return tipo == Tipo.Aura || tipo == Tipo.AuraAzul || tipo == Tipo.AuraPB; } }
+        bool EAura { get { return tipo == Tipo.Aura || tipo == Tipo.AuraAzul || tipo == Tipo.AuraPB || tipo == Tipo.AuraFogo || tipo == Tipo.AuraVirus; } }
         int pbConta;
 
         // a aura foi desenhada em roxo; as outras versões trocam o tom:
@@ -38,7 +38,9 @@ namespace ITMPersonagens
             float h, sat, v;
             Color.RGBToHSV(c, out h, out sat, out v);
             Color r;
-            if (tipo == Tipo.AuraAzul) r = Color.HSVToRGB(Mathf.Repeat(h - 0.19f, 1f), Mathf.Min(1f, sat * 1.05f), v);
+            if (tipo == Tipo.AuraFogo) r = Color.HSVToRGB(Mathf.Repeat(h - 0.71f, 1f), Mathf.Min(1f, sat * 1.1f), Mathf.Min(1f, v * 1.15f));   // laranja
+            else if (tipo == Tipo.AuraVirus) r = Color.HSVToRGB(Mathf.Repeat(h - 0.40f, 1f), sat, v);   // verde
+            else if (tipo == Tipo.AuraAzul) r = Color.HSVToRGB(Mathf.Repeat(h - 0.19f, 1f), Mathf.Min(1f, sat * 1.05f), v);
             else
             {
                 // v0.7.1: branco e azul-gelo (como o fundo da carta); o preto parecia "discos" a flutuar

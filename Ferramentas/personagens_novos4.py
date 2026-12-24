@@ -84,33 +84,25 @@ def _tiago_rk(gr, pa):
     return out
 
 
-# ---- 94 DYAZE PRESO: cabelo liso e comprido caído para a cara, mordaça de ferro, fato queimado com brasas nas fendas, correntes
-RK_RECOR[94] = _humano('rk_dy_pele', 'rk_dy_fato', 'rk_dy_fato', 'rk_dy_fato', 'rk_dy_cinza', 'rk_dy_cabelo', mangas_longas='rk_dy_fato') + [(r'^Mao', 'vi_pele', 'rk_dy_cinza')]
-RK_REMOVER[94] = r'^(Buzz\w*|Dentes|Cinto|Fivela|Sorriso)$'
+# ---- 94 DYAZE PRESO (Celestial) · 95 VÍRUS · 96 DYAZE ORIGINAL · 97 DYAZE DEUS DA MORTE
+# Aqui fica só o corpo; cabelo por madeixas, auréolas, correntes, lava, fato e pixels são esculpidos em remake/personagens_56/deuses56.py
+RK_NOVOS.update({94: ('DyazePreso', 'Dyaze Preso'), 95: ('Virus', 'Vírus'), 96: ('DyazeOriginal', 'Dyaze Original'), 97: ('DyazeDeusDaMorte', 'Dyaze Deus da Morte')})
+for _c in (95, 96, 97): RK_BASE_DE[_c] = 18
+M('rk_dp_pele', '#a58a7c', None, 0.35); M('rk_dp_pedra', '#3a3230', '#1c1614', 0.2); M('rk_dp_trapo', '#2b2422', '#120d0c', 0.1); M('rk_dp_bota', '#1d1715', '#0a0706', 0.3)
+M('rk_vr_corpo', '#1a1e26', '#0a0c10', 0.7); M('rk_vr_bota', '#2a3038', '#12161c', 0.6); M('rk_vr_luz', '#39ff6a', None, 0.6, 0, '#39ff6a', 1.6)
+M('rk_do_pele', '#e3b797', None, 0.4); M('rk_do_fato', '#2a2d35', '#15171c', 0.3); M('rk_do_sapato', '#15110f', None, 0.85)
+M('rk_dm_corpo', '#1f1715', '#090605', 0.55); M('rk_dm_olho', '#fff2c0', None, 0.6, 0, '#ffd060', 2.6)
+_FORA = r'^(Buzz\w*|Dentes|Cinto|Fivela|Sorriso%s)$'
+RK_RECOR[94] = [(r'^Antebraco[ED]$', 'vi_pele', 'rk_dp_pedra'), (r'^(Mao|HD_Dedo|HD_Polegar)', 'vi_pele', 'rk_dp_pedra')] + _humano('rk_dp_pele', 'rk_dp_trapo', 'rk_dp_trapo', 'rk_dp_bota', 'rk_dp_bota', 'rk_dy_cabelo', mangas_longas='rk_dp_trapo'); RK_REMOVER[94] = _FORA % ''
+RK_RECOR[95] = _humano('rk_vr_corpo', 'rk_vr_corpo', 'rk_vr_corpo', 'rk_vr_bota', 'rk_vr_luz', 'rk_vr_corpo', mangas_longas='rk_vr_corpo'); RK_REMOVER[95] = _FORA % ''
+RK_RECOR[96] = _humano('rk_do_pele', 'rk_do_fato', 'rk_do_fato', 'rk_do_sapato', 'rk_do_sapato', 'rk_dy_cabelo', mangas_longas='rk_do_fato'); RK_REMOVER[96] = r'^(Buzz\w*|Cinto|Fivela)$'
+RK_RECOR[97] = _humano('rk_dm_corpo', 'rk_dm_corpo', 'rk_dm_corpo', 'rk_dm_corpo', 'rk_dm_corpo', 'rk_dy_cabelo', mangas_longas='rk_dm_corpo'); RK_REMOVER[97] = _FORA % ''
 
 
-def _dyaze_rk(gr, pa):
-    m = _gt(gr); T, C = m.get('T'), m.get('Cabeca'); out = []; rnd = _rr.Random(94)
-    out.append(_pp(C, 'RK_Cabelo', 'Esfera', (0, 0.455, -0.065), (0, 0, 0), (0.80, 0.65, 0.73), 'rk_dy_cabelo'))
-    for k in range(11):   # cortina de cabelo atrás e dos lados até aos ombros
-        a = _rm.radians(-118 + k * 23.6 + 180); L = 0.60 + 0.07 * (k % 2)
-        out.append(_pp(C, 'RK_Madeixa%d' % k, 'CaixaRedonda', (_rm.sin(a) * 0.355, 0.30 - L * 0.22, -0.05 + _rm.cos(a) * 0.32), (0, _rm.degrees(a), 0), (0.17, L, 0.085), 'rk_dy_cabelo', 0.6))
-    for s_ in (-1, 1):   # duas madeixas caídas à frente da cara: só se veem os olhos
-        out.append(_pp(C, 'RK_FranjaL', 'CaixaRedonda', (s_ * 0.318, 0.33, 0.135), (0, s_ * 58, s_ * 2), (0.17, 0.54, 0.10), 'rk_dy_cabelo', 0.6)); out.append(_pp(C, 'RK_FranjaC', 'CaixaRedonda', (s_ * 0.17, 0.575, 0.235), (14, s_ * 24, s_ * 40), (0.085, 0.27, 0.075), 'rk_dy_cabelo', 0.6))
-    out.append(_pp(C, 'RK_Mordaca', 'CaixaRedonda', (0, 0.185, 0.215), (0, 0, 0), (0.42, 0.20, 0.28), 'rk_dy_ferro', 0.35))
-    for k in range(5): out.append(_pp(C, 'RK_MordacaGrade%d' % k, 'CaixaRedonda', (-0.112 + k * 0.056, 0.185, 0.36), (0, 0, 0), (0.018, 0.12, 0.02), 'rk_dy_ferrugem', 0.3))
-    for s_ in (-1, 1):
-        for y in (0.115, 0.255): out.append(_pp(C, 'RK_Rebite', 'Esfera', (s_ * 0.17, y, 0.355), (0, 0, 0), (0.035, 0.035, 0.025), 'rk_dy_ferrugem'))
-        out.append(_pp(C, 'RK_CorreiaMord', 'CaixaRedonda', (s_ * 0.27, 0.21, 0.19), (0, s_ * 52, 0), (0.24, 0.06, 0.03), 'rk_dy_ferro', 0.3))
-    # as fendas em brasa são esculpidas no refaz.py (veias de lava à volta do corpo)
-    for s_ in (-1, 1): out.append(_pp(T, 'RK_OmbroQueimado', 'CaixaRedonda', (s_ * 0.235, 0.33, 0.0), (0, 0, s_ * -24), (0.15, 0.05, 0.26), 'rk_dy_cinza', 0.45))
-    # correntes: duas voltas ao peito, argolas nos pulsos com elos partidos pendurados e coleira
-    for y, inc in ((0.24, 0.16), (0.10, -0.16)):
-        for k in range(26):
-            a = 2 * _rm.pi * k / 26; out.append(_pp(T, 'RK_Corrente%d' % k, 'CaixaRedonda', (_rm.cos(a) * 0.312, y + _rm.cos(a) * inc * 0.5, _rm.sin(a) * 0.222), (90 if k % 2 else 0, -_rm.degrees(a) + 90, 0), (0.062, 0.036, 0.022), 'rk_dy_ferro', 0.6))
-    out.append(_pp(T, 'RK_Cadeado', 'CaixaRedonda', (0.0, 0.165, 0.205), (0, 0, 0), (0.085, 0.085, 0.04), 'rk_dy_ferrugem', 0.35)); out.append(_pp(T, 'RK_Coleira', 'Cilindro', (0, 0.40, 0.0), (0, 0, 0), (0.27, 0.035, 0.25), 'rk_dy_ferro'))
-    for l in ('D', 'E'): out += _na_mao(m, l, [('RK_Grilheta', 'Cilindro', (0, -0.08, 0), (0, 0, 0), (0.17, 0.04, 0.17), 'rk_dy_ferro')] + [('RK_Elo%d' % k, 'CaixaRedonda', (0.0, -0.13 - k * 0.045, -0.085), (90 if k % 2 else 0, 0, 0), (0.036, 0.062, 0.022), 'rk_dy_ferro', 0.6) for k in range(5)])
-    return out
+def _nada_rk(gr, pa): return []
 
 
-for _c, _f in ((91, _makene_rk), (92, _vaz_rk), (93, _tiago_rk), (94, _dyaze_rk)): RK_EXTRA[_c] = ('+', _f)
+_dyaze_rk = _virus_rk = _dorig_rk = _dmorte_rk = _nada_rk
+
+
+for _c, _f in ((91, _makene_rk), (92, _vaz_rk), (93, _tiago_rk)): RK_EXTRA[_c] = ('+', _f)

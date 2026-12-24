@@ -3,7 +3,7 @@ Grava Assets/ITM_Personagens/Resources/ITM_Pers56/<id>.bytes: UMA malha com pele
 import sys,os,re,math,pickle,struct,numpy as np, fast_simplification as fs
 from scipy.spatial import cKDTree
 AQ=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[AQ,os.path.join(AQ,'../kit56')]
-import refaz; from refaz import ss,sdf,PEsap,MAO; from k56 import Mod,R as Rot
+import refaz,deuses56; from refaz import ss,sdf,PEsap,MAO; from k56 import Mod,R as Rot
 OUT=os.path.join(AQ,'../../../Assets/ITM_Personagens/Resources/ITM_Pers56/'); os.makedirs(OUT,exist_ok=True)
 #        liso metal emi
 MATS=dict(pele=(.42,0,0),luz=(.8,0,1),liso=(.68,0,0),cabelo=(.45,0,0),tecido=(.16,0,0),borracha=(.35,0,0),couro=(.48,0,0),metal=(.74,.9,0),ganga=(.14,0,0),pelo=(.3,0,0),ecra=(.9,0,.7))
@@ -129,6 +129,8 @@ def exporta(id):
         crit=[p for p in todas if p['g']!='Cabeca' and p['f']!='Quad' and np.prod(np.abs(p['s']))>.0016 and min(p['s'])>.07 and m['nome']=='Corpo_'+p['m']]
         w=pesos(m['nome'],v,d,G,crit); w={k:x for k,x in w.items() if k in ix}; junta(v,t,suave(v,t),c,m['mat'],w)
     for p in novos: W,T=formas(p); junta(W,T,suave(W,T),np.tile(refaz.cor(p['m']),(len(W),1)),refaz.MATP(p['m']),{p['g']:np.ones(len(W))})
+    for g,md in deuses56.pecas(id,d['malhas']):   # 24/12: cabelo por madeixas, auréolas, correntes, lava (deuses56.py)
+        for mat,(vv,nn,uv) in md.S.items(): vv,nn,uv=(np.concatenate(q) for q in(vv,nn,uv)); junta(vv,np.arange(len(vv)).reshape(-1,3),nn,deuses56.cores(mat,uv),deuses56.LETRA[mat[0]],{g:np.ones(len(vv))})
     if id in ARM or id==52:
         for g,md in (oculos() if id==52 else armadura(id)):
             for mat,(vv,nn,_) in md.S.items(): vv,nn=np.concatenate(vv),np.concatenate(nn); junta(vv,np.arange(len(vv)).reshape(-1,3),nn,np.tile(refaz.hx(mat[2:]),(len(vv),1)),'luz' if mat[0]=='e' else 'metal' if mat[0]=='m' else 'liso',{g:np.ones(len(vv))})

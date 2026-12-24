@@ -19,6 +19,7 @@ namespace ITMJogo
         {
             int b, p;
             if (ITMHistoria.OndeGanha(id, out b, out p)) return true;
+            if (id == ITMHistoria.DeusDaMorte) return true;   // só se ganha ao vencer o Reino do Espectro
             foreach (int i in Ids) if (i == id) return true;
             return false;
         }
@@ -38,6 +39,7 @@ namespace ITMJogo
             if (t >= 0) return "vence o BOSS da " + ITMTacasAB.Lista[t].nome;
             switch (id)
             {
+                case ITMHistoria.DeusDaMorte: return "MODO HISTÓRIA · vence o ESPECTRO no Reino dele";
                 case 2: return "faz os 4 eventos de uma taça (antes do boss)";
                 case 24: return "ganha uma corrida com o JOÃO O SUJO no kart CHUVEIRO";
                 case 26: return "vence os 5 BOSSES das taças";
