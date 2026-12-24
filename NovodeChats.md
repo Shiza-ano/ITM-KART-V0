@@ -594,3 +594,8 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - **Céus:** `ceus.py [mapa]` e `ceus.py HORAS`; precisam dos VDB do Augusto em `/tmp/v`.
 - **Cenário por cima do JSON (repetíveis, cada um tira o seu antes de voltar a pôr):** `alma56.py` (marca `al`), `destroi56.py` (`de`), `pizzaria_sala56.py` (`pi`). Depois: 2b no Unity.
 - **Galpão:** `ITMGalpaoRua.cs` (ruas), vistas das janelas em `ITM_Teste/vista_<rua>.jpg`.
+
+44. **24/12.** Shaders em `Resources/ITM_Shaders/`: `ITM_Parede` (texturas sem normal map: `_Relevo`, `_Rugoso`), `ITM_Folha`, `ITM_Vivo` (pele), `ITM_Nevoa` (passagem "ITM Nevoa" no URP, instalada por `Editor/ITMNevoaInstalar.cs`; densidade por mapa em `ITMNevoa.DoMapa`, `ITMEspelho.cs`). Água: `Shaders/SimpleWaterURP.shader`.
+- **Pilotos 91–94:** peças em `Ferramentas/personagens_novos4.py`, bola/meias/veias de lava no `prep()` e no `faz()` do `refaz.py`. As tabelas por piloto usam `ITMSkins.Linha(id)` (91 → linha 39). As fotos dos colegas NÃO entram no repositório.
+- **Estúdio só de alguns:** ids em `teste/estudio_ids.txt` (apagar o conteúdo não chega: sem o ficheiro faz todos). Depois `retratos56.py PASTA oque ids` e `icones_rk.py poderes`.
+- **Peças do circuito:** `kit56/circ56.py`; acampamento: `kit56/ba56.py`.

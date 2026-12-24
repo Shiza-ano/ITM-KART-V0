@@ -9,7 +9,7 @@ Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens 
 ## Resumo V2.1s → REMAKE R0.9
 | | V2.1s | Remake R0.9 |
 |---|---|---|
-| Personagens | modelos simples | 35 pilotos de base e as skins em estilo 5.6 (malha com pele, dedos, roupa com volume) |
+| Personagens | modelos simples | 39 pilotos de base e as skins em estilo 5.6 (malha com pele, dedos, roupa com volume) |
 | Animação | braços e pernas a rodar | corpo inteiro: anda, corre, salta, senta-se, respira, gestos por personagem |
 | Karts | 25 | 28, todos com 5 níveis modelados |
 | Mapas | 18 | 30 no jogo (35 planeados), traçados refeitos, cerca de 430 modelos próprios |
@@ -50,3 +50,10 @@ Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens 
 - **Pausa:** Team Dino à esquerda e Team Magma à direita, 5 contra 5 com a malta de cada bioma; no jogo livre está o elenco todo.
 - **Menu:** o Dino já não entra pelo Magma; à frente estão o Mecha e o Trono de sombras.
 - **Online:** nome por cima de cada kart e ao lado da cara na classificação (falta testar com 2 computadores).
+- **Circuito, em todos os mapas:** pórtico da partida, arcos de setor, candeeiros e placas de curva novos. As setas das placas estavam viradas para fora da pista: agora veem-se.
+- **Cidades à noite:** cerca de 1 em cada 3 janelas acesa, em 4 tons e com cortinas (eram quadrados brancos).
+- **Batalha:** o lado do Dino deixou de ser relva vazia (acampamento, estacas, torres de vigia, crateras).
+## R0.8 — 24/12 `[?]`
+- **As 12 técnicas de luz e materiais:** relevo e zonas lisas tirados das próprias texturas, luz de borda, pele com luz por baixo, folhas que mexem com o vento e deixam passar o sol, cáusticas no fundo da água, névoa com volume, curva de cor ACES. Já existiam: oclusão nos cantos, sombras suaves e brilho das luzes. Só no ULTRA: espelho de água e raios de sol.
+- **Pizzaria:** cada sala tem o seu chão e as suas paredes, com candeeiros no teto.
+- **4 pilotos novos:** Makene (Mítico), Vaz. (Épico), Tiago (Raro, boss do Porto) e Dyaze Preso (Lendário, Queda do Espectro). O Makene e o Vaz. ganham-se com o boss do capítulo até os mapas deles existirem.
