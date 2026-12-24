@@ -36,6 +36,17 @@ namespace ITMJogo
                 else if (p[0] == "pista") Pista(p);
                 else if (p[0] == "grupo") yield return Grupo(p);
                 else if (p[0] == "filme") yield return Filme(p);
+                else if (p[0] == "manda") { Component ob = null; foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.InstanceID)) if (mb.GetType().Name == p[1]) { ob = mb; break; } log.Add("manda " + p[1] + "." + p[2] + (ob == null ? " NÃO HÁ" : "")); if (ob != null) ob.SendMessage(p[2], SendMessageOptions.DontRequireReceiver); }
+                else if (p[0] == "clica")   // clica no primeiro botão visível com este texto
+                {
+                    string alvo = l.Trim().Substring(6).ToUpperInvariant(); bool feito = false;
+                    foreach (var bt in FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.InstanceID))
+                    {
+                        if (!bt.isActiveAndEnabled) continue; bool e = bt.name.ToUpperInvariant() == alvo; foreach (var tx in bt.GetComponentsInChildren<UnityEngine.UI.Text>()) if (tx.text.ToUpperInvariant().Contains(alvo)) e = true;
+                        if (e) { bt.onClick.Invoke(); feito = true; break; }
+                    }
+                    log.Add("clica " + alvo + (feito ? "" : " NÃO ENCONTREI"));
+                }
                 yield return null;
             }
             log.Add("FIM"); File.WriteAllLines(pasta + "log.txt", log.ToArray()); Application.logMessageReceived -= Erros; Time.captureFramerate = 0; Acabou = true;
