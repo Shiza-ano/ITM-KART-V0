@@ -22,7 +22,7 @@ O código tem a versão de 6 capítulos e 30 mapas (mais abaixo). O último mapa
 - Personagens: 30 atuais + 5 novas (uma por mapa) + 1 PERSONALIZÁVEL, sem mapa.
 
 ### Personagens novas (6)
-- **Dyaze Preso** (Lendário): do universo onde o Espectro ganhou; o Espectro mantém-no vivo e obriga-o a ver tudo, por ser o mais resiliente e nunca ter cedido. Correntes, mordaça de ferro, fato queimado, cabelo castanho liso caído; só se veem os olhos. Não fala. Encontra-se na **Queda do Espectro**. O Augusto manda fotos de referência. Skins: **Original** (fato, cabelo impecável, espada de fogo; compra-se) e **Deus da Morte** (recebe-se ao vencer o Reino do Espectro).
+- **Dyaze Preso** (Celestial): do universo onde o Espectro ganhou; o Espectro mantém-no vivo e obriga-o a ver tudo, por ser o mais resiliente e nunca ter cedido. Correntes, mordaça de ferro, fato queimado, cabelo castanho liso caído; só se veem os olhos. Não fala. Encontra-se na **Queda do Espectro**. O Augusto manda fotos de referência. Skins: **Original** (fato, cabelo impecável, espada de fogo; compra-se) e **Deus da Morte** (recebe-se ao vencer o Reino do Espectro).
 - Força (só no jogo): Dyaze Preso < Espectro < Dyaze Deus da Morte < Espectro Imponente.
 - **Vírus** (por onde o Magma saiu do jogo para o nosso mundo), **Makene**, **Tiago** e **Vaz.** (com ponto; os 3 são do ITM, faltam fotos).
 - **Personalizável**, ao estilo LEGO Star Wars TCS: cada personagem ganha dá as suas peças (cabeça, chapéu, corpo, pernas) e há extras como efeitos.

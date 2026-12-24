@@ -56,4 +56,5 @@ Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens 
 ## R0.8 — 24/12 `[?]`
 - **As 12 técnicas de luz e materiais:** relevo e zonas lisas tirados das próprias texturas, luz de borda, pele com luz por baixo, folhas que mexem com o vento e deixam passar o sol, cáusticas no fundo da água, névoa com volume, curva de cor ACES. Já existiam: oclusão nos cantos, sombras suaves e brilho das luzes. Só no ULTRA: espelho de água e raios de sol.
 - **Pizzaria:** cada sala tem o seu chão e as suas paredes, com candeeiros no teto.
-- **4 pilotos novos:** Makene (Mítico), Vaz. (Épico), Tiago (Raro, boss do Porto) e Dyaze Preso (Lendário, Queda do Espectro). O Makene e o Vaz. ganham-se com o boss do capítulo até os mapas deles existirem.
+- **5 pilotos novos e 2 skins:** Makene (Mítico), Vaz. (Épico, n.º 16), Tiago (Raro, n.º 3, boss do Porto), Vírus (Épico, Team Magma) e Dyaze Preso (CELESTIAL, Queda do Espectro). Skins do Dyaze: Original (18 joias) e Deus da Morte (só se ganha ao vencer o Espectro). Makene, Vaz. e Vírus ganham-se com o boss do capítulo até os mapas deles existirem.
+- **Última ronda contra o Espectro:** quando a vida dele chega a 50 (de 100) ou passas 60 % da corrida, ele diz que ganhou; 2,6 s depois as correntes partem-se e acabas a corrida com o Deus da Morte, com 4 s de turbo.

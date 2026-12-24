@@ -243,7 +243,8 @@ namespace ITMPersonagens
                 c.t.gameObject.SetActive(false);
                 chamas.Add(c);
             }
-            for (int anel = 0; anel < 2; anel++)
+            bool baixo = tipo == Tipo.AuraFogo || tipo == Tipo.AuraVirus;   // 24/12: sem orbes à frente da cara
+            for (int anel = 0; anel < (baixo ? 1 : 2); anel++)
                 for (int i = 0; i < 5; i++)
                 {
                     var o = Nova(PrimitiveType.Sphere, Tom(new Color(0.9f, 0.7f, 1f, 1f)));
