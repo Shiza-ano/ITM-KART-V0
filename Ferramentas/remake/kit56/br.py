@@ -60,9 +60,14 @@ def br_salvavidas(m):
     for i in range(8): m.cx('f_k5_tabuas@c8a070',(0,.3*i+.15,2.6-.15*i),(.9,.06,.25))
     m.cil('c_efe9dc',(1.2,4,-1.2),.04,3,6); m.quad('c_d8322a',(1.2,7,-1.2),(1.2,6.2,-1.2),(2.4,6.4,-1.1),(2.4,7.1,-1.1)); m.quad('c_d8322a',(2.4,7.1,-1.1),(2.4,6.4,-1.1),(1.2,6.2,-1.2),(1.2,7,-1.2))
 # ------------------------------------------------ prédios de São Paulo
+def acende(m,r,c,t):
+    """janela acesa com casa lá dentro: tons diferentes, cortinas dos lados ou estore a meio (eram quadrados brancos lisos)"""
+    q=r.random(); a,b=('e_f0bc6a','e_8a5a30') if q<.34 else ('e_c8904e','e_6e4826') if q<.66 else ('e_8e6238','e_4c3420') if q<.84 else ('e_6f86ac','e_34435e'); x,y,z=c; w,h,d=t; m.cx(a,c,t); k=r.random()
+    if k<.5: [m.cx(b,(x+s*w*.37,y,z+.035),(w*.25,h,d)) for s in(-1,1)]
+    elif k<.8: m.cx(b,(x,y+h*.5,z+.035),(w,h*.5,d))
 def predio_sp(m,w,d,and_,estilo,sem,noite=False,loja=True):
     r=random.Random(sem); h1=3.1; H0=4.6 if loja else 3.4; H=H0+h1*and_; cor=r.choice(['cfc6b4','b8b2a6','d8cdb8','9aa4ae','c4a890','a8b4b0','e0d8c8']); cz=r.choice(['6e6a66','8a8078','5a6068']); ja='v_24303e'
-    luz=lambda:r.random()<(.5 if noite else .0)
+    luz=lambda:r.random()<(.36 if noite else .0)
     acesa=['e_ffdf9a','e_ffd27a','e_cfe6ff']
     for l,(ry,off,L) in enumerate(((0,d/2,w),(90,w/2,d),(180,d/2,w),(270,w/2,d))):
         a=math.radians(ry)
@@ -81,7 +86,7 @@ def predio_sp(m,w,d,and_,estilo,sem,noite=False,loja=True):
                     m.quad('c_'+cor,(L/2,0,-.5),(L/2,H-H0,-.5),(-L/2,H-H0,-.5),(-L/2,0,-.5))
                     for f in range(and_):
                         m.cx('c_'+cor,(0,f*h1,-.22),(L,.55,.5))
-                        for i in range(n): m.cx(r.choice(acesa) if luz() else ja,(-L/2+p*(i+.5),f*h1+.55,-.44),(p-.35,h1-.6,.05)); m.cx('c_e8e6e0',(-L/2+p*(i+.5),f*h1+.55,-.4),(.06,h1-.6,.06))
+                        for i in range(n): (acende(m,r,(-L/2+p*(i+.5),f*h1+.55,-.44),(p-.35,h1-.6,.05)) if luz() else m.cx(ja,(-L/2+p*(i+.5),f*h1+.55,-.44),(p-.35,h1-.6,.05))); m.cx('c_e8e6e0',(-L/2+p*(i+.5),f*h1+.55,-.4),(.06,h1-.6,.06))
                     for i in range(n+1): m.cx('c_'+cor,(max(-L/2+.18,min(L/2-.18,-L/2+p*i)),0,-.16),(.36,H-H0,.55))
                 elif estilo==1:  # varandas corridas com guarda de vidro
                     vz=[(p*i+.3,h1*f+.1,p-.6,h1-.75,'n') for f in range(and_) for i in range(n)]; m.parede('c_'+cor,L,H-H0,vz,.3,'c_e8e6e0',barras=(1,0))
@@ -89,7 +94,7 @@ def predio_sp(m,w,d,and_,estilo,sem,noite=False,loja=True):
                         for f in range(and_):
                             for i in range(n):
                                 if (i+f*(sem%2))%2==0: m.cx('c_'+cz,(-L/2+p*(i+.5),h1*f,.65),(p-.1,.18,1.4),b=.03); m.cx('v_86b8c4',(-L/2+p*(i+.5),h1*f+.18,1.3),(p-.2,.95,.05)); m.cx('m_9aa0a8',(-L/2+p*(i+.5),h1*f+1.1,1.3),(p-.15,.06,.08))
-                                if luz(): m.cx(r.choice(acesa),(-L/2+p*(i+.5),h1*f+.3,-.2),(p-.7,h1-1.1,.05))
+                                if luz(): acende(m,r,(-L/2+p*(i+.5),h1*f+.3,-.2),(p-.7,h1-1.1,.05))
                                 elif r.random()<.12: m.cx('c_e8e8e4',(-L/2+p*(i+.12),h1*f+.4,.25),(.8,.55,.45),b=.04)
                 elif estilo==2:  # cortina de vidro
                     m.quad('v_3a5f7a',(L/2,0,0),(L/2,H-H0,0),(-L/2,H-H0,0),(-L/2,0,0))
@@ -97,13 +102,13 @@ def predio_sp(m,w,d,and_,estilo,sem,noite=False,loja=True):
                     for i in range(n+1): m.cx('m_7a8a98',(-L/2+p*i,0,.03),(.08,H-H0,.14))
                     for f in range(and_):
                         for i in range(n):
-                            if luz(): m.cx(r.choice(acesa),(-L/2+p*(i+.5),f*h1+.15,.01),(p-.15,h1-.3,.04))
+                            if luz(): acende(m,r,(-L/2+p*(i+.5),f*h1+.15,.01),(p-.15,h1-.3,.04))
                             elif r.random()<.25: m.cx('v_5f8aa8',(-L/2+p*(i+.5),f*h1+.15,.01),(p-.15,h1-.3,.04))
                 elif estilo==3:  # brise-soleil ondulado (tipo Copan)
                     m.quad('v_2a3644',(L/2,0,-.6),(L/2,H-H0,-.6),(-L/2,H-H0,-.6),(-L/2,0,-.6))
                     for f in range(and_):
                         for q in range(3): m.cx('c_e4dccb',(0,f*h1+q*h1/3,.1),(L,.12,1.5))
-                        if luz(): m.cx(r.choice(acesa),(r.uniform(-L/3,L/3),f*h1+.3,-.55),(p*1.5,h1-.5,.05))
+                        if luz(): acende(m,r,(r.uniform(-L/3,L/3),f*h1+.3,-.55),(p*1.5,h1-.5,.05))
                     for i in(0,n): m.cx('c_e4dccb',(-L/2+L*i/n,0,-.2),(.4,H-H0,1.0))
                 elif estilo==4:  # antigo com frisos
                     vz=[(p*i+p*.28,h1*f+.7,p*.44,1.75) for f in range(and_) for i in range(n)]; m.parede('c_'+cor,L,H-H0,vz,.3,'c_f4f1e8',moldura='c_efe8d8',barras=(0,1))

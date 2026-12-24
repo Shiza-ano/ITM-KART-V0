@@ -34,7 +34,9 @@ def oliveira():
     for m,b,f2 in novos: O.append((m,f2+len(a))); a=np.concatenate([a,b])
     grava('g_oliveira',a,O); print('oliveira',tris('g_oliveira'))
 if __name__=='__main__':
+    q=tuple(sys.argv[1:])
     for f in sorted(glob.glob(KR+'kr_*.bytes')):
         n=os.path.basename(f)[3:-6]
+        if q and not n.startswith(q): continue
         if n.startswith(('sp_predio','mc_belle','mc_torre','pt_casa','lb_loja','lp_cabana')) and not n.endswith('_l'): predio(n)
     if tris('g_oliveira')>12000: oliveira()
