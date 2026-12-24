@@ -93,10 +93,10 @@ M('rk_vr_corpo', '#1a1e26', '#0a0c10', 0.7); M('rk_vr_bota', '#2a3038', '#12161c
 M('rk_do_pele', '#e3b797', None, 0.4); M('rk_do_fato', '#2a2d35', '#15171c', 0.3); M('rk_do_sapato', '#15110f', None, 0.85)
 M('rk_dm_corpo', '#1f1715', '#090605', 0.55); M('rk_dm_olho', '#fff2c0', None, 0.6, 0, '#ffd060', 2.6)
 _FORA = r'^(Buzz\w*|Dentes|Cinto|Fivela|Sorriso%s)$'
-RK_RECOR[94] = [(r'^Antebraco[ED]$', 'vi_pele', 'rk_dp_pedra'), (r'^(Mao|HD_Dedo|HD_Polegar)', 'vi_pele', 'rk_dp_pedra')] + _humano('rk_dp_pele', 'rk_dp_trapo', 'rk_dp_trapo', 'rk_dp_bota', 'rk_dp_bota', 'rk_dy_cabelo', mangas_longas='rk_dp_trapo'); RK_REMOVER[94] = _FORA % ''
+RK_RECOR[94] = [(r'^Antebraco[ED]$', 'vi_pele', 'rk_dp_pedra'), (r'^(Mao|HD_Dedo|HD_Polegar)', 'vi_pele', 'rk_dp_pedra')] + _humano('rk_dp_pele', 'rk_dp_trapo', 'rk_dp_trapo', 'rk_dp_bota', 'rk_dp_bota', 'rk_dy_cabelo', mangas_longas='rk_dp_trapo'); RK_REMOVER[94] = _FORA % '|Sobrancelha[ED]|Brilho|HD_Brilho\\w*'
 RK_RECOR[95] = _humano('rk_vr_corpo', 'rk_vr_corpo', 'rk_vr_corpo', 'rk_vr_bota', 'rk_vr_luz', 'rk_vr_corpo', mangas_longas='rk_vr_corpo'); RK_REMOVER[95] = _FORA % ''
 RK_RECOR[96] = _humano('rk_do_pele', 'rk_do_fato', 'rk_do_fato', 'rk_do_sapato', 'rk_do_sapato', 'rk_dy_cabelo', mangas_longas='rk_do_fato'); RK_REMOVER[96] = r'^(Buzz\w*|Cinto|Fivela)$'
-RK_RECOR[97] = _humano('rk_dm_corpo', 'rk_dm_corpo', 'rk_dm_corpo', 'rk_dm_corpo', 'rk_dm_corpo', 'rk_dy_cabelo', mangas_longas='rk_dm_corpo'); RK_REMOVER[97] = _FORA % ''
+RK_RECOR[97] = _humano('rk_dm_corpo', 'rk_dm_corpo', 'rk_dm_corpo', 'rk_dm_corpo', 'rk_dm_corpo', 'rk_dy_cabelo', mangas_longas='rk_dm_corpo'); RK_REMOVER[97] = _FORA % '|Sobrancelha[ED]|Orelha[ED]?|Brilho|HD_Brilho\\w*'
 
 
 def _nada_rk(gr, pa): return []

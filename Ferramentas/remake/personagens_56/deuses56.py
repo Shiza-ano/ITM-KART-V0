@@ -158,7 +158,10 @@ def pecas(id,malhas):
         def nu(m):
             z=C.raio(math.pi,.80)[2]-.007
             if id==92: m.cx('t_f7f8fb',(0,.665,z+.004),(.25,.215,.012),b=.02); digito(m,'t_0a3a22','1',-.062,.772,.09,.16,.036,z-.006); digito(m,'t_0a3a22','6',.045,.772,.105,.16,.032,z-.006)
-        add('Tronco',nu); return [x for x in L if x[1].S]
+        add('Tronco',nu); a,b=('t_12a35a','t_f7f8fb') if id==92 else ('t_ffe326','t_1c1c20')
+        for s,l in((-1,'E'),(1,'D')):   # meias altas com risca e punhos das mangas
+            add('Canela'+l,lambda m,s=s:(m.torno(a,[(.088,.120),(.0925,.135),(.0930,.215),(.0945,.228),(.0945,.254),(.0850,.262)],(s*.117,0,.009),22),m.torno(b,[(.0945,.226),(.0962,.228),(.0962,.238),(.0945,.240)],(s*.117,0,.009),22),m.torno(b,[(.0938,.206),(.0950,.208),(.0950,.216),(.0938,.218)],(s*.117,0,.009),22)))
+        return [x for x in L if x[1].S]
     if id in(94,96,97):
         modo={94:'preso',96:'original',97:'morte'}[id]; tons={94:['3a2417','4a2f1e','5b3a24','33200f'],96:['5a3820','6e4527','80532f','8f5f36'],97:['1c100a','2a170d','3a1d0c']}[id]
         add('Cabeca',lambda m:cabelo(m,tons,modo,sem=id))
@@ -169,7 +172,15 @@ def pecas(id,malhas):
             for az,lat,d,c in(((-.62,.42,(.3,-1,0),.30),(.70,.05,(-.2,-1,0),.24),(.28,.62,(.4,-1,0),.18),(-.80,-.15,(.3,-1,0),.22)) if forte else ((-.60,.36,(.2,-1,0),.26),(.78,.10,(-.2,-1,0),.18))): fenda(m,f,na(az,lat),d,c,g,r=.0085)
             # marca celestial na testa: losango de fogo
             for e,mt in((1.0,'m_d9a63a'),(.62,'e_ff7a1e')): p,n=f(na(0,.50)); m.prisma(mt,[(0,-.050*e),(.026*e,0),(0,.050*e),(-.026*e,0)],.016/e*.7,tuple(p+n*(.002/e)),rx=-28)
-        add('Cabeca',cara)
+        def olhos(m):
+            for s in(-1,1):
+                if id==94:   # olhar cansado: íris em brasa e pálpebra caída
+                    m.esf('e_ff7a1e',(s*.125,1.372,.317),(.031,.043,.032),14,10); m.esf('c_120805',(s*.125,1.372,.337),(.012,.019,.014),10,8); m.esf('e_fff0c0',(s*.125+.014,1.392,.342),(.009,.009,.008),8,6)
+                    m.esf('p_7e675c',(s*.125,1.424,.306),(.062,.040,.042),14,8,rz=12*s); m.tubo('h_2a1810',[(s*.055,1.512,.312),(s*.12,1.500,.305),(s*.190,1.466,.275)],.013,6)
+                else:
+                    m.esf('e_ffb020',(s*.125,1.378,.303),(.060,.080,.041),16,10); m.esf('e_fffbe6',(s*.122,1.376,.314),(.036,.048,.038),14,10)
+                    m.tubo('c_0a0605',[(s*.030,1.428,.336),(s*.10,1.462,.330),(s*.205,1.508,.268)],.020,7,raios=[.016,.024,.012])
+        add('Cabeca',cara); add('Cabeca',olhos)
     if id==94:
         OURO,OUR2='m_b98a3c','m_8a6530'
         def aureola(m):   # auréola de deus: partida, torta e a descair

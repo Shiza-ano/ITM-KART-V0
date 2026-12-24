@@ -88,23 +88,11 @@ def prep(id,P,G):
         for y in(.72,.645,.57):
             for x in(-1,1): nova(P,'Tronco','BotaoF','Esfera',(x*.085,y,.182),(.030,.030,.016),ou)
         for s,g in((-1,'CanelaE'),(1,'CanelaD')): nova(P,g,'Bridao','CaixaRedonda',(s*.13,.128,.135),(.085,.014,.02),ou,(-20,9*s,0))
-    if id in(92,93):   # futebol: meias altas, punhos das mangas e bola debaixo do braço
-        me,ri=('#12a35a','#ffffff') if id==92 else('#ffe326','#1c1c20'); m1=tinta('meia%d'%id,me); m2=tinta('risca%d'%id,ri); pu=tinta('punho%d'%id,'#12a35a' if id==92 else '#1c1c20'); bb=tinta('bola_b','#f4f4f0',.6); bc=tinta('bola_r','#e8386a',.6); ba=tinta('bola_a','#ffb41e',.6)
-        for s,l in((-1,'E'),(1,'D')):
-            nova(P,'Canela'+l,'MeiaAlta','Cilindro',(s*.119,.180,.004),(.192,.060,.192),m1); nova(P,'Canela'+l,'MeiaCano','Cilindro',(s*.119,.236,.004),(.200,.012,.200),m2)
-            nova(P,'Antebraco'+l,'PunhoM','Cilindro',(s*.309,.748,0),(.196,.010,.196),pu,(0,0,12*s))
     if id in(94,95,96,97):
         rs=tinta('dz_risca%d'%id,{94:'#120d0c',95:'#39ff6a',96:'#2a2420',97:'#ff6a14'}[id])
         for p in um('HD_Risca|RK_RiscaTenis|HD_Atacador'): p['m']=rs
-    if id==94:
-        ol=tinta('dy_olho','#ff7a1e',.8,0,1)
-        for p in um('Olho[ED]$'): nova(P,'Cabeca','IrisDy','Esfera',p['T']+np.array([0,-.004,.014]),p['s']*np.array([.60,.62,.8]),ol)
-        for p in um('Sobrancelha[ED]$'): sg=np.sign(p['T'][0]); p['r']=[0,0,-20*sg]; p['R']=eul(0,0,-20*sg); p['T']=p['T']+np.array([0,.012,.012])   # triste
-    if id==97:
-        ol=tinta('dm_olho','#ffd860',.8,0,1); ob=tinta('dm_pestana','#0a0605',.4)
-        for p in um('Olho[ED]$'): p['m']=ol; nova(P,'Cabeca','IrisDy','Esfera',p['T']+np.array([0,-.002,.012]),p['s']*np.array([.55,.5,.85]),tinta('dm_iris','#fffbe6',.8,0,1))
-        for p in um('Sobrancelha[ED]$'): sg=np.sign(p['T'][0]); p['m']=ob; p['s']=np.array([.17,.045,.06]); p['r']=[0,0,24*sg]; p['R']=eul(0,0,24*sg); p['T']=p['T']+np.array([0,-.035,.022])
-        tira('Brilho|HD_Brilho|Orelha')
+    if id in(94,97): tira('Sobrancelha|Brilho|HD_Brilho')   # olhos e sobrancelhas próprios em deuses56.py
+    if id==97: tira('Orelha')
     return P
 def veia(q,cel=.105,w=.0085,sem=5):
     """rede de fendas (arestas de Voronoi): negativo dentro da fenda"""

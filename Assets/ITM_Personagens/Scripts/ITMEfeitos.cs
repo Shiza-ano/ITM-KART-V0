@@ -320,7 +320,7 @@ namespace ITMPersonagens
             }
             if (luz != null)
             {
-                luz.intensity = 1.2f + pulso * 1.3f + Mathf.PerlinNoise(t * 6f, 0f) * 0.5f;
+                luz.intensity = (1.2f + pulso * 1.3f + Mathf.PerlinNoise(t * 6f, 0f) * 0.5f) * (tipo == Tipo.AuraFogo || tipo == Tipo.AuraVirus ? 0.22f : 1f);   // 24/12: estes já têm luz própria no modelo
                 luz.range = 2.6f * Mathf.Abs(transform.lossyScale.y);
             }
 

@@ -13017,10 +13017,8 @@ namespace ITMPersonagens
             ITMKit.Parte(g9, "OrelhaD", Forma.Esfera, 0.355f, 0.31f, -0.01f, 0f, 0f, 0f, 0.08f, 0.12f, 0.09f, "rk_dp_pele", 0f);
             ITMKit.Parte(g9, "OlhoE", Forma.Esfera, -0.125f, 0.36f, 0.3046f, -4f, -19.28f, 0f, 0.105f, 0.15f, 0.06f, "olho", 0f);
             ITMKit.Parte(g9, "BrilhoE", Forma.Esfera, -0.145f, 0.4f, 0.3169f, 0f, 0f, 0f, 0.032f, 0.032f, 0.02f, "brilho", 0f);
-            ITMKit.Parte(g9, "SobrancelhaE", Forma.CaixaRedonda, -0.125f, 0.475f, 0.2876f, -18f, -21.3f, 8f, 0.13f, 0.03f, 0.035f, "rk_dy_cabelo", 0.5f);
             ITMKit.Parte(g9, "OlhoD", Forma.Esfera, 0.125f, 0.36f, 0.3046f, -4f, 19.28f, 0f, 0.105f, 0.15f, 0.06f, "olho", 0f);
             ITMKit.Parte(g9, "BrilhoD", Forma.Esfera, 0.145f, 0.4f, 0.3169f, 0f, 0f, 0f, 0.032f, 0.032f, 0.02f, "brilho", 0f);
-            ITMKit.Parte(g9, "SobrancelhaD", Forma.CaixaRedonda, 0.125f, 0.475f, 0.2876f, -18f, 21.3f, -8f, 0.13f, 0.03f, 0.035f, "rk_dy_cabelo", 0.5f);
             ITMKit.Parte(g2, "HD_Atacador0", Forma.Cubo, 0f, -0.1453f, 0.0512f, 0f, 0f, 0f, 0.1f, 0.0091f, 0.0139f, "rk_auto_branco", 0f);
             ITMKit.Parte(g2, "HD_Atacador1", Forma.Cubo, 0f, -0.1453f, 0.0884f, 0f, 0f, 0f, 0.1f, 0.0091f, 0.0139f, "rk_auto_branco", 0f);
             ITMKit.Parte(g2, "HD_Atacador2", Forma.Cubo, 0f, -0.1453f, 0.1256f, 0f, 0f, 0f, 0.1f, 0.0091f, 0.0139f, "rk_auto_branco", 0f);
@@ -13228,14 +13226,10 @@ namespace ITMPersonagens
             ITMKit.Parte(g0, "Pescoco", Forma.Cilindro, 0f, 0.38f, 0f, 0f, 0f, 0f, 0.13f, 0.05f, 0.13f, "rk_dm_corpo", 0f);
             ITMKit.Parte(g0, "Gola", Forma.Cilindro, 0f, 0.385f, 0f, 0f, 0f, 0f, 0.21f, 0.025f, 0.19f, "rk_dm_corpo", 0f);
             ITMKit.Parte(g9, "Cabeca", Forma.Esfera, 0f, 0.33f, 0f, 0f, 0f, 0f, 0.74f, 0.68f, 0.68f, "rk_dm_corpo", 0f);
-            ITMKit.Parte(g9, "OrelhaE", Forma.Esfera, -0.355f, 0.31f, -0.01f, 0f, 0f, 0f, 0.08f, 0.12f, 0.09f, "rk_dm_corpo", 0f);
-            ITMKit.Parte(g9, "OrelhaD", Forma.Esfera, 0.355f, 0.31f, -0.01f, 0f, 0f, 0f, 0.08f, 0.12f, 0.09f, "rk_dm_corpo", 0f);
             ITMKit.Parte(g9, "OlhoE", Forma.Esfera, -0.125f, 0.36f, 0.3046f, -4f, -19.28f, 0f, 0.105f, 0.15f, 0.06f, "olho", 0f);
             ITMKit.Parte(g9, "BrilhoE", Forma.Esfera, -0.145f, 0.4f, 0.3169f, 0f, 0f, 0f, 0.032f, 0.032f, 0.02f, "brilho", 0f);
-            ITMKit.Parte(g9, "SobrancelhaE", Forma.CaixaRedonda, -0.125f, 0.475f, 0.2876f, -18f, -21.3f, 8f, 0.13f, 0.03f, 0.035f, "rk_dy_cabelo", 0.5f);
             ITMKit.Parte(g9, "OlhoD", Forma.Esfera, 0.125f, 0.36f, 0.3046f, -4f, 19.28f, 0f, 0.105f, 0.15f, 0.06f, "olho", 0f);
             ITMKit.Parte(g9, "BrilhoD", Forma.Esfera, 0.145f, 0.4f, 0.3169f, 0f, 0f, 0f, 0.032f, 0.032f, 0.02f, "brilho", 0f);
-            ITMKit.Parte(g9, "SobrancelhaD", Forma.CaixaRedonda, 0.125f, 0.475f, 0.2876f, -18f, 21.3f, -8f, 0.13f, 0.03f, 0.035f, "rk_dy_cabelo", 0.5f);
             ITMKit.Parte(g2, "HD_Atacador0", Forma.Cubo, 0f, -0.1453f, 0.0512f, 0f, 0f, 0f, 0.1f, 0.0091f, 0.0139f, "rk_auto_branco", 0f);
             ITMKit.Parte(g2, "HD_Atacador1", Forma.Cubo, 0f, -0.1453f, 0.0884f, 0f, 0f, 0f, 0.1f, 0.0091f, 0.0139f, "rk_auto_branco", 0f);
             ITMKit.Parte(g2, "HD_Atacador2", Forma.Cubo, 0f, -0.1453f, 0.1256f, 0f, 0f, 0f, 0.1f, 0.0091f, 0.0139f, "rk_auto_branco", 0f);
