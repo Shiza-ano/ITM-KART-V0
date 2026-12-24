@@ -50,9 +50,9 @@ namespace ITMJogo
         static void Arranque() { SceneManager.sceneLoaded -= Limpar; SceneManager.sceneLoaded += Limpar; }
         static void Limpar(Scene s, LoadSceneMode m) { Por(Color.black, 0f, 0f, 0, 6f); Shader.SetGlobalFloat("_ITMEspelhoLigado", 0f); }
 
-        public static void Por(Color cor, float densidade, float raios, int passos, float altura)
+        public static void Por(Color cor, float densidade, float raios, int passos, float altura, float maximo = 0.3f)
         {
-            Shader.SetGlobalVector("_ITMNevoaCor", new Vector4(cor.r, cor.g, cor.b, densidade)); Shader.SetGlobalVector("_ITMNevoaRaios", new Vector4(raios, passos, altura, 0f));
+            Shader.SetGlobalVector("_ITMNevoaCor", new Vector4(cor.r, cor.g, cor.b, densidade)); Shader.SetGlobalVector("_ITMNevoaRaios", new Vector4(raios, passos, altura, maximo));
             var t = Resources.Load<Texture2D>("ITM_Shaders/parede_detalhe"); if (t != null) Shader.SetGlobalTexture("_ITMNevoaRuido", t);
         }
 
@@ -61,8 +61,8 @@ namespace ITMJogo
             if (ITMGraficos.Nivel < 1) { Por(Color.black, 0f, 0f, 0, 6f); return; }
             string c = SceneManager.GetActiveScene().name; var f = RenderSettings.fogColor.linear;
             bool guerra = c.Contains("Batalha") || c.Contains("Destruicao") || c.Contains("Lava") || c.Contains("MechaEspectro") || c.Contains("Espectro"), dentro = c.Contains("Pizzaria") || c.Contains("Clube") || c.Contains("Hospital") || c == "ITM_Mecha", serra = c.Contains("Descida") || c.Contains("Evereste") || c.Contains("Porto") || c.Contains("Natal");
-            float d = dentro ? 0.0022f : guerra ? 0.014f : serra ? 0.010f : noite ? 0.007f : tarde ? 0.007f : 0.0035f;
-            Por(f, d, dentro ? 0f : noite ? 0.03f : tarde ? 0.10f : 0.045f, !dentro && ITMGraficos.Nivel >= 3 ? 10 : 0, guerra ? 5f : 4f);
+            float d = dentro ? 0.0022f : guerra ? 0.008f : serra ? 0.0042f : noite ? 0.006f : tarde ? 0.0045f : 0.0022f;
+            Por(f, d, dentro ? 0f : noite ? 0.03f : tarde ? 0.10f : 0.045f, !dentro && ITMGraficos.Nivel >= 3 ? 10 : 0, guerra ? 5f : 4f, guerra ? 0.42f : noite ? 0.34f : 0.24f);
         }
     }
 }

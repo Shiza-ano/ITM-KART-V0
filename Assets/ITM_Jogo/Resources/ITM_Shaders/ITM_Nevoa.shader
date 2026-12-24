@@ -18,7 +18,7 @@ Shader "ITM/Nevoa"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
             float4 _ITMNevoaCor;     // rgb, densidade por metro
-            float4 _ITMNevoaRaios;   // força dos raios, n.º de passos (0 = sem raios), altura da camada, -
+            float4 _ITMNevoaRaios;   // força dos raios, n.º de passos (0 = sem raios), altura da camada, máximo que tapa
             TEXTURE2D(_ITMNevoaRuido); SAMPLER(sampler_ITMNevoaRuido);
             float Ruido(float2 p) { float t = _Time.y; return SAMPLE_TEXTURE2D_LOD(_ITMNevoaRuido, sampler_ITMNevoaRuido, p * 0.011 + float2(t * 0.006, t * 0.0035), 2).r * 0.6 + SAMPLE_TEXTURE2D_LOD(_ITMNevoaRuido, sampler_ITMNevoaRuido, p * 0.029 - float2(t * 0.011, t * 0.004), 2).r * 0.4; }
             half4 frag(Varyings i) : SV_Target
@@ -31,7 +31,7 @@ Shader "ITM/Nevoa"
                 float H = max(_ITMNevoaRaios.z, 0.5), y0 = 3.0;                      // a camada anda com a câmara, 3 m abaixo dela
                 float k = r.y / H; float opt = _ITMNevoaCor.a * exp(-y0 / H) * (abs(k) < 1e-4 ? dist : (1 - exp(-dist * k)) / k);
                 float meio = min(dist * 0.6, 60); opt *= 0.35 + 1.3 * Ruido((cam + r * meio).xz);
-                float f = saturate(1 - exp(-opt)) * smoothstep(6, 30, dist); f = min(f, 0.72);
+                float f = saturate(1 - exp(-opt)) * smoothstep(6, 30, dist); f = min(f, _ITMNevoaRaios.w);
                 half3 c = _ITMNevoaCor.rgb * f;
                 int n = (int)_ITMNevoaRaios.y;
             #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
