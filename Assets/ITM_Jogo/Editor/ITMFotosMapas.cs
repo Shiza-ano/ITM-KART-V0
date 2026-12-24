@@ -259,6 +259,14 @@ namespace ITMJogo.Editor
                 tex = new Texture2D(Largura, Altura, TextureFormat.RGBA32, false);
                 tex.ReadPixels(new Rect(0, 0, Largura, Altura), 0, 0);
                 var px = tex.GetPixels();
+                // 24/12: com céu pintado (panorama), a foto usa as nuvens verdadeiras do mapa
+                Texture2D pan = null; var sb = RenderSettings.skybox;
+                if (sb != null && sb.HasProperty("_MainTex") && sb.GetTexture("_MainTex") != null)
+                {
+                    string cp = AssetDatabase.GetAssetPath(sb.GetTexture("_MainTex"));
+                    if (!string.IsNullOrEmpty(cp) && cp.EndsWith(".png")) { pan = new Texture2D(2, 2, TextureFormat.RGB24, false); if (!pan.LoadImage(File.ReadAllBytes(cp))) { Object.DestroyImmediate(pan); pan = null; } }
+                }
+                float tg = Mathf.Tan(29f * Mathf.Deg2Rad), asp = Largura / (float)Altura; var rq = go.transform.rotation;
                 for (int y = 0; y < Altura; y++)
                 {
                     // degradê do céu: cor do horizonte em baixo, cor do topo em cima
@@ -267,10 +275,16 @@ namespace ITMJogo.Editor
                     {
                         int k = y * Largura + x;
                         Color c = px[k];
+                        if (pan != null && c.a < 0.999f)
+                        {
+                            var dr = (rq * new Vector3((2f * (x + 0.5f) / Largura - 1f) * tg * asp, (2f * (y + 0.5f) / Altura - 1f) * tg, 1f)).normalized;
+                            ceu = pan.GetPixelBilinear(Mathf.Repeat(0.5f - Mathf.Atan2(dr.z, dr.x) / (2f * Mathf.PI), 1f), 1f - Mathf.Acos(Mathf.Clamp(dr.y, -1f, 1f)) / Mathf.PI);
+                        }
                         c = Color.Lerp(ceu, new Color(c.r, c.g, c.b, 1f), Mathf.Clamp01(c.a));
                         c.a = 1f; px[k] = c;
                     }
                 }
+                if (pan != null) Object.DestroyImmediate(pan);
                 tex.SetPixels(px);
                 tex.Apply();
                 RenderTexture.active = antes;
