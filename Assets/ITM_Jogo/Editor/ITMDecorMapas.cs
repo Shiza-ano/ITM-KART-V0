@@ -22,6 +22,7 @@ namespace ITMJogo.Editor
                 var o = new O(objs[i]);
                 // 22/12: "gigante:<id>" = personagem do elenco com s.x metros de altura (ITMGigante monta-o em jogo e nas fotos)
                 if (o.t.StartsWith("gigante:")) { var gg = Grupo(raiz, "Gigante", o.x, o.y, o.z, o.yaw).gameObject.AddComponent<ITMJogo.ITMGigante>(); gg.id = int.Parse(o.t.Substring(8)); gg.altura = o.sx; continue; }
+                if (o.t.StartsWith("piso:") || o.t.StartsWith("forro:")) { PisoForro(estatico, o); continue; }
                 switch (o.t)
                 {
                     // ---- comuns

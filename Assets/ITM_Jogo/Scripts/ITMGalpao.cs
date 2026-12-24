@@ -527,7 +527,7 @@ namespace ITMJogo
             // um kart de exposição no meio do pátio (o que estás a usar) e a rua: casas do Porto e árvores
             var ex = Grupo(g, "Expo", new Vector4(2f, 0f, 27.5f, 30f)); B(ex, PrimitiveType.Cylinder, new Vector3(0, 0.12f, 0), new Vector3(4.6f, 0.12f, 4.6f), M("12224f", 0f, 0.6f)); B(ex, PrimitiveType.Cylinder, new Vector3(0, 0.22f, 0), new Vector3(4.2f, 0.04f, 4.2f), M("ffc23d", 0.4f));
             Colisor(ex, new Vector3(0, 0.6f, 0), new Vector3(3f, 1.2f, 3.4f));
-            var roda = new GameObject("Roda").transform; roda.SetParent(ex, false); roda.localPosition = new Vector3(0, 0.26f, 0); roda.gameObject.AddComponent<ITMGirar>().grausPorSegundo = 18f;
+            var roda = new GameObject("Roda").transform; roda.SetParent(ex, false); roda.localPosition = new Vector3(0, 0.26f, 0); var gira = roda.gameObject.AddComponent<ITMGirar>(); gira.grausPorSegundo = 18f; gira.eixo = Vector3.up;   // 24/12: rodava sobre a frente e o kart ficava de lado
             var v = new GameObject("Kart").transform; v.SetParent(roda, false); v.localScale = Vector3.one * 0.01f * ITMGaragemTeste.EscalaKart * 1.2f;
             int ka = ITMGaragemTeste.KartAtual(); int[] gm; bool ou; ITMGaragemTeste.ProgressoDe(ka, out gm, out ou); ITMGaragemTeste.Vitrine(v, ka, ITMGaragemTeste.SoLenda(ka) ? 5 : ITMGaragemTeste.NivelDeGomos(gm[0] + gm[1] + gm[2] + gm[3]));
             Bairro(g);

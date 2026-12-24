@@ -47,7 +47,7 @@ namespace ITMJogo.Editor
             UnityEditor.GameObjectUtility.SetStaticEditorFlags(chao, UnityEditor.StaticEditorFlags.BatchingStatic);
             var parede = Mat("ParedePizzaria", Color.white, "parede_pizzaria", 0.1f);
             var tabuas = Mat("Tabuas", Color.white, "tabuas", 0.1f);
-            var teto = Mat("TetoPizzaria", new Color(0.22f, 0.2f, 0.22f), null, 0.05f);
+            var teto = Mat("TetoPizzaria2", new Color(0.46f, 0.40f, 0.42f), "k5_painel", 0.05f, null, new Vector2(o.sx / 8f, o.sz / 8f));
             // paredes (caixas viradas para dentro: cada parede é uma caixa fina)
             System.Action<Vector3, Vector3> muro = (c, tam) =>
             {
@@ -73,6 +73,15 @@ namespace ITMJogo.Editor
             var conduta = Mat("Conduta", new Color(0.55f, 0.56f, 0.58f), null, 0.6f, null, null, false, 0.8f);
             foreach (float z in new[] { -hz * 0.5f, hz * 0.4f })
                 j.Add(malhaCilindro, TRS(p + new Vector3(0, h - 2f, z), Quaternion.Euler(0, 0, 90), new Vector3(1.4f, hx, 1.4f)), conduta);
+        }
+
+        // 24/12: cada sala com o SEU chão ("piso:<textura>", por baixo da estrada) e as SUAS paredes ("forro:<textura>", 4 cm por dentro da parede). s.y do piso = metros por ladrilho
+        static void PisoForro(Juntador j, O o)
+        {
+            string tex = o.t.Substring(o.t.IndexOf(':') + 1); bool piso = o.t[0] == 'p'; int c = o.cor & 0xFFFFFF; var cor = new Color(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
+            var m = Mat("Sala_" + tex + "_" + c.ToString("x6"), cor, tex, piso ? 0.32f : 0.14f); var p = new Vector3(o.x, o.y, o.z);
+            if (piso) j.Add(CaixaUV(new Vector3(o.sx, 0.05f, o.sz), o.sy, o.sy, true), TRS(p + Vector3.down * 0.10f, Quaternion.identity, Vector3.one), m);
+            else j.Add(CaixaUV(new Vector3(o.sx, o.sy, 0.06f), o.sz, o.sz, true), TRS(p, Yaw(o.yaw), Vector3.one), m);
         }
 
         static void ParedeInterior(Transform raiz, Juntador j, O o, bool portal)

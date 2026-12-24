@@ -140,6 +140,13 @@ namespace ITMJogo.Editor
                 m.renderQueue = (int)RenderQueue.AlphaTest;
                 m.SetFloat("_Cull", 0f); // dos dois lados
             }
+            // 24/12: TEXTURAS sem normal map próprio passam para o ITM/Parede (relevo tirado da imagem, partes lisas e ásperas, luz de borda); as folhas para o ITM/Folha
+            if (recorte && nome.StartsWith("KR_ta_")) { var sf = Resources.Load<Shader>("ITM_Shaders/ITM_Folha"); if (sf != null) { m.shader = sf; m.renderQueue = (int)RenderQueue.AlphaTest; } }
+            else if (t != null && !recorte && !emissao.HasValue && metal < 0.3f && !m.IsKeywordEnabled("_NORMALMAP"))
+            {
+                var sp = Resources.Load<Shader>("ITM_Shaders/ITM_Parede"); var det = Resources.Load<Texture2D>("ITM_Shaders/parede_detalhe");
+                if (sp != null && det != null) { m.shader = sp; m.SetTexture("_BaseMap", t); m.SetTextureScale("_BaseMap", til); m.SetTexture("_Detalhe", det); m.SetFloat("_Forca", 0.55f); m.SetFloat("_Relevo", 1f); m.SetFloat("_Rugoso", 0.45f); m.SetFloat("_Smoothness", brilho); }
+            }
             if (novo) AssetDatabase.CreateAsset(m, caminho);
             else EditorUtility.SetDirty(m);
             mats[nome] = m;

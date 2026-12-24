@@ -114,6 +114,9 @@ Shader "Custom/SimpleWaterURP"
 
             TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap);
             TEXTURE2D(_FoamNoiseTex); SAMPLER(sampler_FoamNoiseTex);
+            // 24/12: reflexo do mundo (ITMEspelho, só no ULTRA) e cáusticas no fundo
+            TEXTURE2D(_ITMEspelho); SAMPLER(sampler_ITMEspelho); float _ITMEspelhoLigado;
+            float Caustica(float2 p) { float t = _Time.y; float2 a = p * 0.55 + float2(t * 0.35, t * 0.22), b = p * 0.62 - float2(t * 0.28, t * 0.31); a += sin(a.yx * 1.7 + t * 0.6) * 0.45; b += sin(b.yx * 1.9 - t * 0.5) * 0.45; float2 u = abs(frac(a) - 0.5), v = abs(frac(b + 0.37) - 0.5); float d = min(length(u), length(v)); return pow(saturate(d * 1.75), 7) * 2.2; }
 
             // Local version of Unity's classic ComputeScreenPos, kept in-shader
             // so it doesn't depend on which URP version's helper macros exist.
@@ -176,10 +179,14 @@ Shader "Custom/SimpleWaterURP"
                 float3 waterColor = lerp(_ShallowColor.rgb, _DeepColor.rgb, depthFactor);
                 float alpha = lerp(_ShallowColor.a, _DeepColor.a, depthFactor);
 
+                float claro = exp(-depthY * 0.55) * saturate(depthY * 4.0) * saturate(1.0 - surfaceEyeDepth / 90.0);
+                waterColor += _ShallowColor.rgb * Caustica(scenePositionWS.xz) * claro * 1.3; alpha = saturate(alpha + Caustica(scenePositionWS.xz) * claro * 0.25);
+
                 // ---- Reflection (nearest reflection probe / skybox) ----
                 float3 reflectDir = reflect(-viewDir, normalWS);
                 half4 reflectionRaw = SAMPLE_TEXTURECUBE(unity_SpecCube0, samplerunity_SpecCube0, reflectDir);
                 half3 reflectionColor = DecodeHDREnvironment(reflectionRaw, unity_SpecCube0_HDR);
+                if (_ITMEspelhoLigado > 0.5) { float2 ue = screenUV; reflectionColor = lerp(reflectionColor, SAMPLE_TEXTURE2D(_ITMEspelho, sampler_ITMEspelho, saturate(ue + rippleXY * 0.045)).rgb, 0.9); }
                 float3 colorWithReflection = lerp(waterColor, reflectionColor, fresnel * _ReflectionStrength);
 
                 // ---- Foam near shorelines / underwater objects ----

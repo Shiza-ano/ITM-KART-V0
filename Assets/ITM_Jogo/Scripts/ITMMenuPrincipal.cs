@@ -579,7 +579,7 @@ namespace ITMJogo
                 // 22/12 (sonda no Mónaco: 40 ms por imagem, 12 das sombras e 7,5 do SSAO): o mapa das sombras passa de 4096 para 2048
                 // (só o ULTRA fica com 4096) e o SSAO só fica no ALTO e no ULTRA
                 Por(urp, "mainLightShadowmapResolution", n == 3 ? 4096 : n == 0 ? 1024 : 2048);
-                foreach (var f in Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.ScriptableRendererFeature>()) if (f.name.StartsWith("SSAO")) f.SetActive(n >= 2);
+                foreach (var f in Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.ScriptableRendererFeature>()) { if (f.name.StartsWith("SSAO")) f.SetActive(n >= 2); if (f.name == "ITM Nevoa") f.SetActive(n >= 1); }
             }
             QualitySettings.lodBias = Lod[n];
         }
@@ -601,7 +601,7 @@ namespace ITMJogo
         {
             var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
             if (urp != null && guardado) { urp.renderScale = escala0; urp.shadowDistance = sombras0; Cascatas(urp, 4); urp.msaaSampleCount = msaa0; Por(urp, "mainLightShadowmapResolution", mapa0); }
-            foreach (var f in Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.ScriptableRendererFeature>()) if (f.name.StartsWith("SSAO")) f.SetActive(true);
+            foreach (var f in Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.ScriptableRendererFeature>()) if (f.name.StartsWith("SSAO") || f.name == "ITM Nevoa") f.SetActive(true);
             QualitySettings.lodBias = lod0;
         }
     }

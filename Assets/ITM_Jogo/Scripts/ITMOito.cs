@@ -233,9 +233,9 @@ namespace ITMJogo
             var bl = perfil.Add<UnityEngine.Rendering.Universal.Bloom>(true);
             if (bl != null) { bl.threshold.Override(noite ? 0.85f : 1.1f); bl.intensity.Override(noite ? 0.8f : 0.35f); bl.scatter.Override(0.6f); }
             var tm = perfil.Add<UnityEngine.Rendering.Universal.Tonemapping>(true);
-            if (tm != null) tm.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.Neutral);
+            if (tm != null) tm.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.ACES);   // 24/12: curva de cinema (era Neutral); a exposição sobe e o contraste desce para compensar
             var ca = perfil.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
-            if (ca != null) { ca.contrast.Override(noite ? 14f : 17f); ca.saturation.Override(noite ? 12f : 17f); ca.postExposure.Override(noite ? 0.62f : tarde ? 0.12f : 0.18f); }
+            if (ca != null) { ca.contrast.Override(noite ? 2f : 4f); ca.saturation.Override(noite ? 14f : 16f); ca.postExposure.Override(noite ? 1.05f : tarde ? 0.52f : 0.58f); }
             var wb = perfil.Add<UnityEngine.Rendering.Universal.WhiteBalance>(true);
             if (wb != null) { wb.temperature.Override(noite ? -10f : tarde ? 12f : 3f); wb.tint.Override(noite ? 4f : 0f); }
             var lgg = perfil.Add<UnityEngine.Rendering.Universal.LiftGammaGain>(true);
@@ -270,6 +270,7 @@ namespace ITMJogo
                 RenderSettings.ambientGroundColor = new Color(a.r * 0.58f, a.g * 0.52f, a.b * 0.46f);
                 if (sol != null && !noite) sol.intensity *= 1.1f;
             }
+            ITMNevoa.DoMapa(noite, tarde); ITMEspelho.Ligar();   // 24/12
         }
 
         void LateUpdate()

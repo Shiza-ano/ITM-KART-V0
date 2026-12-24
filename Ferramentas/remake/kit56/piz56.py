@@ -176,4 +176,8 @@ def pi_saida(m):   # sinal de saída pendurado por cima das portas
 @mod
 def pi_fios(m):   # luzes de festa de parede a parede (14 m)
     P=[(-7+i*.5,-1.1*(1-((i-14)/14)**2),0) for i in range(29)]; m.tubo(PT,P,.02,4); [m.esf(['e_ff5a4a','e_ffd24a','e_5ae08a','e_5ab0ff','c_3a3a3a'][i%5],(p[0],p[1]-.12,0),(.07,.1,.07),6,5) for i,p in enumerate(P) if 0<i<28]; [m.prisma(CORES[i%7],[(-.16,0),(.16,0),(0,-.36)],.012,(P[i][0]+.25,P[i][1]-.02,.0)) for i in range(1,27,2)]
+@mod
+def pi_lampada(m):
+    """candeeiro industrial pendurado do teto (o teto era um vazio escuro)"""
+    m.tubo('c_1c1c20',[(0,1.0,0),(0,3.4,0)],.035,5); m.torno('c_c8303a',[(.16,1.0),(.2,.86),(.46,.62),(1.0,.22),(1.04,.12)],n=18); m.torno('c_f4ead8',[(1.02,.12),(.98,.2),(.44,.58),(.1,.8)],n=18); m.esf('e_ffe2a8',(0,.34,0),.3,12,8)
 if __name__=='__main__': fazer(sys.argv[1:] or ['pi_'])

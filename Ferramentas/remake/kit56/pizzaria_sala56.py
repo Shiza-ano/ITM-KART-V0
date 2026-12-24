@@ -39,11 +39,12 @@ def parede(sala,ns,passo,longe=16,prob=1.,lados='NSEO'):
                 if poe(n,x,z,ry,longe=longe if n!='arcade' else 1.5): t+=w+passo*r.uniform(.6,1.4); ok=True; break
             if ok is False: t+=2.5
 def meio(sala,ns,q,dmin=2.4,dmax=15,longe=17,vira=True):
+    if dmax<=17: q=round(q*1.7); longe*=.72; dmax=34 if sala not in(C1,C2,C3) else 15
     x0,x1,z0,z1=sala; idx=[i for i in range(P.N) if x0<P.P[i,0]<x1 and z0<P.P[i,2]<z1]; f=0; L=list(ns)
     if not idx: return
     for t in range(q*60):
         if f>=q: break
-        i=r.choice(idx); ld=r.choice((-1,1)); x,z=c.lado(i,ld*(P.W[i]+dmin+(dmax-dmin)*r.random()**1.25)); n=L[t%len(L)]
+        i=r.choice(idx); ld=r.choice((-1,1)); x,z=c.lado(i,ld*(P.W[i]+dmin+(dmax-dmin)*r.random()**1.5)); n=L[t%len(L)]
         if not(x0+3<x<x1-3 and z0+3<z<z1-3) or any(math.dist((x,z),p)<8 for p in port): continue
         d,k=P.arvore.query((x,z)); ry=math.degrees(math.atan2(P.P[k,0]-x,P.P[k,2]-z))+r.uniform(-28,28) if vira else r.uniform(0,360)
         if poe(n,x,z,ry,longe=longe): f+=1
@@ -78,6 +79,29 @@ for x in range(-82,100,20):
 for x,z in((-62,-30),(-42,-70),(-62,-120),(42,-40),(62,-90),(42,-140),(118,20),(138,60),(118,100),(98,-150),(138,-130),(178,-150)): c.add('g_kr:pi_fios',x,11.0,z,0,(1.43,1,1))
 for o in list(O):
     if o['t']=='portal': c.add('g_kr:pi_saida',o['p'][0],7.35,o['p'][2],o['r'],(1.25,1,1))
+# 24/12: cada sala com o seu chão e as suas paredes, e candeeiros a sério no teto
+SALAS=dict(OFI=((-202,-100,60,150),'rk_betao','c8c2ba',5,'k5_tijolo','b0705a',4),ENS=((-202,-100,-20,60),'k5_tabuas','c89a68',4.5,'k5_tabuas','5a8a9a',5),ARM=((-202,-70,-180,-20),'rk_betao','9a948c',6,'k5_tijolo','8a8078',4),
+ COZ=((70,202,-100,-10),'k5_vinil','e8e4dc',5,'azulejo_balneario','f0ece0',4),WC1=((150,202,-10,70),'azulejo_balneario','a8d0d0',3,'azulejo_balneario','8ac8c4',3),WC2=((150,202,70,150),'azulejo_balneario','e0c0c8',3,'azulejo_balneario','e8a8b4',3),
+ PRE=((70,202,-180,-100),'alcatifa','ff9a8a',9,None,'',0),SEG=((-30,30,-180,-110),'k5_painelchao','a0a4b0',4,'k5_painel','8a90a0',5))
+cor=lambda h:int(h,16)
+for k_,((x0,x1,z0,z1),ch,cc,m_,pa,cp,mp) in SALAS.items(): c.add('piso:'+ch,(x0+x1)/2,0,(z0+z1)/2,0,(x1-x0,m_,z1-z0),cor(cc))
+def sala_de(x,z): return next((k_ for k_,v in SALAS.items() if v[0][0]<x<v[0][1] and v[0][2]<z<v[0][3]),None)
+def forra(px,pz,yaw,L,esp,y0,h,lados=(1,-1)):
+    a=math.radians(yaw); ux,uz=math.cos(a),-math.sin(a); nx,nz=math.sin(a),math.cos(a)
+    for s_ in lados:
+        ini=None; ant=None; N_=max(1,int(L))
+        for i in range(N_+1):
+            u=-L/2+L*(i+.5)/N_; k_=sala_de(px+ux*u+nx*s_*1.5,pz+uz*u+nz*s_*1.5) if i<N_ else None
+            if k_!=ant:
+                if ant and SALAS[ant][4]:
+                    a0,a1=-L/2+L*ini/N_,-L/2+L*i/N_; mu=(a0+a1)/2; v=SALAS[ant]; c.add('forro:'+v[4],px+ux*mu+nx*s_*(esp/2+.04),y0,pz+uz*mu+nz*s_*(esp/2+.04),yaw,(a1-a0,h,v[6]),cor(v[5]))
+                ini=i; ant=k_
+for o in list(O):
+    if o['t']=='parede': forra(o['p'][0],o['p'][2],o['r'],o['s'][0],o['s'][2],0,12)
+    elif o['t']=='portal': forra(o['p'][0],o['p'][2],o['r'],o['s'][0],o['s'][2]+.2,9.3,2.7)
+forra(0,150,0,404,0,0,12,(-1,)); forra(0,-180,0,404,0,0,12,(1,)); forra(202,-15,90,330,0,0,12,(-1,)); forra(-202,-15,90,330,0,0,12,(1,))
+for x in range(-190,200,20):
+    for z in range(-168,146,24): c.add('g_kr:pi_lampada',x,8.4,z,0,(1.1,1,9))
 k=0
 for x0,x1,z0,z1 in(SAL,C1,C2,C3,PRE,OFI):
     for a in(90,270):

@@ -65,7 +65,13 @@ Shader "ITM/Vivo"
                 d.shadowCoord = TransformWorldToShadowCoord(i.ws); d.fogCoord = i.fog; d.bakedGI = SampleSH(d.normalWS); d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs); d.shadowMask = half4(1, 1, 1, 1);
                 SurfaceData s = (SurfaceData)0;
                 s.albedo = cor; s.metallic = metal; s.smoothness = liso; s.occlusion = 1; s.alpha = 1; s.emission = cor * luz * _Brilho;
-                half4 r = UniversalFragmentPBR(d, s); r.rgb = MixFog(r.rgb, i.fog); return half4(r.rgb, 1);
+                half4 r = UniversalFragmentPBR(d, s);
+                // 24/12: PELE — a luz entra e sai avermelhada na passagem para a sombra; e luz de borda do céu em tudo
+                Light sol = GetMainLight(d.shadowCoord); float nl = dot(d.normalWS, sol.direction); half nv = saturate(dot(d.normalWS, d.viewDirectionWS));
+                half pl = step(srgb.b, srgb.g) * step(srgb.g, srgb.r) * smoothstep(0.10, 0.2, srgb.r - srgb.b) * smoothstep(0.62, 0.45, (srgb.r - srgb.b) / max(srgb.r, 0.01)) * (1 - metal);
+                half passa = saturate(nl * 0.5 + 0.5); passa = passa * passa - saturate(nl); r.rgb += cor * sol.color * saturate(passa) * half3(0.55, 0.17, 0.09) * pl * (0.4 + 0.6 * sol.shadowAttenuation);
+                r.rgb += pow(1 - nv, 4) * (cor * 0.5 + 0.10) * SampleSH(float3(0, 1, 0)) * 0.45;
+                r.rgb = MixFog(r.rgb, i.fog); return half4(r.rgb, 1);
             }
             ENDHLSL
         }

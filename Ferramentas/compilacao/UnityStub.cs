@@ -330,6 +330,7 @@ namespace UnityEngine
     }
     public struct Matrix4x4
     {
+        public float m11, m13;
         public static Matrix4x4 Translate(Vector3 v) { return default(Matrix4x4); }
         public static Matrix4x4 Scale(Vector3 v) { return default(Matrix4x4); }
         public static Matrix4x4 identity;
@@ -869,6 +870,8 @@ namespace UnityEngine
         public static int PropertyToID(string n) { return 0; }
         public static void SetGlobalColor(string n, Color c) { }
         public static void SetGlobalFloat(string n, float f) { }
+        public static void SetGlobalVector(string n, Vector4 v) { }
+        public static void SetGlobalTexture(string n, Texture t) { }
     }
     public class Material : Object
     {
@@ -1209,7 +1212,7 @@ namespace UnityEngine
     public enum CameraType { Game = 1, SceneView = 2, Preview = 4, VR = 8, Reflection = 16 }
     public static class GL { public static bool invertCulling { get; set; } }
     public class Camera : Behaviour
-    {
+    { public Matrix4x4 worldToCameraMatrix { get; set; } public Matrix4x4 CalculateObliqueMatrix(Vector4 p) { return default(Matrix4x4); } 
         public CameraType cameraType { get; set; }
         public Matrix4x4 projectionMatrix { get; set; }
         public void ResetProjectionMatrix() { }
@@ -1826,7 +1829,7 @@ namespace UnityEngine.Rendering.Universal
     public class LiftGammaGain : UnityEngine.Rendering.VolumeComponent { public UnityEngine.Rendering.Vector4Parameter lift; public UnityEngine.Rendering.Vector4Parameter gamma; public UnityEngine.Rendering.Vector4Parameter gain; }
     public class UniversalRenderPipelineAsset : ScriptableObject { public float renderScale { get; set; } public float shadowDistance { get; set; } public int shadowCascadeCount { get; set; } public int msaaSampleCount { get; set; } }   // V2.1r
     public abstract class ScriptableRendererFeature : ScriptableObject { public bool isActive { get { return true; } } public void SetActive(bool active) { } }
-    public class UniversalAdditionalCameraData : MonoBehaviour { public bool renderPostProcessing { get; set; } }
+    public class UniversalAdditionalCameraData : MonoBehaviour { public bool renderShadows { get; set; }  public bool renderPostProcessing { get; set; } }
     public static class CameraExtensions { public static UniversalAdditionalCameraData GetUniversalAdditionalCameraData(this Camera c) { return null; } }
 }
 
