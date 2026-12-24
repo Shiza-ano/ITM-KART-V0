@@ -172,6 +172,11 @@ namespace ITMJogo
             magma.localRotation = Quaternion.Euler(-18f * dor + 12f * (m1 + m2) + 16f * ch - 10f * re, -90f, 0f); magma.localScale = Vector3.one; if (rm != null) { R(rm.canelaE, 20f + 44f * sa); R(rm.canelaD, 20f + 44f * sa + 14f * ch); R(rm.tronco, 5f + 7f * (m1 + m2), 20f * m1 - 20f * m2); }
             Afastar(ro > 0f && ro < 1f ? 0.45f * Mathf.Sin(ro * Mathf.PI) : 0f);
             Corpo(rm, -58f + 10f * g - 40f * m1 - 44f * ch - 85f * re, -58f - 10f * g - 40f * m2 - 44f * ch - 85f * re, -66f + 62f * m1 + 60f * ch + 40f * re, -66f + 62f * m2 + 60f * ch + 40f * re, 4f - 20f * dor, 14f - 24f * sa, -14f - 24f * sa);
+            if (rd != null && rm != null && rd.cabeca != null && rm.cabeca != null)   // 24/12: as cabeças também não se atravessam (no choque ficam testa com testa)
+            {
+                Vector3 cd = transform.InverseTransformPoint(rd.cabeca.TransformPoint(0f, 0.33f, 0f)), cm = transform.InverseTransformPoint(rm.cabeca.TransformPoint(0f, 0.33f, 0f)); float dy = Mathf.Min(0.9f, Mathf.Abs(cd.y - cm.y));
+                float falta = Mathf.Sqrt(0.98f * 0.98f - dy * dy) - (cm.x - cd.x); if (falta > 0f) { dino.localPosition += Vector3.left * falta * 0.5f; magma.localPosition += Vector3.right * falta * 0.5f; }
+            }
             if (Passou(t, 1.45f)) Faiscas(new Vector3(0.45f, 1.35f, 0f), "ffd84a", 12); if (Passou(t, 3.2f)) Faiscas(new Vector3(-0.45f, 1.35f, 0f), "ff6a2a", 12);
             if (Passou(t, 5.5f)) Faiscas(new Vector3(0f, 1.3f, 0f), "ffffff", 18); if (ch > 0.7f && Time.frameCount % 7 == 0) Faiscas(new Vector3(0f, 1.25f, 0f), g > 0f ? "6ab8ff" : "ff8a3a", 2);
             ant = t;
