@@ -98,6 +98,11 @@ namespace ITMJogo
             /* 36 Aurélio Supremo · MÍTICO */ P("AURA MÁXIMA", "aura de 9 m durante 6 s que afasta os karts + mais velocidade", AURA, 1, Fx(AURA, 9f, 6f)),
             /* 37 Francisco Moedas · S. R. */ P("MOEDAS FALSAS", "+3 moedas e 5 moedas falsas atrás (quem apanhar roda)", FALSAS, 1, Fx(FALSAS, 5f, 20f)),
             /* 38 Yumi Hoshino · ÉPICO */     P("PÁGINA EM BRANCO", "apaga o item (ou o poder) dos 3 karts da frente + turbo", APAGAR, 1, Fx(APAGAR, 3f)),
+            // 24/12: bases 91–94 (ver ITMSkins.Linha)
+            /* 91 Makene · MÍTICO */          P("SCROLL INFINITO", "os 2 da frente ficam a olhar para o telemóvel: aos ziguezagues 5 s", HIPN, 1, Fx(HIPN, 2f, 5f)),
+            /* 92 Vaz. · ÉPICO */             P("REMATE EM ARCO", "a bola acerta no kart da frente e faz tabela até mais 2", RICO, 1, Fx(RICO, 3f)),
+            /* 93 Tiago · RARO */             P("FINTA DE FUTSAL", "4 s a passar pelo meio dos karts sem ninguém lhe tocar", INTANG, 1, Fx(INTANG, 0f, 4f)),
+            /* 94 Dyaze Preso · LENDÁRIO */   P("BRASA ACORRENTADA", "turbo de 3,5 s que deixa um rasto de brasas (9 s)", LAVA, 1, Fx(LAVA, 13f, 3.5f)),
         };
 
         // v0.9o EQUILÍBRIO: os poderes mais fortes recarregam mais devagar (Comum 45 s ... Celestial 70 s), para todos usarem o
@@ -109,9 +114,9 @@ namespace ITMJogo
             if (!recargasFeitas)
             {
                 recargasFeitas = true;
-                for (int i = 0; i < porPiloto.Length; i++) porPiloto[i].recarga = RecargaRaridade[Mathf.Clamp((int)ITMClasses.RaridadeDe(i), 0, RecargaRaridade.Length - 1)];
+                for (int i = 0; i < porPiloto.Length; i++) porPiloto[i].recarga = RecargaRaridade[Mathf.Clamp((int)ITMClasses.RaridadeDe(i > 38 ? i + 52 : i), 0, RecargaRaridade.Length - 1)];
             }
-            int b = ITMSkins.Base(Mathf.Abs(piloto));
+            int b = ITMSkins.Linha(Mathf.Abs(piloto));
             return porPiloto[b >= 0 && b < porPiloto.Length ? b : 0];   // as skins usam o poder da base (REMAKE: também as skins 39–90)
         }
         public static int Total { get { return porPiloto.Length; } }

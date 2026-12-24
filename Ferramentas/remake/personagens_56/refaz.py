@@ -88,7 +88,26 @@ def prep(id,P,G):
         for y in(.72,.645,.57):
             for x in(-1,1): nova(P,'Tronco','BotaoF','Esfera',(x*.085,y,.182),(.030,.030,.016),ou)
         for s,g in((-1,'CanelaE'),(1,'CanelaD')): nova(P,g,'Bridao','CaixaRedonda',(s*.13,.128,.135),(.085,.014,.02),ou,(-20,9*s,0))
+    if id in(92,93):   # futebol: meias altas, punhos das mangas e bola debaixo do braço
+        me,ri=('#12a35a','#ffffff') if id==92 else('#ffe326','#1c1c20'); m1=tinta('meia%d'%id,me); m2=tinta('risca%d'%id,ri); pu=tinta('punho%d'%id,'#12a35a' if id==92 else '#1c1c20'); bb=tinta('bola_b','#f4f4f0',.6); bc=tinta('bola_r','#e8386a',.6); ba=tinta('bola_a','#ffb41e',.6)
+        for s,l in((-1,'E'),(1,'D')):
+            nova(P,'Canela'+l,'MeiaAlta','Cilindro',(s*.122,.185,.006),(.232,.056,.232),m1); nova(P,'Canela'+l,'MeiaCano','Cilindro',(s*.122,.238,.006),(.240,.012,.240),m2)
+            nova(P,'Antebraco'+l,'PunhoM','Cilindro',(s*.307,.752,0),(.232,.010,.226),pu,(0,0,12*s))
+        c=np.array([.435,.545,.075]); nova(P,'AntebracoD','BolaF','Esfera',c,(.25,.25,.25),bb); r_=np.random.default_rng(4)
+        for k in range(9):
+            v=r_.normal(0,1,3); v/=np.linalg.norm(v); a_=math.degrees(math.atan2(v[0],v[2])); e_=-math.degrees(math.asin(v[1])); nova(P,'AntebracoD','BolaR','CaixaRedonda',c+v*.121,(.12 if k%2 else .05,.03 if k%2 else .09,.014),bc if k%3 else ba,(e_,a_,0),.5)
+    if id==94:
+        ol=tinta('dy_olho','#ff7a1e',.8,0,1)
+        for p in um('Olho[ED]$'): nova(P,'Cabeca','IrisDy','Esfera',p['T']+np.array([0,-.004,.014]),p['s']*np.array([.60,.62,.8]),ol)
     return P
+def veia(q,cel=.105,w=.0085,sem=5):
+    """rede de fendas (arestas de Voronoi): negativo dentro da fenda"""
+    g=np.random.default_rng(sem).random((16,16,16,3)).astype('f4'); u=q/cel; b=np.floor(u).astype(int); f1=np.full(q.shape[:-1],9.,'f4'); f2=f1.copy()
+    for i in(-1,0,1):
+        for j in(-1,0,1):
+            for k in(-1,0,1):
+                c=b+np.array([i,j,k]); d=np.linalg.norm(c+g[c[...,0]&15,c[...,1]&15,c[...,2]&15]-u,axis=-1); f2=np.where(d<f1,f1,np.minimum(f2,d)); f1=np.minimum(f1,d)
+    n=np.sin(q[...,0]*17+q[...,1]*9)+np.sin(q[...,1]*14-q[...,2]*19); return (f2-f1)*cel*.5-w*(.55+.35*n)
 KUMA=(1,44,45)
 def faz(id):
     global SAI; SAI=[]; nome,P,G=le(id); 
@@ -246,6 +265,9 @@ def faz(id):
             usado|={p['i'] for p in mao}|{p['i'] for p in gr}
         surf=lambda p:np.minimum(corp(p),np.minimum(anc(p),np.minimum(perna(p,1,None),perna(p,-1,None))))
         orS=lambda p:np.minimum(sdf(tr,p),np.min([sdf(q,p) for q in anca],0) if anca else 9)
+        if id==94:   # veias de lava: barriga, costas e pernas (o peito fica com o fato queimado)
+            br=lambda v:(lambda t:np.array([1,.22,.03])+(np.array([1,.74,.20])-np.array([1,.22,.03]))*t[:,None])(np.clip(-veia(v)/.006,0,1))
+            for nm,y0,y1 in(('BrasaT',.505,.93),('Perna_brasa',.13,.50)): malha(nm,lambda q,y0=y0,y1=y1:smax(np.abs((corp if y0>.5 else surf)(q)-.001)-.004,np.maximum(np.maximum(veia(q)+.010*ss(.70,.93,q[...,1]),y0-q[...,1]),q[...,1]-y1),.002),(-.42*kx,y0-.02,-.30*kz),(.42*kx,y1+.02,.30*kz),.0050,br,'luz',7000)
         zs=np.linspace(.0,.5,400)
         for p in corpo:
             if p['i'] in usado: continue

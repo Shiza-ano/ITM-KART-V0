@@ -27,8 +27,11 @@ namespace ITMJogo
             cam = new GameObject("Camara Estudio").AddComponent<Camera>(); cam.enabled = false; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
             cam.allowHDR = false; cam.nearClipPlane = 0.05f; cam.farClipPlane = 60f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.62f, 0.64f, 0.72f); RenderSettings.fog = false;
+            // teste/estudio_ids.txt: só estas personagens (ids separados por espaços), sem karts nem decoração
+            string fi = Application.dataPath + "/_Recursos/Extra~/teste/estudio_ids.txt"; var so = File.Exists(fi) ? new HashSet<string>(File.ReadAllText(fi).Split(' ', '\n', '\r')) : null;
             for (int id = 0; id < ITMElenco.Total; id++)
             {
+                if (so != null && !so.Contains(id.ToString())) continue;
                 for (int v = 0; v < 6; v++)
                 {
                     if (v > 0 && (!ITMSkins.EBase(id) || !ITMVariantes.Existe(id, v))) continue;
@@ -47,7 +50,7 @@ namespace ITMJogo
                     Destroy(p); yield return null;
                 }
             }
-            for (int k = 0; k < ITMGaragemTeste.Total; k++)
+            for (int k = 0; so == null && k < ITMGaragemTeste.Total; k++)
             {
                 var g = new GameObject("K").transform; g.SetParent(mesa, false); g.localScale = Vector3.one * 0.01f; g.localRotation = Quaternion.Euler(0f, 38f, 0f);
                 try { ITMGaragemTeste.Vitrine(g, k, 5); } catch (System.Exception e) { linhas.Add("ERRO kart " + k + " " + e.Message); }
@@ -55,6 +58,7 @@ namespace ITMJogo
             }
             foreach (var d in ITMGalpao.Decos)
             {
+                if (so != null) break;
                 var g = new GameObject("D").transform; g.SetParent(mesa, false); bool ok = false;
                 try { ok = ITMGalpaoMoveis.Por(d.id, g, 9f); } catch (System.Exception e) { linhas.Add("ERRO deco " + d.id + " " + e.Message); }
                 yield return null; if (ok) { g.localRotation = Quaternion.Euler(0f, 30f, 0f); Foto(g.gameObject, 480, 480, 28f, 20f, "d_" + d.id, null); }

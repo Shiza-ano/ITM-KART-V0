@@ -26,6 +26,7 @@ namespace ITMJogo
             3, 5, 5, 3, 0,      // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
             3, 4, 3, 4,         // v0.9q Mei Vox, Rui Turbo, Mei Sakura (skin), Rui Retro (skin)
             4, 3, 3, 3, 3,      // REMAKE: O Doutor, Prepúcio Lopez, Aurélio Supremo, Francisco Moedas, Yumi Hoshino (as skins 39–90 usam a da base)
+            2, 4, 4, 5,         // 24/12 (ids 91–94, ver Linha): Makene, Vaz., Tiago, Dyaze Preso
         };
         // V2.1 MODO HISTÓRIA: a raridade passa a dizer quão longe estás na história (biomas Porto → Espectro); o boss de cada
         // bioma fica um nível acima. Exceções pedidas pelo Augusto: Espectro CELESTIAL, Dino LENDÁRIO, Magma MÍTICO.
@@ -40,6 +41,7 @@ namespace ITMJogo
             Raridade.Lendario, Raridade.Lendario, Raridade.Epico, Raridade.SuperRaro, Raridade.Raro,   // Mentelisa, Dragão Azul, Gavião (V2.1p: Épico), Coxinha, Paula (V2.1n: Atlântico)
             Raridade.Mitico, Raridade.Mitico, Raridade.Mitico, Raridade.Mitico,   // Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
             Raridade.Epico, Raridade.Raro, Raridade.Mitico, Raridade.SuperRaro, Raridade.Epico,   // REMAKE: O Doutor, Prepúcio Lopez, Aurélio Supremo, Francisco Moedas, Yumi Hoshino
+            Raridade.Mitico, Raridade.Epico, Raridade.Raro, Raridade.Lendario,   // 24/12: Makene, Vaz., Tiago, Dyaze Preso
         };
 
         // ------------------------------------------------------------ PESO (v0.6.2, estilo Mario Kart Wii)
@@ -59,6 +61,7 @@ namespace ITMJogo
             Peso.Leve, Peso.Pesado, Peso.Leve, Peso.Leve, Peso.Leve,           // Mentelisa, Dragão Azul, Gavião, Coxinha, Paula
             Peso.Leve, Peso.Medio, Peso.Leve, Peso.Medio,                       // v0.9q Mei Vox, Rui Turbo, Mei Sakura, Rui Retro
             Peso.Medio, Peso.Leve, Peso.Medio, Peso.Medio, Peso.Leve,           // REMAKE: O Doutor, Prepúcio Lopez, Aurélio Supremo, Francisco Moedas, Yumi Hoshino
+            Peso.Pesado, Peso.Medio, Peso.Leve, Peso.Pesado,                    // 24/12: Makene, Vaz., Tiago, Dyaze Preso
         };
         //                                         leve   médio  pesado
         public static readonly float[] PesoVelocidade = { 0.98f, 1f, 1.02f };   // v0.6.4: diferenças pequenas (velocidades comparáveis)
@@ -66,7 +69,7 @@ namespace ITMJogo
         public static readonly float[] PesoViragem = { 1.08f, 1f, 0.94f };
         public static readonly float[] PesoMassa = { 0.7f, 1f, 1.4f };        // nos choques entre karts
 
-        public static Peso PesoDe(int id) { id = ITMSkins.Base(id); return id >= 0 && id < pesos.Length ? pesos[id] : Peso.Medio; }
+        public static Peso PesoDe(int id) { id = ITMSkins.Linha(id); return id >= 0 && id < pesos.Length ? pesos[id] : Peso.Medio; }
 
         public static string TextoPeso(int id)
         {
@@ -109,9 +112,9 @@ namespace ITMJogo
         public static string NomeRaridadeKart(string chave) { return NomesRaridade[(int)RaridadeKart(chave)]; }
         public static Color CorRaridadeKart(string chave) { return ITMUI.Hex(CoresRaridade[(int)RaridadeKart(chave)]); }
 
-        public static int Classe(int id) { id = ITMSkins.Base(id); return id >= 0 && id < classe.Length ? classe[id] : 3; }
+        public static int Classe(int id) { id = ITMSkins.Linha(id); return id >= 0 && id < classe.Length ? classe[id] : 3; }
         // v0.9o: uma SKIN tem a raridade (e o preço e o poder) da personagem base
-        public static Raridade RaridadeDe(int id) { id = ITMSkins.Base(id); return id >= 0 && id < raridade.Length ? raridade[id] : Raridade.Comum; }
+        public static Raridade RaridadeDe(int id) { id = ITMSkins.Linha(id); return id >= 0 && id < raridade.Length ? raridade[id] : Raridade.Comum; }
         // 23/12 ALTURAS (escolha do Augusto: diferenças pequenas, por família). As skins têm a altura da personagem base.
         //   humanos 1,50 m · entidades 1,62 m (Espectro, .PNG Guy, Mentelisa) · monstros 1,75 m (Dino, Magma, Dragão, Kuma, Animatronic)
         //   outros 1,35 m (Francesinha, Coxinha, Gavião). Usadas no galpão e no pódio.
@@ -220,6 +223,9 @@ namespace ITMJogo
             new[] { 37, 87, 88 },   // Francisco Moedas · Cripto · Natal
             new[] { 38, 89, 90 },   // Yumi Hoshino · Inverno · Clube de Leitura
         };
+
+        // 24/12: linha das tabelas por personagem (classe, raridade, peso, poder): as bases 91–94 vêm logo a seguir à 38 (39–90 são skins)
+        public static int Linha(int id) { id = Base(id); return id >= 91 ? id - 52 : id; }
 
         // v0.9p: personagens que saíram do jogo (o número fica, para não estragar escolhas e compras guardadas)
         public static bool Removido(int id) { return id == 7; }   // Indian Pride

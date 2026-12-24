@@ -269,7 +269,7 @@ namespace ITMJogo
                     break;
                 }
             }
-            if (id >= ITMEmote.PrimeiroRK) IniciarRK();   // REMAKE: emotes das bases e skins novas
+            id = ITMEmote.ComoRK(id); if (id >= ITMEmote.PrimeiroRK) IniciarRK();   // REMAKE: emotes das bases e skins novas
         }
 
         void OnDestroy()

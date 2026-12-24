@@ -323,6 +323,12 @@ namespace ITMJogo
         void Start()
         {
             modelo = new GameObject("Modelo").transform; modelo.SetParent(transform, false);
+            if (ITMSkins.Base(ITMPista.PilotoDe(dono)) == 92)   // Vaz.: é uma bola de futebol
+            {
+                ITMPowerups.Peca(PrimitiveType.Sphere, modelo, Vector3.zero, Vector3.one * 0.85f, new Color(0.96f, 0.96f, 0.93f));
+                for (int k = 0; k < 8; k++) { var v = Quaternion.Euler(k * 47f, k * 90f, 0f) * Vector3.forward; ITMPowerups.Peca(PrimitiveType.Sphere, modelo, v * 0.34f, Vector3.one * 0.24f, k % 2 == 0 ? new Color(0.9f, 0.2f, 0.4f) : new Color(0.1f, 0.1f, 0.14f)); }
+                Proximo(dono); return;
+            }
             ITMPowerups.Peca(PrimitiveType.Cube, modelo, Vector3.zero, new Vector3(0.5f, 0.08f, 1.1f), new Color(0.15f, 0.75f, 0.35f));
             ITMPowerups.Peca(PrimitiveType.Cube, modelo, new Vector3(0, 0.08f, 0.15f), new Vector3(0.42f, 0.05f, 0.08f), new Color(1f, 0.85f, 0.1f));
             Proximo(dono);

@@ -22,6 +22,7 @@ namespace ITMJogo
             "DOCES OU TRAVESSURAS", "SALTO NO RALI", "RECEITA MÉDICA", "BRONZEADO", "KICKFLIP",                 // 79–83
             "SERENATA", "POLEGAR IMPERIAL", "AURA SOMBRIA", "TO THE MOON", "PRENDA SURPRESA",                   // 84–88
             "BOLA DE NEVE", "MARCADOR",                                                                         // 89–90
+            "SÓ MAIS UM VÍDEO", "TOQUES E GOLO", "FINTA E GOLO", "BRASAS",                                       // 91–94 (24/12)
         };
 
         // fim de cada fase (s); a última é a duração do ciclo
@@ -39,7 +40,10 @@ namespace ITMJogo
             new[] { 1.4f, 2.6f, 4.2f }, new[] { 2.4f, 3.2f, 4.4f }, new[] { 1.4f, 2.8f, 4.2f }, new[] { 1.6f, 3.0f, 4.4f }, new[] { 1.0f, 1.8f, 2.6f, 3.8f },
             new[] { 2.6f, 3.4f, 4.6f }, new[] { 1.4f, 2.6f, 3.6f, 4.8f }, new[] { 1.4f, 3.0f, 4.4f }, new[] { 1.4f, 2.6f, 4.4f }, new[] { 1.4f, 2.2f, 3.6f, 4.4f },
             new[] { 1.4f, 2.0f, 3.0f, 4.4f }, new[] { 2.0f, 3.0f, 4.4f },
+            new[] { 1.4f, 2.6f, 4.4f }, new[] { 2.2f, 2.8f, 4.6f }, new[] { 2.2f, 2.8f, 4.6f }, new[] { 1.2f, 1.8f, 3.0f, 4.2f },   // iguais aos emotes que usam (ComoRK)
         };
+        // 24/12: as bases 91–94 usam os movimentos de emotes que já existem: telemóvel (87), toques na bola (41), fumo (74)
+        internal static int ComoRK(int id) { return id == 91 ? 87 : id == 92 || id == 93 ? 41 : id == 94 ? 74 : id; }
 
         public static int TotalExclusivos { get { return PrimeiroRK + NomesRK.Length; } }
 
@@ -159,7 +163,7 @@ namespace ITMJogo
         static Pose PoseRK(int id, int i, float u, float t)
         {
             var p = new Pose();
-            Repouso(ref p);
+            Repouso(ref p); id = ComoRK(id);
             switch (id)
             {
                 case 34: // O DOUTOR CHEGOU: entra a gingar, ajeita o fio, cruza os braços e aponta para ti

@@ -34,8 +34,7 @@ namespace ITMJogo
         // TUDO o que se muda na história está aqui: ordem, mapas, quem se liberta, desafio, frase e karts.
         // karts: o 1.º ao abrir o capítulo, o último com o boss e os do meio pelo caminho (com 4 karts, o 2.º vem com o 1.º duelo ganho).
         // O PLANO tem os 35 mapas; os que ainda não foram construídos (sem entrada no ITMMapas) ficam de fora de Biomas e entram sozinhos
-        // quando existirem. Até lá, a personagem desse mapa é dada com o boss do capítulo. personagem = -1: ainda por
-        // fazer. Trocas quando existirem: Ribeira Abaixo = Tiago (a Francesinha passa para o Aeroporto) e Queda = Dyaze (o Dragão para a Gruta).
+        // quando existirem. Até lá, a personagem desse mapa é dada com o boss do capítulo. personagem = -1: ainda por fazer (Vírus).
         public static readonly Bioma[] Plano =
         {
             new Bioma { nome = "PORTO", frase = "Chega um convite: torneio Team Dino contra Team Magma.", cor = "2F6BEA", foto = "Mapas/porto_ab",
@@ -43,7 +42,7 @@ namespace ITMJogo
                 new Pista { nome = "COLÉGIO DE GAIA", cena = "ITM_Colgaia", personagem = 15, desafio = 1, frase = "A MJC marca falta a quem chegar em último." },
                 new Pista { nome = "PORTO", cena = "ITM_Porto", personagem = 23, desafio = 3, frase = "O Guna conhece os atalhos todos. Todos." },
                 new Pista { nome = "RIBEIRA DE GAIA", cena = "ITM_CavesGaia", personagem = 18, desafio = 2, frase = "O Vicente veio de iate. Estacionou mal." },
-                new Pista { nome = "PORTO · RIBEIRA ABAIXO", cena = "ITM_PortoAB", personagem = 16, desafio = 2, frase = "Cuidado: a Francesinha larga molho." },
+                new Pista { nome = "PORTO · RIBEIRA ABAIXO", cena = "ITM_PortoAB", personagem = 93, desafio = 2, frase = "O Tiago finta até os candeeiros." },
                 new Pista { nome = "AEROPORTO", cena = "ITM_Aeroporto", personagem = 16, desafio = 2, frase = "O tempo está estranho. O voo sai na mesma." } } },
             new Bioma { nome = "BRASIL", frase = "Um público que aplaude sempre nos mesmos 3 segundos.", cor = "2F9E4A", foto = "Mapas/rio_ab",
                 karts = new[] { "banana", "kombi", "fusca", "senna" }, pistas = new[] {
@@ -61,7 +60,7 @@ namespace ITMJogo
                 new Pista { nome = "GRUTA DE GELO", cena = "ITM_GrutaGelo", personagem = 26, desafio = 2, frase = "O fumo roxo vem lá do fundo." } } },
             new Bioma { nome = "DESTRUIÇÃO", frase = "São os mesmos sítios. O Magma já passou por aqui.", cor = "E8562A", foto = "Mapas/canyon_ab",
                 karts = new[] { "tanque", "broca", "trex", "diligencia" }, pistas = new[] {
-                new Pista { nome = "PORTO EM RUÍNAS", cena = "ITM_PortoRuinas", personagem = -1, desafio = 3, frase = "Já cá estiveste. Estava inteiro." },
+                new Pista { nome = "PORTO EM RUÍNAS", cena = "ITM_PortoRuinas", personagem = 92, desafio = 3, frase = "Já cá estiveste. Estava inteiro." },
                 new Pista { nome = "PAULISTA EM RUÍNAS", cena = "ITM_PaulistaRuinas", personagem = 29, desafio = 2, frase = "A Paula veio buscar o que restou." },
                 new Pista { nome = "COLÉGIO EM RUÍNAS", cena = "ITM_ColegioRuinas", personagem = -1, desafio = 1, frase = "Hoje não há aulas." },
                 new Pista { nome = "CANYON", cena = "ITM_Canyon", personagem = 11, desafio = 3, frase = "O Jhonny B. diz que aqui está tudo bem." },
@@ -75,7 +74,7 @@ namespace ITMJogo
                 new Pista { nome = "PIZZARIA ABANDONADA", cena = "ITM_Pizzaria", personagem = 3, desafio = 3, frase = "Não olhes para o palco." } } },
             new Bioma { nome = "GUERRA NO ESPAÇO", frase = "Ninguém sabe quem começou a guerra. Toda a gente dispara.", cor = "6A4AF0", foto = "Mapas/reentrada_ab",
                 karts = new[] { "chuveiro", "nave", "ninja", "mecha" }, pistas = new[] {
-                new Pista { nome = "PORTO SEGURO", cena = "ITM_PortoSeguro", personagem = -1, desafio = 1, frase = "A malta esperou por ti." },
+                new Pista { nome = "PORTO SEGURO", cena = "ITM_PortoSeguro", personagem = 91, desafio = 1, frase = "A malta esperou por ti." },
                 new Pista { nome = "BASE MECHA", cena = "ITM_Mecha", personagem = 8, desafio = 3, frase = "O Team Dino Guy grita por ti em cada curva." },
                 new Pista { nome = "GALACTIC WAR", cena = "ITM_Galactico", personagem = 25, desafio = 1, frase = "A Mentelisa já sabe para que lado vais virar." },
                 new Pista { nome = "GALACTIC WAR · REENTRADA", cena = "ITM_Reentrada", personagem = 36, desafio = 2, frase = "O Aurélio cai com muita elegância." },
@@ -85,7 +84,7 @@ namespace ITMJogo
                 new Pista { nome = "DINO vs MAGMA", cena = "ITM_Batalha", personagem = 5, desafio = 3, frase = "O Dino está cansado, mas ainda corre." },
                 new Pista { nome = "RIO DE LAVA", cena = "ITM_RioLava", personagem = 13, desafio = 2, frase = "O Magma não perde há milhões de anos." },
                 new Pista { nome = "MECHA vs ESPECTRO", cena = "ITM_MechaEspectro", personagem = 2, desafio = 3, frase = "O fato Mecha é teu, se o apanhares." },
-                new Pista { nome = "QUEDA DO ESPECTRO", cena = "ITM_EspectroAB", personagem = 26, desafio = 2, frase = "Há alguém acorrentado lá em baixo." },
+                new Pista { nome = "QUEDA DO ESPECTRO", cena = "ITM_EspectroAB", personagem = 94, desafio = 2, frase = "Há alguém acorrentado lá em baixo." },
                 new Pista { nome = "REINO DO ESPECTRO", cena = "ITM_Espectro", personagem = 21, desafio = 1, frase = "3 voltas. Ele contra a malta toda." } } }
         };
 

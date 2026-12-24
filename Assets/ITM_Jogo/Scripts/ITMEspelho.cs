@@ -47,7 +47,7 @@ namespace ITMJogo
     public static class ITMNevoa
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void Arranque() { SceneManager.sceneLoaded -= Limpar; SceneManager.sceneLoaded += Limpar; }
+        static void Arranque() { SceneManager.sceneLoaded -= Limpar; SceneManager.sceneLoaded += Limpar; Application.quitting += () => Por(Color.black, 0f, 0f, 0, 6f); }
         static void Limpar(Scene s, LoadSceneMode m) { Por(Color.black, 0f, 0f, 0, 6f); Shader.SetGlobalFloat("_ITMEspelhoLigado", 0f); }
 
         public static void Por(Color cor, float densidade, float raios, int passos, float altura, float maximo = 0.3f)

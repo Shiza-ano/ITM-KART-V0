@@ -237,7 +237,7 @@ def itens():
 PODER_ICONE = {0: 'refletir', 1: 'ippon', 3: 'onda', 5: 'orbita', 8: 'laser', 10: 'fornada', 11: 'troca', 12: 'lenda', 13: 'lava', 14: 'intangivel',
                15: 'falta', 16: 'tornado', 17: 'nuvem', 18: 'compra', 20: 'triplo', 21: 'tempo', 22: 'ricochete', 23: 'martelada', 25: 'hipnose',
                26: 'voo', 27: 'mergulho', 28: 'rolo', 29: 'bolhaima', 30: 'grito', 31: 'pitstop', 34: 'zonatonta', 35: 'abanao', 36: 'aura',
-               37: 'moedasfalsas', 38: 'apagar'}
+               37: 'moedasfalsas', 38: 'apagar', 91: 'hipnose', 92: 'ricochete', 93: 'intangivel', 94: 'lava'}
 CORES_RAR = ["9AA3AD", "3CB44B", "2F6BEA", "9B4DFF", "E63946", "FFB000", "7FE7FF"]
 
 

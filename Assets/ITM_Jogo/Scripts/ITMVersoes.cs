@@ -19,7 +19,7 @@ namespace ITMJogo
         // A EQUIPA DE CADA UM NA HISTÓRIA (escolhida pelo Augusto a 23/12/2026): 15 contra 15. O Paulo começa na Dino.
         // Fora da história só muda uma coisa: a versão da equipa de ORIGEM vem de graça com a personagem; a da outra equipa ganha-se
         // a dar-lhe pontos (evento de equipas).
-        static readonly int[] TeamDino = { 0, 5, 8, 15, 12, 10, 11, 20, 29, 30, 37, 14, 1, 27, 28 }, TeamMagma = { 13, 21, 17, 23, 38, 31, 34, 36, 25, 26, 3, 16, 35, 22, 18 };
+        static readonly int[] TeamDino = { 0, 5, 8, 15, 12, 10, 11, 20, 29, 30, 37, 14, 1, 27, 28, 91, 92 }, TeamMagma = { 13, 21, 17, 23, 38, 31, 34, 36, 25, 26, 3, 16, 35, 22, 18, 93 };
         public static int Casa(int id) { return System.Array.IndexOf(TeamDino, id) >= 0 ? 1 : System.Array.IndexOf(TeamMagma, id) >= 0 ? 2 : 0; }
 
         public static int Equipa { get { return PlayerPrefs.GetInt("ITM_Eq_" + ITMJornada.Semana, 0); } }

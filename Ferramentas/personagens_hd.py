@@ -771,6 +771,7 @@ AJUSTAR = {
 }
 # ---- REMAKE 18/12: mudanças por personagem (Ferramentas/personagens_remake.py)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'personagens_remake.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'personagens_novos4.py'), encoding='utf-8').read())   # 24/12: Makene, Vaz., Tiago e Dyaze
 for _cid, (_fn, _nome) in RK_NOVOS.items():   # personagens novas do remake (corpo copiado de outra)
     chars[_cid] = dict(fn='C%d_%s' % (_cid, _fn), nome=_fn, body='\n            var raiz = ITMKit.Raiz("%s");' % _nome)
 for _cid, _src in RK_BASE_DE.items():

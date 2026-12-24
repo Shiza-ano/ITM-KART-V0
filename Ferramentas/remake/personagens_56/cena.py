@@ -97,7 +97,9 @@ esc=float(os.environ.get('ESC','.62')); sc.render.resolution_x=int(720*esc); sc.
 loc=Vector((0,4.35,1.02)); co.location=loc; co.rotation_euler=(Vector((0,0,.90))-loc).to_track_quat('-Z','Y').to_euler()
 from PIL import Image,ImageDraw,ImageFont
 ft=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
+import refaz as _rf
 for id in map(int,sys.argv[1:]):
+    _n,_P,_G=_rf.le(id); _rf.prep(id,_P,_G); DEF.update({k:v for k,v in _rf.DEF.items() if k not in DEF}) if 'DEF' in globals() else None
     d=pickle.load(open(D+f'{id}.pkl','rb')); EA=bpy.data.objects.new('A',None); EN=bpy.data.objects.new('N',None); sc.collection.objects.link(EA); sc.collection.objects.link(EN)
     FR=[p for p in d['orig'] if p['f']!='Quad' and p['g'].startswith('Tronco') and p['s'][0]*p['s'][1]>.004]; PAN=[p['pan'] for p in d['todas'] if 'pan' in p]; pecas(EA,d['todas']); tris=0
     for m in d['malhas']: o=objeto(m['nome'],m['v'],m['t'],m['c'],material('N_'+m['mat'],**MATS[m['mat']]),EN,tris=m['tris']); tris+=sum(len(q.vertices)-2 for q in o.data.polygons)
