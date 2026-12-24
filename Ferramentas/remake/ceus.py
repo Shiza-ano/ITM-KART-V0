@@ -17,6 +17,11 @@ def fbm(P,seed,o=6):
     for k in range(o): r=r+a*ruido(P*2**k,seed+k); a*=.5
     return r
 def passo(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
+SEM_ROSA={'Arena':.30,'Canyon':.30,'Batalha':.40,'Liberdade':.30,'PortoAB':.40,'CanyonAB':.5}   # 24/12: nuvens realistas, sem cor-de-rosa nem lilás
+def semrosa(I,q):
+    """tira a cor aos tons lilás/rosa (270 a 350 graus) e puxa-os um pouco para o quente"""
+    h=cv2.cvtColor(np.clip(I,0,1).astype(np.float32),cv2.COLOR_RGB2HSV); H_,S_=h[...,0],h[...,1]; w=np.maximum(passo(225,262,H_),1-passo(9,22,H_)); g=(I@np.array([.3,.59,.11],np.float32))[...,None]
+    ceu_=(passo(.30,.55,S_)*passo(222,240,H_)*(1-passo(300,330,H_)))[...,None]; alvo=g*(np.array([1.045,.995,.955],np.float32)*1.03*(1-ceu_)+np.array([.62,1.0,1.75],np.float32)*1.05*ceu_); return I*(1-w[...,None]*(1-q))+alvo*(w*(1-q))[...,None]
 def ceu(nome,topo,meio,hor,chao,sol=None,solCor='ffffff',solTam=2.2,nuv=.45,nuvL='ffffff',nuvS='8090b0',estrelas=0,lua=None,aurora=None,nebula=None,planeta=None,seed=1,altN=1.):
     t,m,h,c=map(hexa,(topo,meio,hor,chao)); a=alt[...,None]
     I=np.where(a<18,h+(m-h)*passo(0,18,a),m+(t-m)*passo(18,75,a)); I=np.where(a<0,h+(c-h)*passo(0,-12,a) if False else h+(c-h)*np.clip(-a/12,0,1),I)
@@ -50,6 +55,7 @@ def ceu(nome,topo,meio,hor,chao,sol=None,solCor='ffffff',solTam=2.2,nuv=.45,nuvL
         if sd is None: sd=ld
     if nuv>0: I=vdb(I,sd,nuv,hexa(nuvL),hexa(nuvS),h,m,seed)
     I=I+(np.random.RandomState(9).rand(H,W,1)-.5)/170
+    if nome.replace('ITM_','') in SEM_ROSA: I=semrosa(I,SEM_ROSA[nome.replace('ITM_','')])
     p=f'{R}/Assets/Textures/Ceus/ceu_{nome}.png'; cv2.imwrite(p,(np.clip(I,0,1)*255+.5).astype(np.uint8)[...,::-1],[cv2.IMWRITE_PNG_COMPRESSION,7]); return I
 # 23/12: nuvens verdadeiras (campos de Cumulonimbus em VDB que o Augusto arranjou), iluminadas pelo sol do mapa. A 'cobertura' pedida escolhe o
 # sítio do campo de onde se olha; há sempre duas camadas (perto e longe) para o céu nunca ficar vazio de um lado.
