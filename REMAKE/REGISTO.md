@@ -62,3 +62,10 @@ Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens 
 - **Menu:** no choque da luta, o Dino e o Magma encostam a testa sem se atravessarem.
 - **Pausa:** os pilotos novos já aparecem nas equipas (livre, Porto, Destruição e Espectro).
 - **Teste com bots (qualidade ALTA, no PC do Augusto):** 30 de 30 mapas acabados, no máximo 1 resgate por mapa, 28,6 a 52,1 fps de média (o mais lento é a Favela, o mais rápido o Espectro).
+
+## R0.9.1 — 25/12 `[?]`
+- **Colégio:** passou de 1 para 19 obstáculos, quase todos de andebol: bolas a atravessar, bolas a cair, defesas de braços no ar, carrinhos de bolas e o carimbo FALTA. Bots: volta de 49,9 s, 0 resgates.
+- **Dyaze:** franja nova nas 3 versões; no kart senta-se do mesmo tamanho e no mesmo sítio que os outros (o mesmo para o Vírus).
+- **Free play:** os 30 mapas numa só lista CORRIDA, pela ordem da história, com "CAPÍTULO 5 · CIDADE MALUCA · 5 DE 5" e uma cor por capítulo.
+- **Passagens:** o ecrã escurece e volta a abrir entre menu, galpão, garagem, mapas, corrida e pódio.
+- **Galpão:** passo mais natural (pés na mesma linha, joelho da perna de apoio quase direito, 1,05 a 1,5 m/s).

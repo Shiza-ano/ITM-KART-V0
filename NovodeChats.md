@@ -606,3 +606,7 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - `ceus.py`: `SEM_ROSA` tira o cor-de-rosa às nuvens. Guião: comandos novos `manda`, `clica` e `campo`.
 - **Por ver:** nomes no online (precisa de 2 PCs), a última ronda do Espectro jogada até ao fim, o espelho da água no ULTRA visto de perto.
 
+46. **25/12.** `ITMCortina.cs`: usar `ITMCortina.Cena(nome)` em vez de `SceneManager.LoadScene` e `ITMCortina.Fazer(() => {...})` para trocar de ecrã. Obstáculos do Colégio: `Ferramentas/remake/colgaia_andebol.py` (corre por cima do JSON, marca `an`) + modelos `ob_Colgaia_*` em `kit56/obst.py`.
+- `ITMMapas.Lista` já vem pela ordem da história; `ITMMapas.Capitulo(cena, out lugar, out total)`. O modo 3 VOLTAS do free play juntou-se à CORRIDA (modo 1 fica saltado).
+- Ids 94–97 sentam-se pelo molde do piloto 93 (`ITMSentar`), com a capa encolhida (`ITMPele.CapaSentada`). Guião: comando `nokart nome kart ids...`.
+- **LENDAS 5.7 = PROPOSTA, NÃO ESTÃO NO JOGO.** `Ferramentas/remake/lendas_57/` (`chapa.py` = motor de carroçarias; `cena.py kart...` = fotos). Esperar pela aprovação do Augusto antes de exportar.
