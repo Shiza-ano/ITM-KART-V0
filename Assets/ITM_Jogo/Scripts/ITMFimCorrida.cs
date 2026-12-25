@@ -84,6 +84,7 @@ namespace ITMJogo
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
+            yield return StartCoroutine(ITMCortina.Tapar());   // 25/12: da meta para o pódio sem corte
             // esconde os HUDs da corrida
             foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.InstanceID)) if (c.isRootCanvas && c.gameObject.name != "ITM Avisos") c.enabled = false;
 
@@ -276,13 +277,13 @@ namespace ITMJogo
                 var r = ITMHistoria.Ultimo;
                 bool proxRonda = ITMHistoria.E == ITMHistoria.EventoDesbloqueio && r.passou && !r.pistaFeita;
                 var bh = Botao(proxRonda ? "RONDA " + (ITMHistoria.RondaAtual + 1) : "REPETIR", 560, () => ITMCarregamento.Ir(cena));
-                Botao("MODOS", 960, () => { ITMHistoriaUI.AbrirNaPista = true; ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
+                Botao("MODOS", 960, () => { ITMHistoriaUI.AbrirNaPista = true; ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true; ITMCortina.Cena(ITMSelecaoPersonagem.Cena); });
                 // V2.1j: CONCLUIR volta à GARAGEM DO BIOMA que se está a jogar (antes ia para a do free play)
-                Botao("CONCLUIR", 1360, () => { ITMHistoria.Sair(); ITMHistoriaUI.AbrirGaragemAoEntrar = true; ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true; ITMGaragemTeste.EntrarComElevador = true; ITMModo.Terminar(); SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
+                Botao("CONCLUIR", 1360, () => { ITMHistoria.Sair(); ITMHistoriaUI.AbrirGaragemAoEntrar = true; ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true; ITMGaragemTeste.EntrarComElevador = true; ITMModo.Terminar(); ITMCortina.Cena(ITMSelecaoPersonagem.Cena); });
                 return;   // V2.1j: sem botão pré-escolhido (o ESPAÇO do acelerador/salto já não repete a corrida sem querer)
             }
             var b = Botao("REPETIR", 560, () => ITMCarregamento.Ir(cena));
-            Botao("OUTRO MAPA", 960, () => { ITMEventoSemana.Ativo = false; ITMSelecaoPersonagem.ComecarNaPartida = true; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena); });
+            Botao("OUTRO MAPA", 960, () => { ITMEventoSemana.Ativo = false; ITMSelecaoPersonagem.ComecarNaPartida = true; ITMCortina.Cena(ITMSelecaoPersonagem.Cena); });
             Botao("CONCLUIR", 1360, Concluir);
         }
 
@@ -349,14 +350,14 @@ namespace ITMJogo
             ITMModo.Terminar();
             ITMSelecaoPersonagem.ComecarNaPartida = false;
             ITMGaragemTeste.EntrarComElevador = true;
-            SceneManager.LoadScene(ITMSelecaoPersonagem.Cena);
+            ITMCortina.Cena(ITMSelecaoPersonagem.Cena);
         }
 
         static void IrMenu()
         {
             ITMEventoSemana.Ativo = false;
             ITMModo.Terminar();
-            SceneManager.LoadScene(ITMMenuPrincipal.Cena);
+            ITMCortina.Cena(ITMMenuPrincipal.Cena);
         }
 
         Button Botao(string texto, float cx, System.Action acao)

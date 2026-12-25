@@ -90,6 +90,21 @@ namespace ITMPersonagens
             if (id == 94 || id == 95 || id == 97) go.AddComponent<ITMEfeitos>().tipo = id == 95 ? ITMEfeitos.Tipo.AuraVirus : ITMEfeitos.Tipo.AuraFogo;   // 24/12: Dyaze e Vírus
         }
 
+        // 25/12: sentado no kart, a capa e as abas do casaco (presas ao tronco, atrás e abaixo da cintura) encolhem para cima do banco
+        static readonly Dictionary<int, Mesh> sentadas = new Dictionary<int, Mesh>();
+        public static void CapaSentada(GameObject go, int id)
+        {
+            var d = Ler(id); if (d == null || d.malha == null) return; Mesh m;
+            if (!sentadas.TryGetValue(id, out m) || m == null)
+            {
+                int tr = System.Array.IndexOf(d.ossos, "Tronco"); var v = (Vector3[])d.v.Clone();
+                for (int i = 0; i < v.Length; i++)
+                    if (d.w[i].boneIndex0 == tr && d.w[i].weight0 > 0.99f && v[i].z < -0.10f && v[i].y < 0.66f) { float f = 0.66f - v[i].y; v[i].y = 0.66f - f * 0.12f; v[i].z = Mathf.Max(v[i].z, -0.30f); }
+                m = Object.Instantiate(d.malha); m.name = "Pele56_" + id + "_sentada"; m.vertices = v; m.RecalculateBounds(); sentadas[id] = m;
+            }
+            foreach (var s in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (s.sharedMesh == d.malha) s.sharedMesh = m;
+        }
+
         // versões (prata, ouro, possuído, equipas): o shader pinta pela luminosidade da cor de cada vértice
         public static bool Pintar(Material m, Color escuro, Color claro, float gama, float metal, bool guardaPele, Color cabelo, float usaCabelo)
         {

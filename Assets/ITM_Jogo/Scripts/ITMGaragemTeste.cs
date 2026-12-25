@@ -620,8 +620,8 @@ namespace ITMJogo
             bool modoJogo = AoJogar != null;
             var voltar = ITMUI.Botao(palco, "Voltar", "Sprites/hexagono", ITMUI.Laranja, "", 0, ITMUI.AzulEscuro, () =>
             {
-                if (modoJogo && AoVoltar != null) { var v = AoVoltar; AoJogar = null; AoVoltar = null; Desmontar(); Destroy(raiz); v(); return; }   // V2.1: também a história
-                if (modoJogo) { AoJogar = null; UnityEngine.SceneManagement.SceneManager.LoadScene(ITMMenuPrincipal.Cena); return; }
+                if (modoJogo && AoVoltar != null) { var v = AoVoltar; AoJogar = null; AoVoltar = null; ITMCortina.Fazer(() => { Desmontar(); Destroy(raiz); v(); }); return; }   // V2.1: também a história
+                if (modoJogo) { AoJogar = null; ITMCortina.Cena(ITMMenuPrincipal.Cena); return; }
                 Destroy(raiz);
             });
             if (modoJogo)

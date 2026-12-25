@@ -134,7 +134,7 @@ namespace ITMJogo
             else
             {
                 if (!ITMMultijogador.Ativo) A("GALPÃO", "galpao", () => Sair(() => { ITMModo.Terminar(); ITMGalpao.Comecar(); }));
-                A("VOLTAR AO MENU", "sair", () => Sair(() => SceneManager.LoadScene(ITMMenuPrincipal.Cena)));
+                A("VOLTAR AO MENU", "sair", () => Sair(() => ITMCortina.Cena(ITMMenuPrincipal.Cena)));
             }
             nomes = n.ToArray(); botoes = new Button[nomes.Length]; icones = new Image[nomes.Length];
             for (int i = 0; i < nomes.Length; i++)

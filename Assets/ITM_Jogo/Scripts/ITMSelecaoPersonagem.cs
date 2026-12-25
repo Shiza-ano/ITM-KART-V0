@@ -79,11 +79,13 @@ namespace ITMJogo
         // V2.1 MODO HISTÓRIA: o ecrã dos biomas; o FREE PLAY segue para a garagem e os mapas de sempre
         void AbrirHistoria()
         {
+            ITMCortina.Abrir();
             ITMHistoriaUI.Abrir(() => { ITMHistoria.Sair(); AbrirGaragem(); });
         }
 
         void AbrirGaragem()
         {
+            ITMCortina.Abrir();
             ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1;   // V2.1: no free play há todos os karts
             ITMGaragemTeste.Abrir(p =>
             {
@@ -106,6 +108,7 @@ namespace ITMJogo
         // garagem do jogador 2 (voltar = garagem do jogador 1)
         void AbrirGaragem2()
         {
+            ITMCortina.Abrir();
             ITMGaragemTeste.AbrirJogador2(p2 =>
             {
                 PlayerPrefs.SetInt(ITMMultijogador.ChavePiloto2, Mathf.Clamp(p2, 0, ITMElenco.Total - 1));
@@ -125,6 +128,7 @@ namespace ITMJogo
 
         void AbrirMapas()
         {
+            ITMCortina.Abrir();
             ITMEscolhaMapa.Abrir(mapa, i =>
             {
                 int m = ITMEscolhaMapa.ModoEscolhido;

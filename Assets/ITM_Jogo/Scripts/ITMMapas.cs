@@ -47,10 +47,30 @@ namespace ITMJogo
         {
             get
             {
-                if (todos == null) { todos = new Mapa[AB.Length + Base.Length]; AB.CopyTo(todos, 0); Base.CopyTo(todos, AB.Length); }
+                if (todos == null)
+                {
+                    // 25/12: pela ordem do MODO HISTÓRIA (capítulo a capítulo); os que não entram na história ficam no fim
+                    var l = new System.Collections.Generic.List<Mapa>(AB); l.AddRange(Base); var o = new System.Collections.Generic.List<Mapa>();
+                    foreach (var b in ITMHistoria.Plano) foreach (var p in b.pistas) { int i = l.FindIndex(m => m.cena == p.cena); if (i >= 0) { o.Add(l[i]); l.RemoveAt(i); } }
+                    o.AddRange(l); todos = o.ToArray();
+                }
                 return todos;
             }
         }
+
+        // capítulo da história onde o mapa entra (0..6; -1 = extra) e o lugar dele no capítulo
+        public static int Capitulo(string cena, out int lugar, out int total)
+        {
+            for (int b = 0; b < ITMHistoria.Plano.Length; b++)
+            {
+                lugar = 0; total = 0; bool aqui = false;
+                foreach (var p in ITMHistoria.Plano[b].pistas) { if (System.Array.FindIndex(Lista, m => m.cena == p.cena) < 0) continue; total++; if (p.cena == cena) { lugar = total; aqui = true; } }
+                if (aqui) return b;
+            }
+            lugar = 0; total = 0; foreach (var m in Lista) { bool na = false; foreach (var b in ITMHistoria.Plano) foreach (var p in b.pistas) if (p.cena == m.cena) na = true; if (na) continue; total++; if (m.cena == cena) lugar = total; }
+            return -1;
+        }
+        public static System.Collections.Generic.List<int> Todos() { var l = new System.Collections.Generic.List<int>(); for (int i = 0; i < Lista.Length; i++) if (!string.IsNullOrEmpty(Lista[i].cena)) l.Add(i); return l; }
 
         // mapas de um modo: A-B (corrida, contra-relógio, apanha-fruta, taças) ou circuitos (3 voltas)
         public static System.Collections.Generic.List<int> DoModo(bool ab)

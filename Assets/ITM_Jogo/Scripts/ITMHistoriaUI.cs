@@ -106,8 +106,7 @@ namespace ITMJogo
             System.Action irFree = () =>
             {
                 ITMSons.Clique();
-                var a = freePlay; Destroy(palco.parent.gameObject);
-                if (a != null) a();
+                var a = freePlay; ITMCortina.Fazer(() => { Destroy(palco.parent.gameObject); if (a != null) a(); });
             };
             Cartao(530, "MODO HISTÓRIA", "Team Dino contra Team Magma: " + ITMHistoria.Biomas.Length + " capítulos, " + ITMHistoria.MapasTotal + " mapas\nganha personagens, karts e joias",
                    "★ " + ITMHistoria.EstrelasTotal() + " / " + total + "    ·    PERSONAGENS " + ITMSkins.Tens + " / " + ITMSkins.Ativos,
@@ -277,7 +276,7 @@ namespace ITMJogo
             var tk = ITMUI.Txt(palco, "Karts", "Karts: " + ks, 24, Color.white, TextAnchor.MiddleLeft);
             ITMUI.PosC(tk.rectTransform, 640, 1032, 740, 34); ITMUI.Contorno(tk, ITMUI.AzulEscuro, 2f); ITMUI.UmaLinha(tk, 24, 14);
             Botao(palco, "Cenas", ITMUI.Azul, "VER HISTÓRIA", 24, Color.white, 1120, 1010, 200, 66, () => { ITMSons.Clique(); if (ITMHistoria.BiomaAberto(b)) ITMHistoriaCenas.Mostrar(b, 0, ITMHistoria.BiomaFeito(b) ? (System.Action)(() => ITMHistoriaCenas.Mostrar(b, 2, null)) : null); else ITMSons.Erro(); });
-            Botao(palco, "FreePlay", ITMUI.Azul, "CORRIDA LIVRE", 24, Color.white, 1360, 1010, 230, 66, () => { ITMSons.Clique(); var a = freePlay; Destroy(palco.parent.gameObject); if (a != null) a(); });
+            Botao(palco, "FreePlay", ITMUI.Azul, "CORRIDA LIVRE", 24, Color.white, 1360, 1010, 230, 66, () => { ITMSons.Clique(); var a = freePlay; ITMCortina.Fazer(() => { Destroy(palco.parent.gameObject); if (a != null) a(); }); });
             Aviso();
             ITMHistoriaCenas.Pendentes(() => MostrarProximo());   // cenas do início e do fim dos capítulos (uma vez cada)
         }
@@ -462,7 +461,7 @@ namespace ITMJogo
             ITMGaragemTeste.TemaBioma = b;
             ITMHistoria.B = b;
             ITMHistoria.KartDoBioma();   // garante que o kart escolhido é deste bioma (e que tens pelo menos um)
-            Destroy(palco.parent.gameObject);
+            Destroy(palco.parent.gameObject); ITMCortina.Abrir();
             System.Action irPista = () =>
             {
                 ITMGaragemTeste.FiltroKarts = null; ITMGaragemTeste.TemaBioma = -1;

@@ -129,6 +129,13 @@ namespace ITMPersonagens
             if (l.modo != 0 && l.pose != "banheira" && Rabo(go, rig, l.kart, s, out rabo))
                 off = new Vector3(l.assento.x - rabo.x, l.assento.y - rabo.y, l.assento.z - rabo.z);
             tr.position += l.kart.TransformVector(off);
+            // 25/12: Dyaze e Vírus — a auréola, as espadas, a capa e os espigões contavam para o tamanho (ficavam pequenos e fora do banco):
+            // o lugar mede-se com um piloto de corpo igual e sem acessórios, e a capa dobra-se para trás do banco
+            if (id >= 94 && id <= 97)
+            {
+                var antes = l.atual; l.atual = null; var molde = Sentar(l, 93, ajuste); tr.position = molde.transform.position; tr.rotation = molde.transform.rotation; tr.localScale = molde.transform.lossyScale;
+                molde.name = "molde"; molde.transform.SetParent(null, true); molde.SetActive(false); Object.Destroy(molde); l.atual = antes; l.id = id; ITMPele.CapaSentada(go, id);
+            }
             tr.SetParent(l.pai, true);
             var inc = go.AddComponent<ITMInclinar>();
             inc.kart = l.kart.GetComponent<KartGame.KartSystems.ArcadeKart>();

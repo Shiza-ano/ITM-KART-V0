@@ -95,10 +95,43 @@ def _(m):
     """garrafão empalhado"""
     m.torno('v_2a6a3a',[(0,0),(.7,0),(.78,.6),(.62,1.2),(.22,1.6),(.2,2.0),(.26,2.0),(.26,2.1),(0,2.1)],n=18); m.torno(TB+'c8a060',[(.72,0),(.8,.1),(.86,.55),(.74,1.05),(.7,1.05)],n=18); m.cil('c_c8a878',(0,2.08,0),.17,.2,10); [m.toro('c_a8803c',(0,y,0),r,.05,18,5) for y,r in((.12,.8),(.55,.86),(1.02,.75))]
 # ---------------------------------------------------------------- Colgaia, Pizzaria, Arena, Mónaco
+def andebol(m,c=(0,0,0),r=1.,n=20):
+    """25/12: bola de andebol (a modalidade do Colégio): azul, 12 gomos amarelos, costuras brancas"""
+    m.esf('c_1f58c4',c,(r,r,r),n,max(8,n*2//3)); f=(1+5**.5)/2; V=[np.array(v,float)/np.hypot(1,f) for a in(-1,1) for b in(-f,f) for v in((0,a,b),(a,b,0),(b,0,a))]
+    for v in V:
+        u=np.cross(v,(.31,.87,.13)); u/=np.linalg.norm(u); w=np.cross(v,u); k=lambda q,e:[tuple(np.array(c)+r*e*(lambda p:p/np.linalg.norm(p))(v+q*(u*MM.cos(a)+w*MM.sin(a)))) for a in np.arange(0,6.3,MM.pi/3)]
+        P=k(.36,1.03); C=tuple(np.array(c)+r*1.045*v); T=[]
+        for a in range(6): t=[C,P[a],P[(a+1)%6]]; T+=t if np.dot(np.cross(np.subtract(t[1],t[0]),np.subtract(t[2],t[0])),v)>0 else [t[0],t[2],t[1]]
+        m.tri('c_ffc21e',np.array(T))
+        if n>12: m.tubo('c_f6f6f0',P[:6]+[P[0]],.022*r,4)
 @ob('Colgaia','r')
+def _(m): andebol(m)
+@ob('Colgaia','b')
+def _(m): andebol(m,(0,1.35,0),1.35)
+@ob('Colgaia','c')
 def _(m):
-    """bola de basquete"""
-    bola(m,'c_d8702a'); [m.toro('c_1a1a1e',(0,0,0),1.0,.028,36,5,rx=a,rz=b) for a,b in((0,0),(90,0),(90,45),(90,-45))]
+    """carrinho de bolas de andebol do ginásio"""
+    A_='m_3a6ad8'; [m.tubo(A_,[(x,.45,-1.6),(x,.45,1.6),(x,1.75,1.75),(x,1.75,-1.75),(x,.45,-1.6)],.06,6) for x in(-.95,.95)]; [m.tubo(A_,[(-.95,y,z),(.95,y,z)],.06,6) for y,z in((.45,-1.6),(.45,1.6),(1.75,1.75),(1.75,-1.75))]
+    [m.tubo('m_c8ccd2',[(x,.45,z),(x,1.75,z*1.08)],.028,5) for x in(-.95,.95) for z in np.linspace(-1.2,1.2,7)]; [m.tubo('m_c8ccd2',[(x,.45,z),(x,1.75,z*1.09)],.028,5) for z in(-1.6,1.6) for x in(-.5,0,.5)]
+    m.cx('m_c8ccd2',(0,.40,0),(1.9,.06,3.2)); rodas(m,.8,(-1.35,1.35),.22)
+    r=np.random.default_rng(5); [andebol(m,(x+r.uniform(-.05,.05),y,z),.36,12) for y,Z in((.84,(-1.2,-.4,.4,1.2)),(1.42,(-.85,0,.85)),(1.95,(-.4,.45))) for z in Z for x in((-.46,.46) if y<1.9 else (0,))]
+    m.tubo(A_,[(-.7,1.75,-1.75),(-.7,2.1,-2.1),(.7,2.1,-2.1),(.7,1.75,-1.75)],.06,6)
+@ob('Colgaia','p')
+def _(m):
+    """boneco defensor de andebol, de braços no ar"""
+    Z='f_k5_reboco@1f58c4'; m.torno('c_1a1a1e',[(0,0),(.68,0),(.70,.10),(.55,.20),(.16,.24)],n=20); m.toro('c_ffc21e',(0,.13,0),.64,.035,24,5); m.cil('m_8a909c',(0,.2,0),.09,.45,10)
+    m.torno(Z,[(0,.55),(.30,.58),(.36,.85),(.34,1.2),(.42,1.62),(.36,1.80),(.14,1.88),(0,1.9)],n=20); m.torno('c_ffc21e',[(.368,.86),(.374,.90),(.368,.98)],n=20)
+    m.esf('c_e8b48a',(0,2.12,0),(.25,.28,.25),16,12); m.torno('c_ffc21e',[(.256,2.18),(.262,2.22),(.248,2.27)],n=16); [m.esf('c_1a1a1e',(x,2.13,.235),(.032,.045,.02),8,6) for x in(-.09,.09)]; m.cx('c_1a1a1e',(0,1.98,.235),(.14,.03,.02))
+    for s_ in(-1,1): m.tubo(Z,[(s_*.36,1.66,0),(s_*.62,1.92,.02),(s_*.62,2.42,.10)],.12,10); m.esf('c_e8b48a',(s_*.62,2.56,.12),(.13,.17,.07),10,8)
+    m.cx('c_f6f6f0',(-.02,1.12,.375),(.10,.38,.03)); m.cx('c_f6f6f0',(.07,1.40,.375),(.09,.08,.03)); m.cx('c_f6f6f0',(-.02,1.08,.375),(.26,.07,.03))
+@ob('Colgaia','s')
+def _(m):
+    """o carimbo de FALTA da MJC"""
+    MD='f_k5_madeira@8a4a26' if False else 'c_9a5a30'; m.cx('c_c8202a',(0,0,0),(5.5,.35,4.3),b=.08); m.cx('c_2a2c34',(0,.35,0),(5.5,.55,4.3),b=.12); m.cx(MD,(0,.9,0),(5.0,.5,3.8),b=.16); m.torno(MD,[(.95,1.35),(.62,1.7),(.50,2.5),(.72,3.1),(.95,3.5),(.80,4.0),(0,4.2)],n=22); m.toro('m_d8b050',(0,1.62,0),.70,.09,22,8)
+    L={'F':((0,.5,.12,1),(.28,.94,.56,.12),(.24,.55,.45,.12)),'A':((0,.45,.12,.9),(.5,.45,.12,.9),(.25,.94,.5,.12),(.25,.45,.5,.12)),'L':((0,.5,.12,1),(.28,.06,.56,.12)),'T':((.25,.5,.12,1),(.25,.94,.62,.12))}
+    for z,sg in((2.17,-1),(-2.17,1)):
+        for k,q in enumerate('FALTA'):
+            for x,y,w,h in L[q]: m.cx('c_f6f6f0',(sg*((k-2)*.95+x*1.0-.25),.40+.46*(y-h/2),z),(w,h*.46,.03))
 @ob('Pizzaria','r')
 def _(m):
     """almôndega com molho e queijo"""

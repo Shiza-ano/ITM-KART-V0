@@ -12,10 +12,10 @@ namespace ITMJogo
     {
         public static bool Aberta;
 
-        public static readonly string[] NomesModo = { "CORRIDA A-B", "3 VOLTAS", "CONTRA-RELÓGIO", "APANHA-FRUTA", "TAÇAS" };   // v0.9u: o modo ELIMINAÇÃO saiu do jogo
+        public static readonly string[] NomesModo = { "CORRIDA", "3 VOLTAS", "CONTRA-RELÓGIO", "APANHA-FRUTA", "TAÇAS" };   // v0.9u: o modo ELIMINAÇÃO saiu do jogo
         static readonly string[] DicasModo =
         {
-            "4 bots · poder único · chega primeiro à meta lá em baixo",
+            "todos os mapas, pela ordem da história · 4 bots",
             "os circuitos de sempre · 4 bots · caixas de poder",
             "sozinho contra o relógio e o teu fantasma · medalhas",
             "sozinho · apanha o máximo de fruta até à meta · estrelas",
@@ -27,7 +27,7 @@ namespace ITMJogo
         public const int NModosFree = 4;   // V2.1: CORRIDA A-B, 3 VOLTAS, CONTRA-RELÓGIO, APANHA-FRUTA (as TAÇAS são agora o MODO HISTÓRIA)
         public static int ModoEscolhido
         {
-            get { return Mathf.Clamp(PlayerPrefs.GetInt("ITM_ModoMenu", 0), 0, NModosFree - 1); }   // V2.1: sem o modo TAÇAS
+            get { return Mathf.Clamp(PlayerPrefs.GetInt("ITM_ModoMenu", 0), 0, NModosFree - 1) == 1 ? 0 : Mathf.Clamp(PlayerPrefs.GetInt("ITM_ModoMenu", 0), 0, NModosFree - 1); }   // V2.1: sem o modo TAÇAS
             set { PlayerPrefs.SetInt("ITM_ModoMenu", Mathf.Clamp(value, 0, NomesModo.Length - 1)); PlayerPrefs.Save(); }
         }
         int modo;
@@ -191,6 +191,10 @@ namespace ITMJogo
             ITMUI.PosC(tContador.rectTransform, CX + LargC * 0.5f - 90, CY - AltC * 0.5f + 34, 160, 40);
             ITMUI.Contorno(tContador, new Color(0, 0, 0, 0.7f), 2f);
 
+            // capítulo da história a que o mapa pertence
+            pilCap = ITMUI.Img(palco, "Capitulo", "Sprites/pilula", ITMUI.Azul); ITMUI.PosC(pilCap.rectTransform, CX, CY + AltC * 0.5f - 28, 560, 46); ITMUI.Sombra(pilCap, new Color(0, 0, 0, 0.45f), 3f);
+            tCap = ITMUI.Txt(pilCap.transform, "T", "", 26, Color.white, TextAnchor.MiddleCenter); ITMUI.Encher(tCap.rectTransform); ITMUI.UmaLinha(tCap, 26, 14); ITMUI.Contorno(tCap, ITMUI.AzulEscuro, 2f);
+
             // ---- nome do mapa com setas (faixa laranja em hexágono)
             var fn = ITMUI.Img(palco, "FaixaNome", "Sprites/hexagono", ITMUI.Laranja);
             faixaNome = fn.rectTransform; ITMUI.PosC(faixaNome, CX, CY + AltC * 0.5f + 52, 700, 104);
@@ -232,7 +236,7 @@ namespace ITMJogo
             tAviso.color = new Color(1, 1, 1, 0);
 
             modo = ModoEscolhido;
-            if (ITMMultijogador.Ativo && modo > 1) modo = 0;   // v0.9o: 2 jogadores só tem corrida A-B e 3 voltas
+            if (ITMMultijogador.Ativo) modo = 0;   // v0.9o: 2 jogadores só tem corrida A-B e 3 voltas
             Reconstruir(inicial);
             cgTudo.alpha = 0f;
         }
@@ -243,7 +247,7 @@ namespace ITMJogo
             foreach (var c in cartoes) if (c.rt != null) Destroy(c.rt.gameObject);
             foreach (var n in minis) if (n.rt != null) Destroy(n.rt.gameObject);
             cartoes.Clear(); minis.Clear();
-            idx = ITMMapas.DoModo(ModoAB(modo));
+            idx = modo == 0 ? ITMMapas.Todos() : ITMMapas.DoModo(ModoAB(modo));   // 25/12: a CORRIDA junta as A-B e as 3 voltas numa só lista
             if (modo == 4) idx.RemoveAll(i => ITMTacasAB.IndiceDe(ITMMapas.Lista[i].cena) < 0);   // v0.9q: só as descidas que são taças
             var lista = ITMMapas.Lista;
             disp = new bool[idx.Count];
@@ -264,6 +268,9 @@ namespace ITMJogo
             pilulaCor.color = ITMUI.Hex(CoresModo[modo]);
             Mudar(sel, false);
         }
+
+        static Color CorCap(int c) { return c < 0 ? ITMUI.Hex("6A7288") : ITMUI.Hex(ITMHistoria.Plano[c].cor); }
+        Text tCap; Image pilCap;
 
         Cartao NovoCartao(int i, ITMMapas.Mapa m)
         {
@@ -337,6 +344,7 @@ namespace ITMJogo
             mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
             n.foto = ITMUI.Img(mask.transform, "Foto", m.foto, Color.white);
             ITMUI.Encher(n.foto.rectTransform);
+            int l1, t1; var risca = ITMUI.Img(mask.transform, "Capitulo", null, CorCap(ITMMapas.Capitulo(m.cena, out l1, out t1))); ITMUI.Local(risca.rectTransform, 0, -AltM * 0.5f + 6, LargM, 12);
             if (!m.Disponivel)
             {
                 var cad = ITMUI.Img(mask.transform, "Cadeado", "Sprites/icone_cadeado", Color.white); cad.preserveAspect = true;
@@ -399,6 +407,9 @@ namespace ITMJogo
             tDesc.text = d.Replace("\n", " ");
             tChip.text = string.IsNullOrEmpty(extra) ? "CORRIDA" : extra.ToUpper();
             tChip.transform.parent.GetComponent<Image>().color = m.ab ? ITMUI.Vermelho : ITMUI.AzulTurbo;
+            int lug, tot; int cap = ITMMapas.Capitulo(m.cena, out lug, out tot);
+            tCap.text = cap < 0 ? "EXTRA · " + lug + " DE " + tot : "CAPÍTULO " + (cap + 1) + " · " + ITMHistoria.Plano[cap].nome + " · " + lug + " DE " + tot;
+            pilCap.color = CorCap(cap);
             tContador.text = (sel + 1) + " / " + n;
             if (som && mudou && sel < cartoes.Count)
             {
@@ -411,8 +422,8 @@ namespace ITMJogo
         void MudarModo(int d)
         {
             int atualMapa = idx.Count > 0 ? idx[sel] : 0;
-            int nModos = ITMMultijogador.Ativo ? 2 : NModosFree;
-            modo = (modo + d + nModos) % nModos;
+            if (ITMMultijogador.Ativo) return;
+            do modo = (modo + d + NModosFree) % NModosFree; while (modo == 1);
             ModoEscolhido = modo;
             abanoModo = 0.6f;
             ITMSons.Passar();
@@ -496,9 +507,7 @@ namespace ITMJogo
 
         void Voltar()
         {
-            var v = aoVoltar; aoVoltar = null;
-            Destroy(gameObject);
-            if (v != null) v();
+            var v = aoVoltar; aoVoltar = null; ITMCortina.Fazer(() => { Destroy(gameObject); if (v != null) v(); });
         }
 
         // ------------------------------------------------------------ animação

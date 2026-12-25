@@ -541,7 +541,7 @@ namespace ITMJogo
                 System.IO.File.Delete(Caminho(FicheiroApresentacao));
                 ITMSons.Compra();
                 ITMAvisos.Mostrar("DE VOLTA À TUA CONTA", "o progresso verdadeiro voltou tal e qual", ITMUI.Amarelo);
-                UnityEngine.SceneManagement.SceneManager.LoadScene(ITMMenuPrincipal.Cena);
+                ITMCortina.Cena(ITMMenuPrincipal.Cena);
                 return;
             }
             if (!Guardar(FicheiroApresentacao)) { ITMAvisos.Mostrar("ERRO", "não deu para guardar a tua conta (só funciona no Windows)", ITMUI.Vermelho); return; }
@@ -559,7 +559,7 @@ namespace ITMJogo
             ITMProgresso.DesbloquearTitulo("a:1");
             PlayerPrefs.Save();
             ITMAvisos.Mostrar("MODO APRESENTAÇÃO: TUDO LIBERADO", "CTRL+SHIFT+ALT+A outra vez = voltar à tua conta", ITMUI.Laranja);
-            UnityEngine.SceneManagement.SceneManager.LoadScene(ITMMenuPrincipal.Cena);
+            ITMCortina.Cena(ITMMenuPrincipal.Cena);
         }
     }
 }

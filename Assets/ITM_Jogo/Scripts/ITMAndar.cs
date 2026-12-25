@@ -40,7 +40,7 @@ namespace ITMJogo
             var pele = GetComponentInChildren<ITMPele>();
             if (pele != null && r.bracoD != null) { float omb = Mathf.Abs(corpo.InverseTransformPoint(r.bracoD.position).x); abrir = Mathf.Clamp(Mathf.Atan2(Mathf.Max(0f, pele.meia - omb * 0.9f), 0.42f) * Mathf.Rad2Deg * 1.2f, 0f, 30f); }
             var g = new System.Random(id * 7919 + 13); System.Func<float, float, float> A = (a, b) => a + (float)g.NextDouble() * (b - a);
-            ginga = A(0.7f, 1.35f); bracos = A(0.75f, 1.3f); cadencia = A(0.92f, 1.1f); inclina = A(-3f, 4f);
+            ginga = A(0.7f, 1.35f); bracos = A(0.75f, 1.3f); cadencia = A(0.92f, 1.1f); inclina = A(-3f, 1.5f);
             if (abrir > 8f) { ginga = 1.9f; bracos = 0.8f; cadencia = 0.86f; }          // corpos largos: andar de pinguim
             fase = Random.value * 6.28f; tOlhar = Random.value * 2f; tGesto = Random.Range(3f, 9f); pesoA = Random.value < 0.5f ? -1f : 1f; peso = pesoA; pesoT = Random.Range(3f, 7f); yawAnt = corpo.eulerAngles.y;
         }
@@ -58,25 +58,26 @@ namespace ITMJogo
         {
             f -= Mathf.Floor(f);
             float ap = Mathf.Lerp(0.58f, 0.42f, corre), u = f < ap ? Mathf.Cos(f / ap * Mathf.PI) : -Mathf.Cos((f - ap) / (1f - ap) * Mathf.PI);
-            coxa = u * amp + amp * Mathf.Lerp(0.12f, 0.34f, corre) + Bossa(f, 0.82f, 0.22f) * Mathf.Lerp(8f, 18f, corre);
-            joelho = Mathf.Lerp(5f, 14f, corre) + Bossa(f, 0.13f, 0.14f) * Mathf.Lerp(12f, 26f, corre) + Bossa(f, Mathf.Lerp(0.72f, 0.66f, corre), 0.27f) * Mathf.Lerp(56f, 98f, corre);
+            coxa = u * amp + amp * Mathf.Lerp(0.02f, 0.34f, corre) + Bossa(f, 0.82f, 0.22f) * Mathf.Lerp(7f, 18f, corre);
+            joelho = Mathf.Lerp(0.5f, 14f, corre) + Bossa(f, 0.13f, 0.14f) * Mathf.Lerp(6f, 26f, corre) + Bossa(f, Mathf.Lerp(0.72f, 0.66f, corre), 0.27f) * Mathf.Lerp(50f, 98f, corre);
         }
 
         P Andar(float vel, float dt)
         {
-            float corre = Mathf.Clamp01((vel - 2.4f) / 3.6f), amp = Mathf.Lerp(24f, 40f, corre) * Mathf.Lerp(0.8f, 1f, Mathf.Clamp01(vel / 1.5f));
-            float passada = 2f * (L1 + L2) * Mathf.Sin(amp * Mathf.Deg2Rad) * Mathf.Lerp(1.15f, 2.5f, corre);          // metros por passo
+            float corre = Mathf.Clamp01((vel - 2.4f) / 3.6f), amp = Mathf.Lerp(27f, 40f, corre) * Mathf.Lerp(0.8f, 1f, Mathf.Clamp01(vel / 1.5f));
+            float passada = 2f * (L1 + L2) * Mathf.Sin(amp * Mathf.Deg2Rad) * Mathf.Lerp(1.22f, 2.5f, corre);          // metros por passo
             fase += dt * Mathf.Min(vel * Mathf.PI / Mathf.Max(0.12f, passada), 17f) * cadencia; if (fase > 62.83185f) fase -= 62.83185f;
             float f = fase / (2f * Mathf.PI), s = Mathf.Sin(fase), c = Mathf.Cos(fase), c2 = Mathf.Cos(fase * 2f);
             float cE, jE, cD, jD; Perna(f, amp, corre, out cE, out jE); Perna(f + 0.5f, amp, corre, out cD, out jD);
-            var p = new P(); float b = bracos * Mathf.Lerp(24f, 44f, corre), dob = Mathf.Lerp(22f, 78f, corre), g = ginga * Mathf.Lerp(1f, 0.6f, corre);
-            p.pE = new Vector3(-cE, 0, -1.5f); p.pD = new Vector3(-cD, 0, 1.5f); p.cE = new Vector3(jE, 0, 0); p.cD = new Vector3(jD, 0, 0);
+            var p = new P(); float b = bracos * Mathf.Lerp(24f, 44f, corre), dob = Mathf.Lerp(13f, 78f, corre), g = ginga * Mathf.Lerp(1f, 0.6f, corre);
+            float jnt = abrir > 8f ? -1.5f : Mathf.Lerp(2.6f, 1f, corre);   // 25/12: os pés caem quase na mesma linha (antes andavam de pernas abertas)
+            p.pE = new Vector3(-cE, 0, jnt); p.pD = new Vector3(-cD, 0, -jnt); p.cE = new Vector3(jE, 0, 0); p.cD = new Vector3(jD, 0, 0);
             // braço contrário à perna; o cotovelo fecha quando a mão vem para a frente
-            p.bE = new Vector3(c * b, 0, -6f - 4f * corre); p.bD = new Vector3(-c * b, 0, 6f + 4f * corre);
-            p.aE = new Vector3(-dob - Mathf.Max(0f, -c) * 20f, 0, 0); p.aD = new Vector3(-dob - Mathf.Max(0f, c) * 20f, 0, 0);
-            p.corpo = new Vector3(Mathf.Lerp(1f, 7f, corre), -c * 5f, s * 2.4f * g);                                     // anca: roda e tomba para o pé de apoio
-            p.tr = new Vector3(Mathf.Lerp(3f, 9f, corre) + inclina * (1f - corre) + c2 * 1.6f, c * 11f, -s * 3.4f * g);      // ombros ao contrário
-            p.cab = new Vector3(-Mathf.Lerp(3f, 13f, corre) - inclina * (1f - corre) - c2 * 2.2f, -c * 6f, s * 1.6f * g);
+            p.bE = new Vector3(c * b, 0, -3f - 7f * corre); p.bD = new Vector3(-c * b, 0, 3f + 7f * corre);
+            p.aE = new Vector3(-dob - Mathf.Max(0f, -c) * 16f, 0, 0); p.aD = new Vector3(-dob - Mathf.Max(0f, c) * 16f, 0, 0);
+            p.corpo = new Vector3(Mathf.Lerp(0f, 7f, corre), -c * 6f, s * 1.5f * g);                                     // anca: roda e tomba para o pé de apoio
+            p.tr = new Vector3(Mathf.Lerp(-1f, 9f, corre) + inclina * (1f - corre) + c2 * 1.6f, c * 11f, -s * 3.4f * g);      // ombros ao contrário
+            p.cab = new Vector3(-Mathf.Lerp(-1f, 13f, corre) - inclina * (1f - corre) - c2 * 2.2f, -c * 6f, s * 1.6f * g);
             p.des = new Vector3(-s * 0.022f * g, Mathf.Max(0f, Mathf.Cos(fase * 2f - 2.6f)) * 0.07f * corre, 0f);
             return p;
         }
@@ -91,7 +92,7 @@ namespace ITMJogo
             p.des = new Vector3(w * 0.035f, 0f, 0f); p.corpo = new Vector3(0, olharY * 0.08f, -w * 2.2f);
             p.tr = new Vector3(resp * 1.6f + 1f, olharY * 0.18f, w * 3f); p.cab = new Vector3(olharX - resp * 1f, olharY * 0.7f, -w * 1.5f);
             float eq = Mathf.Max(0f, w), dr = Mathf.Max(0f, -w);     // a perna que descansa dobra um pouco
-            p.pE = new Vector3(-12f * eq, 0, -3f + w * 2.2f); p.cE = new Vector3(20f * eq + 1f, 0, 0); p.pD = new Vector3(-12f * dr, 0, 3f + w * 2.2f); p.cD = new Vector3(20f * dr + 1f, 0, 0);
+            p.pE = new Vector3(-12f * eq, 0, -0.5f + w * 2.2f); p.cE = new Vector3(20f * eq + 1f, 0, 0); p.pD = new Vector3(-12f * dr, 0, 0.5f + w * 2.2f); p.cD = new Vector3(20f * dr + 1f, 0, 0);
             p.bE = new Vector3(2f + resp * 1.5f, 0, -3f - resp * 1.6f); p.bD = new Vector3(2f + resp * 1.5f, 0, 3f + resp * 1.6f); p.aE = new Vector3(-14f - resp * 2f, 0, 0); p.aD = new Vector3(-14f - resp * 2f, 0, 0);
             // de vez em quando um gesto
             if (gesto < 0) { if (!semGestos) tGesto -= dt; if (tGesto <= 0f) { gesto = Random.Range(0, 8); gT = 0f; gDur = gesto == 6 ? 0.9f : Random.Range(2.4f, 4.2f); } }

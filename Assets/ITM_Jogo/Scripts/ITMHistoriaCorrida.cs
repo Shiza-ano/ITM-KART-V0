@@ -202,7 +202,7 @@ namespace ITMJogo
         void VoltarHistoria()
         {
             ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = true;
-            SceneManager.LoadScene(ITMSelecaoPersonagem.Cena);
+            ITMCortina.Cena(ITMSelecaoPersonagem.Cena);
         }
     }
 }

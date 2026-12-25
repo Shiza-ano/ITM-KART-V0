@@ -103,9 +103,10 @@ namespace ITMJogo
 
         // 22/12: o JOGAR do menu traz para aqui; as portas do pátio levam às corridas e o VOLTAR dessas janelas traz de novo ao galpão
         public static bool Origem;
-        public static void VoltarOuMenu() { if (Origem) Comecar(); else SceneManager.LoadScene(ITMMenuPrincipal.Cena); }
+        public static void VoltarOuMenu() { if (Origem) Comecar(); else ITMCortina.Cena(ITMMenuPrincipal.Cena); }
 
-        public static void Comecar()
+        public static void Comecar() { ITMCortina.Fazer(ComecarJa); }   // 25/12: sem cortes secos
+        static void ComecarJa()
         {
             Ativo = true; Origem = true; ITMHistoria.Sair(); ITMTacasAB.EventoAtivo = -1; ITMEventoSemana.Ativo = false;
             Time.timeScale = 1f; AudioListener.pause = false;
@@ -122,7 +123,7 @@ namespace ITMJogo
         {
             Ativo = false; Origem = false; Time.timeScale = 1f;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
-            SceneManager.LoadScene(ITMMenuPrincipal.Cena);
+            ITMCortina.Cena(ITMMenuPrincipal.Cena);
         }
 
         public static void AoCarregar(Scene cena) { Ativo = false; }
@@ -492,7 +493,7 @@ namespace ITMJogo
                 int pi = 0; for (int p = 0; p < ITMHistoria.NPistas(b); p++) if (ITMHistoria.PistaAberta(b, p)) { pi = p; if (!ITMHistoria.PistaFeita(b, p)) break; }
                 ITMHistoria.FocoBioma = b; ITMHistoria.FocoPista = pi; ITMHistoriaUI.AbrirNaPista = true;
             }
-            ITMGalpao.Ativo = false; SceneManager.LoadScene(ITMSelecaoPersonagem.Cena);
+            ITMGalpao.Ativo = false; ITMCortina.Cena(ITMSelecaoPersonagem.Cena);
         }
         bool emOnline; float proxOnline;
 
@@ -1182,7 +1183,7 @@ namespace ITMJogo
         static readonly List<ITMGalpaoNPC> todos = new List<ITMGalpaoNPC>();
         void OnEnable() { todos.Add(this); tempo = Random.Range(0.5f, 3f); }
         void OnDisable() { todos.Remove(this); if (alvo != null) alvo.ocupado = false; }
-        void Start() { andar = ITMAndar.De(rig, id); velMax = 1.25f + (id * 37 % 10) * 0.08f; }
+        void Start() { andar = ITMAndar.De(rig, id); velMax = 1.05f + (id * 37 % 10) * 0.05f; }
 
         void Escolher()
         {

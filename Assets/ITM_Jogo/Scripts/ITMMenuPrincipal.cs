@@ -247,7 +247,7 @@ namespace ITMJogo
                     ITMHistoriaUI.AbrirNaPista = ITMHistoriaUI.AbrirGaragemAoEntrar = false; ITMEventoSemana.Ativo = false;
                     if (i == 1) ITMModo.Atual = ITMModo.Modo.Corrida;
                     ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = i == 0;   // V2.1: JOGAR abre o MODO HISTÓRIA (com o FREE PLAY lá dentro)
-                    SceneManager.LoadScene(CenaSelecao);
+                    ITMCortina.Cena(CenaSelecao);
                     return;
                 case 2: AbrirDesafios(); return;   // (v0.9o: os PERSONAGENS estão na garagem, no botão do piloto)
                 case 3:
@@ -499,7 +499,7 @@ namespace ITMJogo
             { if (ITMContaLocal.Guardar(ITMContaLocal.FicheiroCopia)) { ITMSons.Compra(); Avisar("CONTA GUARDADA NO PC"); } else { ITMSons.Erro(); Avisar("NÃO DEU PARA GUARDAR"); } });
             ITMUI.Local((RectTransform)bg.transform, -200, -300, 380, 56);
             var bcar = ITMUI.Botao(p, "CarregarConta", "Sprites/painel", ITMUI.Azul, "CARREGAR CÓPIA DA CONTA", 24, Color.white, () =>
-            { if (ITMContaLocal.Carregar(ITMContaLocal.FicheiroCopia)) { ITMSons.Compra(); SceneManager.LoadScene(Cena); } else { ITMSons.Erro(); Avisar("AINDA NÃO HÁ CÓPIA GUARDADA"); } });
+            { if (ITMContaLocal.Carregar(ITMContaLocal.FicheiroCopia)) { ITMSons.Compra(); ITMCortina.Cena(Cena); } else { ITMSons.Erro(); Avisar("AINDA NÃO HÁ CÓPIA GUARDADA"); } });
             ITMUI.Local((RectTransform)bcar.transform, 200, -300, 380, 56);
 
             AudioListener.volume = vol;

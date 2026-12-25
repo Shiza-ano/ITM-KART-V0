@@ -77,7 +77,7 @@ namespace ITMJogo
             ITMModo.Atual = ev.modo;
             ITMSelecaoPersonagem.AbrirHistoriaAoEntrar = false;
             ITMSelecaoPersonagem.ComecarNaPartida = false;
-            SceneManager.LoadScene(ITMSelecaoPersonagem.Cena);
+            ITMCortina.Cena(ITMSelecaoPersonagem.Cena);
         }
 
         // fim de uma corrida do evento (chamado com os desafios)

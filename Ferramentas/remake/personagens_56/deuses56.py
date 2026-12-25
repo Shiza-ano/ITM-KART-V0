@@ -38,7 +38,7 @@ def cabelo(m,tons,modo,sem=3):
     """risco ao meio, ondulado, até ao pescoço. modo: original (impecável) · preso (desgrenhado, pontas em brasa) · morte (a arder para cima)"""
     g=np.random.default_rng(sem); fora=lambda p:nrm((p-CAB-A([0,-.06,0]))*A([1,.55,1]))
     def casca(u,v):   # couro cabeludo já com sulcos de madeixa, a partir do risco
-        az=(u-.5)*2*math.pi; fr=max(0,math.cos(az)); lo=rd(-34+78*min(1,max(0,(fr-.30)/.32))); lat=rd(90)+(lo-rd(90))*v; return na(az,lat,1.050+.022*abs(math.sin(az*11+v*2.2*math.sin(az)))*min(1,v*4))
+        az=(u-.5)*2*math.pi; fr=max(0,math.cos(az)); lo=rd(-34+66*min(1,max(0,(fr-.30)/.32))); lat=rd(90)+(lo-rd(90))*v; return na(az,lat,1.050+.022*abs(math.sin(az*11+v*2.2*math.sin(az)))*min(1,v*4))
     m.grelha('h_'+tons[1],casca,132,14)
     caos={'original':.35,'preso':1.5,'morte':1.0}[modo]; cam=[(1.075,34,.0),(1.125,30,.5)]
     for e,q,des in cam:
@@ -57,6 +57,12 @@ def cabelo(m,tons,modo,sem=3):
             if modo=='preso' and g.random()<.42: mat='h_%s-%s-%s-%s-ff5a10'%(tom,tom,tom,'2a1510')
             if modo=='morte': mat='h_%s-%s-%s-c43a08-ff8a1e'%(tom,tom,tom); PT=PT+A([(q-A([0,q[1],-.02]))*max(0,(j-5)/5)**1.5*.45+A([0,.10,-.05])*max(0,(j-5)/5)**2 for j,q in enumerate(PT)])
             fita(m,mat,PT,.050 if e<1.1 else .044,.024,fora)
+    # 25/12: franja — nasce no risco, atravessa a testa e cai para a têmpora dos dois lados (antes via-se a testa toda e parecia calvo)
+    for s in(-1,1):
+        for k,(z0,a1,l1,a2,l2,w) in enumerate(((.30,20,45,46,20,.062),(.27,30,50,58,18,.062),(.24,17,54,50,30,.060),(.21,36,58,66,24,.060),(.17,26,66,60,38,.056),(.31,12,38,38,15,.050))):
+            j=g.uniform(-1,1,3)*caos*2.2; y0=CAB[1]+RC[1]*1.09*math.sqrt(max(.03,1-(z0/RC[2]/1.09)**2))
+            P=[A([s*.006,y0,z0]),na(s*rd(a1*.55+j[0]),rd(l1+9),1.115),na(s*rd(a1+j[1]),rd(l1),1.125),na(s*rd((a1+a2)/2+j[1]),rd((l1+l2)/2+3),1.12),na(s*rd(a2+j[2]),rd(l2),1.105),na(s*rd(a2+13),rd(l2-17+j[0]),1.09)]
+            t=tons[(k+(s>0))%len(tons)]; fita(m,'h_%s-%s-%s'%(t,t,tons[2]) if modo!='preso' or k%2 else 'h_%s-%s-2a1510-ff5a10'%(t,t),suaviza(P,11),w,.026,fora,6,lambda q:(.70+.30*math.sin(min(1,q*2.4)*math.pi/2))*(1-max(0,(q-.5)/.5)**1.8*.9))
     if modo=='morte':   # crista de fogo: nasce no topo e sopra para trás
         for k in range(44):
             az=k*2.39996; lat=rd(88-52*((k+.5)/44)); 
