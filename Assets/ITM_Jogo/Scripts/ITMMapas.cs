@@ -41,6 +41,9 @@ namespace ITMJogo
                        descricao = "A base vai explodir: alarmes, incêndios e corredores até ao foguetão de fuga.\n<size=22>A-B · 3,5 km a descer</size>" },
             new Mapa { cena = "ITM_RioLava", nome = "DINO vs MAGMA · RIO DE LAVA", foto = "Mapas/rio_lava_ab", ab = true,
                        descricao = "Da cratera do vulcão, por rios de lava e pontes de pedra, até ao acampamento Dino.\n<size=22>A-B · 3,5 km a descer</size>" },
+            // REMAKE (25/12/2026): os 9 mapas que faltavam na história (este e 8 em baixo)
+            new Mapa { cena = "ITM_GrutaGelo", nome = "GRUTA DE GELO", foto = "Mapas/gruta_gelo_ab", ab = true,
+                       descricao = "Por dentro da montanha: túneis de gelo, salões com colunas, cristais roxos e o Dragão Azul lá no fundo.\n<size=22>A-B · 3,5 km a descer</size>" },
         };
         static Mapa[] todos;
         public static Mapa[] Lista
@@ -127,6 +130,22 @@ namespace ITMJogo
                        descricao = "O mercado mais cheio do Brasil: bancas de todas as cores, multidão, lojas e o Mercadão.\n<size=22>3 voltas · 4 bots · turbos</size>" },
             new Mapa { cena = "ITM_Liberdade", nome = "SÃO PAULO · LIBERDADE", foto = "Mapas/liberdade",
                        descricao = "O bairro japonês ao pôr do sol: lanternas vermelhas, toriis no viaduto e lojas com letreiros.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_Aeroporto", nome = "AEROPORTO", foto = "Mapas/aeroporto",
+                       descricao = "A pista de descolagem, os aviões nas mangas e a aerogare por dentro: check-in, tapetes e portas de embarque.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_Sambodromo", nome = "SAMBÓDROMO", foto = "Mapas/sambodromo",
+                       descricao = "A avenida com as bancadas cheias, os carros alegóricos, o arco da apoteose e as ruas do morro.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_LagoGelado", nome = "LAGO GELADO", foto = "Mapas/lago_gelado",
+                       descricao = "À noite em cima do gelo: cabanas de pesca, navios presos, patinadores e a aurora boreal.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_Degelo", nome = "O DEGELO", foto = "Mapas/degelo",
+                       descricao = "A Lapónia a derreter: rios de água, placas a boiar, casas a afundar-se e lava a rebentar por baixo.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_PortoRuinas", nome = "PORTO EM RUÍNAS", foto = "Mapas/porto_ruinas",
+                       descricao = "O mesmo Porto, depois do ataque: casas abertas ao meio, a Sé partida e fogo nas janelas.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_PaulistaRuinas", nome = "PAULISTA EM RUÍNAS", foto = "Mapas/paulista_ruinas",
+                       descricao = "A avenida rasgada por veios de lava, prédios sem paredes e o MASP no meio dos destroços.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_ColegioRuinas", nome = "COLÉGIO EM RUÍNAS", foto = "Mapas/colegio_ruinas",
+                       descricao = "O Setor D sem telhado, o pátio com cubos do Vírus a flutuar e nenhuma aula marcada.\n<size=22>3 voltas · 4 bots · turbos</size>" },
+            new Mapa { cena = "ITM_PortoSeguro", nome = "PORTO SEGURO", foto = "Mapas/porto_seguro",
+                       descricao = "A parte calma da base: jardins, bancas, fonte e a malta já libertada. A guerra vê-se pelas janelas.\n<size=22>3 voltas · 4 bots · turbos</size>" },
         };
 
         public static int Indice(string cena)

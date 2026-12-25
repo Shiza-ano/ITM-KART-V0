@@ -238,7 +238,7 @@ class Mod:
         for m,(V,N,U) in s.S.items():
             V,N,U=np.concatenate(V).astype('f4'),np.concatenate(N).astype('f4'),np.concatenate(U).astype('f4')
             K=np.concatenate([V.round(3),N.round(2),U.round(3)],1).astype('f4')+0.0; _,ix,inv=np.unique(K.view(np.dtype((np.void,K.dtype.itemsize*8))).ravel(),return_index=True,return_inverse=True)
-            a=np.zeros(len(ix),dtype=[('f','<f4',8),('c','u1',4)]); a['f'][:,:3]=V[ix];a['f'][:,3:6]=N[ix];a['f'][:,6:]=U[ix];a['c']=255; vs.append(a.tobytes()); su.append((m,(inv.ravel()+b).astype('<i4'))); b+=len(ix)
+            a=np.zeros(len(ix),dtype=[('f','<f4',8),('c','u1',4)]); a['f'][:,:3]=V[ix];a['f'][:,3:6]=N[ix];a['f'][:,6:]=U[ix];a['c']=255; vs.append(a.tobytes()); q=inv.ravel().reshape(-1,3); q=q[(q[:,0]!=q[:,1])&(q[:,1]!=q[:,2])&(q[:,0]!=q[:,2])]; su.append((m,(q.ravel()+b).astype('<i4'))); b+=len(ix)   # sem triângulos degenerados
         with open(os.path.join(PASTA,pre+nome+'.bytes'),'wb') as f:
             f.write(b'ITM1'+struct.pack('<ii',b,len(su))); [f.write(x) for x in vs]
             for m,i in su: q=m.encode(); f.write(struct.pack('<i',len(q))+q+struct.pack('<i',len(i))+i.tobytes())

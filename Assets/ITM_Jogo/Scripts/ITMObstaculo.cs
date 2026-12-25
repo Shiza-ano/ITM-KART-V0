@@ -63,6 +63,10 @@ namespace ITMJogo
             { "ITM_Evereste", new[] { 10, 11, 8, 10 } }, { "ITM_Minhocao", new[] { 4, 3, 3, 3 } },
             { "ITM_Reentrada", new[] { 1, 10, 4, 3 } }, { "ITM_Autodestruicao", new[] { 6, 7, 10, 11 } },
             { "ITM_RioLava", new[] { 8, 12, 1, 9 } },
+            // 25/12: os 9 mapas que faltavam
+            { "ITM_GrutaGelo", new[] { 7, 8, 5, 2 } }, { "ITM_LagoGelado", new[] { 0, 11, 7, 2 } }, { "ITM_Degelo", new[] { 10, 12, 5, 9 } },
+            { "ITM_Aeroporto", new[] { 6, 10, 6, 3 } }, { "ITM_Sambodromo", new[] { 9, 4, 9, 8 } }, { "ITM_PortoSeguro", new[] { 6, 10, 10, 11 } },
+            { "ITM_PortoRuinas", new[] { 4, 12, 3, 9 } }, { "ITM_PaulistaRuinas", new[] { 8, 12, 10, 9 } }, { "ITM_ColegioRuinas", new[] { 2, 8, 11, 12 } },
         };
 
         void Start()

@@ -107,6 +107,16 @@ N=dict(estrelas=2600,nuv=.32); T={
  'CanyonAB':dict(topo='1e62cc',meio='68aaec',hor='f2dcb8',chao='d8a880',sol=1,solCor='fff2cc',nuv=.42,nuvL='fffaf0',nuvS='a49aa8',seed=57),
  'CavesGaia':dict(topo='3862b4',meio='94a4d0',hor='ffd49a',chao='c8a080',sol=1,solCor='ffd090',nuv=.46,nuvL='ffe6c4',nuvS='8880a4',seed=59),
  'MechaEspectro':dict(topo='16122e',meio='3c2c52',hor='c07a62',chao='38242c',sol=1,solCor='ffc8a8',nuv=.6,nuvL='d8a898',nuvS='2a2038',seed=61),
+ # 25/12: os 9 mapas que faltavam à história
+ 'PortoRuinas':dict(topo='241a2c',meio='6a4038',hor='ff9048',chao='50302a',sol=1,solCor='ffa050',nuv=.8,nuvL='e08850',nuvS='2a1a20',seed=71),
+ 'PaulistaRuinas':dict(topo='4a4440',meio='8a7a6c',hor='d8a880',chao='7a6a5c',sol=1,solCor='ffd0a0',nuv=1.0,nuvL='d0b498',nuvS='5a5048',seed=73,altN=1.2),
+ 'ColegioRuinas':dict(topo='0a0820',meio='281a50',hor='7a48a8',chao='1a1230',lua=(38,215,6,'e8c8ff'),nuvL='7a58b0',nuvS='140c28',nuv=.8,estrelas=900,nebula=[('c020a0',2.2,.25)],seed=75),
+ 'GrutaGelo':dict(topo='041428',meio='0a2c48',hor='2a6a8a',chao='0a2030',nuv=.5,nuvL='6a3a9a',nuvS='081826',nebula=[('7020b0',1.8,.5),('20a0c0',2.6,.35)],seed=77),
+ 'LagoGelado':dict(topo='060c2c',meio='10285a',hor='3a6a90',chao='1c3850',estrelas=5200,lua=(40,120,6,'f4f8ff'),nuv=.1,nuvL='5a78a8',nuvS='101c40',aurora=[('2affa0','3a60ff',24,16,1.1),('40ffe0','a050ff',40,14,.8),('60ff70','20c0ff',13,8,.6)],seed=79),
+ 'Degelo':dict(topo='3a5a9a',meio='9ab0d0',hor='ffc8a0',chao='c8b8b8',sol=1,solCor='ffc890',nuv=.6,nuvL='ffe4d0',nuvS='7a7a9a',seed=81),
+ 'Aeroporto':dict(topo='3a5a78',meio='7a98a8',hor='e8d8b8',chao='98a0a0',sol=1,solCor='ffe8b8',nuv=.95,nuvL='f0ece0',nuvS='56687a',seed=83,altN=1.2),
+ 'Sambodromo':dict(topo='0a1048',meio='2a2a78',hor='b04a90',chao='28204a',estrelas=1800,lua=(42,300,5),nuv=.3,nuvL='8a60b0',nuvS='181848',seed=85),
+ 'PortoSeguro':dict(topo='04040e',meio='0c0c28',hor='1a1a48',chao='04040e',estrelas=6500,nuv=0,nebula=[('2a5ab0',1.3,.8),('b04a80',2.0,.5),('5030b0',2.8,.45)],planeta=[(90,20,22,'5a9ae0',None),(230,34,7,'d8a070','ffe0b0')],seed=87),
  'TemploAura':dict(topo='4a7ad0',meio='a8b8e0',hor='ffe0a8',chao='d8b480',sol=1,solCor='ffe8b0',nuv=.5,nuvL='fff4dc',nuvS='b098b0',seed=47),
 }
 # céus das CONDIÇÕES (hora do dia e chuva escolhidas pelo jogador): python3 ceus.py HORAS -> Resources/ITM_Teste/ceu_*.png

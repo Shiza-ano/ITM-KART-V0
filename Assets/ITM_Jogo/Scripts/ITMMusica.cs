@@ -31,6 +31,11 @@ namespace ITMJogo
             { "ITM_Batalha",   new[] { "mapa_mecha_espectro_batalha", "geral_voltas_1", "geral_todos_3" } },
             { "ITM_Espectro",  new[] { "mapa_mecha_espectro_batalha", "geral_voltas_2", "geral_todos_3" } },
             { "ITM_Canyon",    new[] { "mapa_canyon_1", "geral_voltas_1", "geral_todos_1" } },
+            { "ITM_Sambodromo", new[] { "mapa_rio_1", "mapa_rio_2", "geral_todos_1" } },
+            { "ITM_PortoSeguro", new[] { "mapa_mecha_1", "geral_voltas_2", "geral_todos_1" } },
+            { "ITM_PortoRuinas", new[] { "mapa_mecha_espectro_batalha", "geral_voltas_1", "geral_todos_3" } },
+            { "ITM_PaulistaRuinas", new[] { "mapa_mecha_espectro_batalha", "geral_voltas_2", "geral_todos_3" } },
+            { "ITM_ColegioRuinas", new[] { "mapa_mecha_espectro_batalha", "geral_voltas_2", "geral_todos_3" } },
             { "ITM_CanyonAB",  new[] { "mapa_canyon_1", "geral_ab_1", "geral_todos_1" } },
         };
         public static string[] ListaDe(string cena)

@@ -610,3 +610,9 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - `ITMMapas.Lista` já vem pela ordem da história; `ITMMapas.Capitulo(cena, out lugar, out total)`. O modo 3 VOLTAS do free play juntou-se à CORRIDA (modo 1 fica saltado).
 - Ids 94–97 sentam-se pelo molde do piloto 93 (`ITMSentar`), com a capa encolhida (`ITMPele.CapaSentada`). Guião: comando `nokart nome kart ids...`.
 - **LENDAS 5.7 = PROPOSTA, NÃO ESTÃO NO JOGO.** `Ferramentas/remake/lendas_57/` (`chapa.py` = motor de carroçarias; `cena.py kart...` = fotos). Esperar pela aprovação do Augusto antes de exportar.
+
+47. **OS 9 MAPAS QUE FALTAVAM (25/12, tarde).** Feitos fora do Unity. Falta: 2b (ou `mapas.txt` + ordem `mapas`), fotos, volta dos bots e ver.
+- Mapas: `Ferramentas/remake/kit56/mapas35.py nome` (portoruinas, paulistaruinas, colegioruinas, grutagelo, lagogelado, degelo, aeroporto, sambodromo, portoseguro). As 3 ruínas e a gruta copiam o JSON do mapa original: se o original mudar, voltar a correr.
+- Peças: `ruinas56.py` (`ru_*` = prédios existentes partidos), `pecas35.py`, `pecas35b.py`; estradas `texk35.py`; céus `ceus.py <Nome>`.
+- Desfiladeiro atacado: `ITMAtaque.cs` (só na história, última ronda). Susto da Pizzaria: `ITMHistoriaCenas.Susto`.
+- Obstáculos por mapa em `ITMObstaculo.EstilosAB`; câmaras das fotos em `ITMFotosMapas.Sitio` (escolhidas sem ver: confirmar).

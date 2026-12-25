@@ -24,7 +24,7 @@ namespace ITMJogo
             if (p == null || !ITMHistoria.Ativo || FindFirstObjectByType<ITMHistoriaCorrida>() != null) return;
             var g = new GameObject("ITM Historia");
             var h = g.AddComponent<ITMHistoriaCorrida>();
-            h.pista = p;
+            h.pista = p; ITMAtaque.Criar(p);   // 25/12: o Desfiladeiro é atacado a meio (só na história)
         }
 
         void Start()

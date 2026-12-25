@@ -60,7 +60,7 @@ namespace ITMJogo
         {
             if (ITMGraficos.Nivel < 1) { Por(Color.black, 0f, 0f, 0, 6f); return; }
             string c = SceneManager.GetActiveScene().name; var f = RenderSettings.fogColor.linear;
-            bool guerra = c.Contains("Batalha") || c.Contains("Destruicao") || c.Contains("Lava") || c.Contains("MechaEspectro") || c.Contains("Espectro"), dentro = c.Contains("Pizzaria") || c.Contains("Clube") || c.Contains("Hospital") || c == "ITM_Mecha", serra = c.Contains("Descida") || c.Contains("Evereste") || c.Contains("Porto") || c.Contains("Natal");
+            bool guerra = c.Contains("Batalha") || c.Contains("Destruicao") || c.Contains("Lava") || c.Contains("MechaEspectro") || c.Contains("Ruinas") || c.Contains("Degelo") || c.Contains("Espectro"), dentro = c.Contains("Pizzaria") || c.Contains("Clube") || c.Contains("Hospital") || c == "ITM_Mecha" || c == "ITM_PortoSeguro", serra = c.Contains("Descida") || c.Contains("Evereste") || c.Contains("Porto") || c.Contains("Natal") || c.Contains("Gelo") || c.Contains("Gelado");
             float d = dentro ? 0.0022f : guerra ? 0.008f : serra ? 0.0042f : noite ? 0.006f : tarde ? 0.0045f : 0.0022f;
             Por(f, d, dentro ? 0f : noite ? 0.03f : tarde ? 0.10f : 0.045f, !dentro && ITMGraficos.Nivel >= 3 ? 10 : 0, guerra ? 5f : 4f, guerra ? 0.42f : noite ? 0.34f : 0.24f);
         }

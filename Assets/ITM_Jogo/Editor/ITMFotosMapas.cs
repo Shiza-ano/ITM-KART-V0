@@ -44,6 +44,16 @@ namespace ITMJogo.Editor
             { "ITM_PortoAB", new Vector3(0.42f, 28f, 14f) },
             { "ITM_Reentrada", new Vector3(0.25f, 28f, 14f) },
             { "ITM_RioAB", new Vector3(0.25f, 28f, 14f) },
+            // 25/12: os 9 mapas novos
+            { "ITM_Aeroporto", new Vector3(0.44f, 28f, 11f) },
+            { "ITM_Sambodromo", new Vector3(0.03f, 28f, 11f) },
+            { "ITM_LagoGelado", new Vector3(0.45f, 28f, 11f) },
+            { "ITM_Degelo", new Vector3(0.62f, 28f, 11f) },
+            { "ITM_GrutaGelo", new Vector3(0.33f, 14f, 6f) },
+            { "ITM_PortoRuinas", new Vector3(0.2f, 28f, 11f) },
+            { "ITM_PaulistaRuinas", new Vector3(0.2f, 28f, 11f) },
+            { "ITM_ColegioRuinas", new Vector3(0.12f, 28f, 11f) },
+            { "ITM_PortoSeguro", new Vector3(0.52f, 28f, 11f) },
             { "ITM_RioLava", new Vector3(0.42f, 28f, 14f) },
         };
         static readonly Vector3 SitioAB = new Vector3(0.18f, 30f, 13f);
@@ -101,6 +111,7 @@ namespace ITMJogo.Editor
             { "ITM_Reentrada", "k56" },
             { "ITM_RioAB", "k56" },
             { "ITM_RioLava", "k56" },
+            { "ITM_Aeroporto", "k35" }, { "ITM_Sambodromo", "k35" }, { "ITM_LagoGelado", "k35" }, { "ITM_Degelo", "k35" }, { "ITM_GrutaGelo", "k35" }, { "ITM_PortoRuinas", "k35" }, { "ITM_PaulistaRuinas", "k35" }, { "ITM_ColegioRuinas", "k35" }, { "ITM_PortoSeguro", "k35" },
         };
         public static List<string> Pendentes()
         {

@@ -97,10 +97,9 @@ namespace ITMJogo
                 "26|E atrás dele vinha outro, a arder. O gelo não aguenta mais.",
                 "10|Há um túnel! Corram!" },
             new[] {
-                "35|A nave! Estou a vê-la! Está mesmo ali!",
-                "0|Só mais um bocado...",
-                "13|NÃO.",
-                "0|..." },
+                "0|...",
+                "0|Está tudo preto.",
+                "0|Porque é que cheira a desinfetante?" },   // 25/12: o que vem antes (a nave, o Magma) passa-se DENTRO da corrida (ITMAtaque)
             new[] {
                 "31|Malta, há uma sombra ao volante nas câmaras da pizzaria. Em todas. Ao mesmo tempo.",
                 "0|Isto não faz sentido. Nada disto faz sentido.",
@@ -152,7 +151,7 @@ namespace ITMJogo
             var c = cv.gameObject.AddComponent<ITMHistoriaCenas>();
             atual = c; c.palco = palco; c.falas = Falas(b, momento); c.aoFim = aoFim; c.nasceu = Time.frameCount;
             PlayerPrefs.SetInt(Chave(b, momento), 1); PlayerPrefs.Save();
-            c.Montar(b, momento);
+            c.susto = b == 4 && momento == 2; c.Montar(b, momento);
         }
 
         RectTransform palco; string[] falas; System.Action aoFim; int i = -1, nasceu; Text tNome, tFala, tConta; Image cara, placa; float t, letras; string cheia = "";
@@ -178,7 +177,7 @@ namespace ITMJogo
         void Seguinte()
         {
             i++;
-            if (i >= falas.Length) { Fechar(); return; }
+            if (i >= falas.Length) { if (susto) { susto = false; StartCoroutine(Susto()); } else Fechar(); return; }
             int k = falas[i].IndexOf('|'); int id = int.Parse(falas[i].Substring(0, k)); cheia = falas[i].Substring(k + 1);
             var sp = ITMUI.Spr(ITMVariantes.Cabeca(id, 0)); cara.sprite = sp; cara.enabled = sp != null;
             tNome.text = ITMPersonagens.ITMElenco.Nomes[id].ToUpperInvariant(); ITMUI.UmaLinha(tNome, 34, 16);
@@ -187,16 +186,36 @@ namespace ITMJogo
             ITMSons.Passar();
         }
 
+        // 25/12: O SUSTO da Pizzaria: ao acordar, o Animatronic salta para o ecrã (0,9 s) e fica tudo preto
+        bool susto, aAssustar;
+        System.Collections.IEnumerator Susto()
+        {
+            aAssustar = true; var raiz = palco.parent;
+            var preto = ITMUI.Img(raiz, "Preto", null, Color.black); ITMUI.Encher(preto.rectTransform); preto.rectTransform.SetAsLastSibling();
+            yield return new WaitForSecondsRealtime(0.7f);
+            var f = ITMUI.Img(preto.transform, "Cara", null, Color.white); f.sprite = ITMUI.Spr(ITMVariantes.Cabeca(3, 0)); f.preserveAspect = true; f.raycastTarget = false;
+            var rt = f.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f); rt.sizeDelta = new Vector2(900f, 900f);
+            ITMSons.Explosao(1f); ITMSons.Erro();
+            for (float k = 0f; k < 0.9f; k += Time.unscaledDeltaTime)
+            {
+                float e = Mathf.Lerp(0.35f, 2.5f, 1f - Mathf.Pow(1f - Mathf.Clamp01(k / 0.22f), 3f)); rt.localScale = Vector3.one * e;
+                rt.anchoredPosition = Random.insideUnitCircle * 34f; rt.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-5f, 5f)); preto.color = new Color(0.3f * (1f - k), 0f, 0f, 1f);
+                yield return null;
+            }
+            f.enabled = false; preto.color = Color.black; yield return new WaitForSecondsRealtime(0.8f);
+            aAssustar = false; Fechar();
+        }
+
         void Fechar()
         {
-            if (atual != this) return;
+            if (atual != this || aAssustar) return;
             fechouEm = Time.frameCount; atual = null; var a = aoFim; Destroy(gameObject);
             if (a != null) a();
         }
 
         void Update()
         {
-            if (atual != this) return;
+            if (atual != this || aAssustar) return;
             float dt = Time.unscaledDeltaTime; t += dt;
             if (letras < cheia.Length) { letras += dt * 55f; tFala.text = cheia.Substring(0, Mathf.Min(cheia.Length, (int)letras)); }
             bool aFalar = letras < cheia.Length;

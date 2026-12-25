@@ -1,4 +1,4 @@
-# PRÓXIMA VERSÃO DA HISTÓRIA: 7 biomas × 5 mapas = 35 (decidida pelo Augusto a 23/12, 21h) — AINDA NÃO ESTÁ NO CÓDIGO
+# PRÓXIMA VERSÃO DA HISTÓRIA: 7 biomas × 5 mapas = 35 (decidida pelo Augusto a 23/12, 21h) — JÁ ESTÁ NO CÓDIGO (25/12); falta criar os 9 mapas novos no Unity
 
 O código tem a versão de 6 capítulos e 30 mapas (mais abaixo). O último mapa de cada bioma é o final e leva ao bioma seguinte.
 

@@ -33,7 +33,7 @@ namespace ITMJogo
             switch (cena)
             {
                 case "ITM_CanyonAB": case "ITM_Canyon": return Piso.Terra;
-                case "ITM_PortoAB": case "ITM_Porto": case "ITM_Colgaia": return Piso.Calcada;
+                case "ITM_PortoAB": case "ITM_Porto": case "ITM_PortoRuinas": case "ITM_ColegioRuinas": case "ITM_Colgaia": return Piso.Calcada;
                 case "ITM_CavesGaia": return Piso.Calcada;   // REMAKE: mapas novos
                 case "ITM_RioLava": case "ITM_Evereste": return Piso.Terra;
             }

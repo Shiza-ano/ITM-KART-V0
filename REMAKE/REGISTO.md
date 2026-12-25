@@ -69,3 +69,10 @@ Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens 
 - **Free play:** os 30 mapas numa só lista CORRIDA, pela ordem da história, com "CAPÍTULO 5 · CIDADE MALUCA · 5 DE 5" e uma cor por capítulo.
 - **Passagens:** o ecrã escurece e volta a abrir entre menu, galpão, garagem, mapas, corrida e pódio.
 - **Galpão:** passo mais natural (pés na mesma linha, joelho da perna de apoio quase direito, 1,05 a 1,5 m/s).
+
+## R0.9.2 — 25/12, tarde · os 9 mapas que faltavam `[?]`
+- História completa no papel: 7 capítulos × 5 mapas = 35 (antes 26), mais 4 só de corrida livre = 39 mapas.
+- **Novos:** Aeroporto (1,9 km, passa por dentro da aerogare), Sambódromo (1,5 km, avenida com bancadas dos dois lados), Lago Gelado (1,4 km, à noite), O Degelo (1,6 km), Porto Seguro (1,3 km, com 18 personagens à espera).
+- **Refeitos:** Porto, Paulista e Colégio em ruínas (mesma pista, prédios partidos) e Gruta de Gelo (pista dos Açores dentro de túneis de gelo, 3,5 km).
+- **Desfiladeiro atacado** na 3.ª ronda do boss do capítulo 4: aos 42 % caem bolas de lava, aos 84 % vê-se a nave, aos 95 % acaba sempre com o impacto; ganhar ou perder dá o mesmo.
+- **Susto** depois da Pizzaria (0,9 s), antes do Porto Seguro.

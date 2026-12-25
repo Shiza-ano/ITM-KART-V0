@@ -37,7 +37,7 @@ namespace ITMJogo
         static readonly Dictionary<string, Clima> ClimaMapa = new Dictionary<string, Clima>
         {
             { "ITM_Natal", Clima.Neve }, { "ITM_Evereste", Clima.Neve }, { "ITM_Paulista", Clima.Chuva },
-            { "ITM_Minhocao", Clima.Chuva }, 
+            { "ITM_Minhocao", Clima.Chuva }, { "ITM_LagoGelado", Clima.Neve },
         };
         static readonly Dictionary<string, Hora> HoraMapa = new Dictionary<string, Hora>
         {
