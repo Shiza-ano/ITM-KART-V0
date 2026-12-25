@@ -35,6 +35,7 @@ namespace ITMJogo
                 else if (p[0] == "objetos") Objetos(p);
                 else if (p[0] == "pista") Pista(p);
                 else if (p[0] == "grupo") yield return Grupo(p);
+                else if (p[0] == "nokart") yield return NoKart(p);
                 else if (p[0] == "filme") yield return Filme(p);
                 else if (p[0] == "manda") { Component ob = null; foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.InstanceID)) if (mb.GetType().Name == p[1]) { ob = mb; break; } log.Add("manda " + p[1] + "." + p[2] + (ob == null ? " NÃO HÁ" : "")); if (ob != null) ob.SendMessage(p[2], SendMessageOptions.DontRequireReceiver); }
                 else if (p[0] == "campo")   // campo Classe Nome 0|1 (bool estático)
@@ -128,6 +129,29 @@ namespace ITMJogo
             var c = new Vector2(N(p[2]), N(p[3])); float r = N(p[4]); var ls = new List<string>();
             foreach (var x in FindObjectsByType<Renderer>(FindObjectsSortMode.InstanceID)) { var b = x.bounds; if (Vector2.Distance(new Vector2(b.center.x, b.center.z), c) > r) continue; ls.Add(x.name + " | pai " + (x.transform.parent != null ? x.transform.parent.name : "-") + " | c " + b.center.ToString("F2") + " t " + b.size.ToString("F2") + " | " + (x.sharedMaterial != null ? x.sharedMaterial.name : "-")); }
             File.WriteAllLines(pasta + p[1] + ".txt", ls.ToArray());
+        }
+
+        // nokart nome kart id id id...: cada piloto sentado no kart LENDA, em 3 ângulos (uma linha por piloto)
+        IEnumerator NoKart(string[] p)
+        {
+            const int W = 560, H = 420; int n = p.Length - 3; var folha = new Texture2D(W * 3, H * n, TextureFormat.RGB24, false); var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32); rt.antiAliasing = 4;
+            var lg = new GameObject("L").AddComponent<Light>(); lg.type = LightType.Directional; lg.transform.rotation = Quaternion.Euler(42, 200, 0); lg.intensity = 1.2f;
+            for (int i = 0; i < n; i++)
+            {
+                var raiz = new GameObject("MesaKart").transform; raiz.position = new Vector3(0, 800, 0); GameObject prefab = null; int skin = -1;
+                foreach (var o in ITMKarts.Opcoes) if (o.chave == ITMLoja.KartGratis) { prefab = o.prefab; skin = ITMKarts.SkinDe(o, 1); break; }
+                if (prefab == null) prefab = ITMKarts.Classico; if (prefab == null) { log.Add("sem chassis"); yield break; }
+                var k = ITMKarts.CriarVisual(prefab, raiz); k.transform.localPosition = Vector3.zero; k.transform.localRotation = Quaternion.identity; if (skin >= 0) ITMKarts.AplicarSkin(k, skin); yield return null;
+                ITMGaragemTeste.NoFantasma(k, p[2], 5, false); yield return null; yield return null; ITMSentar.Sentar(ITMSentar.Medir(k.transform), (int)N(p[3 + i])); yield return null; yield return null;
+                var cg = new GameObject("CamKart"); var c = cg.AddComponent<Camera>(); c.enabled = false; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0.42f, 0.55f, 0.78f); c.fieldOfView = 26f; c.nearClipPlane = 0.05f; c.farClipPlane = 60f; c.aspect = W / (float)H;
+                for (int a = 0; a < 3; a++)
+                {
+                    var d = Quaternion.Euler(0, new[] { 35f, 90f, 215f }[a], 0) * Vector3.forward * 6.6f + Vector3.up * 2.1f; cg.transform.position = raiz.position + d + Vector3.up * 0.7f; cg.transform.rotation = Quaternion.LookRotation(-d);
+                    yield return new WaitForEndOfFrame(); c.targetTexture = rt; c.Render(); RenderTexture.active = rt; folha.ReadPixels(new Rect(0, 0, W, H), a * W, (n - 1 - i) * H); RenderTexture.active = null; c.targetTexture = null;
+                }
+                Destroy(cg); Destroy(raiz.gameObject); yield return null;
+            }
+            folha.Apply(); File.WriteAllBytes(pasta + p[1] + ".jpg", folha.EncodeToJPG(88)); Destroy(folha); rt.Release(); Destroy(rt); Destroy(lg.gameObject);
         }
 
         // tira de 16 instantes (8 x 2) de uma personagem a mexer-se, sobre um chão
