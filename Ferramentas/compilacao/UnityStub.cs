@@ -439,7 +439,7 @@ namespace UnityEngine
     public enum RigidbodyInterpolation { None, Interpolate, Extrapolate }
     [Flags] public enum RigidbodyConstraints { None = 0, FreezePositionX = 2, FreezePositionY = 4, FreezePositionZ = 8, FreezeRotationX = 16, FreezeRotationY = 32, FreezeRotationZ = 64, FreezePosition = 14, FreezeRotation = 112, FreezeAll = 126 }
 
-    public static class SystemInfo { public static string processorType { get { return ""; } } public static string graphicsDeviceName { get { return ""; } } }
+    public static class SystemInfo { public static bool supports2DArrayTextures { get { return true; } } public static string processorType { get { return ""; } } public static string graphicsDeviceName { get { return ""; } } }
     public static class Physics
     { public static int OverlapCapsuleNonAlloc(Vector3 a, Vector3 b, float r, Collider[] c, int m, QueryTriggerInteraction q) { return 0; }
       public static int BoxCastNonAlloc(Vector3 center, Vector3 halfExtents, Vector3 direction, RaycastHit[] results, Quaternion orientation, float maxDistance, int layerMask, QueryTriggerInteraction queryTriggerInteraction) { return 0; }
@@ -959,6 +959,12 @@ namespace UnityEngine
         public byte[] EncodeToJPG(int q) { return null; }
         public void ReadPixels(Rect r, int x, int y) { }
         public bool isReadable { get { return true; } }
+    }
+    public class Texture2DArray : Texture
+    {
+        public Texture2DArray(int w, int h, int n, TextureFormat f, bool m, bool l) { }
+        public void SetPixels32(Color32[] c, int k) { }
+        public void Apply(bool m, bool r) { }
     }
     public enum RenderTextureReadWrite { Default, Linear, sRGB }
     public static class Graphics { public static void Blit(Texture a, RenderTexture b) { } }

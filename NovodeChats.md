@@ -623,3 +623,10 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - Vidro transparente = submalha `vidro_claro` (`ITMEstiloNovo.Vidro`).
 - Ordem nova em `ordem.txt`: `fotos` (fotos só dos mapas do `mapas.txt`, sem janelas). Testar o ataque na corrida livre do Editor: guião `pref ITM_TesteAtaque 1` (tirar no fim com `x`).
 - `ITMPista.Avanco` nas pistas A-B vale perto de 1 na grelha de partida (fica antes da amostra 0): esperar que baixe antes de o usar.
+
+49. **28/12, noite. TEXTURAS NOS LENDAS (no jogo: colegio, trono, jdm, diligencia).** Os outros 6 continuam lisos até o Augusto aprovar as imagens.
+- O tipo de material vai no alfa da cor de cada vértice (255 - 8 x tipo; lista no bloco TEXTURA do `ITM_Vivo.shader`). Texturas: `Resources/ITM_Shaders/ITM_TexKart.bytes` (9 camadas de 512, feitas por `lendas_57/tex_jogo.py`), carregadas em `ITMEstiloNovo.TexKart()`. Se faltar, os karts ficam lisos como antes.
+- Exportar: `lendas_57/exporta58.py kart...` (NÃO usar o 57 nestes 4: perde a textura). Tipos por kart no dicionário `ESP`.
+- Ver sem Unity: `lendas_57/ver58.py saida.jpg kart...` corre o próprio shader sobre os .bytes. Compilar um shader sem Unity: `Ferramentas/compilacao/shader_dxc.py ficheiro.shader` (ler o cabeçalho).
+- **PROPOSTA, NÃO ESTÁ NO JOGO:** personagens com roupa em camadas, cabelo e caras em `Ferramentas/remake/personagens_57/` (`pers57.py id`; caras = `rosto58.py`, cabelo = `cabelo58.py`). O Augusto recusou as bocas escavadas e realistas (`rosto57.py`): quer cartoon, com a boca por FORA da cara. Dino e Animatronic ficam como estão. O Vulcão fica em metal.
+- **Por ver no Unity:** os 4 karts com textura e os fps com 12 LENDAS na pista.

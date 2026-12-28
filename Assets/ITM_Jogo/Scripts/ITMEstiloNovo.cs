@@ -39,7 +39,31 @@ namespace ITMJogo
             var sh = Resources.Load<Shader>("ITM_Shaders/ITM_Vivo"); if (sh == null) sh = Shader.Find("Universal Render Pipeline/Lit");
             m = new Material(sh) { name = ouro ? "ITM_VivoOuro" : "ITM_VivoKart" };
             if (ouro) { ITMPersonagens.ITMPele.Pintar(m, H("7a4c10"), H("ffd268"), 0.75f, 0.9f, false, Color.black, 0f); vivoOuro = m; } else vivo = m;
+            var tx = TexKart(); if (tx != null && m.HasProperty("_TexOn")) { m.SetTexture("_TexKart", tx); m.SetFloat("_TexOn", 1f); }
             return m;
+        }
+
+        // 28/12: texturas dos LENDA (madeira, cabedal, carbono, latão, pneu...), 9 camadas de 512x512 num só ficheiro (Ferramentas/remake/lendas_57/tex_jogo.py)
+        static Texture2DArray texKart; static bool semTex;
+        static Texture2DArray TexKart()
+        {
+            if (texKart != null || semTex) return texKart;
+            var ta = Resources.Load<TextAsset>("ITM_Shaders/ITM_TexKart");
+            if (ta == null || !SystemInfo.supports2DArrayTextures) { semTex = true; return null; }
+            try
+            {
+                using (var r = new BinaryReader(new MemoryStream(ta.bytes)))
+                {
+                    if (new string(r.ReadChars(4)) != "ITMT") throw new System.Exception("formato");
+                    int n = r.ReadInt32(), lado = r.ReadInt32();
+                    var a = new Texture2DArray(lado, lado, n, TextureFormat.RGBA32, true, true) { name = "ITM_TexKart", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+                    var t = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+                    for (int k = 0; k < n; k++) { if (!t.LoadImage(r.ReadBytes(r.ReadInt32()))) throw new System.Exception("camada " + k); a.SetPixels32(t.GetPixels32(), k); }
+                    a.Apply(true, true); Object.DestroyImmediate(t); texKart = a;
+                }
+            }
+            catch (System.Exception e) { Debug.LogWarning("ITM: texturas dos karts não carregaram (" + e.Message + "); ficam lisos."); texKart = null; semTex = true; }
+            return texKart;
         }
 
         static Material vidro;
