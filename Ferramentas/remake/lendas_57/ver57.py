@@ -6,6 +6,7 @@ def le(n):
     b = open(os.path.join(PASTA, n + '.bytes'), 'rb').read(); nv, ns = struct.unpack('<ii', b[4:12]); a = np.frombuffer(b, dtype=[('f', '<f4', 8), ('c', 'u1', 4)], count=nv, offset=12); o = 12 + 36 * nv; T = []
     for _ in range(ns): l = struct.unpack('<i', b[o:o + 4])[0]; nm = b[o + 4:o + 4 + l].decode(); o += 4 + l; q = struct.unpack('<i', b[o:o + 4])[0]; T.append((nm, np.frombuffer(b, '<i4', q, o + 4).reshape(-1, 3))); o += 4 + 4 * q
     return a, T
+ICONE = False
 def folha(out, ks):
     limpar(); sc = bpy.context.scene
     m = bpy.data.materials.new('v'); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']; at = nt.nodes.new('ShaderNodeVertexColor'); at.layer_name = 'Col'; nt.links.new(at.outputs[0], bs.inputs['Base Color']); uv = nt.nodes.new('ShaderNodeUVMap'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(uv.outputs[0], sp.inputs[0]); iv = nt.nodes.new('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1; nt.links.new(sp.outputs[0], iv.inputs[1]); nt.links.new(iv.outputs[0], bs.inputs['Roughness'])
@@ -24,9 +25,19 @@ def folha(out, ks):
         O = poe(f'kg_{k}_5')
         for e, (y, z, R, W, x) in (('f', RF), ('t', RT)):
             for q in (1, -1): O += poe(f'roda_l5_{k}_{e}', (q * x, z, y), q)
+        if ICONE:
+            from PIL import Image
+            sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y = 768, 576; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'MESH' and o not in O]; sc.cycles.samples = 24
+            bpy.context.view_layer.update(); P = [o.matrix_world @ V(b) for o in O for b in o.bound_box]; mi = V([min(p[i] for p in P) for i in range(3)]); ma = V([max(p[i] for p in P) for i in range(3)]); al = (mi + ma) / 2; d = V((-.72, .9, .42)).normalized(); c.location = al + d * 700; c.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = '/tmp/_ic.png'; bpy.ops.render.render(write_still=True)
+            I = Image.open('/tmp/_ic.png'); I = I.crop(I.getbbox()); e = min(360 / I.width, 258 / I.height); I = I.resize((int(I.width * e), int(I.height * e)), Image.LANCZOS); Q = Image.new('RGBA', (384, 288)); Q.paste(I, ((384 - I.width) // 2, (288 - I.height) // 2)); Q.save(PASTA + '/../ITM_UI/Karts/' + k + '.png'); return
         ims = []
         for d, alvo, dist in (((.72, .9, .42), (0, 0, 32), 560), ((-.78, -.86, .46), (0, 0, 34), 560), ((.95, .12, .42), (0, 5, 40), 190)):
             d = V(d).normalized(); c.location = V(alvo) + d * dist; c.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = out + '_t.jpg'; bpy.ops.render.render(write_still=True); ims.append(cv2.imread(sc.render.filepath))
         cv2.putText(ims[0], k, (12, 40), 0, 1.1, (60, 220, 255), 3); L.append(np.hstack(ims)); [bpy.data.objects.remove(o, do_unlink=True) for o in O]
     cv2.imwrite(out, np.vstack(L))
-if __name__ == '__main__': folha(sys.argv[1], sys.argv[2:])
+    return
+def icones(ks):
+    """ícones da loja/garagem (384x288, fundo transparente)"""
+    global ICONE; ICONE = True
+    for k in ks: folha('/tmp/_ic.jpg', [k])
+if __name__ == '__main__': icones(sys.argv[2:]) if sys.argv[1] == '--icones' else folha(sys.argv[1], sys.argv[2:])
