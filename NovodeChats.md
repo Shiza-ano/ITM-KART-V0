@@ -611,7 +611,7 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - Ids 94–97 sentam-se pelo molde do piloto 93 (`ITMSentar`), com a capa encolhida (`ITMPele.CapaSentada`). Guião: comando `nokart nome kart ids...`.
 - **LENDAS 5.7 = PROPOSTA, NÃO ESTÃO NO JOGO.** `Ferramentas/remake/lendas_57/` (`chapa.py` = motor de carroçarias; `cena.py kart...` = fotos). Esperar pela aprovação do Augusto antes de exportar.
 
-47. **OS 9 MAPAS QUE FALTAVAM (25/12, tarde).** Feitos fora do Unity. Falta: 2b (ou `mapas.txt` + ordem `mapas`), fotos, volta dos bots e ver.
+47. **OS 9 MAPAS QUE FALTAVAM (25/12, tarde).** Criados e testados no Unity a 28/12 (`pista_livre.py ITM_X` avisa de peças na estrada).
 - Mapas: `Ferramentas/remake/kit56/mapas35.py nome` (portoruinas, paulistaruinas, colegioruinas, grutagelo, lagogelado, degelo, aeroporto, sambodromo, portoseguro). As 3 ruínas e a gruta copiam o JSON do mapa original: se o original mudar, voltar a correr.
 - Peças: `ruinas56.py` (`ru_*` = prédios existentes partidos), `pecas35.py`, `pecas35b.py`; estradas `texk35.py`; céus `ceus.py <Nome>`.
 - Desfiladeiro atacado: `ITMAtaque.cs` (só na história, última ronda). Susto da Pizzaria: `ITMHistoriaCenas.Susto`.
@@ -621,4 +621,5 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - `lendas_57/exporta57.py kart...` exporta só o nível 5 e avisa de peças soltas e do volante a tocar; `ver57.py saida.jpg kart...` mostra os .bytes como vão para o jogo.
 - NÃO voltar a correr `lendas_56/exporta_k.py` nestes 10: escreve por cima do nível 5. O banana continua no 56 (`ANT14` = só o LENDA).
 - Vidro transparente = submalha `vidro_claro` (`ITMEstiloNovo.Vidro`).
-
+- Ordem nova em `ordem.txt`: `fotos` (fotos só dos mapas do `mapas.txt`, sem janelas). Testar o ataque na corrida livre do Editor: guião `pref ITM_TesteAtaque 1` (tirar no fim com `x`).
+- `ITMPista.Avanco` nas pistas A-B vale perto de 1 na grelha de partida (fica antes da amostra 0): esperar que baixe antes de o usar.

@@ -12,7 +12,7 @@ Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens 
 | Personagens | modelos simples | 39 pilotos de base e as skins em estilo 5.6 (malha com pele, dedos, roupa com volume) |
 | Animação | braços e pernas a rodar | corpo inteiro: anda, corre, salta, senta-se, respira, gestos por personagem |
 | Karts | 25 | 28, todos com 5 níveis modelados |
-| Mapas | 18 | 30 no jogo (35 planeados), traçados refeitos, cerca de 430 modelos próprios |
+| Mapas | 18 | 39 no jogo (35 na história + 4 só de corrida livre), traçados refeitos, cerca de 430 modelos próprios |
 | História | 6 biomas | Team Dino contra Team Magma, 7 biomas, cenas faladas, batalha final em 3 rondas |
 | Base do jogador | garagem | galpão jogável: 8 obras, 41 móveis, 4 ruas, visitantes que usam os móveis |
 | Online | não havia | jogar com amigos (2 a 5), nome por cima do kart e ao lado da cara |
@@ -70,8 +70,8 @@ Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens 
 - **Passagens:** o ecrã escurece e volta a abrir entre menu, galpão, garagem, mapas, corrida e pódio.
 - **Galpão:** passo mais natural (pés na mesma linha, joelho da perna de apoio quase direito, 1,05 a 1,5 m/s).
 
-## R0.9.2 — 25/12, tarde · os 9 mapas que faltavam `[?]`
-- História completa no papel: 7 capítulos × 5 mapas = 35 (antes 26), mais 4 só de corrida livre = 39 mapas.
+## R0.9.2 — 25 a 28/12 · os 9 mapas que faltavam `[?]`
+- História completa: 7 capítulos × 5 mapas = 35 (antes 26), mais 4 só de corrida livre = 39 mapas.
 - **Novos:** Aeroporto (1,9 km, passa por dentro da aerogare), Sambódromo (1,5 km, avenida com bancadas dos dois lados), Lago Gelado (1,4 km, à noite), O Degelo (1,6 km), Porto Seguro (1,3 km, com 18 personagens à espera).
 - **Refeitos:** Porto, Paulista e Colégio em ruínas (mesma pista, prédios partidos) e Gruta de Gelo (pista dos Açores dentro de túneis de gelo, 3,5 km).
 - **Desfiladeiro atacado** na 3.ª ronda do boss do capítulo 4: aos 42 % caem bolas de lava, aos 84 % vê-se a nave, aos 95 % acaba sempre com o impacto; ganhar ou perder dá o mesmo.
@@ -83,4 +83,6 @@ Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens 
 - **Volantes:** 9 medidos com programa, a mais de 1 cm de todas as peças (a Mota de Neve usa guiador). O para-brisas passou para a frente 8 cm e agora é transparente.
 - **Peças a voar:** saíram as pedras do Vulcão, a neve da Mota e a máscara partida do Fusca; ficaram presas as portas da Nave, as lanternas da Diligência, os piscas do Fusca, as luzes do Trenó e o para-choques do Colégio.
 - **Banana LENDA:** sorriso aberto com dentes e língua, colado à casca (antes era um risco solto).
-
+- **Os 9 mapas testados no Unity (28/12):** o piloto de testes acabou uma volta em todos, entre 45,3 s (Porto Seguro) e 114,2 s (Gruta). Corrigido: no Porto em Ruínas a Serra do Pilar tapava a estrada.
+- Fps médios no portátil do Augusto: Degelo 51,1 · Aeroporto 49,8 · Porto Seguro 46,1 · Lago 43,2 · Gruta 40,3 · Sambódromo 40,2 · Porto em Ruínas 35,9 · Colégio em Ruínas 35,9 · Paulista em Ruínas 33,3.
+- **Desfiladeiro atacado:** visto do princípio ao fim em modo de teste. Corrigido: antes acabava a corrida logo na partida.
