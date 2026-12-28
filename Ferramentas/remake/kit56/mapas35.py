@@ -54,7 +54,7 @@ def portoruinas():
     c=copia('ITM_Porto','ITM_PortoRuinas',ex=dict(ceu='tarde',camadas=['k5_cinza','rk_terra','rk_calcada','k5_cinza'],estrada='rk_estrada_fissurado',sol='ff9a5a',solInt=2.1,solAlt=16,solRumo=-140,ambiente='86665c',nevoeiroCor='8a5846',nevIni=110,nevFim=760,ceuTopo='3a2430',ceuChao='ff8a4a',ceuExposicao=.9),sem=('ceuHdri',))
     O=c.m.objs
     for o in O:   # os monumentos passam a peças partidas
-        if o['t'] in('se','torre_clerigos','mosteiro'): print(o); o['t'],e={'se':('g_kr:ru_pt_se',1.0),'torre_clerigos':('g_kr:ru_pt_clerigos',1.05),'mosteiro':('g_kr:ru_pt_serra',1.1)}[o['t']]; o['s']=[e,1,9]; o['c']=COLIDE; o['p'][1]-=.6
+        if o['t'] in('se','torre_clerigos','mosteiro'): print(o); o['t'],e={'se':('g_kr:ru_pt_se',1.0),'torre_clerigos':('g_kr:ru_pt_clerigos',1.05),'mosteiro':('g_kr:ru_pt_serra',1.1)}[o['t']]; o['s']=[e,1,9]; o['c']=COLIDE; o['p'][1]-=.6; o['p'][2]+=22 if 'serra' in o['t'] else 0   # 28/12: a Serra do Pilar tapava a estrada
     ct=arruina(c,('gt_','av_tufo','av_flores','jm_manta','g_barco_remos','dirigivel','flagCheckers','jm_candeeiro'),{'arvore':MORTA,'palmeira':MORTA,'av_arbusto':['de_entulho2','dm_rocha'],'av_sebe':['de_entulho2'],'av_velha_outono':MORTA,'av_velha_dourada':MORTA,'av_rua1':MORTA,'g_oliveira':MORTA,'candeeiro':[None],'banco':['de_casa'],'jm_coreto':['de_entulho1'],'pt_metro':['pt_metro']},prob_tira={'arvore':.45,'palmeira':.4})
     ocupa(c); c.agua=.4; destrocos(c,26,60,80,30); berma(c,['ba_cratera'],20,1.6,20,1.2,(.7,1.2),0)
     for i in range(0,c.P.N,22): c.luz(i,0,8,30,1.3,'ff7a3a')
