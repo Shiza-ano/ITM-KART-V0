@@ -169,10 +169,69 @@ namespace ITMJogo
             return m;
         }
 
+        // 28/12: as rodas dos níveis 1 a 4 (estilo toon) passam a "vivo" com textura quando o kart também a tem; as cores vêm da paleta do kart
+        static readonly Dictionary<string, Dados> rodasVivas = new Dictionary<string, Dados>();
+        static readonly Dictionary<Mesh, bool> temTex = new Dictionary<Mesh, bool>();
+        static bool TemTextura(Mesh m)
+        {
+            bool b; if (temTex.TryGetValue(m, out b)) return b;
+            b = false; var c = m.colors32; for (int i = 0; i < c.Length && !b; i += 7) b = c[i].a < 255;
+            temTex[m] = b; return b;
+        }
+        static bool ComTextura(Transform t)
+        {
+            if (TexKart() == null) return false;
+            for (int n = 0; t != null && n < 4; n++, t = t.parent)
+                foreach (Transform f in t)
+                {
+                    if (!f.name.StartsWith("EstiloNovo_kg_")) continue;
+                    var mf = f.GetComponent<MeshFilter>(); return mf != null && mf.sharedMesh != null && TemTextura(mf.sharedMesh);
+                }
+            return false;
+        }
+        static Dados RodaViva(string nome, Dados d, System.Func<string, Material> material)
+        {
+            string ch = nome; var cs = new Color[d.materiais.Length];
+            for (int s = 0; s < cs.Length; s++)
+            {
+                var m = material(d.materiais[s]); cs[s] = m != null && m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.gray;
+                ch += "_" + (Color32)cs[s];
+            }
+            Dados r; if (rodasVivas.TryGetValue(ch, out r) && r.malha != null) return r;
+            var v = d.malha.vertices; var nn = d.malha.normals; float raio = 1f;
+            foreach (var p in v) raio = Mathf.Max(raio, Mathf.Sqrt(p.y * p.y + p.z * p.z));
+            var V = new List<Vector3>(); var N = new List<Vector3>(); var U = new List<Vector2>(); var C = new List<Color32>(); var I = new List<int>();
+            for (int s = 0; s < cs.Length; s++)
+            {
+                int tipo; float liso, metal = 0f;
+                switch (d.materiais[s])
+                {
+                    case "pneu": tipo = 10; liso = raio / 64f; break;
+                    case "madeira": case "madeira_esc": tipo = 3; liso = 0.4f; break;
+                    case "ferrugem": tipo = 14; liso = 0.2f; metal = 0.3f; break;
+                    case "chapa": tipo = 16; liso = 0.45f; metal = 0.6f; break;
+                    case "metal": case "jante": tipo = 5; liso = 0.72f; metal = 0.85f; break;
+                    case "det": tipo = 1; liso = 0.7f; break;
+                    default: tipo = 11; liso = 0.45f; break;
+                }
+                Color32 cor = cs[s]; cor.a = (byte)(255 - 8 * tipo);
+                var novo = new Dictionary<int, int>();
+                foreach (int i in d.malha.GetTriangles(s))
+                {
+                    int k; if (!novo.TryGetValue(i, out k)) { k = V.Count; novo[i] = k; V.Add(v[i]); N.Add(nn[i]); U.Add(new Vector2(liso, metal)); C.Add(cor); }
+                    I.Add(k);
+                }
+            }
+            var malha = new Mesh { name = "ITMViva_" + nome };
+            malha.SetVertices(V); malha.SetNormals(N); malha.SetUVs(0, U); malha.colors32 = C.ToArray(); malha.SetTriangles(I, 0); malha.RecalculateBounds();
+            r = new Dados { malha = malha, materiais = new[] { "vivo" } }; rodasVivas[ch] = r; return r;
+        }
+
         public static GameObject Por(Transform pai, string nome, System.Func<string, Material> material, int camada)
         {
             var d = Malha(nome);
             if (d == null) return null;
+            if (nome.StartsWith("roda_") && !nome.StartsWith("roda_l5_") && pai != null && ComTextura(pai)) { var rv = RodaViva(nome, d, material); if (rv != null) d = rv; }
             var go = new GameObject("EstiloNovo_" + nome);
             go.layer = camada;
             go.transform.SetParent(pai, false);

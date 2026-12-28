@@ -630,3 +630,10 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - Ver sem Unity: `lendas_57/ver58.py saida.jpg kart...` corre o próprio shader sobre os .bytes. Compilar um shader sem Unity: `Ferramentas/compilacao/shader_dxc.py ficheiro.shader` (ler o cabeçalho).
 - **PROPOSTA, NÃO ESTÁ NO JOGO:** personagens com roupa em camadas, cabelo e caras em `Ferramentas/remake/personagens_57/` (`pers57.py id`; caras = `rosto58.py`, cabelo = `cabelo58.py`). O Augusto recusou as bocas escavadas e realistas (`rosto57.py`): quer cartoon, com a boca por FORA da cara. Dino e Animatronic ficam como estão. O Vulcão fica em metal.
 - **Por ver no Unity:** os 4 karts com textura e os fps com 12 LENDAS na pista.
+
+50. **28/12, 23h. TEXTURA EM TODOS OS KARTS.** No jogo: os 10 LENDAS 5.7 (aprovados). **À espera do Augusto (não estão no jogo):** os outros 18 LENDAS e os níveis 1-4 dos 28.
+- Tipos de material por nome e por kart: `lendas_57/tipos.py` (L1 cartão 17, L2 chapa 16, L3 tinta gasta 18, L4/L5 como são). Escamas = 23 (camada 9).
+- Para os meter no jogo depois do sim: `python3 niveis.py <pasta> kart...` (28 menos trono, vulcao 1-4, dragao, ninja) e `python3 antigos.py <pasta>` (esses), e copiar os .bytes da pasta para `Resources/ITM_Teste/`. A forma não muda, só o alfa das cores.
+- As rodas toon dos níveis 1-4 passam a textura sozinhas (`ITMEstiloNovo.RodaViva`) quando o kart a tem.
+- Folhas de imagens com o shader do jogo: `ver58.py` (variável PRONTO = pasta dos que ainda não entraram).
+- Por fazer: ícones da loja/garagem com textura.

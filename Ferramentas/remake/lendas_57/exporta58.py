@@ -3,13 +3,14 @@ Aprovados com textura pelo Augusto (28/12): colegio trono jdm diligencia"""
 import sys; AR=sys.argv[1:]; sys.argv=['x']
 import exporta57 as X; from exporta57 import *
 tira0=X.tira; K=['']
-GER=dict(corpo=1,det=1,escuro=1,branco=1,vermelho=1,azul=1,rosa=1,turquesa=1,laranja=1,alface=1,preto_brilho=1,ouro=4,cromo=5,jante=5,aco=5,metal=5,travao=5,cobre=5,carbono=6,couro=7,cabedal=7,banco=8,veludo=9,pneu=10,preto=11,fenda=11,palha=13,corda=13,madeira=3,madeira_esc=3,tortilha=3,pelo=15,louca=12)
-ESP=dict(jdm=dict(corpo=2,preto_brilho=6),colegio=dict(preto_brilho=6),trono=dict(det=4,branco=15,carbono=11),diligencia=dict(corpo=3,escuro=3,det=4,branco=12,carbono=14))
-def tipo(n): n=n.split('.')[0]; return ESP.get(K[0],{}).get(n,GER.get(n,3 if n.startswith('madeira') else 0))
+import tipos
+tipo=lambda n:tipos.tipo(K[0],n,'',True)
 def tira58(o,tinta,muda=None,alvo=None):
     r=tira0(o,tinta,muda,alvo)
     if r is None: return None
     V_,N,C_,U=r; me=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); me.calc_loop_triangles(); mi=np.empty(len(me.loop_triangles),'i4'); me.loop_triangles.foreach_get('material_index',mi); assert len(mi)*3==len(V_); tp=np.array([tipo(q.material.name) for q in o.material_slots] or [0])[mi].repeat(3)
+    mt_=float(tinta.get('metalico',0) or 0) if K[0] not in('colegio','trono','jdm','diligencia') else 0   # 'metálico' da pintura aprovada nas fotos
+    if mt_: cp=np.array([q.material.name.split('.')[0]=='corpo' for q in o.material_slots] or [False])[mi].repeat(3); U=U.copy(); U[cp,1]=min(.8,mt_)
     if RAIO[0]: tp=np.where(tp==15,0,tp); U=U.copy(); U[tp==10,0]=RAIO[0]/64
     else: tp=np.where(tp==10,11,tp)
     return V_,N,np.concatenate([C_,1-tp[:,None]*8/255],1),U

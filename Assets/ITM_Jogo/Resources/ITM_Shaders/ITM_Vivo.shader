@@ -91,6 +91,23 @@ Shader "ITM/Vivo"
                 else if (tipo < 12.5) { cor *= lerp(float3(1.0, 1.0, 1.0), float3(0.50, 0.33, 0.17), smoothstep(0.42, 0.72, r.z) * 0.75); liso = 0.36; metal = 0.0; n += (r.z - 0.5) * 0.35; }              // osso
                 else if (tipo < 13.5) { cor *= 0.45 + 1.1 * r.z; liso = 0.12; metal = 0.0; n += (r.z - 0.5) * 0.6; }                                                                                         // palha e corda
                 else if (tipo < 14.5) { t = ItmTri(p, dx, dy, w, 7.0, 0.02, dn); k = smoothstep(0.60, 0.80, r.y) * 0.8; cor = lerp(cor * 1.2, float3(0.24, 0.085, 0.03) * t.x * 2.0, k); liso = lerp(0.5, 0.15, k); metal *= 1.0 - k; n += dn * k * 0.5; }   // ferro com ferrugem
+                else if (tipo > 15.5 && tipo < 16.5)   // chapa por pintar: riscos, manchas e ferrugem nas juntas
+                {
+                    t = ItmTri(p, dx, dy, w, 0.0, 0.016, dn); cor *= 0.72 + 0.5 * t.x; n += dn * 0.25; k = smoothstep(0.56, 0.74, r.y * 0.75 + r.x * 0.25) * 0.85; float3 f3; float4 fe = ItmTri(p, dx, dy, w, 7.0, 0.025, f3);
+                    cor = lerp(cor, float3(0.27, 0.095, 0.032) * fe.x * 2.0, k); liso = lerp(0.52 - 0.25 * t.w, 0.12, k); metal = 0.75 * (1.0 - k); n += f3 * k * 0.6;
+                }
+                else if (tipo > 16.5 && tipo < 17.5) { k = sin((p.x + p.z * 0.15) * 3.4); cor *= (0.90 + 0.10 * k) * (0.80 + 0.40 * r.w) * (0.86 + 0.28 * r.x); cor = lerp(cor, cor * 0.55, smoothstep(0.62, 0.78, r.y)); liso = 0.07; metal = 0.0; n += float3(cos((p.x + p.z * 0.15) * 3.4) * 0.10, 0.0, 0.0) + (r.w - 0.5) * 0.12; }   // cartão canelado
+                else if (tipo > 17.5 && tipo < 18.5)   // pintura gasta: desbotada, riscada e lascada até ao metal
+                {
+                    t = ItmTri(p, dx, dy, w, 0.0, 0.014, dn); float ris = smoothstep(0.54, 0.64, t.x); cor = lerp(cor, dot(cor, float3(0.3, 0.59, 0.11)) + float3(0.02, 0.02, 0.02), 0.14 * r.x * 2.0); cor *= 0.84 + 0.3 * r.x;
+                    k = smoothstep(0.655, 0.69, r.y * 0.7 + r.w * 0.3); float bd = smoothstep(0.625, 0.66, r.y * 0.7 + r.w * 0.3) - k; cor = lerp(cor, float3(0.42, 0.40, 0.37), saturate(bd * 0.6 + ris * 0.28)); cor = lerp(cor, float3(0.20, 0.13, 0.09), k);
+                    float po = smoothstep(34.0, 2.0, p.y) * smoothstep(0.32, 0.72, r.x) * 0.55; cor = lerp(cor, float3(0.26, 0.19, 0.11), po); liso = lerp(min(liso, 0.5) - ris * 0.2, 0.18, max(k, po)); metal = 0.4 * k; n += dn * 0.12;
+                }
+                else if (tipo > 18.5 && tipo < 19.5) { k = smoothstep(0.46, 0.76, r.y); cor = lerp(cor * (0.88 + 0.3 * r.x), cor * float3(0.42, 0.26, 0.14), k * 0.75); liso = 0.24; metal = 0.0; n += (r.w - 0.5) * 0.25 + (r.y - 0.5) * 0.25; }   // pão, tortilha e carne: tostado
+                else if (tipo > 19.5 && tipo < 20.5) { cor *= 0.88 + 0.24 * r.z; cor = lerp(cor, float3(0.10, 0.035, 0.008), smoothstep(0.70, 0.78, r.y) * 0.75); liso = 0.52 - 0.15 * r.w; metal = 0.0; n += (r.z - 0.5) * 0.10; }          // casca de fruta
+                else if (tipo > 20.5 && tipo < 21.5) { t = ItmTri(p, dx, dy, w, 7.0, 0.018, dn); cor *= (0.35 + 1.3 * t.x) * (0.7 + 0.6 * r.y); liso = 0.16; metal = 0.0; n += dn * 0.9 + (r.w - 0.5) * 0.3; }                                       // pedra
+                else if (tipo > 22.5) { t = ItmTri(p, dx, dy, w, 9.0, 0.022, dn); cor *= (0.35 + 1.25 * t.x) * (0.88 + 0.24 * r.x); liso = 0.68 - 0.3 * t.w; metal = 0.0; n += dn * 0.75; }   // escamas
+                else if (tipo > 21.5) { cor *= 0.86 + 0.2 * r.x; cor += smoothstep(0.80, 0.90, r.w) * 0.35; liso = 0.30; metal = 0.0; n += (r.w - 0.5) * 0.5; }                                                                                     // neve e sal
                 else { t = ItmTri(p, dx, dy, w, 6.0, 0.05, dn); cor *= pow(max(t.x * 2.0, 0.05), 1.6); liso = 0.08; metal = 0.0; n += dn * 0.9; }                                                                    // pelo
                 n = normalize(n); liso = clamp(liso, 0.05, 0.95);
             }

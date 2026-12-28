@@ -27,7 +27,7 @@ namespace ITMJogo
         // 22/12: os LENDA 5.6 trazem as suas rodas (roda_l5_<kart>_f/_t); os que não têm rodas (trenó, tanque, broca, nave) ficam sem elas
         static string RodaDe(KartG k, int nivel)
         {
-            if (nivel == 5 && ITMEstiloNovo.Vivo("kg_" + k.id + "_5")) return Resources.Load<TextAsset>("ITM_Teste/roda_l5_" + k.id + "_f") != null ? "l5_" + k.id : "";
+            if (nivel == 5 && ITMEstiloNovo.Vivo("kg_" + k.id + "_5")) return Resources.Load<TextAsset>("ITM_Teste/roda_l5_" + k.id + "_f") != null ? "l5_" + k.id : k.id == "ninja" || k.id == "dragao" ? "gorda" : "";
             return k.rodas[Mathf.Clamp(nivel - 1, 0, k.rodas.Length - 1)];
         }
 
