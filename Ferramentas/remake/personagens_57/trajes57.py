@@ -312,7 +312,9 @@ def magma(P,seq,d):
         lo,hi=A(lo)-.03,A(hi)+.03; P.sdf(n+'_nucleo',lambda q:g(q)+.006,lo,hi,.009,fatia(0,(1.,.40,.06)),'lava2')
         def f(q): v=refaz.veia(q,cel,w,sem); v=v if mas is None else v+mas(q); return smax(g(q)-esp,-v,.020)
         P.sdf(n,f,lo,hi,.0058,fatia(0,c),'pedra3')
-    for m in seq: placas(m['nome'],m['f'],m['lo'],m['hi'],tom[m['nome']],.235,.0085,.016,3)
+    nu=A(next(p for p in d['todas'] if p['n']=='RK_Nucleo')['T'])   # o anel do peito fica à vista: as placas param à volta dele
+    livre=lambda f:(lambda q:smax(f(q),.105-np.linalg.norm(q-nu,axis=-1),.015) if 0 else f(q)+.020*ss(.135,.095,np.linalg.norm(q-nu,axis=-1)))
+    for m in seq: placas(m['nome'],livre(m['f']),m['lo'],m['hi'],tom[m['nome']],.235,.0085,.016,3)
     g=lambda q:smin(S(ct,q),S(fo,q),.02)
     placas('Cabeca',lambda q:S(ct,q),(-.42,.92,-.36),(.42,1.62,.36),tom['Corpo_rk_auto_mg_rocha'],.26,.0080,.006,9,lambda q:.09*ss(-.02,.10,q[...,2])*ss(1.62,1.50,q[...,1]+.0*q[...,0]))
     P.sdf('Focinho',lambda q:S(fo,q)-.004,(-.42,.95,-.05),(.42,1.32,.46),.0058,fatia(0,tom['Corpo_mg_rocha_luz']),'pedra3')
