@@ -616,3 +616,9 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - Peças: `ruinas56.py` (`ru_*` = prédios existentes partidos), `pecas35.py`, `pecas35b.py`; estradas `texk35.py`; céus `ceus.py <Nome>`.
 - Desfiladeiro atacado: `ITMAtaque.cs` (só na história, última ronda). Susto da Pizzaria: `ITMHistoriaCenas.Susto`.
 - Obstáculos por mapa em `ITMObstaculo.EstilosAB`; câmaras das fotos em `ITMFotosMapas.Sitio` (escolhidas sem ver: confirmar).
+
+48. **28/12. LENDAS 5.7 no jogo: só os 10 aprovados** (colegio, trono, treno, motaneve, vulcao, fusca, diligencia, jdm, nave, coroa). Os outros 18 do `lendas_57/` NÃO entram.
+- `lendas_57/exporta57.py kart...` exporta só o nível 5 e avisa de peças soltas e do volante a tocar; `ver57.py saida.jpg kart...` mostra os .bytes como vão para o jogo.
+- NÃO voltar a correr `lendas_56/exporta_k.py` nestes 10: escreve por cima do nível 5. O banana continua no 56 (`ANT14` = só o LENDA).
+- Vidro transparente = submalha `vidro_claro` (`ITMEstiloNovo.Vidro`).
+

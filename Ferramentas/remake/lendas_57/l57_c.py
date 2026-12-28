@@ -117,8 +117,8 @@ def k_nave(s):
     # portas de gaivota levantadas
     for q in (1, -1):
         for (P, m, dx) in ((redondo([(-34, 0), (24, 0), (20, 20), (-6, 30), (-30, 28)], 2), 'CORPO', 0), (redondo([(-28, 13), (17, 13), (14, 20), (-7, 27.4), (-26, 25.6)], 2), 'VIDRO', 1.2)):
-            o = s.placa(P, 2.4 if m == 'CORPO' else 1, m, (0, 0, 0), (0, 0, 0), .4); o.rotation_euler = (rd(90), 0, rd(90)); bpy.context.view_layer.update(); aplicar(o); ativo(o); bpy.ops.object.transform_apply(rotation=True, location=False); o.rotation_euler = (0, q * 28, 0) if False else (0, rd(q * 14), 0); o.location = (q * (47 + dx), -2, 36)
-        s.tubo([(q * 40, -24, 36), (q * 52, -26, 48)], 1.1, 'CROMO', res=1); s.jl([(24, 32), (22, 12), (-34, 12), (-37, 34)]) if q > 0 else None
+            o = s.placa(P, 2.4 if m == 'CORPO' else 1, m, (0, 0, 0), (0, 0, 0), .4); o.rotation_euler = (rd(90), 0, rd(90)); bpy.context.view_layer.update(); aplicar(o); ativo(o); bpy.ops.object.transform_apply(rotation=True, location=False); o.rotation_euler = (0, q * 28, 0) if False else (0, rd(q * 14), 0); o.location = (q * (45.4 + dx), -2, 32)
+        s.tubo([(q * 41, -24, 33), (q * 49.5, -26, 46)], 1.3, 'CROMO', res=1); s.tubo([(q * 41, 14, 32), (q * 49, 14, 44)], 1.3, 'CROMO', res=1); s.jl([(24, 32), (22, 12), (-34, 12), (-37, 34)]) if q > 0 else None
     # traseira: dois reatores, bobinas, tubos
     s.dec(ret(-42, 24, 42, 33, 1), 't', 'PRETOB', off=.3); [s.df(ret(8 + k * 8.4, 26, 15 + k * 8.4, 31.4), 'FAROLIN' if k < 3 else 'LUZ', 't', off=.6) for k in range(4)]
     for q in (1, -1):

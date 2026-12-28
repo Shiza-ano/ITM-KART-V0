@@ -42,6 +42,13 @@ namespace ITMJogo
             return m;
         }
 
+        static Material vidro;
+        static Material Vidro()
+        {
+            if (vidro == null) vidro = new Material(Shader.Find("Sprites/Default")) { name = "ITM_VidroKart", color = new Color(0.7f, 0.9f, 1f, 0.34f), renderQueue = 3050 };
+            return vidro;
+        }
+
         static Dados Ler(byte[] b, string nome)
         {
             using (var r = new BinaryReader(new MemoryStream(b)))
@@ -183,6 +190,7 @@ namespace ITMJogo
             return nome =>
             {
                 if (nome == "vivo") return MatVivo(ouro);
+                if (nome == "vidro_claro") return Vidro();   // 28/12: para-brisas transparentes dos LENDA 5.7
                 // v0.9e: cores lisas das carroçarias dos karts da IA ("cor_rrggbb"); no dourado ficam ouro claro/escuro
                 if (nome.StartsWith("cor_") && nome.Length >= 10)
                 {

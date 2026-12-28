@@ -28,9 +28,10 @@ def k_colegio(s):
         o = s.placa(ret(-41, -2.2, 34, 2.2, .4), 1.1, 'TORT', (q * 50.6, 0, 6.4), (90, 0, 90)); [s.caixa((q * 51.3, -39 + k * 4, 6.4 + (0 if k % 5 == 0 else -.8)), (.5, .5, 3.6 if k % 5 == 0 else 2), .1, 'PRETO', seg=1) for k in range(18)]
     s.lados(lambda q, d: s.dec(arc(-6, 29.5, 6.6, 0, 345, 23), d, 'BRANCO', off=.45, aro='DET')); s.lados(lambda q, d: s.letra('12', d, -6, 29.5, 9.5, 'CORPO', off=.8))
     s.letra('ITM', 't', 0, 31, 9, 'DET', off=.6); s.dec(ret(-12, 18, 12, 24, 1), 't', 'BRANCO', off=.4); s.letra('ITM-12', 't', 0, 21, 5, 'PRETO', off=.7)
-    s.tubo([(-34, -110, 20), (-20, -115, 20), (20, -115, 20), (34, -110, 20)], 1.7, 'CROMO', res=6); s.tubo([(-30, 105, 14), (-14, 112, 14), (14, 112, 14), (30, 105, 14)], 1.6, 'CROMO', res=6)
+    s.tubo([(-34, -110, 20), (-20, -115, 20), (20, -115, 20), (34, -110, 20)], 1.7, 'CROMO', res=6); [s.tubo([(q * 24, -114, 20), tuple(s.proj(q * 23, 21, 't')[0])], 1.4, 'ACO', res=1) for q in (1, -1)]; s.tubo([(-30, 105, 14), (-14, 112, 14), (14, 112, 14), (30, 105, 14)], 1.6, 'CROMO', res=6)
     # mochila no arco + globo
     s.caixa((0, -74, 50), (26, 13, 24), 6, 'VERM'); s.caixa((0, -81.5, 46), (18, 5, 12), 2.4, 'VERM'); s.tubo([(-5, -72, 62), (0, -72, 67), (5, -72, 62)], 1.2, 'DET'); s.caixa((0, -84.2, 50), (14, .8, 1.2), .3, 'DET')
+    s.caixa((0, -74, 40.5), (30, 10, 5), 1.5, 'COURO')
     for q in (1, -1): s.caixa((q * 15, -76, 46), (5, 9, 12), 2, 'VERM'); s.p(cil((q * 15, -76, 57), 1.3, 16, v=6), 'DET' if q > 0 else 'AZUL'); s.p(cil((q * 15, -76, 66.5), 1.3, 3.4, v=6, r2=.1), 'TORT')
     s.gaiola(-60, 38, 28, 18, 'CROMO', trave=False); s.parabrisas(16, 50, 13, 58, aro='CROMO'); s.espelhos(12, 44, m='CROMO'); s.banco('COURO', 'DET'); s.volante(m='MAD', d='CROMO'); s.rodas('malha', 'JANTE', 'CROMO', 'VERM', 'DET')
 

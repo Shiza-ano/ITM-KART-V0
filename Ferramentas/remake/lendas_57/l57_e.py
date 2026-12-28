@@ -32,7 +32,8 @@ def k_vulcao(s):
     # cratera atrás
     s.torno([(27, 0), (22, 8), (17, 18), (13.4, 27), (11.6, 29), (9.6, 27.6), (8.4, 22), (0, 20)], 'BASALTO', (0, -84, 38), (0, 0, 0), 15, 10); s.torno([(8.6, 0), (0, .6)], 'CHAMA2', (0, -84, 60.4), (0, 0, 0), 20)
     for a in range(0, 360, 45): r0, r1 = 11.6, 24 + g.uniform(-2, 2); aa = rd(a + 10); s.tubo([(r0 * math.cos(aa), -84 + r0 * math.sin(aa), 66.4), ((r0 + 4) * math.cos(aa + .1), -84 + (r0 + 4) * math.sin(aa + .1), 58), ((r0 + 7.4) * math.cos(aa - .08), -84 + (r0 + 7.4) * math.sin(aa - .08), 50), (r1 * math.cos(aa), -84 + r1 * math.sin(aa), 42)], 1.7, 'NEON', raios=[1.4, 1, 1.2, .8], res=4)
-    for k in range(9): rocha(s, (g.uniform(-13, 13), -84 + g.uniform(-13, 13), g.uniform(74, 98)), [g.uniform(1.4, 3)] * 3, 'BASALTO' if k % 3 else 'CHAMA', g, 1)
+    # 28/12: sem pedras a voar; ficam pousadas na borda da cratera
+    for k in range(7): a = k * math.tau / 7; rocha(s, (12.4 * math.cos(a), -84 + 12.4 * math.sin(a), 65.4), [g.uniform(2, 3.2)] * 3, 'BASALTO', g, 1)
     for (x, y, h) in ((-6, -84, 24), (5, -80, 30), (1, -90, 19)): s.torno([(3.4, 0), (4.4, h * .2), (2.4, h * .6), (0, h)], 'CHAMA', (x, y, 58), (0, 0, 0), 14)
     s.dec(ret(-46, 25, 46, 33.5, 3), 't', 'FENDA', off=.3, r=2, aro='CROMO', ra=.6); s.df(ret(8, 27, 43, 31.6), 'FAROLIN', 't', off=.6, r=1.5); [s.junta([(q * (14 + k * 6), 27), (q * (14 + k * 6), 31.6)], 't', .6, 'PRETOB', off=.8) for q in (1, -1) for k in range(5)]
     [s.saida((q * x, -115, 13), 4, 'COBRE', fogo=True) for q in (1, -1) for x in (24, 34)]; s.difusor(-112, 80, 7, vivo='NEON'); s.saia(51, vivo='NEON'); s.parabrisas(18, 56, 12, 50); s.banco('BANCO', 'NEON'); s.volante(d='NEON'); s.rodas('dupla', 'JANTE', 'PRETOB', 'NEON'); s.gaiola(-59, 38, 27, 19, 'PRETOB', trave=False)
@@ -118,28 +119,28 @@ def k_pizza(s):
 def k_diligencia(s):
     s.M['CABEDAL'] = s.cor('cabedal', '6a2e14', 0, .45)
     c = s.casco([(-104, 34, 20, 42, 30, 46, 48, 40, 50, 50), (-88, 36, 12, 44, 27, 50, 49, 42, 51, 51), (-60, 36, 9, 42, 25, 49, 46, 42, 48, 48), (-30, 36, 8, 41, 23, 46, 42, 41, 43, 43), (6, 36, 8, 40, 23, 44, 40, 39, 41, 41), (22, 32, 9, 35, 24, 34, 39, 28, 41, 42.5), (30, 22, 10, 24, 25, 22, 38, 15, 41, 43), (76, 17, 10, 19, 24, 17.5, 37, 12, 40, 42)], r=(4, 4, 2, 3), arco=(0, 8), re=2, ang=26)
-    s.habit(larg=46, comp=66, y=-26, borda='DET'); s.fundo('CARB', 60)
+    s.habit(larg=46, borda='DET'); s.fundo('CARB', 60)
     for q in (1, -1): s.caixa((q * 16, -4, 9), (5, 176, 6), 1.4, 'ESC'); s.tubo([(q * 40.35, 58.6, 13.4), (q * 14, 62, 13)], 2, 'CROMO', res=1); s.tubo([(q * 14, 74, 14), (q * 34, 60, 11)], 1.4, 'CROMO', res=1); s.farol(q * 24, 76, 29, 6.4, 'LED', 'DET', rot=(-90, 0, 0), fundo=8); s.torno([(6.8, 0), (7, -2), (4, -9), (0, -11)], 'DET', (q * 24, 76, 29), (-90, 0, 0), 26)
     # grelha de radiador alta com crânio de boi e chifres
     s.placa(redondo([(-15, 9), (15, 9), (17, 34), (11, 46), (-11, 46), (-17, 34)], 4), 7, 'DET', (0, 82, 0), (86, 0, 0), 1.4); s.placa(redondo([(-12, 12), (12, 12), (13.6, 33), (8.6, 42.6), (-8.6, 42.6), (-13.6, 33)], 3), 1.4, 'FENDA', (0, 86.2, 0), (86, 0, 0), .2); [s.caixa((x, 88, 27 - abs(x) * .16), (.9, 1.4, 29 - abs(x) * .7), .3, 'DET', seg=1) for x in np.linspace(-11, 11, 10)]
     H = V((0, 88, 47)); s.p(esfera(H, (8, 6, 7), 20, 12), 'LOUCA'); s.tubo([H, H + V((0, 7, -8)), H + V((0, 9, -17))], 5, 'LOUCA', raios=[1.2, .95, .8], res=6, lados=8); [s.esf(H + V((q * 4.4, 5.4, -1)), (2.2, 1.8, 2), 'FENDA', 12, 8) for q in (1, -1)]; [s.esf(H + V((q * 4.4, 6.3, -1)), .9, 'NEON', 10, 6) for q in (1, -1)]; [s.esf(H + V((q * 1.7, 13, -17)), (1.1, 1, 1.5), 'FENDA', 10, 6) for q in (1, -1)]
     for q in (1, -1): s.tubo([H + V((q * 6, 0, 3)), H + V((q * 20, 0, 5)), H + V((q * 34, 3, 12)), H + V((q * 38, 6, 26))], 3.4, 'BRANCO', raios=[1.15, 1, .7, .08], res=10, lados=8); s.torno([(4, -2), (4.4, 0), (4, 2)], 'CABEDAL', H + V((q * 9, 0, 3.4)), (0, 90, 0), 18)
     # motor à vista sob capô de cabedal com tachas
-    s.corta(c, s.caixa((0, 52, 42), (60, 34, 12), 1)); s.bvh.clear(); s.v8(52, 27, .92, False, 'DET'); [s.torno([(2, 0), (3.6, 6), (3.2, 6.2), (0, 3)], 'DET', (x, 44 + k * 7, 46), (0, 0, 0), 16) for x in (-4, 4) for k in range(3)]
+    s.corta(c, s.caixa((0, 52, 42), (60, 34, 12), 1)); s.bvh.clear(); s.v8(52, 27, .92, False, 'DET'); [s.torno([(2, 0), (3.6, 6), (3.2, 6.2), (0, 3)], 'DET', (x, 44 + k * 7, 41), (0, 0, 0), 16) for x in (-4, 4) for k in range(3)]
     for q in (1, -1):
         for k in range(4): s.tubo([(q * 13, 40 + k * 7, 30), (q * 22, 39 + k * 7, 27), (q * 27, 34 + k * 6, 17), (q * 30, 24, 12)], 2.1, 'CROMO', res=6, lados=6)
         s.tubo([(q * 30, 26, 12), (q * 36, 10, 10), (q * 36, -34, 10), (q * 38, -42, 11)], 3.4, 'CROMO', res=5, lados=7); s.saida((q * 38.6, -45, 11.2), 4.2, 'DET', rot=(90, 0, q * 20))
         # caixa da diligência: porta com almofada, janelas com cortina, talha dourada
         d = 'd' if q > 0 else 'e'; s.dec([(-26, 16), (0, 16), (2, 38), (-28, 38)], d, 'DET', off=.3, r=2); s.dec([(-24, 18), (-2, 18), (0, 36.4), (-26, 36.4)], d, 'CORPO', off=.5, r=2); s.dec(ret(-22, 26.6, -4, 35), d, 'CABEDAL', off=.8, r=3, aro='DET'); s.estrela((q * 43.6, -13, 22), 4.4, 'DET', (90, 0, 90), 1.6)
         for (a, b) in ((-92, -72), (-56, -36)): s.dec(ret(a, 32, b, 45), d, 'CABEDAL', off=.3, r=2, aro='DET', ra=.6); [s.junta([(a + 3 + k * 3.6, 33), (a + 3 + k * 3.6, 44)], d, .5, 'ESC', off=.5) for k in range(5)]
-        s.junta([(-100, 28), (4, 27)], d, .9, 'DET', off=.1); [s.junta([(-98, z), (4, z)], d, .3, 'FENDA') for z in (22, 40)]; s.tubo([(q * 47, 4, 42), (q * 51, 6, 48), (q * 51, 6, 52)], .8, 'PRETO'); s.p(cil((q * 51, 6, 57), 3.2, 8, v=8), 'LUZ'); s.p(cil((q * 51, 6, 62.6), 4, 3, v=8, r2=1), 'DET'); s.p(cil((q * 51, 6, 52.6), 3.8, 1.4, v=8), 'DET')
-        s.tubo([(q * 44, -100, 51), (q * 45, -100, 58), (q * 45, -60, 58), (q * 45, -58, 50)], 1.2, 'DET', res=3)
+        s.junta([(-100, 28), (4, 27)], d, .9, 'DET', off=.1); [s.junta([(-98, z), (4, z)], d, .3, 'FENDA') for z in (22, 40)]; s.tubo([(q * 40, 4, 38), (q * 48, 5, 43), (q * 51, 6, 52.6)], 1.3, 'PRETO'); s.p(cil((q * 51, 6, 57), 3.2, 8, v=8), 'LUZ'); s.p(cil((q * 51, 6, 62.6), 4, 3, v=8, r2=1), 'DET'); s.p(cil((q * 51, 6, 52.6), 3.8, 1.4, v=8), 'DET')
+        s.tubo([(q * 40, -98, 47), (q * 41, -98, 57), (q * 41, -62, 57), (q * 41, -60, 44)], 1.3, 'DET', res=3)
         s.tubo([(q * 34, -92, 14), (q * 40, -70, 20), (q * 34, -48, 14)], 1.6, 'ACO', res=5); s.tubo([(q * 34, -90, 11), (q * 40, -70, 15), (q * 34, -50, 11)], 1.6, 'ACO', res=5)
-        s.farol(q * 34, -112, 38, 4, 'FAROLIN', 'DET', rot=(90, 0, 0)); 
+        s.farol(q * 34, -105, 38, 4, 'FAROLIN', 'DET', rot=(90, 0, 0)); 
     # bagagem: arca do tesouro, saco de dinheiro, estrela de xerife, laço
     s.caixa((0, -82, 58), (44, 26, 15), 1.6, 'MADE'); o = s.p(cil((0, -82, 65.6), 13, 44, rot=(0, 90, 0), v=28), 'MADE'); [s.torno([(13.4, -1.8), (13.8, 0), (13.4, 1.8)], 'DET', (x, -82, 65.6), (0, 90, 0), 30) for x in (-20, -7, 7, 20)]; s.caixa((0, -68, 64), (7, 2, 8), .8, 'DET'); [s.caixa((x, -82, 57), (3.4, 27, 15.6), .5, 'DET', seg=1) for x in (-20, 20)]
-    s.torno([(0, 0), (8, 1), (10, 6), (8.4, 12), (3.6, 16), (3, 17.4), (5, 20), (0, 19)], 'PALHA', (31, -84, 50.4), (0, 0, 0), 22); s.letra; s.estrela((0, -110, 34), 11, 'DET', (90, 0, 0), 2.4); [s.toro((-32, -84, 53 + k * 2.2), 8 - k * .4, 1.2, 'CORDA', (0, 0, k * 40), 30, 8) for k in range(4)]
-    s.parabrisas(8, 44, 14, 68, aro='DET', curva=4); s.banco('CABEDAL', 'DET'); s.volante(m='MAD', d='DET', y=2); s.rodas('madeira', 'JANTE', 'DET', 'VERM')
+    s.torno([(0, 0), (8, 1), (10, 6), (8.4, 12), (3.6, 16), (3, 17.4), (5, 20), (0, 19)], 'PALHA', (31, -84, 50.4), (0, 0, 0), 22); s.letra; s.estrela((0, s.proj(0, 34, 't')[0].y - .9, 34), 11, 'DET', (90, 0, 0), 2.4); [s.toro((-32, -84, 53 + k * 2.2), 8 - k * .4, 1.2, 'CORDA', (0, 0, k * 40), 30, 8) for k in range(4)]
+    s.parabrisas(12, 44, 14, 68, aro='DET', curva=4); s.banco('CABEDAL', 'DET'); s.volante(m='MAD', d='DET'); s.rodas('madeira', 'JANTE', 'DET', 'VERM')
 
 @kart('ESQUELETO T-REX', 'rat rods de estrada feitos no deserto', corpo='f0e6cc', det='5a7a3a', escuro='2a261c', jante='8a7a5a', neon='c8ff4a', metalico=0)
 def k_trex(s):

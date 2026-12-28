@@ -67,7 +67,15 @@ def k_banana(s):
         p = s.topo(q * 9.5, 74); s.esf((q * 9.5, 75, p.z + 1), (7, 6, 7.4), 'BRANCO'); s.esf((q * 9.8, 79.4, p.z + 1.6), (4, 2.6, 4.6), 'PRETO', 18, 12); s.esf((q * 9.8 + 1.4, 81.6, p.z + 3.6), 1.1, 'BRANCO', 8, 6)
         s.caixa((q * 9.7, 73, p.z + 9.5), (15, 3, 8.5), 2.4, 'LACA', rot=(-50, 0, 0)); s.tubo([(q * 16, 72, p.z + 9), (q * 21, 62, p.z + 1), (q * 21, 52, p.z - 2)], 1.1, 'LACA')
     s.tubo([(-4, 73, s.topo(0, 74).z + 9.6), (4, 73, s.topo(0, 74).z + 9.6)], 1.2, 'LACA', res=2)
-    s.tubo([(-12, 94, 31), (-6, 100, 27.5), (0, 101.5, 26.5), (6, 100, 27.5), (12, 94, 31)], 1.2, 'MANCHA')
+    # 28/12: sorriso aberto COLADO à casca (antes era um tubo solto à frente da banana)
+    s.M['BOCA'] = s.cor('boca', '4a1420', 0, .5); s.M['LINGUA'] = s.cor('lingua', 'e8556a', 0, .4)
+    def na_casca(x, z, f): h, nn = s.raio(c, (x, 300, z), (0, -1, 0)); return h + nn * f
+    def tira_boca(cima, baixo, larg, f, m, nu=20, nv=5):
+        P = [na_casca(larg * (i / nu * 2 - 1), cima(i / nu * 2 - 1) + (baixo(i / nu * 2 - 1) - cima(i / nu * 2 - 1)) * j / nv, f) for i in range(nu + 1) for j in range(nv + 1)]
+        o = s.malha(P, [(i * (nv + 1) + j, i * (nv + 1) + j + 1, (i + 1) * (nv + 1) + j + 1, (i + 1) * (nv + 1) + j) for i in range(nu) for j in range(nv)], None, 60, add=False); md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = .8; md.offset = 0; aplicar(o); s.p(o, m, 60)
+    sup = lambda u: 31.5 + 4.5 * u * u; inf = lambda u: sup(u) - 7.2 * (1 - u * u) - .3
+    tira_boca(sup, inf, 11, .3, 'BOCA'); tira_boca(lambda u: sup(u * .86) - .2, lambda u: sup(u * .86) - 2.3 * (1 - abs(u) ** 4) - .2, 9.4, .7, 'BRANCO'); tira_boca(lambda u: inf(u * .5) + 2.6 * (1 - u * u) + .3, lambda u: inf(u * .5) + .3, 5.4, .7, 'LINGUA')
+    s.tubo([na_casca(11 * u, sup(u), .5) for u in np.linspace(-1, 1, 15)], .8, 'MANCHA', res=2); [s.esf(na_casca(q * 11.4, 36.3, .3), 1.5, 'MANCHA', 10, 8) for q in (1, -1)]
     # cacho de bananas pequenas = escapes; braços de suspensão
     for q in (1, -1):
         for (y, z, R, W, x) in (RF, RT):

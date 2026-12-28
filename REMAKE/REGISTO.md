@@ -76,3 +76,11 @@ Notas mais baixas: bugs e desempenho 7,1 · progressão e economia 7,4 · itens 
 - **Refeitos:** Porto, Paulista e Colégio em ruínas (mesma pista, prédios partidos) e Gruta de Gelo (pista dos Açores dentro de túneis de gelo, 3,5 km).
 - **Desfiladeiro atacado** na 3.ª ronda do boss do capítulo 4: aos 42 % caem bolas de lava, aos 84 % vê-se a nave, aos 95 % acaba sempre com o impacto; ganhar ou perder dá o mesmo.
 - **Susto** depois da Pizzaria (0,9 s), antes do Porto Seguro.
+
+## R0.9.3 — 28/12 · 10 karts LENDA redesenhados
+- **Aprovados pelo Augusto e no jogo:** Kart do Colégio, Trono, Trenó a Jato, Mota de Neve, Vulcão, Fusca de Carnaval, Diligência do Xerife, JDM 09, Nave Hover e ITM Coroa. Só muda o nível LENDA; os níveis 1 a 4 ficam iguais.
+- Cada um tem cerca de 40 000 triângulos na carroçaria (antes 26 000) e rodas próprias de 3 000 cada.
+- **Volantes:** 9 medidos com programa, a mais de 1 cm de todas as peças (a Mota de Neve usa guiador). O para-brisas passou para a frente 8 cm e agora é transparente.
+- **Peças a voar:** saíram as pedras do Vulcão, a neve da Mota e a máscara partida do Fusca; ficaram presas as portas da Nave, as lanternas da Diligência, os piscas do Fusca, as luzes do Trenó e o para-choques do Colégio.
+- **Banana LENDA:** sorriso aberto com dentes e língua, colado à casca (antes era um risco solto).
+

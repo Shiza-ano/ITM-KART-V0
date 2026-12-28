@@ -37,9 +37,9 @@ def k_treno(s):
     for x, y, t, a, b in ((-25, -72, 11, 'ALF', 'OURO'), (26, -72, 10, 'AZUL', 'DET'), (0, -102, 9, 'OURO', 'CORPO')): z = 43 + t / 2; s.caixa((x, y, z), (t, t, t), .8, a, rot=(0, 0, x)); [s.caixa((x, y, z), ((t + .5) if k else 2, 2 if k else (t + .5), t + .5), .2, b, rot=(0, 0, x), seg=1) for k in (0, 1)]; [s.toro((x + u * 2.2, y, z + t / 2 + 1.6), 1.9, .6, b, (90, 0, u * 40), 16, 6) for u in (1, -1)]
     LZ = [(x, 27 * 0 + y, z) for x, y, z in ()]
     for q in (1, -1):
-        W = [s.proj(y, 41, 'd' if q > 0 else 'e')[0] for y in range(-54, 88, 8)]; W = [p + V((q * .6, 0, (k % 2) * -2.2)) for k, p in enumerate(W) if p is not None]; s.fio(W, .7, 'ALF'); [s.esf(p + V((q * .8, 0, -1)), 1.35, ('FAROLIN', 'NEON', 'LUZ', 'CHAMA2')[k % 4], 10, 6) for k, p in enumerate(W)]
+        W = [s.proj(y, 38, 'd' if q > 0 else 'e')[0] for y in range(-54, 88, 8)]; W = [p + V((q * .3, 0, (k % 2) * -1.6)) for k, p in enumerate(W) if p is not None]; s.fio(W, .7, 'ALF'); [s.esf(p + V((q * .8, 0, -1)), 1.35, ('FAROLIN', 'NEON', 'LUZ', 'CHAMA2')[k % 4], 10, 6) for k, p in enumerate(W)]
     s.dec(ret(-40, 27, 40, 36, 3), 't', 'PRETOB', off=.3, aro='CROMO'); s.letra('NATAL 25', 't', 0, 31.6, 8, 'DET', off=.7)
-    s.parabrisas(19, 54, 14, 52, aro='CROMO', curva=10); s.espelhos(15, 45, m='CROMO'); s.banco('BRANCO', 'CORPO', z=23); s.volante(m='BRANCO', d='OURO', z=46)
+    s.parabrisas(19, 54, 14, 52, aro='CROMO', curva=10); s.espelhos(15, 45, m='CROMO'); s.banco('BRANCO', 'CORPO'); s.volante(m='BRANCO', d='OURO')
 
 @kart('TANQUE', 'blindados rápidos de lagartas', corpo='56703a', det='ffc93c', escuro='2e3e22', jante='5a5f66', neon='7fff5a', metalico=.15)
 def k_tanque(s):
@@ -131,4 +131,4 @@ def k_motaneve(s):
         for k in range(n + 1): u = k / n * 2 - 1; w = 19 * (1 - .45 * t); VV.append((u * w, 40 - 17 * t - 9 * u * u + 0, 47 + 20 * t ** .8 - 4 * u * u))
     o = s.malha(VV, [(i * (n + 1) + k, i * (n + 1) + k + 1, (i + 1) * (n + 1) + k + 1, (i + 1) * (n + 1) + k) for i in range(8) for k in range(n)], None, 60, 'bolha', add=False); md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = .7; aplicar(o); s.p(o, 'VIDROC', 60); s.fio(VV[8 * (n + 1):], .7, 'PRETOB'); [s.fio([VV[i * (n + 1) + k] for i in range(9)], .7, 'PRETOB') for k in (0, n)]
     s.tubo([(-16, 0, 46), (-9, 6, 45), (9, 6, 45), (16, 0, 46)], 1.7, 'ACO', res=4); [s.p(cil((q * 18.6, -2, 46.2), 2.2, 8, rot=(0, 90, q * -22), v=14), 'DET') for q in (1, -1)]; s.espelhos(30, 34, alt=16); s.banco('BANCO', 'DET')
-    g = random.Random(4); [s.esf((g.uniform(-26, 26), g.uniform(-128, -112), g.uniform(3, 16)), g.uniform(1.4, 4), 'BRANCO', 10, 7) for _ in range(16)]
+    s.tubo([(0, 6, 45), (0, 9, 34)], 1.8, 'ACO', res=2); s.caixa((0, 5, 45), (7, 5, 4), 1.4, 'PRETO')

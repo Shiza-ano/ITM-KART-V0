@@ -155,6 +155,10 @@ class C(K):
             if f.normal.dot(Dn) < 0: f.normal_flip()
         bm.to_mesh(ob.data); bm.free(); return s.p(ob, m, 40)
     # ------------------------------------------------------------ mecânica
+    def volante(s, y=5, z=43, m='PRETO', d='DET', r=9.5, inc=62, col=True):
+        """a coluna desce para dentro do painel (antes saía pelo para-brisas)"""
+        super().volante(y, z, m, d, r, inc, False)
+        if col: s.tubo([(0, y + .6, z - .6), (0, y + 4.5, z - 12)], 1.5, 'PRETO', res=2)
     def flare(s, eixo='f', m='CORPO', abre=1.6, alt=9, parafusos=True, a0=-6, a1=186, o=None, borda=None, corte=1.):
         """alargador do guarda-lamas: sai da chapa e fecha à volta do pneu"""
         y, z, R, W, x = RF if eixo == 'f' else RT; X = x + W / 2 + abre; R0 = R + 2.4
@@ -162,9 +166,9 @@ class C(K):
             VV = []; n = 6; aa = np.linspace(a0, a1, 41); vivo = []; cab = []
             for a in aa:
                 ca, sa = math.cos(rd(a)), math.sin(rd(a)); R1 = R0 + alt * (1 - .25 * abs(ca) ** 6); h, nn = s.proj(y + R1 * ca, z + R1 * sa, 'd' if q > 0 else 'e', o); xb = abs(h.x) - .8 if h else x + 4
-                xb = min(xb, X - 1.0)
+                xb = max(min(xb, X - 1.0), x + 1.5); zb = z + R1 * sa; tp, _n = s.proj(q * xb, y + R1 * ca, 'c', o); R1z = min(zb, tp.z + .25) if tp and sa > .3 else zb   # 28/12: nunca salta para o meio do capô
                 pr = [(R0, X - 5), (R0, X - .5), (R0 + .7, X), (R0 + alt * .30, X - .3), (R0 + (R1 - R0) * .8 * corte, xb + (X - xb) * .55), (R1, xb)]
-                for (rr, xx) in pr: VV.append((q * xx, y + rr * ca, z + rr * sa))
+                for (rr, xx) in pr: VV.append((q * xx, y + rr * ca, R1z if rr == R1 else z + rr * sa))
                 vivo.append((q * (X + .05), y + (R0 + .6) * ca, z + (R0 + .6) * sa)); cab.append((q * (xb + (X - xb) * .62), y + (R0 + alt * .66) * ca, z + (R0 + alt * .66) * sa))
             FF = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(40) for j in range(n - 1)]; FF += [tuple(range(n)), tuple(40 * n + j for j in range(n))]
             s.malha(VV, FF, m, 38)
@@ -223,11 +227,12 @@ class C(K):
                     for u in (-1, 1): o = s.p(cubo((0, 0, 0), (h * .62, 2.6, 2.2)), 'PNEU'); o.matrix_world = Mx @ Matrix.Rotation(a + (T / 44 if u > 0 else 0), 4, 'Z') @ Matrix.Translation((R * 1.0, 0, u * h * .55)) @ Matrix.Rotation(rd(90), 4, 'Y')
     def rodas(s, est='te', cj='JANTE', cb='CROMO', pinca='DET', faixa=None, tras=None): s.roda(*RF, est, cj, cb, pinca, faixa); s.roda(*RT, tras or est, cj, cb, pinca, faixa)
     def habit(s, y=-24, larg=44, comp=72, fundo=16, borda='PRETO', rr=12, o=None):
-        s.cockpit(o, y, larg, comp, fundo, 'CARB', borda, rr); s.bvh.clear()
-        s.caixa((0, y + comp / 2 - 7, 31), (larg - 3, 9, 7), 2.5, 'PRETO', rot=(-12, 0, 0))              # painel com mostradores
-        for x in (-7, 0, 7): s.torno([(3.0, 0), (3.0, .8), (2.5, .8), (2.4, .4), (0, .4)], 'CROMO', (x, y + comp / 2 - 12.2, 33), (72, 0, 0), 18); s.p(cil((x, y + comp / 2 - 12.4, 33), 2.2, .5, rot=(72, 0, 0), v=16), 'NEON')
+        s.cockpit(o, y, larg, comp, fundo, 'CARB', borda, rr); s.bvh.clear(); s.caixa((0, -37, 17.6), (22, 24, 5), 1.2, 'ACO')   # calha do banco
+        s.caixa((0, y + comp / 2 - 3.5, 29.6), (larg - 3, 9, 7), 2.5, 'PRETO', rot=(-12, 0, 0))              # painel com mostradores
+        for x in (-7, 0, 7): s.torno([(3.0, 0), (3.0, .8), (2.5, .8), (2.4, .4), (0, .4)], 'CROMO', (x, y + comp / 2 - 8.4, 31.2), (72, 0, 0), 18); s.p(cil((x, y + comp / 2 - 8.6, 31.2), 2.2, .5, rot=(72, 0, 0), v=16), 'NEON')
     def parabrisas(s, y=20, larg=40, alt=11, inc=52, m='VIDROC', aro='PRETOB', o=None, curva=9):
-        """viseira baixa de barchetta"""
+        """viseira baixa de barchetta (28/12: mais à frente e mais direita, para o volante nunca a atravessar)"""
+        y += 8; inc = max(inc, math.degrees(math.atan2(alt, max(1., y - 14.5))))
         n = 14; B = []; T = []
         for k in range(n + 1):
             u = k / n * 2 - 1; x = u * larg / 2; yy = y - curva * u * u; b, _ = s.proj(x, yy, 'c', o); z = b.z if b else 32; a = alt * (1 - .35 * abs(u) ** 3); B.append((x, yy, z - .3)); T.append((x * .94, yy - a / math.tan(rd(inc)), z + a))

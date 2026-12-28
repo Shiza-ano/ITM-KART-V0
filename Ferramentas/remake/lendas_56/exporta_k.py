@@ -127,7 +127,7 @@ def faz(k,prev=None):
     for nv,it in N.items(): grava(f'kg_{k}_{nv}',monta(it,{1:6000,2:9000,3:11000,4:14000,5:26000}[nv]))
     if k=='broca':
         s2=K(k); s2.broca(); O=s2.pecas; m=np.concatenate([pts(o) for o in O]); d=[tira(o,tinta) for o in O]; print('   broca y0',m.min(0).round(1).tolist(),m.max(0).round(1).tolist()); grava('kg_broca_5_broca',d,(0,29,84))
-ANT14=set()
+ANT14={'banana'}   # 28/12: só o LENDA
 def prev_folha(out,ks):
     import cv2; limpar(); sc=bpy.context.scene; ims=[]
     def le(n):

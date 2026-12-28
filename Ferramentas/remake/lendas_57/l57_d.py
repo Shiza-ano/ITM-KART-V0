@@ -44,7 +44,7 @@ def k_fusca(s):
     for q in (1, -1): s.placa(redondo([(-40, -7), (34, -7), (34, 7), (-40, 7)], 3), 2.6, 'TURQ', (q * 48, 0, 9), (0, 0, 90)) if False else s.caixa((q * 48, -4, 9), (13, 74, 3), 1.4, 'TURQ'); s.fio([(q * 54.4, -40, 9), (q * 54.4, 32, 9)], .7, 'DET'); [s.caixa((q * 48, -34 + k * 7.5, 10.8), (9, 2, 1), .4, 'PRETO', seg=1) for k in range(9)]
     for q in (1, -1):
         s.farol(q * 40, 84, 27, 7.4, 'LED', 'CROMO', rot=(-78, 0, -q * 4), fundo=9); s.torno([(7.6, 0), (8.6, -1), (8.4, -5), (5, -10), (0, -12)], 'TURQ', (q * 40, 84, 27), (-78, 0, -q * 4), 30)
-        s.farol(q * 40, -100, 26, 4.6, 'FAROLIN', 'CROMO', rot=(78, 0, 0), fundo=5); s.p(esfera((q * 40, 58, 41.5), (2.2, 4.4, 1.8), 14, 8), 'LARANJA')
+        s.farol(q * 40, -100, 26, 4.6, 'FAROLIN', 'CROMO', rot=(78, 0, 0), fundo=5); s.p(esfera((q * 40, 58.6, 34.2), (2.2, 4.4, 2.2), 14, 8), 'LARANJA')
     # frisos, capô, tampa, para-choques com arcos
     s.junta([(0, 26), (0, 100)], 'c', .7, 'CROMO', off=.2); s.junta([(-26, 26), (-24, 60), (-14, 92), (0, 98), (14, 92), (24, 60), (26, 26)], 'c'); s.jl([(-80, 30), (40, 30), (66, 29)], r=.8, m='CROMO', off=.2); s.jl([(26, 35), (25, 13), (-30, 13), (-36, 34)])
     for y, z, k in ((106, 14, 1), (-110, 15, -1)):
@@ -55,15 +55,14 @@ def k_fusca(s):
         d = g.choice('ccde'); a, b = (g.uniform(-30, 30), g.choice([g.uniform(28, 92), g.uniform(-96, -64)])) if d == 'c' else (g.uniform(-34, 44), g.uniform(14, 27)); r = g.uniform(1.4, 3.2)
         P = [((r if i % 2 == 0 else r * .45) * math.sin(i * math.pi / 5 + k), (r if i % 2 == 0 else r * .45) * math.cos(i * math.pi / 5 + k)) for i in range(10)] if k % 2 else [(0, r), (r * .6, 0), (0, -r), (-r * .6, 0)]
         s.dec([(a + x, b + y) for x, y in P], d, CO[k % 5], off=.3, passo=2)
-    # máscara de carnaval na frente, motor boxer cromado, leque de penas
-    M = [(0, 23), (8, 28), (17, 29), (24, 25), (17, 18), (8, 18.5), (0, 21)]
-    o = s.placa([(x, z) for x, z in M] + [(-x, z) for x, z in M[::-1][1:-1]], 1.6, 'OURO', (0, 104, 0), (90, 0, 0), .4); s.par(lambda q: s.placa([(q * 5, 23.4), (q * 11, 26), (q * 17, 25), (q * 11, 20.6)], 2.4, 'ESC', (0, 104, 0), (90, 0, 0), .2)); s.esf((0, 105.4, 28), 2.2, 'GEMA', 14, 8)
+    # 28/12: broche com pedra e leque de penas na frente (a máscara ficava aos bocados)
+    s.torno([(6, -4), (6, 0), (4.6, 1.4), (0, 1.8)], 'OURO', (0, 105, 28), (-90, 0, 0), 26); s.esf((0, 107, 28), 3, 'GEMA', 16, 10)
     for k in range(5): a = rd((k - 2) * 24); pena(s, (math.sin(a) * 3, 103, 28), (math.sin(a) * 20, 97, 28 + math.cos(a) * 17), 3, (('ALF', 'DET', 'ROSA'), ('DET', 'LARANJA', 'TURQ'), ('TURQ', 'ROSA', 'DET'))[k % 3])
     s.caixa((0, -96, 26), (30, 18, 14), 3, 'ACO'); s.p(cil((0, -106, 34), 9, 5, rot=(90, 0, 0), v=30), 'CROMO'); s.torno([(9.4, 0), (8, 1.6), (7, .4), (0, .8)], 'DET', (0, -108.6, 34), (90, 0, 0), 30); s.toro((0, -109, 34), 4, .8, 'PRETO', (90, 0, 0)); [s.p(cil((q * 15, -98, 38), 4, 7, v=18), 'CROMO') for q in (1, -1)]; [s.p(cil((q * 15, -98, 42.6), 4.6, 2.4, v=18), 'ROSA') for q in (1, -1)]
     for q in (1, -1): [s.tubo([(q * 14, -92 - k * 5, 22), (q * 24, -98 - k * 4, 18), (q * 20, -112, 14 + k * 1)], 1.8, 'CROMO') for k in range(2)]; s.torno([(1.8, 0), (2.6, 8), (4.6, 20), (4.2, 20.4), (0, 14)], 'CROMO', (q * 20, -110, 15), (62, 0, 0), 22)
-    for cam, (n, r0, r1, w, yy) in enumerate(((13, 14, 58, 6.4, -78), (10, 12, 44, 6, -74), (7, 10, 30, 5, -71))):
-        for k in range(n): a = rd(-74 + 148 * k / (n - 1)); C3 = ((('TURQ', 'AZUL', 'DET'), ('ALF', 'TURQ', 'ROSA'), ('DET', 'LARANJA', 'VERM')), (('ROSA', 'CORPO', 'DET'), ('LARANJA', 'DET', 'TURQ')), (('DET', 'BRANCO', 'CORPO'), ('TURQ', 'BRANCO', 'AZUL')))[cam]; pena(s, (math.sin(a) * r0 * .7, yy, 44 + math.cos(a) * r0 * .6), (math.sin(a) * r1 * .95, yy - 14, 42 + math.cos(a) * r1), w, C3[k % len(C3)])
-    s.torno([(12, 0), (12, 2), (9, 3.4), (0, 4)], 'OURO', (0, -69, 47), (-90, 0, 0), 30); s.esf((0, -65, 47), 4.6, 'GEMA', 20, 10)
+    for cam, (n, r0, r1, w, yy) in enumerate(((13, 14, 58, 6.4, -82), (10, 12, 44, 6, -75), (7, 10, 30, 5, -68))):
+        for k in range(n): a = rd(-74 + 148 * k / (n - 1)); C3 = ((('TURQ', 'AZUL', 'DET'), ('ALF', 'TURQ', 'ROSA'), ('DET', 'LARANJA', 'VERM')), (('ROSA', 'CORPO', 'DET'), ('LARANJA', 'DET', 'TURQ')), (('DET', 'BRANCO', 'CORPO'), ('TURQ', 'BRANCO', 'AZUL')))[cam]; pena(s, (math.sin(a) * r0 * .7, yy, 44 + math.cos(a) * r0 * .6), (math.sin(a) * r1 * .95, yy - 14 * r1 / 58, 42 + math.cos(a) * r1), w, C3[k % len(C3)])
+    s.torno([(12, 0), (12, 2), (9, 3.4), (0, 4)], 'OURO', (0, -66, 47), (-90, 0, 0), 30); s.esf((0, -62, 47), 4.6, 'GEMA', 20, 10)
     s.parabrisas(17, 56, 15, 62, aro='CROMO', curva=8); s.espelhos(14, 42, m='CROMO'); s.banco('BRANCO', 'DET'); s.volante(m='BRANCO', d='CROMO'); s.rodas('prato', 'TURQ', 'CROMO', 'DET', 'BRANCO')
 
 @kart('KOMBI DA PRAIA', 'carrinhas "samba" de 1963 rebaixadas', corpo='18b5a4', det='fff6e0', escuro='0e4a44', jante='fff6e0', neon='60ffe0')
