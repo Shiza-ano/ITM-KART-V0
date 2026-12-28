@@ -14,7 +14,10 @@ namespace ITMJogo
     public class ITMAtaque : MonoBehaviour
     {
         const float Comeca = 0.42f, VeNave = 0.84f, Bate = 0.95f;
-        public static bool Hoje { get { return !ITMOnline.EmCorrida && ITMHistoria.EmDesbloqueio && ITMHistoria.PistaAtual.cena == "ITM_CanyonAB" && ITMHistoria.RondaAtual >= ITMHistoria.RondasPara(ITMHistoria.B, ITMHistoria.P) - 1; } }
+        public static bool Hoje { get { return Teste || !ITMOnline.EmCorrida && ITMHistoria.EmDesbloqueio && ITMHistoria.PistaAtual.cena == "ITM_CanyonAB" && ITMHistoria.RondaAtual >= ITMHistoria.RondasPara(ITMHistoria.B, ITMHistoria.P) - 1; } }
+
+        // só no Editor: experimentar o ataque na corrida livre (guião: pref ITM_TesteAtaque 1)
+        static bool Teste { get { return Application.isEditor && PlayerPrefs.GetInt("ITM_TesteAtaque", 0) == 1 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "ITM_CanyonAB"; } }
 
         ITMPista pista; int fase; float proxima, calor, avisoT; bool fimDado;
         Color nevoa0, amb0, sol0; float ini0, fim0; Light sol; Material ceu;

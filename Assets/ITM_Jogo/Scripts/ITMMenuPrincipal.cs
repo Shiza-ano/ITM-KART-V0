@@ -150,6 +150,7 @@ namespace ITMJogo
         // o ícone escolhido fica amarelo e maior; o nome aparece por baixo da barra
         void Destacar()
         {
+            if (botoes == null) return;   // o código mudou com o jogo aberto
             var es = EventSystem.current; var sel = es != null ? es.currentSelectedGameObject : null;
             for (int i = 0; i < botoes.Length; i++)
             {

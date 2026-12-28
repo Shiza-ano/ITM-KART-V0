@@ -90,6 +90,7 @@ namespace ITMJogo
         IEnumerator Start()
         {
             if (ITMModo.Fruta) ITMFruta.Criar(this);   // v0.9n: apanha-fruta (V2.1: também nos circuitos)
+            if (!ITMHistoria.Ativo) ITMAtaque.Criar(this);   // só faz alguma coisa no teste do Editor
             if (ITMHistoria.Ativo) ITMHistoriaCorrida.Criar(this);   // V2.1: meta do troço, cronómetro, caçada, ambiente do boss
             foreach (var k in FindObjectsByType<ArcadeKart>(FindObjectsSortMode.InstanceID))
             {
