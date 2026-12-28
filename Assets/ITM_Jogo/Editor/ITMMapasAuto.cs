@@ -74,6 +74,15 @@ namespace ITMJogo.Editor
             EditorUtility.DisplayDialog("ITM Kart", "Mapas criados:\n\n" + string.Join("\n", falta), "Bora!");
         }
 
+        // 28/12: fotos só dos mapas do ficheiro (ordem "fotos"), sem janelas
+        [MenuItem("ITM/Remake/Fotos só dos mapas do ficheiro mapas.txt", false, 61)]
+        static void FotosDoFicheiro()
+        {
+            string f = Application.dataPath + "/_Recursos/Extra~/teste/mapas.txt"; if (!File.Exists(f)) return;
+            var so = new System.Collections.Generic.List<string>(); foreach (var l in File.ReadAllLines(f)) if (l.Trim() != "") so.Add(l.Trim());
+            Debug.Log("ITM: fotos novas: " + string.Join(", ", ITMFotosMapas.TirarDe(so).ToArray()));
+        }
+
         // 21/12: para experimentar uma mudança do construtor em 1 ou 2 mapas antes de refazer tudo (nomes em mapas.txt)
         [MenuItem("ITM/Remake/Criar só os mapas do ficheiro mapas.txt", false, 60)]
         static void MenuDoFicheiro()

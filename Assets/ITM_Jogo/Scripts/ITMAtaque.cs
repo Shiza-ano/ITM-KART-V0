@@ -19,7 +19,7 @@ namespace ITMJogo
         // só no Editor: experimentar o ataque na corrida livre (guião: pref ITM_TesteAtaque 1)
         static bool Teste { get { return Application.isEditor && PlayerPrefs.GetInt("ITM_TesteAtaque", 0) == 1 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "ITM_CanyonAB"; } }
 
-        ITMPista pista; int fase; float proxima, calor, avisoT; bool fimDado;
+        ITMPista pista; int fase; float proxima, calor, avisoT; bool fimDado, arrancou;
         Color nevoa0, amb0, sol0; float ini0, fim0; Light sol; Material ceu;
         RectTransform raiz, palco; Text tAviso; Image cara, tapa; Transform nave;
         static readonly Color Brasa = new Color(0.62f, 0.2f, 0.07f);
@@ -50,6 +50,7 @@ namespace ITMJogo
         {
             var eu = pista != null ? pista.KartJogador : null; if (eu == null || !pista.Comecou || fimDado) return;
             float dt = Time.deltaTime, a = pista.Avanco(eu);
+            if (!arrancou) { arrancou = a < 0.3f; if (!arrancou) return; }   // 28/12: a grelha das A-B fica antes da linha 0 e contava como 100 % da pista
             if (avisoT > 0f) { avisoT -= dt; raiz.localScale = Vector3.Lerp(raiz.localScale, Vector3.one, dt * 10f); if (avisoT <= 0f) raiz.gameObject.SetActive(false); }
             if (fase == 0 && a >= Comeca) Atacar(eu);
             if (fase >= 1)

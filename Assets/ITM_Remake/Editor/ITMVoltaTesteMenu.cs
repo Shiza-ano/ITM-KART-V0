@@ -34,6 +34,7 @@ namespace ITMRemake
             string o = System.IO.File.ReadAllText(f).Trim(); System.IO.File.Delete(f); Debug.Log("ITM ordem: " + o);
             if (o == "atualizar") AssetDatabase.Refresh();
             else if (o == "mapas") EditorApplication.ExecuteMenuItem("ITM/Remake/Criar só os mapas do ficheiro mapas.txt");
+            else if (o == "fotos") EditorApplication.ExecuteMenuItem("ITM/Remake/Fotos só dos mapas do ficheiro mapas.txt");
             else if (o == "volta") Comecar();
             else if (o == "guiao") { EditorSceneManager.OpenScene("Assets/ITM_Jogo/Cenas/ITM_Menu.unity"); EditorUtility.audioMasterMute = true; SessionState.SetBool(ITMGuiao.Chave, true); EditorApplication.isPlaying = true; }
             else if (o == "estudio")
