@@ -637,3 +637,6 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 - As rodas toon dos níveis 1-4 passam a textura sozinhas (`ITMEstiloNovo.RodaViva`) quando o kart a tem.
 - Folhas de imagens com o shader do jogo: `ver58.py` (variável PRONTO = pasta dos que ainda não entraram).
 - Por fazer: ícones da loja/garagem com textura.
+
+51. **30/12. TODOS OS KARTS APROVADOS E NO JOGO** (28 karts x 5 níveis, com textura) e ícones novos da loja (`lendas_57/icones58.py`). Falta ver no Unity: rodas dos níveis 1-4 (`RodaViva`), Dragão LENDA com escamas e fps.
+- Personagens: aprovados só o Paulo e o Magma, e as expressões. A fazer: todas as outras em imagens (`personagens_57/`), para o Augusto aprovar.

@@ -17,7 +17,7 @@ void main(){ if(vidro>.5){f=vec4(.62,.80,.90,.34);return;}
  if(ligado>.5&&tipo>.5&&luz<.5) ItmTextura(tipo,po,dx,dy,m.x,cor,metal,liso,n2);
  vec3 N=normalize(n2*sign(sx)),Vw=normalize(olho-ws),L=normalize(vec3(.5,.75,.42)),h=normalize(L+Vw); float r=max(.03,(1.-liso)*(1.-liso)); float nl=max(dot(N,L),0.),nh=max(dot(N,h),0.),nv=max(dot(N,Vw),.02),lh=max(dot(L,h),0.); float d=r*r/(3.14*pow(nh*nh*(r*r-1.)+1.,2.)); vec3 F0=mix(vec3(.04),cor,metal); float spec=d/(4.*max(.1,lh*lh)*(r+.5));
  vec3 o=(cor*(1.-metal)*.96+F0*min(spec,12.))*nl*vec3(2.0,1.95,1.8); o+=cor*(1.-metal)*ceu(N,1.)*.75; vec3 rf=reflect(-Vw,N); o+=ceu(rf,sqrt(r))*(F0+(max(vec3(liso),F0)-F0)*pow(1.-nv,4.))/(r*r+1.); o+=cor*luz*1.6; o=o/(1.+o*.18); f=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);}'''
-g=moderngl.create_standalone_context(backend='egl'); prog=g.program(VS,FS)
+g=moderngl.create_standalone_context(backend='egl'); g.gc_mode='auto'; prog=g.program(VS,FS)
 q=open(R+'ITM_Shaders/ITM_TexKart.bytes','rb').read(); n,L=struct.unpack('<ii',q[4:12]); o=12; T=[]
 for _ in range(n): l,=struct.unpack('<i',q[o:o+4]); T.append(cv2.cvtColor(cv2.imdecode(np.frombuffer(q[o+4:o+4+l],'u1'),-1),cv2.COLOR_BGRA2RGBA)); o+=4+l
 ta=g.texture_array((L,L,n),4,np.stack(T).tobytes()); ta.build_mipmaps(); ta.filter=(moderngl.LINEAR_MIPMAP_LINEAR,moderngl.LINEAR); ta.use(0)
@@ -38,9 +38,9 @@ def le0(nm):
     return a,S
 def olha(e,a,u=(0,1,0)): e,a=np.array(e,float),np.array(a,float); f=a-e; f/=np.linalg.norm(f); s=np.cross(f,u); s/=np.linalg.norm(s); u=np.cross(s,f); M=np.eye(4); M[0,:3],M[1,:3],M[2,:3]=s,u,-f; M[:3,3]=-M[:3,:3]@e; return M
 def persp(fy,asp,z0,z1): f=1/np.tan(np.radians(fy)/2); return np.array([[f/asp,0,0,0],[0,f,0,0],[0,0,(z1+z0)/(z0-z1),2*z1*z0/(z0-z1)],[0,0,-1,0]])
-VELHO=[False];W_,H_=1000,667
+FUNDO=[.30,.35,.56];VELHO=[False];W_,H_=1000,667
 def desenha(k,vista,lig,rodas):
-    fb=g.framebuffer([g.renderbuffer((W_,H_),4,samples=4)],g.depth_renderbuffer((W_,H_),samples=4)); fb.use(); fb.clear(.30,.35,.56,1.); g.enable(moderngl.DEPTH_TEST); e,a,fy=vista; vp=persp(fy,W_/H_,5,2000)@np.diag([-1,1,1,1])@olha(np.array(e)*[-1,1,1],np.array(a)*[-1,1,1])@np.diag([-1,1,1,1]); prog['vp'].write(vp.T.astype('f4').tobytes()); prog['olho']=tuple(e); prog['ligado']=float(lig)
+    fb=g.framebuffer([g.renderbuffer((W_,H_),4,samples=4)],g.depth_renderbuffer((W_,H_),samples=4)); fb.use(); fb.clear(*FUNDO,1.); g.enable(moderngl.DEPTH_TEST); e,a,fy=vista; vp=persp(fy,W_/H_,5,2000)@np.diag([-1,1,1,1])@olha(np.array(e)*[-1,1,1],np.array(a)*[-1,1,1])@np.diag([-1,1,1,1]); prog['vp'].write(vp.T.astype('f4').tobytes()); prog['olho']=tuple(e); prog['ligado']=float(lig)
     P=[(k if '_' in k else f'kg_{k}_5',(0,0,0),1.)]+rodas
     for ps in(0,1):
         for nm,d,sx in P:
