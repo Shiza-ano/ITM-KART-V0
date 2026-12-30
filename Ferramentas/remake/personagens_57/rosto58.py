@@ -27,7 +27,7 @@ EX=dict(
  falar=dict(boca=('oval',.040,.030),dy=.006), contente=dict(boca=('D',.082,.066,.020),dy=.008),
  gargalhada=dict(boca=('D',.112,.112,.028),olho='riso',dy=.030), zangado=dict(boca=('grelha',.074,.030),olho='cortado',inc=.42,dy=-.022),
  assustado=dict(boca=('oval',.044,.062),olho='grande',inc=-.24,dy=.046,gota='suor'), triste=dict(boca=('arco',.050,.022),inc=-.42,dy=.006,gota='lagrima',olho='triste'),
- malandro=dict(boca=('torta',.062),olho='pisca1',inc=.14,dy=.004), tonto=dict(boca=('onda',.062),olho='xis',inc=-.12,dy=.020))
+ malandro=dict(boca=('torta',.062),olho='pisca1',inc=.14,dy=.004), malandro2=dict(boca=('torta',.056),inc=.12,dy=.0), tonto=dict(boca=('onda',.062),olho='xis',inc=-.12,dy=.020))
 def rosto(expr,pele,cc,ce,olhos,eR=(.0525,.075,.030),lab=None,fem=False,mult=1.,barba=False,y0=1.262,ory=None):
     e={**dict(olho='normal',inc=0.,dy=0.,gota=''),**EX[expr]}; C,R=cc; cab=lambda q:ell(q,C,R); L=[]; fa=lambda c:(lambda v:np.tile(A(c),(len(v),1)))
     def pe(n,s2,alt,esp,c,cx,t,vox=.0034,k=.007): (x0,y0_,x1,y1)=cx; L.append((n,'sdf',chapa(cab,s2,alt,esp,k),(x0-.02,y0_-.02,.10),(x1+.02,y1+.02,.42),vox,fa(c),t))

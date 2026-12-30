@@ -640,3 +640,8 @@ manchas macias em vez de bolas, `passeio` (calçadão), HUD das A-B. `VersaoCons
 
 51. **30/12. TODOS OS KARTS APROVADOS E NO JOGO** (28 karts x 5 níveis, com textura) e ícones novos da loja (`lendas_57/icones58.py`). Falta ver no Unity: rodas dos níveis 1-4 (`RodaViva`), Dragão LENDA com escamas e fps.
 - Personagens: aprovados só o Paulo e o Magma, e as expressões. A fazer: todas as outras em imagens (`personagens_57/`), para o Augusto aprovar.
+
+52. **30/12. PERSONAGENS 5.9 (proposta, NÃO estão no jogo): 91 feitas, em 8 folhas numeradas + Santos e MJC em grande.** `personagens_57/`: `todos57.py` (construtor geral), `penteado59.py` (cabelo numa só massa esculpida; caracóis), `folhas59.py` (folhas). Correr: `SO=depois VIS=f PERTO=1 python3 pers57.py <ids>`.
+- Já aprovados: Paulo e Magma. Dino e Animatronic ficam os originais. PNG/JPG/GIF ficam como estão (são imagens).
+- Santos: só caracóis, corpo 16% mais estreito, calças largas rasgadas. MJC: cabelo comprido ondulado, sem peças soltas.
+- Depois da aprovação: exportar as aprovadas para `ITM_Pers56/<id>.bytes` (≤15 000 triângulos), com tipos de textura no alfa, e as 10 expressões.

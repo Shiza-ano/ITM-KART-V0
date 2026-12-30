@@ -23,6 +23,7 @@ class N:
     def ruido(s,esc,det=3,nu=(1,1,1),rug=.55,dist=0.): x=s.n('TexNoise'); s.l(s.vet(esc,nu=nu),x.inputs['Vector']); x.inputs['Scale'].default_value=1; x.inputs['Detail'].default_value=det; x.inputs['Roughness'].default_value=rug; x.inputs['Distortion'].default_value=dist; return x.outputs[0]
     def voro(s,esc,saida='Distance',feat='F1',nu=(1,1,1),al=1.): x=s.n('TexVoronoi',feature=feat); s.l(s.vet(esc,nu=nu),x.inputs['Vector']); x.inputs['Scale'].default_value=1; x.inputs['Randomness'].default_value=al; return x.outputs[saida]
     def tex(s,n,esc,cor=False,rot=(0,0,0)): x=s.n('TexImage',projection='BOX',projection_blend=.25); x.image=_img(n,cor); s.l(s.vet(esc,rot),x.inputs[0]); return x.outputs[0]
+    def satur(s): x=s.n('SeparateColor',mode='HSV'); s.l(s.cor,x.inputs[0]); return x.outputs[1]
     def bw(s,c): x=s.n('RGBToBW'); s.l(c,x.inputs[0]); return x.outputs[0]
     def ao(s,d,som=12): x=s.n('AmbientOcclusion',samples=som,only_local=False); x.inputs['Distance'].default_value=d/s.esc; return x.outputs['AO']
     def aresta(s,r):
@@ -52,7 +53,7 @@ class N:
     def sujo(s,c,cor,f): return s.mix(f,c,s.hexa(cor) if isinstance(cor,str) else cor)
 
 def pano(m,tx,esc,S,forca=.6,rel=.25,f=1.,sheen=.25,cre=.5,rot=(0,0,0),q=.12,rugb=.86):
-    s=N(m,S); c=s.varia(s.det(s.cor,tx,esc,f,rot),.05,q); a=s.passo(s.ao(5),.35,.95); c=s.mix(s.mt('MULTIPLY',s.mt('SUBTRACT',1.,a),cre),c,s.mix(1.,c,s.mix(.6,s.cor,s.hexa('8a7f90')),'MULTIPLY'))
+    s=N(m,S); c=s.varia(s.det(s.cor,tx,esc,f,rot),.05,q); c=s.mix(s.mt('MULTIPLY',s.mt('MULTIPLY',s.passo(s.bw(s.cor),.55,.86),s.passo(s.satur(),.30,.12)),.88),c,s.rgb((1,1,1,1))); a=s.passo(s.ao(5),.35,.95); c=s.mix(s.mt('MULTIPLY',s.mt('SUBTRACT',1.,a),cre),c,s.mix(1.,c,s.mix(.6,s.cor,s.hexa('8a7f90')),'MULTIPLY'))
     s.rel(s.tex(tx+'_h.png',esc,rot=rot),forca,rel); s.b.inputs['Sheen Weight'].default_value=sheen*.6; s.l(s.mix(.35,s.cor,s.rgb((1,1,1,1))),s.b.inputs['Sheen Tint']); s.b.inputs['Sheen Roughness'].default_value=.45; s.b.inputs['Coat Weight'].default_value=0; s.b.inputs['Specular IOR Level'].default_value=.3; return s.fim(c,rugb,0.)
 def couro(m,S,tx='fabric_leather_02',esc=.045,forca=.55,rel=.35,gasto='',f=.8,rug=(.34,.62),q=.14):
     s=N(m,S); c=s.varia(s.det(s.cor,tx,esc,f),.05,q); e=s.aresta(1.1); r=s.ruido(.25,4); g=s.mt('MULTIPLY',e,s.passo(r,.35,.62)); claro=s.hexa(gasto) if gasto else s.mix(.45,s.cor,s.hexa('d8b48c')); c=s.mix(s.mt('MULTIPLY',g,.55),c,claro); a=s.passo(s.ao(4),.3,.95); c=s.mix(s.mt('MULTIPLY',s.mt('SUBTRACT',1.,a),.6),c,s.hexa('120a08'))

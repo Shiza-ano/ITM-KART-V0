@@ -132,6 +132,20 @@ def fio_dente(P,f,X,cor=(.80,.82,.86),passo=.0085,tipo='metal',nome='Fecho',fita
 def base_cabelo(P,c,C,R,linha,vox=.007,tipo='cabelo0'):
     """touca por baixo das madeixas (não se vê pele entre elas); linha(p) > 0 = fora do cabelo"""
     P.sdf('Base',lambda p:smax(ell(p,C,R),linha(p),.012),A(C)-A(R)-.03,A(C)+A(R)+.03,vox,fatia(0,A(c)*.45),tipo)
+def casaco_aberto(P,seq,cj,tipo='couro',y0=.53,abre=.075,larg=.075,lap=True,cl=None,fecho=False,am=.010,bainha=True,alt=.020):
+    """casaco aberto à frente, com lapela, forro à vista e bainha"""
+    m=um(seq,'Tronco'); lo,hi=m['lo'],m['hi']; corp=P57().livres(m['f'])['corp']; DT=P57().dobra_torso; cj=A(cj); cl=cj*1.12 if cl is None else A(cl); ab=lambda y:abre*.62+abre*.95*ss(.62,.99,y)+.020*ss(.62,.52,y)
+    def fora(p): y=p[...,1]; return corp(p)-alt-.006*ss(.75,.56,y)-DT(p,am,y0,2.)
+    def f(p): y=p[...,1]; b=fora(p); e=smax(b,-(b+.022),.006); return smax(smax(e,np.maximum(y0-y,y-1.03),.010),np.where(p[...,2]>0,ab(y)-np.abs(p[...,0]),-.1),.010)
+    P.sdf('Casaco',f,(lo[0]-.07,y0-.03,lo[2]-.08),(hi[0]+.07,1.07,hi[2]+.08),.0050,fatia(0,cj),tipo)
+    if lap:
+        def lapela(p):
+            x,y=np.abs(p[...,0]),p[...,1]; g=ab(y); w=larg*ss(.68,.915,y)*ss(1.06,.93,y)+.004; e=np.maximum(np.maximum(g-.010-x,x-g-w),np.maximum(.68-y,y-1.0)); bic=np.abs(y-.925+(x-g)*.35)-.0065; e=np.maximum(e,-np.where(x>g+.045,bic,.02)); return np.where(p[...,2]>.02,smax(np.abs(fora(p)-.010)-.0075,e,.008),.05)
+        P.sdf('Lapela',lapela,(-.27,.65,.0),(.27,1.03,.30),.0044,fatia(0,cl),'cetim' if lap=='cetim' else tipo)
+    if bainha:
+        M=Malha(); a=np.linspace(math.radians(26),math.radians(334),130); [M.pesponto(fora,np.stack([.34*np.sin(a),np.full(130,y0+o),.25*np.cos(a)],1),cj*.6 if cj.mean()>.25 else cj*1.8+.05,.013,.0085,.0016) for o in(.022,.031)]; P.geo('PespontoCas',M,'linha',False)
+    if fecho: [fio_dente(P,fora,[(s*(ab(y)+.010),y,.17) for y in np.linspace(y0+.03,.96 if not lap else .70,18)]) for s in(1,-1)]
+    return fora
 # ================================================================ MJC: camisola com capuz em camadas + cabelo comprido ondulado
 @traje(15)
 def mjc(P,seq,d):
@@ -164,25 +178,20 @@ def mjc(P,seq,d):
     for s in(1,-1): Q=lisa([(s*.212,1.432,.300),(s*.240,1.432,.282),(s*.262,1.430,.250)],20); M.tubo(Q,.0125,(.05,.05,.06),k=8,acha=1.)
     P.geo('Haste',M,'plast')
     # cabelo: massa cheia + madeixas que escorrem por cima
-    rosto57.junta(P,rosto57.rosto('contente',**CARA[15])); ck=A(.88,.27,.12); CC,RR=(0,1.39,-.030),(.398,.368,.372); cab=lambda p:ell(p,(0,1.35,0),(.36,.34,.33))
-    def massa(p):
-        d=ell(p,CC,RR); d=smin(d,ell(p,(0,1.16,-.195),(.325,.330,.165)),.06); x=np.abs(p[...,0]); q=np.stack([x,p[...,1],p[...,2]],-1); d=smin(d,cap(q,(.330,1.36,.02),(.335,1.10,.07),.066),.06); d=smax(d,.93-p[...,1],.05); return smax(d,-ell(p,(0,1.215,.42),(.300,.275,.36)),.03)
-    P.sdf('Massa',massa,(-.50,.80,-.46),(.50,1.82,.42),.0075,fatia(0,ck*.80),'cabelom'); F=lambda p:smin(massa(p),cab(p)-.006,.02); M=Malha(); ri=-22
-    for cam,(n,a0,L0,W,hh) in enumerate(((19,46,.86,.070,(.002,.010,.004)),(17,20,.90,.068,(.008,.020,.010)))):   # costas e lados
-        for k in range(n):
-            fi=62+k*236/(n-1)+(cam*7); L=L0+.05*math.sin(k*2.3+cam); cai(M,F,topo(CC,RR,a0,fi),rad(fi),L,W,ck*(1.02 if cam else .95),tom=r.uniform(-.35,.35),h=hh,onda=.20,fase=k*2.1,nond=3.2,q=.34)
-    for s in(1,-1):   # madeixas da frente, a emoldurar a cara
-        for k,(f1,L,W) in enumerate(((84,.96,.066),(68,.98,.064),(54,.94,.058),(100,.94,.064))): cai(M,F,topo(CC,RR,14,ri+s*50),rad(ri+s*(62+k*4)),L,W,ck*1.05,tom=.12-.12*k,h=(.010,.024,.010),onda=.22,fase=k*1.7+s,nond=3.,q=.26)
-    for k,(f1,L) in enumerate(((-70,.62),(-56,.56),(-42,.52),(-28,.50),(-14,.49),(0,.485),(14,.49),(28,.50),(42,.52),(56,.56),(70,.62))): cai(M,F,topo(CC,RR,12,ri+f1*.7),rad(f1),L,.056,ck*1.06,tom=r.uniform(-.2,.35),h=(.010,.018,.006),onda=.10,fase=k*1.3,nond=1.6,q=.20)
-    for k in range(9): fi=-160+k*40; cai(M,F,topo(CC,RR,3,fi),rad(fi),.30,.052,ck*1.02,tom=r.uniform(-.25,.3),h=(.014,.024,.012),q=.2)
-    P.geo('Madeixas',M,'cabelo'); return dict(tira='^Capuz|^Gola|Cordao|HD_Costura|RK_Fita|Haste'+rosto57.TIRA,sup=('Camisola',))
+    rosto57.junta(P,rosto57.rosto('contente',**CARA[15])); import penteado59 as P9; P9.comprido(P,A(.84,.26,.12),fundo=.80,franja='lado',onda=.20,nb=26,amp=.020,atras=.74); return dict(tira='^Capuz|^Gola|Cordao|HD_Costura|RK_Fita|Haste'+rosto57.TIRA,sup=('Camisola',))
 def crst(x): return (1-np.abs(np.sin(x)))**1.6
+def larga(seq,f0=1.0,f1=1.34):
+    """calças de perna larga (abrem do joelho para baixo)"""
+    m=dict(um(seq,'Calca')); L=P57().livres(m['f']); pe=L['perna']; anc=L['anc']; kl=P57().livres(pe).get('kl',1.)
+    def perna(p,s,r0,topo=.55): y=p[...,1]; k=1+.16*ss(.40,.10,y); c=s*.122*kl; q=np.stack([c+(p[...,0]-c)/k,y,(p[...,2]-.012)/k+.012],-1); return smax(pe(q,s,.98,topo),(.014-p[...,0]*s),.02)
+    def f(p): return smin(smin(perna(p,1,None),perna(p,-1,None),.012),anc(p),.05)
+    return [dict(m,f=f,lo=m['lo']-A(.05,0,.05),hi=m['hi']+A(.05,0,.05)) if x['nome']=='Calca' else x for x in seq]
 # ================================================================ SANTOS: t-shirt + casaco de cabedal aberto + calças rasgadas + botas + caracóis
 @traje(12)
 def santos(P,seq,d):
     r=np.random.default_rng(12); m=um(seq,'Tronco'); cb=um(seq,'Blusa'); cb=cb['corf'](np.zeros((1,3)))[0]; cj=A(.135,.130,.140); corp,yb,ft=tshirt(P,seq,cb*.9+.03,amp=.010,nome='Camisola'); lo,hi=m['lo'],m['hi']; gola(P,corp,cb*.8+.03,(.125,.115),.026,.011)
     y0=.555; DT=P57().dobra_torso; ab=lambda y:.050+.075*ss(.66,.99,y)+.030*ss(.62,.55,y)
-    def fora(p): y=p[...,1]; return corp(p)-.030-.010*ss(.75,.56,y)-DT(p,.012,y0,2.)
+    def fora(p): y=p[...,1]; return corp(p)-.020-.004*ss(.75,.56,y)-DT(p,.011,y0,2.)
     def casaco(p): y=p[...,1]; b=fora(p); e=smax(b,-(b+.020),.006); return smax(smax(e,np.maximum(y0-y,y-1.03),.010),np.where(p[...,2]>0,ab(y)-np.abs(p[...,0]),-.1),.010)
     P.sdf('Casaco',casaco,(lo[0]-.07,y0-.03,lo[2]-.08),(hi[0]+.07,1.07,hi[2]+.08),.0048,fatia(0,cj),'couro')
     def forro(p): y=p[...,1]; b=fora(p)+.017; e=smax(b,-(b+.007),.003); return smax(smax(e,np.maximum(y0+.03-y,y-1.02),.006),np.where(p[...,2]>0,ab(y)-.016-np.abs(p[...,0]),-.1),.004)
@@ -203,21 +212,12 @@ def santos(P,seq,d):
         mg=um(seq,'Manga',k); L=P57().livres(mg['f']); g=L['manga']; inv=P57().livres(g)['inv']
         def pu(p,inv=inv): q=inv(p); y=q[...,1]; return smax(np.hypot(q[...,0],q[...,2])-.082,np.abs(y+.318)-.017,.007)
         P.sdf('Punho',pu,mg['lo']-.03,mg['hi']+.03,.0044,fatia(0,cj*1.1),'couro')
-    cc=A(.085,.09,.11); f,kl=calca(P,seq,cc,'ganga',(.36,.37,.42),False,yb=.27,rasgao=True); L=P57().livres(um(seq,'Calca')['f']); perna=L['perna']; pl=cor('santos_pele')
+    cc=A(.085,.09,.11); f,kl=calca(P,larga(seq),cc,'ganga',(.36,.37,.42),False,yb=.075,rasgao=True); L=P57().livres(um(larga(seq),'Calca')['f']); perna=L['perna']; pl=cor('santos_pele')
     P.sdf('Joelho',lambda p:smax(np.minimum(perna(p,1,None),perna(p,-1,None))+.016,np.abs(p[...,1]-.355)-.06,.01),(-.32,.28,-.2),(.32,.43,.2),.006,fatia(0,pl),'pele'); M=Malha()
     for s in(1,-1):
         for k in range(6): y=.334+k*.0072; X=np.stack([s*.118*kl+np.linspace(-.05,.05,9),y+.004*np.sin(np.linspace(0,3.1,9)+k),np.full(9,.14)],1); M.tubo(cola(lambda p:np.minimum(perna(p,1,None),perna(p,-1,None)),X,.001),.0024,(.72,.73,.78),k=5)
-    P.geo('Fios',M,'linha'); resto(P,seq,{'Mao':'pele','Perna_rk_st_bota':'couro','Fivela':'metal','RK_CruzV':'metal'}); sapatos(P,seq,'couro',(.10,.10,.11),(.36,.36,.4))
-    rosto57.junta(P,rosto57.rosto('neutro',**CARA[12])); ck=A(.125,.084,.066); CC,RR=(0,1.405,-.030),(.390,.366,.372); cab=lambda p:ell(p,(0,1.35,0),(.37,.34,.34)); M=Malha(); H=Cabeca(CC,A(RR)-.004)
-    def massa(p): z=p[...,2]; lin=1.235+.12*ss(-.16,.06,z)+.195*ss(.06,.30,z); return smax(ell(p,CC,RR),lin-p[...,1],.022)
-    P.sdf('Massa',massa,(-.46,1.16,-.46),(.46,1.84,.40),.007,fatia(0,ck*.80),'cabelom'); F=lambda p:smin(massa(p),cab(p)-.004,.018)
-    for cam,(n,a0,L0) in enumerate(((25,58,.38),(21,44,.40))):
-        for k in range(n): fi=64+k*232/(n-1); lado=abs(math.cos(math.radians(fi)))*(fi>90)*(fi<270); cai(M,F,topo(CC,RR,a0,fi),rad(fi),L0*(.72+.34*lado),.046,ck,E=.015,tom=r.uniform(-.35,.35),h=(.002,.012+.006*cam,.004),onda=.20,fase=k*1.9,nond=2.4,q=.32)
-    for k in range(104):   # caracóis: assentam na massa, todos encostados
-        u=(k+.5)/104; a=math.degrees(math.acos(1-u*.60)); f=math.degrees(k*2.399963)%360; f=f-360 if f>180 else f
-        caracol(M,H,a,f,ck*(1.02+.22*r.random()),r,r=.030+.008*r.random(),voltas=1.4+.5*r.random(),alto=.030+.016*r.random(),W=.023,E=.015)
-    for k in range(10): caracol(M,H,64+2*r.random(),-54+k*12,ck*1.15,r,r=.031,voltas=1.5,alto=.034,W=.022,E=.014)
-    P.geo('Madeixas',M,'cabelo'); return dict(tira='^Gola|RK_Forro|HD_Costura|HD_Bainha|Fecho|HD_Risca|HD_Atacador|RK_Bolso|TachaCinto'+rosto57.TIRA,sup=('Camisola',),reg=[(r'Tacha','metal')])
+    P.geo('Fios',M,'linha'); resto(P,seq,{'Mao':'pele','Fivela':'metal','RK_CruzV':'metal'}); sapatos(P,seq,'couro',(.10,.10,.11),(.36,.36,.4))
+    rosto57.junta(P,rosto57.rosto('malandro2',**CARA[12])); import penteado59 as P9; P9.cachos(P,A(.125,.084,.066),260,False,.040,12,.036,1.53); return dict(tira='^Gola|RK_Forro|HD_Costura|HD_Bainha|Fecho|HD_Risca|HD_Atacador|RK_Bolso|TachaCinto'+rosto57.TIRA,sup=('Camisola',),reg=[(r'Tacha','metal')])
 # ================================================================ pelo a sério (Kuma)
 def tufos(M,f,cf,pts,dirf,r,L=.055,W=.013,E=.006,lev=.22):
     """tufos: pontas de pelo espetadas para fora que caem na direção dirf"""
@@ -232,9 +232,11 @@ def espalha(f,lo,hi,n,r,ok=lambda p:np.ones(len(p),bool)):
     area=1.; esc=[0]; T_=cKDTree(p[:1]); d=np.linalg.norm(p-p[0],axis=1)
     for _ in range(min(n,len(p))-1): i=int(d.argmax()); esc.append(i); d=np.minimum(d,np.linalg.norm(p-p[i],axis=1))
     return p[esc]
+@traje(45)
+@traje(44)
 @traje(1)
 def kuma(P,seq,d):
-    r=np.random.default_rng(1); S=refaz.sdf; pc={p['n']:p for p in d['todas']}; cab=[p for p in d['orig'] if re.match(r'Cabeca_K|Mancha|Orelha$|Orelha_D|Focinho|Testa|OrelhaDentro',p['n'])]
+    sumo=um(seq,'Corpo_rk_sumo_mawashi') is not None; pata='rk_panda_preto' if um(seq,'Corpo_rk_panda_preto') else 'rk_auto_kuma_castanho'; FG=lambda q:np.full(q.shape[:-1],9.,'f4'); r=np.random.default_rng(1); S=refaz.sdf; pc={p['n']:p for p in d['todas']}; cab=[p for p in d['orig'] if re.match(r'Cabeca_K|Mancha|Orelha$|Orelha_D|Focinho|Testa|OrelhaDentro',p['n'])]
     def f(q):
         D=np.full(q.shape[:-1],9.,'f4')
         for p in cab: D=smin(D,S(p,q),.012 if 'Mancha' not in p['n'] else .004)
@@ -247,21 +249,24 @@ def kuma(P,seq,d):
     fac=lambda p:(p[:,2]>.24)&(p[:,1]<1.56)
     p=espalha(f,(-.52,.96,-.45),(.52,1.90,.48),4600,r,livre); z=fac(p); tufos(M,f,cf,p[~z],desc,r,.060,.0085,.0034); tufos(M,f,cf,p[z],desc,r,.024,.0060,.0026,.14); P.geo('TufosCabeca',M,'tufo')
     for m in seq:
-        t={'Corpo_rk_auto_kuma_gi':'malha','Corpo_rk_auto_preto':'canelado0','Corpo_rk_auto_kuma_castanho':'pelo'}.get(m['nome'])
+        t={'Corpo_rk_sumo_mawashi':'cinto','Corpo_rk_auto_kuma_gi':'malha','Corpo_rk_auto_preto':'canelado0','Corpo_rk_auto_kuma_castanho':'pelo'}.get(m['nome'])
         if t: 
             if 'gi' in m['nome'][-3:]:
                 g=m['f']; DT=P57().dobra_torso; fg=lambda q,g=g:g(q)-DT(q,.012,.5,1.)-.003*np.sin(q[...,1]*70+3*np.sin(q[...,0]*9))*ss(.34,.22,q[...,1]); P.sdf('Gi',fg,m['lo']-.02,m['hi']+.02,.0055,fatia(0,(.99,.98,.95)),'kimono'); FG=fg
-            else: P.sdf(m['nome'],m['f'],m['lo'],m['hi'],.006,m['corf'],'pelo' if t=='pelo' else 'calca')
-    bra=[p for p in d['orig'] if re.match(r'Perna|PePata|Braco_B',p['n'])]; mb=um(seq,'Corpo_rk_auto_kuma_castanho')['f']
+            elif t=='cinto': g=m['f']; fg=lambda q,g=g:g(q)-.006*crst(q[...,1]*46+1.5*np.sin(np.arctan2(q[...,0],q[...,2])*3)); P.sdf('Gi',fg,m['lo']-.02,m['hi']+.02,.0055,m['corf'],'kimono'); FG=fg
+            elif t!='pelo': P.sdf(m['nome'],m['f'],m['lo'],m['hi'],.006,m['corf'],'calca')
+    bra=[p for p in d['orig'] if re.match(r'Perna|PePata|Braco_B',p['n'])]; mb=um(seq,'Corpo_'+pata)['f']
     def fb(q):
         D=mb(q)
         for p in bra: D=smin(D,S(p,q),.02)
         return D
-    M=Malha(); cb=cor('rk_auto_kuma_castanho'); p=espalha(fb,(-.55,.02,-.3),(.55,.95,.35),2600,r,lambda v:(FG(v.astype('f4'))>.008)&(v[:,1]>.04)); P.sdf('Pernas',fb,(-.55,-.02,-.32),(.55,.98,.36),.007,fatia(0,cb),'pelo'); tufos(M,fb,lambda v:np.tile(cb,(len(v),1)),p,lambda p:np.tile(A(0,-1.,.15),(len(p),1)),r,.046,.0080,.0034,.24); P.geo('TufosCorpo',M,'tufo')
+    M=Malha(); cb=cor(pata); p=espalha(fb,(-.55,.02,-.3),(.55,.95,.35),2600,r,lambda v:(FG(v.astype('f4'))>.008)&(v[:,1]>.04)); P.sdf('Pernas',fb,(-.55,-.02,-.32),(.55,.98,.36),.007,fatia(0,cb),'pelo'); tufos(M,fb,lambda v:np.tile(cb,(len(v),1)),p,lambda p:np.tile(A(0,-1.,.15),(len(p),1)),r,.046,.0080,.0034,.24); P.geo('TufosCorpo',M,'tufo')
+    if sumo:   # peito e barriga com pelo
+        fp=um(seq,'Corpo_rk_auto_kuma_pelo')['f']; cp=cor('rk_auto_kuma_pelo'); q=espalha(fp,(-.45,.35,-.4),(.45,1.02,.4),2400,r,lambda v:FG(v.astype('f4'))>.008); P.sdf('Peito',fp,(-.5,.3,-.42),(.5,1.06,.42),.007,fatia(0,cp),'pelo'); M=Malha(); tufos(M,fp,lambda v:np.tile(cp,(len(v),1)),q,lambda p:np.tile(A(0,-1.,.1),(len(p),1)),r,.046,.0085,.0034,.22); P.geo('TufosPeito',M,'tufo'); return dict(tira=r'^Cabeca_K|^Mancha|^Orelha|^Focinho|^Testa|^Perna|^PePata|^Braco_B|CosturaGi|Lapela|^Peito|^No$|^Ponta',sup=('Gi',),reg=[(r'Sagari','cetim'),(r'Nariz|Almofada','couro'),(r'Garra','osso'),(r'Chonmage|Boca|Filtro','cabelo0')])
     M=Malha(); g=FG
     for o in(0,.010): [M.pesponto(g,[(s*(.02+.105*t)+0,.70+.28*t+o,.2) for t in np.linspace(0,1,20)],(.70,.68,.62),.013,.0085,.0016) for s in(1,-1)]
     P.geo('PespontoG',M,'linha',False)
-    return dict(tira=r'^Cabeca_K|^Mancha|^Orelha|^Focinho|^Testa|^Perna|^PePata|^Braco_B|CosturaGi',sup=('Gi',),reg=[(r'Lapela','kimono'),(r'^No$|^Ponta','calca'),(r'Hachimaki','malha'),(r'Nariz|Almofada','couro'),(r'Garra','osso'),(r'Boca|Filtro','cabelo0'),(r'Dan','metal'),(r'Peito|Pescoco','pelo')])
+    return dict(tira=r'^Cabeca_K|^Mancha|^Orelha|^Focinho|^Testa|^Perna|^PePata|^Braco_B|CosturaGi',sup=('Gi',),reg=[(r'Lapela','kimono'),(r'^No$|^Ponta','calca'),(r'Hachimaki','malha'),(r'Nariz|Almofada','couro'),(r'Garra','osso'),(r'Boca|Filtro','cabelo0'),(r'Dan','metal'),(r'Bambu|Folha','plast'),(r'Peito|Pescoco','pelo')])
 # ================================================================ ANIMATRONIC: pele de borracha rachada, metal ferrugento, roupa suja e cosida
 @traje(3)
 def animatronic(P,seq,d):

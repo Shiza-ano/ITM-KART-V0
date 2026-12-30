@@ -62,6 +62,7 @@ def tipo_mat(o,tipo):
     if e: o.data.materials[0]=e; return
     m=m.copy(); m.name=k[:60]; o.data.materials[0]=m; S=SP; T,*a=tipo.split(':')
     if T=='malha': M57.pano(m,'cotton_jersey',.085,S,.9,.30,4.,.28,.65)
+    elif T=='branca': M57.pano(m,'cotton_jersey',.085,S,.35,.10,1.2,.10,.30,q=.03); b=m.node_tree.nodes['Principled BSDF']; b.inputs['Subsurface Weight'].default_value=.12; b.inputs['Subsurface Scale'].default_value=.02
     elif T=='canelado': canelado(m,S)
     elif T=='felpa': M57.pano(m,'jogging_melange',.075,S,.9,.40,2.2,.45,.65)
     elif T=='ganga': ganga(m,S)
@@ -92,9 +93,9 @@ def tipo_mat(o,tipo):
     elif T=='gota': b=m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=.05; b.inputs['Coat Weight'].default_value=1; b.inputs['Emission Color'].default_value=(.1,.35,.8,1); b.inputs['Emission Strength'].default_value=.35
     elif T=='lava2': M57.lavaviva(m,S,.07,1.6,'ff3000','ff6a00','ffd040')
     elif T=='pedra3': pedra3(m,S)
-    elif T=='osso': M57.osso(m,S)
+    elif T=='osso': osso2(m,S)
     elif T=='veludo': M57.veludo(m,S,.06)
-    elif T=='kimono': M57.pano(m,'poly_wool_herringbone',.10,S,.9,.45,.45,.3,.2,q=.04)
+    elif T=='kimono': M57.pano(m,'poly_wool_herringbone',.10,S,.5,.18,.45,.2,.2,q=.04)
     elif T=='bone': M57.pano(m,'denim_fabric_03',.10,S,.7,.3,.8,.2,.5)
     elif T=='latex': latex(m,S)
     elif T=='barriga': escama(m,S,'b')
@@ -102,6 +103,45 @@ def tipo_mat(o,tipo):
     elif T=='obsid': M57.plastico(m,S,.16,.5,.25)
     elif T=='plast': M57.plastico(m,S,.36,.25)
     elif T=='lente': M57.plastico(m,S,.1,.03)
+    elif T=='luz': b=m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value=max(1.4,b.inputs['Emission Strength'].default_value); b.inputs['Emission Color'].default_value=b.inputs['Base Color'].default_value if not b.inputs['Base Color'].is_linked else (1,1,1,1); b.inputs['Base Color'].is_linked and m.node_tree.links.new(b.inputs['Base Color'].links[0].from_socket,b.inputs['Emission Color'])
+    elif T=='canelado0': M57.pano(m,'cotton_jersey',.05,S,.8,.45,1.6,.25,.65)
+    elif T=='cetim': cetim(m,S)
+    elif T=='nylon': M57.pano(m,'cotton_jersey',.03,S,.35,.12,1.,.05,.35,rugb=.42)
+    elif T=='macacao': M57.pano(m,'scuba_suede',.05,S,.7,.35,1.4,.12,.55,rugb=.62)
+    elif T=='trico': trico(m,S)
+    elif T=='trapo': M57.pano(m,'dirty_carpet',.07,S,.9,.7,.9,.2,.7)
+    elif T=='latex2': M57.plastico(m,S,.34,.12,.05)
+    elif T=='madeira': M57.madeira(m,S)
+    elif T=='esmalte': esmalte(m,S)
+    elif T in('pao','crosta','carne','choco','queijo','molho','guard'): comida(m,S,T)
+    elif T=='pena': pena(m,S)
+    elif T in('gelo','cristal'): gelo(m,S,T)
+    elif T=='lantejoula': lantejoula(m,S)
+def cetim(m,S): M57.pano(m,'cotton_jersey',.02,S,.25,.08,1.,.35,.4,rugb=.34); m.node_tree.nodes['Principled BSDF'].inputs['Anisotropic'].default_value=.4
+def osso2(m,S):
+    s=M57.N(m,S); r=s.ruido(.18,4); f=s.voro(.20,feat='DISTANCE_TO_EDGE'); on=s.passo(s.ruido(.09,3),.52,.62); l=s.mt('MULTIPLY',s.passo(f,.022,.004),on); c=s.mix(s.passo(r,.4,.75,0.,.55),s.mix(.20,s.cor,s.rgb((1,.97,.88,1))),s.mix(1.,s.cor,s.rgb((.78,.62,.42,1)),'MULTIPLY')); c=s.mix(l,c,s.hexa('5a4226')); a=s.passo(s.ao(6),.3,.95); c=s.mix(s.mt('MULTIPLY',s.mt('SUBTRACT',1.,a),.75),c,s.hexa('4a3018')); s.rel(s.mt('SUBTRACT',1.,l),.7,.4); s.rel(s.ruido(.7,4),.25,.3); s.fim(c,.55,0.)
+def trico(m,S):
+    s=M57.N(m,S); x=s.n('SeparateXYZ'); s.l(s.n('TexCoord').outputs['Object'],x.inputs[0]); X,Y,Z=x.outputs; a=s.mt('SUBTRACT',s.mt('MULTIPLY',X,2.),0.); w=s.mt('ABSOLUTE',s.mt('SINE',s.mt('MULTIPLY',X,150.))); v=s.mt('ABSOLUTE',s.mt('SINE',s.mt('ADD',s.mt('MULTIPLY',Z,210.),s.mt('MULTIPLY',w,1.6)))); h=s.mt('MULTIPLY',s.passo(w,.05,.6),s.passo(v,.05,.7)); c=s.mix(h,s.mix(1.,s.cor,s.rgb((.45,.42,.45,1)),'MULTIPLY'),s.cor); s.rel(h,.9,.5); s.b.inputs['Sheen Weight'].default_value=.35; s.fim(c,.9,0.)
+def esmalte(m,S):
+    s=M57.N(m,S); e=s.aresta(.8); ri=s.passo(s.ruido(.30,5),.52,.62); g=s.mt('MULTIPLY',s.passo(e,.25,.6),ri); a=s.passo(s.ao(4),.3,.95); c=s.varia(s.cor,.10,.06,.06); c=s.mix(g,c,s.hexa('9aa3b2')); c=s.mix(s.mt('MULTIPLY',s.mt('SUBTRACT',1.,a),.65),c,s.hexa('12141a')); s.rel(s.ruido(1.4,3),.08,.10); s.b.inputs['Coat Weight'].default_value=.45; s.b.inputs['Coat Roughness'].default_value=.12; s.fim(c,.34,s.mt('MULTIPLY',g,.8))
+def comida(m,S,T):
+    s=M57.N(m,S); a=s.passo(s.ao(4),.3,.95); b=s.b
+    if T=='pao': r=s.ruido(.16,5); po=s.voro(.9); c=s.mix(s.passo(r,.38,.68),s.mix(.25,s.cor,s.rgb((1,.86,.55,1))),s.mix(1.,s.cor,s.rgb((.62,.40,.22,1)),'MULTIPLY')); c=s.mix(s.passo(po,.16,.05),c,s.mix(1.,c,s.rgb((.5,.32,.18,1)),'MULTIPLY')); s.rel(po,.55,.45); s.rel(s.ruido(.5,5),.45,.5); ru=.72
+    elif T=='crosta': v=s.voro(.55); c=s.mix(s.passo(v,.15,.55),s.mix(.08,s.cor,s.rgb((1,.80,.42,1))),s.mix(1.,s.cor,s.rgb((.72,.52,.34,1)),'MULTIPLY')); c=s.mix(s.passo(s.ruido(.10,4),.5,.72,0.,.5),c,s.mix(1.,s.cor,s.rgb((.50,.28,.12,1)),'MULTIPLY')); s.rel(s.mt('SUBTRACT',1.,v),.9,1.0); s.rel(s.ruido(.25,5),.4,.4); b.inputs['Coat Weight'].default_value=.18; ru=.55
+    elif T=='carne': r=s.ruido(.14,5,nu=(1,1,2.5)); c=s.mix(s.passo(r,.38,.66),s.cor,s.mix(1.,s.cor,s.rgb((.42,.28,.24,1)),'MULTIPLY')); s.rel(s.voro(.5),.5,.6); b.inputs['Coat Weight'].default_value=.35; b.inputs['Coat Roughness'].default_value=.25; ru=.48
+    elif T=='choco': c=s.varia(s.cor,.12,.10,.05); s.rel(s.ruido(.30,3),.25,.4); b.inputs['Coat Weight'].default_value=.55; b.inputs['Coat Roughness'].default_value=.18; ru=.38
+    elif T=='queijo': c=s.varia(s.cor,.10,.08,.08); s.rel(s.ruido(.35,3),.25,.4); b.inputs['Subsurface Weight'].default_value=.3; b.inputs['Subsurface Scale'].default_value=.04; b.inputs['Coat Weight'].default_value=.35; ru=.36
+    elif T=='molho': c=s.varia(s.cor,.08,.10,.10); s.rel(s.ruido(.5,3),.15,.3); b.inputs['Coat Weight'].default_value=1.; b.inputs['Coat Roughness'].default_value=.05; b.inputs['Subsurface Weight'].default_value=.15; b.inputs['Subsurface Scale'].default_value=.03; ru=.18
+    else: v=s.voro(1.1); c=s.cor; s.rel(v,.5,.3); s.rel(s.ruido(.35,4),.4,.5); ru=.92
+    c=s.mix(s.mt('MULTIPLY',s.mt('SUBTRACT',1.,a),.55),c,s.mix(1.,s.cor,s.rgb((.30,.16,.10,1)),'MULTIPLY')); s.fim(c,ru,0.)
+def pena(m,S):
+    s=M57.N(m,S); v=s.voro(.55,'Distance',nu=(1.,1.,.55),al=.6); q=s.bw(s.voro(.55,'Color',nu=(1.,1.,.55),al=.6)); f=s.ruido(.8,3,nu=(3.,3.,.35)); c=s.mix(s.passo(v,.25,.6),s.mix(.12,s.cor,s.rgb((1,1,1,1))),s.mix(1.,s.cor,s.rgb((.42,.36,.34,1)),'MULTIPLY')); c=s.mix(s.mt('MULTIPLY',s.passo(q,.3,.7),.3),c,s.mix(1.,c,s.rgb((.62,.55,.5,1)),'MULTIPLY')); s.rel(s.mt('SUBTRACT',1.,v),.8,.8); s.rel(f,.5,.25); s.b.inputs['Sheen Weight'].default_value=.3; s.fim(c,.75,0.)
+def gelo(m,S,T):
+    if T=='cristal':
+        s=M57.N(m,S); v=s.voro(.115); q=s.bw(s.voro(.115,'Color')); q2=s.passo(q,.3,.75); c=s.mix(q2,s.rgb((.42,.52,.95,1)),s.rgb((.98,.97,1.,1))); c=s.mix(s.passo(s.aresta(1.2),.2,.8),c,s.rgb((1,1,1,1))); s.rel(s.mt('SUBTRACT',1.,v),1.,3.4); b=s.b; b.inputs['Coat Weight'].default_value=1.; b.inputs['Coat Roughness'].default_value=.02; s.fim(c,.07,.35); return
+    s=M57.N(m,S); cr=s.passo(s.voro(.16,feat='DISTANCE_TO_EDGE'),.03,.0); n=s.ruido(.22,5); c=s.mix(s.passo(n,.35,.7),s.cor,s.mix(.55,s.cor,s.rgb((1,1,1,1)))); c=s.mix(s.mt('MULTIPLY',cr,.55),c,s.rgb((1,1,1,1))); e=s.aresta(1.2); c=s.mix(s.mt('MULTIPLY',e,.7),c,s.rgb((1,1,1,1))); b=s.b; b.inputs['Coat Weight'].default_value=1.; b.inputs['Coat Roughness'].default_value=.04; b.inputs['Subsurface Weight'].default_value=.35; b.inputs['Subsurface Radius'].default_value=(.02,.04,.07); b.inputs['Subsurface Scale'].default_value=1.; s.rel(s.ruido(.4,4),.18,.3); s.fim(s.mix(.35,c,s.rgb((.72,.80,1.,1))) if T=='cristal' else c,.08 if T=='cristal' else .24,.25 if T=='cristal' else 0.)
+def lantejoula(m,S):
+    s=M57.N(m,S); v=s.voro(.55,'Distance',al=.12); q=s.bw(s.voro(.55,'Color',al=.12)); c=s.mix(s.passo(v,.42,.50),s.mix(s.mt('MULTIPLY',q,.6),s.cor,s.rgb((1,1,.8,1))),s.mix(1.,s.cor,s.rgb((.25,.15,.1,1)),'MULTIPLY')); s.rel(s.mt('MULTIPLY',v,q),.9,.8); s.fim(c,.2,.9)
 def ganga(m,S):
     s=M57.N(m,S); esc=.085; d=s.bw(s.tex('denim_fabric_03_d.png',esc)); c=s.varia(s.det(s.cor,'denim_fabric_03',esc,1.5),.06,.16,.16); lav=s.passo(s.ruido(.045,3),.42,.68); e=s.aresta(.9); g=s.mt('MULTIPLY',e,s.passo(s.ruido(.5,4),.3,.6)); c=s.mix(s.mt('MULTIPLY',lav,.38),c,s.mix(.55,s.cor,s.rgb((1,1,1,1)))); c=s.mix(s.mt('MULTIPLY',g,.7),c,s.hexa('e6eefa')); a=s.passo(s.ao(4),.35,.95); c=s.mix(s.mt('MULTIPLY',s.mt('SUBTRACT',1.,a),.75),c,s.mix(1.,s.cor,s.rgb((.16,.18,.30,1)),'MULTIPLY')); s.rel(s.tex('denim_fabric_03_h.png',esc),.9,.28); s.b.inputs['Sheen Weight'].default_value=.12; s.b.inputs['Specular IOR Level'].default_value=.25; s.fim(c,.88,0.)
 def canelado(m,S):
@@ -146,24 +186,62 @@ def tipo_peca(p,extra=()):
     for rx,t in list(extra)+REG:
         if re.search(rx,p['n']): return t
     return 'metal' if refaz.DEF.get(p['m'],{}).get('metal',0)>.4 else 'pele' if 'pele' in p['m'] else 'malha'
-import trajes57, rosto58 as rosto57
+import trajes57, todos57, rosto58 as rosto57
+def alvo(t,c):
+    """tecido branco: relevo mais leve, senão as sombras do fio deixam-no cinzento"""
+    c=np.asarray(c); return 'branca' if t in('malha','felpa','calca','kimono') and c.min()>.74 and np.ptp(c)<.13 else t
+def macio(o,junta=False,ang=.75):
+    """curvas lisas e cantos vivos (sem facetas nos cilindros)"""
+    me=o.data
+    if junta:
+        import bmesh; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0006); bm.to_mesh(me); bm.free()
+    me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.set_sharp_from_angle(angle=ang)
 def faz(id):
     seq,d=intercepta(id,lambda n:False); P=Persona(id); extra=trajes57.T[id](P,seq,d) or {}
     extra['sup']=np.concatenate([l['v'] for l in P.L if l['nome'] in extra.get('sup',('Camisola',))] or [np.zeros((1,3))]); EA,EN=(bpy.data.objects.new(n,None) for n in'AN'); [cena.sc.collection.objects.link(e) for e in(EA,EN)]; cena.PAN=[p['pan'] for p in d['todas'] if 'pan' in p]; cena.FR=[p for p in d['orig'] if p['f']!='Quad' and p['g'].startswith('Tronco') and p['s'][0]*p['s'][1]>.004]
+    if id==15:
+        for p in d['orig']:
+            if re.match('Aro|Ponte',p['n']): p['T']=p['T']+np.array([0,0,.022])
     velho=ANT[id]; sup=next((m['v'] for m in velho['malhas'] if m['nome']=='Tronco'),None)
-    if id==12:
-        import re as _r; PE=refaz.PEsap; pode=lambda p:p['g']=='Cabeca' or PE.match(p['n']) or refaz.MAO.match(p['n']) or _r.match('Perna|Canela',p['g']) or p['n']=='Anca'; O={p['i']:p for p in velho['orig']}; velho=dict(velho,malhas=[m for m in velho['malhas'] if m['nome'].startswith(('Cabelo','Calca','Anca','Perna_','Sola','Sapato','Atacador','Mao'))],orig=[O.get(p['i']) if pode(p) else p for p in velho['todas'] if not pode(p) or p['i'] in O]); sup=None
+    # "antes" = o que está mesmo no jogo (as mesmas regras do exporta.py)
+    import re as _r; PE,MA=refaz.PEsap,refaz.MAO; todas=velho['todas']; O={p['i']:p for p in velho['orig']}; mal=velho['malhas']; PNOVA={12,19}; PERN=('Calca','Anca','Perna_','Sola','Sapato','Atacador'); pode=None
+    if id in ORIG: mal=[]; pode=lambda p:False
+    elif id in(11,50,51,12,19): mal=[m for m in mal if m['nome'].startswith('Cabelo') or m['nome'] in('Sola','Sapato','Atacador','Mao') or(id in PNOVA and m['nome'].startswith(PERN))]; pode=lambda p:p['g']=='Cabeca' or PE.match(p['n']) or(MA.match(p['n']) and id!=19) or(id in PNOVA and(_r.match('Perna|Canela',p['g']) or p['n']=='Anca'))
+    elif id in(30,32,79): mal=[m for m in mal if not m['nome'].startswith('Cabelo')]; pode=lambda p:p['g']!='Cabeca'
+    elif id in(3,4,46): mal=[m for m in mal if m['nome'].startswith('Cabelo')]; pode=lambda p:p['g']=='Cabeca'
+    if pode: velho=dict(velho,malhas=mal,orig=[O.get(p['i']) if pode(p) else p for p in todas if not pode(p) or p['i'] in O]); sup=None if id in ORIG|{11,50,51,12,19} else sup
     for m in velho['malhas']: cena.objeto(m['nome'],m['v'],m['t'],m['c'],cena.material('N_'+m['mat'],**cena.MATS[m['mat']]),EA,tris=m['tris'])
     cena.pecas(EA,velho['orig'],sup)
-    for l in P.L: tipo_mat(poe(l,EN),l['tipo'])
-    tira=extra.get('tira'); fica=[p for p in d['orig'] if not(tira and re.search(tira,p['n']))]; antes=set(EN.children); 
+    for l in P.L: tipo_mat(poe(l,EN),alvo(l['tipo'],np.median(l['c'],0)))
+    tira=extra.get('tira'); fica=[p for p in extra.get('pecas',d['orig']) if not(tira and re.search(tira,p['n']))]; antes=set(EN.children); 
     for p in fica:
-        ja=set(EN.children); cena.pecas(EN,[p],extra['sup']); 
+        ja=set(EN.children); cena.pecas(EN,[p],extra['sup']); [macio(o) for o in set(EN.children)-ja]; 
         for o in set(EN.children)-ja:
-            if p['f']!='Quad': t=tipo_peca(p,extra.get('reg',())); t and tipo_mat(o,t)
+            if p['f']!='Quad': t=alvo(tipo_peca(p,extra.get('reg',())),refaz.cor(p['m'])); t and tipo_mat(o,t)
+            if 0: t=tipo_peca(p,extra.get('reg',())); t and tipo_mat(o,t)
+    if id in range(92,98):
+        import deuses56; LT=dict(c='plast',m='metal',e='luz',h='cabelom',t='malha',p='pele',k='couro')
+        for g_,md in deuses56.pecas(id,d['malhas']):
+            for mat,(vv,nn,uv) in md.S.items():
+                vv,uv=np.concatenate(vv),np.concatenate(uv); lt=deuses56.LETRA[mat[0]]
+                for E in((EA,) if id==96 and g_=='Cabeca' and mat[0]=='h' else(EA,EN)): o=cena.objeto('D'+g_+mat,vv,np.arange(len(vv)).reshape(-1,3),deuses56.cores(mat,uv),cena.material('N_'+lt,**cena.MATS[lt]),E); E is EN and(macio(o,True,1.3 if mat[0]=='h' else .75),tipo_mat(o,LT[mat[0]]))
+    if id in(2,6,52):
+        import exporta
+        for g_,md in(exporta.oculos() if id==52 else exporta.armadura(id)):
+            for mat,(vv,nn,_) in md.S.items():
+                vv=np.concatenate(vv); lt='luz' if mat[0]=='e' else 'metal' if mat[0]=='m' else 'liso'
+                for E in(EA,EN): o=cena.objeto('K'+g_+mat,vv,np.arange(len(vv)).reshape(-1,3),np.tile(refaz.hx(mat[2:]),(len(vv),1)),cena.material('N_'+lt,**cena.MATS[lt]),E); E is EN and(macio(o,True),tipo_mat(o,dict(luz='luz',metal='metal',liso='esmalte' if id!=52 else 'plast')[lt]))
+    if id in MAGRO: emagrece(EN,*MAGRO[id])
     return EA,EN
+ORIG={2,6,21,66,67}
+MAGRO={12:(.84,.86),52:(.86,.88)}
+def emagrece(E,kx,kz):
+    """corpo mais estreito do pescoço para baixo, cintura mais fina do que os ombros; a cabeça fica igual"""
+    for o in E.children:
+        n=len(o.data.vertices); v=np.zeros(n*3,'f4'); o.data.vertices.foreach_get('co',v); v=v.reshape(-1,3); W=np.array(o.matrix_basis); w=v@W[:3,:3].T+W[:3,3]; h=w[:,2]; t=ss(1.06,.98,h); cin=1-.07*np.exp(-((h-.62)/.13)**2); w[:,0]*=1+(kx*cin-1)*t; w[:,1]*=1+(kz-1)*t; o.data.vertices.foreach_set('co',((w-W[:3,3])@np.linalg.inv(W[:3,:3]).T).astype('f4').ravel()); o.data.update()
 def area_reset():
     sc=cena.sc; mc=bpy.data.materials['chao'].node_tree.nodes['Principled BSDF']; mc.inputs['Base Color'].default_value=(*lin(hx('#39456e')),1)
+ALTAS={4,48,21,22,23,24,26,42,40,43,44,45,49,50,58,60,61,63,66,67,68,71,72,73,74,84,88,94,95,97,2,8,9}
 VIS=dict(f=(-26,(0,0,.90),4.45,60),t=(152,(0,0,.90),4.45,60),p=(-20,(0,0,1.12),2.75,62),c=(150,(0,0,1.12),2.75,62),r=(-16,(0,0,1.40),2.05,62))
 def tira_fotos(id,EA,EN,vis):
     sc=cena.sc; co=sc.camera; sc.cycles.samples=int(q_.get('SPP','40')); esc=float(q_.get('ESC','1')); sc.render.resolution_x=int(760*esc); sc.render.resolution_y=int(1040*esc); sc.render.image_settings.file_format='PNG'; sc.view_settings.view_transform='Khronos PBR Neutral'; sc.cycles.max_bounces=5
@@ -172,7 +250,7 @@ def tira_fotos(id,EA,EN,vis):
             for o in E.children: o.hide_render=False
             for o in O.children: o.hide_render=True
             for v in vis:
-                a,al,dd,le=VIS[v]; co.data.lens=le; l=Vector((0,dd,al[2]+.12)); co.location=l; co.rotation_euler=(Vector(al)-l).to_track_quat('-Z','Y').to_euler(); E.rotation_euler=(0,0,math.radians(a)); sc.render.filepath=OUT+f'p{id}_{fase}_{v}.png'; bpy.ops.render.render(write_still=True)
+                a,al,dd,le=VIS[v]; le,al=((62,(0,0,.98)) if id in ALTAS else (74,(0,0,.90))) if v=='f' and 'PERTO' in q_ else (le,al); co.data.lens=le; l=Vector((0,dd,al[2]+.12)); co.location=l; co.rotation_euler=(Vector(al)-l).to_track_quat('-Z','Y').to_euler(); E.rotation_euler=(0,0,math.radians(a)); sc.render.filepath=OUT+f'p{id}_{fase}_{v}.png'; bpy.ops.render.render(write_still=True)
 def expressoes(id,EA,EN,lista):
     """troca só o rosto e fotografa: p<id>_ex_<nome>.png"""
     sc=cena.sc
