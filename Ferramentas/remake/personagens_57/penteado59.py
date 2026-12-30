@@ -83,7 +83,7 @@ def existente(P,seq,amp=.012,nb=30,vox=.0058,polo=(0,-.05),onda=.05,soma=.0,rx='
     import re
     for m in seq:
         if not re.match(rx,m['nome']): continue
-        ck=m['corf'](np.stack([(m['lo']+m['hi'])/2,(m['lo']+m['hi'])/2+A(0,.1,.1)]).astype('f4')); import refaz; ck={30:A(.20,.78,.75),32:A(.97,.45,.68),79:A(.95,.45,.10)}.get(P.id,np.clip(refaz.cor(re.sub('^Cabelo_','',m['nome'])),.06,1)); g=m['f']; P.sdf('Cabelo',lambda p,g=g:g(p)-relevo(p,polo,nb,amp,onda)-soma,m['lo']-.02,m['hi']+.02,max(vox,float((m['hi']-m['lo']).max())/190),corcab(ck,polo,nb,onda),'cabelom')
+        ck=m['corf'](np.stack([(m['lo']+m['hi'])/2,(m['lo']+m['hi'])/2+A(0,.1,.1)]).astype('f4')); import refaz; ck={30:A(.20,.78,.75),32:A(.97,.45,.68),79:A(.95,.45,.10),62:A(.80,.63,.30),63:A(.80,.63,.30)}.get(P.id,np.clip(refaz.cor(re.sub('^Cabelo_','',m['nome'])),.06,1)); g=m['f']; P.sdf('Cabelo',lambda p,g=g:g(p)-relevo(p,polo,nb,amp,onda)-soma,m['lo']-.02,m['hi']+.02,max(vox,float((m['hi']-m['lo']).max())/190),corcab(ck,polo,nb,onda),'cabelom')
 
 def pontas(P,F,ck,n=26,sem=5,L=.20,W=.040,sobe=.040,lado=.5,ymin=1.50):
     """madeixas soltas por cima, presas pela raiz, a apontar para vários lados: despenteado"""
